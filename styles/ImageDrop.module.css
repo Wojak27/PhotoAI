@@ -1,0 +1,105 @@
+.dropContainer {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    width: 100%;
+    border: 1px dashed rgb(211, 214, 211);
+    border-radius: 1em;
+    cursor: pointer;
+    background-color: rgb(250, 250, 250);
+    position: relative;
+    aspect-ratio: 1/1;
+}
+.dropContainer.resultContainer:hover {
+    border-color: rgb(211, 214, 211);
+}
+
+.dropContainer:hover {
+    border: 1px dashed rgb(112, 99, 255);
+}
+
+.container {
+    box-sizing: border-box;
+    width: 100%;
+    max-height: 95vh;
+}
+
+.dragEnter {
+    border: 1px dashed rgb(112, 99, 255);
+    background-color: rgb(237, 246, 246);
+}
+
+.imageContainer {
+    position: relative;
+    border-radius: 1em;
+    overflow: hidden;
+}
+
+.resultImageContainer {
+    position: relative;
+    border-radius: 1em;
+    overflow: hidden;
+    padding: 8em;
+    box-sizing: border-box;
+    border: 40px solid rgb(0, 0, 0);
+}
+
+
+.img {
+    object-fit: contain;
+    width: 100%;
+    height: auto;
+}
+
+.img2 {
+    object-fit: contain;
+    width: 100%;
+    max-width: 1000px;
+    height: 60vh;
+    max-height: 100%;
+}
+
+.imgHoverShadow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    cursor: pointer;
+}
+.imgHoverShadow:hover {
+    opacity: 1;
+}
+
+.imgHoverShadowButton {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(121, 120, 120, 0);
+    opacity: 1;
+    transition: background-color 0.3s;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.imgHoverShadowButton:hover {
+    background-color: rgba(121, 120, 120, 0.5);
+}
+
+.imageButtonContainer {
+    display: flex;
+    flex-direction: column;
+    align-content: center;
+    text-align: center;
+    gap: 1em;
+    justify-content: center;
+    color: white;
+}

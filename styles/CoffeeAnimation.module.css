@@ -1,0 +1,31 @@
+.st0{
+    animation-delay: 0s;
+    animation: breaze ease 2s infinite;
+}
+
+.st1{
+    animation-delay: 0.5s;
+    animation: breaze ease 2s 300ms infinite;
+}
+
+.st2{
+    animation-delay: 1s;  
+    animation:breaze ease 2s 600ms infinite;
+}
+
+@keyframes breaze{
+    0%{
+        height: 0;
+        transform: translateY(0);
+        opacity: 0;
+    }
+    10%{
+        height: 100%;
+        transform: translate(0,0);
+        opacity: 1;
+    }
+    100%{
+        opacity: 0;
+        transform: translate(0,-10px);
+    }
+}
