@@ -20,26 +20,31 @@ const Home: NextPage = () => {
   const [readyToUpload, setReadyToUpload] = useState<boolean>(false);
   const [upladed, setUpladed] = useState<boolean>(false);
   const [resultImage, setResultImage] = useState<string>("");
+  const [preferences, setPreferences] = useState<any>();
+  const [styleImageData, setStyleImageData] = useState<any>();
+  const [userImageData, setUserImageData] = useState<any>();
 
   const resetProcess = () => {
     setStyleImage("");
+    setStyleImageData(null);
+    setUserImageData(null);
     setReadyToUpload(false);
     setUpladed(false);
     setResultImage("");
   };
 
   const runGenerator = () => {
+    sendRequestToBackend();
     setReadyToUpload(false);
-    setUpladed(true);
   };
 
-  useEffect(() => {
-    if (upladed) {
-      setTimeout(() => {
-        setResultImage(userImage);
-      }, 3000);
-    }
-  }, [upladed]);
+  // useEffect(() => {
+  //   if (upladed) {
+  //     setTimeout(() => {
+  //       setResultImage(userImage);
+  //     }, 10000);
+  //   }
+  // }, [upladed]);
 
   useEffect(() => {
     if (styleImage && userImage) {
@@ -47,16 +52,58 @@ const Home: NextPage = () => {
     }
   }, [styleImage, userImage]);
 
-  const onStyleDrop = (image: any) => {
+  const onStyleDrop = (imageData:any, image: any) => {
     setStyleImage(image);
+    setStyleImageData(imageData);
   };
 
-  const onUserImageDrop = (image: any) => {
+  const onUserImageDrop = (imageData:any, image: any) => {
     setUserImage(image);
+    setUserImageData(imageData);
+    console.log("userImageData", imageData);
   };
 
   const goToCheckout = () => {
     console.log("go to checkout");
+  };
+
+  const onStyleSettingChange = (value: any) => {
+    let obj = {};
+    for (const [key, v] of Object.entries(value)) {
+      // @ts-ignore
+      obj[key] = v.toString();
+    }
+    setPreferences(obj);
+  };
+
+  const sendRequestToBackend = async() => {
+    console.log("send request to backend");
+    const url = "http://localhost:5002/style-transfer-run";
+    // const url = "http://localhost:5002/apitest";
+
+    const formData = new FormData();
+    formData.append("stylefile", styleImageData);
+    formData.append("imagefile", userImageData);
+    console.log("parameters", preferences)
+    console.log("parameters", JSON.stringify(preferences))
+    formData.append("parameters", JSON.stringify(preferences));
+    setUpladed(true);
+    const response = await fetch(url, {
+      method: "POST",
+      body: formData,
+    });
+
+    // @ts-ignore
+    // const imgURl = URL.createObjectURL(response);
+    let imageUrl:string;
+    response.blob().then(blob => {
+      imageUrl = URL.createObjectURL(blob);
+      setResultImage(imageUrl);
+    })
+
+    
+    // const res = Buffer.from(buf).toString('base64')
+    // setResultImage(res);
   };
 
   return (
@@ -80,12 +127,23 @@ const Home: NextPage = () => {
       </Head>
 
       <main className={styles.main}>
-        <Header showButtons={readyToUpload} />
+        <Header
+          showButtons={readyToUpload}
+          onFeaturesChange={onStyleSettingChange}
+        />
         <div className="main">
           <div className="main-container">
-            <ImageDrop isStyle={false} onImageDropped={onUserImageDrop} image={userImage}/>
+            <ImageDrop
+              isStyle={false}
+              onImageDropped={onUserImageDrop}
+              image={userImage}
+            />
             <PlusOutlined style={{ color: "rgb(180,180,180)" }} />
-            <ImageDrop isStyle={true} onImageDropped={onStyleDrop} image={styleImage}/>
+            <ImageDrop
+              isStyle={true}
+              onImageDropped={onStyleDrop}
+              image={styleImage}
+            />
           </div>
           {readyToUpload && !upladed && (
             <Button type="primary" onClick={runGenerator}>
@@ -94,21 +152,18 @@ const Home: NextPage = () => {
             </Button>
           )}{" "}
           {upladed && (
-            <span 
-            className="fade-in"
-            >
+            <span className="fade-in">
               <ArrowDownOutlined
                 style={{ fontSize: "100px", color: "rgb(180,180,180)" }}
               />
-
             </span>
           )}
           {upladed && (
-              <ImageLoader
-                imageSrc={resultImage}
-                onReset={resetProcess}
-                onAccept={goToCheckout}
-              />
+            <ImageLoader
+              imageSrc={resultImage}
+              onReset={resetProcess}
+              onAccept={goToCheckout}
+            />
           )}
         </div>
       </main>

@@ -19,18 +19,19 @@ const ImageDrop: React.FC<{
   const inputChange = (file: any) => {
     setDragEnter(false);
     setFileDropped(true);
-    onImageDropped(file);
+    onImageDropped(file, URL.createObjectURL(file));
   };
   const onImageDrop = (e: any) => {
     e.stopPropagation();
     e.preventDefault();
-    inputChange(URL.createObjectURL(e.dataTransfer.files[0]));
+    inputChange(e.dataTransfer.files[0]);
   };
 
   const onInputChange = (e: any) => {
     e.stopPropagation();
     e.preventDefault();
-    inputChange(URL.createObjectURL(e.target.files[0]));
+    // inputChange(URL.createObjectURL(e.target.files[0]));
+    inputChange(e.target.files[0]);
   };
 
   const removeImage = () => {
@@ -104,8 +105,7 @@ const ImageDrop: React.FC<{
               }}
             >
               {/* @ts-ignore */}
-              <FontAwesomeIcon
-                icon="fa-solid fa-id-badge"
+              <FontAwesomeIcon icon="fa-solid fa-id-badge"
                 style={{ fontSize: "100px", color: "rgb(200,200,200)" }}
               />
               {dragEnter ? (

@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import css from "../styles/ImageDrop.module.css";
 import CoffeeAnimation from "./coffee_animation";
+import Image from "next/image";
 
 const ImageLoader: React.FC<{
   imageSrc: any;
@@ -102,7 +103,11 @@ const ImageLoader: React.FC<{
                 </span>
               </div>
             </div>
-            <img src={image} alt="" className={css.img2} />
+            <img
+              src={image}
+              alt=""
+              className={css.img2}
+            />
           </div>
         </div>
       )}
