@@ -155,7 +155,7 @@ const Header: React.FC<{
                   max={2000}
                   style={{ margin: "0 16px" }}
                   value={imageSize}
-                  formatter={(value) => `${value}px`}
+                  formatter={(value) => `${value}`}
                   onChange={(e: any) => onImagesizeChange(e)}
                 />
               </Col>

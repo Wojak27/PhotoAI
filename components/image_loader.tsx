@@ -6,7 +6,7 @@ import {
   DislikeOutlined,
   DeleteFilled,
 } from "@ant-design/icons";
-import css from "../styles/ImageDrop.module.css";
+import css from "../styles/ImageDrop.module.scss";
 import CoffeeAnimation from "./coffee_animation";
 import Image from "next/image";
 

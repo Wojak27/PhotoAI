@@ -1,5 +1,5 @@
 import React from "react";
-import css from "../styles/CoffeeAnimation.module.css";
+import css from "../styles/CoffeeAnimation.module.scss";
 
 const CoffeeAnimation = () => {
   return (

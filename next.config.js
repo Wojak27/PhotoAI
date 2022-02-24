@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 
+const path = require('path')
+
 const securityHeaders = [
   {
     key: 'Referrer-Policy',
@@ -20,13 +22,16 @@ const nextConfig = {
     ]
   },
   async rewrites() {
-        return [
-          {
-            source: '/(.*)',
-            destination: 'https://localhost:5002/:path*',
-          },
-        ]
+    return [
+      {
+        source: '/(.*)',
+        destination: 'https://localhost:5002/:path*',
       },
+    ]
+  },
+  sassOptions: {
+    includePaths: [path.join(__dirname, 'styles')],
+  },
 }
 
 module.exports = nextConfig

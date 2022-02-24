@@ -4,7 +4,7 @@ import {
   PictureFilled,
   DeleteFilled,
 } from "@ant-design/icons";
-import css from "../styles/ImageDrop.module.css";
+import css from "../styles/ImageDrop.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const ImageDrop: React.FC<{
