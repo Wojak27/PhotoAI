@@ -16,22 +16,22 @@ const nextConfig = {
     return [
       {
         // Apply these headers to all routes in your application.
-        source: '/:path*',
+        source: "/:path*",
         headers: securityHeaders,
       },
-    ]
+    ];
   },
   async rewrites() {
     return [
       {
-        source: '/(.*)',
-        destination: 'https://localhost:5002/:path*',
+        source: "/(.*)",
+        destination: "https://localhost:5002/:path*",
       },
-    ]
+    ];
   },
   sassOptions: {
-    includePaths: [path.join(__dirname, 'styles')],
+    includePaths: [path.join(__dirname, "styles")],
   },
-}
+};
 
 module.exports = nextConfig

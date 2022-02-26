@@ -1,14 +1,8 @@
 import type { NextPage } from "next";
 import Head from "next/head";
 import Image from "next/image";
-import { Upload, message, Button } from "antd";
-import {
-  InboxOutlined,
-  ArrowDownOutlined,
-  CaretRightOutlined,
-} from "@ant-design/icons";
+
 import styles from "../styles/Home.module.scss";
-import { PlusOutlined } from "@ant-design/icons";
 import React, { useEffect, useState } from "react";
 import ImageDrop from "../components/image_drop";
 import Header from "../components/header";
@@ -49,12 +43,12 @@ const Creation: NextPage = () => {
     }
   }, [styleImage, userImage]);
 
-  const onStyleDrop = (imageData:any, image: any) => {
+  const onStyleDrop = (imageData: any, image: any) => {
     setStyleImage(image);
     setStyleImageData(imageData);
   };
 
-  const onUserImageDrop = (imageData:any, image: any) => {
+  const onUserImageDrop = (imageData: any, image: any) => {
     setUserImage(image);
     setUserImageData(imageData);
     console.log("userImageData", imageData);
@@ -73,7 +67,7 @@ const Creation: NextPage = () => {
     setPreferences(obj);
   };
 
-  const sendRequestToBackend = async() => {
+  const sendRequestToBackend = async () => {
     console.log("send request to backend");
     const url = "http://localhost:5002/style-transfer-run";
     // const url = "http://localhost:5002/apitest";
@@ -81,8 +75,8 @@ const Creation: NextPage = () => {
     const formData = new FormData();
     formData.append("stylefile", styleImageData);
     formData.append("imagefile", userImageData);
-    console.log("parameters", preferences)
-    console.log("parameters", JSON.stringify(preferences))
+    console.log("parameters", preferences);
+    console.log("parameters", JSON.stringify(preferences));
     formData.append("parameters", JSON.stringify(preferences));
     setUpladed(true);
     const response = await fetch(url, {
@@ -92,13 +86,12 @@ const Creation: NextPage = () => {
 
     // @ts-ignore
     // const imgURl = URL.createObjectURL(response);
-    let imageUrl:string;
-    response.blob().then(blob => {
+    let imageUrl: string;
+    response.blob().then((blob) => {
       imageUrl = URL.createObjectURL(blob);
       setResultImage(imageUrl);
-    })
+    });
 
-    
     // const res = Buffer.from(buf).toString('base64')
     // setResultImage(res);
   };
@@ -135,26 +128,14 @@ const Creation: NextPage = () => {
               onImageDropped={onUserImageDrop}
               image={userImage}
             />
-            <PlusOutlined style={{ color: "rgb(180,180,180)" }} />
             <ImageDrop
               isStyle={true}
               onImageDropped={onStyleDrop}
               image={styleImage}
             />
           </div>
-          {readyToUpload && !upladed && (
-            <Button type="primary" onClick={runGenerator}>
-              Generate
-              <CaretRightOutlined />
-            </Button>
-          )}{" "}
-          {upladed && (
-            <span className="fade-in">
-              <ArrowDownOutlined
-                style={{ fontSize: "100px", color: "rgb(180,180,180)" }}
-              />
-            </span>
-          )}
+          {readyToUpload && !upladed && <></>}{" "}
+          {upladed && <span className="fade-in"></span>}
           {upladed && (
             <ImageLoader
               imageSrc={resultImage}

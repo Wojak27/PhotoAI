@@ -2,17 +2,34 @@ html,
 body {
   padding: 0;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans,
-    Helvetica Neue, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
+    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
 }
-
 a {
   color: inherit;
   text-decoration: none;
 }
 
+@font-face {
+  font-family: Redressed;
+  src: url(../fonts/Redressed-Regular.ttf);
+}
+
 * {
   box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  width: 100%;
+  background-color: rgb(250, 250, 250);
+  border-bottom: 1px solid rgb(200, 200, 200);
+  height: 100px;
+  font-family: Redressed;
+  text-align: center;
+  font-size: 50px;
 }
 
 .main-container {
@@ -34,11 +51,22 @@ a {
   align-items: center;
   width: 100%;
   max-height: 100vh;
-  max-width: 1000px;
   gap: 2em;
   margin: 0 auto;
   box-sizing: border-box;
   margin-top: 2em;
+}
+
+.height50vh {
+  height: 50vh;
+}
+
+.carusel-container {
+  width: 100vw;
+  padding-top: 0;
+  margin-top: 0;
+  height: 50vh;
+  min-height: 300px;
 }
 .header {
   display: flex;
@@ -58,7 +86,7 @@ a {
   max-width: 100% !important;
 }
 
-.fade-in{
+.fade-in {
   opacity: 0;
   animation: fadeIn 0.5s ease-in-out forwards;
 }
@@ -71,3 +99,23 @@ a {
     opacity: 1;
   }
 }
+
+.carousel-background {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  top: 50%;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  background: rgb(0,0,0);
+background: linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 46%, rgba(0,0,0,0) 100%);
+}
+
+.pres-gallery-holder{
+  width: 100vw;
+  margin-top: 10px;
+}
+
+
+
+@import "~bootstrap/scss/bootstrap.scss";
