@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { NextPage } from "next";
+import Image from "next/image";
 import styles from "../styles/Editor.module.scss";
 import { ListGroup } from "react-bootstrap";
+import image1 from "../images/image1.jpeg";
 import {
   BsFillCartPlusFill,
   BsChevronRight,
@@ -19,7 +21,15 @@ const Editor: NextPage = () => {
 };
 
 const EditorComponent: React.FC<{}> = () => {
-  return <div className={styles.editorContainer}></div>;
+  return (
+    <div className={styles.editorContainer}>
+      <div className={styles.canvasContainer}>
+        <div className={styles.canvas}>
+          <div className={styles.canvasImage}></div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const PropertiesComponent: React.FC<{}> = () => {
@@ -34,20 +44,32 @@ const PropertiesComponent: React.FC<{}> = () => {
           defaultOpen={0}
           items={[
             {
-              title: "General",
-              children: [<div>Test test</div>, <div>Test test2</div>],
+              title: "Title1",
+              children: [
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+              ],
             },
             {
               title: "General",
-              children: [<div>Test test</div>, <div>Test test2</div>],
+              children: [<div className={styles.listSubItem}>Test test</div>],
             },
             {
               title: "General",
-              children: [<div>Test test</div>, <div>Test test2</div>],
+              children: [
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+              ],
             },
             {
               title: "General",
-              children: [<div>Test test</div>, <div>Test test2</div>],
+              children: [
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+                <div className={styles.listSubItem}>Test test</div>,
+              ],
             },
             {
               title: "General",
