@@ -5,6 +5,7 @@ import styles from "../styles/Editor.module.scss";
 import { ListGroup } from "react-bootstrap";
 import image1 from "../images/image1.jpeg";
 import ImageDrop from "../components/image_drop";
+import useMediaQuery from "../hooks/mediaquery";
 import {
   BsFillCartPlusFill,
   BsChevronRight,
@@ -13,10 +14,62 @@ import {
 import { TiArrowRightThick } from "react-icons/ti";
 
 const Editor: NextPage = () => {
+  const isDesktop = useMediaQuery("(min-width: 960px)");
+
+  const [defaultOpen, setDefaultOpen] = useState<number>(0);
+
+  const items = [
+    {
+      title: "Title1",
+      children: [
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+      ],
+    },
+    {
+      title: "General",
+      children: [<div className={styles.listSubItem}>Test test</div>],
+    },
+    {
+      title: "General",
+      children: [
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+      ],
+    },
+    {
+      title: "General",
+      children: [
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+      ],
+    },
+    {
+      title: "General",
+      children: [
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test2</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test2</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test2</div>,
+        <div className={styles.listSubItem}>Test test</div>,
+        <div className={styles.listSubItem}>Test test2</div>,
+      ],
+    },
+  ];
   return (
     <div className={styles.container}>
       <EditorComponent />
-      <PropertiesComponent />
+      {isDesktop && (
+        <PropertiesComponent items={items} defaultOpen={defaultOpen} />
+      )}
+      {!isDesktop && (
+        <PropertiesMobileComponent items={items} defaultOpen={defaultOpen} />
+      )}
     </div>
   );
 };
@@ -33,7 +86,42 @@ const EditorComponent: React.FC<{}> = () => {
   );
 };
 
-const PropertiesComponent: React.FC<{}> = () => {
+const PropertiesMobileComponent: React.FC<{
+  defaultOpen: number;
+  items: Array<any>;
+}> = ({ defaultOpen, items }) => {
+  const [current, setCurrent] = useState<number>(defaultOpen);
+  return (
+    <div className={styles.mobilePropertiesContainer}>
+      <div className={styles.tabContainer}>
+        {items.map((item, index) => (
+          <div
+            className={`${styles.tab} ${index === current && styles.tabActive}`}
+            onClick={() => setCurrent(index)}
+          >
+            {item.title}
+            <span
+              className={`${styles.tabLine} ${
+                index === current && styles.active
+              }`}
+            />
+          </div>
+        ))}
+      </div>
+      <div className={styles.tabContent}>
+        <div className={`${styles.tabContentItem}`}>
+          {items[current].children}
+        </div>
+      </div>
+      <ListFooter />
+    </div>
+  );
+};
+
+const PropertiesComponent: React.FC<{
+  defaultOpen: number;
+  items: Array<any>;
+}> = ({ defaultOpen, items }) => {
   return (
     <div className={styles.propertiesContainer}>
       <div className={styles.listContainer}>
@@ -41,62 +129,8 @@ const PropertiesComponent: React.FC<{}> = () => {
           <h1>Customize your style</h1>
           <p>Change illustration, labels and appearance</p>
         </div>
-        <ListBody
-          defaultOpen={0}
-          items={[
-            {
-              title: "Title1",
-              children: [
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-              ],
-            },
-            {
-              title: "General",
-              children: [<div className={styles.listSubItem}>Test test</div>],
-            },
-            {
-              title: "General",
-              children: [
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-              ],
-            },
-            {
-              title: "General",
-              children: [
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-              ],
-            },
-            {
-              title: "General",
-              children: [
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test2</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test2</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test2</div>,
-                <div className={styles.listSubItem}>Test test</div>,
-                <div className={styles.listSubItem}>Test test2</div>,
-              ],
-            },
-          ]}
-        />
-        <div className={styles.listFooter}>
-          <span className={styles.priceCont}>
-            <BsFillCartPlusFill size={20} />
-            <span className={styles.cartPrice}>49€</span>
-          </span>
-          <span className={styles.addToCart}>
-            Add to cart
-            <TiArrowRightThick size={20} />
-          </span>
-        </div>
+        <ListBody defaultOpen={defaultOpen} items={items} />
+        <ListFooter />
       </div>
     </div>
   );
@@ -147,6 +181,21 @@ const ListItem: React.FC<{
         </span>
       </span>
       {isOpen && <span className={styles.listSubItem}> {children}</span>}
+    </div>
+  );
+};
+
+const ListFooter: React.FC<{}> = () => {
+  return (
+    <div className={styles.listFooter}>
+      <span className={styles.priceCont}>
+        <BsFillCartPlusFill size={20} />
+        <span className={styles.cartPrice}>49€</span>
+      </span>
+      <span className={styles.addToCart}>
+        Add to cart
+        <TiArrowRightThick size={20} />
+      </span>
     </div>
   );
 };

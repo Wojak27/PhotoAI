@@ -1,4 +1,9 @@
 @import "variables.scss";
+
+$list-item-max-height: 200px;
+$editor-container-padding-h: 2em;
+$canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
+
 .container {
   width: 100%;
   height: calc(100vh - $header-height);
@@ -6,6 +11,19 @@
   flex-direction: row;
   justify-content: center;
   align-items: center;
+}
+
+@media screen and (max-width: 960px) {
+  .container {
+    flex-direction: column;
+    height: auto;
+  }
+  .editorContainer{
+    width: 100%;
+    padding: $editor-container-padding-h 0;
+    box-sizing: content-box;
+    flex: 1 1;
+  }
 }
 
 .propertiesContainer {
@@ -20,15 +38,107 @@
   font-size: 14px;
 }
 
+
+
+.mobilePropertiesContainer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0;
+  min-height: 54px;
+  width: 100%;
+  min-width: 350px;
+  justify-content: flex-start;
+  background-color: rgb(255, 255, 255);
+  font-size: 14px;
+}
+
+.tabContainer{
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  align-content: center;
+  flex: 0 0;
+  height: 100%;
+  min-height: 54px;
+  width: 100%;
+  background-color: rgb(255, 255, 255);
+  font-size: 14px;
+}
+
+.tab{
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  background-color: rgb(255, 255, 255);
+  color: rgb(100,100,100);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tab:hover{
+  color: rgb(10, 10, 10);
+}
+
+.tabActive{
+  color: rgb(0, 0, 0);
+  font-weight: 600;
+}
+
+.tabLine{
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  margin: 0 10px;
+  background-color: transparent;
+}
+
+.tabLine.active{
+  background-color: rgb(100,100,100);
+  width: 30px;
+  transition: linear .2s;
+}
+
+.tabContent{
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  background-color: rgb(255, 255, 255);
+  font-size: 14px;
+}
+
+.tabContentItem{
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100%;
+  max-height: $list-item-max-height;
+  overflow: auto;
+  width: 100%;
+  background-color: rgb(255, 255, 255);
+  font-size: 14px;
+}
+
 .editorContainer {
   display: flex;
   flex: 2;
   height: 100%;
-  min-width: 500px;
+  min-width: 400px;
+  min-height: 500px;
   justify-content: flex-start;
   background-color: rgb(230, 230, 230);
-  box-sizing: inset 5px 5px 36px 4px rgba(0, 0, 0, 1);
+  box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
 }
+
 
 .listContainer {
   width: 100%;
@@ -68,7 +178,7 @@
 .listSubItem {
   width: 100%;
   min-height: 52px;
-  max-height: 200px;
+  max-height: $list-item-max-height;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -175,7 +285,9 @@
 }
 
 .canvas {
-  height: 60vh;
+  height: $canvas-height;
+  max-height: calc((100vw - 2*$editor-container-padding-h)*4/3);
+  max-width: calc(100vw - 2*$editor-container-padding-h);
   aspect-ratio: 3/4;
   background-color: white;
   box-shadow: 5px 5px 39px 4px rgba(255, 255, 255, 0.3);
@@ -199,5 +311,5 @@
   left: 0;
   right: 0;
   margin: 1em;
-  background-color: rgb(195,131,103);
+  background-color: rgb(195, 131, 103);
 }

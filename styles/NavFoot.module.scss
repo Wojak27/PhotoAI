@@ -1,7 +1,10 @@
 @import "variables.scss";
+
+$padding: 20px;
+
 .navbarContainer {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   background-color: #fff;
   border-bottom: 1px solid #e5e5e5;
@@ -9,6 +12,40 @@
   font-family: Redressed;
   font-size: 30px;
   color: rgb(130, 143, 154);
+  position: relative;
+}
+
+.navbarLeft {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  position: absolute;
+  display: flex;
+  gap: 0.5em;
+  padding-left: $padding;
+}
+
+.navText {
+  color: $color-primary;
+}
+.navItem:hover {
+  color: $color-primary-hover;
+  cursor: pointer;
+}
+
+.navbarMiddle {
+  position: absolute;
+  color: $color-primary;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100px; /* Need a specific value to work */
+}
+
+.navbarRight {
+  position: absolute;
+  right: 0;
+  padding-right: $padding;
 }
 
 .footerContainer {
