@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "../styles/Editor.module.scss";
 import { ListGroup } from "react-bootstrap";
 import image1 from "../images/image1.jpeg";
+import ImageDrop from "../components/image_drop";
 import {
   BsFillCartPlusFill,
   BsChevronRight,
@@ -25,7 +26,7 @@ const EditorComponent: React.FC<{}> = () => {
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer}>
         <div className={styles.canvas}>
-          <div className={styles.canvasImage}></div>
+          <ImageDrop isStyle={false} onImageDropped={() => {}} imageP={""} />
         </div>
       </div>
     </div>

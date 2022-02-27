@@ -1,24 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FileImageFilled,
-  PictureFilled,
-  DeleteFilled,
-} from "@ant-design/icons";
+import { AiFillDelete, AiFillPicture } from "react-icons/ai";
+import { BsCloudArrowDownFill } from "react-icons/bs";
 import css from "../styles/ImageDrop.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import styles from "../styles/Editor.module.scss";
+import { IoSparkles } from "react-icons/io5";
 
 const ImageDrop: React.FC<{
   isStyle: boolean;
   onImageDropped: Function;
-  image: string;
-}> = ({ isStyle, onImageDropped, image }) => {
+  imageP: string;
+}> = ({ isStyle, onImageDropped, imageP }) => {
   const [fileDropped, setFileDropped] = useState<boolean>(false);
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
+  const [image, setImage] = useState<string>(imageP);
 
   const inputChange = (file: any) => {
     setDragEnter(false);
     setFileDropped(true);
+    setImage(URL.createObjectURL(file));
     onImageDropped(file, URL.createObjectURL(file));
   };
   const onImageDrop = (e: any) => {
@@ -48,17 +49,18 @@ const ImageDrop: React.FC<{
   const onDragEnter = () => setDragEnter(true);
   const onDragExit = () => setDragEnter(false);
   const onMouseEnter = () => setImageHover(true);
-  const onMouseLeave = () => setImageHover(false);
+  const onMouseLeave = () => setDragEnter(false);
 
   return (
-    <div className={css.container}>
+    <div className={styles.canvasImage}>
       {!fileDropped ? (
         <div
-          className={`${css.dropContainer} ${dragEnter && css.dragEnter}`}
+          className={`${css.dropContainer} ${dragEnter ? css.dragEnter : ""}`}
           onDrop={onImageDrop}
           onDragOver={(e: any) => e.preventDefault()}
           onDragEnter={onDragEnter}
           onDragExit={onDragExit}
+          onDragLeave={onDragExit}
         >
           <input
             type="file"
@@ -82,11 +84,11 @@ const ImageDrop: React.FC<{
                 flexDirection: "column",
                 alignContent: "center",
                 gap: "1em",
-                color: "rgb(200,200,200)",
+                color: "rgb(250,250,250)",
               }}
             >
-              <PictureFilled
-                style={{ fontSize: "100px", color: "rgb(200,200,200)" }}
+              <AiFillPicture
+                style={{ fontSize: "100px", color: "rgb(250,250,250)" }}
               />
               {dragEnter ? (
                 <span>Drop your style here</span>
@@ -101,12 +103,12 @@ const ImageDrop: React.FC<{
                 flexDirection: "column",
                 alignContent: "center",
                 gap: "1em",
-                color: "rgb(200,200,200)",
+                color: "rgb(250,250,250)",
               }}
             >
               {/* @ts-ignore */}
-              <FontAwesomeIcon icon="fa-solid fa-id-badge"
-                style={{ fontSize: "100px", color: "rgb(200,200,200)" }}
+              <BsCloudArrowDownFill
+                style={{ fontSize: "4em", color: "rgb(250,250,250)" }}
               />
               {dragEnter ? (
                 <span>Drop the image here</span>
@@ -123,7 +125,18 @@ const ImageDrop: React.FC<{
           onMouseLeave={onMouseLeave}
         >
           <div className={css.imgHoverShadow} onClick={removeImage}>
-            <DeleteFilled style={{ color: "white", fontSize: "70px" }} />
+            <span className={css.imgHoverShadowButton}>
+              <span className={css.imageButtonContainer}>
+                <AiFillDelete style={{ color: "white", fontSize: "70px" }} />
+                <span>Delete</span>
+              </span>
+            </span>
+            <span className={css.imgHoverShadowButton}>
+              <span className={css.imageButtonContainer}>
+                <IoSparkles style={{ color: "white", fontSize: "70px" }} />
+                <span>Stylize</span>
+              </span>
+            </span>
           </div>
           <span style={{ display: "grid", placeItems: "center" }}>
             <img src={image} alt="" className={css.img} />
