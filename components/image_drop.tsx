@@ -1,20 +1,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AiFillDelete, AiFillPicture } from "react-icons/ai";
-import { BsCloudArrowDownFill } from "react-icons/bs";
+import {
+  BsCloudArrowDownFill,
+  BsExclamationCircle,
+  BsXCircle,
+  BsCheckCircle,
+} from "react-icons/bs";
 import css from "../styles/ImageDrop.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styles from "../styles/Editor.module.scss";
 import { IoSparkles } from "react-icons/io5";
+import { ToastContainer, toast } from "react-toastify";
 
 const ImageDrop: React.FC<{
   isStyle: boolean;
   onImageDropped: Function;
   imageP: string;
 }> = ({ isStyle, onImageDropped, imageP }) => {
+  const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(false);
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
   const [image, setImage] = useState<string>(imageP);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const inputChange = (file: any) => {
     setDragEnter(false);
@@ -38,11 +46,62 @@ const ImageDrop: React.FC<{
   const removeImage = () => {
     setFileDropped(false);
     onImageDropped("");
+    setNewDrop(true);
   };
+
+  const analyseImage = async () => {
+    require("@tensorflow/tfjs-backend-cpu");
+    require("@tensorflow/tfjs-backend-webgl");
+    const cocoSsd = require("@tensorflow-models/coco-ssd");
+
+    const img = imgRef.current;
+
+    // Load the model.
+    const model = await cocoSsd.load();
+
+    // Classify the image.
+    const predictions = await model.detect(img);
+
+    if (predictions.length > 0) {
+      console.log(predictions);
+      return Promise.resolve(predictions);
+    } else {
+      return Promise.reject("No object detected");
+    }
+  };
+
+  function capitalizeFirstLetter(string: string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
 
   useEffect(() => {
     if (image === "") {
       setFileDropped(false);
+    } else if (newDrop) {
+      toast.promise(analyseImage, {
+        pending: "Analysing image...",
+        success: {
+          render: ({ data }: any) => {
+            console.log(data);
+            return (
+              "Found: " +
+              data
+                ?.map((prediction: any) => {
+                  return capitalizeFirstLetter(prediction.class);
+                })
+                .join()
+            );
+          },
+          autoClose: 2000,
+          icon: <BsCheckCircle />,
+        },
+        error: {
+          render: "No objects found, are you sure you uploaded correct image?",
+          autoClose: 3000,
+          icon: <BsXCircle />,
+        },
+      });
+      setNewDrop(false);
     }
   }, [image]);
 
@@ -52,10 +111,10 @@ const ImageDrop: React.FC<{
   const onMouseLeave = () => setDragEnter(false);
 
   return (
-    <div className={styles.canvasImage}>
+    <div className={`${styles.canvasImage} ${fileDropped && styles.active}`}>
       {!fileDropped ? (
         <div
-          className={`${css.dropContainer} ${dragEnter ? css.dragEnter : ""}`}
+          className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ""}`}
           onDrop={onImageDrop}
           onDragOver={(e: any) => e.preventDefault()}
           onDragEnter={onDragEnter}
@@ -120,7 +179,7 @@ const ImageDrop: React.FC<{
         </div>
       ) : (
         <div
-          className={css.imageContainer}
+          className={`${css.imageContainer}`}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
@@ -139,10 +198,19 @@ const ImageDrop: React.FC<{
             </span>
           </div>
           <span style={{ display: "grid", placeItems: "center" }}>
-            <img src={image} alt="" className={css.img} />
+            <img src={image} alt="" className={css.img} ref={imgRef} />
           </span>
         </div>
       )}
+      <ToastContainer
+        position="top-center"
+        autoClose={2000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        draggable
+      />
     </div>
   );
 };

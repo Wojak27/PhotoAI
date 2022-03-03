@@ -313,3 +313,7 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
   margin: 1em;
   background-color: rgb(195, 131, 103);
 }
+
+.canvasImage.active{
+  background-color: rgb(255, 255, 255);
+}

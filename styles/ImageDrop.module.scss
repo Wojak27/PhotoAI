@@ -9,6 +9,9 @@
   right: 0;
   background-color: rgb(195, 131, 103);
 }
+.dropContainer.active{
+  background-color: white;
+}
 .dropContainer.resultContainer:hover {
   border: 1px dashed rgb(211, 214, 211);
 }
@@ -30,7 +33,18 @@
   width: 100%;
   display: grid;
   place-items: center;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  height: auto;
+  bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: rgb(195, 131, 103);
 }
+
+
 
 .resultImageContainer {
   position: relative;
