@@ -158,9 +158,9 @@ const ImageDrop: React.FC<{
           ) : (
             <span
               style={{
-                display: "flex",
-                flexDirection: "column",
-                alignContent: "center",
+                display: "grid",
+                placeItems: "center",
+                justifyContent: "center",
                 gap: "1em",
                 color: "rgb(250,250,250)",
               }}

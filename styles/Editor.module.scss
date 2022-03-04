@@ -3,10 +3,13 @@
 $list-item-max-height: 200px;
 $editor-container-padding-h: 2em;
 $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
+$properties-min-width: 350px;
+$canvas-ratio: 4/3;
 
 .container {
   width: 100%;
   height: calc(100vh - $header-height);
+  min-height: 500px;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -32,7 +35,7 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
   flex: 1;
   height: 100%;
   max-width: 400px;
-  min-width: 350px;
+  min-width: $properties-min-width;
   justify-content: flex-start;
   background-color: rgb(255, 255, 255);
   font-size: 14px;
@@ -133,7 +136,6 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
   flex: 2;
   height: 100%;
   min-width: 400px;
-  min-height: 500px;
   justify-content: flex-start;
   background-color: rgb(230, 230, 230);
   box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
@@ -286,9 +288,11 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
 
 .canvas {
   height: $canvas-height;
-  max-height: calc((100vw - 2*$editor-container-padding-h)*4/3);
+  max-height: calc((100vw - 2*$editor-container-padding-h)*$canvas-ratio - $properties-min-width * $canvas-ratio);
+  min-height: 400px;
   max-width: calc(100vw - 2*$editor-container-padding-h);
-  aspect-ratio: 3/4;
+  min-width: 300px;
+  aspect-ratio: 1/$canvas-ratio;
   background-color: white;
   box-shadow: 5px 5px 39px 4px rgba(255, 255, 255, 0.3);
   position: relative;
@@ -310,7 +314,7 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
   top: 0;
   left: 0;
   right: 0;
-  margin: 1em;
+  margin: min(2vw, 2vh);
   background-color: rgb(195, 131, 103);
 }
 
