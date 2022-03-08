@@ -21,14 +21,6 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
-    return [
-      {
-        source: "/(.*)",
-        destination: "https://localhost:5002/:path*",
-      },
-    ];
-  },
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
   },

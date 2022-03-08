@@ -51,6 +51,7 @@ const PropertiesMobileComponent: React.FC<{
       <div className={styles.tabContainer}>
         {items.map((item, index) => (
           <div
+            key={index}
             className={`${styles.tab} ${index === current && styles.tabActive}`}
             onClick={() => setCurrent(index)}
           >
