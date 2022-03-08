@@ -23,44 +23,64 @@
  * 
  */
 
-import {initializeApp} from "firebase/app";
+import * as firebase from "firebase/app";
 import "firebase/auth";
 import "firebase/firestore";
-import { logEvent, isSupported} from "firebase/analytics";
+import { logEvent, isSupported } from "firebase/analytics";
 import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
-import {getFunctions, connectFunctionsEmulator} from "firebase/functions";
+import firestore, {
+  connectFirestoreEmulator,
+  Firestore,
+  getFirestore,
+} from "firebase/firestore";
+import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
 
-const clientCredentials = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+import { initializeApp, getApps } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+
+export const createFirebaseApp = () => {
+  const clientCredentials = {
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  };
+
+  if (getApps().length <= 0) {
+    const app = initializeApp(clientCredentials);
+    // Check that `window` is in scope for the analytics module!
+    if (typeof window !== "undefined") {
+      // Enable analytics. https://firebase.google.com/docs/analytics/get-started
+      if ("measurementId" in clientCredentials) {
+        getAnalytics();
+      }
+    }
+    return app;
+  }
 };
 
-function initFirebase() {
-    if (typeof window !== undefined) {
-        initializeApp(clientCredentials);
-        console.log("Firebase has been init successfully");
-    }
-}
-
-const app = initializeApp(clientCredentials);
 const db = getDB();
 const auth = getAuthentication();
 const functions = getCloudFunctions();
 
-function getDB() {
-  const db = getFirestore();
-  if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-    connectFirestoreEmulator(db, "localhost", 8081);
-    console.log("Use Emulator DB");
+export function getDB(): Firestore {
+  const d: Firestore = getFirestore();
+  try {
+    if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
+      connectFirestoreEmulator(d, "localhost", 8081);
+      console.log("Use Emulator DB");
+    } else {
+      console.log("Use Real DB");
+    }
+  } catch (err) {
+    console.log("Emulator already running");
   }
 
-  return db;
+  return d;
 }
 function getAuthentication() {
   const auth = getAuth();
@@ -73,7 +93,7 @@ function getAuthentication() {
 }
 
 function getCloudFunctions() {
-  const functions = getFunctions(app, 'europe-west3');
+  const functions = getFunctions(firebase.getApp(), "europe-west3");
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
     connectFunctionsEmulator(functions, "localhost", 5001);
     console.log("Use Emulator Functions");
@@ -97,4 +117,4 @@ const getFirebaseToken = (): Promise<any> => {
     });
 };
 
-export { db, auth, functions,logEvent, isSupported, getFirebaseToken, initFirebase };
+export { db, auth, functions, getFirebaseToken };

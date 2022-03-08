@@ -5,22 +5,65 @@ import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { doc, getDoc, collection, getFirestore } from "firebase/firestore";
-import { db } from "../../lib/firebase/firebaseConfig";
+import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
+
+export async function getServerSideProps(context: any) {
+  const { id, cookieid } = context.query;
+  createFirebaseApp();
+
+  // The id needs to be included within those props
+  const modes: Array<string> = ["full", "bg", "text"];
+  if (!modes.includes(id as string)) {
+    return {
+      notFound: true,
+    };
+  }
+
+  // TODO: If there is an already started session, get user data
+  // TODO: if there is no session, start a new editor with default settings
+  const docRef = doc(getDB(), "defaultEditorSettings", id as string);
+  const docSnap = await getDoc(docRef);
+  console.log(docSnap.data());
+
+  if (!docSnap.exists()) {
+    return {
+      notFound: true,
+    };
+  }
+
+  return {
+    props: { editorSettings: docSnap.data() }, // will be passed to the page component as props
+  };
+}
 
 const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter();
-  const init = async () => {
-    const { id } = router.query;
-    console.log("DB", db);
-    console.log("ID", id);
-    const docSnapshot = await getDoc(doc(db, "defaultEditorSettings", "bg"));
-    console.log(docSnapshot.data());
-    // const docSnap = await getDoc(docRef);
-  };
-  useEffect(() => {
-    init();
-  }, []);
   console.log("Editor: ", editorSettings);
+
+  const getItems = () => {
+    let items: any = [];
+    for (const [key, value] of Object.entries(editorSettings)) {
+      console.log(`${key}: ${value}`);
+      let obj = {
+        title: key,
+        children: Array.isArray(value)
+          ? value.map((child: any, indexc: number) => {
+              return (
+                <div key={`${indexc}`} className={styles.listSubItem}>
+                  {child}
+                </div>
+              );
+            })
+          : value,
+      };
+      items.push(obj);
+    }
+    return items;
+  };
+
+  console.log("Editor: ", editorSettings);
+
+  /*
   const items = [
     {
       title: "Title1",
@@ -101,40 +144,14 @@ const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
         </div>,
       ],
     },
-  ];
+  ];*/
+
   return (
     <div className={styles.container}>
       <EditorComponent />
-      <PropertiesComponent items={items} />
+      <PropertiesComponent items={getItems()} />
     </div>
   );
 };
-
-// export async function getServerSideProps(context: any) {
-//   const { id, cookieid } = context.query;
-
-//   // The id needs to be included within those props
-//   const modes: Array<string> = ["full", "bg", "text"];
-//   if (!modes.includes(id as string)) {
-//     return {
-//       notFound: true,
-//     };
-//   }
-
-//   // TODO: If there is an already started session, get user data
-//   // TODO: if there is no session, start a new editor with default settings
-//   const docRef = doc(getDB(), "defaultEditorSettings", id);
-//   const docSnap = await getDoc(docRef);
-
-//   if (!docSnap.exists()) {
-//     return {
-//       notFound: true,
-//     };
-//   }
-
-//   return {
-//     props: { editorSettings: docSnap.data() }, // will be passed to the page component as props
-//   };
-// }
 
 export default Editor;
