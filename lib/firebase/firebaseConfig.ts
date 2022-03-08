@@ -23,13 +23,13 @@
  * 
  */
 
-import firebase from "firebase/compat/app";
-import "firebase/compat/auth";
-import "firebase/compat/firestore";
-import { getAnalytics, logEvent, isSupported, Analytics } from "firebase/analytics";
+import {initializeApp} from "firebase/app";
+import "firebase/auth";
+import "firebase/firestore";
+import { logEvent, isSupported} from "firebase/analytics";
 import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
-import { connectFirestoreEmulator } from "firebase/firestore";
-import {getFunctions, connectFunctionsEmulator, Functions} from "firebase/functions";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
+import {getFunctions, connectFunctionsEmulator} from "firebase/functions";
 
 const clientCredentials = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -41,27 +41,23 @@ const clientCredentials = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-let db: firebase.firestore.Firestore;
-let auth: Auth;
-let functions:Functions;
-let analytics: Analytics;
-
-if (!firebase.apps.length) {
-  firebase.initializeApp(clientCredentials);
-  db = getDB();
-  auth = getAuthentication();
-  functions = getCloudFunctions();
-  isSupported().then(() => {
-    analytics = getAnalytics();
-  }).catch((e) => {
-    console.warn("Analytics not supported");
-  });
+function initFirebase() {
+    if (typeof window !== undefined) {
+        initializeApp(clientCredentials);
+        console.log("Firebase has been init successfully");
+    }
 }
 
-export function getDB() {
-  const db = firebase.firestore();
+const app = initializeApp(clientCredentials);
+const db = getDB();
+const auth = getAuthentication();
+const functions = getCloudFunctions();
+
+function getDB() {
+  const db = getFirestore();
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-    connectFirestoreEmulator(db, "localhost", 8080);
+    connectFirestoreEmulator(db, "localhost", 8081);
+    console.log("Use Emulator DB");
   }
 
   return db;
@@ -69,6 +65,7 @@ export function getDB() {
 function getAuthentication() {
   const auth = getAuth();
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
+    console.log("Use Emulator Auth");
     connectAuthEmulator(auth, "http://localhost:9099");
   }
 
@@ -76,10 +73,10 @@ function getAuthentication() {
 }
 
 function getCloudFunctions() {
-  const functions = getFunctions(firebase.app(), 'europe-west3');
+  const functions = getFunctions(app, 'europe-west3');
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
     connectFunctionsEmulator(functions, "localhost", 5001);
-    console.info("Use Emulator Functions");
+    console.log("Use Emulator Functions");
   }
 
   return functions;
@@ -95,11 +92,9 @@ const getFirebaseToken = (): Promise<any> => {
       };
     })
     .catch((err: any) => {
-      console.error("getFirebaseToken error: ", err);
+      console.log("getFirebaseToken error: ", err);
       return Promise.reject({ status: 403 });
     });
 };
 
-export { db, auth, functions, analytics, logEvent, isSupported, getFirebaseToken };
-export default firebase;
-
+export { db, auth, functions,logEvent, isSupported, getFirebaseToken, initFirebase };

@@ -4,20 +4,22 @@ import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
-import firebase,{ getDB } from "../../helpers/firebaseconfig";
-import { doc, getDoc, getFirestore, collection } from "firebase/firestore";
+import { doc, getDoc, collection, getFirestore } from "firebase/firestore";
+import { db } from "../../lib/firebase/firebaseConfig";
 
 const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter();
-  const init = async() => {
-    const {id} = router.query;
-    const docRef = doc(getDB(), "defaultEditorSettings", [id]);
-    console.log(docRef);
+  const init = async () => {
+    const { id } = router.query;
+    console.log("DB", db);
+    console.log("ID", id);
+    const docSnapshot = await getDoc(doc(db, "defaultEditorSettings", "bg"));
+    console.log(docSnapshot.data());
     // const docSnap = await getDoc(docRef);
   };
-  useEffect(()=>{
+  useEffect(() => {
     init();
-  },[])
+  }, []);
   console.log("Editor: ", editorSettings);
   const items = [
     {

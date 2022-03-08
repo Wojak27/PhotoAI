@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
@@ -36,7 +35,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-=======
 # Logs
 logs
 *.log
@@ -141,4 +139,5 @@ dist
 
 # TernJS port file
 .tern-port
->>>>>>> d6459496d022295df3f7c4a7730d52f869f21b7f
+
+package-lock.json
