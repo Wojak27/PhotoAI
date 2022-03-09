@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, FC } from "react";
 import { NextPage } from "next";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
@@ -38,7 +38,6 @@ export async function getServerSideProps(context: any) {
 
 const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter();
-  console.log("Editor: ", editorSettings);
 
   const getItems = () => {
     let items: any = [];
@@ -46,15 +45,25 @@ const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
       console.log(`${key}: ${value}`);
       let obj = {
         title: key,
-        children: Array.isArray(value)
-          ? value.map((child: any, indexc: number) => {
-              return (
-                <div key={`${indexc}`} className={styles.listSubItem}>
-                  {child}
-                </div>
-              );
-            })
-          : value,
+        children: (
+          <ItemHolder>
+            <>
+              {Array.isArray(value)
+                ? value.map((child: any, indexc: number) => {
+                    return (
+                      // <div key={`${indexc}`} className={styles.listSubItem}>
+                      //   {child}
+                      // </div>
+                      <ImageHolder
+                        imageUrl={"https://picsum.photos/100/100"}
+                        onClick={() => {}}
+                      />
+                    );
+                  })
+                : value}
+            </>
+          </ItemHolder>
+        ),
       };
       items.push(obj);
     }
@@ -63,94 +72,27 @@ const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
 
   console.log("Editor: ", editorSettings);
 
-  /*
-  const items = [
-    {
-      title: "Title1",
-      children: [
-        <div key="1" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="2" className={styles.listSubItem}>
-          Test test
-        </div>,
-      ],
-    },
-    {
-      title: "General",
-      children: [
-        <div key="3" className={styles.listSubItem}>
-          Test test
-        </div>,
-      ],
-    },
-    {
-      title: "General",
-      children: [
-        <div key="4" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="5" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="6" className={styles.listSubItem}>
-          Test test
-        </div>,
-      ],
-    },
-    {
-      title: "General",
-      children: [
-        <div key="7" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="8" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="9" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="10" className={styles.listSubItem}>
-          Test test
-        </div>,
-      ],
-    },
-    {
-      title: "General",
-      children: [
-        <div key="11" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="12" className={styles.listSubItem}>
-          Test test2
-        </div>,
-        <div key="13" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="14" className={styles.listSubItem}>
-          Test test2
-        </div>,
-        <div key="15" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="16" className={styles.listSubItem}>
-          Test test2
-        </div>,
-        <div key="17" className={styles.listSubItem}>
-          Test test
-        </div>,
-        <div key="18" className={styles.listSubItem}>
-          Test test2
-        </div>,
-      ],
-    },
-  ];*/
-
   return (
     <div className={styles.container}>
       <EditorComponent />
       <PropertiesComponent items={getItems()} />
     </div>
+  );
+};
+
+const ItemHolder: FC<{ children?: any }> = ({ children }) => {
+  return <div className={styles.editorItemContent}>{children}</div>;
+};
+
+const ImageHolder: FC<{ imageUrl: string; onClick: () => void }> = ({
+  imageUrl,
+  onClick,
+}) => {
+  return (
+    <div
+      className={`${styles.prefImageHolder} `}
+      style={{ backgroundImage: `url(${imageUrl})` }}
+    ></div>
   );
 };
 
