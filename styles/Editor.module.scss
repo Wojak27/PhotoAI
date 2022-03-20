@@ -365,7 +365,7 @@ $canvas-ratio: 4/3;
 }
 
 .prefImageHolder.active{
-  background-color: rgb(255, 255, 255);
+  border: 3px solid rgb(223, 248, 0);
 }
 .prefImageHolder.active:hover{
   background-color: rgb(255, 255, 255);

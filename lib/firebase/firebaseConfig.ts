@@ -51,7 +51,7 @@ export const createFirebaseApp = () => {
   };
 
   if (getApps().length <= 0) {
-    const app = initializeApp(clientCredentials);
+    initializeApp(clientCredentials);
     // Check that `window` is in scope for the analytics module!
     if (typeof window !== "undefined") {
       // Enable analytics. https://firebase.google.com/docs/analytics/get-started
@@ -59,7 +59,6 @@ export const createFirebaseApp = () => {
         getAnalytics();
       }
     }
-    return app;
   }
 };
 
@@ -68,6 +67,7 @@ const auth = getAuthentication();
 const functions = getCloudFunctions();
 
 export function getDB(): Firestore {
+  createFirebaseApp();
   const d: Firestore = getFirestore();
   try {
     if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {

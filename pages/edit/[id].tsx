@@ -4,16 +4,38 @@ import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
-import { doc, getDoc, collection, getFirestore } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  collection,
+  getFirestore,
+  setDoc,
+} from "firebase/firestore";
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
+import { v1 as uuidv1 } from "uuid";
 
 export async function getServerSideProps(context: any) {
-  const { id, cookieid } = context.query;
+  const { id, projectID } = context.query;
   createFirebaseApp();
 
-  // The id needs to be included within those props
-  const modes: Array<string> = ["full", "bg", "text"];
-  if (!modes.includes(id as string)) {
+  let docRef:any = null;
+
+  if(projectID){
+    // project exists, get it from firestore
+    docRef = doc(getDB(), "userEditorSettings", projectID);
+  }else{
+    // project needst to be initiated
+
+    // TODO: Fetch the values from firestore
+    const modes: Array<string> = ["full", "bg", "text"];
+    if (!modes.includes(id as string)) {
+      return {
+        notFound: true,
+      };
+    }
+    docRef = doc(getDB(), "defaultEditorSettings", id as string);
+  }
+  if (!docRef) {
     return {
       notFound: true,
     };
@@ -21,7 +43,6 @@ export async function getServerSideProps(context: any) {
 
   // TODO: If there is an already started session, get user data
   // TODO: if there is no session, start a new editor with default settings
-  const docRef = doc(getDB(), "defaultEditorSettings", id as string);
   const docSnap = await getDoc(docRef);
   console.log(docSnap.data());
 
@@ -32,43 +53,102 @@ export async function getServerSideProps(context: any) {
   }
 
   return {
-    props: { editorSettings: docSnap.data() }, // will be passed to the page component as props
+    props: { editorSettings: docSnap.data(), fromCookie: projectID ? projectID : false }, // will be passed to the page component as props
   };
 }
 
-const Editor: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
+// editorSettings contains the default settings for the editor if the project is newly initialized
+// if the project is already initialized, the settings with the user choices are loaded
+
+const Editor: NextPage<{
+  editorSettings: any;
+  fromCookie: boolean | string;
+}> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
 
+  const [editorSettingsState, setEditorSettingsState] =
+    useState(editorSettings);
+  const [projectID, setProjectID] = useState<string| boolean >(fromCookie);
+
+  const selectionOnClicked = (key:any, indexc: number) => {
+    // TODO: implement the model inference before you set the state to the new selection
+    // make a request to the backend to get the model inference
+    console.log("Selection clicked");
+    setEditorSettingsState((p: any) => {
+      let temp = Object.assign({}, p);
+      temp[key].selected = indexc;
+      saveUserSettings(projectID, temp);
+      return temp;
+    });
+    // TODO: update firebase settings
+    // update firebase object
+  };
   const getItems = () => {
     let items: any = [];
-    for (const [key, value] of Object.entries(editorSettings)) {
+    for (const [key, value] of Object.entries(editorSettings) as any) {
       console.log(`${key}: ${value}`);
-      let obj = {
-        title: key,
-        children: (
-          <ItemHolder>
-            <>
-              {Array.isArray(value)
-                ? value.map((child: any, indexc: number) => {
-                    return (
-                      // <div key={`${indexc}`} className={styles.listSubItem}>
-                      //   {child}
-                      // </div>
-                      <ImageHolder
-                        imageUrl={"https://picsum.photos/100/100"}
-                        onClick={() => {}}
-                      />
-                    );
-                  })
-                : value}
-            </>
-          </ItemHolder>
-        ),
-      };
+      let obj = {};
+      if (value.type === "selection") {
+        obj = {
+          title: key,
+          children: (
+            <ItemHolder>
+              <>
+                {value.options.map((child: any, indexc: number) => {
+                  return (
+                    // <div key={`${indexc}`} className={styles.listSubItem}>
+                    //   {child}
+                    // </div>
+                    <ImageHolder
+                      imageUrl={"https://picsum.photos/100/100"}
+                      onClick={() => {selectionOnClicked(key, indexc)}}
+                      key={`${indexc}`}
+                      selected={editorSettingsState[key].selected === indexc}
+                    />
+                  );
+                })}
+              </>
+            </ItemHolder>
+          ),
+        };
+      }
+      else if(value.type === "text"){
+        obj = {
+          title: key,
+          children: (
+            <ItemHolder>
+              {value}
+            </ItemHolder>
+          ),
+        };
+      }
+      else if(value.type === "range"){
+      }else if(value.type === "range_array"){
+      }
+      if (!obj) continue;
       items.push(obj);
     }
     return items;
   };
+
+
+  const saveUserSettings = async (id:any, settings:any) => {
+
+    await setDoc(doc(getDB(), "userEditorSettings", id), settings);
+  };
+
+  useEffect(() => {
+
+    if(fromCookie) return;
+
+    console.log("Create new project");
+    // create id for the new project
+    const id = uuidv1();
+    setProjectID(id);
+    // save the project settings in the firestore
+    saveUserSettings(id, editorSettings);
+
+  }, []);
 
   console.log("Editor: ", editorSettings);
 
@@ -84,14 +164,16 @@ const ItemHolder: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContent}>{children}</div>;
 };
 
-const ImageHolder: FC<{ imageUrl: string; onClick: () => void }> = ({
-  imageUrl,
-  onClick,
-}) => {
+const ImageHolder: FC<{
+  imageUrl: string;
+  onClick: () => void;
+  selected: boolean;
+}> = ({ imageUrl, onClick, selected }) => {
   return (
     <div
-      className={`${styles.prefImageHolder} `}
+      className={`${styles.prefImageHolder} ${selected && styles.active}`}
       style={{ backgroundImage: `url(${imageUrl})` }}
+      onClick={onClick}
     ></div>
   );
 };

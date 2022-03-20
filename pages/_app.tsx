@@ -5,16 +5,18 @@ import { fab } from "@fortawesome/free-brands-svg-icons";
 import "react-toastify/dist/ReactToastify.css";
 import { faCheckSquare, faCoffee } from "@fortawesome/free-solid-svg-icons";
 import Layout from "../components/page_layout";
-import 'antd/dist/antd.css'; // or 'antd/dist/antd.less'
-import firebaseApp from "../lib/firebase/firebaseConfig";
+import "antd/dist/antd.css"; // or 'antd/dist/antd.less'
+import { CookiesProvider } from "react-cookie";
 
 library.add(fab, faCheckSquare, faCoffee);
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <Layout>
-      <Component {...pageProps} />
-    </Layout>
+    <CookiesProvider>
+      <Layout>
+        <Component {...pageProps} />
+      </Layout>
+    </CookiesProvider>
   );
 }
 
