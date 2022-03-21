@@ -4,6 +4,7 @@ import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
+import {AiOutlineCheck} from "react-icons/ai";
 import {
   doc,
   getDoc,
@@ -174,7 +175,9 @@ const ImageHolder: FC<{
       className={`${styles.prefImageHolder} ${selected && styles.active}`}
       style={{ backgroundImage: `url(${imageUrl})` }}
       onClick={onClick}
-    ></div>
+    >
+      { selected &&  <AiOutlineCheck color={"white"} style={{zIndex:"1000", height:"40%", width:"40%"}}/>}
+    </div>
   );
 };
 
