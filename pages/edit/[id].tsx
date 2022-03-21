@@ -4,7 +4,8 @@ import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
-import {AiOutlineCheck} from "react-icons/ai";
+import { AiOutlineCheck } from "react-icons/ai";
+import { PopoverPicker } from "../../components/PopoverPicker";
 import {
   doc,
   getDoc,
@@ -19,12 +20,12 @@ export async function getServerSideProps(context: any) {
   const { id, projectID } = context.query;
   createFirebaseApp();
 
-  let docRef:any = null;
+  let docRef: any = null;
 
-  if(projectID){
+  if (projectID) {
     // project exists, get it from firestore
     docRef = doc(getDB(), "userEditorSettings", projectID);
-  }else{
+  } else {
     // project needst to be initiated
 
     // TODO: Fetch the values from firestore
@@ -54,7 +55,10 @@ export async function getServerSideProps(context: any) {
   }
 
   return {
-    props: { editorSettings: docSnap.data(), fromCookie: projectID ? projectID : false }, // will be passed to the page component as props
+    props: {
+      editorSettings: docSnap.data(),
+      fromCookie: projectID ? projectID : false,
+    }, // will be passed to the page component as props
   };
 }
 
@@ -69,9 +73,9 @@ const Editor: NextPage<{
 
   const [editorSettingsState, setEditorSettingsState] =
     useState(editorSettings);
-  const [projectID, setProjectID] = useState<string| boolean >(fromCookie);
+  const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
 
-  const selectionOnClicked = (key:any, indexc: number) => {
+  const selectionOnClicked = (key: any, indexc: number) => {
     // TODO: implement the model inference before you set the state to the new selection
     // make a request to the backend to get the model inference
     console.log("Selection clicked");
@@ -102,9 +106,12 @@ const Editor: NextPage<{
                     // </div>
                     <ImageHolder
                       imageUrl={"https://picsum.photos/100/100"}
-                      onClick={() => {selectionOnClicked(key, indexc)}}
+                      onClick={() => {
+                        selectionOnClicked(key, indexc);
+                      }}
                       key={`${indexc}`}
                       selected={editorSettingsState[key].selected === indexc}
+                      title={child}
                     />
                   );
                 })}
@@ -112,19 +119,48 @@ const Editor: NextPage<{
             </ItemHolder>
           ),
         };
-      }
-      else if(value.type === "text"){
+      } else if (value.type === "colors") {
+        console.log("colors");
         obj = {
           title: key,
           children: (
             <ItemHolder>
-              {value}
+              <>
+                {Object.entries(value.options).map(
+                  ([keyv, value]: any, indexc: number) => {
+                    console.log(`${keyv}: ${value}`);
+                    return (
+                      <div
+                        className={styles.imageSelectHolder}
+                        key={`${indexc}`}
+                      >
+                        <PopoverPicker
+                          color={
+                            editorSettingsState[key]["options"][keyv].color
+                          }
+                          onChange={(color: any) => {
+                            setEditorSettingsState((p: any) => {
+                              let temp = Object.assign({}, p);
+                              temp[key]["options"][keyv].color = color;
+                              return temp;
+                            });
+                          }}
+                          onClose ={
+                            (color:string) => {
+                              
+                              saveUserSettings(projectID, editorSettingsState);
+                            }
+                          }
+                        />
+                        <span>{keyv}</span>
+                      </div>
+                    );
+                  }
+                )}
+              </>
             </ItemHolder>
           ),
         };
-      }
-      else if(value.type === "range"){
-      }else if(value.type === "range_array"){
       }
       if (!obj) continue;
       items.push(obj);
@@ -132,15 +168,12 @@ const Editor: NextPage<{
     return items;
   };
 
-
-  const saveUserSettings = async (id:any, settings:any) => {
-
+  const saveUserSettings = async (id: any, settings: any) => {
     await setDoc(doc(getDB(), "userEditorSettings", id), settings);
   };
 
   useEffect(() => {
-
-    if(fromCookie) return;
+    if (fromCookie) return;
 
     console.log("Create new project");
     // create id for the new project
@@ -148,7 +181,6 @@ const Editor: NextPage<{
     setProjectID(id);
     // save the project settings in the firestore
     saveUserSettings(id, editorSettings);
-
   }, []);
 
   console.log("Editor: ", editorSettings);
@@ -169,14 +201,25 @@ const ImageHolder: FC<{
   imageUrl: string;
   onClick: () => void;
   selected: boolean;
-}> = ({ imageUrl, onClick, selected }) => {
+  title?: string;
+}> = ({ imageUrl, onClick, selected, title }) => {
   return (
-    <div
-      className={`${styles.prefImageHolder} ${selected && styles.active}`}
-      style={{ backgroundImage: `url(${imageUrl})` }}
-      onClick={onClick}
-    >
-      { selected &&  <AiOutlineCheck color={"white"} style={{zIndex:"1000", height:"40%", width:"40%"}}/>}
+    <div className={styles.imageSelectHolder}>
+      <div
+        className={`${styles.prefImageHolder} ${selected && styles.active}`}
+        style={{ backgroundImage: `url(${imageUrl})` }}
+        onClick={onClick}
+      >
+        {selected && (
+          <AiOutlineCheck
+            color={"white"}
+            style={{ zIndex: "1000", height: "40%", width: "40%" }}
+          />
+        )}
+      </div>
+      <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+        {title && <span>{title}</span>}
+      </span>
     </div>
   );
 };
