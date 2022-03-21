@@ -97,7 +97,7 @@ const Editor: NextPage<{
         obj = {
           title: key,
           children: (
-            <ItemHolder>
+            <ItemHolderHorizontal>
               <>
                 {value.options.map((child: any, indexc: number) => {
                   return (
@@ -116,7 +116,7 @@ const Editor: NextPage<{
                   );
                 })}
               </>
-            </ItemHolder>
+            </ItemHolderHorizontal>
           ),
         };
       } else if (value.type === "colors") {
@@ -124,7 +124,7 @@ const Editor: NextPage<{
         obj = {
           title: key,
           children: (
-            <ItemHolder>
+            <ItemHolderHorizontal>
               <>
                 {Object.entries(value.options).map(
                   ([keyv, value]: any, indexc: number) => {
@@ -145,12 +145,9 @@ const Editor: NextPage<{
                               return temp;
                             });
                           }}
-                          onClose ={
-                            (color:string) => {
-                              
-                              saveUserSettings(projectID, editorSettingsState);
-                            }
-                          }
+                          onClose={(color: string) => {
+                            saveUserSettings(projectID, editorSettingsState);
+                          }}
                         />
                         <span>{keyv}</span>
                       </div>
@@ -158,7 +155,46 @@ const Editor: NextPage<{
                   }
                 )}
               </>
-            </ItemHolder>
+            </ItemHolderHorizontal>
+          ),
+        };
+      } else if (value.type === "texts") {
+        obj = {
+          title: key,
+          children: (
+            <ItemHolderVertical>
+              <>
+                {Object.entries(value.options).map(
+                  ([keyv, valuev]: any, indexc: number) => {
+                    console.log(`${keyv}: ${valuev}`);
+                    return (
+                      <div className={styles.textsContainer}>
+                        <span>{keyv}</span>
+                        <input
+                          className={`${
+                            valuev.type === "short"
+                              ? styles.textShort
+                              : styles.textLong
+                          }`}
+                          type="text"
+                          value={valuev.text}
+                          onChange={(e: any) => {
+                            setEditorSettingsState((p: any) => {
+                              let temp = Object.assign({}, p);
+                              temp[key]["options"][keyv].text = e.target.value;
+                              return temp;
+                            });
+                          }}
+                          onBlur={(e: any) => {
+                            saveUserSettings(projectID, editorSettingsState);
+                          }}
+                        />
+                      </div>
+                    );
+                  }
+                )}
+              </>
+            </ItemHolderVertical>
           ),
         };
       }
@@ -193,8 +229,12 @@ const Editor: NextPage<{
   );
 };
 
-const ItemHolder: FC<{ children?: any }> = ({ children }) => {
+const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContent}>{children}</div>;
+};
+
+const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
+  return <div className={styles.editorItemContentVertical}>{children}</div>;
 };
 
 const ImageHolder: FC<{

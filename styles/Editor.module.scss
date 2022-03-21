@@ -6,6 +6,11 @@ $canvas-height: calc(90vh - $header-height - 2*$editor-container-padding-h);
 $properties-min-width: 350px;
 $canvas-ratio: 4/3;
 
+$input-background-color: rgb(245, 245, 245);
+$input-color: rgb(82, 82, 82);
+$input-border: 1px solid rgb(200, 200, 200);
+$input-border-focus: 3px solid rgb(17, 41, 63);
+
 .container {
   width: 100%;
   height: calc(100vh - $header-height);
@@ -331,6 +336,16 @@ $canvas-ratio: 4/3;
   padding-bottom: 10px;
 }
 
+.editorItemContentVertical{
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  width: 100%;
+}
+
 .prefImageHolder{
   position: relative;
   display:grid;
@@ -391,4 +406,36 @@ span.titleHolder{
 
 span.titleHolder.active{
   font-weight: 800;
+}
+
+div.textsContainer{
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
+.textShort{
+  border-radius: 7px;
+  background-color: $input-background-color;
+  color: $input-color;
+  padding: 5px;
+  border: $input-border;
+}
+
+.textLong{
+  border-radius: 7px;
+  background-color: $input-background-color;
+  color: $input-color;
+  padding: 5px;
+  border: $input-border;
+  max-lines: 3;
+}
+
+.textLong:focus{
+  outline: $input-border-focus;
+}
+
+.textShort:focus{
+  outline: $input-border-focus;
 }
