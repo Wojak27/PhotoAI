@@ -57,8 +57,8 @@ const TheBird: NextPage = () => {
           <button className="btn btn-primary">Print to PDF!</button>
         )}
       />
-      <PopoverPicker color={color} onChange={setColor} />
-      <PopoverPicker color={textColor} onChange={setTextColor} />
+      <PopoverPicker color={color} onChange={setColor}  onClose={}/>
+      <PopoverPicker color={textColor} onChange={setTextColor} onClose={}/>
       <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
         <Form.Label>Repeating text</Form.Label>
         <Form.Control

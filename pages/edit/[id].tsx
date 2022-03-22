@@ -6,6 +6,7 @@ import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { AiOutlineCheck } from "react-icons/ai";
 import { PopoverPicker } from "../../components/PopoverPicker";
+import { Slider } from "antd";
 import {
   doc,
   getDoc,
@@ -74,17 +75,32 @@ const Editor: NextPage<{
   const [editorSettingsState, setEditorSettingsState] =
     useState(editorSettings);
   const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const selectionOnClicked = (key: any, indexc: number) => {
+  const getServerSideContent = (key:string, modelName:string):Promise<any> => {
+    setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
+    const timerPromise = new Promise((resolve, reject) => {
+      setTimeout(() => {
+        setIsLoading(false);
+        resolve("hello");
+      }, 2000);
+    });
+    return timerPromise;
+  }
+  
+  const selectionOnClicked = async(key: any, indexc: number) => {
     // make a request to the backend to get the model inference
     console.log("Selection clicked");
     setEditorSettingsState((p: any) => {
       let temp = Object.assign({}, p);
       temp[key].selected = indexc;
-      saveUserSettings(projectID, temp);
       return temp;
     });
+    if (key === "segmentation" || key === "style"){
+      await getServerSideContent(key, editorSettingsState[key][indexc]);
+    }
+    saveUserSettings(projectID, editorSettingsState);
     // TODO: update firebase settings
     // update firebase object
   };
@@ -197,6 +213,45 @@ const Editor: NextPage<{
             </ItemHolderVertical>
           ),
         };
+      } else if (value.type === "ranges") {
+        obj = {
+          title: key,
+          children: (
+            <ItemHolderVertical>
+              <>
+                {Object.entries(value.options).map(
+                  ([keyv, valuev]: any, indexc: number) => {
+                    console.log(`${keyv}: ${valuev}`);
+                    return (
+                      <div className={styles.textsContainer}>
+                        <span>{keyv}</span>
+                        <Slider
+                          defaultValue={valuev.value}
+                          onChange={(e: any) => {
+                            setEditorSettingsState((p: any) => {
+                              let temp = Object.assign({}, p);
+                              temp[key]["options"][keyv].value = e;
+                              return temp;
+                            });
+                          }}
+                          onAfterChange={(e: any) => {
+                            saveUserSettings(projectID, editorSettingsState);
+                          }}
+                          trackStyle={{
+                            backgroundColor: valuev.color ? valuev.color : "#0C37F6",
+                          }}
+                          min={valuev.min}
+                          max={valuev.max}
+                          step={valuev.step}
+                        />
+                      </div>
+                    );
+                  }
+                )}
+              </>
+            </ItemHolderVertical>
+          ),
+        };
       }
       if (!obj) continue;
       items.push(obj);
@@ -223,7 +278,7 @@ const Editor: NextPage<{
 
   return (
     <div className={styles.container}>
-      <EditorComponent />
+      <EditorComponent isLoading={isLoading}/>
       <PropertiesComponent items={getItems()} />
     </div>
   );
