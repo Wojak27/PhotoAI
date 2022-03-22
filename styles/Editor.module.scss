@@ -498,6 +498,7 @@ div.textsContainer{
 	overflow: hidden;
   box-sizing: border-box;
   padding: 2rem;
+  animation: fadeIn 0.200s ease-in-out forwards;
 	
 	&::before {
     box-sizing: border-box;
@@ -508,6 +509,7 @@ div.textsContainer{
 		top: -50%;
 		width: 200%;
 		height: 200%;
+    transition: linear all 0.5s;
 		background-color: #399953;
 		background-repeat: no-repeat;
 		background-size: 50% 50%, 50% 50%;

@@ -125,7 +125,7 @@ const ImageEditor: React.FC<ImageProps> = ({
       ref={containerRef}
     >
       {isLoading && (
-        <div className={`${isLoading && styles.loading}`}>
+        <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {" "}
           <span className={styles.loadingText}>Loading ...</span>
         </div>
