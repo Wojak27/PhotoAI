@@ -1,13 +1,27 @@
-import React , { useState } from 'react';
+import React, { useState, useRef } from "react";
+import { EditorMode } from "types/componentTypes";
 import styles from "../styles/Editor.module.scss";
-import ImageDrop from './image_drop';
+import ImageEditor from "./image_editor";
 
-const EditorComponent: React.FC<{isLoading?: boolean}> = ({isLoading}) => {
+interface EditorProps {
+  mode: EditorMode;
+  isLoading?: boolean;
+  state?: any;
+}
+
+const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state }) => {
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer}>
         <div className={`${styles.canvas} ${isLoading && styles.frameLoading}`}>
-          <ImageDrop isStyle={false} onImageDropped={() => {}} imageP={""} isLoading={isLoading} />
+          <ImageEditor
+            mode={mode}
+            isStyle={false}
+            onImageDropped={() => {}}
+            imageP={""}
+            isLoading={isLoading}
+            state={state}
+          />
         </div>
       </div>
     </div>

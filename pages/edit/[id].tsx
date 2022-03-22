@@ -16,6 +16,8 @@ import {
 } from "firebase/firestore";
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
 import { v1 as uuidv1 } from "uuid";
+import { route } from "next/dist/server/router";
+import { EditorMode } from "types/componentTypes";
 
 export async function getServerSideProps(context: any) {
   const { id, projectID } = context.query;
@@ -77,7 +79,10 @@ const Editor: NextPage<{
   const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const getServerSideContent = (key:string, modelName:string):Promise<any> => {
+  const getServerSideContent = (
+    key: string,
+    modelName: string
+  ): Promise<any> => {
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
     const timerPromise = new Promise((resolve, reject) => {
@@ -87,9 +92,9 @@ const Editor: NextPage<{
       }, 2000);
     });
     return timerPromise;
-  }
-  
-  const selectionOnClicked = async(key: any, indexc: number) => {
+  };
+
+  const selectionOnClicked = async (key: any, indexc: number) => {
     // make a request to the backend to get the model inference
     console.log("Selection clicked");
     setEditorSettingsState((p: any) => {
@@ -97,7 +102,7 @@ const Editor: NextPage<{
       temp[key].selected = indexc;
       return temp;
     });
-    if (key === "segmentation" || key === "style"){
+    if (key === "segmentation" || key === "style") {
       await getServerSideContent(key, editorSettingsState[key][indexc]);
     }
     saveUserSettings(projectID, editorSettingsState);
@@ -238,7 +243,9 @@ const Editor: NextPage<{
                             saveUserSettings(projectID, editorSettingsState);
                           }}
                           trackStyle={{
-                            backgroundColor: valuev.color ? valuev.color : "#0C37F6",
+                            backgroundColor: valuev.color
+                              ? valuev.color
+                              : "#0C37F6",
                           }}
                           min={valuev.min}
                           max={valuev.max}
@@ -268,7 +275,7 @@ const Editor: NextPage<{
 
     console.log("Create new project");
     // create id for the new project
-    const id = uuidv1();
+    const id = uuidv1() + "_" + router.query.id;
     setProjectID(id);
     // save the project settings in the firestore
     saveUserSettings(id, editorSettings);
@@ -278,7 +285,15 @@ const Editor: NextPage<{
 
   return (
     <div className={styles.container}>
-      <EditorComponent isLoading={isLoading}/>
+      <EditorComponent
+        isLoading={isLoading}
+        state={editorSettingsState}
+        mode={
+          (router.query.projectID
+            ? (router.query.projectID as string).split("_")[1]
+            : router.query.id) as EditorMode
+        }
+      />
       <PropertiesComponent items={getItems()} />
     </div>
   );

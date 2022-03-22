@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import styles from "../styles/Home.module.scss";
 import React, { useEffect, useState } from "react";
-import ImageDrop from "../components/image_drop";
+import ImageEditor from "../components/image_editor";
 import Header from "../components/header";
 import ImageLoader from "../components/image_loader";
 
@@ -123,12 +123,12 @@ const Creation: NextPage = () => {
         />
         <div className="main">
           <div className="main-container">
-            <ImageDrop
+            <ImageEditor
               isStyle={false}
               onImageDropped={onUserImageDrop}
               image={userImage}
             />
-            <ImageDrop
+            <ImageEditor
               isStyle={true}
               onImageDropped={onStyleDrop}
               image={styleImage}

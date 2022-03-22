@@ -1,29 +1,37 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AiFillDelete, AiFillPicture } from "react-icons/ai";
-import {
-  BsCloudArrowDownFill,
-  BsExclamationCircle,
-  BsXCircle,
-  BsCheckCircle,
-} from "react-icons/bs";
+import { BsCloudArrowDownFill, BsXCircle, BsCheckCircle } from "react-icons/bs";
 import css from "../styles/ImageDrop.module.scss";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styles from "../styles/Editor.module.scss";
 import { IoSparkles } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
+import Canvas from "./canvas";
+import { EditorMode } from "types/componentTypes";
 
-const ImageDrop: React.FC<{
-  isStyle: boolean;
+interface ImageProps {
+  mode: EditorMode;
+  isStyle?: boolean;
   onImageDropped: Function;
   imageP: string;
   isLoading?: boolean;
-}> = ({ isStyle, onImageDropped, imageP, isLoading }) => {
+  state?: any;
+}
+
+const ImageEditor: React.FC<ImageProps> = ({
+  mode,
+  isStyle,
+  onImageDropped,
+  imageP,
+  isLoading,
+  state
+}) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(false);
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
   const [image, setImage] = useState<string>(imageP);
   const imgRef = useRef<HTMLImageElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const inputChange = (file: any) => {
     setDragEnter(false);
@@ -112,9 +120,15 @@ const ImageDrop: React.FC<{
   const onMouseLeave = () => setDragEnter(false);
 
   return (
-    <div className={`${styles.canvasImage} ${fileDropped && styles.active}`}>
+    <div
+      className={`${styles.canvasImage} ${fileDropped && styles.active}`}
+      ref={containerRef}
+    >
       {isLoading && (
-        <div className={`${isLoading && styles.loading}`}> <span className={styles.loadingText}>Loading ...</span></div>
+        <div className={`${isLoading && styles.loading}`}>
+          {" "}
+          <span className={styles.loadingText}>Loading ...</span>
+        </div>
       )}
       {!fileDropped ? (
         <div
@@ -183,7 +197,7 @@ const ImageDrop: React.FC<{
         </div>
       ) : (
         <div
-          className={`${css.imageContainer}`}
+          className={`${!fileDropped && css.imageContainer}`}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
@@ -201,9 +215,13 @@ const ImageDrop: React.FC<{
               </span>
             </span>
           </div>
-          <span style={{ display: "grid", placeItems: "center" }}>
-            <img src={image} alt="" className={css.img} ref={imgRef} />
-          </span>
+          <Canvas
+            mode={mode}
+            imgRef={imgRef}
+            image={image}
+            parentRef={containerRef}
+            state = {state}
+          />
         </div>
       )}
       <ToastContainer
@@ -219,4 +237,4 @@ const ImageDrop: React.FC<{
   );
 };
 
-export default ImageDrop;
+export default ImageEditor;

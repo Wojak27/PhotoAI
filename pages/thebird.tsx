@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { NextPage } from "next";
 import Form from "react-bootstrap/Form";
 import { Slider } from "antd";
-import css from "../styles/TheBird.module.scss";
+import cssText from "../styles/TheBird.module.scss";
 import { PopoverPicker } from "../components/PopoverPicker";
 import ReactToPrint from "react-to-print";
 import { useWindowSize, Size } from "../hooks/useWindowSize";
@@ -57,8 +57,8 @@ const TheBird: NextPage = () => {
           <button className="btn btn-primary">Print to PDF!</button>
         )}
       />
-      <PopoverPicker color={color} onChange={setColor}  onClose={}/>
-      <PopoverPicker color={textColor} onChange={setTextColor} onClose={}/>
+      <PopoverPicker color={color} onChange={setColor}  onClose={()=>{}}/>
+      <PopoverPicker color={textColor} onChange={setTextColor} onClose={()=>{}}/>
       <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
         <Form.Label>Repeating text</Form.Label>
         <Form.Control
@@ -88,16 +88,16 @@ const TheBird: NextPage = () => {
           ref={componentRef}
         >
           <div
-            className={css.container}
+            className={cssText.container}
             style={{
               width: `${canvasSize}vw`,
               aspectRatio: `${1 / defaultRatio}`,
             }}
           >
             {/* <div className={css.shaped}></div> */}
-            <div className={css.contentContainer}>
+            <div className={cssText.contentContainer}>
               <div
-                className={css.content}
+                className={cssText.content}
                 style={{
                   fontSize: `${
                     (((fontSize * width) / 50) * canvasSize) / 100
@@ -118,7 +118,7 @@ const TheBird: NextPage = () => {
               </div>
             </div>
             <div
-              className={css.buttomTextContainer}
+              className={cssText.buttomTextContainer}
               style={{
                 gap: `${(2 * canvasSize) / 100}vw`,
                 fontSize: `${(1.2 * canvasSize) / 100}vw`,
