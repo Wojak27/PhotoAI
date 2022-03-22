@@ -7,8 +7,7 @@ const EditorComponent: React.FC<{isLoading?: boolean}> = ({isLoading}) => {
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer}>
         <div className={`${styles.canvas} ${isLoading && styles.frameLoading}`}>
-          {/* {isLoading && <div className={`${isLoading && styles.loading}`}> Loading ...</div>} */}
-          <ImageDrop isStyle={false} onImageDropped={() => {}} imageP={""} />
+          <ImageDrop isStyle={false} onImageDropped={() => {}} imageP={""} isLoading={isLoading} />
         </div>
       </div>
     </div>

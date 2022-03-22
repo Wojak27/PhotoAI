@@ -16,7 +16,8 @@ const ImageDrop: React.FC<{
   isStyle: boolean;
   onImageDropped: Function;
   imageP: string;
-}> = ({ isStyle, onImageDropped, imageP }) => {
+  isLoading?: boolean;
+}> = ({ isStyle, onImageDropped, imageP, isLoading }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(false);
   const [dragEnter, setDragEnter] = useState<boolean>(false);
@@ -112,6 +113,9 @@ const ImageDrop: React.FC<{
 
   return (
     <div className={`${styles.canvasImage} ${fileDropped && styles.active}`}>
+      {isLoading && (
+        <div className={`${isLoading && styles.loading}`}> <span className={styles.loadingText}>Loading ...</span></div>
+      )}
       {!fileDropped ? (
         <div
           className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ""}`}
