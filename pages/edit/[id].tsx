@@ -89,7 +89,8 @@ const Editor: NextPage<{
       setTimeout(() => {
         setIsLoading(false);
         resolve("hello");
-      }, 12000);
+        editorSettings
+      }, 2000);
     });
     return timerPromise;
   };
@@ -120,7 +121,7 @@ const Editor: NextPage<{
           children: (
             <ItemHolderHorizontal>
               <>
-                {value.options.map((child: any, indexc: number) => {
+                {Object.entries(value.options).map((child: any, indexc: number) => {
                   return (
                     // <div key={`${indexc}`} className={styles.listSubItem}>
                     //   {child}
@@ -128,10 +129,10 @@ const Editor: NextPage<{
                     <ImageHolder
                       imageUrl={"https://picsum.photos/100/100"}
                       onClick={() => {
-                        selectionOnClicked(key, indexc);
+                        selectionOnClicked(key, child[0]);
                       }}
                       key={`${indexc}`}
-                      selected={editorSettingsState[key].selected === indexc}
+                      selected={editorSettingsState[key].selected === child[0]}
                       title={child}
                     />
                   );

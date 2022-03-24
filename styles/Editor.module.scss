@@ -160,7 +160,7 @@ $transition-delay: 1s;
 
 .listItem {
   width: 100%;
-  min-height: 52px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   background-color: white;
@@ -172,6 +172,11 @@ $transition-delay: 1s;
   align-content: flex-start;
   flex-wrap: wrap;
   cursor: pointer;
+  overflow: auto;
+}
+
+.listItem[type=colors]{
+  overflow: visible;
 }
 .listItemContent.active {
   color: rgb(76, 89, 106);

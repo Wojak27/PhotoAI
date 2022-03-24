@@ -105,6 +105,7 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
         return (
           <ListItem
             title={listItem.title}
+            data-type ={listItem.name="colors" ? "colors" : ""}
             key={index}
             isOpen={index === current}
             openCallback={() => handleClick(index)}

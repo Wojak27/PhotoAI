@@ -107,7 +107,42 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) :  (
+      ) :  mode === "bg" ? (
+        <div className={cssText.container}>
+          {/* <div className={css.shaped}></div> */}
+          <div
+            className={cssText.contentContainer}
+            style={{
+              height: `${canvasHeight}vw`,
+              border: `5px solid ${borderColor}`,
+            }}
+          >
+            <div
+              className={cssText.contentBg}
+              style={{
+                fontSize: `${(fontSize * canvasWidth) / 100}vw`,
+                width: `${canvasWidth}vw`,
+                height: `${(canvasHeight * 18) / 20}vw`,
+                backgroundColor: color,
+                color: textColor,
+              }}
+            >
+              <img src={image} alt="" className={css.img} ref={imgRef} />
+            </div>
+          </div>
+          <div
+            className={cssText.buttomTextContainer}
+            style={{
+              gap: `${(2 * canvasWidth) / 100}vw`,
+              fontSize: `${(1.2 * canvasWidth) / 100}vw`,
+              height: `${(canvasHeight * 2) / 20}vw`,
+            }}
+          >
+            <h1>{titleText}</h1>
+            <span>{descriptionText}</span>
+          </div>
+        </div>
+      ) :(
         <img src={image} alt="" className={css.img} ref={imgRef} />
       )}
     </span>

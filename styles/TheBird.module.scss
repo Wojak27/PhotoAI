@@ -24,6 +24,17 @@
     text-align: center;
 }
 
+.contentBg{
+    overflow: hidden;
+    mask: url(../images/fugi2_mask.png) center center no-repeat;
+    mask-size: contain;
+    mask-clip: margin-box;
+    border: 1px solid rgb(0, 0, 0);
+    text-align: center;
+    display: grid;
+    place-items: center;
+}
+
 .contentContainer{
     width: 100%;
     height: 100%;
