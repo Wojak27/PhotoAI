@@ -83,19 +83,31 @@ const Editor: NextPage<{
     key: string,
     modelName: string
   ): Promise<any> => {
+    if(!modelName)throw new Error("Model name is not defined");
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
+    if (editorSettingsState[key]?.options[modelName] && editorSettingsState[key]?.options[modelName] !== "") {
+      console.log("modelName", editorSettingsState[key]?.options[modelName]);
+      setIsLoading(false);
+      return Promise.resolve(editorSettingsState[key]?.options[modelName]);
+    }
     const timerPromise = new Promise((resolve, reject) => {
       setTimeout(() => {
+        console.log("timeout");
+        setEditorSettingsState((p: any) => {
+          let temp = Object.assign({}, p);
+          temp[key].options[modelName] =
+            "http://localhost:9199/v0/b/default-bucket/o/fugi2_mask.png?alt=media&token=d07aa5ad-13dc-45e0-8c62-b30f03cb67ed";
+          return temp;
+        });
         setIsLoading(false);
         resolve("hello");
-        editorSettings
-      }, 2000);
+      }, 12000);
     });
     return timerPromise;
   };
 
-  const selectionOnClicked = async (key: any, indexc: number) => {
+  const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
     console.log("Selection clicked");
     setEditorSettingsState((p: any) => {
@@ -104,7 +116,7 @@ const Editor: NextPage<{
       return temp;
     });
     if (key === "segmentation" || key === "style") {
-      await getServerSideContent(key, editorSettingsState[key][indexc]);
+      await getServerSideContent(key, indexc);
     }
     saveUserSettings(projectID, editorSettingsState);
     // TODO: update firebase settings
@@ -121,22 +133,26 @@ const Editor: NextPage<{
           children: (
             <ItemHolderHorizontal>
               <>
-                {Object.entries(value.options).map((child: any, indexc: number) => {
-                  return (
-                    // <div key={`${indexc}`} className={styles.listSubItem}>
-                    //   {child}
-                    // </div>
-                    <ImageHolder
-                      imageUrl={"https://picsum.photos/100/100"}
-                      onClick={() => {
-                        selectionOnClicked(key, child[0]);
-                      }}
-                      key={`${indexc}`}
-                      selected={editorSettingsState[key].selected === child[0]}
-                      title={child}
-                    />
-                  );
-                })}
+                {Object.entries(value.options).map(
+                  (child: any, indexc: number) => {
+                    return (
+                      // <div key={`${indexc}`} className={styles.listSubItem}>
+                      //   {child}
+                      // </div>
+                      <ImageHolder
+                        imageUrl={"https://picsum.photos/100/100"}
+                        onClick={() => {
+                          selectionOnClicked(key, child[0]);
+                        }}
+                        key={`${indexc}`}
+                        selected={
+                          editorSettingsState[key].selected === child[0]
+                        }
+                        title={child[0]}
+                      />
+                    );
+                  }
+                )}
               </>
             </ItemHolderHorizontal>
           ),

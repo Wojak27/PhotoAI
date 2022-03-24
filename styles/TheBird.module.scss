@@ -26,7 +26,7 @@
 
 .contentBg{
     overflow: hidden;
-    mask: url(../images/fugi2_mask.png) center center no-repeat;
+    mask: url(http://localhost:9199/v0/b/default-bucket/o/fugi2_mask.png?alt=media&token=d07aa5ad-13dc-45e0-8c62-b30f03cb67ed) center center no-repeat;
     mask-size: contain;
     mask-clip: margin-box;
     border: 1px solid rgb(0, 0, 0);

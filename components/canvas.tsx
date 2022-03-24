@@ -23,6 +23,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   const sentenceText = state.texts?.options?.text?.text;
   const titleText = state.texts?.options?.title?.text;
   const descriptionText = state.texts?.options?.description?.text;
+  const segmenationMask = state.segmentation?.options[state.segmentation?.selected];
   const defaultSentence = ` The bird is the word `;
   const componentRef = useRef<HTMLDivElement>(null);
   const defaultLength = defaultSentence.length;
@@ -125,6 +126,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
+                
               }}
             >
               <img src={image} alt="" className={css.img} ref={imgRef} />
