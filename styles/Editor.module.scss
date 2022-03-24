@@ -10,6 +10,7 @@ $input-background-color: rgb(245, 245, 245);
 $input-color: rgb(82, 82, 82);
 $input-border: 1px solid rgb(200, 200, 200);
 $input-border-focus: 3px solid rgb(17, 41, 63);
+$transition-delay: 1s;
 
 .container {
   width: 100%;
@@ -431,11 +432,11 @@ div.textsContainer{
 
 @keyframes fadeIn {
   from {
-    opacity: 0;
+    height: 0;
   }
 
   to {
-    opacity: 1;
+    height: 100%;
   }
 }
 
@@ -447,16 +448,29 @@ div.textsContainer{
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  background-color: rgba(0, 0, 0, 1);
   box-sizing: border-box;
   z-index: 1;
   display: grid;
   place-items: center;
-  animation: fadeIn 0.200s ease-in-out forwards;
+  transition: linear opacity 0.5s;
+  transition-delay: $transition-delay;
+}
+.loading.active{
+  opacity: 1;
+  transition-delay: 0ms !important;
 }
 
 .loadingText {
-  animation: fadeInTransdorm 0.400s ease-in-out forwards;
+  opacity: 0;
+  transition: linear opacity 0.5s;
+  transition-delay: $transition-delay;
+}
+
+.loadingText.active{
+  opacity: 1;
+  transition-delay: 0ms !important;
 }
 
 
@@ -498,7 +512,6 @@ div.textsContainer{
 	overflow: hidden;
   box-sizing: border-box;
   padding: 2rem;
-  animation: fadeIn 0.200s ease-in-out forwards;
 	
 	&::before {
     box-sizing: border-box;

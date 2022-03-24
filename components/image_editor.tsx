@@ -23,7 +23,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   onImageDropped,
   imageP,
   isLoading,
-  state
+  state,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(false);
@@ -124,10 +124,14 @@ const ImageEditor: React.FC<ImageProps> = ({
       className={`${styles.canvasImage} ${fileDropped && styles.active}`}
       ref={containerRef}
     >
-      {isLoading && (
+      {fileDropped && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {" "}
-          <span className={styles.loadingText}>Loading ...</span>
+          <span
+            className={`${styles.loadingText} ${isLoading && styles.active}`}
+          >
+            {isLoading ? <>Performing magic</> : <>Done!</>}
+          </span>
         </div>
       )}
       {!fileDropped ? (
@@ -220,7 +224,7 @@ const ImageEditor: React.FC<ImageProps> = ({
             imgRef={imgRef}
             image={image}
             parentRef={containerRef}
-            state = {state}
+            state={state}
           />
         </div>
       )}

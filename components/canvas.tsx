@@ -4,6 +4,7 @@ import { useWindowSize, Size } from "hooks/useWindowSize";
 import css from "../styles/ImageDrop.module.scss";
 import cssText from "../styles/TheBird.module.scss";
 import { type EditorMode } from "types/componentTypes";
+import fugi2 from "../images/fugi2.jpg";
 
 interface CanvasProps {
   mode: EditorMode;
@@ -15,7 +16,7 @@ interface CanvasProps {
 
 const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   const defaultFontSize = 1;
-  const fontSize = state.ranges?.options?.textSize?.value/10;
+  const fontSize = state.ranges?.options?.textSize?.value / 10;
   const color = state.colors?.options?.background?.color;
   const textColor = state.colors?.options?.text?.color;
   const borderColor = state.colors?.options?.border?.color;
@@ -48,7 +49,10 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
     (parseInt(window.getComputedStyle(parentComponent).width) /
       document.documentElement.clientWidth) *
     100;
-    const canvasHeight = parseInt(window.getComputedStyle(parentComponent).height) / parseInt(window.getComputedStyle(parentComponent).width) * canvasWidth
+  const canvasHeight =
+    (parseInt(window.getComputedStyle(parentComponent).height) /
+      parseInt(window.getComputedStyle(parentComponent).width)) *
+    canvasWidth;
   console.log("canvas Size: ", canvasWidth);
   console.log("canvas Size: ", canvasHeight);
   return (
@@ -65,13 +69,19 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
       {mode === "text" ? (
         <div className={cssText.container}>
           {/* <div className={css.shaped}></div> */}
-          <div className={cssText.contentContainer} style={{height: `${canvasHeight}vw`, border: `5px solid ${borderColor}`}}>
+          <div
+            className={cssText.contentContainer}
+            style={{
+              height: `${canvasHeight}vw`,
+              border: `5px solid ${borderColor}`,
+            }}
+          >
             <div
               className={cssText.content}
               style={{
-                fontSize: `${((fontSize) * canvasWidth) / 100}vw`,
+                fontSize: `${(fontSize * canvasWidth) / 100}vw`,
                 width: `${canvasWidth}vw`,
-                height: `${canvasHeight * 18/20}vw`,
+                height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
               }}
@@ -90,14 +100,14 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
             style={{
               gap: `${(2 * canvasWidth) / 100}vw`,
               fontSize: `${(1.2 * canvasWidth) / 100}vw`,
-              height: `${canvasHeight * 2/20}vw`,
+              height: `${(canvasHeight * 2) / 20}vw`,
             }}
           >
             <h1>{titleText}</h1>
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) : (
+      ) :  (
         <img src={image} alt="" className={css.img} ref={imgRef} />
       )}
     </span>

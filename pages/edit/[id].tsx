@@ -89,7 +89,7 @@ const Editor: NextPage<{
       setTimeout(() => {
         setIsLoading(false);
         resolve("hello");
-      }, 2000);
+      }, 12000);
     });
     return timerPromise;
   };
