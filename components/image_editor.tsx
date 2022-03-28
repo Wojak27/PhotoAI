@@ -84,6 +84,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   }
 
   useEffect(() => {
+    return // Don't analyuse image if it's not a style image
     if (image === "") {
       setFileDropped(false);
     } else if (newDrop) {

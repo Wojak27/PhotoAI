@@ -1,4 +1,4 @@
-import React, { FC, useState, useRef } from "react";
+import React, { FC, useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { useWindowSize, Size } from "hooks/useWindowSize";
 import css from "../styles/ImageDrop.module.scss";
@@ -56,6 +56,10 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
     canvasWidth;
   console.log("canvas Size: ", canvasWidth);
   console.log("canvas Size: ", canvasHeight);
+
+  useEffect( ()=>{
+    console.log("useEffect", segmenationMask);
+  },[segmenationMask])
   return (
     <span
       style={{
@@ -126,7 +130,9 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
-                
+                mask:  segmenationMask && segmenationMask !== "none" ? `url(${segmenationMask}) center center no-repeat` : "none",
+                maskSize: "contain",
+                maskClip: "margin-box",
               }}
             >
               <img src={image} alt="" className={css.img} ref={imgRef} />

@@ -7,9 +7,10 @@ interface EditorProps {
   mode: EditorMode;
   isLoading?: boolean;
   state?: any;
+  onImageSelected: Function;
 }
 
-const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state }) => {
+const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImageSelected }) => {
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer}>
@@ -17,7 +18,7 @@ const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state }) => {
           <ImageEditor
             mode={mode}
             isStyle={false}
-            onImageDropped={() => {}}
+            onImageDropped={onImageSelected}
             imageP={""}
             isLoading={isLoading}
             state={state}

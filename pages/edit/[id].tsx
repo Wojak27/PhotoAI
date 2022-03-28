@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { AiOutlineCheck } from "react-icons/ai";
 import { PopoverPicker } from "../../components/PopoverPicker";
 import { Slider } from "antd";
+import axios from "axios";
 import {
   doc,
   getDoc,
@@ -77,20 +78,86 @@ const Editor: NextPage<{
   const [editorSettingsState, setEditorSettingsState] =
     useState(editorSettings);
   const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
+  const [image, setImage] = useState<string | File>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getServerSideContent = (
     key: string,
     modelName: string
   ): Promise<any> => {
-    if(!modelName)throw new Error("Model name is not defined");
+    if (!modelName) throw new Error("Model name is not defined");
+    if (!key) throw new Error("Key is not defined");
+    if (!image) throw new Error("Image is not defined");
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
-    if (editorSettingsState[key]?.options[modelName] && editorSettingsState[key]?.options[modelName] !== "") {
+    if (
+      editorSettingsState[key]?.options[modelName] &&
+      editorSettingsState[key]?.options[modelName] !== ""
+    ) {
       console.log("modelName", editorSettingsState[key]?.options[modelName]);
       setIsLoading(false);
       return Promise.resolve(editorSettingsState[key]?.options[modelName]);
     }
+    const url = process.env.NEXT_PUBLIC_INFERENCE_URL as string;
+
+    const formData = new FormData();
+    // @ts-ignore
+    formData.append("image", image, image.name);
+    let params = {};
+    if (key === "segmentation") {
+      params = {
+        segmentation: modelName,
+      };
+    } else if (key === "style") {
+      params = {
+        style: modelName,
+      };
+    }
+    formData.append("params", JSON.stringify(params));
+
+    // return fetch("/api/predict", {
+    //   method: "POST",
+    //   headers: {
+    //     Accept: "*/*",
+    //     "Content-Type": "multipart/form-data",
+    //     Connection: "keep-alive",
+    //   },
+    //   body: formData,
+    // })
+    // .then((response) => response.json())
+    //   .then((response) => {
+    //     console.log(response);
+    //     setIsLoading(false);
+    //     setEditorSettingsState((p: any) => {
+    //       let temp = Object.assign({}, p);
+    //       temp[key].options[modelName] = response.body?.resurl as string;
+    //       return temp;
+    //     });
+    //   })
+    //   .catch((e: any) => {
+    //     console.log(e);
+    //   });
+    return axios
+      .post("/api/predict", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Accept: "*/*",
+          Connection: "keep-alive",
+        },
+      })
+      .then((response) => {
+        setEditorSettingsState((p: any) => {
+          let temp = Object.assign({}, p);
+          temp[key].options[modelName] = response.data.resurl as string;
+          return temp;
+        });
+        setIsLoading(false);
+      })
+      .catch((e: any) => {
+        console.log(e);
+      });
+
+    // For debugging
     const timerPromise = new Promise((resolve, reject) => {
       setTimeout(() => {
         console.log("timeout");
@@ -310,6 +377,10 @@ const Editor: NextPage<{
             ? (router.query.projectID as string).split("_")[1]
             : router.query.id) as EditorMode
         }
+        onImageSelected={(image: any) => {
+          console.log("Set image: ", image);
+          setImage(image);
+        }}
       />
       <PropertiesComponent items={getItems()} />
     </div>
