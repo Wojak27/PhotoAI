@@ -90,12 +90,11 @@ const Editor: NextPage<{
     if (!modelName) throw new Error("Model name is not defined");
     if (!key) throw new Error("Key is not defined");
     if (!image) throw new Error("Image is not defined");
-    if(key === "style" && modelName === "none"){
+    if (key === "style" && modelName === "none") {
       setImage(originalImage);
     }
-    if (modelName === "none"){
+    if (modelName === "none") {
       return Promise.resolve();
-
     }
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
@@ -123,7 +122,7 @@ const Editor: NextPage<{
     }
     formData.append("params", JSON.stringify(params));
     return axios
-      .post("/api/predict", formData, {
+      .post("/compute/predict", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Accept: "*/*",
@@ -136,8 +135,8 @@ const Editor: NextPage<{
           temp[key].options[modelName] = response.data.resurl as string;
           return temp;
         });
-        console.log("key", key)
-        if(key=== "style"){
+        console.log("key", key);
+        if (key === "style") {
           console.log("setting image to", response.data.resurl);
           setImage(response.data.resurl as string);
         }
@@ -162,6 +161,31 @@ const Editor: NextPage<{
       }, 12000);
     });
     return timerPromise;
+  };
+
+  const handleImageUpload = (e: string) => {
+    console.log("Set image: ", e);
+    setOriginalImage(e);
+    setImage(e);
+    saveOriginalImage(e);
+  };
+
+  const saveOriginalImage = async (file: any) => {
+    // TODO: upload the image to firebase storage via a cloudfunction
+    const formData = new FormData();
+    formData.append("image", file, file.name);
+
+    await axios
+      .post("/api/upload", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Accept: "*/*",
+          Connection: "keep-alive",
+        },
+      })
+      .then((res) => {
+        console.log("res", res);
+      });
   };
 
   const selectionOnClicked = async (key: any, indexc: any) => {
@@ -368,9 +392,7 @@ const Editor: NextPage<{
             : router.query.id) as EditorMode
         }
         onImageSelected={(image: any) => {
-          console.log("Set image: ", image);
-          setOriginalImage(image);
-          setImage(image);
+          handleImageUpload(image);
         }}
         image={image as string}
       />

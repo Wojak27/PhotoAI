@@ -7,6 +7,7 @@ import { IoSparkles } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 import Canvas from "./canvas";
 import { EditorMode } from "types/componentTypes";
+import axios from "axios";
 
 interface ImageProps {
   mode: EditorMode;
@@ -33,6 +34,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  
   const inputChange = (file: any) => {
     setDragEnter(false);
     setFileDropped(true);

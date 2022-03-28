@@ -26,6 +26,8 @@
 import * as firebase from "firebase/app";
 import "firebase/auth";
 import "firebase/firestore";
+import { FirebaseStorage, getStorage, ref } from "firebase/storage";
+import "firebase/storage";
 import { logEvent, isSupported } from "firebase/analytics";
 import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
 import firestore, {
@@ -66,6 +68,12 @@ const db = getDB();
 const auth = getAuthentication();
 const functions = getCloudFunctions();
 
+export function getFirestorage(): [FirebaseStorage, any] {
+  createFirebaseApp();
+  const storage = getStorage();
+  return [storage, ref];
+}
+
 export function getDB(): Firestore {
   createFirebaseApp();
   const d: Firestore = getFirestore();
@@ -82,6 +90,7 @@ export function getDB(): Firestore {
 
   return d;
 }
+
 function getAuthentication() {
   const auth = getAuth();
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {

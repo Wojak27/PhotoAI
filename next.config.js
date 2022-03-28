@@ -19,14 +19,18 @@ const nextConfig = {
     return [
       {
         // THis is needed for the requests to the API to work
-        source: '/api/:path*',
-        destination: 'http://localhost:5000/:path*',
+        source: '/compute/:path*',
+        destination: process.env.NEXT_PUBLIC_COMPUTE_BACKEND_URL + '/:path*',
       },
       {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
         destination: 'https://storage.googleapis.com/autoart-791ec.appspot.com/:path*',
       },
+      {
+        source: '/api/:path*',
+        destination: process.env.NEXT_PUBLIC_FIREBASE_BACKEND_URL + '/:path*'
+      }
     ]
   },
 };
