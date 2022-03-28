@@ -78,7 +78,9 @@ const Editor: NextPage<{
   const [editorSettingsState, setEditorSettingsState] =
     useState(editorSettings);
   const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
+  // TODO: upload the image to firebase storage via a cloudfunction
   const [image, setImage] = useState<string | File>("");
+  const [originalImage, setOriginalImage] = useState<string | File>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getServerSideContent = (
@@ -88,6 +90,13 @@ const Editor: NextPage<{
     if (!modelName) throw new Error("Model name is not defined");
     if (!key) throw new Error("Key is not defined");
     if (!image) throw new Error("Image is not defined");
+    if(key === "style" && modelName === "none"){
+      setImage(originalImage);
+    }
+    if (modelName === "none"){
+      return Promise.resolve();
+
+    }
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
     if (
@@ -98,11 +107,10 @@ const Editor: NextPage<{
       setIsLoading(false);
       return Promise.resolve(editorSettingsState[key]?.options[modelName]);
     }
-    const url = process.env.NEXT_PUBLIC_INFERENCE_URL as string;
 
     const formData = new FormData();
     // @ts-ignore
-    formData.append("image", image, image.name);
+    formData.append("image", originalImage, originalImage.name);
     let params = {};
     if (key === "segmentation") {
       params = {
@@ -114,29 +122,6 @@ const Editor: NextPage<{
       };
     }
     formData.append("params", JSON.stringify(params));
-
-    // return fetch("/api/predict", {
-    //   method: "POST",
-    //   headers: {
-    //     Accept: "*/*",
-    //     "Content-Type": "multipart/form-data",
-    //     Connection: "keep-alive",
-    //   },
-    //   body: formData,
-    // })
-    // .then((response) => response.json())
-    //   .then((response) => {
-    //     console.log(response);
-    //     setIsLoading(false);
-    //     setEditorSettingsState((p: any) => {
-    //       let temp = Object.assign({}, p);
-    //       temp[key].options[modelName] = response.body?.resurl as string;
-    //       return temp;
-    //     });
-    //   })
-    //   .catch((e: any) => {
-    //     console.log(e);
-    //   });
     return axios
       .post("/api/predict", formData, {
         headers: {
@@ -151,6 +136,11 @@ const Editor: NextPage<{
           temp[key].options[modelName] = response.data.resurl as string;
           return temp;
         });
+        console.log("key", key)
+        if(key=== "style"){
+          console.log("setting image to", response.data.resurl);
+          setImage(response.data.resurl as string);
+        }
         setIsLoading(false);
       })
       .catch((e: any) => {
@@ -379,8 +369,10 @@ const Editor: NextPage<{
         }
         onImageSelected={(image: any) => {
           console.log("Set image: ", image);
+          setOriginalImage(image);
           setImage(image);
         }}
+        image={image as string}
       />
       <PropertiesComponent items={getItems()} />
     </div>

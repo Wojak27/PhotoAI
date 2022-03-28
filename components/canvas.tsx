@@ -60,6 +60,10 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   useEffect( ()=>{
     console.log("useEffect", segmenationMask);
   },[segmenationMask])
+
+  useEffect(()=>{
+    console.log("Image: ", image);
+  },[image])
   return (
     <span
       style={{

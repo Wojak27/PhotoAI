@@ -11,9 +11,6 @@ const securityHeaders = [
 ]
 
 const nextConfig = {
-  images: {
-    domains: ['storage.googleapis.com', 'firebasestorage.googleapis.com']
-  },
   reactStrictMode: false,
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
