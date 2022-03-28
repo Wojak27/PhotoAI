@@ -131,8 +131,8 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 backgroundColor: color,
                 color: textColor,
                 mask:  segmenationMask && segmenationMask !== "none" ? `url(${segmenationMask}) center center no-repeat` : "none",
-                maskSize: "contain",
-                maskClip: "margin-box",
+                maskSize: segmenationMask && segmenationMask !== "none" ? "contain" : "none",
+                maskClip: segmenationMask && segmenationMask !== "none" ? "margin-box" : "none",
               }}
             >
               <img src={image} alt="" className={css.img} ref={imgRef} />
