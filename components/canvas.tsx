@@ -5,6 +5,7 @@ import css from "../styles/ImageDrop.module.scss";
 import cssText from "../styles/TheBird.module.scss";
 import { type EditorMode } from "types/componentTypes";
 import fugi2 from "../images/fugi2.jpg";
+import { scalar } from "@tensorflow/tfjs";
 
 interface CanvasProps {
   mode: EditorMode;
@@ -23,6 +24,19 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   const sentenceText = state.texts?.options?.text?.text;
   const titleText = state.texts?.options?.title?.text;
   const descriptionText = state.texts?.options?.description?.text;
+  const valueXAxis = state.position?.options?.leftright?.value;
+  const valueYAxis = state.position?.options?.updown?.value;
+  const valueScale = state.position?.options?.scale?.value;
+  const rotate = state.position?.options?.rotate?.value;
+  const contrast = state.adjustments?.options?.contrast?.value;
+  const blur = state.adjustments?.options?.blur?.value;
+  const grayscale = state.adjustments?.options?.grayscale?.value;
+  const hueRotate = state.adjustments?.options?.hueRotate?.value;
+  const invert = state.adjustments?.options?.invert?.value;
+  const sepia = state.adjustments?.options?.sepia?.value;
+  const opacity = state.adjustments?.options?.opacity?.value;
+  const brightness = state.adjustments?.options?.brightness?.value;
+  const saturate = state.adjustments?.options?.saturate?.value;
   const segmenationMask =
     state.segmentation?.options[state.segmentation?.selected];
   const backgroundImage = state.background?.options[state.background?.selected];
@@ -65,8 +79,8 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   }, [segmenationMask]);
 
   useEffect(() => {
-    console.log("Image: ", image);
-  }, [image]);
+    console.log("blur: ", blur);
+  }, [invert]);
   return (
     <span
       style={{
@@ -139,6 +153,8 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
             style={{
               height: `${canvasHeight}vw`,
               border: `5px solid ${borderColor}`,
+              overflow: "hidden",
+              
             }}
           >
             <div
@@ -149,6 +165,8 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
+                transform: `scale(${valueScale}) translate(${valueXAxis}%, ${valueYAxis}%) rotate(${rotate}deg)`,
+                filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
                   segmenationMask && segmenationMask !== "none"
                     ? `url(${segmenationMask}) center center no-repeat`
@@ -168,6 +186,9 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 alt=""
                 className={cssText.img}
                 ref={imgRef}
+                style={{
+                  filter: `sepia(${invert}%)`
+                }}
               />
             </div>
             <img
