@@ -96,6 +96,18 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
+                mask:
+                  segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
+                maskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain"
+                    : "none",
+                maskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
               }}
             >
               {sentenceText.repeat(
@@ -154,7 +166,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
               <img
                 src={style ? style : image}
                 alt=""
-                className={css.img}
+                className={cssText.img}
                 ref={imgRef}
               />
             </div>
@@ -167,9 +179,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
           <div
             className={cssText.buttomTextContainer}
             style={{
-              gap: `${(2 * canvasWidth) / 100}vw`,
               fontSize: `${(1.2 * canvasWidth) / 100}vw`,
-              height: `${(canvasHeight * 2) / 20}vw`,
             }}
           >
             <h1>{titleText}</h1>

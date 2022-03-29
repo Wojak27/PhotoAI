@@ -1,23 +1,39 @@
 import React, { useState, FC } from "react";
 import styles from "../styles/Editor.module.scss";
-import {
-  BsFillCartPlusFill,
-  BsChevronRight,
-} from "react-icons/bs";
+import { BsFillCartPlusFill, BsChevronRight } from "react-icons/bs";
 import useMediaQuery from "../hooks/mediaquery";
+import ReactToPrint from "react-to-print";
+import {
+  exportComponentAsJPEG,
+  exportComponentAsPDF,
+  exportComponentAsPNG,
+} from "react-component-export-image";
 
 import { TiArrowRightThick } from "react-icons/ti";
 
-const PropertiesComponent: FC<{ items: Array<any>, projectID?: string }> = ({ items, projectID }) => {
+const PropertiesComponent: FC<{
+  items: Array<any>;
+  projectID?: string;
+  printRef: any;
+}> = ({ items, projectID, printRef }) => {
   const isMobile = useMediaQuery("(max-width: 960px)");
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   return (
     <>
       {!isMobile && (
-        <PropertiesDesktopComponent items={items} defaultOpen={defaultOpen} projectID={projectID} />
+        <PropertiesDesktopComponent
+          items={items}
+          defaultOpen={defaultOpen}
+          projectID={projectID}
+          printRef={printRef}
+        />
       )}
       {isMobile && (
-        <PropertiesMobileComponent items={items} defaultOpen={defaultOpen} />
+        <PropertiesMobileComponent
+          items={items}
+          defaultOpen={defaultOpen}
+          printRef={printRef}
+        />
       )}
     </>
   );
@@ -27,7 +43,8 @@ const PropertiesDesktopComponent: React.FC<{
   defaultOpen: number;
   items: Array<any>;
   projectID?: string;
-}> = ({ defaultOpen, items, projectID }) => {
+  printRef: any;
+}> = ({ defaultOpen, items, projectID, printRef }) => {
   return (
     <div className={styles.propertiesContainer}>
       <div className={styles.listContainer}>
@@ -37,7 +54,7 @@ const PropertiesDesktopComponent: React.FC<{
           <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
-        <ListFooter />
+        <ListFooter printRef={printRef} />
       </div>
     </div>
   );
@@ -46,7 +63,8 @@ const PropertiesDesktopComponent: React.FC<{
 const PropertiesMobileComponent: React.FC<{
   defaultOpen: number;
   items: Array<any>;
-}> = ({ defaultOpen, items }) => {
+  printRef: any;
+}> = ({ defaultOpen, items, printRef }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
   return (
     <div className={styles.mobilePropertiesContainer}>
@@ -71,12 +89,12 @@ const PropertiesMobileComponent: React.FC<{
           {items[current].children}
         </div>
       </div>
-      <ListFooter />
+      <ListFooter printRef={printRef} />
     </div>
   );
 };
 
-const ListFooter: React.FC<{}> = () => {
+const ListFooter: React.FC<{ printRef: any }> = ({ printRef }) => {
   return (
     <div className={styles.listFooter}>
       <span className={styles.priceCont}>
@@ -87,6 +105,14 @@ const ListFooter: React.FC<{}> = () => {
         Add to cart
         <TiArrowRightThick size={20} />
       </span>
+
+      {/* <button className="btn btn-primary"  onClick={() => exportComponentAsJPEG(printRef)}>Print to PDF!</button> */}
+      <ReactToPrint
+        content={() => printRef.current}
+        trigger={() => (
+          <button className="btn btn-primary">Print to PDF!</button>
+        )}
+      />
     </div>
   );
 };
@@ -107,7 +133,7 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
         return (
           <ListItem
             title={listItem.title}
-            data-type ={listItem.name="colors" ? "colors" : ""}
+            data-type={(listItem.name = "colors" ? "colors" : "")}
             key={index}
             isOpen={index === current}
             openCallback={() => handleClick(index)}

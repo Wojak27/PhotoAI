@@ -423,6 +423,7 @@ div.textsContainer{
   box-sizing: border-box;
 }
 
+
 @keyframes fadeInTransform {
   from {
     opacity: 0;
@@ -486,6 +487,7 @@ div.textsContainer{
   min-width: 400px;
 }
 
+
 .canvasImage {
   display: grid;
   place-items: center;
@@ -497,6 +499,18 @@ div.textsContainer{
   right: 0;
   margin: min(2vw, 2vh);
   background-color: rgb(195, 131, 103);
+}
+
+@media print {
+
+  .canvasImage{
+    width: 100% !important;
+    background-color: red;
+  }
+  
+  .loading{
+    display: none;
+  }
 }
 
 .canvasImage.active{

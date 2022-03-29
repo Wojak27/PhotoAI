@@ -129,16 +129,7 @@ const ImageEditor: React.FC<ImageProps> = ({
       className={`${styles.canvasImage} ${fileDropped && styles.active}`}
       ref={containerRef}
     >
-      {fileDropped && (
-        <div className={`${styles.loading} ${isLoading && styles.active}`}>
-          {" "}
-          <span
-            className={`${styles.loadingText} ${isLoading && styles.active}`}
-          >
-            {isLoading ? <>Performing magic</> : <>Done!</>}
-          </span>
-        </div>
-      )}
+      
       {!fileDropped? (
         <div
           className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ""}`}
@@ -206,7 +197,8 @@ const ImageEditor: React.FC<ImageProps> = ({
         </div>
       ) : (
         <div
-          className={`${!fileDropped && css.imageContainer}`}
+          className={`${css.imageContainer}`}
+          style={{backgroundColor: !fileDropped ? "rgb(195, 131, 103)" : "none"}}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
@@ -232,6 +224,16 @@ const ImageEditor: React.FC<ImageProps> = ({
             parentRef={containerRef}
             state={state}
           />}
+        </div>
+      )}
+      {fileDropped && (
+        <div className={`${styles.loading} ${isLoading && styles.active}`}>
+          {" "}
+          <span
+            className={`${styles.loadingText} ${isLoading && styles.active}`}
+          >
+            {isLoading ? <>Performing magic</> : <>Done!</>}
+          </span>
         </div>
       )}
       <ToastContainer

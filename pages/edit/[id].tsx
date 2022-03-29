@@ -1,4 +1,4 @@
-import React, { useEffect, useState, FC } from "react";
+import React, { useEffect, useState, FC, useRef } from "react";
 import { NextPage } from "next";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
@@ -83,6 +83,7 @@ const Editor: NextPage<{
   const [image, setImage] = useState<string | File>("");
   const [originalImage, setOriginalImage] = useState<string | File>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const printRef = useRef<HTMLDivElement>(null);
 
   const getServerSideContent = (
     key: string,
@@ -475,8 +476,9 @@ const Editor: NextPage<{
           handleImageUpload(image);
         }}
         image={image as string}
+        printRef={printRef}
       />
-      <PropertiesComponent items={getItems()} projectID={projectID} />
+      <PropertiesComponent items={getItems()} projectID={projectID as string} printRef={printRef} />
     </div>
   );
 };
