@@ -348,7 +348,7 @@ $transition-delay: 1s;
   opacity: 1;
 }
 
-.prefImageHolder.active{
+.prefImageHolder.active , .prefImageHolder.active.computed{
   border: 3px solid rgb(56, 255, 7);
 }
 .prefImageHolder.active:after {
@@ -360,6 +360,10 @@ $transition-delay: 1s;
 .prefImageHolder:hover{
   border-color: #817676;
 }
+.prefImageHolder.computed{
+  border-color: rgb(135, 173, 243);
+}
+
 
 div.imageSelectHolder{
   display:flex;
@@ -367,6 +371,7 @@ div.imageSelectHolder{
   justify-content: center;
   align-items: center;
 }
+
 
 span.titleHolder{
   font-size: 0.7rem;

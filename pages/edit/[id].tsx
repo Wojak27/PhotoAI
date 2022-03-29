@@ -5,6 +5,7 @@ import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { AiOutlineCheck } from "react-icons/ai";
+import {BsGearFill} from "react-icons/bs";
 import { PopoverPicker } from "../../components/PopoverPicker";
 import { Slider } from "antd";
 import axios from "axios";
@@ -249,6 +250,9 @@ const Editor: NextPage<{
                         selected={
                           editorSettingsState[key].selected === child[0]
                         }
+                        computed={
+                          (key === "style" || key === "segmentation") && editorSettingsState[key].options[child[0]] !== ""
+                        }
                         title={child[0]}
                       />
                     );
@@ -478,7 +482,11 @@ const Editor: NextPage<{
         image={image as string}
         printRef={printRef}
       />
-      <PropertiesComponent items={getItems()} projectID={projectID as string} printRef={printRef} />
+      <PropertiesComponent
+        items={getItems()}
+        projectID={projectID as string}
+        printRef={printRef}
+      />
     </div>
   );
 };
@@ -496,11 +504,12 @@ const ImageHolder: FC<{
   onClick: () => void;
   selected: boolean;
   title?: string;
-}> = ({ imageUrl, onClick, selected, title }) => {
+  computed?: boolean;
+}> = ({ imageUrl, onClick, selected, title, computed }) => {
   return (
     <div className={styles.imageSelectHolder}>
       <div
-        className={`${styles.prefImageHolder} ${selected && styles.active}`}
+        className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed}` }
         style={{ backgroundImage: `url(${imageUrl})` }}
         onClick={onClick}
       >
