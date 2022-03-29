@@ -8,13 +8,13 @@ import useMediaQuery from "../hooks/mediaquery";
 
 import { TiArrowRightThick } from "react-icons/ti";
 
-const PropertiesComponent: FC<{ items: Array<any> }> = ({ items }) => {
+const PropertiesComponent: FC<{ items: Array<any>, projectID?: string }> = ({ items, projectID }) => {
   const isMobile = useMediaQuery("(max-width: 960px)");
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   return (
     <>
       {!isMobile && (
-        <PropertiesDesktopComponent items={items} defaultOpen={defaultOpen} />
+        <PropertiesDesktopComponent items={items} defaultOpen={defaultOpen} projectID={projectID} />
       )}
       {isMobile && (
         <PropertiesMobileComponent items={items} defaultOpen={defaultOpen} />
@@ -26,13 +26,15 @@ const PropertiesComponent: FC<{ items: Array<any> }> = ({ items }) => {
 const PropertiesDesktopComponent: React.FC<{
   defaultOpen: number;
   items: Array<any>;
-}> = ({ defaultOpen, items }) => {
+  projectID?: string;
+}> = ({ defaultOpen, items, projectID }) => {
   return (
     <div className={styles.propertiesContainer}>
       <div className={styles.listContainer}>
         <div className={styles.listHeader}>
           <h1>Customize your style</h1>
-          <p>Change illustration, labels and appearance</p>
+          {/* <p>Change illustration, labels and appearance</p> */}
+          <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
         <ListFooter />

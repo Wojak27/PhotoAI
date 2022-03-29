@@ -9,9 +9,10 @@ interface EditorProps {
   state?: any;
   onImageSelected: Function;
   image: string;
+  fromProject?: boolean;
 }
 
-const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImageSelected, image }) => {
+const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImageSelected, image, fromProject }) => {
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer}>
@@ -23,6 +24,7 @@ const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImag
             imageP={image}
             isLoading={isLoading}
             state={state}
+            fromProject={fromProject}
           />
         </div>
       </div>

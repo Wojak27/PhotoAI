@@ -16,6 +16,7 @@ interface ImageProps {
   imageP: string;
   isLoading?: boolean;
   state?: any;
+  fromProject?: boolean;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
@@ -25,9 +26,10 @@ const ImageEditor: React.FC<ImageProps> = ({
   imageP,
   isLoading,
   state,
+  fromProject
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
-  const [fileDropped, setFileDropped] = useState<boolean>(false);
+  const [fileDropped, setFileDropped] = useState<boolean>(fromProject ? fromProject : false);
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
   const [image, setImage] = useState<string>(imageP);
@@ -137,7 +139,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           </span>
         </div>
       )}
-      {!fileDropped ? (
+      {!fileDropped? (
         <div
           className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ""}`}
           onDrop={onImageDrop}
@@ -222,13 +224,14 @@ const ImageEditor: React.FC<ImageProps> = ({
               </span>
             </span>
           </div>
+          {containerRef.current &&
           <Canvas
             mode={mode}
             imgRef={imgRef}
             image={image}
             parentRef={containerRef}
             state={state}
-          />
+          />}
         </div>
       )}
       <ToastContainer

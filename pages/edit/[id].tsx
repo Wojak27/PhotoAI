@@ -139,11 +139,6 @@ const Editor: NextPage<{
         if (key === "style") {
           console.log("setting image to", response.data.resurl);
           setImage(response.data.resurl as string);
-          setEditorSettingsState((p: any) => {
-            let temp = Object.assign({}, p);
-            temp[key].options[modelName] = response.data.resurl as string;
-            return temp;
-          });
         }
         setIsLoading(false);
       })
@@ -190,6 +185,13 @@ const Editor: NextPage<{
       })
       .then((res) => {
         console.log("res", res);
+        setEditorSettingsState((p: any) => {
+          let temp = Object.assign({}, p);
+          temp["style"].options["none"] = res.data.resurl as string;
+          saveUserSettings(projectID, temp);
+          return temp;
+        });
+        
       });
   };
 
@@ -373,8 +375,26 @@ const Editor: NextPage<{
     await setDoc(doc(getDB(), "userEditorSettings", id), settings);
   };
 
+  // useEffect(()=>{
+  //   saveUserSettings(projectID, editorSettingsState);
+  // }, [editorSettingsState])
+
+  const getOrigImageFromID = async() => {
+    const response = await fetch(editorSettingsState["style"].options["none"]);
+    // here image is url/location of image
+    const blob = await response.blob();
+    const file = new File([blob], 'image.jpg', {type: blob.type});
+    console.log("Downloaded file :", editorSettingsState["style"].options["none"])
+    console.log(file);
+    setOriginalImage(file);
+    setImage(file);
+  }
+
   useEffect(() => {
-    if (fromCookie) return;
+    if (fromCookie) {
+      getOrigImageFromID();
+      return;
+    }
 
     console.log("Create new project");
     // create id for the new project
@@ -396,12 +416,13 @@ const Editor: NextPage<{
             ? (router.query.projectID as string).split("_")[1]
             : router.query.id) as EditorMode
         }
+        fromProject={fromCookie ? true : false}
         onImageSelected={(image: any) => {
           handleImageUpload(image);
         }}
         image={image as string}
       />
-      <PropertiesComponent items={getItems()} />
+      <PropertiesComponent items={getItems()} projectID={projectID} />
     </div>
   );
 };
