@@ -139,6 +139,11 @@ const Editor: NextPage<{
         if (key === "style") {
           console.log("setting image to", response.data.resurl);
           setImage(response.data.resurl as string);
+          setEditorSettingsState((p: any) => {
+            let temp = Object.assign({}, p);
+            temp[key].options[modelName] = response.data.resurl as string;
+            return temp;
+          });
         }
         setIsLoading(false);
       })

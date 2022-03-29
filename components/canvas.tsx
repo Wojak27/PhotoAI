@@ -24,6 +24,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   const titleText = state.texts?.options?.title?.text;
   const descriptionText = state.texts?.options?.description?.text;
   const segmenationMask = state.segmentation?.options[state.segmentation?.selected];
+  const style = state.style?.options[state.style?.selected];
   const defaultSentence = ` The bird is the word `;
   const componentRef = useRef<HTMLDivElement>(null);
   const defaultLength = defaultSentence.length;
@@ -139,7 +140,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 maskClip: segmenationMask && segmenationMask !== "none" ? "margin-box" : "none",
               }}
             >
-              <img src={image} alt="" className={css.img} ref={imgRef} />
+              <img src={style ? style : image} alt="" className={css.img} ref={imgRef} />
             </div>
           </div>
           <div
