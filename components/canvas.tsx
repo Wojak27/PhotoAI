@@ -23,7 +23,9 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   const sentenceText = state.texts?.options?.text?.text;
   const titleText = state.texts?.options?.title?.text;
   const descriptionText = state.texts?.options?.description?.text;
-  const segmenationMask = state.segmentation?.options[state.segmentation?.selected];
+  const segmenationMask =
+    state.segmentation?.options[state.segmentation?.selected];
+  const backgroundImage = state.background?.options[state.background?.selected];
   const style = state.style?.options[state.style?.selected];
   const defaultSentence = ` The bird is the word `;
   const componentRef = useRef<HTMLDivElement>(null);
@@ -58,13 +60,13 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
   console.log("canvas Size: ", canvasWidth);
   console.log("canvas Size: ", canvasHeight);
 
-  useEffect( ()=>{
+  useEffect(() => {
     console.log("useEffect", segmenationMask);
-  },[segmenationMask])
+  }, [segmenationMask]);
 
-  useEffect(()=>{
+  useEffect(() => {
     console.log("Image: ", image);
-  },[image])
+  }, [image]);
   return (
     <span
       style={{
@@ -117,7 +119,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) :  mode === "bg" ? (
+      ) : mode === "bg" ? (
         <div className={cssText.container}>
           {/* <div className={css.shaped}></div> */}
           <div
@@ -135,13 +137,32 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
-                mask:  segmenationMask && segmenationMask !== "none" ? `url(${segmenationMask}) center center no-repeat` : "none",
-                maskSize: segmenationMask && segmenationMask !== "none" ? "contain" : "none",
-                maskClip: segmenationMask && segmenationMask !== "none" ? "margin-box" : "none",
+                mask:
+                  segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
+                maskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain"
+                    : "none",
+                maskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
               }}
             >
-              <img src={style ? style : image} alt="" className={css.img} ref={imgRef} />
+              <img
+                src={style ? style : image}
+                alt=""
+                className={css.img}
+                ref={imgRef}
+              />
             </div>
+            <img
+              src={backgroundImage}
+              alt=""
+              className={css.canvasBackground}
+            />
           </div>
           <div
             className={cssText.buttomTextContainer}
@@ -155,7 +176,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) :(
+      ) : (
         <img src={image} alt="" className={css.img} ref={imgRef} />
       )}
     </span>

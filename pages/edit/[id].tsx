@@ -8,6 +8,7 @@ import { AiOutlineCheck } from "react-icons/ai";
 import { PopoverPicker } from "../../components/PopoverPicker";
 import { Slider } from "antd";
 import axios from "axios";
+import { FileUploader } from "react-drag-drop-files";
 import {
   doc,
   getDoc,
@@ -172,10 +173,14 @@ const Editor: NextPage<{
 
   const saveOriginalImage = async (file: any) => {
     // TODO: upload the image to firebase storage via a cloudfunction
+
+    saveImageToStorage("style", "none", file);
+  };
+
+  const saveImageToStorage = (key: string, option: string, file: any) => {
     const formData = new FormData();
     formData.append("image", file, file.name);
-
-    await axios
+    return axios
       .post("/api/upload", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -187,12 +192,19 @@ const Editor: NextPage<{
         console.log("res", res);
         setEditorSettingsState((p: any) => {
           let temp = Object.assign({}, p);
-          temp["style"].options["none"] = res.data.resurl as string;
+          temp[key].options[option] = res.data.resurl as string;
           saveUserSettings(projectID, temp);
           return temp;
         });
-        
       });
+  };
+
+  const dropOnChange = (key: any, indexc: any, e: any) => {
+    console.log("dropImageChange", e);
+    if (e) {
+      const file = e;
+      saveImageToStorage(key, indexc, file);
+    }
   };
 
   const selectionOnClicked = async (key: any, indexc: any) => {
@@ -222,7 +234,7 @@ const Editor: NextPage<{
             <ItemHolderHorizontal>
               <>
                 {Object.entries(value.options).map(
-                  (child: any, indexc: number) => {
+                  (child: any, indexc: any) => {
                     return (
                       // <div key={`${indexc}`} className={styles.listSubItem}>
                       //   {child}
@@ -238,6 +250,49 @@ const Editor: NextPage<{
                         }
                         title={child[0]}
                       />
+                    );
+                  }
+                )}
+              </>
+            </ItemHolderHorizontal>
+          ),
+        };
+      } else if (value.type === "drop") {
+        obj = {
+          title: key,
+          children: (
+            <ItemHolderHorizontal>
+              <>
+                {Object.entries(value.options).map(
+                  (child: any, indexc: any) => {
+                    return (
+                      // <div key={`${indexc}`} className={styles.listSubItem}>
+                      //   {child}
+                      // </div>
+
+                      child[0] === "none" ? (
+                        <ImageHolder
+                          imageUrl={"https://picsum.photos/100/100"}
+                          onClick={() => {
+                            selectionOnClicked(key, child[0]);
+                          }}
+                          key={`${indexc}`}
+                          selected={
+                            editorSettingsState[key].selected === child[0]
+                          }
+                          title={child[0]}
+                        />
+                      ) : (
+                        <FileUploader
+                          multiple={false}
+                          handleChange={(e: any) => {
+                            dropOnChange(key, child[0], e);
+                            selectionOnClicked(key, child[0]);
+                          }}
+                          name="file"
+                          types={["JPEG", "PNG", "GIF"]}
+                        />
+                      )
                     );
                   }
                 )}
@@ -375,20 +430,19 @@ const Editor: NextPage<{
     await setDoc(doc(getDB(), "userEditorSettings", id), settings);
   };
 
-  // useEffect(()=>{
-  //   saveUserSettings(projectID, editorSettingsState);
-  // }, [editorSettingsState])
-
-  const getOrigImageFromID = async() => {
+  const getOrigImageFromID = async () => {
     const response = await fetch(editorSettingsState["style"].options["none"]);
     // here image is url/location of image
     const blob = await response.blob();
-    const file = new File([blob], 'image.jpg', {type: blob.type});
-    console.log("Downloaded file :", editorSettingsState["style"].options["none"])
+    const file = new File([blob], "image.jpg", { type: blob.type });
+    console.log(
+      "Downloaded file :",
+      editorSettingsState["style"].options["none"]
+    );
     console.log(file);
     setOriginalImage(file);
     setImage(file);
-  }
+  };
 
   useEffect(() => {
     if (fromCookie) {
