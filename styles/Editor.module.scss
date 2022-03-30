@@ -421,7 +421,8 @@ div.textsContainer{
   min-height: 400px;
   max-width: calc(100vw - 2*$editor-container-padding-h);
   min-width: 300px;
-  aspect-ratio: 1/$canvas-ratio;
+  width: calc($canvas-height * 1/$canvas-ratio);
+  // aspect-ratio: 1/$canvas-ratio;
   background-color: white;
   box-shadow: 5px 5px 39px 4px rgba(255, 255, 255, 0.3);
   position: relative;

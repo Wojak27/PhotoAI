@@ -17,7 +17,7 @@ const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImag
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer} ref={printRef}>
-        <div className={`${styles.canvas} ${isLoading && styles.frameLoading}`}>
+        <div className={`${styles.canvas} ${isLoading && styles.frameLoading}`} style={{aspectRatio:"3/4"}} >
           <ImageEditor
             mode={mode}
             isStyle={false}
