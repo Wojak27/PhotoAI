@@ -5,7 +5,7 @@ import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { AiOutlineCheck } from "react-icons/ai";
-import {BsGearFill} from "react-icons/bs";
+import { BsGearFill } from "react-icons/bs";
 import { PopoverPicker } from "../../components/PopoverPicker";
 import { Slider } from "antd";
 import axios from "axios";
@@ -194,6 +194,15 @@ const Editor: NextPage<{
         console.log("res", res);
         setEditorSettingsState((p: any) => {
           let temp = Object.assign({}, p);
+          if (
+            process.env.NEXT_PUBLIC_NETWORK_HOST &&
+            res.data.resurl.includes("localhost")
+          ) {
+            res.data.resurl = res.data.resurl.replace(
+              "http://localhost:9199",
+              "/localstorage"
+            );
+          }
           temp[key].options[option] = res.data.resurl as string;
           saveUserSettings(projectID, temp);
           return temp;
@@ -251,7 +260,8 @@ const Editor: NextPage<{
                           editorSettingsState[key].selected === child[0]
                         }
                         computed={
-                          (key === "style" || key === "segmentation") && editorSettingsState[key].options[child[0]] !== ""
+                          (key === "style" || key === "segmentation") &&
+                          editorSettingsState[key].options[child[0]] !== ""
                         }
                         title={child[0]}
                       />
@@ -295,7 +305,7 @@ const Editor: NextPage<{
                             selectionOnClicked(key, child[0]);
                           }}
                           name="file"
-                          types={["JPEG", "PNG", "GIF"]}
+                          types={["JPEG", "JPG", "PNG", "GIF"]}
                         />
                       )
                     );
@@ -432,7 +442,8 @@ const Editor: NextPage<{
   };
 
   const saveUserSettings = async (id: any, settings: any) => {
-    await setDoc(doc(getDB(), "userEditorSettings", id), settings);
+    console.log("Save user settings");
+    await setDoc(doc(getDB(true), "userEditorSettings", id), settings);
   };
 
   const getOrigImageFromID = async () => {
@@ -509,7 +520,9 @@ const ImageHolder: FC<{
   return (
     <div className={styles.imageSelectHolder}>
       <div
-        className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed}` }
+        className={`${styles.prefImageHolder} ${selected && styles.active} ${
+          computed && styles.computed
+        }`}
         style={{ backgroundImage: `url(${imageUrl})` }}
         onClick={onClick}
       >

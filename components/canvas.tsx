@@ -114,11 +114,25 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, state }) => {
                   segmenationMask && segmenationMask !== "none"
                     ? `url(${segmenationMask}) center center no-repeat`
                     : "none",
+                WebkitMask:segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
+                WebkitMaskImage:segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
                 maskSize:
                   segmenationMask && segmenationMask !== "none"
                     ? "contain"
                     : "none",
+                WebkitMaskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain"
+                    : "none",
                 maskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
+                WebkitMaskClip:
                   segmenationMask && segmenationMask !== "none"
                     ? "margin-box"
                     : "none",

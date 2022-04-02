@@ -23,6 +23,10 @@ const nextConfig = {
         destination: process.env.NEXT_PUBLIC_COMPUTE_BACKEND_URL + '/:path*',
       },
       {
+        source: '/localstorage/:path*',
+        destination: 'http://'+'localhost' + ':9199/:path*',
+      },
+      {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
         destination: 'https://storage.googleapis.com/autoart-791ec.appspot.com/:path*',
