@@ -87,7 +87,6 @@ const ImageEditor: React.FC<ImageProps> = ({
     const predictions = await model.detect(img);
 
     if (predictions.length > 0) {
-      console.log(predictions);
       return Promise.resolve(predictions);
     } else {
       return Promise.reject("No object detected");
@@ -107,7 +106,6 @@ const ImageEditor: React.FC<ImageProps> = ({
         pending: "Analysing image...",
         success: {
           render: ({ data }: any) => {
-            console.log(data);
             return (
               "Found: " +
               data

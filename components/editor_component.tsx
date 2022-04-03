@@ -32,7 +32,7 @@ const EditorComponent: React.FC<EditorProps> = ({
           className={`${styles.canvas} ${
             editorState.imageDropped && styles.active
           } ${editorState.isLoading && styles.frameLoading}`}
-          style={{ aspectRatio: "3/4", zIndex: "1" }}
+          style={{ aspectRatio: "3/4", zIndex: "5" }}
         >
           <ImageEditor
             mode={mode}

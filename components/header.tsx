@@ -34,8 +34,6 @@ const Header: React.FC<{
     setVisible(false);
   };
   const onRunInference = (values: any) => {
-    console.log("run inference");
-    console.log("Form: ", form.getFieldsValue());
     onFeaturesChange(form.getFieldsValue());
     setVisible(false);
   };

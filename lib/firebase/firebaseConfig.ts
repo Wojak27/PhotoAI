@@ -81,7 +81,6 @@ export function getDB(nonHost?:boolean): Firestore {
     if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
       // if(process.env.NEXT_PUBLIC_NETWORK_HOST){
         if(nonHost && process.env.NEXT_PUBLIC_NETWORK_HOST){
-          console.log("Use host");
           connectFirestoreEmulator(d, process.env.NEXT_PUBLIC_NETWORK_HOST, 8081);
         }else{
           console.log("Use localhost")

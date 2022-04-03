@@ -57,7 +57,6 @@ export async function getServerSideProps(context: any) {
   // TODO: If there is an already started session, get user data
   // TODO: if there is no session, start a new editor with default settings
   const docSnap = await getDoc(docRef);
-  console.log(docSnap.data());
 
   if (!docSnap.exists()) {
     return {
@@ -99,6 +98,7 @@ const Editor: NextPage<{
     key: string,
     modelName: string
   ): Promise<any> => {
+    console.log("getServerSideContent", key, modelName);
     if (!modelName) throw new Error("Model name is not defined");
     if (!key) throw new Error("Key is not defined");
     if (!editorState.imageFile) throw new Error("Image is not defined");
@@ -107,11 +107,12 @@ const Editor: NextPage<{
         type: ACTIONS.SET_IMAGE_FILE,
         payload: editorState.originalImageFile,
       });
+      return Promise.resolve();
     }
     if (modelName === "none") {
       return Promise.resolve();
     }
-    setIsLoading(false);
+    setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName] &&
@@ -243,27 +244,11 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp });
   };
 
-  const setImagePositionFromFirebase = () => {
-    if (!imageContainerRef.current) return;
-    // @ts-ignore
-    imageContainerRef.current.style.left =
-      editorState.FIREBASE_STATE.position.options.position.left;
-    // @ts-ignore
-    imageContainerRef.current.style.top =
-      editorState.FIREBASE_STATE.position.options.position.top;
-  };
-
   const updateImagePosition = (left: string, top: string) => {
     setFirebaseState("imagePos", "position", top, false, "top");
     setFirebaseState("imagePos", "position", left, false, "left");
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
-
-  useEffect(() => {
-    if (imageContainerRef.current) {
-      setImagePositionFromFirebase();
-    }
-  }, [imageContainerRef]);
 
   const onDragImageContainer = () => {
     console.log("image container is being dragged", imageContainerRef);
@@ -278,34 +263,56 @@ const Editor: NextPage<{
   function dragElement(elmnt: any, cancel?: boolean) {
     if (cancel) {
       elmnt.onmousedown = () => {};
+      elmnt.ontouchstart = () => {};
       return;
     }
     var pos1 = 0,
       pos2 = 0,
       pos3 = 0,
       pos4 = 0;
+    console.log("Element: ", elmnt);
     elmnt.onmousedown = dragMouseDown;
+    elmnt.addEventListener(
+      "touchstart",
+      (e: any) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dragMouseDown(e);
+      },
+      { passive: false }
+    );
 
     function dragMouseDown(e: any) {
       e = e || window.event;
       e.preventDefault();
+      e.stopImmediatePropagation();
       // get the mouse cursor position at startup:
       pos3 = e.clientX;
       pos4 = e.clientY;
       document.onmouseup = closeDragElement;
+      document.ontouchend = closeDragElement;
       // call a function whenever the cursor moves:
       document.onmousemove = elementDrag;
+      document.ontouchmove = elementDrag;
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true });
     }
 
     function elementDrag(e: any) {
       e = e || window.event;
       e.preventDefault();
+      e.stopImmediatePropagation();
       // calculate the new cursor position:
-      pos1 = pos3 - e.clientX;
-      pos2 = pos4 - e.clientY;
-      pos3 = e.clientX;
-      pos4 = e.clientY;
+      if (e.type === "touchmove") {
+        pos1 = pos3 - e.touches[0].clientX;
+        pos2 = pos4 - e.touches[0].clientY;
+        pos3 = e.touches[0].clientX;
+        pos4 = e.touches[0].clientY;
+      } else {
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+      }
       // set the element's new position:
       elmnt.style.top = elmnt.offsetTop - pos2 + "px";
       elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
@@ -315,6 +322,8 @@ const Editor: NextPage<{
       // stop moving when mouse button is released:
       document.onmouseup = null;
       document.onmousemove = null;
+      document.ontouchend = null;
+      document.ontouchmove = null;
       updateImagePosition(elmnt.style.left, elmnt.style.top);
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
     }

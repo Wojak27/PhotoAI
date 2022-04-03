@@ -17,7 +17,6 @@ interface CanvasProps {
 
 const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, imageContainerRef }) => {
 
-  console.log("editorstate", editorState)
   const DEFAULT_FONT_SIZE = 1;
   const fontSize = editorState.FIREBASE_STATE.ranges?.options?.textSize?.value / 10;
   const color = editorState.FIREBASE_STATE.colors?.options?.background?.color;
@@ -53,19 +52,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   const size: Size = useWindowSize();
   const [screenRatio, setScreenRatio] = useState(1);
   const parentComponent = parentRef ? parentRef.current : null;
-  console.log("parent component: ", parentComponent);
-  console.log(
-    "parent:",
-    parseInt(window.getComputedStyle(parentComponent).width),
-    "screen: ",
-    document.documentElement.clientWidth
-  );
-  console.log(
-    "parent:",
-    parseInt(window.getComputedStyle(parentComponent).height),
-    "screen: ",
-    document.documentElement.clientHeight
-  );
+  
   const canvasWidth =
     (parseInt(window.getComputedStyle(parentComponent).width) /
       document.documentElement.clientWidth) *
@@ -74,17 +61,6 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
     (parseInt(window.getComputedStyle(parentComponent).height) /
       parseInt(window.getComputedStyle(parentComponent).width)) *
     canvasWidth;
-  console.log("canvas Size: ", canvasWidth);
-  console.log("canvas Size: ", canvasHeight);
-
-  useEffect(() => {
-    console.log("useEffect", segmenationMask);
-  }, [segmenationMask]);
-
-  useEffect(() => {
-    console.log("rotate: ", rotate);
-  }, [rotate]);
-
   
   return (
     <span
@@ -186,17 +162,34 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
                 backgroundColor: color,
                 color: textColor,
                 cursor: editorState.isMovingActive ? editorState.isMoving ? "grabbing" : "grab" : "default",
+                touchAction: "none",
+                left:editorState.FIREBASE_STATE.imagePos.options.position.left,
+                top:editorState.FIREBASE_STATE.imagePos.options.position.top,
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
                   segmenationMask && segmenationMask !== "none"
                     ? `url(${segmenationMask}) center center no-repeat`
                     : "none",
+                WebkitMask:segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
+                WebkitMaskImage:segmenationMask && segmenationMask !== "none"
+                    ? `url(${segmenationMask}) center center no-repeat`
+                    : "none",
                 maskSize:
                   segmenationMask && segmenationMask !== "none"
                     ? "contain"
                     : "none",
+                WebkitMaskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain"
+                    : "none",
                 maskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
+                WebkitMaskClip:
                   segmenationMask && segmenationMask !== "none"
                     ? "margin-box"
                     : "none",

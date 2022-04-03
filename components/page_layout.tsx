@@ -8,7 +8,6 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
   const [cookies, setCookie] = useCookies(["uid"]);
   useEffect(() => {
     let cookie = cookies;
-    console.log("Cookie: ", cookie);
     if(cookies) return;
     setCookie("uid", uuidv1(), { path: "/" });
   }, []);
