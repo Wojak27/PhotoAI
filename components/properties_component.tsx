@@ -13,9 +13,9 @@ import { TiArrowRightThick } from "react-icons/ti";
 
 const PropertiesComponent: FC<{
   items: Array<any>;
-  projectID?: string;
-  printRef: any;
-}> = ({ items, projectID, printRef }) => {
+  editorState: any;
+  dispatch: any;
+}> = ({ items, editorState, dispatch }) => {
   const isMobile = useMediaQuery("(max-width: 960px)");
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   return (
@@ -24,15 +24,15 @@ const PropertiesComponent: FC<{
         <PropertiesDesktopComponent
           items={items}
           defaultOpen={defaultOpen}
-          projectID={projectID}
-          printRef={printRef}
+          projectID={editorState.projectID}
+          printRef={editorState.printRef}
         />
       )}
       {isMobile && (
         <PropertiesMobileComponent
           items={items}
           defaultOpen={defaultOpen}
-          printRef={printRef}
+          printRef={editorState.printRef}
         />
       )}
     </>
@@ -158,7 +158,7 @@ const ListItem: React.FC<{
         <span
           className={`${styles.listItemContent}  ${isOpen && styles.active} `}
         >
-          <BsChevronRight size={13} className={isOpen && styles.rotate90} />
+          <BsChevronRight size={13} className={`${isOpen && styles.rotate90}`} />
           <span>{title}</span>
         </span>
       </span>

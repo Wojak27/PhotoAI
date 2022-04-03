@@ -5,27 +5,33 @@ import ImageEditor from "./image_editor";
 
 interface EditorProps {
   mode: EditorMode;
-  isLoading?: boolean;
-  state?: any;
+  editorState?: any;
   onImageSelected: Function;
-  image: string;
   fromProject?: boolean;
-  printRef: any;
+  dispatch?: any;
 }
 
-const EditorComponent: React.FC<EditorProps> = ({ mode, isLoading, state, onImageSelected, image, fromProject, printRef }) => {
+const EditorComponent: React.FC<EditorProps> = ({
+  mode,
+  editorState,
+  onImageSelected,
+  fromProject,
+  dispatch,
+}) => {
   return (
     <div className={styles.editorContainer}>
-      <div className={styles.canvasContainer} ref={printRef}>
-        <div className={`${styles.canvas} ${isLoading && styles.frameLoading}`} style={{aspectRatio:"3/4"}} >
+      <div className={styles.canvasContainer} ref={editorState.printRef}>
+        <div
+          className={`${styles.canvas} ${editorState.isLoading && styles.frameLoading}`}
+          style={{ aspectRatio: "3/4" }}
+        >
           <ImageEditor
             mode={mode}
             isStyle={false}
             onImageDropped={onImageSelected}
-            imageP={image}
-            isLoading={isLoading}
-            state={state}
+            editorState={editorState}
             fromProject={fromProject}
+            dispatch={dispatch}
           />
         </div>
       </div>

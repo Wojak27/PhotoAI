@@ -126,11 +126,13 @@ const Creation: NextPage = () => {
             <ImageEditor
               isStyle={false}
               onImageDropped={onUserImageDrop}
+              // @ts-ignore
               image={userImage}
             />
             <ImageEditor
               isStyle={true}
               onImageDropped={onStyleDrop}
+              // @ts-ignore
               image={styleImage}
             />
           </div>
