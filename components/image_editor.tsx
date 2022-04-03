@@ -17,6 +17,7 @@ interface ImageProps {
   editorState?: any;
   fromProject?: boolean;
   dispatch?: any;
+  imageContainerRef?: any;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
@@ -27,6 +28,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   editorState,
   fromProject,
   dispatch,
+  imageContainerRef,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(
@@ -233,6 +235,7 @@ const ImageEditor: React.FC<ImageProps> = ({
               image={image}
               parentRef={containerRef}
               editorState={editorState}
+              imageContainerRef={imageContainerRef}
             />
           )}
         </div>

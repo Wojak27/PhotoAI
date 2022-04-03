@@ -12,6 +12,8 @@ interface EditorProps {
   onImageSelected: Function;
   fromProject?: boolean;
   dispatch?: any;
+  imageContainerRef?: any;
+  onImageDrag: Function;
 }
 
 const EditorComponent: React.FC<EditorProps> = ({
@@ -20,6 +22,8 @@ const EditorComponent: React.FC<EditorProps> = ({
   onImageSelected,
   fromProject,
   dispatch,
+  imageContainerRef,
+  onImageDrag,
 }) => {
   return (
     <div className={styles.editorContainer}>
@@ -37,6 +41,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             editorState={editorState}
             fromProject={fromProject}
             dispatch={dispatch}
+            imageContainerRef={imageContainerRef}
           />
         </div>
         <div
@@ -63,7 +68,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 <CanvasButton onClick={()=>{}}>
                   <GiResize size={23} />
                 </CanvasButton>
-                <CanvasButton onClick={()=>{}}>
+                <CanvasButton onClick={()=>onImageDrag()} backgroundColor={editorState.isMovingActive && "rgb(0,200,0)"}>
                   <BsArrowsMove size={23} />
                 </CanvasButton>
               </div>
@@ -75,14 +80,14 @@ const EditorComponent: React.FC<EditorProps> = ({
   );
 };
 
-const CanvasButton:React.FC<{onClick: Function, children: any}> = ({onClick, children}) => {
+const CanvasButton:React.FC<{onClick: Function, backgroundColor?: string, children: any}> = ({onClick,backgroundColor, children}) => {
   return (
     <div
       onClick={()=>onClick()}
       style={{
         height: "40px",
         width: "40px",
-        backgroundColor: "white",
+        backgroundColor: backgroundColor ? backgroundColor : "white",
         zIndex: "10",
         borderRadius: "50%",
         display: "grid",

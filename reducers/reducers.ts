@@ -8,6 +8,9 @@ export const ACTIONS = {
   SET_PROJECT_ID: "SET_PROJECT_ID",
   SET_IS_LOADING: "SET_IS_LOADING",
   SET_FIREBASE_STATE: "SET_FIREBASE_STATE",
+  SET_IMAGE_MOVING_ACTIVE: "SET_IMAGE_MOVING_ACTIVE",
+  SET_IMAGE_MOVING: "SET_IMAGE_MOVING",
+  SET_IMAGE_RESIZING: "SET_IMAGE_RESIZING",
 };
 
 function editorReducer(state: any, action: any) {
@@ -59,7 +62,21 @@ function editorReducer(state: any, action: any) {
         ...state,
         FIREBASE_STATE: action.payload,
       };
-
+    case ACTIONS.SET_IMAGE_MOVING:
+      return {
+        ...state,
+        isMoving: action.payload,
+      };
+    case ACTIONS.SET_IMAGE_MOVING_ACTIVE:
+      return {
+        ...state,
+        isMovingActive: action.payload,
+      };
+    case ACTIONS.SET_IMAGE_RESIZING:
+      return {
+        ...state,
+        isResizing: action.payload,
+      };
     default:
       return state;
   }

@@ -12,9 +12,10 @@ interface CanvasProps {
   imgRef: any;
   parentRef?: any;
   editorState: any;
+  imageContainerRef?: any;
 }
 
-const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState }) => {
+const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, imageContainerRef }) => {
 
   console.log("editorstate", editorState)
   const DEFAULT_FONT_SIZE = 1;
@@ -175,12 +176,14 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState }
           >
             <div
               className={cssText.contentBg}
+              ref={imageContainerRef}
               style={{
                 fontSize: `${(fontSize * canvasWidth) / 100}vw`,
                 width: `${canvasWidth}vw`,
                 height: `${(canvasHeight * 18) / 20}vw`,
                 backgroundColor: color,
                 color: textColor,
+                cursor: editorState.isMovingActive ? editorState.isMoving ? "grabbing" : "grab" : "default",
                 transform: `scale(${valueScale}) translate(${valueXAxis}%, ${valueYAxis}%) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
@@ -207,11 +210,13 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState }
                 }}
               />
             </div>
-            <img
+            {
+              backgroundImage &&
+              <img
               src={backgroundImage}
               alt=""
               className={css.canvasBackground}
-            />
+            />}
           </div>
           <div
             className={cssText.buttomTextContainer}

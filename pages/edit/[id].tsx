@@ -4,13 +4,17 @@ import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
-import { AiOutlineCheck } from "react-icons/ai";
 import { BsGearFill } from "react-icons/bs";
 import { PopoverPicker } from "../../components/PopoverPicker";
 import { Slider } from "antd";
 import axios from "axios";
 import { FileUploader } from "react-drag-drop-files";
 import { editorReducer, ACTIONS } from "reducers/reducers";
+import {
+  ItemHolderHorizontal,
+  ItemHolderVertical,
+  ImageHolder,
+} from "../../components/helper_components";
 import {
   doc,
   getDoc,
@@ -77,10 +81,13 @@ const Editor: NextPage<{
   fromCookie: boolean | string;
 }> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
-
+  const imageContainerRef = useRef<HTMLDivElement>(null);
   const [editorState, dispatch] = useReducer(editorReducer, {
     imageDropped: fromCookie ? true : false,
     isLoading: false,
+    isMoving: false,
+    isMovingActive: false,
+    isResizing: false,
     imageFile: "",
     originalImageFile: "",
     projectID: fromCookie ? fromCookie : false,
@@ -118,7 +125,11 @@ const Editor: NextPage<{
 
     const formData = new FormData();
     // @ts-ignore
-    formData.append("image", editorState.originalImageFile, editorState.originalImageFile.name);
+    formData.append(
+      "image",
+      editorState.originalImageFile,
+      editorState.originalImageFile.name
+    );
     let params = {};
     if (key === "segmentation") {
       params = {
@@ -169,14 +180,17 @@ const Editor: NextPage<{
     // return timerPromise;
   };
 
-  const handleImageUpload = (e: string) => {
+  const handleImageDrop = (e: string) => {
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: e });
     dispatch({ type: ACTIONS.SET_IMAGE_FILE, payload: e });
-    saveImageToStorage("style", "none", e);
+    saveImageToFirebaseStorage("style", "none", e);
   };
 
-  
-  const saveImageToStorage = (key: string, option: string, file: any) => {
+  const saveImageToFirebaseStorage = (
+    key: string,
+    option: string,
+    file: any
+  ) => {
     const formData = new FormData();
     formData.append("image", file, file.name);
     return axios
@@ -188,16 +202,16 @@ const Editor: NextPage<{
         },
       })
       .then((res) => {
-          if (
-            process.env.NEXT_PUBLIC_NETWORK_HOST &&
-            res.data.resurl.includes("localhost")
-          ) {
-            res.data.resurl = res.data.resurl.replace(
-              "http://localhost:9199",
-              "/localstorage"
-            );
-          }
-          setFirebaseState(key, option, res.data.resurl as string);
+        if (
+          process.env.NEXT_PUBLIC_NETWORK_HOST &&
+          res.data.resurl.includes("localhost")
+        ) {
+          res.data.resurl = res.data.resurl.replace(
+            "http://localhost:9199",
+            "/localstorage"
+          );
+        }
+        setFirebaseState(key, option, res.data.resurl as string);
       });
   };
 
@@ -205,42 +219,121 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading });
   };
 
-  const setFirebaseState = (key1: any, key2: any, data: any, selected?:boolean, value?:boolean|string) => {
+  const setFirebaseState = (
+    key1: any,
+    key2: any,
+    data: any,
+    selected?: boolean,
+    value?: boolean | string
+  ) => {
     let temp = Object.assign({}, editorState.FIREBASE_STATE);
-    if(key2 && value){
-      if(typeof(value) === "string"){
-      temp[key1].options[key2][value]= data;
-      }else{
+    if (key2 && value) {
+      if (typeof value === "string") {
+        temp[key1].options[key2][value] = data;
+      } else {
         temp[key1].options[key2].value = data;
       }
-    }else if(key2){
+    } else if (key2) {
       temp[key1].options[key2] = data;
-    }else if(selected){
+    } else if (selected) {
       temp[key1].selected = data;
-    }else{
+    } else {
       temp[key1] = data;
     }
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp });
   };
 
+  const setImagePositionFromFirebase = () => {
+    if (!imageContainerRef.current) return;
+    // @ts-ignore
+    imageContainerRef.current.style.left =
+      editorState.FIREBASE_STATE.position.options.position.left;
+    // @ts-ignore
+    imageContainerRef.current.style.top =
+      editorState.FIREBASE_STATE.position.options.position.top;
+  };
 
-  const dropOnChange = (key: any, indexc: any, e: any) => {
+  const updateImagePosition = (left: string, top: string) => {
+    setFirebaseState("imagePos", "position", top, false, "top");
+    setFirebaseState("imagePos", "position", left, false, "left");
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  };
+
+  useEffect(() => {
+    if (imageContainerRef.current) {
+      setImagePositionFromFirebase();
+    }
+  }, [imageContainerRef]);
+
+  const onDragImageContainer = () => {
+    console.log("image container is being dragged", imageContainerRef);
+    if (editorState.isMovingActive) {
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
+      dragElement(imageContainerRef.current, true);
+    } else {
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true });
+      dragElement(imageContainerRef.current);
+    }
+  };
+  function dragElement(elmnt: any, cancel?: boolean) {
+    if (cancel) {
+      elmnt.onmousedown = () => {};
+      return;
+    }
+    var pos1 = 0,
+      pos2 = 0,
+      pos3 = 0,
+      pos4 = 0;
+    elmnt.onmousedown = dragMouseDown;
+
+    function dragMouseDown(e: any) {
+      e = e || window.event;
+      e.preventDefault();
+      // get the mouse cursor position at startup:
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      document.onmouseup = closeDragElement;
+      // call a function whenever the cursor moves:
+      document.onmousemove = elementDrag;
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true });
+    }
+
+    function elementDrag(e: any) {
+      e = e || window.event;
+      e.preventDefault();
+      // calculate the new cursor position:
+      pos1 = pos3 - e.clientX;
+      pos2 = pos4 - e.clientY;
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      // set the element's new position:
+      elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+      elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+    }
+
+    function closeDragElement() {
+      // stop moving when mouse button is released:
+      document.onmouseup = null;
+      document.onmousemove = null;
+      updateImagePosition(elmnt.style.left, elmnt.style.top);
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+    }
+  }
+
+  const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
     if (e) {
       const file = e;
-      saveImageToStorage(key, indexc, file);
+      saveImageToFirebaseStorage(key, indexc, file);
     }
   };
 
   const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
-    setFirebaseState(key, null , indexc, true);
+    setFirebaseState(key, null, indexc, true);
     if (key === "segmentation" || key === "style") {
       await getServerSideContent(key, indexc);
     }
-    saveUserStateToFirebase(
-      editorState.projectID,
-      editorState.FIREBASE_STATE
-    );
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
@@ -283,15 +376,17 @@ const Editor: NextPage<{
         }
         fromProject={fromCookie ? true : false}
         onImageSelected={(image: any) => {
-          handleImageUpload(image);
+          handleImageDrop(image);
         }}
         dispatch={dispatch}
+        imageContainerRef={imageContainerRef}
+        onImageDrag={onDragImageContainer}
       />
       <PropertiesComponent
         items={getItems(
           editorState.FIREBASE_STATE,
           selectionOnClicked,
-          dropOnChange,
+          dropBackgroundOnChange,
           setFirebaseState,
           saveUserStateToFirebase,
           editorState
@@ -299,44 +394,6 @@ const Editor: NextPage<{
         editorState={editorState}
         dispatch={dispatch}
       />
-    </div>
-  );
-};
-
-const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
-  return <div className={styles.editorItemContent}>{children}</div>;
-};
-
-const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
-  return <div className={styles.editorItemContentVertical}>{children}</div>;
-};
-
-const ImageHolder: FC<{
-  imageUrl: string;
-  onClick: () => void;
-  selected: boolean;
-  title?: string;
-  computed?: boolean;
-}> = ({ imageUrl, onClick, selected, title, computed }) => {
-  return (
-    <div className={styles.imageSelectHolder}>
-      <div
-        className={`${styles.prefImageHolder} ${selected && styles.active} ${
-          computed && styles.computed
-        }`}
-        style={{ backgroundImage: `url(${imageUrl})` }}
-        onClick={onClick}
-      >
-        {selected && (
-          <AiOutlineCheck
-            color={"white"}
-            style={{ zIndex: "1000", height: "40%", width: "40%" }}
-          />
-        )}
-      </div>
-      <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-        {title && <span>{title}</span>}
-      </span>
     </div>
   );
 };
@@ -350,11 +407,11 @@ function getItems(
   editorState: any
 ) {
   let items: any = [];
-  for (const [key, value] of Object.entries(
-    firebaseState
-  ) as any) {
+  for (const [key, value] of Object.entries(firebaseState) as any) {
     let obj = {};
-    if (value.type === "selection") {
+    if (value.type === "position") {
+      continue;
+    } else if (value.type === "selection") {
       obj = {
         title: key,
         children: (
@@ -371,9 +428,7 @@ function getItems(
                       selectionOnClicked(key, child[0]);
                     }}
                     key={`${indexc}`}
-                    selected={
-                      firebaseState[key].selected === child[0]
-                    }
+                    selected={firebaseState[key].selected === child[0]}
                     computed={
                       (key === "style" || key === "segmentation") &&
                       firebaseState[key].options[child[0]] !== ""
@@ -405,9 +460,7 @@ function getItems(
                         selectionOnClicked(key, child[0]);
                       }}
                       key={`${indexc}`}
-                      selected={
-                        firebaseState[key].selected === child[0]
-                      }
+                      selected={firebaseState[key].selected === child[0]}
                       title={child[0]}
                     />
                   ) : (
@@ -438,11 +491,9 @@ function getItems(
                   return (
                     <div className={styles.imageSelectHolder} key={`${indexc}`}>
                       <PopoverPicker
-                        color={
-                          firebaseState[key]["options"][keyv].color
-                        }
+                        color={firebaseState[key]["options"][keyv].color}
                         onChange={(color: any) => {
-                          setFirebaseState(key,keyv, color, null, true);
+                          setFirebaseState(key, keyv, color, null, true);
                         }}
                         onClose={(color: string) => {
                           saveUserStateToFirebase(
@@ -480,7 +531,13 @@ function getItems(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          setFirebaseState(key,keyv, e.target.value, null, "text");
+                          setFirebaseState(
+                            key,
+                            keyv,
+                            e.target.value,
+                            null,
+                            "text"
+                          );
                         }}
                         onBlur={(e: any) => {
                           saveUserStateToFirebase(
@@ -511,7 +568,7 @@ function getItems(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
-                          setFirebaseState(key,keyv, e, null, "text")
+                          setFirebaseState(key, keyv, e, null, "text");
                         }}
                         onAfterChange={(e: any) => {
                           saveUserStateToFirebase(
