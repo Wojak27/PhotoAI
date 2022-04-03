@@ -6,6 +6,7 @@ import { FaTrash } from "react-icons/fa";
 import { GiResize } from "react-icons/gi";
 import { BsArrowsMove } from "react-icons/bs";
 import { Slider } from "antd";
+import useMediaQuery from "../hooks/mediaquery";
 
 interface EditorProps {
   mode: EditorMode;
@@ -28,6 +29,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   onImageDrag,
   onImageResize,
 }) => {
+  const isDesktop = useMediaQuery("(min-width: 960px)");
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer} ref={editorState.printRef}>
@@ -68,7 +70,11 @@ const EditorComponent: React.FC<EditorProps> = ({
               </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
                 <CanvasButton
-                  onClick={() => onImageResize(editorState.FIREBASE_STATE.imagePos.options.scale.value)}
+                  onClick={() =>
+                    onImageResize(
+                      editorState.FIREBASE_STATE.imagePos.options.scale.value
+                    )
+                  }
                   size={40}
                   expand={editorState.isResizing}
                   backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}
@@ -77,17 +83,28 @@ const EditorComponent: React.FC<EditorProps> = ({
                     <div
                       style={{
                         display: "inline-block",
-                        height: 250,
-                        marginBottom:"20px",
-                        marginTop:"10px",
+                        height: isDesktop ? 250 : "auto",
+                        width: isDesktop ? "auto" : 250,
+                        marginBottom: isDesktop ? "20px" : "auto",
+                        marginTop: isDesktop ? "10px" : "auto",
+                        marginRight: isDesktop ? "auto" : "20px",
                       }}
                     >
                       <Slider
-                        vertical
-                        min={editorState.FIREBASE_STATE.imagePos.options.scale.min}
-                        max={editorState.FIREBASE_STATE.imagePos.options.scale.max}
-                        step={editorState.FIREBASE_STATE.imagePos.options.scale.step}
-                        value={editorState.FIREBASE_STATE.imagePos.options.scale.value}
+                        vertical={isDesktop ? true : false}
+                        min={
+                          editorState.FIREBASE_STATE.imagePos.options.scale.min
+                        }
+                        max={
+                          editorState.FIREBASE_STATE.imagePos.options.scale.max
+                        }
+                        step={
+                          editorState.FIREBASE_STATE.imagePos.options.scale.step
+                        }
+                        value={
+                          editorState.FIREBASE_STATE.imagePos.options.scale
+                            .value
+                        }
                         onChange={(value) => {
                           onImageResize(value);
                         }}
@@ -97,14 +114,22 @@ const EditorComponent: React.FC<EditorProps> = ({
                       />
                     </div>
                   )}
-                    <GiResize size={23}  color={editorState.isResizing && "white"}/>
+                  <GiResize
+                    size={23}
+                    color={editorState.isResizing && "white"}
+                  />
                 </CanvasButton>
                 <CanvasButton
                   onClick={() => onImageDrag()}
-                  backgroundColor={editorState.isMovingActive && "rgb(0, 149, 255)"}
+                  backgroundColor={
+                    editorState.isMovingActive && "rgb(0, 149, 255)"
+                  }
                   size={40}
                 >
-                  <BsArrowsMove size={23}  color={editorState.isMovingActive && "white"}/>
+                  <BsArrowsMove
+                    size={23}
+                    color={editorState.isMovingActive && "white"}
+                  />
                 </CanvasButton>
               </div>
             </div>
@@ -122,17 +147,22 @@ const CanvasButton: React.FC<{
   size: number;
   children: any;
 }> = ({ onClick, backgroundColor, expand, size, children }) => {
+  const isDesktop = useMediaQuery("(min-width: 960px)");
   return (
     <div
       onClick={() => onClick()}
       style={{
-        height: expand ? "auto" : `${size}px`,
-        width: `${size}px`,
+        height: isDesktop ? (expand ? "auto" : `${size}px`) : `${size}px`,
+        width: isDesktop ? `${size}px` : expand ? "auto" : `${size}px`,
         backgroundColor: backgroundColor ? backgroundColor : "white",
         zIndex: "10",
-        borderRadius: expand ? `${size/2}px` : "50%",
-        paddingBottom: expand ? "10px" : "0",
-        display: "grid",
+        borderRadius: expand ? `${size / 2}px` : "50%",
+        paddingBottom: isDesktop ? expand ? "10px" : "0" : "0",
+        display: isDesktop ? "grid" : "flex",
+        flexDirection: isDesktop ? "column" : "row-reverse",
+        paddingLeft: isDesktop ? "auto" : expand ? "20px" :"0px",
+        justifyContent: "center",
+        alignItems: "center",
         placeItems: "center",
         cursor: "pointer",
       }}

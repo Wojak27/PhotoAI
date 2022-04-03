@@ -32,6 +32,7 @@ $transition-delay: 1s;
     padding: $editor-container-padding-h 0;
     box-sizing: content-box;
     flex: 1 1;
+    padding-bottom: 60px;
   }
 }
 
@@ -426,7 +427,6 @@ div.textsContainer {
       $properties-min-width * $canvas-ratio
   );
   min-height: 350px;
-  max-width: calc(100vw - 2 * $editor-container-padding-h);
   min-width: calc(300px * 1 / $canvas-ratio);
   width: calc($canvas-height * 1 / $canvas-ratio);
   // aspect-ratio: 1/$canvas-ratio;
@@ -456,24 +456,26 @@ div.textsContainer {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  right: -50px;
   bottom: 0;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 960px) {
+  .popupButtonsRow {
+    flex-direction: row-reverse;
+    left: 0px;
+    right: 0px;
+    top: 0px;
+    align-items: flex-end;
+  }
   .popupButtonsRow.active {
-    right: auto !important;
-    left: 0px !important;
-    bottom: -50px !important;
-    flex-direction: row;
+    flex-direction: row-reverse;
+    left: 0px;
+    right: 0px;
+    top: 50px;
+    align-items: flex-end;
   }
   .popupButtonsRowSubContainer {
-    display: flex;
-    right: auto;
-    flex-direction: row;
-    left: 0px;
-    gap: 10px;
-    bottom: -50px;
+    flex-direction: row-reverse;
   }
 }
 

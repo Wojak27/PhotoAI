@@ -255,6 +255,7 @@ const Editor: NextPage<{
     setFirebaseState("imagePos", "scale", value, false, true);
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
     dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
+    dragElement(imageContainerRef.current, true);
   };
 
   const onImageResizeEnd = () => {

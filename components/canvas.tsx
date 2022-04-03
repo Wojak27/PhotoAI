@@ -143,6 +143,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
             className={cssText.contentContainer}
             style={{
               height: `${canvasHeight}vw`,
+              width: `${canvasHeight * ratio}vw`,
               border: `5px solid ${borderColor}`,
               overflow: "hidden",
               
