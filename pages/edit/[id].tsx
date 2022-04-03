@@ -205,11 +205,17 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading });
   };
 
-  const setFirebaseState = (key1: any, key2: any, data: any, selected?:boolean) => {
+  const setFirebaseState = (key1: any, key2: any, data: any, selected?:boolean, value?:boolean|string) => {
     let temp = Object.assign({}, editorState.FIREBASE_STATE);
-    if(key2){
+    if(key2 && value){
+      if(typeof(value) === "string"){
+      temp[key1].options[key2][value]= data;
+      }else{
+        temp[key1].options[key2].value = data;
+      }
+    }else if(key2){
       temp[key1].options[key2] = data;
-    }else if(!key2 && selected){
+    }else if(selected){
       temp[key1].selected = data;
     }else{
       temp[key1] = data;
@@ -436,7 +442,7 @@ function getItems(
                           firebaseState[key]["options"][keyv].color
                         }
                         onChange={(color: any) => {
-                          setFirebaseState(key,keyv, color)
+                          setFirebaseState(key,keyv, color, null, true);
                         }}
                         onClose={(color: string) => {
                           saveUserStateToFirebase(
@@ -474,7 +480,7 @@ function getItems(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          setFirebaseState(key,keyv, e.target.value)
+                          setFirebaseState(key,keyv, e.target.value, null, "text");
                         }}
                         onBlur={(e: any) => {
                           saveUserStateToFirebase(
@@ -505,7 +511,7 @@ function getItems(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
-                          setFirebaseState(key,keyv, e)
+                          setFirebaseState(key,keyv, e, null, "text")
                         }}
                         onAfterChange={(e: any) => {
                           saveUserStateToFirebase(
