@@ -82,8 +82,10 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   }, [segmenationMask]);
 
   useEffect(() => {
-    console.log("blur: ", blur);
-  }, [invert]);
+    console.log("rotate: ", rotate);
+  }, [rotate]);
+
+  
   return (
     <span
       style={{
@@ -184,7 +186,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
                 backgroundColor: color,
                 color: textColor,
                 cursor: editorState.isMovingActive ? editorState.isMoving ? "grabbing" : "grab" : "default",
-                transform: `scale(${valueScale}) translate(${valueXAxis}%, ${valueYAxis}%) rotate(${rotate}deg)`,
+                transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
                   segmenationMask && segmenationMask !== "none"

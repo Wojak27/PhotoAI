@@ -568,7 +568,7 @@ function getItems(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
-                          setFirebaseState(key, keyv, e, null, "text");
+                          setFirebaseState(key, keyv, e, null, true);
                         }}
                         onAfterChange={(e: any) => {
                           saveUserStateToFirebase(
