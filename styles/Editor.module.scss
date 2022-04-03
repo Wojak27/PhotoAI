@@ -36,7 +36,7 @@ $transition-delay: 1s;
 }
 
 .propertiesContainer {
-  display: flex;
+  display: none;
   flex-direction: column;
   flex: 1;
   height: 100%;
@@ -45,12 +45,17 @@ $transition-delay: 1s;
   justify-content: flex-start;
   background-color: rgb(255, 255, 255);
   font-size: 14px;
+  transition: ease-in-out .5s;
+}
+
+.propertiesContainer.active, .mobilePropertiesContainer.active{
+  display: flex;
 }
 
 
 
 .mobilePropertiesContainer {
-  display: flex;
+  display: none;
   flex-direction: column;
   flex: 1 0;
   min-height: 54px;
@@ -430,6 +435,30 @@ div.textsContainer{
 }
 
 
+.popupButtonsRow{
+  position: absolute !important;
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: column;
+  right: 0px;
+  bottom: 0px !important;
+  transition: linear 0.3s;
+  height: 100%;
+}
+.popupButtonsRow.active{
+  right: -50px;
+}
+
+.popupButtonsRowSubContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  right: "-50px" !important;
+  bottom: "0" !important;
+}
+
+
 @keyframes fadeInTransform {
   from {
     opacity: 0;
@@ -491,6 +520,7 @@ div.textsContainer{
   display: grid;
   place-items: center;
   min-width: 400px;
+  position: relative;
 }
 
 

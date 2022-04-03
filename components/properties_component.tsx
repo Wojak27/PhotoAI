@@ -26,6 +26,7 @@ const PropertiesComponent: FC<{
           defaultOpen={defaultOpen}
           projectID={editorState.projectID}
           printRef={editorState.printRef}
+          show={editorState.imageDropped}
         />
       )}
       {isMobile && (
@@ -33,6 +34,7 @@ const PropertiesComponent: FC<{
           items={items}
           defaultOpen={defaultOpen}
           printRef={editorState.printRef}
+          show={editorState.imageDropped}
         />
       )}
     </>
@@ -44,9 +46,10 @@ const PropertiesDesktopComponent: React.FC<{
   items: Array<any>;
   projectID?: string;
   printRef: any;
-}> = ({ defaultOpen, items, projectID, printRef }) => {
+  show: boolean;
+}> = ({ defaultOpen, items, projectID, printRef, show }) => {
   return (
-    <div className={styles.propertiesContainer}>
+    <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
         <div className={styles.listHeader}>
           <h1>Customize your style</h1>
@@ -64,10 +67,11 @@ const PropertiesMobileComponent: React.FC<{
   defaultOpen: number;
   items: Array<any>;
   printRef: any;
-}> = ({ defaultOpen, items, printRef }) => {
+  show: boolean;
+}> = ({ defaultOpen, items, printRef, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
   return (
-    <div className={styles.mobilePropertiesContainer}>
+    <div className={`${styles.mobilePropertiesContainer} ${styles.active}`}>
       <div className={styles.tabContainer}>
         {items.map((item, index) => (
           <div

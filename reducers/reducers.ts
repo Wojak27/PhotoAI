@@ -31,11 +31,13 @@ function editorReducer(state: any, action: any) {
       return {
         ...state,
         imageFile: action.payload,
+        originalImageFile: action.payload,
       };
     case ACTIONS.DELETE_IMAGE_FILE:
       return {
         ...state,
         imageFile: "",
+        originalImageFile: "",
       };
     case ACTIONS.SET_ORIGINAL_IMAGE_FILE:
       return {
