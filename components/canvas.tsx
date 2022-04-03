@@ -27,7 +27,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   const descriptionText = editorState.FIREBASE_STATE.texts?.options?.description?.text;
   const valueXAxis = editorState.FIREBASE_STATE.position?.options?.leftright?.value;
   const valueYAxis = editorState.FIREBASE_STATE.position?.options?.updown?.value;
-  const valueScale = editorState.FIREBASE_STATE.position?.options?.scale?.value;
+  const valueScale = editorState.FIREBASE_STATE.imagePos?.options?.scale?.value;
   const rotate = editorState.FIREBASE_STATE.position?.options?.rotate?.value;
   const contrast = editorState.FIREBASE_STATE.adjustments?.options?.contrast?.value;
   const blur = editorState.FIREBASE_STATE.adjustments?.options?.blur?.value;
@@ -78,10 +78,6 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
           {/* <div className={css.shaped}></div> */}
           <div
             className={cssText.contentContainer}
-            style={{
-              height: `${canvasHeight}vw`,
-              border: `5px solid ${borderColor}`,
-            }}
           >
             <div
               className={cssText.content}

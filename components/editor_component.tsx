@@ -5,6 +5,7 @@ import ImageEditor from "./image_editor";
 import { FaTrash } from "react-icons/fa";
 import { GiResize } from "react-icons/gi";
 import { BsArrowsMove } from "react-icons/bs";
+import { Slider } from "antd";
 
 interface EditorProps {
   mode: EditorMode;
@@ -14,6 +15,7 @@ interface EditorProps {
   dispatch?: any;
   imageContainerRef?: any;
   onImageDrag: Function;
+  onImageResize: Function;
 }
 
 const EditorComponent: React.FC<EditorProps> = ({
@@ -24,6 +26,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   dispatch,
   imageContainerRef,
   onImageDrag,
+  onImageResize,
 }) => {
   return (
     <div className={styles.editorContainer}>
@@ -60,16 +63,48 @@ const EditorComponent: React.FC<EditorProps> = ({
                 editorState.imageDropped && styles.active
               }`}
             >
-              <CanvasButton onClick={()=>{}}>
-                  <FaTrash size={23} color={"rgb(255,100,100)"} />
-                </CanvasButton>
+              <CanvasButton onClick={() => {}} size={40}>
+                <FaTrash size={23} color={"rgb(255,100,100)"} />
+              </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
-                
-                <CanvasButton onClick={()=>{}}>
-                  <GiResize size={23} />
+                <CanvasButton
+                  onClick={() => onImageResize(editorState.FIREBASE_STATE.imagePos.options.scale.value)}
+                  size={40}
+                  expand={editorState.isResizing}
+                  backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}
+                >
+                  {editorState.isResizing && (
+                    <div
+                      style={{
+                        display: "inline-block",
+                        height: 250,
+                        marginBottom:"20px",
+                        marginTop:"10px",
+                      }}
+                    >
+                      <Slider
+                        vertical
+                        min={editorState.FIREBASE_STATE.imagePos.options.scale.min}
+                        max={editorState.FIREBASE_STATE.imagePos.options.scale.max}
+                        step={editorState.FIREBASE_STATE.imagePos.options.scale.step}
+                        value={editorState.FIREBASE_STATE.imagePos.options.scale.value}
+                        onChange={(value) => {
+                          onImageResize(value);
+                        }}
+                        trackStyle={{
+                          backgroundColor: "yellow",
+                        }}
+                      />
+                    </div>
+                  )}
+                    <GiResize size={23}  color={editorState.isResizing && "white"}/>
                 </CanvasButton>
-                <CanvasButton onClick={()=>onImageDrag()} backgroundColor={editorState.isMovingActive && "rgb(0,200,0)"}>
-                  <BsArrowsMove size={23} />
+                <CanvasButton
+                  onClick={() => onImageDrag()}
+                  backgroundColor={editorState.isMovingActive && "rgb(0, 149, 255)"}
+                  size={40}
+                >
+                  <BsArrowsMove size={23}  color={editorState.isMovingActive && "white"}/>
                 </CanvasButton>
               </div>
             </div>
@@ -80,16 +115,23 @@ const EditorComponent: React.FC<EditorProps> = ({
   );
 };
 
-const CanvasButton:React.FC<{onClick: Function, backgroundColor?: string, children: any}> = ({onClick,backgroundColor, children}) => {
+const CanvasButton: React.FC<{
+  onClick: Function;
+  backgroundColor?: string;
+  expand?: boolean;
+  size: number;
+  children: any;
+}> = ({ onClick, backgroundColor, expand, size, children }) => {
   return (
     <div
-      onClick={()=>onClick()}
+      onClick={() => onClick()}
       style={{
-        height: "40px",
-        width: "40px",
+        height: expand ? "auto" : `${size}px`,
+        width: `${size}px`,
         backgroundColor: backgroundColor ? backgroundColor : "white",
         zIndex: "10",
-        borderRadius: "50%",
+        borderRadius: expand ? `${size/2}px` : "50%",
+        paddingBottom: expand ? "10px" : "0",
         display: "grid",
         placeItems: "center",
         cursor: "pointer",

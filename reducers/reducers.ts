@@ -71,11 +71,14 @@ function editorReducer(state: any, action: any) {
       return {
         ...state,
         isMovingActive: action.payload,
+        isResizing: false,
       };
     case ACTIONS.SET_IMAGE_RESIZING:
       return {
         ...state,
         isResizing: action.payload,
+        isMoving: false,
+        isMovingActive: false,
       };
     default:
       return state;

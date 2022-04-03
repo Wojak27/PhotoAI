@@ -250,8 +250,19 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
-  const onDragImageContainer = () => {
-    console.log("image container is being dragged", imageContainerRef);
+  const onImageResize = (value: number) => {
+    if(!value) return;
+    setFirebaseState("imagePos", "scale", value, false, true);
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+    dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
+  };
+
+  const onImageResizeEnd = () => {
+    dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: false });
+  };
+
+  const onImageDragActivated = () => {
+    
     if (editorState.isMovingActive) {
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
       dragElement(imageContainerRef.current, true);
@@ -389,7 +400,8 @@ const Editor: NextPage<{
         }}
         dispatch={dispatch}
         imageContainerRef={imageContainerRef}
-        onImageDrag={onDragImageContainer}
+        onImageDrag={onImageDragActivated}
+        onImageResize={onImageResize}
       />
       <PropertiesComponent
         items={getItems(
