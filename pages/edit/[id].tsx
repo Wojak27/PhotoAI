@@ -259,13 +259,13 @@ const Editor: NextPage<{
     dragElement(imageContainerRef.current, true);
   };
 
-  const onImageResizeEnd = () => {
-    dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: false });
-  };
-
-  const onImageDragActivated = () => {
-    
-    if (editorState.isMovingActive) {
+  const onImageDragActivated = (reset:any = false) => {
+    if (editorState.isMovingActive && imageContainerRef.current) {
+      if(reset){
+        updateImagePosition("0px", "0px");
+        dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+        return;
+      }
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
       dragElement(imageContainerRef.current, true);
     } else {

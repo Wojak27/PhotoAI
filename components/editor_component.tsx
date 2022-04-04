@@ -9,6 +9,7 @@ import { Slider } from "antd";
 import useMediaQuery from "../hooks/mediaquery";
 import { useWindowSize } from "../hooks/useWindowSize";
 import { ACTIONS } from "../reducers/reducers";
+import { RiCloseCircleLine } from "react-icons/ri";
 
 interface EditorProps {
   mode: EditorMode;
@@ -68,6 +69,14 @@ const EditorComponent: React.FC<EditorProps> = ({
     marginRight: isDesktop ? "auto" : "20px",
   };
 
+  const hasResized =
+    editorState.FIREBASE_STATE.imagePos.options.scale.value !== 1;
+  const hasMoved =
+    editorState.FIREBASE_STATE.imagePos.options.position.left != "0px" ||
+    editorState.FIREBASE_STATE.imagePos.options.position.top != "0px";
+  console.log("editorSate left", editorState.FIREBASE_STATE.imagePos.options.position.left)
+  console.log("editorSate top", editorState.FIREBASE_STATE.imagePos.options.position.top)
+
   useEffect(() => {
     if (width && height) {
       dispatch({ type: ACTIONS.SET_WINDOW_RATIO, payload: height / width });
@@ -96,7 +105,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         <div
           id="canvasButtons"
           className={styles.canvas}
-          style={{ ...canvasStyle,position: "absolute", zIndex: "0" }}
+          style={{ ...canvasStyle, position: "absolute", zIndex: "0" }}
         >
           <div
             style={{
@@ -113,6 +122,17 @@ const EditorComponent: React.FC<EditorProps> = ({
                 <FaTrash size={23} color={"rgb(255,100,100)"} />
               </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
+                {editorState.isResizing && hasResized && (
+                  <CanvasButton
+                    size={35}
+                    backgroundColor={"red"}
+                    onClick={() => {
+                      onImageResize(1);
+                    }}
+                  >
+                    <RiCloseCircleLine size={20} color={"white"} />
+                  </CanvasButton>
+                )}
                 <CanvasButton
                   onClick={() =>
                     onImageResize(
@@ -154,6 +174,17 @@ const EditorComponent: React.FC<EditorProps> = ({
                     color={editorState.isResizing && "white"}
                   />
                 </CanvasButton>
+                {editorState.isMovingActive && hasMoved && (
+                  <CanvasButton
+                    size={35}
+                    backgroundColor={"red"}
+                    onClick={() => {
+                      onImageDrag(true);
+                    }}
+                  >
+                    <RiCloseCircleLine size={20} color={"white"} />
+                  </CanvasButton>
+                )}
                 <CanvasButton
                   onClick={() => onImageDrag()}
                   backgroundColor={editorState.isMovingActive && sliderColor}
