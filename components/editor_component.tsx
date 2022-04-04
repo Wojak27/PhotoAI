@@ -36,6 +36,27 @@ const EditorComponent: React.FC<EditorProps> = ({
   const sliderColor = "rgb(0, 149, 255)";
   const [aspectRatio, setAspectRatio] = useState(3 / 4);
   const { width, height } = useWindowSize();
+  const canvasHeight =
+    editorState.windowRatio > 1 && !isDesktop
+      ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`
+      : `calc(${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`;
+
+  const canvasWidth =
+    editorState.windowRatio > 1 && !isDesktop
+      ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`
+      : `calc((${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`;
+  const canvasMinHeight =
+    editorState.windowRatio > 1 ? `calc(300px/${aspectRatio})` : `300px`;
+  const canvasMinWidth =
+    editorState.windowRatio > 1 ? `300px` : `calc(300px *${aspectRatio} )`;
+
+  const canvasStyle = {
+    height: canvasHeight,
+    width: canvasWidth,
+    minHeight: canvasMinHeight,
+    minWidth: canvasMinWidth,
+    zIndex: "1",
+  };
 
   useEffect(() => {
     if (width && height) {
@@ -50,25 +71,7 @@ const EditorComponent: React.FC<EditorProps> = ({
           className={`${styles.canvas} ${
             editorState.imageDropped && styles.active
           } ${editorState.isLoading && styles.frameLoading}`}
-          style={{
-            height:
-              editorState.windowRatio > 1 && !isDesktop
-                ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`
-                : `calc(${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`,
-            width:
-              editorState.windowRatio > 1 && !isDesktop
-                ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`
-                : `calc((${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`,
-            minHeight:
-              editorState.windowRatio > 1
-                ? `calc(300px/${aspectRatio})`
-                : `300px`,
-            minWidth:
-              editorState.windowRatio > 1
-                ? `300px`
-                : `calc(300px *${aspectRatio} )`,
-            zIndex: "1",
-          }}
+          style={canvasStyle}
         >
           <ImageEditor
             mode={mode}
@@ -86,9 +89,9 @@ const EditorComponent: React.FC<EditorProps> = ({
         >
           <div
             style={{
+              ...canvasStyle,
               position: "relative",
               backgroundColor: "red",
-              height: "100%",
             }}
           >
             <div
@@ -115,7 +118,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       style={{
                         display: "inline-block",
                         height: isDesktop ? 250 : "auto",
-                        width: isDesktop ? "auto" : 250,
+                        width: isDesktop ? "auto" : 140,
                         marginBottom: isDesktop ? "20px" : "auto",
                         marginTop: isDesktop ? "10px" : "auto",
                         marginRight: isDesktop ? "auto" : "20px",
@@ -189,7 +192,7 @@ const CanvasButton: React.FC<{
         paddingBottom: isDesktop ? (expand ? "10px" : "0") : "0",
         display: isDesktop ? "grid" : "flex",
         flexDirection: isDesktop ? "column" : "row-reverse",
-        paddingLeft: isDesktop ? "auto" : expand ? "20px" : "0px",
+        paddingLeft: isDesktop ? "0px" : expand ? "20px" : "0px",
         justifyContent: "center",
         alignItems: "center",
         placeItems: "center",
