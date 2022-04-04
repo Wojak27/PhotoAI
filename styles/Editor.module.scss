@@ -30,6 +30,7 @@ $transition-delay: 1s;
   width: 100%;
   height: calc(100vh - $header-height);
   min-height: 500px;
+  min-width: 300px;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -557,7 +558,6 @@ div.textsContainer {
   top: 0;
   left: 0;
   right: 0;
-  margin: min(2vw, 2vh);
   background-color: rgb(195, 131, 103);
 }
 

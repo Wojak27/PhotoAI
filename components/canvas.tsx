@@ -4,7 +4,7 @@ import { useWindowSize, Size } from "hooks/useWindowSize";
 import css from "../styles/ImageDrop.module.scss";
 import cssText from "../styles/TheBird.module.scss";
 import { type EditorMode } from "types/componentTypes";
-import {editorReducer} from "../reducers/reducers";
+import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
 interface CanvasProps {
   mode: EditorMode;
@@ -17,6 +17,8 @@ interface CanvasProps {
 
 const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, imageContainerRef }) => {
 
+  const {canvasWidth, canvasHeight, canvasUnit} = useCanvasUniformSize(editorState.windowRatio, 3 / 4);
+
   const DEFAULT_FONT_SIZE = 1;
   const fontSize = editorState.FIREBASE_STATE.ranges?.options?.textSize?.value / 10;
   const color = editorState.FIREBASE_STATE.colors?.options?.background?.color;
@@ -25,8 +27,6 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   const sentenceText = editorState.FIREBASE_STATE.texts?.options?.text?.text;
   const titleText = editorState.FIREBASE_STATE.texts?.options?.title?.text;
   const descriptionText = editorState.FIREBASE_STATE.texts?.options?.description?.text;
-  const valueXAxis = editorState.FIREBASE_STATE.position?.options?.leftright?.value;
-  const valueYAxis = editorState.FIREBASE_STATE.position?.options?.updown?.value;
   const valueScale = editorState.FIREBASE_STATE.imagePos?.options?.scale?.value;
   const rotate = editorState.FIREBASE_STATE.position?.options?.rotate?.value;
   const contrast = editorState.FIREBASE_STATE.adjustments?.options?.contrast?.value;
@@ -39,6 +39,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   const brightness = editorState.FIREBASE_STATE.adjustments?.options?.brightness?.value;
   const saturate = editorState.FIREBASE_STATE.adjustments?.options?.saturate?.value;
   const useDetection = editorState.FIREBASE_STATE.detection?.options?.useDetection?.value;
+  const borderSize = editorState.FIREBASE_STATE.position?.options?.borderSize?.value;
   const segmenationMask =
     editorState.FIREBASE_STATE.segmentation?.options[editorState.FIREBASE_STATE.segmentation.selected];
   const backgroundImage = editorState.FIREBASE_STATE.background?.options[editorState.FIREBASE_STATE.background?.selected];
@@ -47,20 +48,8 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
   const componentRef = useRef<HTMLDivElement>(null);
   const defaultLength = defaultSentence.length;
   const repeatTimes = 1000;
-  const defaultRatio = 1.4142;
-  const [ratio, setRatio] = useState(defaultRatio);
-  const size: Size = useWindowSize();
-  const [screenRatio, setScreenRatio] = useState(1);
-  const parentComponent = parentRef ? parentRef.current : null;
   
-  const canvasWidth =
-    (parseInt(window.getComputedStyle(parentComponent).width) /
-      document.documentElement.clientWidth) *
-    100;
-  const canvasHeight =
-    (parseInt(window.getComputedStyle(parentComponent).height) /
-      parseInt(window.getComputedStyle(parentComponent).width)) *
-    canvasWidth;
+  
   
   return (
     <span
@@ -82,9 +71,9 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
             <div
               className={cssText.content}
               style={{
-                fontSize: `${(fontSize * canvasWidth) / 100}vw`,
-                width: `${canvasWidth}vw`,
-                height: `${(canvasHeight * 18) / 20}vw`,
+                fontSize: `${fontSize * canvasUnit }px`,
+                width: `${canvasWidth}px`,
+                height: `${(canvasHeight * 18) / 20}px`,
                 backgroundColor: color,
                 color: textColor,
                 mask:
@@ -127,9 +116,9 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
           <div
             className={cssText.buttomTextContainer}
             style={{
-              gap: `${(2 * canvasWidth) / 100}vw`,
-              fontSize: `${(1.2 * canvasWidth) / 100}vw`,
-              height: `${(canvasHeight * 2) / 20}vw`,
+              gap: `${2 * canvasUnit}px`,
+              fontSize: `${1.2 * canvasUnit}px`,
+              height: `${canvasHeight * 2 / 20}px`,
             }}
           >
             <h1>{titleText}</h1>
@@ -142,8 +131,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
           <div
             className={cssText.contentContainer}
             style={{
-              height: `${canvasHeight}vw`,
-              border: `5px solid ${borderColor}`,
+              border: `${borderSize*canvasUnit}px solid ${"black"}`,
               overflow: "hidden",
               
             }}
@@ -152,9 +140,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
               className={cssText.contentBg}
               ref={imageContainerRef}
               style={{
-                fontSize: `${(fontSize * canvasWidth) / 100}vw`,
-                width: `${canvasWidth}vw`,
-                height: `${(canvasHeight * 18) / 20}vw`,
+                fontSize: `${fontSize * canvasUnit}px`,
                 backgroundColor: color,
                 color: textColor,
                 cursor: editorState.isMovingActive ? editorState.isMoving ? "grabbing" : "grab" : "default",
@@ -212,7 +198,7 @@ const Canvas: FC<CanvasProps> = ({ mode, image, imgRef, parentRef, editorState, 
           <div
             className={cssText.buttomTextContainer}
             style={{
-              fontSize: `${(1.2 * canvasWidth) / 100}vw`,
+              fontSize: `${1.2 * canvasUnit}px`,
             }}
           >
             <h1>{titleText}</h1>

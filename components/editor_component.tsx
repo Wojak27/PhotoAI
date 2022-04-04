@@ -10,6 +10,8 @@ import useMediaQuery from "../hooks/mediaquery";
 import { useWindowSize } from "../hooks/useWindowSize";
 import { ACTIONS } from "../reducers/reducers";
 import { RiCloseCircleLine } from "react-icons/ri";
+import useOutsideAlerter from "../hooks/useOutsideAlerter";
+import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
 interface EditorProps {
   mode: EditorMode;
@@ -32,30 +34,16 @@ const EditorComponent: React.FC<EditorProps> = ({
   onImageDrag,
   onImageResize,
 }) => {
+  const [aspectRatio, setAspectRatio] = useState(3 / 4);
   const isDesktop = useMediaQuery("(min-width: 960px)");
+  const {canvasWidth, canvasHeight} = useCanvasUniformSize(editorState.windowRatio, aspectRatio)
 
   const sliderColor = "rgb(0, 149, 255)";
-  const [aspectRatio, setAspectRatio] = useState(3 / 4);
   const { width, height } = useWindowSize();
-  const canvasHeight =
-    editorState.windowRatio > 1 && !isDesktop
-      ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`
-      : `calc(${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`;
-
-  const canvasWidth =
-    editorState.windowRatio > 1 && !isDesktop
-      ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`
-      : `calc((${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`;
-  const canvasMinHeight =
-    editorState.windowRatio > 1 ? `calc(300px/${aspectRatio})` : `300px`;
-  const canvasMinWidth =
-    editorState.windowRatio > 1 ? `300px` : `calc(300px *${aspectRatio} )`;
 
   const canvasStyle = {
     height: canvasHeight,
     width: canvasWidth,
-    minHeight: canvasMinHeight,
-    minWidth: canvasMinWidth,
     marginRight: isDesktop ? "50px" : "0px",
     zIndex: "1",
   };
@@ -74,8 +62,10 @@ const EditorComponent: React.FC<EditorProps> = ({
   const hasMoved =
     editorState.FIREBASE_STATE.imagePos.options.position.left != "0px" ||
     editorState.FIREBASE_STATE.imagePos.options.position.top != "0px";
-  console.log("editorSate left", editorState.FIREBASE_STATE.imagePos.options.position.left)
-  console.log("editorSate top", editorState.FIREBASE_STATE.imagePos.options.position.top)
+
+  useOutsideAlerter(editorState.canvasButtonsRef, () => {
+    dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS });
+  });
 
   useEffect(() => {
     if (width && height) {
@@ -114,6 +104,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             }}
           >
             <div
+              ref={editorState.canvasButtonsRef}
               className={`${styles.popupButtonsRow} ${
                 editorState.imageDropped && styles.active
               }`}
@@ -134,11 +125,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   </CanvasButton>
                 )}
                 <CanvasButton
-                  onClick={() =>
-                    onImageResize(
-                      editorState.FIREBASE_STATE.imagePos.options.scale.value
-                    )
-                  }
+                  onClick={() => onImageResize(true)}
                   size={40}
                   expand={editorState.isResizing}
                   backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}

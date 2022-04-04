@@ -8,6 +8,7 @@ import { ToastContainer, toast } from "react-toastify";
 import Canvas from "./canvas";
 import { EditorMode } from "types/componentTypes";
 import { ACTIONS } from "../reducers/reducers";
+import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
 interface ImageProps {
   mode: EditorMode;
@@ -37,8 +38,11 @@ const ImageEditor: React.FC<ImageProps> = ({
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
   const [image, setImage] = useState<string>(editorState.imageFile);
+  const { canvasWidth, canvasHeight, canvasUnit } = useCanvasUniformSize(editorState.windowRatio, 3 / 4);
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasMargin = 4;
+  
 
   const inputChange = (file: any) => {
     // What happens when user uploads an image
@@ -46,7 +50,7 @@ const ImageEditor: React.FC<ImageProps> = ({
     setFileDropped(true);
     setImage(URL.createObjectURL(file));
     onImageDropped(file, URL.createObjectURL(file));
-    dispatch({type: ACTIONS.SET_IMAGE_DROPED})
+    dispatch({ type: ACTIONS.SET_IMAGE_DROPED });
   };
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -69,7 +73,7 @@ const ImageEditor: React.FC<ImageProps> = ({
     setFileDropped(false);
     onImageDropped("");
     setNewDrop(true);
-    dispatch({type: ACTIONS.SET_IMAGE_REMOVED})
+    dispatch({ type: ACTIONS.SET_IMAGE_REMOVED });
   };
 
   const analyseImage = async () => {
@@ -136,6 +140,9 @@ const ImageEditor: React.FC<ImageProps> = ({
   return (
     <div
       className={`${styles.canvasImage} ${fileDropped && styles.active}`}
+      style={{
+        margin: `${canvasUnit*canvasMargin}px`
+      }}
       ref={containerRef}
     >
       {!fileDropped ? (

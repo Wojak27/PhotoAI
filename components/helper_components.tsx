@@ -1,6 +1,10 @@
 import React, { FC } from "react";
 import styles from "../styles/Editor.module.scss";
 import { AiOutlineCheck } from "react-icons/ai";
+import { FileUploader } from "react-drag-drop-files";
+import { PopoverPicker } from "./PopoverPicker";
+import { Slider, Select } from "antd";
+const { Option } = Select;
 
 export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContent}>{children}</div>;
@@ -39,3 +43,233 @@ export const ImageHolder: FC<{
     </div>
   );
 };
+
+
+export function generateEditorProperties(
+  firebaseState: any,
+  selectionOnClicked: Function,
+  dropOnChange: any,
+  setFirebaseState: any,
+  saveUserStateToFirebase: any,
+  editorState: any,
+  onDropdownSelectionChange: Function
+) {
+  let items: any = [];
+  for (const [key, value] of Object.entries(firebaseState) as any) {
+    let obj = {};
+    if (value.type === "position" || value.type === "metadata") {
+      continue;
+    } else if (value.type === "selection") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderHorizontal>
+            <>
+              {Object.entries(value.options).map((child: any, indexc: any) => {
+                return (
+                  // <div key={`${indexc}`} className={styles.listSubItem}>
+                  //   {child}
+                  // </div>
+                  <ImageHolder
+                    imageUrl={"https://picsum.photos/100/100"}
+                    onClick={() => {
+                      selectionOnClicked(key, child[0]);
+                    }}
+                    key={`${indexc}`}
+                    selected={firebaseState[key].selected === child[0]}
+                    computed={
+                      (key === "style" || key === "segmentation") &&
+                      firebaseState[key].options[child[0]] !== ""
+                    }
+                    title={child[0]}
+                  />
+                );
+              })}
+            </>
+          </ItemHolderHorizontal>
+        ),
+      };
+    } else if (value.type === "drop") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderHorizontal>
+            <>
+              {Object.entries(value.options).map((child: any, indexc: any) => {
+                return (
+                  // <div key={`${indexc}`} className={styles.listSubItem}>
+                  //   {child}
+                  // </div>
+
+                  child[0] === "none" ? (
+                    <ImageHolder
+                      imageUrl={"https://picsum.photos/100/100"}
+                      onClick={() => {
+                        selectionOnClicked(key, child[0]);
+                      }}
+                      key={`${indexc}`}
+                      selected={firebaseState[key].selected === child[0]}
+                      title={child[0]}
+                    />
+                  ) : (
+                    <FileUploader
+                      multiple={false}
+                      handleChange={(e: any) => {
+                        dropOnChange(key, child[0], e);
+                        selectionOnClicked(key, child[0]);
+                      }}
+                      name="file"
+                      types={["JPEG", "JPG", "PNG", "GIF"]}
+                    />
+                  )
+                );
+              })}
+            </>
+          </ItemHolderHorizontal>
+        ),
+      };
+    } else if (value.type === "colors") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderHorizontal>
+            <>
+              {Object.entries(value.options).map(
+                ([keyv, value]: any, indexc: number) => {
+                  return (
+                    <div className={styles.imageSelectHolder} key={`${indexc}`}>
+                      <PopoverPicker
+                        color={firebaseState[key]["options"][keyv].color}
+                        onChange={(color: any) => {
+                          setFirebaseState(key, keyv, color, null, true);
+                        }}
+                        onClose={(color: string) => {
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
+                          );
+                        }}
+                      />
+                      <span>{keyv}</span>
+                    </div>
+                  );
+                }
+              )}
+            </>
+          </ItemHolderHorizontal>
+        ),
+      };
+    } else if (value.type === "texts") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderVertical>
+            <>
+              {Object.entries(value.options).map(
+                ([keyv, valuev]: any, indexc: number) => {
+                  return (
+                    <div className={styles.textsContainer}>
+                      <span>{keyv}</span>
+                      <input
+                        className={`${
+                          valuev.type === "short"
+                            ? styles.textShort
+                            : styles.textLong
+                        }`}
+                        type="text"
+                        value={valuev.text}
+                        onChange={(e: any) => {
+                          setFirebaseState(
+                            key,
+                            keyv,
+                            e.target.value,
+                            null,
+                            "text"
+                          );
+                        }}
+                        onBlur={(e: any) => {
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
+                          );
+                        }}
+                      />
+                    </div>
+                  );
+                }
+              )}
+            </>
+          </ItemHolderVertical>
+        ),
+      };
+    } else if (value.type === "dropdown") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderVertical>
+            <>
+              <div className={styles.textsContainer}>
+                <span>{key}</span>
+                <Select
+                  defaultValue={
+                    firebaseState[key]["options"][firebaseState[key].selected]
+                      .text
+                  }
+                  onChange={(item:any) => {console.log("item: ", item); onDropdownSelectionChange(key, item)}}
+                >
+                  {Object.keys(firebaseState[key].options).map(
+                    (item: any, indexd: number) => {
+                      return <Option value={item}>{item.text}</Option>;
+                    }
+                  )}
+                </Select>
+              </div>
+            </>
+          </ItemHolderVertical>
+        ),
+      };
+    } else if (value.type === "ranges") {
+      obj = {
+        title: key,
+        children: (
+          <ItemHolderVertical>
+            <>
+              {Object.entries(value.options).map(
+                ([keyv, valuev]: any, indexc: number) => {
+                  return (
+                    <div className={styles.textsContainer}>
+                      <span>{keyv}</span>
+                      <Slider
+                        defaultValue={valuev.value}
+                        onChange={(e: any) => {
+                          setFirebaseState(key, keyv, e, null, true);
+                        }}
+                        onAfterChange={(e: any) => {
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
+                          );
+                        }}
+                        trackStyle={{
+                          backgroundColor: valuev.color
+                            ? valuev.color
+                            : "#0C37F6",
+                        }}
+                        min={valuev.min}
+                        max={valuev.max}
+                        step={valuev.step}
+                      />
+                    </div>
+                  );
+                }
+              )}
+            </>
+          </ItemHolderVertical>
+        ),
+      };
+    }
+    if (!obj) continue;
+    items.push(obj);
+  }
+  return items;
+}

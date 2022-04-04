@@ -5,15 +5,11 @@ import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
-import { PopoverPicker } from "../../components/PopoverPicker";
-import { Slider } from "antd";
+
 import axios from "axios";
-import { FileUploader } from "react-drag-drop-files";
 import { editorReducer, ACTIONS } from "reducers/reducers";
 import {
-  ItemHolderHorizontal,
-  ItemHolderVertical,
-  ImageHolder,
+  generateEditorProperties,
 } from "../../components/helper_components";
 import {
   doc,
@@ -83,17 +79,19 @@ const Editor: NextPage<{
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const [editorState, dispatch] = useReducer(editorReducer, {
     imageDropped: fromCookie ? true : false,
-    windowRatio:1,
+    windowRatio: 1,
     isLoading: false,
     isMoving: false,
     isMovingActive: false,
     isResizing: false,
+    canvasButtonsRef: useRef<HTMLDivElement>(null),
     imageFile: "",
     originalImageFile: "",
     projectID: fromCookie ? fromCookie : false,
     printRef: useRef<HTMLDivElement>(null),
     FIREBASE_STATE: editorSettings,
   });
+  console.log("Editor settings: ", editorSettings);
 
   const getServerSideContent = (
     key: string,
@@ -126,7 +124,6 @@ const Editor: NextPage<{
     }
 
     const formData = new FormData();
-    // @ts-ignore
     formData.append(
       "image",
       editorState.originalImageFile,
@@ -251,17 +248,18 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
-  const onImageResize = (value: number) => {
-    if(!value) return;
+  const onImageResize = (value: number|boolean) => {
+    if (value === true){ 
+      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });  
+      return
+    };
     setFirebaseState("imagePos", "scale", value, false, true);
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-    dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
-    dragElement(imageContainerRef.current, true);
   };
 
-  const onImageDragActivated = (reset:any = false) => {
+  const onImageDragActivated = (reset: any = false) => {
     if (editorState.isMovingActive && imageContainerRef.current) {
-      if(reset){
+      if (reset) {
         updateImagePosition("0px", "0px");
         dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
         return;
@@ -349,6 +347,11 @@ const Editor: NextPage<{
     }
   };
 
+  const onDropdownSelectionChange = (key: string, indexc: string) => {
+    setFirebaseState(key, null, indexc, true);
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  };
+
   const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
     setFirebaseState(key, null, indexc, true);
@@ -406,13 +409,14 @@ const Editor: NextPage<{
         onImageResize={onImageResize}
       />
       <PropertiesComponent
-        items={getItems(
+        editorProperties={generateEditorProperties(
           editorState.FIREBASE_STATE,
           selectionOnClicked,
           dropBackgroundOnChange,
           setFirebaseState,
           saveUserStateToFirebase,
-          editorState
+          editorState,
+          onDropdownSelectionChange
         )}
         editorState={editorState}
         dispatch={dispatch}
@@ -421,206 +425,5 @@ const Editor: NextPage<{
   );
 };
 
-function getItems(
-  firebaseState: any,
-  selectionOnClicked: Function,
-  dropOnChange: any,
-  setFirebaseState: any,
-  saveUserStateToFirebase: any,
-  editorState: any
-) {
-  let items: any = [];
-  for (const [key, value] of Object.entries(firebaseState) as any) {
-    let obj = {};
-    if (value.type === "position") {
-      continue;
-    } else if (value.type === "selection") {
-      obj = {
-        title: key,
-        children: (
-          <ItemHolderHorizontal>
-            <>
-              {Object.entries(value.options).map((child: any, indexc: any) => {
-                return (
-                  // <div key={`${indexc}`} className={styles.listSubItem}>
-                  //   {child}
-                  // </div>
-                  <ImageHolder
-                    imageUrl={"https://picsum.photos/100/100"}
-                    onClick={() => {
-                      selectionOnClicked(key, child[0]);
-                    }}
-                    key={`${indexc}`}
-                    selected={firebaseState[key].selected === child[0]}
-                    computed={
-                      (key === "style" || key === "segmentation") &&
-                      firebaseState[key].options[child[0]] !== ""
-                    }
-                    title={child[0]}
-                  />
-                );
-              })}
-            </>
-          </ItemHolderHorizontal>
-        ),
-      };
-    } else if (value.type === "drop") {
-      obj = {
-        title: key,
-        children: (
-          <ItemHolderHorizontal>
-            <>
-              {Object.entries(value.options).map((child: any, indexc: any) => {
-                return (
-                  // <div key={`${indexc}`} className={styles.listSubItem}>
-                  //   {child}
-                  // </div>
-
-                  child[0] === "none" ? (
-                    <ImageHolder
-                      imageUrl={"https://picsum.photos/100/100"}
-                      onClick={() => {
-                        selectionOnClicked(key, child[0]);
-                      }}
-                      key={`${indexc}`}
-                      selected={firebaseState[key].selected === child[0]}
-                      title={child[0]}
-                    />
-                  ) : (
-                    <FileUploader
-                      multiple={false}
-                      handleChange={(e: any) => {
-                        dropOnChange(key, child[0], e);
-                        selectionOnClicked(key, child[0]);
-                      }}
-                      name="file"
-                      types={["JPEG", "JPG", "PNG", "GIF"]}
-                    />
-                  )
-                );
-              })}
-            </>
-          </ItemHolderHorizontal>
-        ),
-      };
-    } else if (value.type === "colors") {
-      obj = {
-        title: key,
-        children: (
-          <ItemHolderHorizontal>
-            <>
-              {Object.entries(value.options).map(
-                ([keyv, value]: any, indexc: number) => {
-                  return (
-                    <div className={styles.imageSelectHolder} key={`${indexc}`}>
-                      <PopoverPicker
-                        color={firebaseState[key]["options"][keyv].color}
-                        onChange={(color: any) => {
-                          setFirebaseState(key, keyv, color, null, true);
-                        }}
-                        onClose={(color: string) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          );
-                        }}
-                      />
-                      <span>{keyv}</span>
-                    </div>
-                  );
-                }
-              )}
-            </>
-          </ItemHolderHorizontal>
-        ),
-      };
-    } else if (value.type === "texts") {
-      obj = {
-        title: key,
-        children: (
-          <ItemHolderVertical>
-            <>
-              {Object.entries(value.options).map(
-                ([keyv, valuev]: any, indexc: number) => {
-                  return (
-                    <div className={styles.textsContainer}>
-                      <span>{keyv}</span>
-                      <input
-                        className={`${
-                          valuev.type === "short"
-                            ? styles.textShort
-                            : styles.textLong
-                        }`}
-                        type="text"
-                        value={valuev.text}
-                        onChange={(e: any) => {
-                          setFirebaseState(
-                            key,
-                            keyv,
-                            e.target.value,
-                            null,
-                            "text"
-                          );
-                        }}
-                        onBlur={(e: any) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          );
-                        }}
-                      />
-                    </div>
-                  );
-                }
-              )}
-            </>
-          </ItemHolderVertical>
-        ),
-      };
-    } else if (value.type === "ranges") {
-      obj = {
-        title: key,
-        children: (
-          <ItemHolderVertical>
-            <>
-              {Object.entries(value.options).map(
-                ([keyv, valuev]: any, indexc: number) => {
-                  return (
-                    <div className={styles.textsContainer}>
-                      <span>{keyv}</span>
-                      <Slider
-                        defaultValue={valuev.value}
-                        onChange={(e: any) => {
-                          setFirebaseState(key, keyv, e, null, true);
-                        }}
-                        onAfterChange={(e: any) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          );
-                        }}
-                        trackStyle={{
-                          backgroundColor: valuev.color
-                            ? valuev.color
-                            : "#0C37F6",
-                        }}
-                        min={valuev.min}
-                        max={valuev.max}
-                        step={valuev.step}
-                      />
-                    </div>
-                  );
-                }
-              )}
-            </>
-          </ItemHolderVertical>
-        ),
-      };
-    }
-    if (!obj) continue;
-    items.push(obj);
-  }
-  return items;
-}
 
 export default Editor;

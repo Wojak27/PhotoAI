@@ -12,6 +12,7 @@ export const ACTIONS = {
   SET_IMAGE_MOVING: "SET_IMAGE_MOVING",
   SET_IMAGE_RESIZING: "SET_IMAGE_RESIZING",
   SET_WINDOW_RATIO: "SET_WINDOW_RATIO",
+  INACTIVATE_CANVAS_BUTTONS: "INACTIVATE_CANVAS_BUTTONS",
 };
 
 function editorReducer(state: any, action: any) {
@@ -85,6 +86,13 @@ function editorReducer(state: any, action: any) {
         isResizing: action.payload,
         isMoving: false,
         isMovingActive: false,
+      };
+    case ACTIONS.INACTIVATE_CANVAS_BUTTONS:
+      return {
+        ...state,
+        isMoving: false,
+        isMovingActive: false,
+        isResizing: false,
       };
     default:
       return state;

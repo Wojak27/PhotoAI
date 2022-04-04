@@ -12,10 +12,10 @@ import {
 import { TiArrowRightThick } from "react-icons/ti";
 
 const PropertiesComponent: FC<{
-  items: Array<any>;
+  editorProperties: Array<any>;
   editorState: any;
   dispatch: any;
-}> = ({ items, editorState, dispatch }) => {
+}> = ({ editorProperties: items, editorState, dispatch }) => {
   const isMobile = useMediaQuery("(max-width: 960px)");
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   return (
