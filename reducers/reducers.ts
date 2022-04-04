@@ -11,10 +11,16 @@ export const ACTIONS = {
   SET_IMAGE_MOVING_ACTIVE: "SET_IMAGE_MOVING_ACTIVE",
   SET_IMAGE_MOVING: "SET_IMAGE_MOVING",
   SET_IMAGE_RESIZING: "SET_IMAGE_RESIZING",
+  SET_WINDOW_RATIO: "SET_WINDOW_RATIO",
 };
 
 function editorReducer(state: any, action: any) {
   switch (action.type) {
+    case ACTIONS.SET_WINDOW_RATIO:
+      return {
+        ...state,
+        windowRatio: action.payload,
+      };
     case ACTIONS.SET_IMAGE_DROPED:
       return {
         ...state,

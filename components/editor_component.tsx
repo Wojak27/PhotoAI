@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { EditorMode } from "types/componentTypes";
 import styles from "../styles/Editor.module.scss";
 import ImageEditor from "./image_editor";
@@ -7,6 +7,8 @@ import { GiResize } from "react-icons/gi";
 import { BsArrowsMove } from "react-icons/bs";
 import { Slider } from "antd";
 import useMediaQuery from "../hooks/mediaquery";
+import { useWindowSize } from "../hooks/useWindowSize";
+import { ACTIONS } from "../reducers/reducers";
 
 interface EditorProps {
   mode: EditorMode;
@@ -30,6 +32,17 @@ const EditorComponent: React.FC<EditorProps> = ({
   onImageResize,
 }) => {
   const isDesktop = useMediaQuery("(min-width: 960px)");
+
+  const sliderColor = "rgb(0, 149, 255)";
+  const [aspectRatio, setAspectRatio] = useState(3 / 4);
+  const { width, height } = useWindowSize();
+
+  useEffect(() => {
+    if (width && height) {
+      dispatch({ type: ACTIONS.SET_WINDOW_RATIO, payload: height / width });
+    }
+  }, [width, height]);
+
   return (
     <div className={styles.editorContainer}>
       <div className={styles.canvasContainer} ref={editorState.printRef}>
@@ -37,7 +50,25 @@ const EditorComponent: React.FC<EditorProps> = ({
           className={`${styles.canvas} ${
             editorState.imageDropped && styles.active
           } ${editorState.isLoading && styles.frameLoading}`}
-          style={{ aspectRatio: "3/4", zIndex: "5" }}
+          style={{
+            height:
+              editorState.windowRatio > 1 && !isDesktop
+                ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`
+                : `calc(${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})`,
+            width:
+              editorState.windowRatio > 1 && !isDesktop
+                ? `calc((${width}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`
+                : `calc((${height}px*0.9 - ${styles.headerHeight} - 2*${styles.editorContainerPaddingH})*${aspectRatio})`,
+            minHeight:
+              editorState.windowRatio > 1
+                ? `calc(300px/${aspectRatio})`
+                : `300px`,
+            minWidth:
+              editorState.windowRatio > 1
+                ? `300px`
+                : `calc(300px *${aspectRatio} )`,
+            zIndex: "1",
+          }}
         >
           <ImageEditor
             mode={mode}
@@ -121,9 +152,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 </CanvasButton>
                 <CanvasButton
                   onClick={() => onImageDrag()}
-                  backgroundColor={
-                    editorState.isMovingActive && "rgb(0, 149, 255)"
-                  }
+                  backgroundColor={editorState.isMovingActive && sliderColor}
                   size={40}
                 >
                   <BsArrowsMove
@@ -157,10 +186,10 @@ const CanvasButton: React.FC<{
         backgroundColor: backgroundColor ? backgroundColor : "white",
         zIndex: "10",
         borderRadius: expand ? `${size / 2}px` : "50%",
-        paddingBottom: isDesktop ? expand ? "10px" : "0" : "0",
+        paddingBottom: isDesktop ? (expand ? "10px" : "0") : "0",
         display: isDesktop ? "grid" : "flex",
         flexDirection: isDesktop ? "column" : "row-reverse",
-        paddingLeft: isDesktop ? "auto" : expand ? "20px" :"0px",
+        paddingLeft: isDesktop ? "auto" : expand ? "20px" : "0px",
         justifyContent: "center",
         alignItems: "center",
         placeItems: "center",

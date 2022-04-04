@@ -83,6 +83,7 @@ const Editor: NextPage<{
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const [editorState, dispatch] = useReducer(editorReducer, {
     imageDropped: fromCookie ? true : false,
+    windowRatio:1,
     isLoading: false,
     isMoving: false,
     isMovingActive: false,

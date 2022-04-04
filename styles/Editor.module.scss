@@ -12,6 +12,20 @@ $input-border: 1px solid rgb(200, 200, 200);
 $input-border-focus: 3px solid rgb(17, 41, 63);
 $transition-delay: 1s;
 
+:export{
+  listItemMaxHeight: $list-item-max-height;
+  editorContainerPaddingH: $editor-container-padding-h;
+  canvasHeight: $canvas-height;
+  propertiesMinWidth: $properties-min-width;
+  canvasRatio: $canvas-ratio;
+  inputBackgroundColor: $input-background-color;
+  inputColor: $input-color;
+  inputBorder: $input-border;
+  inputBorderFocus: $input-border-focus;
+  transitionDelay: $transition-delay;
+  headerHeight: $header-height;
+}
+
 .container {
   width: 100%;
   height: calc(100vh - $header-height);
@@ -421,15 +435,6 @@ div.textsContainer {
 }
 
 .canvas {
-  height: $canvas-height;
-  max-height: calc(
-    (100vw - 2 * $editor-container-padding-h) * $canvas-ratio -
-      $properties-min-width * $canvas-ratio
-  );
-  min-height: 350px;
-  min-width: calc(300px * 1 / $canvas-ratio);
-  width: calc($canvas-height * 1 / $canvas-ratio);
-  // aspect-ratio: 1/$canvas-ratio;
   background-color: white;
   box-shadow: 5px 5px 39px 4px rgba(255, 255, 255, 0.3);
   position: relative;
