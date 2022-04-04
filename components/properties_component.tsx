@@ -1,8 +1,8 @@
-import React, { useState, FC } from "react";
+import React, { useState, FC, useRef } from "react";
 import styles from "../styles/Editor.module.scss";
 import { BsFillCartPlusFill, BsChevronRight } from "react-icons/bs";
-import useMediaQuery from "../hooks/mediaquery";
 import ReactToPrint from "react-to-print";
+import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import {
   exportComponentAsJPEG,
   exportComponentAsPDF,
@@ -16,11 +16,11 @@ const PropertiesComponent: FC<{
   editorState: any;
   dispatch: any;
 }> = ({ editorProperties: items, editorState, dispatch }) => {
-  const isMobile = useMediaQuery("(max-width: 960px)");
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
+  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
   return (
     <>
-      {!isMobile && (
+      {isDesktop && (
         <PropertiesDesktopComponent
           items={items}
           defaultOpen={defaultOpen}
@@ -29,7 +29,7 @@ const PropertiesComponent: FC<{
           show={editorState.imageDropped}
         />
       )}
-      {isMobile && (
+      {!isDesktop && (
         <PropertiesMobileComponent
           items={items}
           defaultOpen={defaultOpen}
@@ -42,14 +42,15 @@ const PropertiesComponent: FC<{
 };
 
 const PropertiesDesktopComponent: React.FC<{
+  ref?: any;
   defaultOpen: number;
   items: Array<any>;
   projectID?: string;
   printRef: any;
   show: boolean;
-}> = ({ defaultOpen, items, projectID, printRef, show }) => {
+}> = ({ ref, defaultOpen, items, projectID, printRef, show }) => {
   return (
-    <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
+    <div ref={ref} className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
         <div className={styles.listHeader}>
           <h1>Customize your style</h1>

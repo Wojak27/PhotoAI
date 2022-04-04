@@ -1,9 +1,9 @@
 @import "variables.scss";
 
-$list-item-max-height: 200px;
+$list-item-max-height: 400px;
 $editor-container-padding-h: 2em;
 $canvas-height: calc(90vh - $header-height - 2 * $editor-container-padding-h);
-$properties-min-width: 350px;
+$properties-min-width: 400px;
 $canvas-ratio: 4/3;
 
 $input-background-color: rgb(245, 245, 245);
@@ -35,6 +35,17 @@ $transition-delay: 1s;
   flex-direction: row;
   justify-content: center;
   align-items: center;
+}
+
+.editorContainer {
+  display: flex;
+  flex: 2;
+  height: 100%;
+  width: 100%;
+  min-width: 400px;
+  justify-content: flex-start;
+  background-color: rgb(230, 230, 230);
+  box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
 }
 
 @media screen and (max-width: 960px) {
@@ -155,17 +166,9 @@ $transition-delay: 1s;
   width: 100%;
   background-color: rgb(255, 255, 255);
   font-size: 14px;
+  padding: 0 2vw;
 }
 
-.editorContainer {
-  display: flex;
-  flex: 2;
-  height: 100%;
-  min-width: 400px;
-  justify-content: flex-start;
-  background-color: rgb(230, 230, 230);
-  box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
-}
 
 .listContainer {
   width: 100%;

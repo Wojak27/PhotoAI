@@ -12,6 +12,7 @@ import { ACTIONS } from "../reducers/reducers";
 import { RiCloseCircleLine } from "react-icons/ri";
 import useOutsideAlerter from "../hooks/useOutsideAlerter";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
+import useIsEditorDesktop from "../hooks/useIsEditorDesktop";
 
 interface EditorProps {
   mode: EditorMode;
@@ -35,8 +36,11 @@ const EditorComponent: React.FC<EditorProps> = ({
   onImageResize,
 }) => {
   const [aspectRatio, setAspectRatio] = useState(3 / 4);
-  const isDesktop = useMediaQuery("(min-width: 960px)");
-  const {canvasWidth, canvasHeight} = useCanvasUniformSize(editorState.windowRatio, aspectRatio)
+  const { canvasWidth, canvasHeight } = useCanvasUniformSize(
+    editorState.windowRatio,
+    aspectRatio
+  );
+  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
 
   const sliderColor = "rgb(0, 149, 255)";
   const { width, height } = useWindowSize();
@@ -74,7 +78,15 @@ const EditorComponent: React.FC<EditorProps> = ({
   }, [width, height]);
 
   return (
-    <div className={styles.editorContainer}>
+    <div
+      className={styles.editorContainer}
+      style={{
+        padding: isDesktop ? "0px" : `${styles.editorContainerPaddingH} 0`,
+        boxSizing: isDesktop ? "border-box" : "content-box",
+        flex: isDesktop ? "0 1 auto" : "1 1",
+        paddingBottom: isDesktop ? "0px" : `60px`,
+      }}
+    >
       <div className={styles.canvasContainer} ref={editorState.printRef}>
         <div
           className={`${styles.canvas} ${
@@ -109,12 +121,13 @@ const EditorComponent: React.FC<EditorProps> = ({
                 editorState.imageDropped && styles.active
               }`}
             >
-              <CanvasButton onClick={() => {}} size={40}>
+              <CanvasButton onClick={() => {}} size={40} isDesktop={isDesktop}>
                 <FaTrash size={23} color={"rgb(255,100,100)"} />
               </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
                 {editorState.isResizing && hasResized && (
                   <CanvasButton
+                    isDesktop={isDesktop}
                     size={35}
                     backgroundColor={"red"}
                     onClick={() => {
@@ -125,6 +138,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   </CanvasButton>
                 )}
                 <CanvasButton
+                  isDesktop={isDesktop}
                   onClick={() => onImageResize(true)}
                   size={40}
                   expand={editorState.isResizing}
@@ -163,6 +177,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 </CanvasButton>
                 {editorState.isMovingActive && hasMoved && (
                   <CanvasButton
+                    isDesktop={isDesktop}
                     size={35}
                     backgroundColor={"red"}
                     onClick={() => {
@@ -173,6 +188,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   </CanvasButton>
                 )}
                 <CanvasButton
+                  isDesktop={isDesktop}
                   onClick={() => onImageDrag()}
                   backgroundColor={editorState.isMovingActive && sliderColor}
                   size={40}
@@ -196,9 +212,9 @@ const CanvasButton: React.FC<{
   backgroundColor?: string;
   expand?: boolean;
   size: number;
+  isDesktop: any;
   children: any;
-}> = ({ onClick, backgroundColor, expand, size, children }) => {
-  const isDesktop = useMediaQuery("(min-width: 960px)");
+}> = ({ onClick, backgroundColor, expand, size, isDesktop, children }) => {
   return (
     <div
       onClick={() => onClick()}

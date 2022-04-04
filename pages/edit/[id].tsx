@@ -5,6 +5,7 @@ import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
+import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
@@ -91,6 +92,7 @@ const Editor: NextPage<{
     printRef: useRef<HTMLDivElement>(null),
     FIREBASE_STATE: editorSettings,
   });
+  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
   console.log("Editor settings: ", editorSettings);
 
   const getServerSideContent = (
@@ -391,7 +393,12 @@ const Editor: NextPage<{
   }, []);
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} 
+    style={{
+      flexDirection: isDesktop ? "row" : "column",
+      height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
+    }}
+    >
       <EditorComponent
         editorState={editorState}
         mode={
