@@ -55,7 +55,17 @@ const EditorComponent: React.FC<EditorProps> = ({
     width: canvasWidth,
     minHeight: canvasMinHeight,
     minWidth: canvasMinWidth,
+    marginRight: isDesktop ? "50px" : "0px",
     zIndex: "1",
+  };
+
+  const sliderContainerStyle = {
+    display: "inline-block",
+    height: isDesktop ? 250 : "auto",
+    width: isDesktop ? "auto" : 140,
+    marginBottom: isDesktop ? "20px" : "auto",
+    marginTop: isDesktop ? "10px" : "auto",
+    marginRight: isDesktop ? "auto" : "20px",
   };
 
   useEffect(() => {
@@ -84,14 +94,14 @@ const EditorComponent: React.FC<EditorProps> = ({
           />
         </div>
         <div
+          id="canvasButtons"
           className={styles.canvas}
-          style={{ position: "absolute", zIndex: "0" }}
+          style={{ ...canvasStyle,position: "absolute", zIndex: "0" }}
         >
           <div
             style={{
               ...canvasStyle,
               position: "relative",
-              backgroundColor: "red",
             }}
           >
             <div
@@ -114,16 +124,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}
                 >
                   {editorState.isResizing && (
-                    <div
-                      style={{
-                        display: "inline-block",
-                        height: isDesktop ? 250 : "auto",
-                        width: isDesktop ? "auto" : 140,
-                        marginBottom: isDesktop ? "20px" : "auto",
-                        marginTop: isDesktop ? "10px" : "auto",
-                        marginRight: isDesktop ? "auto" : "20px",
-                      }}
-                    >
+                    <div style={sliderContainerStyle}>
                       <Slider
                         vertical={isDesktop ? true : false}
                         min={
