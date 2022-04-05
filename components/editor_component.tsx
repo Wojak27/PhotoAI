@@ -59,11 +59,11 @@ const EditorComponent: React.FC<EditorProps> = ({
   };
 
   const hasResized =
-    editorState.FIREBASE_STATE.imagePos.options.scale.value !== 1;
+    editorState.FIREBASE_STATE?.imagePos?.options?.scale?.value !== 1;
   const hasMoved =
-    editorState.FIREBASE_STATE.imagePos.options.position.left != "0px" ||
-    editorState.FIREBASE_STATE.imagePos.options.position.top != "0px";
-  const hasRotated = editorState.FIREBASE_STATE.imagePos.options.rotate;
+    editorState.FIREBASE_STATE?.imagePos?.options?.position?.left != "0px" ||
+    editorState.FIREBASE_STATE?.imagePos?.options?.position?.top != "0px";
+  const hasRotated = editorState.FIREBASE_STATE?.imagePos?.options?.rotate;
   const isDrawingActive = editorState.drawing.isDrawingActive;
 
   useOutsideAlerter(editorState.refs.canvasButtonsRef, () => {

@@ -177,51 +177,55 @@ const Canvas: FC<CanvasProps> = ({
                 top: editorState.FIREBASE_STATE.imagePos.options.position.top,
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
-                mask:
+                maskImage:
                 (segmenationMask && segmenationMask !== "none") ||
                   (extraMask && extraMask !== "")
-                    ? ` ${
+                    ? ` 
+                    ${
+                      segmenationMask &&
+                      segmenationMask !== "none" &&
+                      "url(" + segmenationMask + ")"
+                    }
+                    ${
+                      segmenationMask &&
+                      segmenationMask !== "none" &&
+                      extraMask &&
+                      extraMask !== "" &&
+                      ","
+                    } 
+                    ${
                         extraMask &&
                         extraMask !== "" &&
-                        "url(" + extraMask + ") center center subtract"
-                      } ${
-                        segmenationMask &&
-                        segmenationMask !== "none" &&
-                        extraMask &&
-                        extraMask !== "" &&
-                        ","
-                      } ${
-                        segmenationMask &&
-                        segmenationMask !== "none" &&
-                        "url(" + segmenationMask + ") center center no-repeat contain"
-                      }`
+                        "url(" + extraMask + ")"
+                      } 
+                      `
                       : "none",
-                      WebkitMask:
+                      WebkitMaskImage:
                   (segmenationMask && segmenationMask !== "none") ||
                   (extraMask && extraMask !== "")
                   ? ` ${extraMask && "url(" + extraMask + ")"} ${
                     segmenationMask && "url(" + segmenationMask + ") "
                   }`
                   : "none",
-                  // maskSize:
-                  //   segmenationMask && segmenationMask !== "none"
-                  //     ? "contain, contain"
-                  //     : "none",
-                  // WebkitMaskSize:
-                  //   segmenationMask && segmenationMask !== "none"
-                  //     ? "contain"
-                  //     : "none",
-                  // maskClip:
-                  //   segmenationMask && segmenationMask !== "none"
-                  //     ? "margin-box"
-                  //     : "none",
-                  // WebkitMaskClip:
-                  //   segmenationMask && segmenationMask !== "none"
-                  //     ? "margin-box"
-                  //     : "none",
-                  // maskPosition: "center center",
-                  // maskRepeat: "no-repeat",
-                  // maskComposite: "subtract",
+                  maskSize:
+                    segmenationMask && segmenationMask !== "none"
+                      ? "contain, contain"
+                      : "none",
+                  WebkitMaskSize:
+                    segmenationMask && segmenationMask !== "none"
+                      ? "contain"
+                      : "none",
+                  maskClip:
+                    segmenationMask && segmenationMask !== "none"
+                      ? "margin-box"
+                      : "none",
+                  WebkitMaskClip:
+                    segmenationMask && segmenationMask !== "none"
+                      ? "margin-box"
+                      : "none",
+                  maskPosition: "center center",
+                  maskRepeat: "no-repeat",
+                  maskComposite: "subtract",
               }}
             >
               <img
