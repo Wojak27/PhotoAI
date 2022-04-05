@@ -25,7 +25,7 @@ const PropertiesComponent: FC<{
           items={items}
           defaultOpen={defaultOpen}
           projectID={editorState.projectID}
-          printRef={editorState.printRef}
+          printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
         />
       )}
@@ -33,7 +33,7 @@ const PropertiesComponent: FC<{
         <PropertiesMobileComponent
           items={items}
           defaultOpen={defaultOpen}
-          printRef={editorState.printRef}
+          printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
         />
       )}

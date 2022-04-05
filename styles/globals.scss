@@ -16,6 +16,10 @@ a {
   text-decoration: none;
 }
 
+canvas { 
+  display: block;
+}
+
 @font-face {
   font-family: Redressed;
   src: url(../fonts/Redressed-Regular.ttf);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, FC, useRef, useReducer } from "react";
+import React, { useEffect, useState, FC, useRef, useReducer, useCallback } from "react";
 import { NextPage } from "next";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
@@ -20,7 +20,7 @@ import {
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
 import { v1 as uuidv1 } from "uuid";
 import { route } from "next/dist/server/router";
-import { EditorMode } from "types/componentTypes";
+import { EditorMode, EditorState } from "types/componentTypes";
 
 export async function getServerSideProps(context: any) {
   const { id, projectID } = context.query;
@@ -76,22 +76,47 @@ const Editor: NextPage<{
 }> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
   const imageContainerRef = useRef<HTMLDivElement>(null);
-  const [editorState, dispatch] = useReducer(editorReducer, {
+  const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
     windowRatio: 1,
     isLoading: false,
     isMoving: false,
     isMovingActive: false,
     isResizing: false,
-    canvasButtonsRef: useRef<HTMLDivElement>(null),
+    drawing: {
+      isDrawingActive: false,
+      isDrawing: false,
+      lineWidth: 50,
+      lineColor: "#000000",
+      lineOpacity: 0.5,
+    },
     imageFile: "",
     originalImageFile: "",
     projectID: fromCookie ? fromCookie : false,
-    printRef: useRef<HTMLDivElement>(null),
+    refs: {
+      imagePainterRef: useRef<HTMLCanvasElement>(null),
+      canvasButtonsRef: useRef<HTMLDivElement>(null),
+      printRef: useRef<HTMLDivElement>(null),
+      ctxRef: useRef<CanvasRenderingContext2D>(null),
+    },
     FIREBASE_STATE: editorSettings,
-  });
+  };
+  const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
   const isDesktop = useIsEditorDesktop(editorState);
-  console.log("Editor settings: ", editorSettings);
+
+  const escFunction = useCallback((event) => {
+    if (event.key === "Escape") {
+      dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("keydown", escFunction, false);
+
+    return () => {
+      document.removeEventListener("keydown", escFunction, false);
+    };
+  }, []);
 
   const getServerSideContent = (
     key: string,
@@ -218,6 +243,62 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading });
   };
 
+  const onActivateDrawing = () => {
+    dispatch({
+      type: ACTIONS.SET_DRAWING_ACTIVE,
+      payload: !editorState.drawing.isDrawingActive,
+    });
+  };
+
+  useEffect(() => {
+    if (!editorState.drawing.isDrawingActive){
+      dispatch({ type: ACTIONS.SET_CTXREF, payload: null });
+      return;
+    };
+    const canvas = editorState.refs.imagePainterRef.current;
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = editorState.drawing.lineOpacity;
+    ctx.strokeStyle = editorState.drawing.lineColor;
+    ctx.lineWidth = editorState.drawing.lineWidth;
+    dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
+  }, [editorState.drawing.isDrawingActive]);
+
+  // Function for starting the drawing
+  const onStartDrawing = (e: any) => {
+    editorState.refs.ctxRef.current.beginPath();
+    editorState.refs.ctxRef.current.moveTo(
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true  });
+  };
+
+  // Function for ending the drawing
+  const onEndDrawing = () => {
+    editorState.refs.ctxRef.current.closePath();
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false });
+  };
+
+  const onDraw = (e: any) => {
+    if (!editorState.drawing.isDrawing) {
+      return;
+    }
+    console.log(
+      "Drawing: ",
+      editorState.drawing.isDrawing,
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+    editorState.refs.ctxRef.current.lineTo(
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+
+    editorState.refs.ctxRef.current.stroke();
+  };
+
   const setFirebaseState = (
     key1: any,
     key2: any,
@@ -249,10 +330,17 @@ const Editor: NextPage<{
   };
 
   const onImageRotate = () => {
-    setFirebaseState("imagePos", "rotate", !editorState.FIREBASE_STATE.imagePos.options.rotate);
-    dispatch({ type: ACTIONS.SET_IMAGE_ROTATE, payload: !editorState.FIREBASE_STATE.imagePos.options.rotate });
+    setFirebaseState(
+      "imagePos",
+      "rotate",
+      !editorState.FIREBASE_STATE.imagePos.options.rotate
+    );
+    dispatch({
+      type: ACTIONS.SET_IMAGE_ROTATE,
+      payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+    });
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  }
+  };
 
   const onImageResize = (value: number | boolean) => {
     if (value === true) {
@@ -427,6 +515,12 @@ const Editor: NextPage<{
           onImageSelected: handleImageDrop,
           onImageDragActivated: onImageDragActivated,
           onImageResize: onImageResize,
+        }}
+        imagePainterCallbacks={{
+          onStartDrawing: onStartDrawing,
+          onEndDrawing: onEndDrawing,
+          onDraw: onDraw,
+          onActivateDrawing: onActivateDrawing,
         }}
       />
       <PropertiesComponent

@@ -1,19 +1,21 @@
 import React, { useState, useRef, useEffect } from "react";
-import { EditorMode, ImageCallbacks } from "types/componentTypes";
+import { EditorMode, ImageCallbacks, ImagePainterCallbacks } from "types/componentTypes";
 import styles from "../styles/Editor.module.scss";
 import ImageEditor from "./image_editor";
-import { FaTrash } from "react-icons/fa";
-import { GiResize } from "react-icons/gi";
-import { BsArrowsMove } from "react-icons/bs";
 import { Slider } from "antd";
 import useMediaQuery from "../hooks/mediaquery";
 import { useWindowSize } from "../hooks/useWindowSize";
 import { ACTIONS } from "../reducers/reducers";
-import { RiCloseCircleLine } from "react-icons/ri";
 import useOutsideAlerter from "../hooks/useOutsideAlerter";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 import useIsEditorDesktop from "../hooks/useIsEditorDesktop";
 import { isTouchDevice } from "../helper_functions/functions";
+
+// React Icons
+import { FaTrash,FaEraser } from "react-icons/fa";
+import { GiResize } from "react-icons/gi";
+import { BsArrowsMove } from "react-icons/bs";
+import { RiCloseCircleLine } from "react-icons/ri";
 import { BiRotateLeft } from "react-icons/bi";
 
 interface EditorProps {
@@ -23,6 +25,7 @@ interface EditorProps {
   dispatch?: any;
   imageContainerRef?: any;
   imageCallbacks: ImageCallbacks;
+  imagePainterCallbacks: ImagePainterCallbacks;
 }
 
 const EditorComponent: React.FC<EditorProps> = ({
@@ -31,7 +34,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   fromProject,
   dispatch,
   imageContainerRef,
-  imageCallbacks,
+  imageCallbacks,imagePainterCallbacks,
 }) => {
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(editorState);
   const isDesktop = useIsEditorDesktop(editorState);
@@ -61,8 +64,9 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorState.FIREBASE_STATE.imagePos.options.position.left != "0px" ||
     editorState.FIREBASE_STATE.imagePos.options.position.top != "0px";
   const hasRotated = editorState.FIREBASE_STATE.imagePos.options.rotate;
+  const isDrawingActive = editorState.drawing.isDrawingActive;
 
-  useOutsideAlerter(editorState.canvasButtonsRef, () => {
+  useOutsideAlerter(editorState.refs.canvasButtonsRef, () => {
     dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS });
   });
 
@@ -82,7 +86,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         paddingBottom: isDesktop ? "0px" : `60px`,
       }}
     >
-      <div className={styles.canvasContainer} ref={editorState.printRef}>
+      <div className={styles.canvasContainer} ref={editorState.refs.printRef}>
         <div
           className={`${styles.canvas} ${
             editorState.imageDropped && styles.active
@@ -97,6 +101,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             fromProject={fromProject}
             dispatch={dispatch}
             imageContainerRef={imageContainerRef}
+            imagePainterCallbacks={imagePainterCallbacks}
           />
         </div>
         <div
@@ -111,7 +116,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             }}
           >
             <div
-              ref={editorState.canvasButtonsRef}
+              ref={editorState.refs.canvasButtonsRef}
               className={`${styles.popupButtonsRow} ${
                 editorState.imageDropped && styles.active
               }`}
@@ -120,6 +125,19 @@ const EditorComponent: React.FC<EditorProps> = ({
                 <FaTrash size={23} color={"rgb(255,100,100)"} />
               </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
+                <CanvasButton
+                  isDesktop={isDesktop}
+                  size={40}
+                  backgroundColor={isDrawingActive ? "rgb(0, 149, 255)" : "white"}
+                  onClick={() => {
+                    imagePainterCallbacks.onActivateDrawing();
+                  }}
+                >
+                  <FaEraser
+                    size={20}
+                    color={isDrawingActive ? "white" : "black"}
+                  />
+                </CanvasButton>
                 <CanvasButton
                   isDesktop={isDesktop}
                   size={40}

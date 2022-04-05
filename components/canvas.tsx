@@ -3,7 +3,7 @@ import ReactDOM from "react-dom";
 import { useWindowSize, Size } from "hooks/useWindowSize";
 import css from "../styles/ImageDrop.module.scss";
 import cssText from "../styles/TheBird.module.scss";
-import { type EditorMode } from "types/componentTypes";
+import { ImagePainterCallbacks, type EditorMode } from "types/componentTypes";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
 interface CanvasProps {
@@ -13,6 +13,7 @@ interface CanvasProps {
   parentRef?: any;
   editorState: any;
   imageContainerRef?: any;
+  imagePainterCallbacks: ImagePainterCallbacks;
 }
 
 const Canvas: FC<CanvasProps> = ({
@@ -22,6 +23,7 @@ const Canvas: FC<CanvasProps> = ({
   parentRef,
   editorState,
   imageContainerRef,
+  imagePainterCallbacks,
 }) => {
   const { canvasWidth, canvasHeight, canvasUnit } =
     useCanvasUniformSize(editorState);
@@ -73,6 +75,8 @@ const Canvas: FC<CanvasProps> = ({
   const componentRef = useRef<HTMLDivElement>(null);
   const defaultLength = defaultSentence.length;
   const repeatTimes = 1000;
+  const imagePainterRef = editorState?.refs?.imagePainterRef;
+  const isDrawingActive = editorState?.drawing.isDrawingActive;
 
   return (
     <span
@@ -158,12 +162,24 @@ const Canvas: FC<CanvasProps> = ({
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${
               editorState.isMovingActive && cssText.isMoving
-            } ${editorState.isResizing && cssText.isResizing}`}
+            } ${editorState.isResizing && cssText.isResizing} ${editorState.drawing.isDrawingActive && cssText.isDrawing}`}
             style={{
               border: `${borderSize * canvasUnit}px solid ${"black"}`,
               overflow: "hidden",
             }}
           >
+            {editorState.drawing.isDrawingActive && 
+             <canvas
+              onMouseDown={imagePainterCallbacks.onStartDrawing}
+              onMouseUp={imagePainterCallbacks.onEndDrawing}
+              onMouseMove={imagePainterCallbacks.onDraw}
+              ref={imagePainterRef}
+              height={imageContainerRef.current?.clientHeight}
+              width={imageContainerRef.current?.clientWidth}
+              style={{
+                zIndex: "11",
+              }}
+            />}
             <div
               className={cssText.contentBg}
               ref={imageContainerRef}

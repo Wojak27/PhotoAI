@@ -14,6 +14,10 @@ export const ACTIONS = {
   SET_WINDOW_RATIO: "SET_WINDOW_RATIO",
   INACTIVATE_CANVAS_BUTTONS: "INACTIVATE_CANVAS_BUTTONS",
   SET_IMAGE_ROTATE: "SET_IMAGE_ROTATE",
+  SET_IS_DRAWING: "SET_IS_DRAWING",
+  SET_DRAWING_ACTIVE: "SET_DRAWING_ACTIVE",
+  SET_CTXREF: "SET_CTXREF",
+  INACTIVATE_ALL_CANVAS_BUTTONS: "INACTIVATE_ALL_CANVAS_BUTTONS",
 };
 
 function editorReducer(state: any, action: any) {
@@ -80,6 +84,11 @@ function editorReducer(state: any, action: any) {
         ...state,
         isMovingActive: action.payload,
         isResizing: false,
+        drawing: {
+          ...state.drawing,
+          isDrawing: false,
+          isDrawingActive: false,
+        },
       };
     case ACTIONS.SET_IMAGE_RESIZING:
       return {
@@ -87,6 +96,11 @@ function editorReducer(state: any, action: any) {
         isResizing: action.payload,
         isMoving: false,
         isMovingActive: false,
+        drawing: {
+          ...state.drawing,
+          isDrawing: false,
+          isDrawingActive: false,
+        },
       };
     case ACTIONS.INACTIVATE_CANVAS_BUTTONS:
       return {
@@ -95,6 +109,18 @@ function editorReducer(state: any, action: any) {
         isMovingActive: false,
         isResizing: false,
       };
+    case ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS:
+      return {
+        ...state,
+        isMoving: false,
+        isMovingActive: false,
+        isResizing: false,
+        drawing: {
+          ...state.drawing,
+          isDrawing: false,
+          isDrawingActive: false,
+        },
+      };
     case ACTIONS.SET_IMAGE_ROTATE:
       return {
         ...state,
@@ -102,6 +128,41 @@ function editorReducer(state: any, action: any) {
         isMoving: false,
         isMovingActive: false,
         isResizing: false,
+        drawing: {
+          ...state.drawing,
+          isDrawing: false,
+          isDrawingActive: false,
+        },
+      };
+    case ACTIONS.SET_IS_DRAWING:
+      return {
+        ...state,
+        drawing: {
+          ...state.drawing,
+          isDrawing: action.payload,
+        },
+      };
+    case ACTIONS.SET_DRAWING_ACTIVE:
+      return {
+        ...state,
+        isMoving: false,
+        isMovingActive: false,
+        isResizing: false,
+        drawing: {
+          ...state.drawing,
+          isDrawingActive: action.payload,
+        },
+      };
+    case ACTIONS.SET_CTXREF:
+      return {
+        ...state,
+        refs:{
+          ...state.refs,
+          ctxRef: {
+            ...state.refs.ctxRef,
+            current: action.payload,
+          },
+        },
       };
     default:
       return state;

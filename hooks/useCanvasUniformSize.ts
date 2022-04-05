@@ -46,6 +46,6 @@ export default function useCanvasUniformSize(editorState:any) {
   return {
     canvasWidth: canvasWidth,
     canvasHeight: canvasHeight,
-    canvasUnit: canvasWidth/100
+    canvasUnit: isRotated ? canvasHeight/100 : canvasWidth/100
   };
 }

@@ -1,4 +1,5 @@
 import { type } from "os";
+import React from "react";
 
 export type EditorMode = "full" | "bg" | "text";
 
@@ -6,11 +7,26 @@ export type EditorState = {
     imageFile: string;
     originalImageFile: string;
     imageDropped: boolean;
-    projectID: string;
+    projectID: string | boolean;
     isLoading: boolean;
     windowRatio: number;
     FIREBASE_STATE: any;
     isMoving: boolean;
+    isMovingActive: boolean;
+    isResizing: boolean;
+    drawing:{
+        isDrawingActive: boolean;
+        isDrawing: boolean;
+        lineWidth: number;
+        lineColor: string;
+        lineOpacity: number;
+    },
+    refs:{
+        imagePainterRef: React.Ref<HTMLCanvasElement>;
+        canvasButtonsRef: React.Ref<HTMLDivElement>;
+        printRef: React.Ref<HTMLDivElement>;
+        ctxRef: React.Ref<CanvasRenderingContext2D>;
+    }
 };
 
 export type ImageCallbacks = {
@@ -18,4 +34,11 @@ export type ImageCallbacks = {
     onImageSelected: (e: string) => void;
     onImageDragActivated: (reset?:any) => void;
     onImageResize: (value: number|boolean) => void;
+}
+
+export type ImagePainterCallbacks = {
+    onStartDrawing: (e:any) => void;
+    onEndDrawing: () => void;
+    onDraw:(e:any) => void;
+    onActivateDrawing: () => void;
 }

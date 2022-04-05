@@ -6,7 +6,7 @@ import styles from "../styles/Editor.module.scss";
 import { IoSparkles } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 import Canvas from "./canvas";
-import { EditorMode } from "types/componentTypes";
+import { EditorMode, ImagePainterCallbacks } from "types/componentTypes";
 import { ACTIONS } from "../reducers/reducers";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
@@ -19,6 +19,7 @@ interface ImageProps {
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
+  imagePainterCallbacks: ImagePainterCallbacks;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
@@ -30,6 +31,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   fromProject,
   dispatch,
   imageContainerRef,
+  imagePainterCallbacks,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(
@@ -241,6 +243,7 @@ const ImageEditor: React.FC<ImageProps> = ({
               parentRef={containerRef}
               editorState={editorState}
               imageContainerRef={imageContainerRef}
+              imagePainterCallbacks={imagePainterCallbacks}
             />
           )}
         </div>
