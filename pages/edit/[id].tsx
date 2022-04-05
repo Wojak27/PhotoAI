@@ -94,7 +94,7 @@ const Editor: NextPage<{
       isDrawingActive: false,
       isDrawing: false,
       lineWidth: 50,
-      lineColor: "#000000",
+      lineColor: "#ffffff",
       lineOpacity: 0.5,
     },
     imageFile: "",
@@ -289,7 +289,7 @@ const Editor: NextPage<{
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
     canvas.toBlob((blob:Blob) => {
-      let file = new File([blob], `${editorState.projectID}_extramask.jpg`, { type: "image/png" })
+      let file = new File([blob], `${editorState.projectID}_extramask.png`, { type: "image/png" })
       saveImageToFirebaseStorage("imagePos", "eraser", file);
       console.log("Extracting image...", file);
     }, 'image/png');

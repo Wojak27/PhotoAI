@@ -79,6 +79,10 @@ const Canvas: FC<CanvasProps> = ({
   const imagePainterRef = editorState?.refs?.imagePainterRef;
   const isDrawingActive = editorState?.drawing.isDrawingActive;
 
+  useEffect(() => {
+    console.log("extraMask", extraMask, "segmenationMask", segmenationMask);
+  }, [extraMask, segmenationMask]);
+
   return (
     <span
       style={{
@@ -106,34 +110,6 @@ const Canvas: FC<CanvasProps> = ({
                 height: `${(canvasHeight * 18) / 20}px`,
                 backgroundColor: color,
                 color: textColor,
-                mask:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
-                    : "none",
-                WebkitMask:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
-                    : "none",
-                WebkitMaskImage:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
-                    : "none",
-                maskSize:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "contain"
-                    : "none",
-                WebkitMaskSize:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "contain"
-                    : "none",
-                maskClip:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "margin-box"
-                    : "none",
-                WebkitMaskClip:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "margin-box"
-                    : "none",
               }}
             >
               {sentenceText.repeat(
@@ -163,24 +139,27 @@ const Canvas: FC<CanvasProps> = ({
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${
               editorState.isMovingActive && cssText.isMoving
-            } ${editorState.isResizing && cssText.isResizing} ${editorState.drawing.isDrawingActive && cssText.isDrawing}`}
+            } ${editorState.isResizing && cssText.isResizing} ${
+              editorState.drawing.isDrawingActive && cssText.isDrawing
+            }`}
             style={{
               border: `${borderSize * canvasUnit}px solid ${"black"}`,
               overflow: "hidden",
             }}
           >
-            {editorState.drawing.isDrawingActive && 
-             <canvas
-              onMouseDown={imagePainterCallbacks.onStartDrawing}
-              onMouseUp={imagePainterCallbacks.onEndDrawing}
-              onMouseMove={imagePainterCallbacks.onDraw}
-              ref={imagePainterRef}
-              height={imageContainerRef.current?.clientHeight}
-              width={imageContainerRef.current?.clientWidth}
-              style={{
-                zIndex: "11",
-              }}
-            />}
+            {editorState.drawing.isDrawingActive && (
+              <canvas
+                onMouseDown={imagePainterCallbacks.onStartDrawing}
+                onMouseUp={imagePainterCallbacks.onEndDrawing}
+                onMouseMove={imagePainterCallbacks.onDraw}
+                ref={imagePainterRef}
+                height={imageContainerRef.current?.clientHeight}
+                width={imageContainerRef.current?.clientWidth}
+                style={{
+                  zIndex: "11",
+                }}
+              />
+            )}
             <div
               className={cssText.contentBg}
               ref={imageContainerRef}
@@ -199,33 +178,50 @@ const Canvas: FC<CanvasProps> = ({
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
-                  (segmenationMask && segmenationMask !== "none") || (extraMask && extraMask !== "")
-                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
-                    : "none",
-                WebkitMask:
-                  segmenationMask && segmenationMask !== "none" || (extraMask && extraMask !== "")
-                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
-                    : "none",
-                WebkitMaskImage:
-                  segmenationMask && segmenationMask !== "none" || (extraMask && extraMask !== "")
-                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
-                    : "none",
-                maskSize:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "contain"
-                    : "none",
-                WebkitMaskSize:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "contain"
-                    : "none",
-                maskClip:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "margin-box"
-                    : "none",
-                WebkitMaskClip:
-                  segmenationMask && segmenationMask !== "none"
-                    ? "margin-box"
-                    : "none",
+                (segmenationMask && segmenationMask !== "none") ||
+                  (extraMask && extraMask !== "")
+                    ? ` ${
+                        extraMask &&
+                        extraMask !== "" &&
+                        "url(" + extraMask + ") center center subtract"
+                      } ${
+                        segmenationMask &&
+                        segmenationMask !== "none" &&
+                        extraMask &&
+                        extraMask !== "" &&
+                        ","
+                      } ${
+                        segmenationMask &&
+                        segmenationMask !== "none" &&
+                        "url(" + segmenationMask + ") center center no-repeat contain"
+                      }`
+                      : "none",
+                      WebkitMask:
+                  (segmenationMask && segmenationMask !== "none") ||
+                  (extraMask && extraMask !== "")
+                  ? ` ${extraMask && "url(" + extraMask + ")"} ${
+                    segmenationMask && "url(" + segmenationMask + ") "
+                  }`
+                  : "none",
+                  // maskSize:
+                  //   segmenationMask && segmenationMask !== "none"
+                  //     ? "contain, contain"
+                  //     : "none",
+                  // WebkitMaskSize:
+                  //   segmenationMask && segmenationMask !== "none"
+                  //     ? "contain"
+                  //     : "none",
+                  // maskClip:
+                  //   segmenationMask && segmenationMask !== "none"
+                  //     ? "margin-box"
+                  //     : "none",
+                  // WebkitMaskClip:
+                  //   segmenationMask && segmenationMask !== "none"
+                  //     ? "margin-box"
+                  //     : "none",
+                  // maskPosition: "center center",
+                  // maskRepeat: "no-repeat",
+                  // maskComposite: "subtract",
               }}
             >
               <img
