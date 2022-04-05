@@ -1,4 +1,11 @@
-import React, { useEffect, useState, FC, useRef, useReducer, useCallback } from "react";
+import React, {
+  useEffect,
+  useState,
+  FC,
+  useRef,
+  useReducer,
+  useCallback,
+} from "react";
 import { NextPage } from "next";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
@@ -250,11 +257,7 @@ const Editor: NextPage<{
     });
   };
 
-  useEffect(() => {
-    if (!editorState.drawing.isDrawingActive){
-      dispatch({ type: ACTIONS.SET_CTXREF, payload: null });
-      return;
-    };
+  const initNewCanvasContext = () => {
     const canvas = editorState.refs.imagePainterRef.current;
     const ctx = canvas.getContext("2d");
     ctx.lineCap = "round";
@@ -263,6 +266,14 @@ const Editor: NextPage<{
     ctx.strokeStyle = editorState.drawing.lineColor;
     ctx.lineWidth = editorState.drawing.lineWidth;
     dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
+  };
+
+  useEffect(() => {
+    if (!editorState.drawing.isDrawingActive) {
+      dispatch({ type: ACTIONS.SET_CTXREF, payload: null });
+      return;
+    }
+    initNewCanvasContext();
   }, [editorState.drawing.isDrawingActive]);
 
   // Function for starting the drawing
@@ -272,12 +283,23 @@ const Editor: NextPage<{
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
     );
-    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true  });
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true });
+  };
+
+  const extractCanvasImageAndUpload = () => {
+    const canvas = editorState.refs.imagePainterRef.current;
+    canvas.toBlob((blob:Blob) => {
+      let file = new File([blob], `${editorState.projectID}_extramask.jpg`, { type: "image/png" })
+      saveImageToFirebaseStorage("imagePos", "eraser", file);
+      console.log("Extracting image...", file);
+    }, 'image/png');
+    editorState.refs.ctxRef.current.clearRect(0, 0, canvas.width, canvas.height);
   };
 
   // Function for ending the drawing
   const onEndDrawing = () => {
     editorState.refs.ctxRef.current.closePath();
+    extractCanvasImageAndUpload();
     dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false });
   };
 

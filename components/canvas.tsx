@@ -63,6 +63,7 @@ const Canvas: FC<CanvasProps> = ({
     editorState.FIREBASE_STATE.segmentation?.options[
       editorState.FIREBASE_STATE.segmentation.selected
     ];
+  const extraMask = editorState.FIREBASE_STATE?.imagePos?.options?.eraser;
   const backgroundImage =
     editorState.FIREBASE_STATE.background?.options[
       editorState.FIREBASE_STATE.background?.selected
@@ -198,16 +199,16 @@ const Canvas: FC<CanvasProps> = ({
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 mask:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
+                  (segmenationMask && segmenationMask !== "none") || (extraMask && extraMask !== "")
+                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
                     : "none",
                 WebkitMask:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
+                  segmenationMask && segmenationMask !== "none" || (extraMask && extraMask !== "")
+                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
                     : "none",
                 WebkitMaskImage:
-                  segmenationMask && segmenationMask !== "none"
-                    ? `url(${segmenationMask}) center center no-repeat`
+                  segmenationMask && segmenationMask !== "none" || (extraMask && extraMask !== "")
+                    ? `url(${segmenationMask}) center center no-repeat, ${ extraMask && "url(" + extraMask +") center center no-repeat"}`
                     : "none",
                 maskSize:
                   segmenationMask && segmenationMask !== "none"
