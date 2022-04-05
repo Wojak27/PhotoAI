@@ -43,6 +43,35 @@
     position: relative;
 }
 
+.contentContainer.overlay::after{
+    display: none;
+    place-items: center;
+    color:white;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    transition: linear 0.5s;
+}
+
+@media (hover:hover){    
+    .contentContainer.overlay.isMoving::after{
+        content: "Try dragging the image";
+        display: grid;
+    }
+    
+    .contentContainer.overlay.isResizing::after{
+        content: "Try pinching the image";
+        display: grid;
+    }
+    .contentContainer.overlay:hover::after{
+        display: none;
+    }
+}
+
 .img {
   object-fit: contain;
   width: 100%;

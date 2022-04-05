@@ -9,9 +9,7 @@ import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
-import {
-  generateEditorProperties,
-} from "../../components/helper_components";
+import { generateEditorProperties } from "../../components/helper_components";
 import {
   doc,
   getDoc,
@@ -92,7 +90,7 @@ const Editor: NextPage<{
     printRef: useRef<HTMLDivElement>(null),
     FIREBASE_STATE: editorSettings,
   });
-  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
+  const isDesktop = useIsEditorDesktop(editorState);
   console.log("Editor settings: ", editorSettings);
 
   const getServerSideContent = (
@@ -250,20 +248,34 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
-  const onImageResize = (value: number|boolean) => {
-    if (value === true){ 
-      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });  
-      return
-    };
+  const onImageRotate = () => {
+    setFirebaseState("imagePos", "rotate", !editorState.FIREBASE_STATE.imagePos.options.rotate);
+    dispatch({ type: ACTIONS.SET_IMAGE_ROTATE, payload: !editorState.FIREBASE_STATE.imagePos.options.rotate });
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  }
+
+  const onImageResize = (value: number | boolean) => {
+    if (value === true) {
+      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
+      return;
+    }
     setFirebaseState("imagePos", "scale", value, false, true);
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
-  const onImageDragActivated = (reset: any = false) => {
+  useEffect(() => {
+    // Remove on drag listener
+    if (imageContainerRef.current && editorState?.isMovingActive === false) {
+      dragElement(imageContainerRef.current, true);
+    }
+  }, [editorState.isMovingActive]);
+
+  const onImageDragActivated = (reset?: any) => {
     if (editorState.isMovingActive && imageContainerRef.current) {
       if (reset) {
         updateImagePosition("0px", "0px");
         dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+        dragElement(imageContainerRef.current, true);
         return;
       }
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
@@ -393,11 +405,12 @@ const Editor: NextPage<{
   }, []);
 
   return (
-    <div className={styles.container} 
-    style={{
-      flexDirection: isDesktop ? "row" : "column",
-      height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
-    }}
+    <div
+      className={styles.container}
+      style={{
+        flexDirection: isDesktop ? "row" : "column",
+        height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
+      }}
     >
       <EditorComponent
         editorState={editorState}
@@ -407,13 +420,14 @@ const Editor: NextPage<{
             : router.query.id) as EditorMode
         }
         fromProject={fromCookie ? true : false}
-        onImageSelected={(image: any) => {
-          handleImageDrop(image);
-        }}
         dispatch={dispatch}
         imageContainerRef={imageContainerRef}
-        onImageDrag={onImageDragActivated}
-        onImageResize={onImageResize}
+        imageCallbacks={{
+          onImageRotate: onImageRotate,
+          onImageSelected: handleImageDrop,
+          onImageDragActivated: onImageDragActivated,
+          onImageResize: onImageResize,
+        }}
       />
       <PropertiesComponent
         editorProperties={generateEditorProperties(
@@ -431,6 +445,5 @@ const Editor: NextPage<{
     </div>
   );
 };
-
 
 export default Editor;

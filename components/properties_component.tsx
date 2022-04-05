@@ -17,7 +17,7 @@ const PropertiesComponent: FC<{
   dispatch: any;
 }> = ({ editorProperties: items, editorState, dispatch }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
-  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
+  const isDesktop = useIsEditorDesktop(editorState);
   return (
     <>
       {isDesktop && (

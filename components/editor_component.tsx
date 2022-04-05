@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { EditorMode } from "types/componentTypes";
+import { EditorMode, ImageCallbacks } from "types/componentTypes";
 import styles from "../styles/Editor.module.scss";
 import ImageEditor from "./image_editor";
 import { FaTrash } from "react-icons/fa";
@@ -13,34 +13,28 @@ import { RiCloseCircleLine } from "react-icons/ri";
 import useOutsideAlerter from "../hooks/useOutsideAlerter";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 import useIsEditorDesktop from "../hooks/useIsEditorDesktop";
+import { isTouchDevice } from "../helper_functions/functions";
+import { BiRotateLeft } from "react-icons/bi";
 
 interface EditorProps {
   mode: EditorMode;
   editorState?: any;
-  onImageSelected: Function;
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
-  onImageDrag: Function;
-  onImageResize: Function;
+  imageCallbacks: ImageCallbacks;
 }
 
 const EditorComponent: React.FC<EditorProps> = ({
   mode,
   editorState,
-  onImageSelected,
   fromProject,
   dispatch,
   imageContainerRef,
-  onImageDrag,
-  onImageResize,
+  imageCallbacks,
 }) => {
-  const [aspectRatio, setAspectRatio] = useState(3 / 4);
-  const { canvasWidth, canvasHeight } = useCanvasUniformSize(
-    editorState.windowRatio,
-    aspectRatio
-  );
-  const isDesktop = useIsEditorDesktop(editorState.windowRatio);
+  const { canvasWidth, canvasHeight } = useCanvasUniformSize(editorState);
+  const isDesktop = useIsEditorDesktop(editorState);
 
   const sliderColor = "rgb(0, 149, 255)";
   const { width, height } = useWindowSize();
@@ -55,7 +49,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const sliderContainerStyle = {
     display: "inline-block",
     height: isDesktop ? 250 : "auto",
-    width: isDesktop ? "auto" : 140,
+    width: isDesktop ? "auto" : 100,
     marginBottom: isDesktop ? "20px" : "auto",
     marginTop: isDesktop ? "10px" : "auto",
     marginRight: isDesktop ? "auto" : "20px",
@@ -66,6 +60,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const hasMoved =
     editorState.FIREBASE_STATE.imagePos.options.position.left != "0px" ||
     editorState.FIREBASE_STATE.imagePos.options.position.top != "0px";
+  const hasRotated = editorState.FIREBASE_STATE.imagePos.options.rotate;
 
   useOutsideAlerter(editorState.canvasButtonsRef, () => {
     dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS });
@@ -97,7 +92,7 @@ const EditorComponent: React.FC<EditorProps> = ({
           <ImageEditor
             mode={mode}
             isStyle={false}
-            onImageDropped={onImageSelected}
+            onImageDropped={imageCallbacks.onImageSelected}
             editorState={editorState}
             fromProject={fromProject}
             dispatch={dispatch}
@@ -125,13 +120,26 @@ const EditorComponent: React.FC<EditorProps> = ({
                 <FaTrash size={23} color={"rgb(255,100,100)"} />
               </CanvasButton>
               <div className={styles.popupButtonsRowSubContainer}>
+                <CanvasButton
+                  isDesktop={isDesktop}
+                  size={40}
+                  backgroundColor={hasRotated ? "rgb(0, 149, 255)" : "white"}
+                  onClick={() => {
+                    imageCallbacks.onImageRotate();
+                  }}
+                >
+                  <BiRotateLeft
+                    size={20}
+                    color={hasRotated ? "white" : "black"}
+                  />
+                </CanvasButton>
                 {editorState.isResizing && hasResized && (
                   <CanvasButton
                     isDesktop={isDesktop}
                     size={35}
                     backgroundColor={"red"}
                     onClick={() => {
-                      onImageResize(1);
+                      imageCallbacks.onImageResize(1);
                     }}
                   >
                     <RiCloseCircleLine size={20} color={"white"} />
@@ -139,7 +147,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 )}
                 <CanvasButton
                   isDesktop={isDesktop}
-                  onClick={() => onImageResize(true)}
+                  onClick={() => imageCallbacks.onImageResize(true)}
                   size={40}
                   expand={editorState.isResizing}
                   backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}
@@ -162,7 +170,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                             .value
                         }
                         onChange={(value) => {
-                          onImageResize(value);
+                          imageCallbacks.onImageResize(value);
                         }}
                         trackStyle={{
                           backgroundColor: "yellow",
@@ -181,7 +189,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     size={35}
                     backgroundColor={"red"}
                     onClick={() => {
-                      onImageDrag(true);
+                      imageCallbacks.onImageDragActivated(true);
                     }}
                   >
                     <RiCloseCircleLine size={20} color={"white"} />
@@ -189,7 +197,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 )}
                 <CanvasButton
                   isDesktop={isDesktop}
-                  onClick={() => onImageDrag()}
+                  onClick={() => imageCallbacks.onImageDragActivated()}
                   backgroundColor={editorState.isMovingActive && sliderColor}
                   size={40}
                 >
@@ -232,6 +240,7 @@ const CanvasButton: React.FC<{
         alignItems: "center",
         placeItems: "center",
         cursor: "pointer",
+        boxShadow: "0px 2px 5px 2px rgba(0,0,0,0.2)",
       }}
     >
       {children}

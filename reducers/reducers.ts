@@ -13,6 +13,7 @@ export const ACTIONS = {
   SET_IMAGE_RESIZING: "SET_IMAGE_RESIZING",
   SET_WINDOW_RATIO: "SET_WINDOW_RATIO",
   INACTIVATE_CANVAS_BUTTONS: "INACTIVATE_CANVAS_BUTTONS",
+  SET_IMAGE_ROTATE: "SET_IMAGE_ROTATE",
 };
 
 function editorReducer(state: any, action: any) {
@@ -90,6 +91,14 @@ function editorReducer(state: any, action: any) {
     case ACTIONS.INACTIVATE_CANVAS_BUTTONS:
       return {
         ...state,
+        isMoving: false,
+        isMovingActive: false,
+        isResizing: false,
+      };
+    case ACTIONS.SET_IMAGE_ROTATE:
+      return {
+        ...state,
+        imageRotate: action.payload,
         isMoving: false,
         isMovingActive: false,
         isResizing: false,

@@ -2,24 +2,36 @@ import { useWindowSize } from "./useWindowSize";
 import useMediaQuery from "../hooks/mediaquery";
 import styles from "../styles/Editor.module.scss";
 
-export default function useCanvasUniformSize(windowRatio: number, aspectRatio: number, rotated?: boolean) {
+export default function useCanvasUniformSize(editorState:any) {
   const isDesktop = useMediaQuery("(min-width: 960px)");
   const { width, height } = useWindowSize();
   const editorContainerPadding = 0.05;
   const headerHeight = parseInt(styles.headerHeight.replace("px", ""))
-  let canvasHeight =
-    windowRatio > 1 && !isDesktop
+  const aspectRatio = editorState?.FIREBASE_STATE?.dropdown?.options[editorState?.FIREBASE_STATE?.dropdown?.selected].value || 1;
+  const isRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate;
+  const getCanvasHeight = () => {
+    let cheight =
+    editorState.windowRatio > 1 && !isDesktop
       ? ((width || 1)*0.9 - headerHeight - 2*editorContainerPadding*(width || 1))
       : ((height || 1)*0.9 - headerHeight - 2*editorContainerPadding*(height || 1));
+    return cheight;
+  };
 
-  let canvasWidth =
-    windowRatio > 1 && !isDesktop
-      ? ((width||1)*0.9 - headerHeight - 2*editorContainerPadding*(width || 1))*aspectRatio
-      : ((height||1)*0.9 - headerHeight - 2*editorContainerPadding*(height || 1))*aspectRatio;
+  const getCanvasWidth = (isRotated:boolean) => {
+    let cwidth = editorState.windowRatio > 1 && !isDesktop
+      ? ((width||1)*0.9 - headerHeight - 2*editorContainerPadding*(width || 1))*(isRotated ? 1/aspectRatio : aspectRatio)
+      : ((height||1)*0.9 - headerHeight - 2*editorContainerPadding*(height || 1))*(isRotated ? 1/aspectRatio : aspectRatio);
+    return cwidth;
+  };
+
+  let canvasHeight = getCanvasHeight();
+
+  let canvasWidth = getCanvasWidth(isRotated);
+
   const canvasMinHeight =
-    windowRatio > 1 ? 300/aspectRatio : 300;
+    editorState.windowRatio > 1 ? 300/aspectRatio : 300;
   const canvasMinWidth =
-    windowRatio > 1 ? 300 : 300 *aspectRatio;
+    editorState.windowRatio > 1 ? 300 : 300 *aspectRatio;
 
     if (canvasWidth < canvasMinWidth) {
         canvasWidth = canvasMinWidth;
