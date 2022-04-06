@@ -203,10 +203,26 @@ const Canvas: FC<CanvasProps> = ({
                       WebkitMaskImage:
                   (segmenationMask && segmenationMask !== "none") ||
                   (extraMask && extraMask !== "")
-                  ? ` ${extraMask && "url(" + extraMask + ")"} ${
-                    segmenationMask && "url(" + segmenationMask + ") "
-                  }`
-                  : "none",
+                  ? ` 
+                    ${
+                      segmenationMask &&
+                      segmenationMask !== "none" &&
+                      "url(" + segmenationMask + ")"
+                    }
+                    ${
+                      segmenationMask &&
+                      segmenationMask !== "none" &&
+                      extraMask &&
+                      extraMask !== "" &&
+                      ","
+                    } 
+                    ${
+                        extraMask &&
+                        extraMask !== "" &&
+                        "url(" + extraMask + ")"
+                      } 
+                      `
+                      : "none",
                   maskSize:
                     segmenationMask && segmenationMask !== "none"
                       ? "contain, contain"

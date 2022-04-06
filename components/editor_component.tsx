@@ -168,7 +168,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   onClick={() => imageCallbacks.onImageResize(true)}
                   size={40}
                   expand={editorState.isResizing}
-                  backgroundColor={editorState.isResizing && "rgb(0, 149, 255)"}
+                  backgroundColor={editorState.isResizing ? "rgb(0, 149, 255)" : "white"}
                 >
                   {editorState.isResizing && (
                     <div style={sliderContainerStyle}>
@@ -198,7 +198,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   )}
                   <GiResize
                     size={23}
-                    color={editorState.isResizing && "white"}
+                    color={editorState.isResizing ? "white" : "black"}
                   />
                 </CanvasButton>
                 {editorState.isMovingActive && hasMoved && (
@@ -221,7 +221,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 >
                   <BsArrowsMove
                     size={23}
-                    color={editorState.isMovingActive && "white"}
+                    color={editorState.isMovingActive ? "white" : "black"}
                   />
                 </CanvasButton>
               </div>

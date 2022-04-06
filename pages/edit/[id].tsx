@@ -14,6 +14,7 @@ import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 
+
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
 import { generateEditorProperties } from "../../components/helper_components";
@@ -95,7 +96,7 @@ const Editor: NextPage<{
       isDrawing: false,
       lineWidth: 50,
       lineColor: "#ffffff",
-      lineOpacity: 0.5,
+      lineOpacity: 1,
     },
     imageFile: "",
     originalImageFile: "",
@@ -288,12 +289,27 @@ const Editor: NextPage<{
 
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
-    canvas.toBlob((blob:Blob) => {
-      let file = new File([blob], `${editorState.projectID}_extramask.png`, { type: "image/png" })
-      saveImageToFirebaseStorage("imagePos", "eraser", file);
-      console.log("Extracting image...", file);
-    }, 'image/png');
-    editorState.refs.ctxRef.current.clearRect(0, 0, canvas.width, canvas.height);
+    const uploadToFirebase = () =>{
+      canvas.toBlob((blob:Blob) => {
+        console.log("blob", blob);
+        let file = new File([blob], `${editorState.projectID}_extramask.png`, { type: "image/png" })
+        saveImageToFirebaseStorage("imagePos", "eraser", file);
+        console.log("Extracting image...", file);
+      }, 'image/png');
+      editorState.refs.ctxRef.current.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    if(editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
+      img.onload = () => {
+        editorState.refs.ctxRef.current.drawImage(img, 0, 0);
+        console.log("on load");
+        uploadToFirebase();
+      };
+    }else{
+      uploadToFirebase();
+    }
   };
 
   // Function for ending the drawing
