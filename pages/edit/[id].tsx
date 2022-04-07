@@ -14,7 +14,6 @@ import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 
-
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
 import { generateEditorProperties } from "../../components/helper_components";
@@ -289,36 +288,50 @@ const Editor: NextPage<{
 
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
-    const uploadToFirebase = () =>{
-      canvas.toBlob((blob:Blob) => {
+    canvas.style.display = "none";
+    const uploadToFirebase = () => {
+      canvas.toBlob((blob: Blob) => {
         console.log("blob", blob);
-        let file = new File([blob], `${editorState.projectID}_extramask.png`, { type: "image/png" })
+        let file = new File([blob], `${editorState.projectID}_extramask.png`, {
+          type: "image/png",
+        });
         saveImageToFirebaseStorage("imagePos", "eraser", file);
         console.log("Extracting image...", file);
-      }, 'image/png');
-      editorState.refs.ctxRef.current.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    if(editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
-      img.onload = () => {
-        var np = require("numjs");
-        var image = np.images.read(img);
-        console.log(image.max());
-        console.log(image.min())
-        console.log(image.shape)
-        var im = np.ones(image.shape).multiply(255);
-        image.subtract(im).multiply(-1)
-        np.images.save(image, editorState.refs.imagePainterRef.current);
-        // OLD *****************************************************
-        editorState.refs.ctxRef.current.drawImage(img, 0, 0);
-        console.log("on load");
+      }, "image/png");
+      editorState.refs.ctxRef.current.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+        );
+        canvas.style.display = "block";
+    };
+
+    let image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = canvas.toDataURL("image/png", 1.0);
+    image.onload = () => {
+      let np = require("numjs");
+      let img = np.images.read(image);
+      img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1);
+      np.images.save(img, editorState.refs.imagePainterRef.current);
+      if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
+        const img2 = new Image();
+        img2.crossOrigin = "anonymous";
+        img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
+        img2.onload = () => {
+          let image2 = np.images.read(img2);
+          image2 = np.subtract(image2, np.ones(img.shape).multiply(255)).multiply(-1);
+          image2 = np.subtract(image2, img).multiply(-1);
+          image2 = np.clip(image2, 0, 255);
+          np.images.save(image2, editorState.refs.imagePainterRef.current);
+          console.log("on load");
+          uploadToFirebase();
+        };
+      } else {
         uploadToFirebase();
-      };
-    }else{
-      uploadToFirebase();
-    }
+      }
+    };
   };
 
   // Function for ending the drawing

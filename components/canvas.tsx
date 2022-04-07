@@ -240,8 +240,9 @@ const Canvas: FC<CanvasProps> = ({
                       ? "margin-box"
                       : "none",
                   maskPosition: "center center",
+                  maskMode:"luminance",
                   maskRepeat: "no-repeat",
-                  maskComposite: "subtract",
+                  maskComposite: "add",
               }}
             >
               <img
