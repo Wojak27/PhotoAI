@@ -303,6 +303,15 @@ const Editor: NextPage<{
       img.crossOrigin = "anonymous";
       img.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
       img.onload = () => {
+        var np = require("numjs");
+        var image = np.images.read(img);
+        console.log(image.max());
+        console.log(image.min())
+        console.log(image.shape)
+        var im = np.ones(image.shape).multiply(255);
+        image.subtract(im).multiply(-1)
+        np.images.save(image, editorState.refs.imagePainterRef.current);
+        // OLD *****************************************************
         editorState.refs.ctxRef.current.drawImage(img, 0, 0);
         console.log("on load");
         uploadToFirebase();

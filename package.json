@@ -27,6 +27,7 @@
     "framer-motion": "^6.2.6",
     "merge-images": "^2.0.0",
     "next": "12.0.10",
+    "numjs": "^0.16.1",
     "react": "17.0.2",
     "react-bootstrap": "^2.1.2",
     "react-colorful": "^5.5.1",
