@@ -288,9 +288,8 @@ const Editor: NextPage<{
 
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
-    canvas.style.display = "none";
-    const uploadToFirebase = () => {
-      canvas.toBlob((blob: Blob) => {
+    const uploadToFirebase = (saveCanvas:any) => {
+      saveCanvas.toBlob((blob: Blob) => {
         console.log("blob", blob);
         let file = new File([blob], `${editorState.projectID}_extramask.png`, {
           type: "image/png",
@@ -298,13 +297,13 @@ const Editor: NextPage<{
         saveImageToFirebaseStorage("imagePos", "eraser", file);
         console.log("Extracting image...", file);
       }, "image/png");
+      saveCanvas.remove();
       editorState.refs.ctxRef.current.clearRect(
         0,
         0,
         canvas.width,
         canvas.height
         );
-        canvas.style.display = "block";
     };
 
     let image = new Image();
@@ -314,7 +313,6 @@ const Editor: NextPage<{
       let np = require("numjs");
       let img = np.images.read(image);
       img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1);
-      np.images.save(img, editorState.refs.imagePainterRef.current);
       if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
         const img2 = new Image();
         img2.crossOrigin = "anonymous";
@@ -324,12 +322,19 @@ const Editor: NextPage<{
           image2 = np.subtract(image2, np.ones(img.shape).multiply(255)).multiply(-1);
           image2 = np.subtract(image2, img).multiply(-1);
           image2 = np.clip(image2, 0, 255);
-          np.images.save(image2, editorState.refs.imagePainterRef.current);
+          let imgContainer = document.createElement("canvas");
+          imgContainer.width = image2.shape[1];
+          imgContainer.height = image2.shape[0];
+          np.images.save(image2, imgContainer);
           console.log("on load");
-          uploadToFirebase();
+          uploadToFirebase(imgContainer);
         };
       } else {
-        uploadToFirebase();
+        let imgContainer = document.createElement("canvas");
+        imgContainer.width = img.shape[1];
+        imgContainer.height = img.shape[0];
+        np.images.save(img, imgContainer);
+        uploadToFirebase(imgContainer);
       }
     };
   };
