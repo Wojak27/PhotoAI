@@ -63,6 +63,8 @@ const Canvas: FC<CanvasProps> = ({
     editorState.FIREBASE_STATE.segmentation?.options[
       editorState.FIREBASE_STATE.segmentation.selected
     ];
+  // const [segmenationMask, setSegmentationMask] = useState<any>(null);
+  // const [extraMask, setExtraMask] = useState<any>(null);
   const extraMask = editorState.FIREBASE_STATE?.imagePos?.options?.eraser;
   const backgroundImage =
     editorState.FIREBASE_STATE.background?.options[
@@ -79,9 +81,43 @@ const Canvas: FC<CanvasProps> = ({
   const imagePainterRef = editorState?.refs?.imagePainterRef;
   const isDrawingActive = editorState?.drawing.isDrawingActive;
 
-  useEffect(() => {
-    console.log("extraMask", extraMask, "segmenationMask", segmenationMask);
-  }, [extraMask, segmenationMask]);
+  // useEffect(() => {
+  //   console.log("extraMask", extraMask, "segmenationMask", segmenationMaskURL);
+  //   if (segmenationMaskURL) {
+  //     fetch(segmenationMaskURL)
+  //       .then((res) => res.blob())
+  //       .then((blob) => {
+  //         const reader = new FileReader();
+  //         reader.addEventListener(
+  //           "load",
+  //           function () {
+  //             // convert image file to base64 string
+  //             setSegmentationMask(reader.result);
+  //           },
+  //           false
+  //         );
+
+  //         reader.readAsDataURL(blob);
+  //       });
+  //   }
+  //   if (extraMaskURL) {
+  //     fetch(extraMaskURL)
+  //       .then((res) => res.blob())
+  //       .then((blob) => {
+  //         const reader = new FileReader();
+  //         reader.addEventListener(
+  //           "load",
+  //           function () {
+  //             // convert image file to base64 string
+  //             setExtraMask(reader.result);
+  //           },
+  //           false
+  //         );
+
+  //         reader.readAsDataURL(blob);
+  //       });
+  //   }
+  // }, [extraMaskURL, segmenationMaskURL]);
 
   return (
     <span
@@ -178,7 +214,7 @@ const Canvas: FC<CanvasProps> = ({
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 maskImage:
-                (segmenationMask && segmenationMask !== "none") ||
+                  (segmenationMask && segmenationMask !== "none") ||
                   (extraMask && extraMask !== "")
                     ? ` 
                     ${
@@ -194,16 +230,14 @@ const Canvas: FC<CanvasProps> = ({
                       ","
                     } 
                     ${
-                        extraMask &&
-                        extraMask !== "" &&
-                        "url(" + extraMask + ")"
-                      } 
+                      extraMask && extraMask !== "" && "url(" + extraMask + ")"
+                    } 
                       `
-                      : "none",
-                      WebkitMaskImage:
+                    : "none",
+                WebkitMaskImage:
                   (segmenationMask && segmenationMask !== "none") ||
                   (extraMask && extraMask !== "")
-                  ? ` 
+                    ? ` 
                     ${
                       segmenationMask &&
                       segmenationMask !== "none" &&
@@ -217,31 +251,32 @@ const Canvas: FC<CanvasProps> = ({
                       ","
                     } 
                     ${
-                        extraMask &&
-                        extraMask !== "" &&
-                        "url(" + extraMask + ")"
-                      } 
+                      extraMask && extraMask !== "" && "url(" + extraMask + ")"
+                    } 
                       `
-                      : "none",
-                  maskSize:
-                    segmenationMask && segmenationMask !== "none"
-                      ? "contain, contain"
-                      : "none",
-                  WebkitMaskSize:
-                    segmenationMask && segmenationMask !== "none"
-                      ? "contain"
-                      : "none",
-                  maskClip:
-                    segmenationMask && segmenationMask !== "none"
-                      ? "margin-box"
-                      : "none",
-                  WebkitMaskClip:
-                    segmenationMask && segmenationMask !== "none"
-                      ? "margin-box"
-                      : "none",
-                  maskPosition: "center center",
-                  maskMode:"alpha, luminance",
-                  maskComposite: "intersect",
+                    : "none",
+                maskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain, contain"
+                    : "none",
+                WebkitMaskSize:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "contain"
+                    : "none",
+                maskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
+                WebkitMaskClip:
+                  segmenationMask && segmenationMask !== "none"
+                    ? "margin-box"
+                    : "none",
+                WebkitMaskPosition: "center, center",
+                maskPosition: "center center",
+                maskMode: "alpha, luminance",
+                maskComposite: "intersect",
+                WebkitBackfaceVisibility: "hidden",
+                backfaceVisibility: "hidden",
               }}
             >
               <img

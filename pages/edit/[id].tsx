@@ -179,6 +179,7 @@ const Editor: NextPage<{
           Accept: "*/*",
           Connection: "keep-alive",
         },
+        timeout: 30000,
       })
       .then((response) => {
         setFirebaseState(key, modelName, response.data.resurl as string);
@@ -213,7 +214,6 @@ const Editor: NextPage<{
 
   const handleImageDrop = (e: string) => {
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: e });
-    dispatch({ type: ACTIONS.SET_IMAGE_FILE, payload: e });
     saveImageToFirebaseStorage("style", "none", e);
   };
 
@@ -265,6 +265,8 @@ const Editor: NextPage<{
     ctx.globalAlpha = editorState.drawing.lineOpacity;
     ctx.strokeStyle = editorState.drawing.lineColor;
     ctx.lineWidth = editorState.drawing.lineWidth;
+    ctx.translate(0.1,0.1);
+    ctx.imageSmoothingEnabled = true;
     dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
   };
 
@@ -279,6 +281,7 @@ const Editor: NextPage<{
   // Function for starting the drawing
   const onStartDrawing = (e: any) => {
     editorState.refs.ctxRef.current.beginPath();
+    editorState.refs.ctxRef.current.translate(0.1,0.1);
     editorState.refs.ctxRef.current.moveTo(
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
@@ -288,6 +291,7 @@ const Editor: NextPage<{
 
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
+    // canvas.style.display ="none";
     const uploadToFirebase = (saveCanvas:any) => {
       saveCanvas.toBlob((blob: Blob) => {
         console.log("blob", blob);
@@ -298,12 +302,13 @@ const Editor: NextPage<{
         console.log("Extracting image...", file);
       }, "image/png");
       saveCanvas.remove();
-      editorState.refs.ctxRef.current.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-        );
+      // editorState.refs.ctxRef.current.clearRect(
+      //   0,
+      //   0,
+      //   canvas.width,
+      //   canvas.height
+      //   );
+      // canvas.style.display ="block";
     };
 
     let image = new Image();
@@ -540,7 +545,6 @@ const Editor: NextPage<{
     const blob = await response.blob();
     const file = new File([blob], "image.jpg", { type: blob.type });
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
-    dispatch({ type: ACTIONS.SET_IMAGE_FILE, payload: file });
   };
 
   useEffect(() => {
