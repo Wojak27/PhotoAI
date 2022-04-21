@@ -1,0 +1,69 @@
+import React, { FC, useState } from "react";
+import style from "../../styles/ArtsifaiDesign.module.scss";
+import { ButtonType } from "./types";
+
+export const Button: FC<{ children: any; onClick: Function; type?:ButtonType}> = ({
+  children,
+  onClick,
+  type="primary",
+  ...props
+}) => {
+
+const [mouseOver, setMouseOver] = useState(false);
+const getButtonBackgroundColor = (type:ButtonType) => {
+    switch (type) {
+        case "primary":
+            return mouseOver ? style.colorPrimaryHover : style.colorPrimary;
+        case "secondary":
+            return mouseOver ? style.colorSecondaryHover : style.colorSecondary;
+        case "danger":
+            return mouseOver ? style.colorDangerHover : style.colorDanger;
+        case "success":
+            return mouseOver ? style.colorSuccessHover : style.colorSuccess;
+        case "warning":
+            return mouseOver ? style.colorWarningHover : style.colorWarning;
+        case "info":
+            return mouseOver ? style.colorInfoHover : style.colorInfo;
+        case "light":
+            return mouseOver ? style.colorLightHover : style.colorLight;
+        case "danger-light":
+            return "transparent";
+        default:
+            return style.colorPrimary;
+    }
+}
+
+const getButtonTextColor = (type:ButtonType) => {
+    switch (type) {
+        case "secondary":
+            return "gray";
+        case "light":
+            return style.colorTitle;
+        case "danger-light":
+            return style.colorDanger;
+        default:
+            return style.colorSecondary;
+    }
+}
+
+  return (
+    <div
+      className={`${style.button}`}
+      style={{
+        backgroundColor: getButtonBackgroundColor(type),
+        color: getButtonTextColor(type),
+      }}
+      onMouseOver={() => {
+          setMouseOver(true);
+        }}
+        onMouseOut={() => {
+            setMouseOver(false);
+        }}
+      onClick={()=>onClick()}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+};
+

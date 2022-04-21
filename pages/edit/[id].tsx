@@ -113,6 +113,7 @@ const Editor: NextPage<{
     FIREBASE_STATE: editorSettings,
   };
   const cartID = useSelector((state:any) => state.cart.cartID)
+  const cartCount = useSelector((state:any) => state.cart.count)
   const [cookies, setCookie] = useCookies(['cart']);
   const dispatchRedux = useDispatch();
   const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
@@ -556,7 +557,7 @@ const Editor: NextPage<{
 
   const addToCart = () => {
     const id = editorState.projectID;
-    if(!cartID) {
+    if(!cartID || (cartID && cartCount === 0)) {
       console.log("Create new cart");
       let obj:any = {};
       obj[id] = id;

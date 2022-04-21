@@ -12,11 +12,11 @@ export default function cartReducer(state = initialState, action: any) {
         count: Object.keys(action.payload).length,
       }
     case ACTION_CART.REMOVE_ITEM:
-      state.items.filter((item: any) => item.id !== action.payload);
-      if(state.items.length<state.count) {
-        state.count --;
+       return {
+        ...state,
+        items: action.payload,
+        count: Object.keys(action.payload).length,
       }
-      return state;
     case ACTION_CART.CLEAR_CART:
       return {
         ...state,
@@ -72,8 +72,10 @@ export const addItemToCart = (cartID:string, item:any) => async (dispatch: any, 
 export const removeItem = (itemId:any) => async(dispatch: any, getState: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, remove the item from the cart and cookie, send a DELETE request to the server
-  await axios.delete(`/api/cartitems/${itemId}`);
-  dispatch({ type: ACTION_CART.REMOVE_ITEM, payload: itemId });
+  const formData = new FormData();
+  formData.append("itemId", itemId);
+  const response = await axios.delete(`/api/delete_cart_item/${getState().cart.cartID}`, {data: formData});
+  dispatch({ type: ACTION_CART.REMOVE_ITEM, payload: response.data.items });
 }
 
 export const clearCart = () => async(dispatch: any, getState: any) => {

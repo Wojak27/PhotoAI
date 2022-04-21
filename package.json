@@ -30,7 +30,7 @@
     "next": "12.0.10",
     "numjs": "^0.16.1",
     "react": "17.0.2",
-    "react-bootstrap": "^2.1.2",
+    "react-bootstrap": "^2.3.0",
     "react-colorful": "^5.5.1",
     "react-component-export-image": "^1.0.6",
     "react-cookie": "^4.1.1",

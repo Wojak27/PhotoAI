@@ -14,11 +14,13 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "baseUrl": "./",
+    "baseUrl": ".",
     "paths": {
         "@components/*": ["components/*"],
         "@styles/*": ["styles/*"],
         "@lib/*": ["lib/*"],
+        "@/artsifai/*": ["components/artsifai_design/*"],
+        "@/artsifai": ["components/artsifai_design/index.ts"],
       }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],

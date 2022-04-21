@@ -1,0 +1,38 @@
+@import "artsifai_design_variables";
+
+.header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    padding: 50px 0px;
+    .title{
+        font-size: xx-large;
+        font-weight: 600;
+        color: $color-title;
+    }
+}
+
+.footer{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 50px 0px;
+    font-family: 30px !important;
+    .price{
+        font-size: large;
+    }
+}
+
+.empty{
+    height: 80vh;
+    display: grid;
+    place-items: center;
+    .emptyText{
+        font-size: large;
+        font-weight: 600;
+        color: $color-title;
+    }
+}

@@ -16,8 +16,8 @@ export default function Navbar() {
         {isDesktop && (
           <span className={`${"flex-row"} ${style.navText}`}>
             <span className={style.navItem} onClick={()=>router.push("/gallery")}>Gallery</span>
-            <span className={style.navItem} onClick={()=>router.push("/edit/text")}>Creator BG</span>
-            <span className={style.navItem} onClick={()=>router.push("/edit/bg")}>Creator Text</span>
+            <span className={style.navItem} onClick={()=>router.push("/edit/bg")}>Creator BG</span>
+            <span className={style.navItem} onClick={()=>router.push("/edit/text")}>Creator Text</span>
             <span className={style.navItem} onClick={()=>router.push("/about")}>About</span>
           </span>
         )}
