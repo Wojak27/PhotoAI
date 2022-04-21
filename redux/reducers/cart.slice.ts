@@ -1,15 +1,15 @@
 import { ACTION_CART, Cart } from "../types";
 import axios from "axios";
-import { CookiesProvider } from "react-cookie";
 
-const initialState: Cart = { count: 0, items: [], cartID: "" };
+const initialState: Cart = { count: 0, items: {}, cartID: "" };
 
 export default function cartReducer(state = initialState, action: any) {
   switch (action.type) {
     case ACTION_CART.ADD_ITEM:
       return {
         ...state,
-        items: [...state.items, action.payload],
+        items: action.payload,
+        count: Object.keys(action.payload).length,
       }
     case ACTION_CART.REMOVE_ITEM:
       state.items.filter((item: any) => item.id !== action.payload);
@@ -26,14 +26,16 @@ export default function cartReducer(state = initialState, action: any) {
     case ACTION_CART.LOAD_CART:
       return {
         ...state,
-        items: action.payload,
+        items: action.payload.items,
         count: Object.keys(action.payload.items).length,
         cartID: action.payload.cartID,
       }
     case ACTION_CART.CREATE_CART:
       return {
         ...state,
-        cartID: action.payload,
+        items: action.payload.items,
+        count: Object.keys(action.payload.items).length,
+        cartID: action.payload.cartID,
       }
     default:
       return state;
@@ -41,22 +43,30 @@ export default function cartReducer(state = initialState, action: any) {
 }
 
 // Thunk function
-export const fetchCartItems = () => async (dispatch: any, getState: any) => {
+export const fetchCartItems = (cartID?:string) => async (dispatch: any, getState: any) => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server, delete them from the cookie
-  const response = await axios.get("/api/get_cart_items/"+getState().cart.cartID);
+  const response = await axios.get("/api/get_cart_items/"+cartID);
   if (response.data === false ) {
     response.data = {
       items: {},
     }
   }
-  dispatch({ type: ACTION_CART.LOAD_CART, payload: {items: response.data.items, cartID: getState().cart.cartID} });
+  dispatch({ type: ACTION_CART.LOAD_CART, payload: {items: response.data.items, cartID: cartID} });
 }
 
-export const addItem = (item:any) => async (dispatch: any, getState: any) => {
+export const addItemToCart = (cartID:string, item:any) => async (dispatch: any, getState: any) => {
   // TODO: save the cart state in the cookie
-  const response = await axios.post("/api/cartitems", item);
-  dispatch({ type: ACTION_CART.ADD_ITEM, payload: response.data.item });
+  const formData = new FormData();
+  formData.append("item", item);
+  const response = await axios.post("/api/add_to_cart/"+cartID, formData);
+  if(response.data?.exists) {
+    dispatch({type:""});
+  }else{
+    const resItems = response.data.items;
+    console.log("addItemToCart: ", response.data);
+    dispatch({ type: ACTION_CART.ADD_ITEM, payload: resItems });
+  }
 }
 
 export const removeItem = (itemId:any) => async(dispatch: any, getState: any) => {
@@ -73,10 +83,14 @@ export const clearCart = () => async(dispatch: any, getState: any) => {
   dispatch({ type: ACTION_CART.CLEAR_CART });
 }
 
-export const createCart = () => async(dispatch: any, getState: any) => {
+export const createCart = (items:any) => async(dispatch: any, getState: any) => {
   // TODO: create a cart if one does not exist
+  console.log("Creating cart");
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
-  const response = await axios.post("/api/create_cart", { data: { items: getState().cart } });
+  const formData = new FormData();
+  formData.append("items", JSON.stringify(items));
+  const response = await axios.post("/api/create_cart", formData);
   const cartID = response.data.id;
-  dispatch({ type: ACTION_CART.CREATE_CART, payload: cartID });
+  const resItems = response.data.items;
+  dispatch({ type: ACTION_CART.CREATE_CART, payload: {cartID: cartID, items: resItems} });
 }

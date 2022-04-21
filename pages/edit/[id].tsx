@@ -13,6 +13,9 @@ import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
+import { useDispatch, useSelector } from "react-redux";
+import {createCart, fetchCartItems, addItemToCart} from "../../redux/reducers/cart.slice";
+import { useCookies } from "react-cookie";
 
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
@@ -82,6 +85,7 @@ const Editor: NextPage<{
   fromCookie: boolean | string;
 }> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
+  
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
@@ -108,18 +112,21 @@ const Editor: NextPage<{
     },
     FIREBASE_STATE: editorSettings,
   };
+  const cartID = useSelector((state:any) => state.cart.cartID)
+  const [cookies, setCookie] = useCookies(['cart']);
+  const dispatchRedux = useDispatch();
   const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
   const isDesktop = useIsEditorDesktop(editorState);
-
+  
   const escFunction = useCallback((event) => {
     if (event.key === "Escape") {
       dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false });
     }
   }, []);
-
+  
   useEffect(() => {
     document.addEventListener("keydown", escFunction, false);
-
+    
     return () => {
       document.removeEventListener("keydown", escFunction, false);
     };
@@ -547,6 +554,19 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
   };
 
+  const addToCart = () => {
+    const id = editorState.projectID;
+    if(!cartID) {
+      console.log("Create new cart");
+      let obj:any = {};
+      obj[id] = id;
+      dispatchRedux(createCart(obj));
+    }else{
+      console.log("add to cart", cartID);
+      dispatchRedux(addItemToCart(cartID, id));
+    }
+  }
+
   useEffect(() => {
     if (fromCookie) {
       getOrigImageFromID();
@@ -604,6 +624,7 @@ const Editor: NextPage<{
         )}
         editorState={editorState}
         dispatch={dispatch}
+        addToCart={()=>addToCart()}
       />
     </div>
   );

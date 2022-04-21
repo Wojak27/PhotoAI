@@ -15,7 +15,8 @@ const PropertiesComponent: FC<{
   editorProperties: Array<any>;
   editorState: any;
   dispatch: any;
-}> = ({ editorProperties: items, editorState, dispatch }) => {
+  addToCart: Function;
+}> = ({ editorProperties: items, editorState, dispatch, addToCart }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   const isDesktop = useIsEditorDesktop(editorState);
   return (
@@ -27,6 +28,7 @@ const PropertiesComponent: FC<{
           projectID={editorState.projectID}
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
+          addToCart={addToCart}
         />
       )}
       {!isDesktop && (
@@ -35,6 +37,7 @@ const PropertiesComponent: FC<{
           defaultOpen={defaultOpen}
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
+          addToCart={addToCart}
         />
       )}
     </>
@@ -48,7 +51,8 @@ const PropertiesDesktopComponent: React.FC<{
   projectID?: string;
   printRef: any;
   show: boolean;
-}> = ({ ref, defaultOpen, items, projectID, printRef, show }) => {
+  addToCart: Function;
+}> = ({ ref, defaultOpen, items, projectID, printRef, show, addToCart }) => {
   return (
     <div ref={ref} className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
@@ -58,7 +62,7 @@ const PropertiesDesktopComponent: React.FC<{
           <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
-        <ListFooter printRef={printRef} />
+        <ListFooter printRef={printRef} addToCart={addToCart}/>
       </div>
     </div>
   );
@@ -69,7 +73,8 @@ const PropertiesMobileComponent: React.FC<{
   items: Array<any>;
   printRef: any;
   show: boolean;
-}> = ({ defaultOpen, items, printRef, show }) => {
+  addToCart: Function;
+}> = ({ defaultOpen, items, printRef, show, addToCart }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
   return (
     <div className={`${styles.mobilePropertiesContainer} ${styles.active}`}>
@@ -94,14 +99,14 @@ const PropertiesMobileComponent: React.FC<{
           {items[current].children}
         </div>
       </div>
-      <ListFooter printRef={printRef} />
+      <ListFooter printRef={printRef} addToCart={addToCart} />
     </div>
   );
 };
 
-const ListFooter: React.FC<{ printRef: any }> = ({ printRef }) => {
+const ListFooter: React.FC<{ printRef: any, addToCart:Function }> = ({ printRef, addToCart }) => {
   return (
-    <div className={styles.listFooter}>
+    <div className={styles.listFooter} onClick={()=>addToCart()}>
       <span className={styles.priceCont}>
         <BsFillCartPlusFill size={20} />
         <span className={styles.cartPrice}>49€</span>

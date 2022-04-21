@@ -8,6 +8,6 @@ export const ACTION_CART = {
 
 export type Cart = {
     count: number;
-    items: any[];
+    items: any;
     cartID: string;
 }
