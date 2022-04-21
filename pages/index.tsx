@@ -19,7 +19,6 @@ const Creation: NextPage = () => {
       </Head>
 
       <main>
-        <Header />
         <Midsection />
         <PresentationGallery />
         <ItemGallery />

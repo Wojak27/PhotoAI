@@ -15,15 +15,15 @@ export default function Navbar() {
       <div className={style.navbarLeft}>
         {isDesktop && (
           <span className={`${"flex-row"} ${style.navText}`}>
-            <span className={style.navItem}>Products</span>
+            <span className={style.navItem} onClick={()=>router.push("/gallery")}>Gallery</span>
             <span className={style.navItem} onClick={()=>router.push("/edit/text")}>Creator BG</span>
             <span className={style.navItem} onClick={()=>router.push("/edit/bg")}>Creator Text</span>
-            <span className={style.navItem}>About</span>
+            <span className={style.navItem} onClick={()=>router.push("/about")}>About</span>
           </span>
         )}
         {!isDesktop && <AiOutlineMenu />}
       </div>
-      <div className={style.navbarMiddle}>Artsyyyyy</div>
+      <div className={style.navbarMiddle} style={{cursor:"pointer"}} onClick={()=>router.push("/")}>Artsifai</div>
       <div className={style.navbarRight}>
         <Cart itemCount = {cartCount ? cartCount: 0} onClick={()=>router.push("/cart")}/>
       </div>
