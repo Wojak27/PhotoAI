@@ -225,7 +225,7 @@ const Editor: NextPage<{
     const formData = new FormData();
     formData.append("image", file, file.name);
     return axios
-      .post("/api/upload", formData, {
+      .post("/api/upload_image", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Accept: "*/*",

@@ -3,18 +3,37 @@ import Footer from "./footer";
 import { Cookies, useCookies } from "react-cookie";
 import { useEffect } from "react";
 import {v1 as uuidv1} from "uuid";
+import { useDispatch, useSelector } from "react-redux";
+import {createCart, fetchCartItems} from "../redux/reducers/cart.slice";
 
 const Layout: React.FC<{ children: any }> = ({ children }) => {
-  const [cookies, setCookie] = useCookies(["uid"]);
+  const cartID = useSelector((state:any) => state.cart.cartID)
+  const [cookies, setCookie] = useCookies(['cart']);
+  const dispatch = useDispatch()
   useEffect(() => {
-    let cookie = cookies;
-    if(cookies) return;
-    setCookie("uid", uuidv1(), { path: "/" });
+    if(cartID && cookies["cart"] == "undefined") {
+      // When the user puts something to the cart, we need to save the cartID to the cookie
+      console.log("Found cartID", cartID)
+      setCookie('cart', cartID, {path: '/'})
+    } else if(!cartID && cookies["cart"]) {
+      console.log("Cookies cartID", cookies["cart"])
+      // When the user opens the website for the first time and the cookie exists, 
+      // we need to fetch the cart items from the cookie
+      dispatch(fetchCartItems());
+    }else if (cartID && cookies["cart"] != "undefined"){
+      if(cartID != cookies["cart"]) {
+        // If the cookie cartID and cartID are different, override the cookie
+        // (happens if the user clears the cart and then starts the new on OR
+        // if the cart has been deleted from the backend)
+        setCookie('cart', cartID, {path: '/'});
+      }
+    }
+
   }, []);
   return (
     <>
       <Navbar />
-      <main>{children}</main>
+        <main>{children}</main>
       <Footer />
     </>
   );
