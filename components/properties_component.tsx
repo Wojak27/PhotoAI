@@ -158,7 +158,7 @@ const ListItem: React.FC<{
         <span
           className={`${styles.listItemContent}  ${isOpen && styles.active} `}
         >
-          <BsChevronRight size={13} className={isOpen && styles.rotate90} />
+          <BsChevronRight size={13} className={isOpen ? styles.rotate90 : "" } />
           <span>{title}</span>
         </span>
       </span>

@@ -86,7 +86,7 @@ const ImageLoader: React.FC<{
                     style={{ color: "white", fontSize: "70px" }}
                   />
                   <span>
-                    I don't like this
+                    I dont like this
                     <br />
                     <b>Try again</b>
                   </span>

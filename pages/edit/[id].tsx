@@ -289,6 +289,7 @@ const Editor: NextPage<{
                         />
                       ) : (
                         <FileUploader
+                          key={indexc}
                           multiple={false}
                           handleChange={(e: any) => {
                             dropOnChange(key, child[0], e);
@@ -354,7 +355,7 @@ const Editor: NextPage<{
                   ([keyv, valuev]: any, indexc: number) => {
                     console.log(`${keyv}: ${valuev}`);
                     return (
-                      <div className={styles.textsContainer}>
+                      <div className={styles.textsContainer} key={indexc}>
                         <span>{keyv}</span>
                         <input
                           className={`${
@@ -393,7 +394,7 @@ const Editor: NextPage<{
                   ([keyv, valuev]: any, indexc: number) => {
                     console.log(`${keyv}: ${valuev}`);
                     return (
-                      <div className={styles.textsContainer}>
+                      <div className={styles.textsContainer} key={indexc}>
                         <span>{keyv}</span>
                         <Slider
                           defaultValue={valuev.value}
@@ -500,14 +501,15 @@ const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
 };
 
 const ImageHolder: FC<{
+  key?:any;
   imageUrl: string;
   onClick: () => void;
   selected: boolean;
   title?: string;
   computed?: boolean;
-}> = ({ imageUrl, onClick, selected, title, computed }) => {
+}> = ({ key, imageUrl, onClick, selected, title, computed }) => {
   return (
-    <div className={styles.imageSelectHolder}>
+    <div className={styles.imageSelectHolder} key={key}>
       <div
         className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed}` }
         style={{ backgroundImage: `url(${imageUrl})` }}

@@ -181,9 +181,9 @@ const ItemGallery: React.FC<{}> = () => {
 
   return (
     <div className={styles.itemGallery}>
-      {items.map((item, index) => {
+      {items.map((item:any, index: number) => {
         return (
-          <div className={styles.itemGalleryItem}>
+          <div className={styles.itemGalleryItem} key={index}>
             <div className={styles.itemGalleryItemImage}>
               <Image src={image1} alt="item" layout="fill" objectFit="cover" />
             </div>
