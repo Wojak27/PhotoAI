@@ -1,8 +1,8 @@
-import React, { useState, FC } from "react";
+import React, { useState, FC, useRef } from "react";
 import styles from "../styles/Editor.module.scss";
 import { BsFillCartPlusFill, BsChevronRight } from "react-icons/bs";
-import useMediaQuery from "../hooks/mediaquery";
 import ReactToPrint from "react-to-print";
+import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import {
   exportComponentAsJPEG,
   exportComponentAsPDF,
@@ -12,27 +12,32 @@ import {
 import { TiArrowRightThick } from "react-icons/ti";
 
 const PropertiesComponent: FC<{
-  items: Array<any>;
-  projectID?: string;
-  printRef: any;
-}> = ({ items, projectID, printRef }) => {
-  const isMobile = useMediaQuery("(max-width: 960px)");
+  editorProperties: Array<any>;
+  editorState: any;
+  dispatch: any;
+  addToCart: Function;
+}> = ({ editorProperties: items, editorState, dispatch, addToCart }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
+  const isDesktop = useIsEditorDesktop(editorState);
   return (
     <>
-      {!isMobile && (
+      {isDesktop && (
         <PropertiesDesktopComponent
           items={items}
           defaultOpen={defaultOpen}
-          projectID={projectID}
-          printRef={printRef}
+          projectID={editorState.projectID}
+          printRef={editorState.refs.printRef}
+          show={editorState.imageDropped}
+          addToCart={addToCart}
         />
       )}
-      {isMobile && (
+      {!isDesktop && (
         <PropertiesMobileComponent
           items={items}
           defaultOpen={defaultOpen}
-          printRef={printRef}
+          printRef={editorState.refs.printRef}
+          show={editorState.imageDropped}
+          addToCart={addToCart}
         />
       )}
     </>
@@ -40,13 +45,16 @@ const PropertiesComponent: FC<{
 };
 
 const PropertiesDesktopComponent: React.FC<{
+  ref?: any;
   defaultOpen: number;
   items: Array<any>;
   projectID?: string;
   printRef: any;
-}> = ({ defaultOpen, items, projectID, printRef }) => {
+  show: boolean;
+  addToCart: Function;
+}> = ({ ref, defaultOpen, items, projectID, printRef, show, addToCart }) => {
   return (
-    <div className={styles.propertiesContainer}>
+    <div ref={ref} className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
         <div className={styles.listHeader}>
           <h1>Customize your style</h1>
@@ -54,7 +62,7 @@ const PropertiesDesktopComponent: React.FC<{
           <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
-        <ListFooter printRef={printRef} />
+        <ListFooter printRef={printRef} addToCart={addToCart}/>
       </div>
     </div>
   );
@@ -64,10 +72,12 @@ const PropertiesMobileComponent: React.FC<{
   defaultOpen: number;
   items: Array<any>;
   printRef: any;
-}> = ({ defaultOpen, items, printRef }) => {
+  show: boolean;
+  addToCart: Function;
+}> = ({ defaultOpen, items, printRef, show, addToCart }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
   return (
-    <div className={styles.mobilePropertiesContainer}>
+    <div className={`${styles.mobilePropertiesContainer} ${styles.active}`}>
       <div className={styles.tabContainer}>
         {items.map((item, index) => (
           <div
@@ -89,14 +99,14 @@ const PropertiesMobileComponent: React.FC<{
           {items[current].children}
         </div>
       </div>
-      <ListFooter printRef={printRef} />
+      <ListFooter printRef={printRef} addToCart={addToCart} />
     </div>
   );
 };
 
-const ListFooter: React.FC<{ printRef: any }> = ({ printRef }) => {
+const ListFooter: React.FC<{ printRef: any, addToCart:Function }> = ({ printRef, addToCart }) => {
   return (
-    <div className={styles.listFooter}>
+    <div className={styles.listFooter} onClick={()=>addToCart()}>
       <span className={styles.priceCont}>
         <BsFillCartPlusFill size={20} />
         <span className={styles.cartPrice}>49€</span>
@@ -155,9 +165,7 @@ const ListItem: React.FC<{
   return (
     <div className={`${styles.listItem}`} onClick={openCallback}>
       <span className={styles.listItemTitle}>
-        <span
-          className={`${styles.listItemContent}  ${isOpen && styles.active} `}
-        >
+        <span className={`${styles.listItemContent}  ${isOpen && styles.active} `}>
           <BsChevronRight size={13} className={isOpen ? styles.rotate90 : "" } />
           <span>{title}</span>
         </span>

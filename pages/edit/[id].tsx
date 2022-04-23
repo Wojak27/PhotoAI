@@ -1,15 +1,25 @@
-import React, { useEffect, useState, FC, useRef } from "react";
+import React, {
+  useEffect,
+  useState,
+  FC,
+  useRef,
+  useReducer,
+  useCallback,
+} from "react";
 import { NextPage } from "next";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
 import { useRouter } from "next/router";
-import { AiOutlineCheck } from "react-icons/ai";
-import {BsGearFill} from "react-icons/bs";
-import { PopoverPicker } from "../../components/PopoverPicker";
-import { Slider } from "antd";
+import { BsGearFill } from "react-icons/bs";
+import useIsEditorDesktop from "hooks/useIsEditorDesktop";
+import { useDispatch, useSelector } from "react-redux";
+import {createCart, fetchCartItems, addItemToCart} from "../../redux/reducers/cart.slice";
+import { useCookies } from "react-cookie";
+
 import axios from "axios";
-import { FileUploader } from "react-drag-drop-files";
+import { editorReducer, ACTIONS } from "reducers/reducers";
+import { generateEditorProperties } from "../../components/helper_components";
 import {
   doc,
   getDoc,
@@ -20,7 +30,7 @@ import {
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
 import { v1 as uuidv1 } from "uuid";
 import { route } from "next/dist/server/router";
-import { EditorMode } from "types/componentTypes";
+import { EditorMode, EditorState } from "types/componentTypes";
 
 export async function getServerSideProps(context: any) {
   const { id, projectID } = context.query;
@@ -52,7 +62,6 @@ export async function getServerSideProps(context: any) {
   // TODO: If there is an already started session, get user data
   // TODO: if there is no session, start a new editor with default settings
   const docSnap = await getDoc(docRef);
-  console.log(docSnap.data());
 
   if (!docSnap.exists()) {
     return {
@@ -76,25 +85,68 @@ const Editor: NextPage<{
   fromCookie: boolean | string;
 }> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
-
-  const [editorSettingsState, setEditorSettingsState] =
-    useState(editorSettings);
-  const [projectID, setProjectID] = useState<string | boolean>(fromCookie);
-  // TODO: upload the image to firebase storage via a cloudfunction
-  const [image, setImage] = useState<string | File>("");
-  const [originalImage, setOriginalImage] = useState<string | File>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const printRef = useRef<HTMLDivElement>(null);
+  
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+  const initReducerState: EditorState = {
+    imageDropped: fromCookie ? true : false,
+    windowRatio: 1,
+    isLoading: false,
+    isMoving: false,
+    isMovingActive: false,
+    isResizing: false,
+    drawing: {
+      isDrawingActive: false,
+      isDrawing: false,
+      lineWidth: 50,
+      lineColor: "#ffffff",
+      lineOpacity: 1,
+    },
+    imageFile: "",
+    originalImageFile: "",
+    projectID: fromCookie ? fromCookie : false,
+    refs: {
+      imagePainterRef: useRef<HTMLCanvasElement>(null),
+      canvasButtonsRef: useRef<HTMLDivElement>(null),
+      printRef: useRef<HTMLDivElement>(null),
+      ctxRef: useRef<CanvasRenderingContext2D>(null),
+    },
+    FIREBASE_STATE: editorSettings,
+  };
+  const cartID = useSelector((state:any) => state.cart.cartID)
+  const cartCount = useSelector((state:any) => state.cart.count)
+  const [cookies, setCookie] = useCookies(['cart']);
+  const dispatchRedux = useDispatch();
+  const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
+  const isDesktop = useIsEditorDesktop(editorState);
+  
+  const escFunction = useCallback((event) => {
+    if (event.key === "Escape") {
+      dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false });
+    }
+  }, []);
+  
+  useEffect(() => {
+    document.addEventListener("keydown", escFunction, false);
+    
+    return () => {
+      document.removeEventListener("keydown", escFunction, false);
+    };
+  }, []);
 
   const getServerSideContent = (
     key: string,
     modelName: string
   ): Promise<any> => {
+    console.log("getServerSideContent", key, modelName);
     if (!modelName) throw new Error("Model name is not defined");
     if (!key) throw new Error("Key is not defined");
-    if (!image) throw new Error("Image is not defined");
+    if (!editorState.imageFile) throw new Error("Image is not defined");
     if (key === "style" && modelName === "none") {
-      setImage(originalImage);
+      dispatch({
+        type: ACTIONS.SET_IMAGE_FILE,
+        payload: editorState.originalImageFile,
+      });
+      return Promise.resolve();
     }
     if (modelName === "none") {
       return Promise.resolve();
@@ -102,17 +154,21 @@ const Editor: NextPage<{
     setIsLoading(true);
     // TODO: implement the model inference before you set the state to the new selection
     if (
-      editorSettingsState[key]?.options[modelName] &&
-      editorSettingsState[key]?.options[modelName] !== ""
+      editorState.FIREBASE_STATE[key]?.options[modelName] &&
+      editorState.FIREBASE_STATE[key]?.options[modelName] !== ""
     ) {
-      console.log("modelName", editorSettingsState[key]?.options[modelName]);
       setIsLoading(false);
-      return Promise.resolve(editorSettingsState[key]?.options[modelName]);
+      return Promise.resolve(
+        editorState.FIREBASE_STATE[key]?.options[modelName]
+      );
     }
 
     const formData = new FormData();
-    // @ts-ignore
-    formData.append("image", originalImage, originalImage.name);
+    formData.append(
+      "image",
+      editorState.originalImageFile,
+      editorState.originalImageFile.name
+    );
     let params = {};
     if (key === "segmentation") {
       params = {
@@ -131,17 +187,15 @@ const Editor: NextPage<{
           Accept: "*/*",
           Connection: "keep-alive",
         },
+        timeout: 30000,
       })
       .then((response) => {
-        setEditorSettingsState((p: any) => {
-          let temp = Object.assign({}, p);
-          temp[key].options[modelName] = response.data.resurl as string;
-          return temp;
-        });
-        console.log("key", key);
+        setFirebaseState(key, modelName, response.data.resurl as string);
         if (key === "style") {
-          console.log("setting image to", response.data.resurl);
-          setImage(response.data.resurl as string);
+          dispatch({
+            type: ACTIONS.SET_IMAGE_FILE,
+            payload: response.data.resurl as string,
+          });
         }
         setIsLoading(false);
       })
@@ -150,40 +204,36 @@ const Editor: NextPage<{
       });
 
     // For debugging
-    const timerPromise = new Promise((resolve, reject) => {
-      setTimeout(() => {
-        console.log("timeout");
-        setEditorSettingsState((p: any) => {
-          let temp = Object.assign({}, p);
-          temp[key].options[modelName] =
-            "http://localhost:9199/v0/b/default-bucket/o/fugi2_mask.png?alt=media&token=d07aa5ad-13dc-45e0-8c62-b30f03cb67ed";
-          return temp;
-        });
-        setIsLoading(false);
-        resolve("hello");
-      }, 12000);
-    });
-    return timerPromise;
+    // const timerPromise = new Promise((resolve, reject) => {
+    //   setTimeout(() => {
+    //     console.log("timeout");
+    //     setEditorSettingsState((p: any) => {
+    //       let temp = Object.assign({}, p);
+    //       temp[key].options[modelName] =
+    //         "http://localhost:9199/v0/b/default-bucket/o/fugi2_mask.png?alt=media&token=d07aa5ad-13dc-45e0-8c62-b30f03cb67ed";
+    //       return temp;
+    //     });
+    //     setIsLoading(false);
+    //     resolve("hello");
+    //   }, 12000);
+    // });
+    // return timerPromise;
   };
 
-  const handleImageUpload = (e: string) => {
-    console.log("Set image: ", e);
-    setOriginalImage(e);
-    setImage(e);
-    saveOriginalImage(e);
+  const handleImageDrop = (e: string) => {
+    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: e });
+    saveImageToFirebaseStorage("style", "none", e);
   };
 
-  const saveOriginalImage = async (file: any) => {
-    // TODO: upload the image to firebase storage via a cloudfunction
-
-    saveImageToStorage("style", "none", file);
-  };
-
-  const saveImageToStorage = (key: string, option: string, file: any) => {
+  const saveImageToFirebaseStorage = (
+    key: string,
+    option: string,
+    file: any
+  ) => {
     const formData = new FormData();
     formData.append("image", file, file.name);
     return axios
-      .post("/api/upload", formData, {
+      .post("/api/upload_image", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Accept: "*/*",
@@ -191,264 +241,332 @@ const Editor: NextPage<{
         },
       })
       .then((res) => {
-        console.log("res", res);
-        setEditorSettingsState((p: any) => {
-          let temp = Object.assign({}, p);
-          temp[key].options[option] = res.data.resurl as string;
-          saveUserSettings(projectID, temp);
-          return temp;
-        });
+        if (
+          process.env.NEXT_PUBLIC_NETWORK_HOST &&
+          res.data.resurl.includes("localhost")
+        ) {
+          res.data.resurl = res.data.resurl.replace(
+            "http://localhost:9199",
+            "/localstorage"
+          );
+        }
+        setFirebaseState(key, option, res.data.resurl as string);
       });
   };
 
-  const dropOnChange = (key: any, indexc: any, e: any) => {
-    console.log("dropImageChange", e);
+  const setIsLoading = (isLoading: boolean) => {
+    dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading });
+  };
+
+  const onActivateDrawing = () => {
+    dispatch({
+      type: ACTIONS.SET_DRAWING_ACTIVE,
+      payload: !editorState.drawing.isDrawingActive,
+    });
+  };
+
+  const initNewCanvasContext = () => {
+    const canvas = editorState.refs.imagePainterRef.current;
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = editorState.drawing.lineOpacity;
+    ctx.strokeStyle = editorState.drawing.lineColor;
+    ctx.lineWidth = editorState.drawing.lineWidth;
+    ctx.translate(0.1,0.1);
+    ctx.imageSmoothingEnabled = true;
+    dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
+  };
+
+  useEffect(() => {
+    if (!editorState.drawing.isDrawingActive) {
+      dispatch({ type: ACTIONS.SET_CTXREF, payload: null });
+      return;
+    }
+    initNewCanvasContext();
+  }, [editorState.drawing.isDrawingActive]);
+
+  // Function for starting the drawing
+  const onStartDrawing = (e: any) => {
+    editorState.refs.ctxRef.current.beginPath();
+    editorState.refs.ctxRef.current.translate(0.1,0.1);
+    editorState.refs.ctxRef.current.moveTo(
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true });
+  };
+
+  const extractCanvasImageAndUpload = () => {
+    const canvas = editorState.refs.imagePainterRef.current;
+    // canvas.style.display ="none";
+    const uploadToFirebase = (saveCanvas:any) => {
+      saveCanvas.toBlob((blob: Blob) => {
+        console.log("blob", blob);
+        let file = new File([blob], `${editorState.projectID}_extramask.png`, {
+          type: "image/png",
+        });
+        saveImageToFirebaseStorage("imagePos", "eraser", file);
+        console.log("Extracting image...", file);
+      }, "image/png");
+      saveCanvas.remove();
+      // editorState.refs.ctxRef.current.clearRect(
+      //   0,
+      //   0,
+      //   canvas.width,
+      //   canvas.height
+      //   );
+      // canvas.style.display ="block";
+    };
+
+    let image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = canvas.toDataURL("image/png", 1.0);
+    image.onload = () => {
+      let np = require("numjs");
+      let img = np.images.read(image);
+      img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1);
+      if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
+        const img2 = new Image();
+        img2.crossOrigin = "anonymous";
+        img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
+        img2.onload = () => {
+          let image2 = np.images.read(img2);
+          image2 = np.subtract(image2, np.ones(img.shape).multiply(255)).multiply(-1);
+          image2 = np.subtract(image2, img).multiply(-1);
+          image2 = np.clip(image2, 0, 255);
+          let imgContainer = document.createElement("canvas");
+          imgContainer.width = image2.shape[1];
+          imgContainer.height = image2.shape[0];
+          np.images.save(image2, imgContainer);
+          console.log("on load");
+          uploadToFirebase(imgContainer);
+        };
+      } else {
+        let imgContainer = document.createElement("canvas");
+        imgContainer.width = img.shape[1];
+        imgContainer.height = img.shape[0];
+        np.images.save(img, imgContainer);
+        uploadToFirebase(imgContainer);
+      }
+    };
+  };
+
+  // Function for ending the drawing
+  const onEndDrawing = () => {
+    editorState.refs.ctxRef.current.closePath();
+    extractCanvasImageAndUpload();
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false });
+  };
+
+  const onDraw = (e: any) => {
+    if (!editorState.drawing.isDrawing) {
+      return;
+    }
+    console.log(
+      "Drawing: ",
+      editorState.drawing.isDrawing,
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+    editorState.refs.ctxRef.current.lineTo(
+      e.nativeEvent.offsetX,
+      e.nativeEvent.offsetY
+    );
+
+    editorState.refs.ctxRef.current.stroke();
+  };
+
+  const setFirebaseState = (
+    key1: any,
+    key2: any,
+    data: any,
+    selected?: boolean,
+    value?: boolean | string
+  ) => {
+    let temp = Object.assign({}, editorState.FIREBASE_STATE);
+    if (key2 && value) {
+      if (typeof value === "string") {
+        temp[key1].options[key2][value] = data;
+      } else {
+        temp[key1].options[key2].value = data;
+      }
+    } else if (key2) {
+      temp[key1].options[key2] = data;
+    } else if (selected) {
+      temp[key1].selected = data;
+    } else {
+      temp[key1] = data;
+    }
+    dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp });
+  };
+
+  const updateImagePosition = (left: string, top: string) => {
+    setFirebaseState("imagePos", "position", top, false, "top");
+    setFirebaseState("imagePos", "position", left, false, "left");
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  };
+
+  const onImageRotate = () => {
+    setFirebaseState(
+      "imagePos",
+      "rotate",
+      !editorState.FIREBASE_STATE.imagePos.options.rotate
+    );
+    dispatch({
+      type: ACTIONS.SET_IMAGE_ROTATE,
+      payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+    });
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  };
+
+  const onImageResize = (value: number | boolean) => {
+    if (value === true) {
+      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
+      return;
+    }
+    setFirebaseState("imagePos", "scale", value, false, true);
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
+  };
+
+  useEffect(() => {
+    // Remove on drag listener
+    if (imageContainerRef.current && editorState?.isMovingActive === false) {
+      dragElement(imageContainerRef.current, true);
+    }
+  }, [editorState.isMovingActive]);
+
+  const onImageDragActivated = (reset?: any) => {
+    if (editorState.isMovingActive && imageContainerRef.current) {
+      if (reset) {
+        updateImagePosition("0px", "0px");
+        dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+        dragElement(imageContainerRef.current, true);
+        return;
+      }
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
+      dragElement(imageContainerRef.current, true);
+    } else {
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true });
+      dragElement(imageContainerRef.current);
+    }
+  };
+  function dragElement(elmnt: any, cancel?: boolean) {
+    if (cancel) {
+      elmnt.onmousedown = () => {};
+      elmnt.ontouchstart = () => {};
+      return;
+    }
+    var pos1 = 0,
+      pos2 = 0,
+      pos3 = 0,
+      pos4 = 0;
+    console.log("Element: ", elmnt);
+    elmnt.onmousedown = dragMouseDown;
+    elmnt.addEventListener(
+      "touchstart",
+      (e: any) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dragMouseDown(e);
+      },
+      { passive: false }
+    );
+
+    function dragMouseDown(e: any) {
+      e = e || window.event;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // get the mouse cursor position at startup:
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      document.onmouseup = closeDragElement;
+      document.ontouchend = closeDragElement;
+      // call a function whenever the cursor moves:
+      document.onmousemove = elementDrag;
+      document.ontouchmove = elementDrag;
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true });
+    }
+
+    function elementDrag(e: any) {
+      e = e || window.event;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // calculate the new cursor position:
+      if (e.type === "touchmove") {
+        pos1 = pos3 - e.touches[0].clientX;
+        pos2 = pos4 - e.touches[0].clientY;
+        pos3 = e.touches[0].clientX;
+        pos4 = e.touches[0].clientY;
+      } else {
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+      }
+      // set the element's new position:
+      elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+      elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+    }
+
+    function closeDragElement() {
+      // stop moving when mouse button is released:
+      document.onmouseup = null;
+      document.onmousemove = null;
+      document.ontouchend = null;
+      document.ontouchmove = null;
+      updateImagePosition(elmnt.style.left, elmnt.style.top);
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+    }
+  }
+
+  const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
     if (e) {
       const file = e;
-      saveImageToStorage(key, indexc, file);
+      saveImageToFirebaseStorage(key, indexc, file);
     }
+  };
+
+  const onDropdownSelectionChange = (key: string, indexc: string) => {
+    setFirebaseState(key, null, indexc, true);
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
   const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
-    console.log("Selection clicked");
-    setEditorSettingsState((p: any) => {
-      let temp = Object.assign({}, p);
-      temp[key].selected = indexc;
-      return temp;
-    });
+    setFirebaseState(key, null, indexc, true);
     if (key === "segmentation" || key === "style") {
       await getServerSideContent(key, indexc);
     }
-    saveUserSettings(projectID, editorSettingsState);
-    // TODO: update firebase settings
-    // update firebase object
-  };
-  const getItems = () => {
-    let items: any = [];
-    for (const [key, value] of Object.entries(editorSettings) as any) {
-      console.log(`${key}: ${value}`);
-      let obj = {};
-      if (value.type === "selection") {
-        obj = {
-          title: key,
-          children: (
-            <ItemHolderHorizontal>
-              <>
-                {Object.entries(value.options).map(
-                  (child: any, indexc: any) => {
-                    return (
-                      // <div key={`${indexc}`} className={styles.listSubItem}>
-                      //   {child}
-                      // </div>
-                      <ImageHolder
-                        imageUrl={"https://picsum.photos/100/100"}
-                        onClick={() => {
-                          selectionOnClicked(key, child[0]);
-                        }}
-                        key={`${indexc}`}
-                        selected={
-                          editorSettingsState[key].selected === child[0]
-                        }
-                        computed={
-                          (key === "style" || key === "segmentation") && editorSettingsState[key].options[child[0]] !== ""
-                        }
-                        title={child[0]}
-                      />
-                    );
-                  }
-                )}
-              </>
-            </ItemHolderHorizontal>
-          ),
-        };
-      } else if (value.type === "drop") {
-        obj = {
-          title: key,
-          children: (
-            <ItemHolderHorizontal>
-              <>
-                {Object.entries(value.options).map(
-                  (child: any, indexc: any) => {
-                    return (
-                      // <div key={`${indexc}`} className={styles.listSubItem}>
-                      //   {child}
-                      // </div>
-
-                      child[0] === "none" ? (
-                        <ImageHolder
-                          imageUrl={"https://picsum.photos/100/100"}
-                          onClick={() => {
-                            selectionOnClicked(key, child[0]);
-                          }}
-                          key={`${indexc}`}
-                          selected={
-                            editorSettingsState[key].selected === child[0]
-                          }
-                          title={child[0]}
-                        />
-                      ) : (
-                        <FileUploader
-                          key={indexc}
-                          multiple={false}
-                          handleChange={(e: any) => {
-                            dropOnChange(key, child[0], e);
-                            selectionOnClicked(key, child[0]);
-                          }}
-                          name="file"
-                          types={["JPEG", "PNG", "GIF"]}
-                        />
-                      )
-                    );
-                  }
-                )}
-              </>
-            </ItemHolderHorizontal>
-          ),
-        };
-      } else if (value.type === "colors") {
-        console.log("colors");
-        obj = {
-          title: key,
-          children: (
-            <ItemHolderHorizontal>
-              <>
-                {Object.entries(value.options).map(
-                  ([keyv, value]: any, indexc: number) => {
-                    console.log(`${keyv}: ${value}`);
-                    return (
-                      <div
-                        className={styles.imageSelectHolder}
-                        key={`${indexc}`}
-                      >
-                        <PopoverPicker
-                          color={
-                            editorSettingsState[key]["options"][keyv].color
-                          }
-                          onChange={(color: any) => {
-                            setEditorSettingsState((p: any) => {
-                              let temp = Object.assign({}, p);
-                              temp[key]["options"][keyv].color = color;
-                              return temp;
-                            });
-                          }}
-                          onClose={(color: string) => {
-                            saveUserSettings(projectID, editorSettingsState);
-                          }}
-                        />
-                        <span>{keyv}</span>
-                      </div>
-                    );
-                  }
-                )}
-              </>
-            </ItemHolderHorizontal>
-          ),
-        };
-      } else if (value.type === "texts") {
-        obj = {
-          title: key,
-          children: (
-            <ItemHolderVertical>
-              <>
-                {Object.entries(value.options).map(
-                  ([keyv, valuev]: any, indexc: number) => {
-                    console.log(`${keyv}: ${valuev}`);
-                    return (
-                      <div className={styles.textsContainer} key={indexc}>
-                        <span>{keyv}</span>
-                        <input
-                          className={`${
-                            valuev.type === "short"
-                              ? styles.textShort
-                              : styles.textLong
-                          }`}
-                          type="text"
-                          value={valuev.text}
-                          onChange={(e: any) => {
-                            setEditorSettingsState((p: any) => {
-                              let temp = Object.assign({}, p);
-                              temp[key]["options"][keyv].text = e.target.value;
-                              return temp;
-                            });
-                          }}
-                          onBlur={(e: any) => {
-                            saveUserSettings(projectID, editorSettingsState);
-                          }}
-                        />
-                      </div>
-                    );
-                  }
-                )}
-              </>
-            </ItemHolderVertical>
-          ),
-        };
-      } else if (value.type === "ranges") {
-        obj = {
-          title: key,
-          children: (
-            <ItemHolderVertical>
-              <>
-                {Object.entries(value.options).map(
-                  ([keyv, valuev]: any, indexc: number) => {
-                    console.log(`${keyv}: ${valuev}`);
-                    return (
-                      <div className={styles.textsContainer} key={indexc}>
-                        <span>{keyv}</span>
-                        <Slider
-                          defaultValue={valuev.value}
-                          onChange={(e: any) => {
-                            setEditorSettingsState((p: any) => {
-                              let temp = Object.assign({}, p);
-                              temp[key]["options"][keyv].value = e;
-                              return temp;
-                            });
-                          }}
-                          onAfterChange={(e: any) => {
-                            saveUserSettings(projectID, editorSettingsState);
-                          }}
-                          trackStyle={{
-                            backgroundColor: valuev.color
-                              ? valuev.color
-                              : "#0C37F6",
-                          }}
-                          min={valuev.min}
-                          max={valuev.max}
-                          step={valuev.step}
-                        />
-                      </div>
-                    );
-                  }
-                )}
-              </>
-            </ItemHolderVertical>
-          ),
-        };
-      }
-      if (!obj) continue;
-      items.push(obj);
-    }
-    return items;
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
   };
 
-  const saveUserSettings = async (id: any, settings: any) => {
-    await setDoc(doc(getDB(), "userEditorSettings", id), settings);
+  const saveUserStateToFirebase = async (id: any, state: any) => {
+    await setDoc(doc(getDB(true), "userEditorSettings", id), state);
   };
 
   const getOrigImageFromID = async () => {
-    const response = await fetch(editorSettingsState["style"].options["none"]);
+    const response = await fetch(
+      editorState.FIREBASE_STATE["style"].options["none"]
+    );
     // here image is url/location of image
     const blob = await response.blob();
     const file = new File([blob], "image.jpg", { type: blob.type });
-    console.log(
-      "Downloaded file :",
-      editorSettingsState["style"].options["none"]
-    );
-    console.log(file);
-    setOriginalImage(file);
-    setImage(file);
+    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
   };
+
+  const addToCart = () => {
+    const id = editorState.projectID;
+    if(!cartID || (cartID && cartCount === 0)) {
+      console.log("Create new cart");
+      let obj:any = {};
+      obj[id] = id;
+      dispatchRedux(createCart(obj));
+    }else{
+      console.log("add to cart", cartID);
+      dispatchRedux(addItemToCart(cartID, id));
+    }
+  }
 
   useEffect(() => {
     if (fromCookie) {
@@ -456,75 +574,59 @@ const Editor: NextPage<{
       return;
     }
 
-    console.log("Create new project");
     // create id for the new project
     const id = uuidv1() + "_" + router.query.id;
-    setProjectID(id);
+    dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id });
+    console.log("editorState", editorState);
     // save the project settings in the firestore
-    saveUserSettings(id, editorSettings);
+    saveUserStateToFirebase(id, editorSettings);
   }, []);
 
-  console.log("Editor: ", editorSettings);
-
   return (
-    <div className={styles.container}>
+    <div
+      className={styles.container}
+      style={{
+        flexDirection: isDesktop ? "row" : "column",
+        height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
+      }}
+    >
       <EditorComponent
-        isLoading={isLoading}
-        state={editorSettingsState}
+        editorState={editorState}
         mode={
           (router.query.projectID
             ? (router.query.projectID as string).split("_")[1]
             : router.query.id) as EditorMode
         }
         fromProject={fromCookie ? true : false}
-        onImageSelected={(image: any) => {
-          handleImageUpload(image);
+        dispatch={dispatch}
+        imageContainerRef={imageContainerRef}
+        imageCallbacks={{
+          onImageRotate: onImageRotate,
+          onImageSelected: handleImageDrop,
+          onImageDragActivated: onImageDragActivated,
+          onImageResize: onImageResize,
         }}
-        image={image as string}
-        printRef={printRef}
+        imagePainterCallbacks={{
+          onStartDrawing: onStartDrawing,
+          onEndDrawing: onEndDrawing,
+          onDraw: onDraw,
+          onActivateDrawing: onActivateDrawing,
+        }}
       />
       <PropertiesComponent
-        items={getItems()}
-        projectID={projectID as string}
-        printRef={printRef}
-      />
-    </div>
-  );
-};
-
-const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
-  return <div className={styles.editorItemContent}>{children}</div>;
-};
-
-const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
-  return <div className={styles.editorItemContentVertical}>{children}</div>;
-};
-
-const ImageHolder: FC<{
-  key?:any;
-  imageUrl: string;
-  onClick: () => void;
-  selected: boolean;
-  title?: string;
-  computed?: boolean;
-}> = ({ key, imageUrl, onClick, selected, title, computed }) => {
-  return (
-    <div className={styles.imageSelectHolder} key={key}>
-      <div
-        className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed}` }
-        style={{ backgroundImage: `url(${imageUrl})` }}
-        onClick={onClick}
-      >
-        {selected && (
-          <AiOutlineCheck
-            color={"white"}
-            style={{ zIndex: "1000", height: "40%", width: "40%" }}
-          />
+        editorProperties={generateEditorProperties(
+          editorState.FIREBASE_STATE,
+          selectionOnClicked,
+          dropBackgroundOnChange,
+          setFirebaseState,
+          saveUserStateToFirebase,
+          editorState,
+          onDropdownSelectionChange
         )}
-      </div>
-      <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-        {title && <span>{title}</span>}
-      </span>
+        editorState={editorState}
+        dispatch={dispatch}
+        addToCart={()=>addToCart()}
+      />
     </div>
   );
 };

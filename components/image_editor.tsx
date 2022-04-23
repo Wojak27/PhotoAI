@@ -6,50 +6,65 @@ import styles from "../styles/Editor.module.scss";
 import { IoSparkles } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 import Canvas from "./canvas";
-import { EditorMode } from "types/componentTypes";
-import axios from "axios";
+import { EditorMode, ImagePainterCallbacks } from "types/componentTypes";
+import { ACTIONS } from "../reducers/reducers";
+import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 
 interface ImageProps {
   mode: EditorMode;
   isStyle?: boolean;
   onImageDropped: Function;
-  imageP: string;
   isLoading?: boolean;
-  state?: any;
+  editorState?: any;
   fromProject?: boolean;
+  dispatch?: any;
+  imageContainerRef?: any;
+  imagePainterCallbacks: ImagePainterCallbacks;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
   mode,
   isStyle,
   onImageDropped,
-  imageP,
   isLoading,
-  state,
-  fromProject
+  editorState,
+  fromProject,
+  dispatch,
+  imageContainerRef,
+  imagePainterCallbacks,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
-  const [fileDropped, setFileDropped] = useState<boolean>(fromProject ? fromProject : false);
+  const [fileDropped, setFileDropped] = useState<boolean>(
+    fromProject ? fromProject : false
+  );
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
-  const [image, setImage] = useState<string>(imageP);
+  const [image, setImage] = useState<string>(editorState.imageFile);
+  const { canvasWidth, canvasHeight, canvasUnit } = useCanvasUniformSize(editorState);
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
+  const canvasMargin = 4;
   
+
   const inputChange = (file: any) => {
+    // What happens when user uploads an image
     setDragEnter(false);
     setFileDropped(true);
     setImage(URL.createObjectURL(file));
     onImageDropped(file, URL.createObjectURL(file));
+    dispatch({ type: ACTIONS.SET_IMAGE_DROPED });
   };
   const onImageDrop = (e: any) => {
+    // What happens if user drag and drops an image
+    // Goes to inputChange
     e.stopPropagation();
     e.preventDefault();
     inputChange(e.dataTransfer.files[0]);
   };
 
   const onInputChange = (e: any) => {
+    // What happens if user inputs an image through the input
+    // Goes to inputChange
     e.stopPropagation();
     e.preventDefault();
     // inputChange(URL.createObjectURL(e.target.files[0]));
@@ -60,9 +75,11 @@ const ImageEditor: React.FC<ImageProps> = ({
     setFileDropped(false);
     onImageDropped("");
     setNewDrop(true);
+    dispatch({ type: ACTIONS.SET_IMAGE_REMOVED });
   };
 
   const analyseImage = async () => {
+    // Analyses the image if needed
     require("@tensorflow/tfjs-backend-cpu");
     require("@tensorflow/tfjs-backend-webgl");
     const cocoSsd = require("@tensorflow-models/coco-ssd");
@@ -76,7 +93,6 @@ const ImageEditor: React.FC<ImageProps> = ({
     const predictions = await model.detect(img);
 
     if (predictions.length > 0) {
-      console.log(predictions);
       return Promise.resolve(predictions);
     } else {
       return Promise.reject("No object detected");
@@ -88,7 +104,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   }
 
   useEffect(() => {
-    return // Don't analyuse image if it's not a style image
+    return; // Don't analyuse image if it's not a style image
     if (image === "") {
       setFileDropped(false);
     } else if (newDrop) {
@@ -96,7 +112,6 @@ const ImageEditor: React.FC<ImageProps> = ({
         pending: "Analysing image...",
         success: {
           render: ({ data }: any) => {
-            console.log(data);
             return (
               "Found: " +
               data
@@ -127,10 +142,12 @@ const ImageEditor: React.FC<ImageProps> = ({
   return (
     <div
       className={`${styles.canvasImage} ${fileDropped && styles.active}`}
+      style={{
+        margin: `${canvasUnit*canvasMargin}px`
+      }}
       ref={containerRef}
     >
-      
-      {!fileDropped? (
+      {!fileDropped ? (
         <div
           className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ""}`}
           onDrop={onImageDrop}
@@ -198,7 +215,9 @@ const ImageEditor: React.FC<ImageProps> = ({
       ) : (
         <div
           className={`${css.imageContainer}`}
-          style={{backgroundColor: !fileDropped ? "rgb(195, 131, 103)" : "none"}}
+          style={{
+            backgroundColor: !fileDropped ? "rgb(195, 131, 103)" : "none",
+          }}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
@@ -216,14 +235,17 @@ const ImageEditor: React.FC<ImageProps> = ({
               </span>
             </span>
           </div>
-          {containerRef.current &&
-          <Canvas
-            mode={mode}
-            imgRef={imgRef}
-            image={image}
-            parentRef={containerRef}
-            state={state}
-          />}
+          {containerRef.current && (
+            <Canvas
+              mode={mode}
+              imgRef={imgRef}
+              image={image}
+              parentRef={containerRef}
+              editorState={editorState}
+              imageContainerRef={imageContainerRef}
+              imagePainterCallbacks={imagePainterCallbacks}
+            />
+          )}
         </div>
       )}
       {fileDropped && (

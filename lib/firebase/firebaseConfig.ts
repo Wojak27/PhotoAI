@@ -74,12 +74,19 @@ export function getFirestorage(): [FirebaseStorage, any] {
   return [storage, ref];
 }
 
-export function getDB(): Firestore {
+export function getDB(nonHost?:boolean): Firestore {
   createFirebaseApp();
   const d: Firestore = getFirestore();
   try {
     if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-      connectFirestoreEmulator(d, "localhost", 8081);
+      // if(process.env.NEXT_PUBLIC_NETWORK_HOST){
+        if(nonHost && process.env.NEXT_PUBLIC_NETWORK_HOST){
+          connectFirestoreEmulator(d, process.env.NEXT_PUBLIC_NETWORK_HOST, 8081);
+        }else{
+          console.log("Use localhost")
+          connectFirestoreEmulator(d, "localhost", 8081);
+        }
+      
       console.log("Use Emulator DB");
     } else {
       console.log("Use Real DB");
@@ -95,7 +102,11 @@ function getAuthentication() {
   const auth = getAuth();
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
     console.log("Use Emulator Auth");
-    connectAuthEmulator(auth, "http://localhost:9099");
+    if(process.env.NEXT_PUBLIC_NETWORK_HOST){
+      connectAuthEmulator(auth, `http://${process.env.NEXT_PUBLIC_NETWORK_HOST}:9099`);
+    }else{
+      connectAuthEmulator(auth, "http://localhost:9099");
+    }
   }
 
   return auth;
@@ -104,7 +115,11 @@ function getAuthentication() {
 function getCloudFunctions() {
   const functions = getFunctions(firebase.getApp(), "europe-west3");
   if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-    connectFunctionsEmulator(functions, "localhost", 5001);
+    if(process.env.NEXT_PUBLIC_NETWORK_HOST){
+      connectFunctionsEmulator(functions, process.env.NEXT_PUBLIC_NETWORK_HOST, 5001);
+    }else{
+      connectFunctionsEmulator(functions, "localhost", 5001);
+    }
     console.log("Use Emulator Functions");
   }
 
