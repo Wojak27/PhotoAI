@@ -39,7 +39,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   );
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
-  const [image, setImage] = useState<string>(editorState.imageFile);
+  const [image, setImage] = useState<string>(editorState?.imageFile ? editorState.imageFile : "");
   const { canvasWidth, canvasHeight, canvasUnit } = useCanvasUniformSize(editorState);
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
