@@ -114,12 +114,8 @@ function getAuthentication() {
 
 function getCloudFunctions() {
   const functions = getFunctions(firebase.getApp(), "europe-west3");
-  if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-    if(process.env.NEXT_PUBLIC_NETWORK_HOST){
-      connectFunctionsEmulator(functions, process.env.NEXT_PUBLIC_NETWORK_HOST, 5001);
-    }else{
-      connectFunctionsEmulator(functions, "localhost", 5001);
-    }
+  if (process.env.NEXT_EMULATE_FUNCTIONS === "true") {
+    connectFunctionsEmulator(functions, "localhost", 5001);
     console.log("Use Emulator Functions");
   }
 

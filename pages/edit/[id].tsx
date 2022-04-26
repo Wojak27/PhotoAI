@@ -7,6 +7,8 @@ import React, {
   useCallback,
 } from "react";
 import { NextPage } from "next";
+import {Modal} from "react-bootstrap";
+import {Button} from "@/artsifai";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
@@ -16,7 +18,7 @@ import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import { useDispatch, useSelector } from "react-redux";
 import {createCart, fetchCartItems, addItemToCart} from "../../redux/reducers/cart.slice";
 import { useCookies } from "react-cookie";
-
+import { useForm } from "react-hook-form";
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
 import { generateEditorProperties } from "../../components/helper_components";
@@ -85,7 +87,7 @@ const Editor: NextPage<{
   fromCookie: boolean | string;
 }> = ({ editorSettings, fromCookie }) => {
   const router = useRouter();
-  
+  const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
@@ -118,6 +120,7 @@ const Editor: NextPage<{
   const dispatchRedux = useDispatch();
   const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
   const isDesktop = useIsEditorDesktop(editorState);
+  const [showEmailModal, setShowEmailModal] = useState<boolean>(false);
   
   const escFunction = useCallback((event) => {
     if (event.key === "Escape") {
@@ -241,15 +244,7 @@ const Editor: NextPage<{
         },
       })
       .then((res) => {
-        if (
-          process.env.NEXT_PUBLIC_NETWORK_HOST &&
-          res.data.resurl.includes("localhost")
-        ) {
-          res.data.resurl = res.data.resurl.replace(
-            "http://localhost:9199",
-            "/localstorage"
-          );
-        }
+        console.log("res.data.url", res.data.resurl);
         setFirebaseState(key, option, res.data.resurl as string);
       });
   };
@@ -555,7 +550,7 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
   };
 
-  const addToCart = () => {
+  const addToCart = async(email?:string) => {
     const id = editorState.projectID;
     if(!cartID || (cartID && cartCount === 0)) {
       console.log("Create new cart");
@@ -566,6 +561,21 @@ const Editor: NextPage<{
       console.log("add to cart", cartID);
       dispatchRedux(addItemToCart(cartID, id));
     }
+    if(email){
+      let formData = new FormData();
+      formData.append("email", email);
+      await axios.post("/api/set_reminder", formData);
+    }
+  }
+
+  const showEmailSignupModal = () =>{
+    setShowEmailModal(true);
+  }
+
+  const onSubmit = async(data:any) => {
+    console.log("Add to cart with email");
+    setShowEmailModal(false);
+    addToCart(data.email);
   }
 
   useEffect(() => {
@@ -583,13 +593,11 @@ const Editor: NextPage<{
   }, []);
 
   return (
-    <div
-      className={styles.container}
+    <div className={styles.container}
       style={{
         flexDirection: isDesktop ? "row" : "column",
         height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
-      }}
-    >
+      }}>
       <EditorComponent
         editorState={editorState}
         mode={
@@ -626,7 +634,49 @@ const Editor: NextPage<{
         editorState={editorState}
         dispatch={dispatch}
         addToCart={()=>addToCart()}
+        saveForLaterCallback={showEmailSignupModal}
       />
+      <Modal
+      size="sm"
+      aria-labelledby="contained-modal-title-vcenter"
+      centered
+      show={showEmailModal}
+    >
+      <Modal.Header closeButton>
+        <Modal.Title id="contained-modal-title-vcenter">
+          What's your email?
+        </Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div style={{display:"flex"}}>
+            <input
+            placeholder="Enter email"
+              style={{
+                borderRadius:"5px",
+                height:"40px",
+                padding:"10px",
+                boxSizing:"border-box",
+                margin:"auto",
+                border: "1px solid rgb(140,140,140)",
+              }}
+              id="email"
+              {...register("email", {
+                required: "required",
+                pattern: {
+                  value: /\S+@\S+\.\S+/,
+                  message: "Entered value does not match email format"
+                }
+              })}
+              type="email"
+            />
+
+            <Button type="secondary" onClick={()=>setShowEmailModal(false)}>Close</Button>
+            <button type="submit">Spara</button>
+        </div>
+      </form>
+      </Modal.Body>
+    </Modal>
     </div>
   );
 };

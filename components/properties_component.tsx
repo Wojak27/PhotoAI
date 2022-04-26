@@ -16,7 +16,8 @@ const PropertiesComponent: FC<{
   editorState: any;
   dispatch: any;
   addToCart: Function;
-}> = ({ editorProperties: items, editorState, dispatch, addToCart }) => {
+  saveForLaterCallback: Function;
+}> = ({ editorProperties: items, editorState, dispatch, addToCart, saveForLaterCallback }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0);
   const isDesktop = useIsEditorDesktop(editorState);
   return (
@@ -29,6 +30,7 @@ const PropertiesComponent: FC<{
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
           addToCart={addToCart}
+          saveForLaterCallback={saveForLaterCallback}
         />
       )}
       {!isDesktop && (
@@ -38,6 +40,7 @@ const PropertiesComponent: FC<{
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
           addToCart={addToCart}
+          saveForLaterCallback={saveForLaterCallback}
         />
       )}
     </>
@@ -52,7 +55,8 @@ const PropertiesDesktopComponent: React.FC<{
   printRef: any;
   show: boolean;
   addToCart: Function;
-}> = ({ ref, defaultOpen, items, projectID, printRef, show, addToCart }) => {
+  saveForLaterCallback: Function;
+}> = ({ ref, defaultOpen, items, projectID, printRef, show, addToCart,saveForLaterCallback }) => {
   return (
     <div ref={ref} className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
@@ -62,7 +66,7 @@ const PropertiesDesktopComponent: React.FC<{
           <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
-        <ListFooter printRef={printRef} addToCart={addToCart}/>
+        <ListFooter printRef={printRef} addToCart={addToCart} saveForLaterCallback={saveForLaterCallback}/>
       </div>
     </div>
   );
@@ -74,7 +78,8 @@ const PropertiesMobileComponent: React.FC<{
   printRef: any;
   show: boolean;
   addToCart: Function;
-}> = ({ defaultOpen, items, printRef, show, addToCart }) => {
+  saveForLaterCallback: Function;
+}> = ({ defaultOpen, items, printRef, show, addToCart, saveForLaterCallback }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
   return (
     <div className={`${styles.mobilePropertiesContainer} ${styles.active}`}>
@@ -99,31 +104,34 @@ const PropertiesMobileComponent: React.FC<{
           {items[current].children}
         </div>
       </div>
-      <ListFooter printRef={printRef} addToCart={addToCart} />
+      <ListFooter printRef={printRef} addToCart={addToCart} saveForLaterCallback={saveForLaterCallback}/>
     </div>
   );
 };
 
-const ListFooter: React.FC<{ printRef: any, addToCart:Function }> = ({ printRef, addToCart }) => {
+const ListFooter: React.FC<{ printRef: any; addToCart:Function; saveForLaterCallback:Function; }> = ({ printRef, addToCart,saveForLaterCallback }) => {
   return (
-    <div className={styles.listFooter} onClick={()=>addToCart()}>
-      <span className={styles.priceCont}>
-        <BsFillCartPlusFill size={20} />
-        <span className={styles.cartPrice}>49€</span>
-      </span>
-      <span className={styles.addToCart}>
-        Add to cart
-        <TiArrowRightThick size={20} />
-      </span>
+    <>
+      <a href="#" onClick={()=>saveForLaterCallback()}> Save for later </a>
+      <div className={styles.listFooter} onClick={()=>addToCart()}>
+        <span className={styles.priceCont}>
+          <BsFillCartPlusFill size={20} />
+          <span className={styles.cartPrice}>49€</span>
+        </span>
+        <span className={styles.addToCart}>
+          Add to cart
+          <TiArrowRightThick size={20} />
+        </span>
 
-      {/* <button className="btn btn-primary"  onClick={() => exportComponentAsJPEG(printRef)}>Print to PDF!</button> */}
-      <ReactToPrint
-        content={() => printRef.current}
-        trigger={() => (
-          <button className="btn btn-primary">Print to PDF!</button>
-        )}
-      />
-    </div>
+        {/* <button className="btn btn-primary"  onClick={() => exportComponentAsJPEG(printRef)}>Print to PDF!</button> */}
+        <ReactToPrint
+          content={() => printRef.current}
+          trigger={() => (
+            <button className="btn btn-primary">Print to PDF!</button>
+          )}
+        />
+      </div>
+    </>
   );
 };
 

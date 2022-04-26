@@ -1,5 +1,6 @@
 import { ACTION_CART, Cart } from "../types";
 import axios from "axios";
+import { ACTIONS } from "reducers/reducers";
 
 const initialState: Cart = { count: 0, items: {}, cartID: "" };
 
@@ -36,6 +37,7 @@ export default function cartReducer(state = initialState, action: any) {
         items: action.payload.items,
         count: Object.keys(action.payload.items).length,
         cartID: action.payload.cartID,
+        email: action.payload.email
       }
     default:
       return state;
@@ -94,5 +96,6 @@ export const createCart = (items:any) => async(dispatch: any, getState: any) => 
   const response = await axios.post("/api/create_cart", formData);
   const cartID = response.data.id;
   const resItems = response.data.items;
-  dispatch({ type: ACTION_CART.CREATE_CART, payload: {cartID: cartID, items: resItems} });
+  const email = response.data.email ? response.data.email : "";
+  dispatch({ type: ACTION_CART.CREATE_CART, payload: {cartID: cartID, items: resItems, email: email} });
 }
