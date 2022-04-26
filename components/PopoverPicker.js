@@ -7,10 +7,10 @@ export const PopoverPicker = ({ color, onChange, onClose }) => {
   const popover = useRef();
   const [isOpen, toggle] = useState(false);
 
-  const close = useCallback(() => {
+  const close = () => {
     toggle(false);
     onClose(color);
-  }, []);
+  }
   useClickOutside(popover, close);
 
   return (
