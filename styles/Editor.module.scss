@@ -490,6 +490,12 @@ div.textsContainer {
   }
 }
 
+@media print {
+  .popupButtonsRowSubContainer{
+    display: none;
+  }
+}
+
 @keyframes fadeInTransform {
   from {
     opacity: 0;
