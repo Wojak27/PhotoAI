@@ -190,7 +190,7 @@ const Editor: NextPage<{
           Accept: "*/*",
           Connection: "keep-alive",
         },
-        timeout: undefined,
+        timeout: 300000,
       })
       .then((response) => {
         setFirebaseState(key, modelName, response.data.resurl as string);
