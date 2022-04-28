@@ -15,6 +15,23 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
   },
+  i18n: {
+    locales: ['en', 'se'],
+    defaultLocale: 'en'
+  },
+  domains: [
+    {
+      domain: 'artsifai.com',
+      defaultLocale: 'en',
+    },
+    {
+      domain: 'artsifai.se',
+      defaultLocale: 'se',
+      // an optional http field can also be used to test
+      // locale domains locally with http instead of https
+      http: true,
+    },
+  ],
   async rewrites() {
     return [
       {

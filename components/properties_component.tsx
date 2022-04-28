@@ -1,6 +1,6 @@
 import React, { useState, FC, useRef } from "react";
 import styles from "../styles/Editor.module.scss";
-import { BsFillCartPlusFill, BsChevronRight } from "react-icons/bs";
+import { BsFillCartPlusFill, BsChevronRight,BsBack } from "react-icons/bs";
 import ReactToPrint from "react-to-print";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import {
@@ -8,8 +8,10 @@ import {
   exportComponentAsPDF,
   exportComponentAsPNG,
 } from "react-component-export-image";
-
+import {FaAdjust, FaBorderAll, FaPaintBrush, FaCat, FaMagic} from "react-icons/fa";
+import {AiFillQuestionCircle} from "react-icons/ai";
 import { TiArrowRightThick } from "react-icons/ti";
+import {MdTextFields, MdPhotoSizeSelectLarge} from "react-icons/md";
 
 const PropertiesComponent: FC<{
   editorProperties: Array<any>;
@@ -81,8 +83,11 @@ const PropertiesMobileComponent: React.FC<{
   saveForLaterCallback: Function;
 }> = ({ defaultOpen, items, printRef, show, addToCart, saveForLaterCallback }) => {
   const [current, setCurrent] = useState<number>(defaultOpen);
+
+  
+
   return (
-    <div className={`${styles.mobilePropertiesContainer} ${styles.active}`}>
+    <div className={`${styles.mobilePropertiesContainer} ${show && styles.active}`}>
       <div className={styles.tabContainer}>
         {items.map((item, index) => (
           <div
@@ -90,7 +95,8 @@ const PropertiesMobileComponent: React.FC<{
             className={`${styles.tab} ${index === current && styles.tabActive}`}
             onClick={() => setCurrent(index)}
           >
-            {item.title}
+            {!item.icon && item.title}
+            {item.icon && getIcon(item.icon, {size: 20})}
             <span
               className={`${styles.tabLine} ${
                 index === current && styles.active
@@ -151,6 +157,7 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
         return (
           <ListItem
             title={listItem.title}
+            icon={listItem.icon}
             data-type={(listItem.name = "colors" ? "colors" : "")}
             key={index}
             isOpen={index === current}
@@ -166,21 +173,45 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
 
 const ListItem: React.FC<{
   title: string;
+  icon: string;
   isOpen: boolean;
   openCallback: () => void;
   children: any;
-}> = ({ title, isOpen, openCallback, children }) => {
+}> = ({ title, icon, isOpen, openCallback, children }) => {
   return (
     <div className={`${styles.listItem}`} onClick={openCallback}>
       <span className={styles.listItemTitle}>
         <span className={`${styles.listItemContent}  ${isOpen && styles.active} `}>
           <BsChevronRight size={13} className={isOpen ? styles.rotate90 : "" } />
-          <span>{title}</span>
+          <span>{icon && getIcon(icon, {size:15})} {title}</span>
         </span>
       </span>
       {isOpen && <span className={styles.listSubItem}> {children}</span>}
     </div>
   );
 };
+
+const getIcon = (name:string, properties:any) => {
+    switch (name) {
+      case "FaAdjust":
+        return <FaAdjust {...properties}/>;
+      case "FaPaintBrush":
+        return <FaPaintBrush {...properties}/>;
+      case "FaBorderAll":
+        return <FaBorderAll {...properties}/>;
+      case "BsBack":
+        return <BsBack {...properties}/>;
+      case "FaCat":
+        return <FaCat {...properties}/>;
+      case "MdTextFields":
+        return <MdTextFields {...properties}/>;
+      case "MdPhotoSizeSelectLarge":
+        return <MdPhotoSizeSelectLarge {...properties}/>;
+      case "FaMagic":
+        return <FaMagic {...properties}/>;
+      default:
+        return <AiFillQuestionCircle {...properties}/>;
+    }
+  };
 
 export default PropertiesComponent;

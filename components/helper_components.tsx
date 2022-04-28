@@ -62,6 +62,8 @@ export function generateEditorProperties(
     } else if (value.type === "selection") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderHorizontal>
             <>
@@ -92,6 +94,8 @@ export function generateEditorProperties(
     } else if (value.type === "drop") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderHorizontal>
             <>
@@ -131,6 +135,8 @@ export function generateEditorProperties(
     } else if (value.type === "colors") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderHorizontal>
             <>
@@ -162,6 +168,8 @@ export function generateEditorProperties(
     } else if (value.type === "texts") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderVertical>
             <>
@@ -205,6 +213,8 @@ export function generateEditorProperties(
     } else if (value.type === "dropdown") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderVertical>
             <>
@@ -231,6 +241,8 @@ export function generateEditorProperties(
     } else if (value.type === "ranges") {
       obj = {
         title: key,
+        icon: value.icon,
+        order: value.order,
         children: (
           <ItemHolderVertical>
             <>
@@ -271,5 +283,6 @@ export function generateEditorProperties(
     if (!obj) continue;
     items.push(obj);
   }
+  items.sort((a: any, b: any) => (a.order > b.order ? 1 : -1));
   return items;
 }

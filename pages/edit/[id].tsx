@@ -21,7 +21,9 @@ import { useCookies } from "react-cookie";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import { editorReducer, ACTIONS } from "reducers/reducers";
+import { GetServerSidePropsContext } from "next";
 import { generateEditorProperties } from "../../components/helper_components";
+import { loadImage } from "helper_functions/functions";
 import {
   doc,
   getDoc,
@@ -34,58 +36,14 @@ import { v1 as uuidv1 } from "uuid";
 import { route } from "next/dist/server/router";
 import { EditorMode, EditorState } from "types/componentTypes";
 
-export async function getServerSideProps(context: any) {
-  const { id, projectID } = context.query;
-  createFirebaseApp();
-
-  let docRef: any = null;
-
-  if (projectID) {
-    // project exists, get it from firestore
-    docRef = doc(getDB(), "userEditorSettings", projectID);
-  } else {
-    // project needst to be initiated
-
-    // TODO: Fetch the values from firestore
-    const modes: Array<string> = ["full", "bg", "text"];
-    if (!modes.includes(id as string)) {
-      return {
-        notFound: true,
-      };
-    }
-    docRef = doc(getDB(), "defaultEditorSettings", id as string);
-  }
-  if (!docRef) {
-    return {
-      notFound: true,
-    };
-  }
-
-  // TODO: If there is an already started session, get user data
-  // TODO: if there is no session, start a new editor with default settings
-  const docSnap = await getDoc(docRef);
-
-  if (!docSnap.exists()) {
-    return {
-      notFound: true,
-    };
-  }
-
-  return {
-    props: {
-      editorSettings: docSnap.data(),
-      fromCookie: projectID ? projectID : false,
-    }, // will be passed to the page component as props
-  };
-}
-
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<{
   editorSettings: any;
   fromCookie: boolean | string;
-}> = ({ editorSettings, fromCookie }) => {
+  messages: any;
+}> = ({ editorSettings, fromCookie, messages }) => {
   const router = useRouter();
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
   const imageContainerRef = useRef<HTMLDivElement>(null);
@@ -183,16 +141,28 @@ const Editor: NextPage<{
       };
     }
     formData.append("params", JSON.stringify(params));
-    return axios
+    let response:any = null
+    const source:any = axios.CancelToken.source()
+
+    setTimeout(() => {
+      if (response === null) {
+        source.cancel()
+      }
+    }, 300 *1000) // connection timeout here in ms (5 seconds)
+
+    response = axios
       .post("/compute/predict", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Accept: "*/*",
           Connection: "keep-alive",
         },
-        timeout: 300000,
+        cancelToken:source.token,
+        timeout: 300*1000
       })
-      .then((response) => {
+      .then(async (response) => {
+        await loadImage(response.data.resurl);
+        console.log("Image loaded!!!!!!!!");
         setFirebaseState(key, modelName, response.data.resurl as string);
         if (key === "style") {
           dispatch({
@@ -205,6 +175,7 @@ const Editor: NextPage<{
       .catch((e: any) => {
         console.log(e);
       });
+    return response;
 
     // For debugging
     // const timerPromise = new Promise((resolve, reject) => {
@@ -680,5 +651,61 @@ const Editor: NextPage<{
     </div>
   );
 };
+
+
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  const { id, projectID, locale } = context.query;
+  createFirebaseApp();
+
+  let docRef: any = null;
+
+  if (projectID) {
+    // project exists, get it from firestore
+    docRef = doc(getDB(), "userEditorSettings", projectID as string);
+  } else {
+    // project needst to be initiated
+
+    // TODO: Fetch the values from firestore
+    const modes: Array<string> = ["bg", "text"];
+    if (!modes.includes(id as string)) {
+      return {
+        notFound: true,
+      };
+    }
+    docRef = doc(getDB(), "defaultEditorSettings", id as string);
+  }
+  if (!docRef) {
+    return {
+      notFound: true,
+    };
+  }
+
+  const docSnap = await getDoc(docRef);
+
+  if (!docSnap.exists()) {
+    return {
+      notFound: true,
+    };
+  }
+
+  // If everything is fine get the locales
+  const messages = await getDoc(doc(getDB(), "locales", (locale ? locale  as string: "en")));
+  if (!messages.exists()) {
+    return {
+      notFound: true,
+    };
+  }
+  const loc = messages.data();
+  console.log("messages", messages.data());
+
+  return {
+    props: {
+      editorSettings: docSnap.data(),
+      fromCookie: projectID ? projectID : false,
+      loc
+    }, // will be passed to the page component as props
+  };
+}
+
 
 export default Editor;

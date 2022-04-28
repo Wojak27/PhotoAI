@@ -9,19 +9,22 @@ import "antd/dist/antd.css"; // or 'antd/dist/antd.less'
 import {CookiesProvider} from 'react-cookie';
 import store from "../redux/store";
 import { Provider } from "react-redux";
+import {NextIntlProvider} from 'next-intl';
 
 library.add(fab, faCheckSquare, faCoffee);
 
 function MyApp({ Component, pageProps }: AppProps) {
   
   return (
-    <CookiesProvider>
-      <Provider store={store}>
-      <Layout>
-        <Component {...pageProps} />
-      </Layout>
-      </Provider>
-    </CookiesProvider>
+    <NextIntlProvider messages={pageProps.messages}>
+      <CookiesProvider>
+        <Provider store={store}>
+          <Layout>
+            <Component {...pageProps} />
+          </Layout>
+        </Provider>
+      </CookiesProvider>
+    </NextIntlProvider>
   );
 }
 
