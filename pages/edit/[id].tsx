@@ -91,12 +91,13 @@ const Editor: NextPage<{
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false);
   const notify = () =>
     toast("Something went wrong, try again", {
-      position: "top-center",
+      position: "top-right",
       autoClose: 5000,
       hideProgressBar: false,
       closeOnClick: true,
-      pauseOnHover: false,
-      draggable: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
     });
 
   const escFunction = useCallback((event) => {

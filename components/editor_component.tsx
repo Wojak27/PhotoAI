@@ -100,6 +100,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             editorState={editorState}
             fromProject={fromProject}
             dispatch={dispatch}
+            isLoading={editorState.isLoading}
             imageContainerRef={imageContainerRef}
             imagePainterCallbacks={imagePainterCallbacks}
           />

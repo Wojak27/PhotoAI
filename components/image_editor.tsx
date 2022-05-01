@@ -9,6 +9,7 @@ import Canvas from "./canvas";
 import { EditorMode, ImagePainterCallbacks } from "types/componentTypes";
 import { ACTIONS } from "../reducers/reducers";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
+import {FaMagic} from "react-icons/fa";
 
 interface ImageProps {
   mode: EditorMode;
@@ -254,7 +255,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
-            {isLoading ? <>Performing magic</> : <>Done!</>}
+            {isLoading ? <><FaMagic size={20} style={{color:"white"}} /> Performing magic</> : <>Done!</>}
           </span>
         </div>
       )}
