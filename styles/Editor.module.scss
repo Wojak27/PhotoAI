@@ -529,7 +529,7 @@ div.textsContainer {
   opacity: 0;
   background-color: rgba(0, 0, 0, 1);
   box-sizing: border-box;
-  z-index: 2;
+  z-index: 1002;
   display: grid;
   place-items: center;
   transition: linear opacity 0.5s;
