@@ -45,6 +45,11 @@ export default function Navbar() {
     },
   ]
 
+  const onDrawerListClick = (route: string) => {
+    router.push(route);
+    onClose();
+  }
+
   return (
     <>
       <div className={style.navbarContainer}>
@@ -91,7 +96,7 @@ export default function Navbar() {
               <span
                 key={index}
                 className={`${style.navTextColumn}`}
-                onClick={() => router.push(item.route)}>
+                onClick={() => onDrawerListClick(item.route)}>
                   {item.name}
                 </span>
               <hr/>
