@@ -26,10 +26,23 @@ $padding: 20px;
 
 .navText {
   color: $color-primary;
+  cursor: pointer;
 }
-.navItem:hover {
+.navText:hover {
   color: $color-primary-hover;
   cursor: pointer;
+}
+
+.navTextColumn {
+  color: $color-primary;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: large;
+  &:hover {
+    color: $color-primary-hover;
+    cursor: pointer;
+  }
 }
 
 .navbarMiddle {

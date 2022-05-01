@@ -1,33 +1,107 @@
-import React, {FC} from "react";
+import React, {FC, useState} from "react";
 import style from "../styles/NavFoot.module.scss";
 import { BsBag } from "react-icons/bs";
 import useMediaQuery from "../hooks/mediaquery";
 import { AiOutlineMenu } from "react-icons/ai";
 import  {useSelector} from "react-redux";
 import { useRouter } from "next/router";
+import { Drawer} from 'antd';
+import { MenuItem } from "types/componentTypes";
+import { CloseButton } from "react-bootstrap";
 
 export default function Navbar() {
   const isDesktop = useMediaQuery("(min-width: 960px)");
   const cartCount = useSelector((state:any) => state.cart.count);
   const router = useRouter();
+  const [visible, setVisible] = useState(false);
+
+  const showDrawer = () => {
+    setVisible(true);
+  };
+  const onClose = () => {
+    setVisible(false);
+  };
+
+  const MENU_ITEMS: Array<MenuItem> = [
+    {
+      name: "Home",
+      route: "/",
+    },
+    {
+      name: "Gallery",
+      route: "/gallery"
+    },
+    {
+      name: "Creator BG",
+      route: "/edit/bg"
+    },
+    {
+      name: "Creator Text",
+      route: "/edit/text"
+    },
+    {
+      name: "About",
+      route: "/about"
+    },
+  ]
+
   return (
-    <div className={style.navbarContainer}>
-      <div className={style.navbarLeft}>
-        {isDesktop && (
-          <span className={`${"flex-row"} ${style.navText}`}>
-            <span className={style.navItem} onClick={()=>router.push("/gallery")}>Gallery</span>
-            <span className={style.navItem} onClick={()=>router.push("/edit/bg")}>Creator BG</span>
-            <span className={style.navItem} onClick={()=>router.push("/edit/text")}>Creator Text</span>
-            <span className={style.navItem} onClick={()=>router.push("/about")}>About</span>
-          </span>
-        )}
-        {!isDesktop && <AiOutlineMenu />}
+    <>
+      <div className={style.navbarContainer}>
+        <div className={style.navbarLeft}>
+          {isDesktop && (
+            <span className={`${"flex-row"} ${style.navText}`}>
+              {
+                MENU_ITEMS.map((item:MenuItem, index:number) => {
+                  return (
+                    <span
+                      key={index}
+                      className={`${"flex-row"} ${style.navText}`}
+                      onClick={() => router.push(item.route)}
+                    >
+                      {item.name}
+                    </span>
+                  );
+                }
+              )
+              }
+            </span>
+          )}
+          {!isDesktop && <AiOutlineMenu onClick={showDrawer} style={{cursor:"pointer"}}/>}
+        </div>
+        <div className={style.navbarMiddle} style={{cursor:"pointer"}} onClick={()=>router.push("/")}>Artsifai</div>
+        <div className={style.navbarRight}>
+          <Cart itemCount = {cartCount ? cartCount: 0} onClick={()=>router.push("/cart")}/>
+        </div>
       </div>
-      <div className={style.navbarMiddle} style={{cursor:"pointer"}} onClick={()=>router.push("/")}>Artsifai</div>
-      <div className={style.navbarRight}>
-        <Cart itemCount = {cartCount ? cartCount: 0} onClick={()=>router.push("/cart")}/>
-      </div>
-    </div>
+      <Drawer placement="left" onClose={onClose} visible={visible} closable={false}>
+        <div style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+        }}
+        onClick={onClose}
+        >
+        <CloseButton/>
+        </div>
+        {
+          MENU_ITEMS.map((item:MenuItem, index:number) => {
+            return (
+              <>
+              <span
+                key={index}
+                className={`${style.navTextColumn}`}
+                onClick={() => router.push(item.route)}>
+                  {item.name}
+                </span>
+              <hr/>
+              </>
+              );
+            }
+          )
+        }
+      </Drawer>
+    </>
   );
 };
 

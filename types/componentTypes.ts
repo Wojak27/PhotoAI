@@ -42,3 +42,10 @@ export type ImagePainterCallbacks = {
     onDraw:(e:any) => void;
     onActivateDrawing: () => void;
 }
+
+export type MenuItem = {
+    name: string;
+    icon?: string;
+    route: string;
+    submenu?: MenuItem[];
+}
