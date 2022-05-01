@@ -7,8 +7,8 @@ import React, {
   useCallback,
 } from "react";
 import { NextPage } from "next";
-import {Modal} from "react-bootstrap";
-import {Button} from "@/artsifai";
+import { Modal } from "react-bootstrap";
+import { Button } from "@/artsifai";
 import styles from "../../styles/Editor.module.scss";
 import PropertiesComponent from "../../components/properties_component";
 import EditorComponent from "../../components/editor_component";
@@ -16,7 +16,11 @@ import { useRouter } from "next/router";
 import { BsGearFill } from "react-icons/bs";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import { useDispatch, useSelector } from "react-redux";
-import {createCart, fetchCartItems, addItemToCart} from "../../redux/reducers/cart.slice";
+import {
+  createCart,
+  fetchCartItems,
+  addItemToCart,
+} from "../../redux/reducers/cart.slice";
 import { useCookies } from "react-cookie";
 import { useForm } from "react-hook-form";
 import axios from "axios";
@@ -24,6 +28,7 @@ import { editorReducer, ACTIONS } from "reducers/reducers";
 import { GetServerSidePropsContext } from "next";
 import { generateEditorProperties } from "../../components/helper_components";
 import { loadImage } from "helper_functions/functions";
+import { ToastContainer, toast } from "react-toastify";
 import {
   doc,
   getDoc,
@@ -45,7 +50,12 @@ const Editor: NextPage<{
   messages: any;
 }> = ({ editorSettings, fromCookie, messages }) => {
   const router = useRouter();
-  const { register, handleSubmit, formState: { errors }, reset } = useForm();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm();
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
@@ -72,23 +82,32 @@ const Editor: NextPage<{
     },
     FIREBASE_STATE: editorSettings,
   };
-  const cartID = useSelector((state:any) => state.cart.cartID)
-  const cartCount = useSelector((state:any) => state.cart.count)
-  const [cookies, setCookie] = useCookies(['cart']);
+  const cartID = useSelector((state: any) => state.cart.cartID);
+  const cartCount = useSelector((state: any) => state.cart.count);
+  const [cookies, setCookie] = useCookies(["cart"]);
   const dispatchRedux = useDispatch();
   const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
   const isDesktop = useIsEditorDesktop(editorState);
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false);
-  
+  const notify = () =>
+    toast("Something went wrong, try again", {
+      position: "top-center",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+    });
+
   const escFunction = useCallback((event) => {
     if (event.key === "Escape") {
       dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false });
     }
   }, []);
-  
+
   useEffect(() => {
     document.addEventListener("keydown", escFunction, false);
-    
+
     return () => {
       document.removeEventListener("keydown", escFunction, false);
     };
@@ -141,14 +160,14 @@ const Editor: NextPage<{
       };
     }
     formData.append("params", JSON.stringify(params));
-    let response:any = null
-    const source:any = axios.CancelToken.source()
+    let response: any = null;
+    const source: any = axios.CancelToken.source();
 
     setTimeout(() => {
       if (response === null) {
-        source.cancel()
+        source.cancel();
       }
-    }, 300 *1000) // connection timeout here in ms (5 seconds)
+    }, 300 * 1000); // connection timeout here in ms (5 seconds)
 
     response = axios
       .post("/compute/predict", formData, {
@@ -157,8 +176,8 @@ const Editor: NextPage<{
           Accept: "*/*",
           Connection: "keep-alive",
         },
-        cancelToken:source.token,
-        timeout: 300*1000
+        cancelToken: source.token,
+        timeout: 300 * 1000,
       })
       .then(async (response) => {
         await loadImage(response.data.resurl);
@@ -174,24 +193,10 @@ const Editor: NextPage<{
       })
       .catch((e: any) => {
         console.log(e);
+        notify();
+        setIsLoading(false);
       });
     return response;
-
-    // For debugging
-    // const timerPromise = new Promise((resolve, reject) => {
-    //   setTimeout(() => {
-    //     console.log("timeout");
-    //     setEditorSettingsState((p: any) => {
-    //       let temp = Object.assign({}, p);
-    //       temp[key].options[modelName] =
-    //         "http://localhost:9199/v0/b/default-bucket/o/fugi2_mask.png?alt=media&token=d07aa5ad-13dc-45e0-8c62-b30f03cb67ed";
-    //       return temp;
-    //     });
-    //     setIsLoading(false);
-    //     resolve("hello");
-    //   }, 12000);
-    // });
-    // return timerPromise;
   };
 
   const handleImageDrop = (e: string) => {
@@ -239,7 +244,7 @@ const Editor: NextPage<{
     ctx.globalAlpha = editorState.drawing.lineOpacity;
     ctx.strokeStyle = editorState.drawing.lineColor;
     ctx.lineWidth = editorState.drawing.lineWidth;
-    ctx.translate(0.1,0.1);
+    ctx.translate(0.1, 0.1);
     ctx.imageSmoothingEnabled = true;
     dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
   };
@@ -255,7 +260,7 @@ const Editor: NextPage<{
   // Function for starting the drawing
   const onStartDrawing = (e: any) => {
     editorState.refs.ctxRef.current.beginPath();
-    editorState.refs.ctxRef.current.translate(0.1,0.1);
+    editorState.refs.ctxRef.current.translate(0.1, 0.1);
     editorState.refs.ctxRef.current.moveTo(
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
@@ -266,7 +271,7 @@ const Editor: NextPage<{
   const extractCanvasImageAndUpload = () => {
     const canvas = editorState.refs.imagePainterRef.current;
     // canvas.style.display ="none";
-    const uploadToFirebase = (saveCanvas:any) => {
+    const uploadToFirebase = (saveCanvas: any) => {
       saveCanvas.toBlob((blob: Blob) => {
         console.log("blob", blob);
         let file = new File([blob], `${editorState.projectID}_extramask.png`, {
@@ -298,7 +303,9 @@ const Editor: NextPage<{
         img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
         img2.onload = () => {
           let image2 = np.images.read(img2);
-          image2 = np.subtract(image2, np.ones(img.shape).multiply(255)).multiply(-1);
+          image2 = np
+            .subtract(image2, np.ones(img.shape).multiply(255))
+            .multiply(-1);
           image2 = np.subtract(image2, img).multiply(-1);
           image2 = np.clip(image2, 0, 255);
           let imgContainer = document.createElement("canvas");
@@ -521,33 +528,33 @@ const Editor: NextPage<{
     dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
   };
 
-  const addToCart = async(email?:string) => {
+  const addToCart = async (email?: string) => {
     const id = editorState.projectID;
-    if(!cartID || (cartID && cartCount === 0)) {
+    if (!cartID || (cartID && cartCount === 0)) {
       console.log("Create new cart");
-      let obj:any = {};
+      let obj: any = {};
       obj[id] = id;
       dispatchRedux(createCart(obj));
-    }else{
+    } else {
       console.log("add to cart", cartID);
       dispatchRedux(addItemToCart(cartID, id));
     }
-    if(email){
+    if (email) {
       let formData = new FormData();
       formData.append("email", email);
       await axios.post("/api/set_reminder", formData);
     }
-  }
+  };
 
-  const showEmailSignupModal = () =>{
+  const showEmailSignupModal = () => {
     setShowEmailModal(true);
-  }
+  };
 
-  const onSubmit = async(data:any) => {
+  const onSubmit = async (data: any) => {
     console.log("Add to cart with email");
     setShowEmailModal(false);
     addToCart(data.email);
-  }
+  };
 
   useEffect(() => {
     if (fromCookie) {
@@ -564,11 +571,13 @@ const Editor: NextPage<{
   }, []);
 
   return (
-    <div className={styles.container}
+    <div
+      className={styles.container}
       style={{
         flexDirection: isDesktop ? "row" : "column",
         height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
-      }}>
+      }}
+    >
       <EditorComponent
         editorState={editorState}
         mode={
@@ -604,54 +613,55 @@ const Editor: NextPage<{
         )}
         editorState={editorState}
         dispatch={dispatch}
-        addToCart={()=>addToCart()}
+        addToCart={() => addToCart()}
         saveForLaterCallback={showEmailSignupModal}
       />
       <Modal
-      size="sm"
-      aria-labelledby="contained-modal-title-vcenter"
-      centered
-      show={showEmailModal}
-    >
-      <Modal.Header closeButton>
-        <Modal.Title id="contained-modal-title-vcenter">
-          What's your email?
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div style={{display:"flex"}}>
-            <input
-            placeholder="Enter email"
-              style={{
-                borderRadius:"5px",
-                height:"40px",
-                padding:"10px",
-                boxSizing:"border-box",
-                margin:"auto",
-                border: "1px solid rgb(140,140,140)",
-              }}
-              id="email"
-              {...register("email", {
-                required: "required",
-                pattern: {
-                  value: /\S+@\S+\.\S+/,
-                  message: "Entered value does not match email format"
-                }
-              })}
-              type="email"
-            />
+        size="sm"
+        aria-labelledby="contained-modal-title-vcenter"
+        centered
+        show={showEmailModal}
+      >
+        <Modal.Header closeButton>
+          <Modal.Title id="contained-modal-title-vcenter">
+            What's your email?
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div style={{ display: "flex" }}>
+              <input
+                placeholder="Enter email"
+                style={{
+                  borderRadius: "5px",
+                  height: "40px",
+                  padding: "10px",
+                  boxSizing: "border-box",
+                  margin: "auto",
+                  border: "1px solid rgb(140,140,140)",
+                }}
+                id="email"
+                {...register("email", {
+                  required: "required",
+                  pattern: {
+                    value: /\S+@\S+\.\S+/,
+                    message: "Entered value does not match email format",
+                  },
+                })}
+                type="email"
+              />
 
-            <Button type="secondary" onClick={()=>setShowEmailModal(false)}>Close</Button>
-            <button type="submit">Spara</button>
-        </div>
-      </form>
-      </Modal.Body>
-    </Modal>
+              <Button type="secondary" onClick={() => setShowEmailModal(false)}>
+                Close
+              </Button>
+              <button type="submit">Spara</button>
+            </div>
+          </form>
+        </Modal.Body>
+      </Modal>
     </div>
   );
 };
-
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { id, projectID, locale } = context.query;
@@ -689,7 +699,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   // If everything is fine get the locales
-  const messages = await getDoc(doc(getDB(), "locales", (locale ? locale  as string: "en")));
+  const messages = await getDoc(
+    doc(getDB(), "locales", locale ? (locale as string) : "en")
+  );
   if (!messages.exists()) {
     return {
       notFound: true,
@@ -702,10 +714,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       editorSettings: docSnap.data(),
       fromCookie: projectID ? projectID : false,
-      loc
+      loc,
     }, // will be passed to the page component as props
   };
 }
-
 
 export default Editor;
