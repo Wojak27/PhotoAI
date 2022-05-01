@@ -10,6 +10,7 @@ import {CookiesProvider} from 'react-cookie';
 import store from "../redux/store";
 import { Provider } from "react-redux";
 import {NextIntlProvider} from 'next-intl';
+import NextNProgress from 'nextjs-progressbar';
 
 library.add(fab, faCheckSquare, faCoffee);
 
@@ -20,6 +21,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <CookiesProvider>
         <Provider store={store}>
           <Layout>
+            <NextNProgress />
             <Component {...pageProps} />
           </Layout>
         </Provider>

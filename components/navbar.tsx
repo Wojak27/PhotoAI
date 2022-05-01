@@ -61,9 +61,8 @@ export default function Navbar() {
                   return (
                     <span
                       key={index}
-                      className={`${"flex-row"} ${style.navText}`}
-                      onClick={() => router.push(item.route)}
-                    >
+                      className={`${"flex-row"} ${style.navText} ${router.pathname === item.route ? style.active : ""}`}
+                      onClick={() => router.push(item.route)}>
                       {item.name}
                     </span>
                   );
@@ -95,7 +94,7 @@ export default function Navbar() {
               <>
               <span
                 key={index}
-                className={`${style.navTextColumn}`}
+                className={`${style.navTextColumn} ${router.pathname === item.route ? style.active : ""}`}
                 onClick={() => onDrawerListClick(item.route)}>
                   {item.name}
                 </span>

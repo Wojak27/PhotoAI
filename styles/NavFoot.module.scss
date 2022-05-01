@@ -27,10 +27,13 @@ $padding: 20px;
 .navText {
   color: $color-primary;
   cursor: pointer;
-}
-.navText:hover {
-  color: $color-primary-hover;
-  cursor: pointer;
+  &:hover {
+    color: $color-primary-hover;
+  }
+  &.active {
+    color: $color-primary-active;
+    text-decoration: underline;
+  }
 }
 
 .navTextColumn {
@@ -41,7 +44,10 @@ $padding: 20px;
   font-size: large;
   &:hover {
     color: $color-primary-hover;
-    cursor: pointer;
+  }
+  &.active{
+    color: $color-primary-active;
+    text-decoration: underline;
   }
 }
 
