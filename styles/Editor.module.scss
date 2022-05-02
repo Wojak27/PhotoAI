@@ -52,6 +52,12 @@ $transition-delay: 1s;
   }
 }
 
+@media print {
+  .editorContainer {
+    box-shadow: none !important;
+  }
+}
+
 @media screen and (max-width: 960px) {
   .container {
     flex-direction: column;
@@ -456,6 +462,12 @@ div.textsContainer {
   }
 }
 
+@media print{
+  .canvas{
+    box-shadow: none !important;
+  }
+}
+
 .popupButtonsRow {
   position: absolute !important;
   display: flex !important;
@@ -584,6 +596,7 @@ div.textsContainer {
 @media print {
   .canvasImage {
     width: 100% !important;
+    box-shadow: none;
   }
 
   .loading {
