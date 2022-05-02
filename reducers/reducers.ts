@@ -72,7 +72,7 @@ function editorReducer(state: any, action: any) {
     case ACTIONS.SET_FIREBASE_STATE:
       return {
         ...state,
-        FIREBASE_STATE: action.payload,
+        FIREBASE_STATE: {...action.payload, "last_modified": Date.now()},
       };
     case ACTIONS.SET_IMAGE_MOVING:
       return {

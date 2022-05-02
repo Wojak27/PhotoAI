@@ -10,70 +10,72 @@ interface CanvasProps {
   mode: EditorMode;
   image: any;
   imgRef: any;
+  print?: any;
   parentRef?: any;
-  editorState: any;
+  editorState?: any;
+  editorPrintSettings?: any;
   imageContainerRef?: any;
-  imagePainterCallbacks: ImagePainterCallbacks;
+  imagePainterCallbacks?: ImagePainterCallbacks;
 }
 
 const Canvas: FC<CanvasProps> = ({
   mode,
   image,
   imgRef,
+  print,
   parentRef,
   editorState,
+  editorPrintSettings,
   imageContainerRef,
   imagePainterCallbacks,
 }) => {
+  console.log("Mode: ", mode);
   const { canvasWidth, canvasHeight, canvasUnit } =
     useCanvasUniformSize(editorState);
 
   const DEFAULT_FONT_SIZE = 1;
   const fontSize =
-    editorState.FIREBASE_STATE.ranges?.options?.textSize?.value / 10;
-  const color = editorState.FIREBASE_STATE.colors?.options?.background?.color;
-  const textColor = editorState.FIREBASE_STATE.colors?.options?.text?.color;
-  const borderColor = editorState.FIREBASE_STATE.colors?.options?.border?.color;
-  const sentenceText = editorState.FIREBASE_STATE.texts?.options?.text?.text;
-  const titleText = editorState.FIREBASE_STATE.texts?.options?.title?.text;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).ranges?.options?.textSize?.value / 10;
+  const color = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).colors?.options?.background?.color;
+  const textColor = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).colors?.options?.text?.color;
+  const borderColor = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).colors?.options?.border?.color;
+  const sentenceText = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).texts?.options?.text?.text;
+  const titleText = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).texts?.options?.title?.text;
   const descriptionText =
-    editorState.FIREBASE_STATE.texts?.options?.description?.text;
-  const valueScale = editorState.FIREBASE_STATE.imagePos?.options?.scale?.value;
-  const rotate = editorState.FIREBASE_STATE.position?.options?.rotate?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).texts?.options?.description?.text;
+  const valueScale = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).imagePos?.options?.scale?.value;
+  const rotate = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).position?.options?.rotate?.value;
   const contrast =
-    editorState.FIREBASE_STATE.adjustments?.options?.contrast?.value;
-  const blur = editorState.FIREBASE_STATE.adjustments?.options?.blur?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.contrast?.value;
+  const blur = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.blur?.value;
   const grayscale =
-    editorState.FIREBASE_STATE.adjustments?.options?.grayscale?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.grayscale?.value;
   const hueRotate =
-    editorState.FIREBASE_STATE.adjustments?.options?.hueRotate?.value;
-  const invert = editorState.FIREBASE_STATE.adjustments?.options?.invert?.value;
-  const sepia = editorState.FIREBASE_STATE.adjustments?.options?.sepia?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.hueRotate?.value;
+  const invert = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.invert?.value;
+  const sepia = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.sepia?.value;
   const opacity =
-    editorState.FIREBASE_STATE.adjustments?.options?.opacity?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.opacity?.value;
   const brightness =
-    editorState.FIREBASE_STATE.adjustments?.options?.brightness?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.brightness?.value;
   const saturate =
-    editorState.FIREBASE_STATE.adjustments?.options?.saturate?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).adjustments?.options?.saturate?.value;
   const useDetection =
-    editorState.FIREBASE_STATE.detection?.options?.useDetection?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).detection?.options?.useDetection?.value;
   const borderSize =
-    editorState.FIREBASE_STATE.position?.options?.borderSize?.value;
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).position?.options?.borderSize?.value;
   const segmenationMask =
-    editorState.FIREBASE_STATE.segmentation?.options[
-      editorState.FIREBASE_STATE.segmentation.selected
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation?.options[
+      (!print ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation.selected
     ];
   // const [segmenationMask, setSegmentationMask] = useState<any>(null);
   // const [extraMask, setExtraMask] = useState<any>(null);
-  const extraMask = editorState.FIREBASE_STATE?.imagePos?.options?.eraser;
+  const extraMask = (!print ? editorState.FIREBASE_STATE : editorPrintSettings)?.imagePos?.options?.eraser;
   const backgroundImage =
-    editorState.FIREBASE_STATE.background?.options[
-      editorState.FIREBASE_STATE.background?.selected
+    (!print ? editorState.FIREBASE_STATE : editorPrintSettings).background?.options[
+      (!print ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected
     ];
-  const style =
-    editorState.FIREBASE_STATE.style?.options[
-      editorState.FIREBASE_STATE.style?.selected
-    ];
+  const selectedStyle = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).style?.options[(!print ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected];
   const defaultSentence = ` The bird is the word `;
   const componentRef = useRef<HTMLDivElement>(null);
   const defaultLength = defaultSentence.length;
@@ -174,16 +176,16 @@ const Canvas: FC<CanvasProps> = ({
           {/* <div className={css.shaped}></div> */}
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${
-              editorState.isMovingActive && cssText.isMoving
-            } ${editorState.isResizing && cssText.isResizing} ${
-              editorState.drawing.isDrawingActive && cssText.isDrawing
+              editorState?.isMovingActive && cssText.isMoving
+            } ${editorState?.isResizing && cssText.isResizing} ${
+              editorState?.drawing.isDrawingActive && cssText.isDrawing
             }`}
             style={{
               border: `${borderSize * canvasUnit}px solid ${"black"}`,
               overflow: "hidden",
             }}
           >
-            {editorState.drawing.isDrawingActive && (
+            {imagePainterCallbacks && editorState?.drawing.isDrawingActive && (
               <canvas
                 onMouseDown={imagePainterCallbacks.onStartDrawing}
                 onMouseUp={imagePainterCallbacks.onEndDrawing}
@@ -203,14 +205,14 @@ const Canvas: FC<CanvasProps> = ({
                 fontSize: `${fontSize * canvasUnit}px`,
                 backgroundColor: color,
                 color: textColor,
-                cursor: editorState.isMovingActive
-                  ? editorState.isMoving
+                cursor: editorState?.isMovingActive
+                  ? editorState?.isMoving
                     ? "grabbing"
                     : "grab"
                   : "default",
                 touchAction: "none",
-                left: editorState.FIREBASE_STATE.imagePos.options.position.left,
-                top: editorState.FIREBASE_STATE.imagePos.options.position.top,
+                left: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings).imagePos.options.position.left,
+                top: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings).imagePos.options.position.top,
                 transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
                 maskImage:
@@ -280,7 +282,7 @@ const Canvas: FC<CanvasProps> = ({
               }}
             >
               <img
-                src={style ? style : image}
+                src={selectedStyle ? selectedStyle : image}
                 alt=""
                 className={cssText.img}
                 ref={imgRef}
@@ -308,7 +310,7 @@ const Canvas: FC<CanvasProps> = ({
           </div>
         </div>
       ) : (
-        <img src={image} alt="" className={css.img} ref={imgRef} />
+        <img src={!print ? image : editorPrintSettings.style.options.none} alt="" className={css.img} ref={imgRef} />
       )}
     </span>
   );

@@ -221,8 +221,9 @@ const Editor: NextPage<{
         },
       })
       .then((res) => {
-        console.log("res.data.url", res.data.resurl);
+        console.log("res.data.url", option, res.data.resurl);
         setFirebaseState(key, option, res.data.resurl as string);
+        saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
       });
   };
 

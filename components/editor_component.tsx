@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
-import { EditorMode, ImageCallbacks, ImagePainterCallbacks } from "types/componentTypes";
+import {
+  EditorMode,
+  ImageCallbacks,
+  ImagePainterCallbacks,
+} from "types/componentTypes";
 import styles from "../styles/Editor.module.scss";
 import ImageEditor from "./image_editor";
 import { Slider } from "antd";
@@ -12,7 +16,7 @@ import useIsEditorDesktop from "../hooks/useIsEditorDesktop";
 import { isTouchDevice } from "../helper_functions/functions";
 
 // React Icons
-import { FaTrash,FaEraser } from "react-icons/fa";
+import { FaTrash, FaEraser } from "react-icons/fa";
 import { GiResize } from "react-icons/gi";
 import { BsArrowsMove } from "react-icons/bs";
 import { RiCloseCircleLine } from "react-icons/ri";
@@ -20,24 +24,29 @@ import { BiRotateLeft } from "react-icons/bi";
 
 interface EditorProps {
   mode: EditorMode;
+  print?: boolean;
   editorState?: any;
+  editorPrintSettings?: any;
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
-  imageCallbacks: ImageCallbacks;
-  imagePainterCallbacks: ImagePainterCallbacks;
+  imageCallbacks?: ImageCallbacks;
+  imagePainterCallbacks?: ImagePainterCallbacks;
 }
 
 const EditorComponent: React.FC<EditorProps> = ({
   mode,
+  print,
   editorState,
+  editorPrintSettings,
   fromProject,
   dispatch,
   imageContainerRef,
-  imageCallbacks,imagePainterCallbacks,
+  imageCallbacks,
+  imagePainterCallbacks,
 }) => {
-  const { canvasWidth, canvasHeight } = useCanvasUniformSize(editorState);
-  const isDesktop = useIsEditorDesktop(editorState);
+  const { canvasWidth, canvasHeight } = useCanvasUniformSize(editorState, editorPrintSettings);
+  const isDesktop = useIsEditorDesktop(editorState, print);
 
   const sliderColor = "rgb(0, 149, 255)";
   const { width, height } = useWindowSize();
@@ -59,26 +68,26 @@ const EditorComponent: React.FC<EditorProps> = ({
   };
 
   const hasResized =
-    editorState.FIREBASE_STATE?.imagePos?.options?.scale?.value !== 1;
+    editorState?.FIREBASE_STATE?.imagePos?.options?.scale?.value !== 1;
   const hasMoved =
-    editorState.FIREBASE_STATE?.imagePos?.options?.position?.left != "0px" ||
-    editorState.FIREBASE_STATE?.imagePos?.options?.position?.top != "0px";
-  const hasRotated = editorState.FIREBASE_STATE?.imagePos?.options?.rotate;
-  const isDrawingActive = editorState.drawing.isDrawingActive;
+    editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left != "0px" ||
+    editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != "0px";
+  const hasRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate;
+  const isDrawingActive = editorState?.drawing.isDrawingActive;
 
-  useOutsideAlerter(editorState.refs.canvasButtonsRef, () => {
+  useOutsideAlerter(editorState?.refs.canvasButtonsRef, () => {
     dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS });
   });
 
   useEffect(() => {
-    if (width && height) {
+    if (width && height && !print) {
       dispatch({ type: ACTIONS.SET_WINDOW_RATIO, payload: height / width });
     }
   }, [width, height]);
 
   return (
     <div
-      className={styles.editorContainer}
+      className={`${styles.editorContainer} ${print && styles.print}`}
       style={{
         padding: isDesktop ? "0px" : `${styles.editorContainerPaddingH} 0`,
         boxSizing: isDesktop ? "border-box" : "content-box",
@@ -86,149 +95,175 @@ const EditorComponent: React.FC<EditorProps> = ({
         paddingBottom: isDesktop ? "0px" : `60px`,
       }}
     >
-      <div className={styles.canvasContainer} ref={editorState.refs.printRef}>
+      <div className={`${styles.canvasContainer}`} ref={editorState?.refs.printRef}>
         <div
-          className={`${styles.canvas} ${
-            editorState.imageDropped && styles.active
-          } ${editorState.isLoading && styles.frameLoading}`}
+          className={`${styles.canvas} ${print && styles.print} ${
+            (editorState?.imageDropped || print) && styles.active
+          } ${(editorState?.isLoading) && styles.frameLoading}`}
           style={canvasStyle}
         >
-          <ImageEditor
-            mode={mode}
-            isStyle={false}
-            onImageDropped={imageCallbacks.onImageSelected}
-            editorState={editorState}
-            fromProject={fromProject}
-            dispatch={dispatch}
-            isLoading={editorState.isLoading}
-            imageContainerRef={imageContainerRef}
-            imagePainterCallbacks={imagePainterCallbacks}
-          />
+          
+            <ImageEditor
+              mode={mode}
+              isStyle={false}
+              print={print}
+              onImageDropped={imageCallbacks?.onImageSelected}
+              editorState={editorState}
+              fromProject={fromProject}
+              editorPrintSettings={editorPrintSettings}
+              dispatch={dispatch}
+              isLoading={print ? false : editorState?.isLoading}
+              imageContainerRef={imageContainerRef}
+              imagePainterCallbacks={imagePainterCallbacks}
+            />
+          
         </div>
-        <div
-          id="canvasButtons"
-          className={styles.canvas}
-          style={{ ...canvasStyle, position: "absolute", zIndex: "0" }}
-        >
+        { 
+        // Only in editor mode
+        !print && (
           <div
-            style={{
-              ...canvasStyle,
-              position: "relative",
-            }}
+            id="canvasButtons"
+            className={styles.canvas}
+            style={{ ...canvasStyle, position: "absolute", zIndex: "0" }}
           >
             <div
-              ref={editorState.refs.canvasButtonsRef}
-              className={`${styles.popupButtonsRow} ${
-                editorState.imageDropped && styles.active
-              }`}
+              style={{
+                ...canvasStyle,
+                position: "relative",
+              }}
             >
-              <CanvasButton onClick={() => {}} size={40} isDesktop={isDesktop}>
-                <FaTrash size={23} color={"rgb(255,100,100)"} />
-              </CanvasButton>
-              <div className={styles.popupButtonsRowSubContainer}>
-                <CanvasButton
-                  isDesktop={isDesktop}
-                  size={40}
-                  backgroundColor={isDrawingActive ? "rgb(0, 149, 255)" : "white"}
-                  onClick={() => {
-                    imagePainterCallbacks.onActivateDrawing();
-                  }}
-                >
-                  <FaEraser
-                    size={20}
-                    color={isDrawingActive ? "white" : "black"}
-                  />
+              <div
+                ref={editorState?.refs?.canvasButtonsRef}
+                className={`${styles.popupButtonsRow} ${
+                  editorState?.imageDropped && styles.active
+                }`}
+              >
+                <CanvasButton onClick={() => {}} size={40} isDesktop={isDesktop}>
+                  <FaTrash size={23} color={"rgb(255,100,100)"} />
                 </CanvasButton>
-                <CanvasButton
-                  isDesktop={isDesktop}
-                  size={40}
-                  backgroundColor={hasRotated ? "rgb(0, 149, 255)" : "white"}
-                  onClick={() => {
-                    imageCallbacks.onImageRotate();
-                  }}
-                >
-                  <BiRotateLeft
-                    size={20}
-                    color={hasRotated ? "white" : "black"}
-                  />
-                </CanvasButton>
-                {editorState.isResizing && hasResized && (
-                  <CanvasButton
-                    isDesktop={isDesktop}
-                    size={35}
-                    backgroundColor={"red"}
-                    onClick={() => {
-                      imageCallbacks.onImageResize(1);
-                    }}
-                  >
-                    <RiCloseCircleLine size={20} color={"white"} />
-                  </CanvasButton>
-                )}
-                <CanvasButton
-                  isDesktop={isDesktop}
-                  onClick={() => imageCallbacks.onImageResize(true)}
-                  size={40}
-                  expand={editorState.isResizing}
-                  backgroundColor={editorState.isResizing ? "rgb(0, 149, 255)" : "white"}
-                >
-                  {editorState.isResizing && (
-                    <div style={sliderContainerStyle}>
-                      <Slider
-                        vertical={isDesktop ? true : false}
-                        min={
-                          editorState.FIREBASE_STATE.imagePos.options.scale.min
-                        }
-                        max={
-                          editorState.FIREBASE_STATE.imagePos.options.scale.max
-                        }
-                        step={
-                          editorState.FIREBASE_STATE.imagePos.options.scale.step
-                        }
-                        value={
-                          editorState.FIREBASE_STATE.imagePos.options.scale
-                            .value
-                        }
-                        onChange={(value) => {
-                          imageCallbacks.onImageResize(value);
-                        }}
-                        trackStyle={{
-                          backgroundColor: "yellow",
-                        }}
+                <div className={styles.popupButtonsRowSubContainer}>
+                  {imagePainterCallbacks && (
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      size={40}
+                      backgroundColor={
+                        isDrawingActive ? "rgb(0, 149, 255)" : "white"
+                      }
+                      onClick={() => {
+                        imagePainterCallbacks.onActivateDrawing();
+                      }}
+                    >
+                      <FaEraser
+                        size={20}
+                        color={isDrawingActive ? "white" : "black"}
                       />
-                    </div>
+                    </CanvasButton>
                   )}
-                  <GiResize
-                    size={23}
-                    color={editorState.isResizing ? "white" : "black"}
-                  />
-                </CanvasButton>
-                {editorState.isMovingActive && hasMoved && (
-                  <CanvasButton
-                    isDesktop={isDesktop}
-                    size={35}
-                    backgroundColor={"red"}
-                    onClick={() => {
-                      imageCallbacks.onImageDragActivated(true);
-                    }}
-                  >
-                    <RiCloseCircleLine size={20} color={"white"} />
-                  </CanvasButton>
-                )}
-                <CanvasButton
-                  isDesktop={isDesktop}
-                  onClick={() => imageCallbacks.onImageDragActivated()}
-                  backgroundColor={editorState.isMovingActive && sliderColor}
-                  size={40}
-                >
-                  <BsArrowsMove
-                    size={23}
-                    color={editorState.isMovingActive ? "white" : "black"}
-                  />
-                </CanvasButton>
+                  {imageCallbacks && (
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      size={40}
+                      backgroundColor={hasRotated ? "rgb(0, 149, 255)" : "white"}
+                      onClick={() => {
+                        imageCallbacks.onImageRotate();
+                      }}
+                    >
+                      <BiRotateLeft
+                        size={20}
+                        color={hasRotated ? "white" : "black"}
+                      />
+                    </CanvasButton>
+                  )}
+                  {imageCallbacks &&
+                    editorState.isResizing &&
+                    hasResized && (
+                      <CanvasButton
+                        isDesktop={isDesktop}
+                        size={35}
+                        backgroundColor={"red"}
+                        onClick={() => {
+                          imageCallbacks.onImageResize(1);
+                        }}
+                      >
+                        <RiCloseCircleLine size={20} color={"white"} />
+                      </CanvasButton>
+                    )}
+                  {imageCallbacks && (
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      onClick={() => imageCallbacks.onImageResize(true)}
+                      size={40}
+                      expand={editorState.isResizing}
+                      backgroundColor={
+                        editorState.isResizing ? "rgb(0, 149, 255)" : "white"
+                      }
+                    >
+                      {editorState.isResizing && (
+                        <div style={sliderContainerStyle}>
+                          <Slider
+                            vertical={isDesktop ? true : false}
+                            min={
+                              editorState.FIREBASE_STATE.imagePos.options.scale
+                                .min
+                            }
+                            max={
+                              editorState.FIREBASE_STATE.imagePos.options.scale
+                                .max
+                            }
+                            step={
+                              editorState.FIREBASE_STATE.imagePos.options.scale
+                                .step
+                            }
+                            value={
+                              editorState.FIREBASE_STATE.imagePos.options.scale
+                                .value
+                            }
+                            onChange={(value) => {
+                              imageCallbacks.onImageResize(value);
+                            }}
+                            trackStyle={{
+                              backgroundColor: "yellow",
+                            }}
+                          />
+                        </div>
+                      )}
+                      <GiResize
+                        size={23}
+                        color={editorState.isResizing ? "white" : "black"}
+                      />
+                    </CanvasButton>
+                  )}
+                  {imageCallbacks &&
+                    editorState.isMovingActive &&
+                    hasMoved && (
+                      <CanvasButton
+                        isDesktop={isDesktop}
+                        size={35}
+                        backgroundColor={"red"}
+                        onClick={() => {
+                          imageCallbacks.onImageDragActivated(true);
+                        }}
+                      >
+                        <RiCloseCircleLine size={20} color={"white"} />
+                      </CanvasButton>
+                    )}
+                  {imageCallbacks && (
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      onClick={() => imageCallbacks.onImageDragActivated()}
+                      backgroundColor={editorState.isMovingActive && sliderColor}
+                      size={40}
+                    >
+                      <BsArrowsMove
+                        size={23}
+                        color={editorState.isMovingActive ? "white" : "black"}
+                      />
+                    </CanvasButton>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+          </div>)}
       </div>
     </div>
   );

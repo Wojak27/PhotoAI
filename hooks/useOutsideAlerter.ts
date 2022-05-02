@@ -9,7 +9,7 @@ export default function useOutsideAlerter(ref: any, action: Function) {
      * Alert if clicked on outside of element
      */
     function handleClickOutside(event: any) {
-      if (ref.current && !ref.current.contains(event.target)) {
+      if (ref?.current && !ref.current.contains(event.target)) {
         action();
       }
     }

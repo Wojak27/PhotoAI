@@ -13,30 +13,33 @@ import {FaMagic} from "react-icons/fa";
 
 interface ImageProps {
   mode: EditorMode;
+  print?: any;
   isStyle?: boolean;
-  onImageDropped: Function;
+  onImageDropped?: Function;
   isLoading?: boolean;
   editorState?: any;
+  editorPrintSettings?: any;
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
-  imagePainterCallbacks: ImagePainterCallbacks;
+  imagePainterCallbacks?: ImagePainterCallbacks;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
   mode,
+  print,
   isStyle,
   onImageDropped,
   isLoading,
   editorState,
+  editorPrintSettings,
   fromProject,
   dispatch,
   imageContainerRef,
   imagePainterCallbacks,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
-  const [fileDropped, setFileDropped] = useState<boolean>(
-    fromProject ? fromProject : false
+  const [fileDropped, setFileDropped] = useState<boolean>(print ? true : fromProject ? fromProject : false
   );
   const [dragEnter, setDragEnter] = useState<boolean>(false);
   const [imageHover, setImageHover] = useState<boolean>(false);
@@ -52,7 +55,9 @@ const ImageEditor: React.FC<ImageProps> = ({
     setDragEnter(false);
     setFileDropped(true);
     setImage(URL.createObjectURL(file));
-    onImageDropped(file, URL.createObjectURL(file));
+    if (onImageDropped) {
+      onImageDropped(file, URL.createObjectURL(file));
+    }
     dispatch({ type: ACTIONS.SET_IMAGE_DROPED });
   };
   const onImageDrop = (e: any) => {
@@ -74,7 +79,9 @@ const ImageEditor: React.FC<ImageProps> = ({
 
   const removeImage = () => {
     setFileDropped(false);
-    onImageDropped("");
+    if(onImageDropped) {
+      onImageDropped("");
+    }
     setNewDrop(true);
     dispatch({ type: ACTIONS.SET_IMAGE_REMOVED });
   };
@@ -222,6 +229,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
+          {!print &&
           <div className={css.imgHoverShadow} onClick={removeImage}>
             <span className={css.imgHoverShadowButton}>
               <span className={css.imageButtonContainer}>
@@ -235,7 +243,7 @@ const ImageEditor: React.FC<ImageProps> = ({
                 <span>Stylize</span>
               </span>
             </span>
-          </div>
+          </div>}
           {containerRef.current && (
             <Canvas
               mode={mode}
@@ -243,13 +251,15 @@ const ImageEditor: React.FC<ImageProps> = ({
               image={image}
               parentRef={containerRef}
               editorState={editorState}
+              print={print}
+              editorPrintSettings={editorPrintSettings}
               imageContainerRef={imageContainerRef}
               imagePainterCallbacks={imagePainterCallbacks}
             />
           )}
         </div>
       )}
-      {fileDropped && (
+      {fileDropped && !print && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {" "}
           <span
@@ -259,6 +269,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           </span>
         </div>
       )}
+      {!print &&
       <ToastContainer
         position="top-center"
         autoClose={2000}
@@ -267,7 +278,7 @@ const ImageEditor: React.FC<ImageProps> = ({
         closeOnClick
         rtl={false}
         draggable
-      />
+      />}
     </div>
   );
 };

@@ -7,7 +7,7 @@ import { ListItem, Button } from "@/artsifai";
 import { FaTrashAlt, FaEdit, FaAngleRight } from "react-icons/fa";
 import style from "../styles/Cart.module.scss";
 import { useRouter } from "next/router";
-import { removeItem } from "redux/reducers/cart.slice";
+import { removeItem, placeOrder } from "redux/reducers/cart.slice";
 import { Modal } from "react-bootstrap";
 
 const Cart: NextPage = () => {
@@ -51,6 +51,11 @@ const Cart: NextPage = () => {
     setCurrentItem(editorID);
     console.log("show modal");
     setShowModal(true);
+  };
+
+  const goToCheckout = () => {
+    placeOrder();
+    // router.push("/checkout");
   };
 
   useEffect(() => {
@@ -107,7 +112,7 @@ const Cart: NextPage = () => {
                 <span className={style.price}>
                   <b>Totalt: </b> 2599kr
                 </span>
-                <Button type="success" onClick={() => router.push("/cart")}>
+                <Button type="success" onClick={() => goToCheckout()}>
                   Till kassan <FaAngleRight size={20} />
                 </Button>
               </div>

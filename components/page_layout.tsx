@@ -2,13 +2,14 @@ import Navbar from "./navbar";
 import Footer from "./footer";
 import { Cookies, useCookies } from "react-cookie";
 import { useEffect } from "react";
-import {v1 as uuidv1} from "uuid";
 import { useDispatch, useSelector } from "react-redux";
 import {createCart, fetchCartItems} from "../redux/reducers/cart.slice";
+import { useRouter } from "next/router";
 
 const Layout: React.FC<{ children: any }> = ({ children }) => {
   const cartID = useSelector((state:any) => state.cart.cartID)
   const [cookies, setCookie] = useCookies(['cart']);
+  const router = useRouter();
   const dispatch = useDispatch()
   useEffect(() => {
     console.log("cartID", cartID)
@@ -32,11 +33,12 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
     }
 
   }, [cartID]);
+  console.log("baspath: ", router.pathname)
   return (
     <>
-      <Navbar />
+      {!(router.pathname.includes("print")) && <Navbar />}
         <main>{children}</main>
-      <Footer />
+      {!(router.pathname.includes("print")) && <Footer />}
     </>
   );
 };

@@ -1,7 +1,10 @@
 import { useWindowSize } from "./useWindowSize";
 import useCanvasUniformSize from "./useCanvasUniformSize";
 
-export default function useIsEditorDesktop(editorState: any):boolean {
+export default function useIsEditorDesktop(editorState: any, print?:any):boolean {
+  if(print){
+    return true;
+  }
     const {canvasWidth, canvasHeight, canvasUnit} = useCanvasUniformSize(editorState);
     const {width: windowWidth, height} = useWindowSize();
     const canvasButtonOffset = 50;
