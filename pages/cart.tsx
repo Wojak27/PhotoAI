@@ -54,7 +54,8 @@ const Cart: NextPage = () => {
   };
 
   const goToCheckout = () => {
-    placeOrder();
+    console.log("go to checkout");
+    dispatch(placeOrder());
     // router.push("/checkout");
   };
 
@@ -77,7 +78,7 @@ const Cart: NextPage = () => {
         {cartCount > 0 && (
           <div className={style.header}>
             <span className={style.title}>Din kundvagn</span>
-            <Button type="success" onClick={() => router.push("/cart")}>
+            <Button type="success"  onClick={() => goToCheckout()}>
               Till kassan <FaAngleRight size={20} />
             </Button>
           </div>

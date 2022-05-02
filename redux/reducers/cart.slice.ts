@@ -90,8 +90,8 @@ export const clearCart = () => async(dispatch: any, getState: any) => {
 export const placeOrder = () => async(dispatch: any, getState: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
-  await axios.post("/api/checkout", { data: { items: getState().cart } });
-  dispatch({ type: ACTION_CART.CLEAR_CART });
+  await axios.post(`/api/checkout/${getState().cart.cartID}`, { data: { items: getState().cart } });
+  // dispatch({ type: ACTION_CART.CLEAR_CART });
 }
 
 export const createCart = (items:any) => async(dispatch: any, getState: any) => {
