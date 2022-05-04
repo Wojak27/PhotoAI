@@ -54,7 +54,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const canvasStyle = {
     height: canvasHeight,
     width: canvasWidth,
-    marginRight: isDesktop ? "50px" : "0px",
+    marginRight: isDesktop && !print ? "50px" : "0px",
     zIndex: "1",
   };
 
