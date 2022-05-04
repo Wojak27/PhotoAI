@@ -17,8 +17,10 @@ export default function useCanvasUniformSize(
   if(isRotated){
     canvasAspectRatio = 1/canvasAspectRatio;
   }
+
   console.log("aspect ratio: ", canvasAspectRatio)
   const getCanvasHeight = () => {
+    let isWidth = true;
     let cheight = 1;
     
 
@@ -32,6 +34,7 @@ export default function useCanvasUniformSize(
         if(screenAspectRatio > canvasAspectRatio){
           // width of the window and width of the canvas are bigger than 
           // their height, but canvas is wider, adapt width to the width of the window
+          isWidth=false;
           cheight = (height || 1);
         }else{
           // width of the window is bigger than its height, but width of the
@@ -43,6 +46,7 @@ export default function useCanvasUniformSize(
       }else{
         //height of the screen bigger than the width
         if(screenAspectRatio > canvasAspectRatio){
+          isWidth=false;
           cheight = (height || 1);
         }else{
           cheight = (width || 1 ) / canvasAspectRatio;
@@ -59,10 +63,11 @@ export default function useCanvasUniformSize(
       // default settings
       cheight = (height || 1) * 0.9 - headerHeight - 2 * editorContainerPadding * (height || 1);
     }
-    return cheight;
+    return [cheight, isWidth];
   };
 
-  const getCanvasWidth = (isRotated: boolean) => {
+  const getCanvasWidth = () => {
+    let isWidth = false;
     
     let cwidth = 1;
 
@@ -79,10 +84,12 @@ export default function useCanvasUniformSize(
           // canvas is smaller than it's height
           // The HEIGHT of the canvas will stretch accross the height of the screen
           // The width need to be adapted with aspect ratio
+          isWidth = true;
           cwidth = (width || 0 );
         }
       }else{
         if(screenAspectRatio < canvasAspectRatio){
+          isWidth = true;
           cwidth = (width || 0);
         }else{
           cwidth = (height || 0 ) * canvasAspectRatio;
@@ -101,12 +108,12 @@ export default function useCanvasUniformSize(
       cwidth = ((height || 1) * 0.9 - headerHeight - 2 * editorContainerPadding * (height || 1)) * canvasAspectRatio;
       
     }
-    return cwidth;
+    return [cwidth, isWidth];
   };
 
-  let canvasHeight = getCanvasHeight();
+  let [canvasHeight, isWidth1] = getCanvasHeight();
 
-  let canvasWidth = getCanvasWidth(isRotated);
+  let [canvasWidth, isWidth2] = getCanvasWidth();
 
   const getMinWidth = () => {
     // let canvasMinHeight = editorState?.windowRatio > 1 ? 300 * aspectRatio : 300;
@@ -161,10 +168,10 @@ export default function useCanvasUniformSize(
     canvasHeight = canvasMinHeight;
     canvasWidth = canvasMinWidth;
   }
-
+  console.log("is width: ", isWidth1 && isWidth2);
   return {
     canvasWidth: canvasWidth,
     canvasHeight: canvasHeight,
-    canvasUnit: isRotated ? canvasHeight / 100 : canvasWidth / 100,
+    canvasUnit: (isWidth1 && isWidth2) ? (canvasWidth as number) / 100 : (canvasHeight as number) / 100,
   };
 }
