@@ -31,7 +31,7 @@ const Canvas: FC<CanvasProps> = ({
 }) => {
   console.log("Mode: ", mode);
   const { canvasWidth, canvasHeight, canvasUnit } =
-    useCanvasUniformSize(editorState);
+    useCanvasUniformSize(editorState, editorPrintSettings);
 
   const DEFAULT_FONT_SIZE = 1;
   const fontSize =

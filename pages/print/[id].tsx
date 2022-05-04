@@ -10,13 +10,15 @@ import { EditorMode } from "types/componentTypes";
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter();
   return (
-    <EditorComponent
-      editorPrintSettings={editorSettings}
-      mode={
-        (router.query.id as string).split("_")[1] as EditorMode
-      }
-      print={true}
-    />
+    <div style={{display:"grid", placeContent:"center"}}>
+      <EditorComponent
+        editorPrintSettings={editorSettings}
+        mode={
+          (router.query.id as string).split("_")[1] as EditorMode
+        }
+        print={true}
+      />
+    </div>
   );
 };
 
