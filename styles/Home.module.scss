@@ -131,6 +131,18 @@
   box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
 }
 
+.galleryContainer {
+  width: 100vw;
+  box-sizing: border-box;
+}
+.galleryRow {
+  display: flex;
+  gap: 1em;
+  width: 100%;
+  padding: 2vw;
+  box-sizing: border-box;
+}
+
 .imageContainer::before {
   position: absolute;
   content: attr(data-text);

@@ -51,8 +51,9 @@ const Midsection: React.FC<{}> = () => {
   return (
     <Swiper
       style={{ maxHeight: '80vh', color: 'white' }}
-      spaceBetween={30}
+      spaceBetween={0}
       centeredSlides={true}
+      loop={true}
       autoplay={{
         delay: 4000,
         disableOnInteraction: false,
@@ -172,19 +173,22 @@ const PresentationGallery: React.FC<{}> = () => {
     'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
   ]
   return (
-    <div className="holder" style={{ paddingRight: '2vw', paddingLeft: '2wv' }}>
+    <div
+      className={styles.galleryContainer}
+      style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
+    >
       <div
         style={{
-          width: '100vw',
           height: '300px',
           fontSize: '3rem',
+
           fontFamily: "'Dancing Script', cursive",
         }}
         className={styles.headerGallery}
       >
         Explore compositions
       </div>
-      <div className="row">
+      <div className={styles.galleryRow}>
         <div className="col-xs-4 col-md-3">
           {firstRow.map((item: string, index) => (
             <div className={styles.imageContainer} data-text="Make your own">
