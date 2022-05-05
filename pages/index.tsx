@@ -27,10 +27,6 @@ const Creation: NextPage = () => {
   );
 };
 
-const Header: React.FC<{}> = () => {
-  return <header>Designyyy</header>;
-};
-
 const Midsection: React.FC<{}> = () => {
   const [index, setIndex] = useState(0);
 
