@@ -1,53 +1,53 @@
-import React, {FC, useState} from "react";
-import style from "../styles/NavFoot.module.scss";
-import { BsBag } from "react-icons/bs";
-import useMediaQuery from "../hooks/mediaquery";
-import { AiOutlineMenu } from "react-icons/ai";
-import  {useSelector} from "react-redux";
-import { useRouter } from "next/router";
-import { Drawer} from 'antd';
-import { MenuItem } from "types/componentTypes";
-import { CloseButton } from "react-bootstrap";
+import React, { FC, useState } from 'react'
+import style from '../styles/NavFoot.module.scss'
+import { BsBag } from 'react-icons/bs'
+import useMediaQuery from '../hooks/mediaquery'
+import { AiOutlineMenu } from 'react-icons/ai'
+import { useSelector } from 'react-redux'
+import { useRouter } from 'next/router'
+import { Drawer } from 'antd'
+import { MenuItem } from 'types/componentTypes'
+import { CloseButton } from 'react-bootstrap'
 
 export default function Navbar() {
-  const isDesktop = useMediaQuery("(min-width: 960px)");
-  const cartCount = useSelector((state:any) => state.cart.count);
-  const router = useRouter();
-  const [visible, setVisible] = useState(false);
+  const isDesktop = useMediaQuery('(min-width: 960px)')
+  const cartCount = useSelector((state: any) => state.cart.count)
+  const router = useRouter()
+  const [visible, setVisible] = useState(false)
 
   const showDrawer = () => {
-    setVisible(true);
-  };
+    setVisible(true)
+  }
   const onClose = () => {
-    setVisible(false);
-  };
+    setVisible(false)
+  }
 
   const MENU_ITEMS: Array<MenuItem> = [
     {
-      name: "Home",
-      route: "/",
+      name: 'Home',
+      route: '/',
     },
     {
-      name: "Gallery",
-      route: "/gallery"
+      name: 'Gallery',
+      route: '/gallery',
     },
     {
-      name: "Creator BG",
-      route: "/edit/bg"
+      name: 'Creator BG',
+      route: '/edit/bg',
     },
     {
-      name: "Creator Text",
-      route: "/edit/text"
+      name: 'Creator Text',
+      route: '/edit/text',
     },
     {
-      name: "About",
-      route: "/about"
+      name: 'About',
+      route: '/about',
     },
   ]
 
   const onDrawerListClick = (route: string) => {
-    router.push(route);
-    onClose();
+    router.push(route)
+    onClose()
   }
 
   return (
@@ -55,65 +55,95 @@ export default function Navbar() {
       <div className={style.navbarContainer}>
         <div className={style.navbarLeft}>
           {isDesktop && (
-            <span className={`${"flex-row"} ${style.navText}`}>
-              {
-                MENU_ITEMS.map((item:MenuItem, index:number) => {
-                  return (
-                    <span
-                      key={index}
-                      className={`${"flex-row"} ${style.navText} ${router.pathname === item.route ? style.active : ""}`}
-                      onClick={() => router.push(item.route)}>
-                      {item.name}
-                    </span>
-                  );
-                }
-              )
-              }
+            <span className={`${'flex-row'} ${style.navText}`}>
+              {MENU_ITEMS.map((item: MenuItem, index: number) => {
+                return (
+                  <span
+                    key={index}
+                    className={`${'flex-row'} ${style.navText} ${
+                      router.pathname === item.route ? style.active : ''
+                    }`}
+                    onClick={() => router.push(item.route)}
+                  >
+                    {item.name}
+                  </span>
+                )
+              })}
             </span>
           )}
-          {!isDesktop && <AiOutlineMenu onClick={showDrawer} style={{cursor:"pointer"}}/>}
+          {!isDesktop && (
+            <AiOutlineMenu onClick={showDrawer} style={{ cursor: 'pointer' }} />
+          )}
         </div>
-        <div className={style.navbarMiddle} style={{cursor:"pointer"}} onClick={()=>router.push("/")}>Artsifai</div>
+        <div
+          className={style.navbarMiddle}
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            gap: '20px',
+            alignContent: 'center',
+          }}
+          onClick={() => router.push('/')}
+        >
+          Artsifai
+          <img src="logo.jpeg" height={40} width={70} />
+        </div>
         <div className={style.navbarRight}>
-          <Cart itemCount = {cartCount ? cartCount: 0} onClick={()=>router.push("/cart")}/>
+          <Cart
+            itemCount={cartCount ? cartCount : 0}
+            onClick={() => router.push('/cart')}
+          />
         </div>
       </div>
-      <Drawer placement="left" onClose={onClose} visible={visible} closable={false}>
-        <div style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          alignItems: "center",
-        }}
-        onClick={onClose}
+      <Drawer
+        placement="left"
+        onClose={onClose}
+        visible={visible}
+        closable={false}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+          }}
+          onClick={onClose}
         >
-        <CloseButton/>
+          <CloseButton />
         </div>
-        {
-          MENU_ITEMS.map((item:MenuItem, index:number) => {
-            return (
-              <>
+        {MENU_ITEMS.map((item: MenuItem, index: number) => {
+          return (
+            <>
               <span
                 key={index}
-                className={`${style.navTextColumn} ${router.pathname === item.route ? style.active : ""}`}
-                onClick={() => onDrawerListClick(item.route)}>
-                  {item.name}
-                </span>
-              <hr/>
-              </>
-              );
-            }
+                className={`${style.navTextColumn} ${
+                  router.pathname === item.route ? style.active : ''
+                }`}
+                onClick={() => onDrawerListClick(item.route)}
+              >
+                {item.name}
+              </span>
+              <hr />
+            </>
           )
-        }
+        })}
       </Drawer>
     </>
-  );
-};
+  )
+}
 
-const Cart:FC<{itemCount: number, onClick:Function}> = ({itemCount, onClick}) => {
+const Cart: FC<{ itemCount: number; onClick: Function }> = ({
+  itemCount,
+  onClick,
+}) => {
   return (
-    <div className={style.cartContainer} onClick={()=>onClick()}>
+    <div className={style.cartContainer} onClick={() => onClick()}>
       <BsBag />
-      {itemCount > 0 && <span className={style.cartCount}><b>{itemCount}</b></span>}
+      {itemCount > 0 && (
+        <span className={style.cartCount}>
+          <b>{itemCount}</b>
+        </span>
+      )}
     </div>
-  );
-};
+  )
+}

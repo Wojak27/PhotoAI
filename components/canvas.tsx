@@ -4,7 +4,7 @@ import { useWindowSize, Size } from "hooks/useWindowSize";
 import css from "../styles/ImageDrop.module.scss";
 import cssText from "../styles/TheBird.module.scss";
 import { ImagePainterCallbacks, type EditorMode } from "types/componentTypes";
-import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
+import useCanvasUniformSize, {CanvasUnits} from "../hooks/useCanvasUniformSize";
 
 interface CanvasProps {
   mode: EditorMode;
@@ -30,8 +30,7 @@ const Canvas: FC<CanvasProps> = ({
   imagePainterCallbacks,
 }) => {
   console.log("Mode: ", mode);
-  const { canvasWidth, canvasHeight, canvasUnit } =
-    useCanvasUniformSize(editorState, editorPrintSettings);
+  const { canvasWidth, canvasHeight, canvasUnit } : CanvasUnits = useCanvasUniformSize(editorState);
 
   const DEFAULT_FONT_SIZE = 1;
   const fontSize =

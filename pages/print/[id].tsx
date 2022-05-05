@@ -10,7 +10,11 @@ import { EditorMode } from "types/componentTypes";
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter();
   return (
-    <div style={{display:"grid", placeContent:"center"}}>
+    <div style={{
+      height: "100vh",
+      display: "grid",
+      placeItems: "center",
+    }}>
       <EditorComponent
         editorPrintSettings={editorSettings}
         mode={

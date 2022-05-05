@@ -5,58 +5,60 @@ import React, {
   useRef,
   useReducer,
   useCallback,
-} from "react";
-import { NextPage } from "next";
-import { Modal } from "react-bootstrap";
-import { Button } from "@/artsifai";
-import styles from "../../styles/Editor.module.scss";
-import PropertiesComponent from "../../components/properties_component";
-import EditorComponent from "../../components/editor_component";
-import { useRouter } from "next/router";
-import { BsGearFill } from "react-icons/bs";
-import useIsEditorDesktop from "hooks/useIsEditorDesktop";
-import { useDispatch, useSelector } from "react-redux";
+} from 'react'
+import { NextPage } from 'next'
+import ImageNext from 'next/image'
+import { Modal } from 'react-bootstrap'
+import { Button } from '@/artsifai'
+import styles from '../../styles/Editor.module.scss'
+import PropertiesComponent from '../../components/properties_component'
+import EditorComponent from '../../components/editor_component'
+import { useRouter } from 'next/router'
+import { BsGearFill } from 'react-icons/bs'
+import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   createCart,
   fetchCartItems,
   addItemToCart,
-} from "../../redux/reducers/cart.slice";
-import { useCookies } from "react-cookie";
-import { useForm } from "react-hook-form";
-import axios from "axios";
-import { editorReducer, ACTIONS } from "reducers/reducers";
-import { GetServerSidePropsContext } from "next";
-import { generateEditorProperties } from "../../components/helper_components";
-import { loadImage } from "helper_functions/functions";
-import { ToastContainer, toast } from "react-toastify";
+} from '../../redux/reducers/cart.slice'
+import { useCookies } from 'react-cookie'
+import { useForm } from 'react-hook-form'
+import axios from 'axios'
+import { editorReducer, ACTIONS } from 'reducers/reducers'
+import { GetServerSidePropsContext } from 'next'
+import { generateEditorProperties } from '../../components/helper_components'
+import { loadImage } from 'helper_functions/functions'
+import { ToastContainer, toast } from 'react-toastify'
+import useCanvasUniformSize, { CanvasUnits } from 'hooks/useCanvasUniformSize'
 import {
   doc,
   getDoc,
   collection,
   getFirestore,
   setDoc,
-} from "firebase/firestore";
-import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig";
-import { v1 as uuidv1 } from "uuid";
-import { route } from "next/dist/server/router";
-import { EditorMode, EditorState } from "types/componentTypes";
+} from 'firebase/firestore'
+import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
+import { v1 as uuidv1 } from 'uuid'
+import { route } from 'next/dist/server/router'
+import { EditorMode, EditorState } from 'types/componentTypes'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<{
-  editorSettings: any;
-  fromCookie: boolean | string;
-  messages: any;
+  editorSettings: any
+  fromCookie: boolean | string
+  messages: any
 }> = ({ editorSettings, fromCookie, messages }) => {
-  const router = useRouter();
+  const router = useRouter()
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm();
-  const imageContainerRef = useRef<HTMLDivElement>(null);
+  } = useForm()
+  const imageContainerRef = useRef<HTMLDivElement>(null)
   const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
     windowRatio: 1,
@@ -68,11 +70,11 @@ const Editor: NextPage<{
       isDrawingActive: false,
       isDrawing: false,
       lineWidth: 50,
-      lineColor: "#ffffff",
+      lineColor: '#ffffff',
       lineOpacity: 1,
     },
-    imageFile: "",
-    originalImageFile: "",
+    imageFile: '',
+    originalImageFile: '',
     projectID: fromCookie ? fromCookie : false,
     refs: {
       imagePainterRef: useRef<HTMLCanvasElement>(null),
@@ -81,208 +83,219 @@ const Editor: NextPage<{
       ctxRef: useRef<CanvasRenderingContext2D>(null),
     },
     FIREBASE_STATE: editorSettings,
-  };
-  const cartID = useSelector((state: any) => state.cart.cartID);
-  const cartCount = useSelector((state: any) => state.cart.count);
-  const [cookies, setCookie] = useCookies(["cart"]);
-  const dispatchRedux = useDispatch();
-  const [editorState, dispatch] = useReducer(editorReducer, initReducerState);
-  const isDesktop = useIsEditorDesktop(editorState);
-  const [showEmailModal, setShowEmailModal] = useState<boolean>(false);
+  }
+  const cartID = useSelector((state: any) => state.cart.cartID)
+  const cartCount = useSelector((state: any) => state.cart.count)
+  const [cookies, setCookie] = useCookies(['cart'])
+  const dispatchRedux = useDispatch()
+  const [editorState, dispatch] = useReducer(editorReducer, initReducerState)
+  const isDesktop = useIsEditorDesktop(editorState)
+  const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
+  const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
+  const [thumbnailURL, setThumbnailURL] = useState<string>('')
+  const {
+    canvasAspectRatio,
+    canvasWidth,
+    canvasHeight,
+    canvasUnit,
+  }: CanvasUnits = useCanvasUniformSize(editorState)
   const notify = () =>
-    toast("Something went wrong, try again", {
-      position: "top-right",
+    toast('Something went wrong, try again', {
+      position: 'top-right',
       autoClose: 5000,
       hideProgressBar: false,
       closeOnClick: true,
       pauseOnHover: true,
       draggable: true,
       progress: undefined,
-    });
+    })
 
   const escFunction = useCallback((event) => {
-    if (event.key === "Escape") {
-      dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false });
+    if (event.key === 'Escape') {
+      dispatch({ type: ACTIONS.INACTIVATE_ALL_CANVAS_BUTTONS, payload: false })
     }
-  }, []);
+  }, [])
 
   useEffect(() => {
-    document.addEventListener("keydown", escFunction, false);
+    document.addEventListener('keydown', escFunction, false)
 
     return () => {
-      document.removeEventListener("keydown", escFunction, false);
-    };
-  }, []);
+      document.removeEventListener('keydown', escFunction, false)
+    }
+  }, [])
 
   const getServerSideContent = (
     key: string,
     modelName: string
   ): Promise<any> => {
-    console.log("getServerSideContent", key, modelName);
-    if (!modelName) throw new Error("Model name is not defined");
-    if (!key) throw new Error("Key is not defined");
-    if (!editorState.imageFile) throw new Error("Image is not defined");
-    if (key === "style" && modelName === "none") {
+    console.log('getServerSideContent', key, modelName)
+    if (!modelName) throw new Error('Model name is not defined')
+    if (!key) throw new Error('Key is not defined')
+    if (!editorState.imageFile) throw new Error('Image is not defined')
+    if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS.SET_IMAGE_FILE,
         payload: editorState.originalImageFile,
-      });
-      return Promise.resolve();
+      })
+      return Promise.resolve()
     }
-    if (modelName === "none") {
-      return Promise.resolve();
+    if (modelName === 'none') {
+      return Promise.resolve()
     }
-    setIsLoading(true);
+    setIsLoading(true)
     // TODO: implement the model inference before you set the state to the new selection
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName] &&
-      editorState.FIREBASE_STATE[key]?.options[modelName] !== ""
+      editorState.FIREBASE_STATE[key]?.options[modelName] !== ''
     ) {
-      setIsLoading(false);
+      setIsLoading(false)
       return Promise.resolve(
         editorState.FIREBASE_STATE[key]?.options[modelName]
-      );
+      )
     }
 
-    const formData = new FormData();
+    const formData = new FormData()
     formData.append(
-      "image",
+      'image',
       editorState.originalImageFile,
       editorState.originalImageFile.name
-    );
-    let params = {};
-    if (key === "segmentation") {
+    )
+    let params = {}
+    if (key === 'segmentation') {
       params = {
         segmentation: modelName,
-      };
-    } else if (key === "style") {
+      }
+    } else if (key === 'style') {
       params = {
         style: modelName,
-      };
+      }
     }
-    formData.append("params", JSON.stringify(params));
-    let response: any = null;
-    const source: any = axios.CancelToken.source();
+    formData.append('params', JSON.stringify(params))
+    let response: any = null
+    const source: any = axios.CancelToken.source()
 
     setTimeout(() => {
       if (response === null) {
-        source.cancel();
+        source.cancel()
       }
-    }, 300 * 1000); // connection timeout here in ms (5 seconds)
+    }, 300 * 1000) // connection timeout here in ms (5 seconds)
 
     response = axios
-      .post("/compute/predict", formData, {
+      .post('/compute/predict', formData, {
         headers: {
-          "Content-Type": "multipart/form-data",
-          Accept: "*/*",
-          Connection: "keep-alive",
+          'Content-Type': 'multipart/form-data',
+          Accept: '*/*',
+          Connection: 'keep-alive',
         },
         cancelToken: source.token,
         timeout: 300 * 1000,
       })
       .then(async (response) => {
-        await loadImage(response.data.resurl);
-        console.log("Image loaded!!!!!!!!");
-        setFirebaseState(key, modelName, response.data.resurl as string);
-        if (key === "style") {
+        await loadImage(response.data.resurl)
+        console.log('Image loaded!!!!!!!!')
+        setFirebaseState(key, modelName, response.data.resurl as string)
+        if (key === 'style') {
           dispatch({
             type: ACTIONS.SET_IMAGE_FILE,
             payload: response.data.resurl as string,
-          });
+          })
         }
-        setIsLoading(false);
+        setIsLoading(false)
       })
       .catch((e: any) => {
-        console.log(e);
-        notify();
-        setIsLoading(false);
-      });
-    return response;
-  };
+        console.log(e)
+        notify()
+        setIsLoading(false)
+      })
+    return response
+  }
 
   const handleImageDrop = (e: string) => {
-    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: e });
-    saveImageToFirebaseStorage("style", "none", e);
-  };
+    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: e })
+    saveImageToFirebaseStorage('style', 'none', e)
+  }
 
   const saveImageToFirebaseStorage = (
     key: string,
     option: string,
     file: any
   ) => {
-    const formData = new FormData();
-    formData.append("image", file, file.name);
+    const formData = new FormData()
+    formData.append('image', file, file.name)
     return axios
-      .post("/api/upload_image", formData, {
+      .post('/api/upload_image', formData, {
         headers: {
-          "Content-Type": "multipart/form-data",
-          Accept: "*/*",
-          Connection: "keep-alive",
+          'Content-Type': 'multipart/form-data',
+          Accept: '*/*',
+          Connection: 'keep-alive',
         },
       })
       .then((res) => {
-        console.log("res.data.url", option, res.data.resurl);
-        setFirebaseState(key, option, res.data.resurl as string);
-        saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-      });
-  };
+        console.log('res.data.url', option, res.data.resurl)
+        setFirebaseState(key, option, res.data.resurl as string)
+        saveUserStateToFirebase(
+          editorState.projectID,
+          editorState.FIREBASE_STATE
+        )
+      })
+  }
 
   const setIsLoading = (isLoading: boolean) => {
-    dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading });
-  };
+    dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading })
+  }
 
   const onActivateDrawing = () => {
     dispatch({
       type: ACTIONS.SET_DRAWING_ACTIVE,
       payload: !editorState.drawing.isDrawingActive,
-    });
-  };
+    })
+  }
 
   const initNewCanvasContext = () => {
-    const canvas = editorState.refs.imagePainterRef.current;
-    const ctx = canvas.getContext("2d");
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.globalAlpha = editorState.drawing.lineOpacity;
-    ctx.strokeStyle = editorState.drawing.lineColor;
-    ctx.lineWidth = editorState.drawing.lineWidth;
-    ctx.translate(0.1, 0.1);
-    ctx.imageSmoothingEnabled = true;
-    dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx });
-  };
+    const canvas = editorState.refs.imagePainterRef.current
+    const ctx = canvas.getContext('2d')
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.globalAlpha = editorState.drawing.lineOpacity
+    ctx.strokeStyle = editorState.drawing.lineColor
+    ctx.lineWidth = editorState.drawing.lineWidth
+    ctx.translate(0.1, 0.1)
+    ctx.imageSmoothingEnabled = true
+    dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx })
+  }
 
   useEffect(() => {
     if (!editorState.drawing.isDrawingActive) {
-      dispatch({ type: ACTIONS.SET_CTXREF, payload: null });
-      return;
+      dispatch({ type: ACTIONS.SET_CTXREF, payload: null })
+      return
     }
-    initNewCanvasContext();
-  }, [editorState.drawing.isDrawingActive]);
+    initNewCanvasContext()
+  }, [editorState.drawing.isDrawingActive])
 
   // Function for starting the drawing
   const onStartDrawing = (e: any) => {
-    editorState.refs.ctxRef.current.beginPath();
-    editorState.refs.ctxRef.current.translate(0.1, 0.1);
+    editorState.refs.ctxRef.current.beginPath()
+    editorState.refs.ctxRef.current.translate(0.1, 0.1)
     editorState.refs.ctxRef.current.moveTo(
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
-    );
-    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true });
-  };
+    )
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true })
+  }
 
   const extractCanvasImageAndUpload = () => {
-    const canvas = editorState.refs.imagePainterRef.current;
+    const canvas = editorState.refs.imagePainterRef.current
     // canvas.style.display ="none";
     const uploadToFirebase = (saveCanvas: any) => {
       saveCanvas.toBlob((blob: Blob) => {
-        console.log("blob", blob);
+        console.log('blob', blob)
         let file = new File([blob], `${editorState.projectID}_extramask.png`, {
-          type: "image/png",
-        });
-        saveImageToFirebaseStorage("imagePos", "eraser", file);
-        console.log("Extracting image...", file);
-      }, "image/png");
-      saveCanvas.remove();
+          type: 'image/png',
+        })
+        saveImageToFirebaseStorage('imagePos', 'eraser', file)
+        console.log('Extracting image...', file)
+      }, 'image/png')
+      saveCanvas.remove()
       // editorState.refs.ctxRef.current.clearRect(
       //   0,
       //   0,
@@ -290,67 +303,67 @@ const Editor: NextPage<{
       //   canvas.height
       //   );
       // canvas.style.display ="block";
-    };
+    }
 
-    let image = new Image();
-    image.crossOrigin = "anonymous";
-    image.src = canvas.toDataURL("image/png", 1.0);
+    let image = new Image()
+    image.crossOrigin = 'anonymous'
+    image.src = canvas.toDataURL('image/png', 1.0)
     image.onload = () => {
-      let np = require("numjs");
-      let img = np.images.read(image);
-      img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1);
+      let np = require('numjs')
+      let img = np.images.read(image)
+      img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1)
       if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
-        const img2 = new Image();
-        img2.crossOrigin = "anonymous";
-        img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser;
+        const img2 = new Image()
+        img2.crossOrigin = 'anonymous'
+        img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser
         img2.onload = () => {
-          let image2 = np.images.read(img2);
+          let image2 = np.images.read(img2)
           image2 = np
             .subtract(image2, np.ones(img.shape).multiply(255))
-            .multiply(-1);
-          image2 = np.subtract(image2, img).multiply(-1);
-          image2 = np.clip(image2, 0, 255);
-          let imgContainer = document.createElement("canvas");
-          imgContainer.width = image2.shape[1];
-          imgContainer.height = image2.shape[0];
-          np.images.save(image2, imgContainer);
-          console.log("on load");
-          uploadToFirebase(imgContainer);
-        };
+            .multiply(-1)
+          image2 = np.subtract(image2, img).multiply(-1)
+          image2 = np.clip(image2, 0, 255)
+          let imgContainer = document.createElement('canvas')
+          imgContainer.width = image2.shape[1]
+          imgContainer.height = image2.shape[0]
+          np.images.save(image2, imgContainer)
+          console.log('on load')
+          uploadToFirebase(imgContainer)
+        }
       } else {
-        let imgContainer = document.createElement("canvas");
-        imgContainer.width = img.shape[1];
-        imgContainer.height = img.shape[0];
-        np.images.save(img, imgContainer);
-        uploadToFirebase(imgContainer);
+        let imgContainer = document.createElement('canvas')
+        imgContainer.width = img.shape[1]
+        imgContainer.height = img.shape[0]
+        np.images.save(img, imgContainer)
+        uploadToFirebase(imgContainer)
       }
-    };
-  };
+    }
+  }
 
   // Function for ending the drawing
   const onEndDrawing = () => {
-    editorState.refs.ctxRef.current.closePath();
-    extractCanvasImageAndUpload();
-    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false });
-  };
+    editorState.refs.ctxRef.current.closePath()
+    extractCanvasImageAndUpload()
+    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false })
+  }
 
   const onDraw = (e: any) => {
     if (!editorState.drawing.isDrawing) {
-      return;
+      return
     }
     console.log(
-      "Drawing: ",
+      'Drawing: ',
       editorState.drawing.isDrawing,
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
-    );
+    )
     editorState.refs.ctxRef.current.lineTo(
       e.nativeEvent.offsetX,
       e.nativeEvent.offsetY
-    );
+    )
 
-    editorState.refs.ctxRef.current.stroke();
-  };
+    editorState.refs.ctxRef.current.stroke()
+  }
 
   const setFirebaseState = (
     key1: any,
@@ -359,232 +372,239 @@ const Editor: NextPage<{
     selected?: boolean,
     value?: boolean | string
   ) => {
-    let temp = Object.assign({}, editorState.FIREBASE_STATE);
+    let temp = Object.assign({}, editorState.FIREBASE_STATE)
     if (key2 && value) {
-      if (typeof value === "string") {
-        temp[key1].options[key2][value] = data;
+      if (typeof value === 'string') {
+        temp[key1].options[key2][value] = data
       } else {
-        temp[key1].options[key2].value = data;
+        temp[key1].options[key2].value = data
       }
     } else if (key2) {
-      temp[key1].options[key2] = data;
+      temp[key1].options[key2] = data
     } else if (selected) {
-      temp[key1].selected = data;
+      temp[key1].selected = data
     } else {
-      temp[key1] = data;
+      temp[key1] = data
     }
-    dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp });
-  };
+    dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp })
+  }
 
   const updateImagePosition = (left: string, top: string) => {
-    setFirebaseState("imagePos", "position", top, false, "top");
-    setFirebaseState("imagePos", "position", left, false, "left");
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  };
+    setFirebaseState('imagePos', 'position', top, false, 'top')
+    setFirebaseState('imagePos', 'position', left, false, 'left')
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
 
   const onImageRotate = () => {
     setFirebaseState(
-      "imagePos",
-      "rotate",
+      'imagePos',
+      'rotate',
       !editorState.FIREBASE_STATE.imagePos.options.rotate
-    );
+    )
     dispatch({
       type: ACTIONS.SET_IMAGE_ROTATE,
       payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
-    });
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  };
+    })
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
 
   const onImageResize = (value: number | boolean) => {
     if (value === true) {
-      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true });
-      return;
+      dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
+      return
     }
-    setFirebaseState("imagePos", "scale", value, false, true);
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  };
+    setFirebaseState('imagePos', 'scale', value, false, true)
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
 
   useEffect(() => {
     // Remove on drag listener
     if (imageContainerRef.current && editorState?.isMovingActive === false) {
-      dragElement(imageContainerRef.current, true);
+      dragElement(imageContainerRef.current, true)
     }
-  }, [editorState.isMovingActive]);
+  }, [editorState.isMovingActive])
 
   const onImageDragActivated = (reset?: any) => {
     if (editorState.isMovingActive && imageContainerRef.current) {
       if (reset) {
-        updateImagePosition("0px", "0px");
-        dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
-        dragElement(imageContainerRef.current, true);
-        return;
+        updateImagePosition('0px', '0px')
+        dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
+        dragElement(imageContainerRef.current, true)
+        return
       }
-      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false });
-      dragElement(imageContainerRef.current, true);
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false })
+      dragElement(imageContainerRef.current, true)
     } else {
-      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true });
-      dragElement(imageContainerRef.current);
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true })
+      dragElement(imageContainerRef.current)
     }
-  };
+  }
   function dragElement(elmnt: any, cancel?: boolean) {
     if (cancel) {
-      elmnt.onmousedown = () => {};
-      elmnt.ontouchstart = () => {};
-      return;
+      elmnt.onmousedown = () => {}
+      elmnt.ontouchstart = () => {}
+      return
     }
     var pos1 = 0,
       pos2 = 0,
       pos3 = 0,
-      pos4 = 0;
-    console.log("Element: ", elmnt);
-    elmnt.onmousedown = dragMouseDown;
+      pos4 = 0
+    console.log('Element: ', elmnt)
+    elmnt.onmousedown = dragMouseDown
     elmnt.addEventListener(
-      "touchstart",
+      'touchstart',
       (e: any) => {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        dragMouseDown(e);
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        dragMouseDown(e)
       },
       { passive: false }
-    );
+    )
 
     function dragMouseDown(e: any) {
-      e = e || window.event;
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e = e || window.event
+      e.preventDefault()
+      e.stopImmediatePropagation()
       // get the mouse cursor position at startup:
-      pos3 = e.clientX;
-      pos4 = e.clientY;
-      document.onmouseup = closeDragElement;
-      document.ontouchend = closeDragElement;
+      pos3 = e.clientX
+      pos4 = e.clientY
+      document.onmouseup = closeDragElement
+      document.ontouchend = closeDragElement
       // call a function whenever the cursor moves:
-      document.onmousemove = elementDrag;
-      document.ontouchmove = elementDrag;
-      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true });
+      document.onmousemove = elementDrag
+      document.ontouchmove = elementDrag
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true })
     }
 
     function elementDrag(e: any) {
-      e = e || window.event;
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e = e || window.event
+      e.preventDefault()
+      e.stopImmediatePropagation()
       // calculate the new cursor position:
-      if (e.type === "touchmove") {
-        pos1 = pos3 - e.touches[0].clientX;
-        pos2 = pos4 - e.touches[0].clientY;
-        pos3 = e.touches[0].clientX;
-        pos4 = e.touches[0].clientY;
+      if (e.type === 'touchmove') {
+        pos1 = pos3 - e.touches[0].clientX
+        pos2 = pos4 - e.touches[0].clientY
+        pos3 = e.touches[0].clientX
+        pos4 = e.touches[0].clientY
       } else {
-        pos1 = pos3 - e.clientX;
-        pos2 = pos4 - e.clientY;
-        pos3 = e.clientX;
-        pos4 = e.clientY;
+        pos1 = pos3 - e.clientX
+        pos2 = pos4 - e.clientY
+        pos3 = e.clientX
+        pos4 = e.clientY
       }
       // set the element's new position:
-      elmnt.style.top = elmnt.offsetTop - pos2 + "px";
-      elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+      elmnt.style.top = elmnt.offsetTop - pos2 + 'px'
+      elmnt.style.left = elmnt.offsetLeft - pos1 + 'px'
     }
 
     function closeDragElement() {
       // stop moving when mouse button is released:
-      document.onmouseup = null;
-      document.onmousemove = null;
-      document.ontouchend = null;
-      document.ontouchmove = null;
-      updateImagePosition(elmnt.style.left, elmnt.style.top);
-      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false });
+      document.onmouseup = null
+      document.onmousemove = null
+      document.ontouchend = null
+      document.ontouchmove = null
+      updateImagePosition(elmnt.style.left, elmnt.style.top)
+      dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
     }
   }
 
   const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
     if (e) {
-      const file = e;
-      saveImageToFirebaseStorage(key, indexc, file);
+      const file = e
+      saveImageToFirebaseStorage(key, indexc, file)
     }
-  };
+  }
 
   const onDropdownSelectionChange = (key: string, indexc: string) => {
-    setFirebaseState(key, null, indexc, true);
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  };
+    setFirebaseState(key, null, indexc, true)
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
 
   const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
-    setFirebaseState(key, null, indexc, true);
-    if (key === "segmentation" || key === "style") {
-      await getServerSideContent(key, indexc);
+    setFirebaseState(key, null, indexc, true)
+    if (key === 'segmentation' || key === 'style') {
+      await getServerSideContent(key, indexc)
     }
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE);
-  };
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
-    await setDoc(doc(getDB(true), "userEditorSettings", id), state);
-  };
+    await setDoc(doc(getDB(true), 'userEditorSettings', id), state)
+  }
 
   const getOrigImageFromID = async () => {
     const response = await fetch(
-      editorState.FIREBASE_STATE["style"].options["none"]
-    );
+      editorState.FIREBASE_STATE['style'].options['none']
+    )
     // here image is url/location of image
-    const blob = await response.blob();
-    const file = new File([blob], "image.jpg", { type: blob.type });
-    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file });
-  };
+    const blob = await response.blob()
+    const file = new File([blob], 'image.jpg', { type: blob.type })
+    dispatch({ type: ACTIONS.SET_ORIGINAL_IMAGE_FILE, payload: file })
+  }
 
   const addToCart = async (email?: string) => {
-    const id = editorState.projectID;
+    const id = editorState.projectID
     if (!cartID || (cartID && cartCount === 0)) {
-      console.log("Create new cart");
-      let obj: any = {};
-      obj[id] = id;
-      dispatchRedux(createCart(obj));
+      console.log('Create new cart')
+      let obj: any = {}
+      obj[id] = id
+      dispatchRedux(createCart(obj))
     } else {
-      console.log("add to cart", cartID);
-      dispatchRedux(addItemToCart(cartID, id));
+      console.log('add to cart', cartID)
+      dispatchRedux(addItemToCart(cartID, id))
     }
     if (email) {
-      let formData = new FormData();
-      formData.append("email", email);
-      await axios.post("/api/set_reminder", formData);
+      let formData = new FormData()
+      formData.append('email', email)
+      await axios.post('/api/set_reminder', formData)
     }
-  };
+  }
 
   const showEmailSignupModal = () => {
-    setShowEmailModal(true);
-  };
+    setShowEmailModal(true)
+  }
 
   const onSubmit = async (data: any) => {
-    console.log("Add to cart with email");
-    setShowEmailModal(false);
-    addToCart(data.email);
-  };
+    console.log('Add to cart with email')
+    setShowEmailModal(false)
+    axios
+      .get('/api/get_composition_thumbnail/' + editorState.projectID)
+      .then((res: any) => {
+        console.log('Thumbnail', res.data.resurl)
+        setShowThumbnailModal(true)
+        setThumbnailURL(res.data.resurl)
+        addToCart(data.email)
+      })
+  }
 
   useEffect(() => {
     if (fromCookie) {
-      getOrigImageFromID();
-      return;
+      getOrigImageFromID()
+      return
     }
 
     // create id for the new project
-    const id = uuidv1() + "_" + router.query.id;
-    dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id });
-    console.log("editorState", editorState);
+    const id = uuidv1() + '_' + router.query.id
+    dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
+    console.log('editorState', editorState)
     // save the project settings in the firestore
-    saveUserStateToFirebase(id, editorSettings);
-  }, []);
+    saveUserStateToFirebase(id, editorSettings)
+  }, [])
 
   return (
     <div
       className={styles.container}
       style={{
-        flexDirection: isDesktop ? "row" : "column",
-        height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : "auto",
+        flexDirection: isDesktop ? 'row' : 'column',
+        height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : 'auto',
       }}
     >
       <EditorComponent
         editorState={editorState}
         mode={
           (router.query.projectID
-            ? (router.query.projectID as string).split("_")[1]
+            ? (router.query.projectID as string).split('_')[1]
             : router.query.id) as EditorMode
         }
         fromProject={fromCookie ? true : false}
@@ -618,6 +638,35 @@ const Editor: NextPage<{
         addToCart={() => addToCart()}
         saveForLaterCallback={showEmailSignupModal}
       />
+      {
+        //Thumbnail modal
+      }
+      <Modal
+        size="sm"
+        aria-labelledby="contained-modal-title-vcenter"
+        centered
+        show={showThumbnailModal}
+      >
+        <Modal.Header closeButton>
+          <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <ImageNext
+            src={thumbnailURL}
+            width={500}
+            height={500}
+            placeholder="blur"
+            blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
+            onError={() => console.log('Could not load thumbnail')}
+          />
+          <Button type="secondary" onClick={() => setShowEmailModal(false)}>
+            Close
+          </Button>
+        </Modal.Body>
+      </Modal>
+      {
+        //Email modal
+      }
       <Modal
         size="sm"
         aria-labelledby="contained-modal-title-vcenter"
@@ -631,23 +680,23 @@ const Editor: NextPage<{
         </Modal.Header>
         <Modal.Body>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div style={{ display: "flex" }}>
+            <div style={{ display: 'flex' }}>
               <input
                 placeholder="Enter email"
                 style={{
-                  borderRadius: "5px",
-                  height: "40px",
-                  padding: "10px",
-                  boxSizing: "border-box",
-                  margin: "auto",
-                  border: "1px solid rgb(140,140,140)",
+                  borderRadius: '5px',
+                  height: '40px',
+                  padding: '10px',
+                  boxSizing: 'border-box',
+                  margin: 'auto',
+                  border: '1px solid rgb(140,140,140)',
                 }}
                 id="email"
-                {...register("email", {
-                  required: "required",
+                {...register('email', {
+                  required: 'required',
                   pattern: {
                     value: /\S+@\S+\.\S+/,
-                    message: "Entered value does not match email format",
+                    message: 'Entered value does not match email format',
                   },
                 })}
                 type="email"
@@ -662,55 +711,55 @@ const Editor: NextPage<{
         </Modal.Body>
       </Modal>
     </div>
-  );
-};
+  )
+}
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const { id, projectID, locale } = context.query;
-  createFirebaseApp();
+  const { id, projectID, locale } = context.query
+  createFirebaseApp()
 
-  let docRef: any = null;
+  let docRef: any = null
 
   if (projectID) {
     // project exists, get it from firestore
-    docRef = doc(getDB(), "userEditorSettings", projectID as string);
+    docRef = doc(getDB(), 'userEditorSettings', projectID as string)
   } else {
     // project needst to be initiated
 
     // TODO: Fetch the values from firestore
-    const modes: Array<string> = ["bg", "text"];
+    const modes: Array<string> = ['bg', 'text']
     if (!modes.includes(id as string)) {
       return {
         notFound: true,
-      };
+      }
     }
-    docRef = doc(getDB(), "defaultEditorSettings", id as string);
+    docRef = doc(getDB(), 'defaultEditorSettings', id as string)
   }
   if (!docRef) {
     return {
       notFound: true,
-    };
+    }
   }
 
-  const docSnap = await getDoc(docRef);
+  const docSnap = await getDoc(docRef)
 
   if (!docSnap.exists()) {
     return {
       notFound: true,
-    };
+    }
   }
 
   // If everything is fine get the locales
   const messages = await getDoc(
-    doc(getDB(), "locales", locale ? (locale as string) : "en")
-  );
+    doc(getDB(), 'locales', locale ? (locale as string) : 'en')
+  )
   if (!messages.exists()) {
     return {
       notFound: true,
-    };
+    }
   }
-  const loc = messages.data();
-  console.log("messages", messages.data());
+  const loc = messages.data()
+  console.log('messages', messages.data())
 
   return {
     props: {
@@ -718,7 +767,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       fromCookie: projectID ? projectID : false,
       loc,
     }, // will be passed to the page component as props
-  };
+  }
 }
 
-export default Editor;
+export default Editor
