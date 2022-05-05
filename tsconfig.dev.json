@@ -1,6 +1,5 @@
 {
   "include": [
-    ".eslintrc.json"
+    // ".eslintrc.json"
   ]
 }
-

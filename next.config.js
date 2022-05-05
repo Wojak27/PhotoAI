@@ -5,19 +5,23 @@ const path = require('path')
 const securityHeaders = [
   {
     key: 'Referrer-Policy',
-    value: 'origin-when-cross-origin'
-  }
-
+    value: 'origin-when-cross-origin',
+  },
 ]
 
 const nextConfig = {
+  eslint: {
+    // Warning: This allows production builds to successfully complete even if
+    // your project has ESLint errors.
+    ignoreDuringBuilds: true,
+  },
   reactStrictMode: false,
   sassOptions: {
-    includePaths: [path.join(__dirname, "styles")],
+    includePaths: [path.join(__dirname, 'styles')],
   },
   i18n: {
     locales: ['en', 'se'],
-    defaultLocale: 'en'
+    defaultLocale: 'en',
   },
   domains: [
     {
@@ -41,19 +45,23 @@ const nextConfig = {
       },
       {
         source: '/localstorage/:path*',
-        destination: 'http://'+'localhost' + ':9199/:path*',
+        destination: 'http://' + 'localhost' + ':9199/:path*',
       },
       {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
-        destination: 'https://storage.googleapis.com/autoart-791ec.appspot.com/:path*',
+        destination:
+          'https://storage.googleapis.com/autoart-791ec.appspot.com/:path*',
       },
       {
         source: '/api/:path*',
-        destination: process.env.NEXT_PUBLIC_FIREBASE_BACKEND_URL + '/:path*'
-      }
+        destination: process.env.NEXT_PUBLIC_FIREBASE_BACKEND_URL + '/:path*',
+      },
     ]
   },
-};
+  images: {
+    domains: ['www.google.com', 'cdn.pixabay.com', 'www.pixabay.com'],
+  },
+}
 
 module.exports = nextConfig

@@ -1,50 +1,57 @@
-import React, { FC, useState } from "react";
-import style from "../../styles/ArtsifaiDesign.module.scss";
-import { ButtonType } from "./types";
+import React, { FC, useState } from 'react'
+import style from '../../styles/ArtsifaiDesign.module.scss'
+import { ButtonType } from './types'
 
-export const Button: FC<{ children: any; onClick: Function; type?:ButtonType}> = ({
+export const Button: FC<{
+  children: any
+  onClick: Function
+  type?: ButtonType
+  round?: boolean
+  size?: number
+}> = ({
   children,
   onClick,
-  type="primary",
+  type = 'primary',
+  round = false,
+  size = 20,
   ...props
 }) => {
-
-const [mouseOver, setMouseOver] = useState(false);
-const getButtonBackgroundColor = (type:ButtonType) => {
+  const [mouseOver, setMouseOver] = useState(false)
+  const getButtonBackgroundColor = (type: ButtonType) => {
     switch (type) {
-        case "primary":
-            return mouseOver ? style.colorPrimaryHover : style.colorPrimary;
-        case "secondary":
-            return mouseOver ? style.colorSecondaryHover : style.colorSecondary;
-        case "danger":
-            return mouseOver ? style.colorDangerHover : style.colorDanger;
-        case "success":
-            return mouseOver ? style.colorSuccessHover : style.colorSuccess;
-        case "warning":
-            return mouseOver ? style.colorWarningHover : style.colorWarning;
-        case "info":
-            return mouseOver ? style.colorInfoHover : style.colorInfo;
-        case "light":
-            return mouseOver ? style.colorLightHover : style.colorLight;
-        case "danger-light":
-            return "transparent";
-        default:
-            return style.colorPrimary;
+      case 'primary':
+        return mouseOver ? style.colorPrimaryHover : style.colorPrimary
+      case 'secondary':
+        return mouseOver ? style.colorSecondaryHover : style.colorSecondary
+      case 'danger':
+        return mouseOver ? style.colorDangerHover : style.colorDanger
+      case 'success':
+        return mouseOver ? style.colorSuccessHover : style.colorSuccess
+      case 'warning':
+        return mouseOver ? style.colorWarningHover : style.colorWarning
+      case 'info':
+        return mouseOver ? style.colorInfoHover : style.colorInfo
+      case 'light':
+        return mouseOver ? style.colorLightHover : style.colorLight
+      case 'danger-light':
+        return 'transparent'
+      default:
+        return style.colorPrimary
     }
-}
+  }
 
-const getButtonTextColor = (type:ButtonType) => {
+  const getButtonTextColor = (type: ButtonType) => {
     switch (type) {
-        case "secondary":
-            return "gray";
-        case "light":
-            return style.colorTitle;
-        case "danger-light":
-            return style.colorDanger;
-        default:
-            return style.colorSecondary;
+      case 'secondary':
+        return 'gray'
+      case 'light':
+        return style.colorTitle
+      case 'danger-light':
+        return style.colorDanger
+      default:
+        return style.colorSecondary
     }
-}
+  }
 
   return (
     <div
@@ -52,18 +59,19 @@ const getButtonTextColor = (type:ButtonType) => {
       style={{
         backgroundColor: getButtonBackgroundColor(type),
         color: getButtonTextColor(type),
+        borderRadius: round ? size : '4px',
+        fontSize: size,
       }}
       onMouseOver={() => {
-          setMouseOver(true);
-        }}
-        onMouseOut={() => {
-            setMouseOver(false);
-        }}
-      onClick={()=>onClick()}
+        setMouseOver(true)
+      }}
+      onMouseOut={() => {
+        setMouseOver(false)
+      }}
+      onClick={() => onClick()}
       {...props}
     >
       {children}
     </div>
-  );
-};
-
+  )
+}

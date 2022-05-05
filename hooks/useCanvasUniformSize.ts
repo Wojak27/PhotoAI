@@ -2,10 +2,11 @@ import { useWindowSize } from './useWindowSize'
 import useMediaQuery from '../hooks/mediaquery'
 import styles from '../styles/Editor.module.scss'
 
-interface CanvasUnits {
+export type CanvasUnits = {
   canvasWidth: number
   canvasHeight: number
   canvasUnit: number
+  canvasAspectRatio: number
 }
 
 export default function useCanvasUniformSize(
@@ -205,5 +206,6 @@ export default function useCanvasUniformSize(
       isWidth1 && isWidth2
         ? (canvasWidth as number) / 100
         : (canvasHeight as number) / 100,
+    canvasAspectRatio: canvasAspectRatio,
   }
 }

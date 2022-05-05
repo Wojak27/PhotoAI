@@ -1,4 +1,4 @@
-@import "artsifai_design_variables";
+@import 'artsifai_design_variables';
 
 :export {
   colorPrimary: $color-primary;
@@ -27,30 +27,30 @@
   margin-bottom: 1em;
   background-color: rgb(250, 250, 250);
   padding: 10px;
-  box-shadow: 0px 4px 7px -3px rgba(0,0,0,0.3);
-  .extra{
+  box-shadow: 0px 4px 7px -3px rgba(0, 0, 0, 0.3);
+  .extra {
     display: grid;
     place-items: center;
     border-radius: $border-radius;
   }
-  .meta{
-      margin-left: 20px;
+  .meta {
+    margin-left: 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+    .actionHolder {
       display: flex;
-      flex-direction: column;
-      height: 100%;
-      justify-content: space-between;
-      .actionHolder{
-          display:flex;
-          flex-direction: row;
-          justify-content: flex-end;
-          gap:5px;
-      }
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: 5px;
+    }
 
-      .title{
-          font-weight: 600;
-          font-size: large;
-          color: $color-title;
-      }
+    .title {
+      font-weight: 600;
+      font-size: large;
+      color: $color-title;
+    }
   }
 }
 
@@ -58,10 +58,15 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: $button-radius;
-  padding: 7px 12px;
+  padding: 7px 20px;
   font-size: 1em;
-  font-weight: bold;
   cursor: pointer;
   width: fit-content;
+  transition: linear 0.2s;
+  box-shadow: none;
+}
+
+.button:hover {
+  transform: translateY(-5px);
+  box-shadow: 0px 5px 30px 5px rgba(0, 0, 0, 0.3);
 }
