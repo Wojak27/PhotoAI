@@ -8,6 +8,7 @@ import image2 from '../images/image2.jpeg'
 import image3 from '../images/image3.jpeg'
 import image4 from '../images/image4.jpeg'
 import Image from 'next/image'
+import {useRouter} from 'next/router'
 import useMediaQuery from 'hooks/mediaquery'
 import { Autoplay, Pagination, Navigation } from 'swiper'
 // Import Swiper React components
@@ -115,6 +116,7 @@ const TextSection: React.FC<{
   backgroundColor?: string
   color?: string
 }> = ({ text, backgroundColor, color }) => {
+  const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
   return (
     <div
@@ -132,8 +134,8 @@ const TextSection: React.FC<{
     >
         <div className={styles.sectionText}>{text}</div>
 
-      <div className={styles.sectionImage} data-text="Go to editor">
-        <div className={styles.sectionImg}>
+      <div className={styles.sectionImage} data-text="Go to editor" onClick={()=>{router.push("/edit/bg")}}>
+        <div className={styles.sectionImg} >
         <img
           src={
             'https://cdn.pixabay.com/photo/2017/03/06/17/29/john-lennon-wall-2122078_960_720.jpg'
