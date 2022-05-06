@@ -51,8 +51,10 @@ const Midsection: React.FC<{}> = () => {
   }
 
   return (
+    <div style={{paddingTop:"80px"}}>
+      
     <Swiper
-      style={{ maxHeight: '80vh', color: 'white' }}
+      style={{ maxHeight: '80vh', color: 'white', paddingTop:"0px" }}
       spaceBetween={0}
       centeredSlides={true}
       loop={true}
@@ -108,6 +110,7 @@ const Midsection: React.FC<{}> = () => {
         />
       </SwiperSlide>
     </Swiper>
+    </div>
   )
 }
 
@@ -132,7 +135,7 @@ const TextSection: React.FC<{
         gap: '100px',
       }}
     >
-        <div className={styles.sectionText}>{text}</div>
+      <div className={styles.sectionText}>{text}</div>
 
       <div className={styles.sectionImage} data-text="Go to editor" onClick={()=>{router.push("/edit/bg")}}>
         <div className={styles.sectionImg} >
