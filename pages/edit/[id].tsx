@@ -552,7 +552,7 @@ const Editor: NextPage<{
       dispatchRedux(createCart(obj))
     } else {
       console.log('add to cart', cartID)
-      dispatchRedux(addItemToCart(cartID, id))
+      dispatchRedux(addItemToCart(cartID, id, thumbnailURL))
     }
     if (email) {
       let formData = new FormData()
@@ -572,8 +572,10 @@ const Editor: NextPage<{
       .get('/api/get_composition_thumbnail/' + editorState.projectID)
       .then((res: any) => {
         console.log('Thumbnail', res.data.resurl)
-        setShowThumbnailModal(true)
         setThumbnailURL(res.data.resurl)
+        setShowThumbnailModal(true)
+        setFirebaseState('thumbnail',false, res.data.resurl)
+        saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
         addToCart(data.email)
       })
   }
@@ -596,8 +598,9 @@ const Editor: NextPage<{
     <div
       className={styles.container}
       style={{
+        paddingTop:"80px",
         flexDirection: isDesktop ? 'row' : 'column',
-        height: isDesktop ? `calc(100vh - ${styles.headerHeight})` : 'auto',
+        height: isDesktop ? `100vh` : 'auto',
       }}
     >
       <EditorComponent
@@ -642,7 +645,7 @@ const Editor: NextPage<{
         //Thumbnail modal
       }
       <Modal
-        size="sm"
+        size="lg"
         aria-labelledby="contained-modal-title-vcenter"
         centered
         show={showThumbnailModal}
@@ -651,18 +654,25 @@ const Editor: NextPage<{
           <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
         </Modal.Header>
         <Modal.Body>
+          <div style={{display:"flex", alignItems:"center", width:"100%", height:"500px"}}>
           <ImageNext
             src={thumbnailURL}
             width={500}
             height={500}
+            layout="fill"
+            objectFit='contain'
             placeholder="blur"
             blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
             onError={() => console.log('Could not load thumbnail')}
           />
-          <Button type="secondary" onClick={() => setShowEmailModal(false)}>
+
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button type="secondary" onClick={() => setShowThumbnailModal(false)}>
             Close
           </Button>
-        </Modal.Body>
+          </Modal.Footer>
       </Modal>
       {
         //Email modal

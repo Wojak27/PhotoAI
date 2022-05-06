@@ -18,6 +18,14 @@
   borderRadius: $border-radius;
   buttonRadius: $button-radius;
 }
+@media screen and (max-width: 768px){
+  .listItem{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-self: center;
+  }
+}
 
 .listItem {
   display: grid;

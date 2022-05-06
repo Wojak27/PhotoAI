@@ -28,7 +28,7 @@ $transition-delay: 1s;
 
 .container {
   width: 100%;
-  height: calc(100vh - $header-height);
+  height: 100vh;
   min-height: 500px;
   min-width: 300px;
   display: flex;

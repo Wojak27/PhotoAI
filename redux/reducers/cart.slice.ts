@@ -11,6 +11,7 @@ export default function cartReducer(state = initialState, action: any) {
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
+        thumbnailURL: action.thumbnailURL,
       }
     case ACTION_CART.REMOVE_ITEM:
        return {
@@ -57,7 +58,7 @@ export const fetchCartItems = (cartID?:string) => async (dispatch: any, getState
   dispatch({ type: ACTION_CART.LOAD_CART, payload: {items: response.data.items, cartID: cartID} });
 }
 
-export const addItemToCart = (cartID:string, item:any) => async (dispatch: any, getState: any) => {
+export const addItemToCart = (cartID:string, item:any, thumbnailURL:any) => async (dispatch: any, getState: any) => {
   // TODO: save the cart state in the cookie
   const formData = new FormData();
   formData.append("item", item);
@@ -67,7 +68,7 @@ export const addItemToCart = (cartID:string, item:any) => async (dispatch: any, 
   }else{
     const resItems = response.data.items;
     console.log("addItemToCart: ", response.data);
-    dispatch({ type: ACTION_CART.ADD_ITEM, payload: resItems });
+    dispatch({ type: ACTION_CART.ADD_ITEM, payload: {...resItems, thumbnailURL} });
   }
 }
 

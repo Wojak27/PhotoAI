@@ -72,9 +72,11 @@ const Cart: NextPage = () => {
         display: "grid",
         placeItems: "center",
         marginBottom: "50px",
+        minHeight: "100vh",
+        paddingTop:"80px"
       }}
     >
-      <div style={{ maxWidth: "1000px", minWidth: "300px" }}>
+      <div style={{ maxWidth: "1000px", minWidth: "200px" }}>
         {cartCount > 0 && (
           <div className={style.header}>
             <span className={style.title}>Din kundvagn</span>
@@ -125,7 +127,7 @@ const Cart: NextPage = () => {
                   <img
                     width={272}
                     alt="logo"
-                    src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png"
+                    src={item.thumbnailURL}
                   />
                 }
                 title={item}

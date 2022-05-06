@@ -198,7 +198,7 @@ const PresentationGallery: React.FC<{}> = () => {
         }}
         className={styles.headerGallery}
       >
-        Explore compositions
+        Explore our compositions
       </div>
       <div className={styles.galleryRow}>
         <div className="col-xs-4 col-md-3">
