@@ -74,7 +74,7 @@ const Cart: NextPage = () => {
         marginBottom: "50px",
       }}
     >
-      <div style={{ maxWidth: "1000px", minWidth: "700px" }}>
+      <div style={{ maxWidth: "1000px", minWidth: "300px" }}>
         {cartCount > 0 && (
           <div className={style.header}>
             <span className={style.title}>Din kundvagn</span>
