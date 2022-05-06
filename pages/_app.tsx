@@ -22,7 +22,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         <Provider store={store}>
           <Layout>
             <NextNProgress />
-            <Component {...pageProps} />
+            <Component {...pageProps}/>
           </Layout>
         </Provider>
       </CookiesProvider>

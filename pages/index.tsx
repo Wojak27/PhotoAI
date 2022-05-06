@@ -30,7 +30,7 @@ const Creation: NextPage = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main>
+      <main style={{paddingTop:"80px"}}>
         <Midsection />
         <TextSection
           text={'Make your own'}
@@ -51,8 +51,6 @@ const Midsection: React.FC<{}> = () => {
   }
 
   return (
-    <div style={{paddingTop:"80px"}}>
-      
     <Swiper
       style={{ maxHeight: '80vh', color: 'white', paddingTop:"0px" }}
       spaceBetween={0}
@@ -110,7 +108,6 @@ const Midsection: React.FC<{}> = () => {
         />
       </SwiperSlide>
     </Swiper>
-    </div>
   )
 }
 
