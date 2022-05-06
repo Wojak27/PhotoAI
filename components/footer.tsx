@@ -5,7 +5,10 @@ export default function Footer() {
   return (
     <div className={style.footerContainer}>
       <div className={style.headerFooter}>
-        <h1>Artsy</h1>
+        <div className={style.footerLeft}>
+        <img src={"logo.jpeg"} height={50} width={100}/>
+        <h1>Artsifai</h1>
+        </div>
         <div className={style.searchContainer}>
           <input type="text" placeholder="Search" className={style.search} />
           <div className={style.buttonContainer}>

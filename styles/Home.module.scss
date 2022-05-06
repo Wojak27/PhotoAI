@@ -15,6 +15,51 @@
   background-color: #303c57;
 }
 
+@media screen and (max-width: 768px) {
+  .sectionImage{
+    background: none;
+    padding-bottom: 20px;
+  }
+  .sectionImage:hover::after{
+    display: none;
+  }
+  .sectionImage::after{
+    display: none;
+  }
+  .sectionImage:hover{
+    transform: none;
+  }
+  .sectionText{
+    background: none;
+    text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .textSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap:100px;
+    height: 100vh;
+    font-size: 35px !important;
+    margin-bottom: 100px;
+
+  } 
+  .sectionImage{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap:20px;
+    box-shadow: none !important;
+  }
+  .sectionImg{
+  box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
+  }
+}
+
 .sectionImage {
   cursor: pointer;
   position: relative;
@@ -23,6 +68,7 @@
   border-radius: 5px;
   overflow: hidden;
 }
+
 
 .headerGallery {
   display: grid;
@@ -111,6 +157,12 @@
   position: relative;
 }
 
+@media screen and (max-width: 768px) {
+  .imageContainer{
+    padding: 5px !important;
+  }
+}
+
 .imageContainer {
   position: relative;
   display: grid;
@@ -131,7 +183,20 @@
   box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
 }
 
+@media screen and (max-width: 768px) {
+  .imageContainer {
+    padding: 5px !important;
+  }
+  .galleryContainer{
+    padding: 10px !important;
+  }
+}
+
 .galleryContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100vw;
   box-sizing: border-box;
 }
@@ -143,6 +208,28 @@
   box-sizing: border-box;
 }
 
+@media  screen and (max-width: 768px) {
+  .imageContainer:hover::after {
+    display: none !important;
+  }
+}
+@media screen and (max-width: 768px) {
+  .imageContainer::before {
+    content: none;
+  }
+  .imageContainer::after {
+    content: none
+  }
+  .galleryContainer{
+    padding: 10px !important;
+  }
+  .imageContainer::after:hover {
+    opacity: 0;
+  }
+  .imageContainer::before:hover {
+  opacity: 0;
+}
+}
 .imageContainer::before {
   position: absolute;
   content: attr(data-text);

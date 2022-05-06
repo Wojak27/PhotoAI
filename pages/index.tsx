@@ -18,6 +18,7 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
 import { Button } from '@components/artsifai_design'
+import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 
 const Creation: NextPage = () => {
   return (
@@ -114,6 +115,7 @@ const TextSection: React.FC<{
   backgroundColor?: string
   color?: string
 }> = ({ text, backgroundColor, color }) => {
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   return (
     <div
       className={styles.textSection}
@@ -128,8 +130,10 @@ const TextSection: React.FC<{
         gap: '100px',
       }}
     >
-      {text}
+        <div className={styles.sectionText}>{text}</div>
+
       <div className={styles.sectionImage} data-text="Go to editor">
+        <div className={styles.sectionImg}>
         <img
           src={
             'https://cdn.pixabay.com/photo/2017/03/06/17/29/john-lennon-wall-2122078_960_720.jpg'
@@ -139,14 +143,20 @@ const TextSection: React.FC<{
           }}
           height={300}
           width={225}
-        />
+          />
+        </div>
+          {!isDesktop && (
+            <Button type="success" size={20} onClick={() => {}} round={true}>
+              Go to editor
+            </Button>
+          )}
       </div>
-    </div>
+      </div>
   )
 }
 
 const PresentationGallery: React.FC<{}> = () => {
-  const isDesktop = useMediaQuery('(min-width: 960px)')
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const firstRow = [
     'https://cdn.pixabay.com/photo/2017/08/08/14/47/belfry-2611575_960_720.jpg',
     'https://cdn.pixabay.com/photo/2017/12/28/16/18/bicycle-3045580_960_720.jpg',

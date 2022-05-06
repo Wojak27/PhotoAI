@@ -10,7 +10,7 @@ import { MenuItem } from 'types/componentTypes'
 import { CloseButton } from 'react-bootstrap'
 
 export default function Navbar() {
-  const isDesktop = useMediaQuery('(min-width: 960px)')
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const cartCount = useSelector((state: any) => state.cart.count)
   const router = useRouter()
   const [visible, setVisible] = useState(false)

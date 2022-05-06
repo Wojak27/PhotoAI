@@ -13,7 +13,7 @@ export default function useCanvasUniformSize(
   editorState?: any,
   firebaseSettings?: any
 ): CanvasUnits {
-  const isDesktop = useMediaQuery('(min-width: 960px)')
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const { width, height } = useWindowSize()
   const editorContainerPadding = 0.05
   const headerHeight = parseInt(styles.headerHeight.replace('px', ''))
