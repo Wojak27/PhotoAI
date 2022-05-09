@@ -65,7 +65,7 @@ export default function useCanvasUniformSize(
       }
     } else {
       cheight =
-        editorState.windowRatio > 1 && !isDesktop
+        editorState?.windowRatio > 1 && !isDesktop
           ? (width || 1) * 0.9 -
             headerHeight -
             2 * editorContainerPadding * (width || 1)
@@ -107,7 +107,7 @@ export default function useCanvasUniformSize(
       }
     } else {
       cwidth =
-        editorState.windowRatio > 1 && !isDesktop
+        editorState?.windowRatio > 1 && !isDesktop
           ? ((width || 1) * 0.9 -
               headerHeight -
               2 * editorContainerPadding * (width || 1)) *
@@ -124,8 +124,8 @@ export default function useCanvasUniformSize(
 
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
 
-  const canvasMinHeight = editorState.windowRatio > 1 ? 300 / canvasAspectRatio : 300;
-  const canvasMinWidth = editorState.windowRatio > 1 ? 300 : 300 * canvasAspectRatio;
+  const canvasMinHeight = editorState?.windowRatio > 1 ? 300 / canvasAspectRatio : 300;
+  const canvasMinWidth = editorState?.windowRatio > 1 ? 300 : 300 * canvasAspectRatio;
 
   console.log(canvasMinWidth, canvasMinHeight)
   console.log(canvasWidth, canvasHeight)
