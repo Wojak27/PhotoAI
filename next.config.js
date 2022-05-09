@@ -60,7 +60,7 @@ const nextConfig = {
     ]
   },
   images: {
-    domains: ['www.google.com', 'cdn.pixabay.com', 'www.pixabay.com', 'storage.googleapis.com'],
+    domains: ['www.google.com','wallup.net', 'cdn.pixabay.com', 'www.pixabay.com', 'storage.googleapis.com'],
   },
 }
 

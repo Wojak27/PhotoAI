@@ -8,7 +8,7 @@ import image2 from '../images/image2.jpeg'
 import image3 from '../images/image3.jpeg'
 import image4 from '../images/image4.jpeg'
 import Image from 'next/image'
-import {useRouter} from 'next/router'
+import { useRouter } from 'next/router'
 import useMediaQuery from 'hooks/mediaquery'
 import { Autoplay, Pagination, Navigation } from 'swiper'
 // Import Swiper React components
@@ -30,10 +30,12 @@ const Creation: NextPage = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main style={{paddingTop:"80px"}}>
+      <main style={{ paddingTop: '80px' }}>
         <Midsection />
         <TextSection
-          text={'Make your own'}
+          text={
+            'Truly customized wall art in trendy styles, find your favorites'
+          }
           backgroundColor={'blue'}
           color={'white'}
         />
@@ -51,63 +53,69 @@ const Midsection: React.FC<{}> = () => {
   }
 
   return (
-    <Swiper
-      style={{ maxHeight: '80vh', color: 'white', paddingTop:"0px" }}
-      spaceBetween={0}
-      centeredSlides={true}
-      loop={true}
-      autoplay={{
-        delay: 4000,
-        disableOnInteraction: false,
+    <div
+      style={{
+        height: '100%',
+        width: '100%',
+        position: 'relative',
       }}
-      pagination={{
-        clickable: true,
-      }}
-      navigation={true}
-      modules={[Autoplay, Pagination, Navigation]}
-      className="mySwiper"
     >
-      <SwiperSlide>
-        <SliderElementContainer
-          imageURL={
-            'https://cdn.pixabay.com/photo/2018/03/30/15/11/deer-3275594_960_720.jpg'
-          }
-          text={'This is a test'}
-        />
-      </SwiperSlide>
-      <SwiperSlide>
-        <SliderElementContainer
-          imageURL={
-            'https://cdn.pixabay.com/photo/2021/08/11/16/06/mountain-6538890_960_720.jpg'
-          }
-          text={'This is a test'}
-        />
-      </SwiperSlide>
-      <SwiperSlide>
-        <SliderElementContainer
-          imageURL={
-            'https://cdn.pixabay.com/photo/2021/04/26/01/39/trees-6207925_960_720.jpg'
-          }
-          text={'This is a test'}
-        />
-      </SwiperSlide>
-      <SwiperSlide>
-        <SliderElementContainer
-          imageURL={
-            'https://cdn.pixabay.com/photo/2017/06/10/22/58/composing-2391033_960_720.jpg'
-          }
-          text={'This is a test'}
-        />
-      </SwiperSlide>
-      <SwiperSlide>
-        <SliderElementContainer
-          imageURL={
-            'https://cdn.pixabay.com/photo/2015/11/03/10/23/watercolor-1020509_960_720.jpg'
-          }
-          text={'This is a test'}
-        />
-      </SwiperSlide>
-    </Swiper>
+      <div
+        style={{
+          position: 'absolute',
+          top: '0px',
+          left: '0px',
+          zIndex: '10',
+          width: '50%',
+          height: '100%',
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'start',
+            fontSize: '30px',
+            alignItems: 'center',
+            gap: '50px',
+            backgroundColor: "rgba(255,255,255,0.7)",
+            padding: "20px",
+            backdropFilter:"blur(10)",
+            borderRadius:"20px",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'Serif',
+              fontWeight:"800"
+            }}
+          >
+            Your photos turned into art
+          </span>
+          <Button type="primary" onClick={() => {}} round={true}>
+            Make your own
+          </Button>
+        </div>
+      </div>
+      <div
+        style={{
+          maxHeight: '80vh',
+          color: 'white',
+          paddingTop: '0px',
+          overflow: 'hidden',
+        }}
+      >
+        <SwiperSlide>
+          <SliderElementContainer
+            imageURL={
+              'https://wallup.net/wp-content/uploads/2019/09/335422-architecture-room-living-room.jpg'
+            }
+          />
+        </SwiperSlide>
+      </div>
+    </div>
   )
 }
 
@@ -124,65 +132,95 @@ const TextSection: React.FC<{
       style={{
         // backgroundColor: backgroundColor ? backgroundColor : 'brown',
         color: color ? color : 'white',
-        fontSize: '4rem',
-        fontFamily: "'Dancing Script', cursive",
-        boxShadow: 'inset 0px 50px 80px black',
+        fontSize: '2rem',
+        fontFamily: 'Safir',
         display: 'flex',
         alignItems: 'center',
         gap: '100px',
       }}
     >
       <div className={styles.sectionText}>{text}</div>
-
-      <div className={styles.sectionImage} data-text="Go to editor" onClick={()=>{router.push("/edit/bg")}}>
-        <div className={styles.sectionImg} >
-        <img
-          src={
-            'https://cdn.pixabay.com/photo/2017/03/06/17/29/john-lennon-wall-2122078_960_720.jpg'
-          }
-          style={{
-            objectFit: 'cover',
-          }}
-          height={300}
-          width={225}
-          />
-        </div>
-          {!isDesktop && (
-            <Button type="success" size={20} onClick={() => {}} round={true}>
-              Go to editor
-            </Button>
-          )}
-      </div>
-      </div>
+    </div>
   )
 }
 
 const PresentationGallery: React.FC<{}> = () => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const firstRow = [
-    'https://cdn.pixabay.com/photo/2017/08/08/14/47/belfry-2611575_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2017/12/28/16/18/bicycle-3045580_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2020/10/14/18/35/sign-post-5655110_960_720.png',
-    'https://cdn.pixabay.com/photo/2015/05/27/15/49/monkey-786858_960_720.png',
+    {
+      price: 'From 70€',
+      src: 'https://cdn.pixabay.com/photo/2017/08/08/14/47/belfry-2611575_960_720.jpg',
+    },
+    {
+      price: 'From 50€',
+      src: 'https://cdn.pixabay.com/photo/2017/12/28/16/18/bicycle-3045580_960_720.jpg',
+    },
+    {
+      price: 'From 70€',
+      src: 'https://cdn.pixabay.com/photo/2020/10/14/18/35/sign-post-5655110_960_720.png',
+    },
+    {
+      price: 'From 40€',
+      src: 'https://cdn.pixabay.com/photo/2015/05/27/15/49/monkey-786858_960_720.png',
+    },
   ]
   const secondRow = [
-    'https://cdn.pixabay.com/photo/2017/08/30/12/45/girl-2696947_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2017/08/25/18/48/watercolor-2681039_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2013/07/25/13/01/stones-167089_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2013/10/09/02/27/lake-192990_960_720.jpg',
+    {
+      price: 'From 60€',
+      src: 'https://cdn.pixabay.com/photo/2017/08/30/12/45/girl-2696947_960_720.jpg',
+    },
+    {
+      price: 'From 50€',
+      src: 'https://cdn.pixabay.com/photo/2017/08/25/18/48/watercolor-2681039_960_720.jpg',
+    },
+    {
+      price: 'From 60€',
+      src: 'https://cdn.pixabay.com/photo/2013/07/25/13/01/stones-167089_960_720.jpg',
+    },
+    {
+      price: 'From 70€',
+      src: 'https://cdn.pixabay.com/photo/2013/10/09/02/27/lake-192990_960_720.jpg',
+    },
   ]
   const thirdRow = [
-    'https://cdn.pixabay.com/photo/2015/10/30/20/13/sunrise-1014712_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2022/04/24/16/06/nature-7153955_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2021/11/12/07/04/china-6788187_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2022/03/08/13/30/fan-7055751_960_720.jpg',
+    {
+      price: 'From 40€',
+      src: 'https://cdn.pixabay.com/photo/2015/10/30/20/13/sunrise-1014712_960_720.jpg',
+    },
+    {
+      price: 'From 40€',
+      src: 'https://cdn.pixabay.com/photo/2022/04/24/16/06/nature-7153955_960_720.jpg',
+    },
+    {
+      price: 'From 50€',
+      src: 'https://cdn.pixabay.com/photo/2021/11/12/07/04/china-6788187_960_720.jpg',
+    },
+    {
+      price: 'From 70€',
+      src: 'https://cdn.pixabay.com/photo/2022/03/08/13/30/fan-7055751_960_720.jpg',
+    },
   ]
   const fourthRow = [
-    'https://cdn.pixabay.com/photo/2014/04/10/11/24/rose-320868_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2015/10/16/19/18/balloon-991680_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2015/06/22/08/37/children-817365_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2022/01/22/16/54/book-6957870_960_720.jpg',
-    'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
+    {
+      price: 'From 50€',
+      src: 'https://cdn.pixabay.com/photo/2014/04/10/11/24/rose-320868_960_720.jpg',
+    },
+    {
+      price: 'From 70€',
+      src: 'https://cdn.pixabay.com/photo/2015/10/16/19/18/balloon-991680_960_720.jpg',
+    },
+    {
+      price: 'From 40€',
+      src: 'https://cdn.pixabay.com/photo/2015/06/22/08/37/children-817365_960_720.jpg',
+    },
+    {
+      price: 'From 80€',
+      src: 'https://cdn.pixabay.com/photo/2022/01/22/16/54/book-6957870_960_720.jpg',
+    },
+    {
+      price: 'From 30€',
+      src: 'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
+    },
   ]
   return (
     <div
@@ -202,44 +240,18 @@ const PresentationGallery: React.FC<{}> = () => {
       </div>
       <div className={styles.galleryRow}>
         <div className="col-xs-4 col-md-3">
-          {firstRow.map((item: string, index) => (
-            <div className={styles.imageContainer} data-text="Make your own">
-              <img
-                src={item}
-                style={{ objectFit: 'contain', width: '100%', height: 'auto' }}
-                loading="lazy"
-              />
-            </div>
-          ))}
-        </div>
-        <div className="col-xs-4 col-md-3">
-          {secondRow.map((item: string, index) => (
-            <div className={styles.imageContainer} data-text="Make your own">
-              <img
-                src={item}
-                style={{ objectFit: 'contain', width: '100%', height: 'auto' }}
-                loading="lazy"
-              />
-            </div>
-          ))}
-        </div>
-        <div className="col-xs-4 col-md-3">
-          {thirdRow.map((item: string, index) => (
-            <div className={styles.imageContainer} data-text="Make your own">
-              <img
-                src={item}
-                style={{ objectFit: 'contain', width: '100%', height: 'auto' }}
-                loading="lazy"
-              />
-            </div>
-          ))}
-        </div>
-        {isDesktop && (
-          <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
-            {fourthRow.map((item: string, index) => (
+          {firstRow.map((item: any, index) => (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
               <div className={styles.imageContainer} data-text="Make your own">
                 <img
-                  src={item}
+                  src={item.src}
                   style={{
                     objectFit: 'contain',
                     width: '100%',
@@ -248,6 +260,84 @@ const PresentationGallery: React.FC<{}> = () => {
                   loading="lazy"
                 />
               </div>
+              <span className={styles.priceContainer}>{item.price}</span>
+            </div>
+          ))}
+        </div>
+        <div className="col-xs-4 col-md-3">
+          {secondRow.map((item: any, index) => (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <div className={styles.imageContainer} data-text="Make your own">
+                <img
+                  src={item.src}
+                  style={{
+                    objectFit: 'contain',
+                    width: '100%',
+                    height: 'auto',
+                  }}
+                  loading="lazy"
+                />
+              </div>
+              <span className={styles.priceContainer}>{item.price}</span>
+            </div>
+          ))}
+        </div>
+        <div className="col-xs-4 col-md-3">
+          {thirdRow.map((item: any, index) => (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <div className={styles.imageContainer} data-text="Make your own">
+                <img
+                  src={item.src}
+                  style={{
+                    objectFit: 'contain',
+                    width: '100%',
+                    height: 'auto',
+                  }}
+                  loading="lazy"
+                />
+              </div>
+              <span className={styles.priceContainer}>{item.price}</span>
+            </div>
+          ))}
+        </div>
+        {isDesktop && (
+          <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
+            {fourthRow.map((item: any, index) => (
+              <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <div className={styles.imageContainer} data-text="Make your own">
+                <img
+                  src={item.src}
+                  style={{
+                    objectFit: 'contain',
+                    width: '100%',
+                    height: 'auto',
+                  }}
+                  loading="lazy"
+                />
+              </div>
+              <span className={styles.priceContainer}>{item.price}</span>
+            </div>
             ))}
           </div>
         )}
@@ -269,7 +359,7 @@ const PresentationGallery: React.FC<{}> = () => {
   )
 }
 
-const SliderElementContainer: React.FC<{ imageURL: string; text: string }> = ({
+const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
   imageURL,
   text,
 }) => {
@@ -278,18 +368,16 @@ const SliderElementContainer: React.FC<{ imageURL: string; text: string }> = ({
       <span
         style={{
           position: 'absolute',
-          width: '100%',
+          width: '50%',
           height: '20vh',
           minHeight: '200px',
           zIndex: '3',
-          bottom: '0px',
+          top: '0px',
           textAlign: 'center',
           display: 'grid',
           placeContent: 'center',
-          fontSize: '3rem',
+          fontSize: '2rem',
           color: 'white',
-          background:
-            'linear-gradient(0deg, rgba(2,0,36,1) 0%, rgba(0,0,0,0.6643032212885154) 49%, rgba(0,212,255,0) 100%)',
           fontFamily: "'Dancing Script', cursive",
         }}
       >
@@ -300,8 +388,9 @@ const SliderElementContainer: React.FC<{ imageURL: string; text: string }> = ({
         width={'100vw'}
         height={'80vh'}
         layout="responsive"
-        objectPosition="50% 50%"
+        objectPosition="0% 50%"
         priority={true}
+        className={styles.slideImage}
       ></Image>
     </div>
   )

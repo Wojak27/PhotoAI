@@ -1,5 +1,39 @@
+@import 'artsifai_design_variables';
+
 .container {
   width: 100%;
+}
+
+.midSectionContainer{
+  width: 100vw;
+  height: 80vh;
+  overflow: hidden;
+  position: relative;
+  background-color: #0070f3;
+  img {
+    position:absolute;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    object-fit: cover;
+    bottom: 0;
+  }
+  .blur{
+    background-color: #000000;
+  }
+}
+
+.slideImage{
+  position:"absolute";
+  bottom: "0";
+}
+
+@media screen and (max-width: 768px){
+  .midSectionContainer{
+    height: 50vh;
+  }
 }
 
 .main {
@@ -12,7 +46,7 @@
   width: 100vw;
   display: grid;
   place-content: center;
-  background-color: #303c57;
+  background-color: #9F9F9F;
 }
 
 @media screen and (max-width: 768px) {
@@ -42,7 +76,7 @@
     align-items: center;
     justify-content: center;
     gap:100px;
-    height: 100vh;
+    height: 50vh;
     font-size: 35px !important;
     margin-bottom: 100px;
 
@@ -178,6 +212,10 @@
   cursor: pointer;
 }
 
+.priceContainer{
+  font-weight: 800;
+}
+
 .imageContainer:hover {
   transform: translateY(-10px);
   box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
@@ -209,39 +247,38 @@
 }
 
 @media  screen and (max-width: 768px) {
-  .imageContainer:hover::after {
-    display: none !important;
-  }
+  // .imageContainer:hover::after {
+  //   display: none !important;
+  // }
 }
 @media screen and (max-width: 768px) {
-  .imageContainer::before {
-    content: none;
-  }
-  .imageContainer::after {
-    content: none
-  }
+  // .imageContainer::before {
+  //   content: none;
+  // }
+  // .imageContainer::after {
+  //   content: none
+  // }
   .galleryContainer{
     padding: 10px !important;
   }
-  .imageContainer::after:hover {
-    opacity: 0;
-  }
-  .imageContainer::before:hover {
-  opacity: 0;
-}
+//   .imageContainer::after:hover {
+//     opacity: 0;
+//   }
+//   .imageContainer::before:hover {
+//   opacity: 0;
+// }
 }
 .imageContainer::before {
   position: absolute;
   content: attr(data-text);
   display: grid;
   place-content: center;
-  height: 60px;
-  width: 200px;
-  background-color: rgb(25, 163, 30);
+  padding: 10px;
   border-radius: 5px;
   color: white;
+  background-color: $color-primary;
   opacity: 0;
-  font-size: 30px;
+  font-size: 20px;
   transition: linear 0.3s;
   font-family: 'Dancing Script', cursive;
   z-index: 10;

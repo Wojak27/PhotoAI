@@ -32,12 +32,8 @@ export default function Navbar() {
       route: '/gallery',
     },
     {
-      name: 'Creator BG',
+      name: 'Creator',
       route: '/edit/bg',
-    },
-    {
-      name: 'Creator Text',
-      route: '/edit/text',
     },
     {
       name: 'About',
@@ -86,7 +82,7 @@ export default function Navbar() {
           onClick={() => router.push('/')}
         >
           Artsifai
-          <img src="logo.jpeg" height={40} width={70} />
+          <img src="logo_resized.png" height={40} width={70} />
         </div>
         <div className={style.navbarRight}>
           <Cart
