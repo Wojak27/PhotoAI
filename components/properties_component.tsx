@@ -1,7 +1,6 @@
 import React, { useState, FC, useRef } from "react";
 import styles from "../styles/Editor.module.scss";
 import { BsFillCartPlusFill, BsChevronRight,BsBack } from "react-icons/bs";
-import ReactToPrint from "react-to-print";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
 import {
   exportComponentAsJPEG,
@@ -129,13 +128,6 @@ const ListFooter: React.FC<{ printRef: any; addToCart:Function; saveForLaterCall
           <TiArrowRightThick size={20} />
         </span>
 
-        {/* <button className="btn btn-primary"  onClick={() => exportComponentAsJPEG(printRef)}>Print to PDF!</button> */}
-        <ReactToPrint
-          content={() => printRef.current}
-          trigger={() => (
-            <button className="btn btn-primary">Print to PDF!</button>
-          )}
-        />
       </div>
     </>
   );

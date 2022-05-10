@@ -86,61 +86,61 @@ const ImageEditor: React.FC<ImageProps> = ({
     dispatch({ type: ACTIONS.SET_IMAGE_REMOVED });
   };
 
-  const analyseImage = async () => {
-    // Analyses the image if needed
-    require("@tensorflow/tfjs-backend-cpu");
-    require("@tensorflow/tfjs-backend-webgl");
-    const cocoSsd = require("@tensorflow-models/coco-ssd");
+  // const analyseImage = async () => {
+  //   // Analyses the image if needed
+  //   require("@tensorflow/tfjs-backend-cpu");
+  //   require("@tensorflow/tfjs-backend-webgl");
+  //   const cocoSsd = require("@tensorflow-models/coco-ssd");
 
-    const img = imgRef.current;
+  //   const img = imgRef.current;
 
-    // Load the model.
-    const model = await cocoSsd.load();
+  //   // Load the model.
+  //   const model = await cocoSsd.load();
 
-    // Classify the image.
-    const predictions = await model.detect(img);
+  //   // Classify the image.
+  //   const predictions = await model.detect(img);
 
-    if (predictions.length > 0) {
-      return Promise.resolve(predictions);
-    } else {
-      return Promise.reject("No object detected");
-    }
-  };
+  //   if (predictions.length > 0) {
+  //     return Promise.resolve(predictions);
+  //   } else {
+  //     return Promise.reject("No object detected");
+  //   }
+  // };
 
   function capitalizeFirstLetter(string: string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
   }
 
-  useEffect(() => {
-    return; // Don't analyuse image if it's not a style image
-    if (image === "") {
-      setFileDropped(false);
-    } else if (newDrop) {
-      toast.promise(analyseImage, {
-        pending: "Analysing image...",
-        success: {
-          render: ({ data }: any) => {
-            return (
-              "Found: " +
-              data
-                ?.map((prediction: any) => {
-                  return capitalizeFirstLetter(prediction.class);
-                })
-                .join()
-            );
-          },
-          autoClose: 2000,
-          icon: <BsCheckCircle />,
-        },
-        error: {
-          render: "No objects found, are you sure you uploaded correct image?",
-          autoClose: 3000,
-          icon: <BsXCircle />,
-        },
-      });
-      setNewDrop(false);
-    }
-  }, [image]);
+  // useEffect(() => {
+  //   return; // Don't analyuse image if it's not a style image
+  //   if (image === "") {
+  //     setFileDropped(false);
+  //   } else if (newDrop) {
+  //     toast.promise(analyseImage, {
+  //       pending: "Analysing image...",
+  //       success: {
+  //         render: ({ data }: any) => {
+  //           return (
+  //             "Found: " +
+  //             data
+  //               ?.map((prediction: any) => {
+  //                 return capitalizeFirstLetter(prediction.class);
+  //               })
+  //               .join()
+  //           );
+  //         },
+  //         autoClose: 2000,
+  //         icon: <BsCheckCircle />,
+  //       },
+  //       error: {
+  //         render: "No objects found, are you sure you uploaded correct image?",
+  //         autoClose: 3000,
+  //         icon: <BsXCircle />,
+  //       },
+  //     });
+  //     setNewDrop(false);
+  //   }
+  // }, [image]);
 
   const onDragEnter = () => setDragEnter(true);
   const onDragExit = () => setDragEnter(false);

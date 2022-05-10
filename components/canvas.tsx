@@ -7,7 +7,6 @@ import { ImagePainterCallbacks, type EditorMode } from 'types/componentTypes'
 import useCanvasUniformSize, {
   CanvasUnits,
 } from '../hooks/useCanvasUniformSize';
-const cv = require('opencv.js');
 
 interface CanvasProps {
   mode: EditorMode
@@ -308,31 +307,6 @@ type CanvasLayerProps = {
 
 const CanvasLayer: FC<CanvasLayerProps> = (props): JSX.Element => {
 
-  const [dilatedMask, setDilatedMask] = useState(props.segmenationMask);
-
-  const dilateMask = async(): Promise<void> => {
-    return new Promise(async(resolve, reject) => {
-    if (!props.maskBorder) setDilatedMask(props.segmenationMask);
-    if (props.segmenationMask === 'none') setDilatedMask(props.segmenationMask);
-    let img = new Image();
-    img.onload = async () => {
-      const src = cv.imread(img);
-      // following lines is copy&paste of opencv.js dilate tutorial:
-      let dst = new cv.Mat();
-      let M = cv.Mat.ones(5, 5, cv.CV_8U);
-      let anchor = new cv.Point(-1, -1);
-      cv.erode(src, dst, M, anchor, 1, cv.BORDER_CONSTANT, cv.morphologyDefaultBorderValue());
-      console.log(dst.data);
-      setDilatedMask(`data:image/png;base64,${Buffer.from(dst.data).toString('base64')}`)
-    }
-    img.src = props.segmenationMask;
-
-    })
-  }
-  useEffect(() => {
-    if(!props.maskBorder || !props.segmenationMask) return;
-    dilateMask()
-  }, [props.maskBorder])
   return (
     <div
       className={cssText.contentBg}
@@ -363,9 +337,8 @@ const CanvasLayer: FC<CanvasLayerProps> = (props): JSX.Element => {
             ? ` 
               ${
                 props.segmenationMask &&
-                props.segmenationMask !== 'none' && !dilatedMask ?
-                'url(' + props.segmenationMask + ')' :
-                'url(' + dilatedMask + ')'
+                props.segmenationMask !== 'none' &&
+                'url(' + props.segmenationMask + ')'
               }
               ${
                 props.segmenationMask &&
@@ -387,9 +360,8 @@ const CanvasLayer: FC<CanvasLayerProps> = (props): JSX.Element => {
             ? ` 
                     ${
                       props.segmenationMask &&
-                      props.segmenationMask !== 'none' && !dilatedMask ?
-                      'url(' + props.segmenationMask + ')' :
-                      'url(' + dilatedMask + ')'
+                      props.segmenationMask !== 'none' && 
+                      'url(' + props.segmenationMask + ')'
                     }
                     ${
                       props.segmenationMask &&
