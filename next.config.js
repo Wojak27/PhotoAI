@@ -44,7 +44,7 @@ const nextConfig = {
       {
         // THis is needed for the requests to the API to work
         source: '/compute/:path*',
-        destination: process.env.NEXT_PUBLIC_COMPUTE_BACKEND_URL + '/:path*',
+        destination: process.env.COMPUTE_BACKEND_URL + '/:path*',
       },
       {
         source: '/localstorage/:path*',
@@ -58,7 +58,7 @@ const nextConfig = {
       },
       {
         source: '/api/:path*',
-        destination: process.env.NEXT_PUBLIC_FIREBASE_BACKEND_URL + '/:path*',
+        destination: process.env.FIREBASE_BACKEND_URL + '/:path*',
       },
     ]
   },

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {createCart, fetchCartItems} from "../redux/reducers/cart.slice";
 import { useRouter } from "next/router";
+import styles from "../styles/Home.module.scss";
 
 const Layout: React.FC<{ children: any }> = ({ children }) => {
   const cartID = useSelector((state:any) => state.cart.cartID)

@@ -98,9 +98,6 @@
     font-family: $fancy-font;
     z-index: 10;
   }
-  &::before:hover {
-    opacity: 1;
-  }
   &:hover::before {
     opacity: 1;
   }
