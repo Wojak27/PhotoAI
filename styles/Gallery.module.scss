@@ -7,7 +7,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     padding:50px;
     padding-top: calc($header-height + 50px);
 }
@@ -19,7 +19,7 @@
   align-items: center;
   justify-items: center;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr ;
   font-family: $fancy-font;
 }
 
@@ -106,7 +106,15 @@
   .imageContainer {
     padding: 5px !important;
   }
+
+  .galleryContainer {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media screen  and (max-width: 992px) and (min-width: 769px) {
   .galleryContainer {
     padding: 10px !important;
+    grid-template-columns: 1fr 1fr 1fr;
   }
 }

@@ -10,6 +10,8 @@ export const Button: FC<{
   size?: number
   disabled?: boolean
   borderRadius?: number
+  paddingHorizontal?: number
+  paddingVertical?: number
 }> = ({
   children,
   onClick,
@@ -17,6 +19,7 @@ export const Button: FC<{
   round = false,
   size = 20,
   borderRadius,
+  paddingHorizontal = 20,
   ...props
 }) => {
   const [mouseOver, setMouseOver] = useState(false)
@@ -65,6 +68,8 @@ export const Button: FC<{
         color: getButtonTextColor(type),
         borderRadius: round ? borderRadius ? borderRadius : size : '4px',
         fontSize: size,
+        paddingLeft: `${paddingHorizontal}px`,
+        paddingRight: `${paddingHorizontal}px`,
       }}
       onMouseOver={() => {
         setMouseOver(true)

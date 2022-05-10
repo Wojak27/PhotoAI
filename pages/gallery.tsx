@@ -2,6 +2,7 @@ import { NextPage } from 'next'
 import React, { FC } from 'react'
 import styles from '../styles/Gallery.module.scss'
 import stylesHome from '../styles/Home.module.scss'
+import { GalleryItemComponent } from '@components/artsifai_design'
 
 const Gallery: NextPage = () => {
   const sampleData = [
@@ -151,57 +152,15 @@ const Gallery: NextPage = () => {
       <span className={styles.headerText}>For pet lovers</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <ItemContainer image={item.src} text={item.price} />
+          return <GalleryItemComponent item={item}/>
         })}
       </div>
       <span className={styles.headerText}>For friends</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <ItemContainer image={item.src} text={item.price} />
+          return <GalleryItemComponent item={item}/>
         })}
       </div>
-    </div>
-  )
-}
-
-const ItemContainer: React.FC<{ image: any; text: string }> = ({
-  image,
-  text,
-}) => {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '10px',
-      }}
-    >
-      <div className={styles.imageContainer} data-text="Make your own">
-        {image ? (
-          <img
-            src={image}
-            placeholder={"logo_resized.png"}
-            style={{
-              objectFit: 'contain',
-              width: '100%',
-              height: 'auto',
-              maxHeight: '500px',
-              maxWidth: '300px',
-            }}
-            loading="lazy"
-          />
-        ) : (
-          <div
-            style={{
-              width: '300px',
-              height: '500px',
-              backgroundColor: 'lightgray',
-            }}
-          ></div>
-        )}
-      </div>
-      <span className={stylesHome.priceContainer}>{text}</span>
     </div>
   )
 }

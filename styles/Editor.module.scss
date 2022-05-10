@@ -305,6 +305,11 @@ $transition-delay: 1s;
   cursor: pointer;
 }
 
+.maxWidth1500px{
+  width: 1500px;
+  max-width: 100%;
+}
+
 .cartPrice {
   flex: 1;
   font-size: 1.5rem;

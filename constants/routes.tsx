@@ -1,1 +1,3 @@
-export const GALLERY_PATH = "/gallery";
+export const ROUTER_PATH= {    
+    GALLERY: "/gallery"
+};

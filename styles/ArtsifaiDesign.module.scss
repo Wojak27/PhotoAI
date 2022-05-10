@@ -19,11 +19,11 @@
   borderRadius: $border-radius;
   buttonRadius: $button-radius;
 }
-@media screen and (max-width: 768px){
-  .listItem{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
+@media screen and (max-width: 768px) {
+  .listItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-self: center;
   }
 }
@@ -63,6 +63,115 @@
   }
 }
 
+.galleryItemContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.imageContainer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  position: relative;
+  padding: 20px;
+  border: 5px solid #000000;
+  box-shadow: none;
+  transition: linear 0.2s;
+  cursor: pointer;
+  &::before {
+    position: absolute;
+    content: attr(data-text);
+    display: grid;
+    place-content: center;
+    padding: 10px;
+    border-radius: 5px;
+    color: white;
+    background-color: $color-primary;
+    opacity: 0;
+    font-size: 20px;
+    transition: linear 0.3s;
+    font-family: $fancy-font;
+    z-index: 10;
+  }
+  &::before:hover {
+    opacity: 1;
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+  &::after {
+    position: absolute;
+    background-color: #0000005d;
+    content: '';
+    font-size: 20px;
+    display: grid;
+    place-content: center;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: linear 0.3s;
+  }
+  &:hover::after {
+    opacity: 1;
+  }
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
+  }
+}
+.active {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .imageContainer {
+    padding: 5px !important;
+    &::before {
+      content: none;
+    }
+    &::after {
+      content: none;
+    }
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+  .active {
+    display: block;
+  }
+}
+
+@media (hover: none) {
+  .imageContainer {
+    &::before {
+      content: none !important;
+    }
+    &::after {
+      content: none !important;
+    }
+    &:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  }
+  .active {
+    display: block;
+  }
+}
+
+.priceContainer {
+  font-family: $regular-font;
+  font-weight: 800;
+}
+
 .button {
   display: flex;
   justify-content: center;
@@ -74,9 +183,9 @@
   transition: linear 0.2s;
   box-shadow: none;
   font-family: $regular-font;
-}
-
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0px 1px 5px 2px rgba(0, 0, 0, 0.3);
+  font-weight: 400;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 1px 5px 2px rgba(0, 0, 0, 0.3);
+  }
 }

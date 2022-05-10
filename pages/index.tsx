@@ -8,7 +8,7 @@ import image2 from '../images/image2.jpeg'
 import image3 from '../images/image3.jpeg'
 import image4 from '../images/image4.jpeg'
 import Image from 'next/image'
-import { useRouter } from 'next/router'
+import { Router, useRouter } from 'next/router'
 import useMediaQuery from 'hooks/mediaquery'
 import { Autoplay, Pagination, Navigation } from 'swiper'
 // Import Swiper React components
@@ -18,9 +18,9 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
-import { Button } from '@components/artsifai_design'
-import {GALLERY_PATH} from '@/constants/routes';
-import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
+import { Button, GalleryItemComponent } from '@components/artsifai_design'
+import { ROUTER_PATH } from '@/constants/routes'
+import { MaxWidth1500px } from '@components/helper_components'
 
 const Creation: NextPage = () => {
   return (
@@ -31,15 +31,24 @@ const Creation: NextPage = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main style={{ paddingTop: '80px' }}>
-        <Midsection />
-        <TextSection
-          text={
-            'Truly customized wall art in trendy styles, find your favorites!'
-          }
-          backgroundColor={'blue'}
-          color={'white'}
-        />
+      <main
+        style={{
+          paddingTop: '80px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        }}
+      >
+        <MaxWidth1500px>
+          <Midsection />
+          <TextSection
+            text={
+              'Truly customized wall art in trendy styles, find your favorites!'
+            }
+            backgroundColor={'blue'}
+            color={'white'}
+          />
+        </MaxWidth1500px>
         <PresentationGallery />
       </main>
     </div>
@@ -47,12 +56,9 @@ const Creation: NextPage = () => {
 }
 
 const Midsection: React.FC<{}> = () => {
-  const [index, setIndex] = useState(0);
-  const router = useRouter();
-
-  const handleSelect = (selectedIndex: number, e: any) => {
-    setIndex(selectedIndex)
-  }
+  const [index, setIndex] = useState(0)
+  const router = useRouter()
+  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   return (
     <div
@@ -60,20 +66,26 @@ const Midsection: React.FC<{}> = () => {
         height: '100%',
         width: '100%',
         position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        alignContent: 'center',
+        justifyContent: 'center',
       }}
     >
       <div
         style={{
           position: 'absolute',
-          top: '0px',
+          top: isDesktop ? '0px' : "auto",
+          bottom: !isDesktop ? '-20px' : "auto",
           left: '0px',
           zIndex: '10',
-          width: '50%',
-          height: '100%',
+          width: isDesktop ? '50%' :"100%",
+          height: isDesktop ? '80%' : "100%",
           display: 'grid',
-          placeItems: 'center',
+          placeItems: isDesktop ? 'center' : 'end center',
         }}
       >
+        {isDesktop &&
         <div
           style={{
             display: 'flex',
@@ -81,26 +93,35 @@ const Midsection: React.FC<{}> = () => {
             justifyContent: 'start',
             fontSize: '30px',
             alignItems: 'center',
-            gap: '50px',
-            backgroundColor: "rgba(255,255,255,0.7)",
-            padding: "20px",
-            backdropFilter:"blur(10)",
-            borderRadius:"20px",
+            gap: '30px',
+            backgroundColor: 'rgba(255,255,255,0.8)',
+            padding: '20px',
+            backdropFilter: 'blur(10)',
+            borderRadius: '7px',
+            // border: "10px solid rgba(100,0,0,1)",
           }}
         >
-          <span
-            className={styles.boxText}
+          <span className={styles.boxText}>Your photos, your art</span>
+          <Button
+            type="primary"
+            onClick={() => router.push(ROUTER_PATH.GALLERY)}
+            round={true}
+            borderRadius={7}
           >
-            Your photos turned into art
-          </span>
-          <Button type="primary" onClick={() => router.push(GALLERY_PATH)} round={true} borderRadius={7}>
-            Make your own
+            Create your own
           </Button>
-        </div>
+        </div>}
+        { !isDesktop && <Button
+            type="primary"
+            onClick={() => router.push(ROUTER_PATH.GALLERY)}
+            round={true}
+            borderRadius={isDesktop ? 7 : undefined}
+          >
+            Create your own art
+          </Button>}
       </div>
       <div
         style={{
-          maxHeight: '80vh',
           color: 'white',
           paddingTop: '0px',
           overflow: 'hidden',
@@ -124,7 +145,6 @@ const TextSection: React.FC<{
   color?: string
 }> = ({ text, backgroundColor, color }) => {
   const router = useRouter()
-  const isDesktop = useMediaQuery('(min-width: 768px)')
   return (
     <div
       className={styles.textSection}
@@ -220,6 +240,7 @@ const PresentationGallery: React.FC<{}> = () => {
       src: 'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
     },
   ]
+  const router = useRouter();
   return (
     <div
       className={styles.galleryContainer}
@@ -237,103 +258,23 @@ const PresentationGallery: React.FC<{}> = () => {
       <div className={styles.galleryRow}>
         <div className="col-xs-4 col-md-3">
           {firstRow.map((item: any, index) => (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <div className={styles.imageContainer} data-text="Make your own">
-                <img
-                  src={item.src}
-                  style={{
-                    objectFit: 'contain',
-                    width: '100%',
-                    height: 'auto',
-                  }}
-                  loading="lazy"
-                />
-              </div>
-              <span className={styles.priceContainer}>{item.price}</span>
-            </div>
+            <GalleryItemComponent item={item} key={index} />
           ))}
         </div>
         <div className="col-xs-4 col-md-3">
           {secondRow.map((item: any, index) => (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <div className={styles.imageContainer} data-text="Make your own">
-                <img
-                  src={item.src}
-                  style={{
-                    objectFit: 'contain',
-                    width: '100%',
-                    height: 'auto',
-                  }}
-                  loading="lazy"
-                />
-              </div>
-              <span className={styles.priceContainer}>{item.price}</span>
-            </div>
+            <GalleryItemComponent item={item} key={index} />
           ))}
         </div>
         <div className="col-xs-4 col-md-3">
           {thirdRow.map((item: any, index) => (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <div className={styles.imageContainer} data-text="Make your own">
-                <img
-                  src={item.src}
-                  style={{
-                    objectFit: 'contain',
-                    width: '100%',
-                    height: 'auto',
-                  }}
-                  loading="lazy"
-                />
-              </div>
-              <span className={styles.priceContainer}>{item.price}</span>
-            </div>
+            <GalleryItemComponent item={item} key={index} />
           ))}
         </div>
         {isDesktop && (
           <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
             {fourthRow.map((item: any, index) => (
-              <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <div className={styles.imageContainer} data-text="Make your own">
-                <img
-                  src={item.src}
-                  style={{
-                    objectFit: 'contain',
-                    width: '100%',
-                    height: 'auto',
-                  }}
-                  loading="lazy"
-                />
-              </div>
-              <span className={styles.priceContainer}>{item.price}</span>
-            </div>
+              <GalleryItemComponent item={item} key={index} />
             ))}
           </div>
         )}
@@ -344,11 +285,11 @@ const PresentationGallery: React.FC<{}> = () => {
           display: 'grid',
           placeItems: 'center',
           paddingBottom: '10vh',
-          paddingTop: '10vh',
+          paddingTop: '1vh',
         }}
       >
-        <Button type="success" onClick={() => {}} round={true} size={30}>
-          Explore more
+        <Button type="primary" onClick={() => router.push(ROUTER_PATH.GALLERY)} paddingHorizontal={35} round={true} borderRadius={isDesktop ? 7 : undefined} size={25}>
+          Explore gallery
         </Button>
       </div>
     </div>
@@ -360,7 +301,7 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
   text,
 }) => {
   return (
-    <div style={{ position: 'relative', maxHeight: '80vh' }}>
+    <div style={{ position: 'relative' }}>
       <span
         style={{
           position: 'absolute',
@@ -381,7 +322,7 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
       <Image
         src={imageURL}
         width={'100vw'}
-        height={'80vh'}
+        height={'75vh'}
         layout="responsive"
         objectPosition="0% 50%"
         priority={true}

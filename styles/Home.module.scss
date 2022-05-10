@@ -44,8 +44,9 @@
 
 .textSection {
   height: 50vh;
-  width: 100vw;
+  width: 100%;
   display: grid;
+  padding: 0px 20px;
   place-content: center;
   background-color: #9F9F9F;
   font-family: $regular-font ;
@@ -170,7 +171,6 @@
   padding: 1em;
   gap: 1em;
   flex-wrap: wrap;
-  max-width: 1500px;
   background-color: #0070f3;
 }
 
@@ -192,41 +192,7 @@
   height: 100%;
   position: relative;
 }
-
 @media screen and (max-width: 768px) {
-  .imageContainer{
-    padding: 5px !important;
-  }
-}
-
-.imageContainer {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: auto;
-  overflow: hidden;
-  position: relative;
-  padding: 20px;
-  border: 5px solid #000000;
-  box-shadow: none;
-  transition: linear 0.2s;
-  cursor: pointer;
-}
-
-.priceContainer{
-  font-weight: 800;
-}
-
-.imageContainer:hover {
-  transform: translateY(-10px);
-  box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
-}
-
-@media screen and (max-width: 768px) {
-  .imageContainer {
-    padding: 5px !important;
-  }
   .galleryContainer{
     padding: 10px !important;
   }
@@ -271,46 +237,7 @@
 //   opacity: 0;
 // }
 }
-.imageContainer::before {
-  position: absolute;
-  content: attr(data-text);
-  display: grid;
-  place-content: center;
-  padding: 10px;
-  border-radius: 5px;
-  color: white;
-  background-color: $color-primary;
-  opacity: 0;
-  font-size: 20px;
-  transition: linear 0.3s;
-  font-family: $fancy-font;
-  z-index: 10;
-}
-.imageContainer::before:hover {
-  opacity: 1;
-}
 
-.imageContainer:hover::before {
-  opacity: 1;
-}
-
-.imageContainer::after {
-  position: absolute;
-  background-color: #0000005d;
-  content: '';
-  font-size: 20px;
-  display: grid;
-  place-content: center;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: linear 0.3s;
-}
-.imageContainer:hover::after {
-  opacity: 1;
-}
 
 .itemGalleryItemText {
   position: absolute;

@@ -25,8 +25,24 @@ export const CheckboxHorizontal: FC<{
 }> = ({ value, text, props, onChange }) => {
   return (
     <div className={styles.checkboxHorizontal} {...props}>
-      <input type="checkbox" checked={value} id={text.split(' ').join('-')} onChange={onChange}/>
+      <input
+        type="checkbox"
+        checked={value}
+        id={text.split(' ').join('-')}
+        onChange={onChange}
+      />
       <label htmlFor={text.split(' ').join('-')}>{text}</label>
+    </div>
+  )
+}
+
+export const MaxWidth1500px: FC<{ children?: any; props?: any }> = ({
+  children,
+  props,
+}) => {
+  return (
+    <div className={styles.maxWidth1500px} {...props}>
+      {children}
     </div>
   )
 }
@@ -96,14 +112,11 @@ export function generateEditorProperties(
                 value={value.checkbox.value}
                 text={value.checkbox.text}
                 onChange={() =>
-                  setFirebaseState(
-                    key,
-                    {
-                      data:!value.checkbox.value,
-                      checkbox:true,
-                      sync:true,
-                    }
-                  )
+                  setFirebaseState(key, {
+                    data: !value.checkbox.value,
+                    checkbox: true,
+                    sync: true,
+                  })
                 }
               />
             )}
@@ -188,7 +201,11 @@ export function generateEditorProperties(
                       <PopoverPicker
                         color={firebaseState[key]['options'][keyv].color}
                         onChange={(color: any) => {
-                          setFirebaseState(key, {key2:keyv, data:color, value:true})
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: color,
+                            value: true,
+                          })
                         }}
                         onClose={(color: string) => {
                           saveUserStateToFirebase(
