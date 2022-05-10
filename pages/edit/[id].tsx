@@ -15,12 +15,10 @@ import styles from '../../styles/Editor.module.scss'
 import PropertiesComponent from '../../components/properties_component'
 import EditorComponent from '../../components/editor_component'
 import { useRouter } from 'next/router'
-import { BsGearFill } from 'react-icons/bs'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   createCart,
-  fetchCartItems,
   addItemToCart,
 } from '../../redux/reducers/cart.slice'
 import { useCookies } from 'react-cookie'
@@ -35,13 +33,10 @@ import useCanvasUniformSize, { CanvasUnits } from 'hooks/useCanvasUniformSize'
 import {
   doc,
   getDoc,
-  collection,
-  getFirestore,
   setDoc,
 } from 'firebase/firestore'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { v1 as uuidv1 } from 'uuid'
-import { route } from 'next/dist/server/router'
 import { EditorMode, EditorState } from 'types/componentTypes'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
@@ -249,117 +244,117 @@ const Editor: NextPage<{
   }
 
   const onActivateDrawing = () => {
-    dispatch({
-      type: ACTIONS.SET_DRAWING_ACTIVE,
-      payload: !editorState.drawing.isDrawingActive,
-    })
+    // dispatch({
+    //   type: ACTIONS.SET_DRAWING_ACTIVE,
+    //   payload: !editorState.drawing.isDrawingActive,
+    // })
   }
 
   const initNewCanvasContext = () => {
-    const canvas = editorState.refs.imagePainterRef.current
-    const ctx = canvas.getContext('2d')
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.globalAlpha = editorState.drawing.lineOpacity
-    ctx.strokeStyle = editorState.drawing.lineColor
-    ctx.lineWidth = editorState.drawing.lineWidth
-    ctx.translate(0.1, 0.1)
-    ctx.imageSmoothingEnabled = true
-    dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx })
+    // const canvas = editorState.refs.imagePainterRef.current
+    // const ctx = canvas.getContext('2d')
+    // ctx.lineCap = 'round'
+    // ctx.lineJoin = 'round'
+    // ctx.globalAlpha = editorState.drawing.lineOpacity
+    // ctx.strokeStyle = editorState.drawing.lineColor
+    // ctx.lineWidth = editorState.drawing.lineWidth
+    // ctx.translate(0.1, 0.1)
+    // ctx.imageSmoothingEnabled = true
+    // dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx })
   }
 
-  useEffect(() => {
-    if (!editorState.drawing.isDrawingActive) {
-      dispatch({ type: ACTIONS.SET_CTXREF, payload: null })
-      return
-    }
-    initNewCanvasContext()
-  }, [editorState.drawing.isDrawingActive])
+  // useEffect(() => {
+  //   if (!editorState.drawing.isDrawingActive) {
+  //     dispatch({ type: ACTIONS.SET_CTXREF, payload: null })
+  //     return
+  //   }
+  //   initNewCanvasContext()
+  // }, [editorState.drawing.isDrawingActive])
 
   // Function for starting the drawing
   const onStartDrawing = (e: any) => {
-    editorState.refs.ctxRef.current.beginPath()
-    editorState.refs.ctxRef.current.translate(0.1, 0.1)
-    editorState.refs.ctxRef.current.moveTo(
-      e.nativeEvent.offsetX,
-      e.nativeEvent.offsetY
-    )
-    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true })
+    // editorState.refs.ctxRef.current.beginPath()
+    // editorState.refs.ctxRef.current.translate(0.1, 0.1)
+    // editorState.refs.ctxRef.current.moveTo(
+    //   e.nativeEvent.offsetX,
+    //   e.nativeEvent.offsetY
+    // )
+    // dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true })
   }
 
-  const extractCanvasImageAndUpload = () => {
-    const canvas = editorState.refs.imagePainterRef.current
-    // canvas.style.display ="none";
-    const uploadToFirebase = (saveCanvas: any) => {
-      saveCanvas.toBlob((blob: Blob) => {
-        console.log('blob', blob)
-        let file = new File([blob], `${editorState.projectID}_extramask.png`, {
-          type: 'image/png',
-        })
-        saveImageToFirebaseStorage('imagePos', 'eraser', file)
-        console.log('Extracting image...', file)
-      }, 'image/png')
-      saveCanvas.remove()
-    }
+  // const extractCanvasImageAndUpload = () => {
+  //   const canvas = editorState.refs.imagePainterRef.current
+  //   // canvas.style.display ="none";
+  //   const uploadToFirebase = (saveCanvas: any) => {
+  //     saveCanvas.toBlob((blob: Blob) => {
+  //       console.log('blob', blob)
+  //       let file = new File([blob], `${editorState.projectID}_extramask.png`, {
+  //         type: 'image/png',
+  //       })
+  //       saveImageToFirebaseStorage('imagePos', 'eraser', file)
+  //       console.log('Extracting image...', file)
+  //     }, 'image/png')
+  //     saveCanvas.remove()
+  //   }
 
-    let image = new Image()
-    image.crossOrigin = 'anonymous'
-    image.src = canvas.toDataURL('image/png', 1.0)
-    image.onload = () => {
-      let np = require('numjs')
-      let img = np.images.read(image)
-      img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1)
-      if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
-        const img2 = new Image()
-        img2.crossOrigin = 'anonymous'
-        img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser
-        img2.onload = () => {
-          let image2 = np.images.read(img2)
-          image2 = np
-            .subtract(image2, np.ones(img.shape).multiply(255))
-            .multiply(-1)
-          image2 = np.subtract(image2, img).multiply(-1)
-          image2 = np.clip(image2, 0, 255)
-          let imgContainer = document.createElement('canvas')
-          imgContainer.width = image2.shape[1]
-          imgContainer.height = image2.shape[0]
-          np.images.save(image2, imgContainer)
-          console.log('on load')
-          uploadToFirebase(imgContainer)
-        }
-      } else {
-        let imgContainer = document.createElement('canvas')
-        imgContainer.width = img.shape[1]
-        imgContainer.height = img.shape[0]
-        np.images.save(img, imgContainer)
-        uploadToFirebase(imgContainer)
-      }
-    }
-  }
+  //   let image = new Image()
+  //   image.crossOrigin = 'anonymous'
+  //   image.src = canvas.toDataURL('image/png', 1.0)
+  //   image.onload = () => {
+  //     let np = require('numjs')
+  //     let img = np.images.read(image)
+  //     img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1)
+  //     if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
+  //       const img2 = new Image()
+  //       img2.crossOrigin = 'anonymous'
+  //       img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser
+  //       img2.onload = () => {
+  //         let image2 = np.images.read(img2)
+  //         image2 = np
+  //           .subtract(image2, np.ones(img.shape).multiply(255))
+  //           .multiply(-1)
+  //         image2 = np.subtract(image2, img).multiply(-1)
+  //         image2 = np.clip(image2, 0, 255)
+  //         let imgContainer = document.createElement('canvas')
+  //         imgContainer.width = image2.shape[1]
+  //         imgContainer.height = image2.shape[0]
+  //         np.images.save(image2, imgContainer)
+  //         console.log('on load')
+  //         uploadToFirebase(imgContainer)
+  //       }
+  //     } else {
+  //       let imgContainer = document.createElement('canvas')
+  //       imgContainer.width = img.shape[1]
+  //       imgContainer.height = img.shape[0]
+  //       np.images.save(img, imgContainer)
+  //       uploadToFirebase(imgContainer)
+  //     }
+  //   }
+  // }
 
   // Function for ending the drawing
   const onEndDrawing = () => {
-    editorState.refs.ctxRef.current.closePath()
-    extractCanvasImageAndUpload()
-    dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false })
+    // editorState.refs.ctxRef.current.closePath()
+    // extractCanvasImageAndUpload()
+    // dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false })
   }
 
   const onDraw = (e: any) => {
-    if (!editorState.drawing.isDrawing) {
-      return
-    }
-    console.log(
-      'Drawing: ',
-      editorState.drawing.isDrawing,
-      e.nativeEvent.offsetX,
-      e.nativeEvent.offsetY
-    )
-    editorState.refs.ctxRef.current.lineTo(
-      e.nativeEvent.offsetX,
-      e.nativeEvent.offsetY
-    )
+    // if (!editorState.drawing.isDrawing) {
+    //   return
+    // }
+    // console.log(
+    //   'Drawing: ',
+    //   editorState.drawing.isDrawing,
+    //   e.nativeEvent.offsetX,
+    //   e.nativeEvent.offsetY
+    // )
+    // editorState.refs.ctxRef.current.lineTo(
+    //   e.nativeEvent.offsetX,
+    //   e.nativeEvent.offsetY
+    // )
 
-    editorState.refs.ctxRef.current.stroke()
+    // editorState.refs.ctxRef.current.stroke()
   }
 
   const setFirebaseState = (

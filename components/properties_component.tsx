@@ -2,11 +2,6 @@ import React, { useState, FC, useRef } from "react";
 import styles from "../styles/Editor.module.scss";
 import { BsFillCartPlusFill, BsChevronRight,BsBack } from "react-icons/bs";
 import useIsEditorDesktop from "hooks/useIsEditorDesktop";
-import {
-  exportComponentAsJPEG,
-  exportComponentAsPDF,
-  exportComponentAsPNG,
-} from "react-component-export-image";
 import {FaAdjust, FaBorderAll, FaPaintBrush, FaCat, FaMagic} from "react-icons/fa";
 import {AiFillQuestionCircle} from "react-icons/ai";
 import { TiArrowRightThick } from "react-icons/ti";
