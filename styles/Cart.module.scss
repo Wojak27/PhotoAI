@@ -1,4 +1,5 @@
 @import "artsifai_design_variables";
+@import "fonts.scss";
 
 .header{
     display: flex;
@@ -20,7 +21,8 @@
     align-items: center;
     width: 100%;
     padding: 50px 0px;
-    font-family: 30px !important;
+    font-family: $regular-font 30px !important;
+    font-weight: 200;
     .price{
         font-size: large;
     }

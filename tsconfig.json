@@ -33,6 +33,12 @@
       ],
       "@/artsifai": [
         "components/artsifai_design/index.ts"
+      ],
+      "@/constants/*": [
+        "constants/*"
+      ],
+      "@/constants": [
+        "constants/index.ts"
       ]
     },
     "skipLibCheck": true

@@ -19,6 +19,7 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
 import { Button } from '@components/artsifai_design'
+import {GALLERY_PATH} from '@/constants/routes';
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 
 const Creation: NextPage = () => {
@@ -34,7 +35,7 @@ const Creation: NextPage = () => {
         <Midsection />
         <TextSection
           text={
-            'Truly customized wall art in trendy styles, find your favorites'
+            'Truly customized wall art in trendy styles, find your favorites!'
           }
           backgroundColor={'blue'}
           color={'white'}
@@ -46,7 +47,8 @@ const Creation: NextPage = () => {
 }
 
 const Midsection: React.FC<{}> = () => {
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(0);
+  const router = useRouter();
 
   const handleSelect = (selectedIndex: number, e: any) => {
     setIndex(selectedIndex)
@@ -87,14 +89,11 @@ const Midsection: React.FC<{}> = () => {
           }}
         >
           <span
-            style={{
-              fontFamily: 'Serif',
-              fontWeight:"800"
-            }}
+            className={styles.boxText}
           >
             Your photos turned into art
           </span>
-          <Button type="primary" onClick={() => {}} round={true}>
+          <Button type="primary" onClick={() => router.push(GALLERY_PATH)} round={true} borderRadius={7}>
             Make your own
           </Button>
         </div>
@@ -133,7 +132,6 @@ const TextSection: React.FC<{
         // backgroundColor: backgroundColor ? backgroundColor : 'brown',
         color: color ? color : 'white',
         fontSize: '2rem',
-        fontFamily: 'Safir',
         display: 'flex',
         alignItems: 'center',
         gap: '100px',
@@ -231,8 +229,6 @@ const PresentationGallery: React.FC<{}> = () => {
         style={{
           height: '300px',
           fontSize: '3rem',
-
-          fontFamily: "'Dancing Script', cursive",
         }}
         className={styles.headerGallery}
       >
@@ -378,7 +374,6 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
           placeContent: 'center',
           fontSize: '2rem',
           color: 'white',
-          fontFamily: "'Dancing Script', cursive",
         }}
       >
         {text}

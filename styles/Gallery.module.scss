@@ -1,5 +1,6 @@
 @import 'artsifai_design_variables';
 @import 'variables.scss';
+@import 'fonts.scss';
 
 .container{
     width: 100%;
@@ -19,11 +20,12 @@
   justify-items: center;
   grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-template-rows: 1fr 1fr 1fr 1fr;
+  font-family: $fancy-font;
 }
 
 .headerText{
     font-size: 30px;
-    font-family: Redressed;
+    font-family: $fancy-font;
 }
 
 .imageContainer {
@@ -60,7 +62,7 @@
   opacity: 0;
   font-size: 20px;
   transition: linear 0.3s;
-  font-family: 'Dancing Script', cursive;
+  font-family: $dancing-font ;
   z-index: 10;
 }
 .imageContainer::before:hover {

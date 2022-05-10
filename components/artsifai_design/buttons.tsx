@@ -8,12 +8,15 @@ export const Button: FC<{
   type?: ButtonType
   round?: boolean
   size?: number
+  disabled?: boolean
+  borderRadius?: number
 }> = ({
   children,
   onClick,
   type = 'primary',
   round = false,
   size = 20,
+  borderRadius,
   ...props
 }) => {
   const [mouseOver, setMouseOver] = useState(false)
@@ -56,10 +59,11 @@ export const Button: FC<{
   return (
     <div
       className={`${style.button}`}
+      disabled={props.disabled}
       style={{
         backgroundColor: getButtonBackgroundColor(type),
         color: getButtonTextColor(type),
-        borderRadius: round ? size : '4px',
+        borderRadius: round ? borderRadius ? borderRadius : size : '4px',
         fontSize: size,
       }}
       onMouseOver={() => {

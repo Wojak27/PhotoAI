@@ -248,7 +248,7 @@ const ImageEditor: React.FC<ImageProps> = ({
             <Canvas
               mode={mode}
               imgRef={imgRef}
-              image={image}
+              imageFile={image}
               parentRef={containerRef}
               editorState={editorState}
               print={print}

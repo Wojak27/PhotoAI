@@ -193,7 +193,10 @@ const Editor: NextPage<{
       .then(async (response) => {
         await loadImage(response.data.resurl)
         console.log('Image loaded!!!!!!!!')
-        setFirebaseState(key, modelName, response.data.resurl as string)
+        setFirebaseState(key, {
+          key2: modelName,
+          data: response.data.resurl as string,
+        })
         if (key === 'style') {
           dispatch({
             type: ACTIONS.SET_IMAGE_FILE,
@@ -232,7 +235,7 @@ const Editor: NextPage<{
       })
       .then((res) => {
         console.log('res.data.url', option, res.data.resurl)
-        setFirebaseState(key, option, res.data.resurl as string)
+        setFirebaseState(key, { key2: option, data: res.data.resurl as string })
         saveUserStateToFirebase(
           editorState.projectID,
           editorState.FIREBASE_STATE
@@ -296,13 +299,6 @@ const Editor: NextPage<{
         console.log('Extracting image...', file)
       }, 'image/png')
       saveCanvas.remove()
-      // editorState.refs.ctxRef.current.clearRect(
-      //   0,
-      //   0,
-      //   canvas.width,
-      //   canvas.height
-      //   );
-      // canvas.style.display ="block";
     }
 
     let image = new Image()
@@ -367,40 +363,52 @@ const Editor: NextPage<{
 
   const setFirebaseState = (
     key1: any,
-    key2: any,
-    data: any,
-    selected?: boolean,
-    value?: boolean | string
+    props: {
+      data: any
+      key2?: any
+      selected?: boolean
+      value?: boolean | string
+      checkbox?: boolean
+      sync?: boolean
+    }
   ) => {
     let temp = Object.assign({}, editorState.FIREBASE_STATE)
-    if (key2 && value) {
-      if (typeof value === 'string') {
-        temp[key1].options[key2][value] = data
+    if (props.key2 && props.value) {
+      if (typeof props.value === 'string') {
+        temp[key1].options[props.key2][props.value] = props.data
       } else {
-        temp[key1].options[key2].value = data
+        temp[key1].options[props.key2].value = props.data
       }
-    } else if (key2) {
-      temp[key1].options[key2] = data
-    } else if (selected) {
-      temp[key1].selected = data
+    } else if (props.key2) {
+      temp[key1].options[props.key2] = props.data
+    } else if (props.selected) {
+      temp[key1].selected = props.data
+    } else if (props.checkbox) {
+      temp[key1].checkbox.value = props.data
     } else {
-      temp[key1] = data
+      temp[key1] = props.data
     }
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp })
+    if (props.sync) {
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    }
   }
 
   const updateImagePosition = (left: string, top: string) => {
-    setFirebaseState('imagePos', 'position', top, false, 'top')
-    setFirebaseState('imagePos', 'position', left, false, 'left')
+    setFirebaseState('imagePos', { key2: 'position', data: top, value: 'top' })
+    setFirebaseState('imagePos', {
+      key2: 'position',
+      data: left,
+      value: 'left',
+    })
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
   const onImageRotate = () => {
-    setFirebaseState(
-      'imagePos',
-      'rotate',
-      !editorState.FIREBASE_STATE.imagePos.options.rotate
-    )
+    setFirebaseState('imagePos', {
+      key2: 'rotate',
+      data: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+    })
     dispatch({
       type: ACTIONS.SET_IMAGE_ROTATE,
       payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
@@ -413,7 +421,7 @@ const Editor: NextPage<{
       dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
       return
     }
-    setFirebaseState('imagePos', 'scale', value, false, true)
+    setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
@@ -516,13 +524,13 @@ const Editor: NextPage<{
   }
 
   const onDropdownSelectionChange = (key: string, indexc: string) => {
-    setFirebaseState(key, null, indexc, true)
+    setFirebaseState(key, { data: indexc, selected: true })
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
   const selectionOnClicked = async (key: any, indexc: any) => {
     // make a request to the backend to get the model inference
-    setFirebaseState(key, null, indexc, true)
+    setFirebaseState(key, { data: indexc, selected: true })
     if (key === 'segmentation' || key === 'style') {
       await getServerSideContent(key, indexc)
     }
@@ -574,8 +582,11 @@ const Editor: NextPage<{
         console.log('Thumbnail', res.data.resurl)
         setThumbnailURL(res.data.resurl)
         setShowThumbnailModal(true)
-        setFirebaseState('thumbnail',false, res.data.resurl)
-        saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+        setFirebaseState('thumbnail', { data: res.data.resurl })
+        saveUserStateToFirebase(
+          editorState.projectID,
+          editorState.FIREBASE_STATE
+        )
         addToCart(data.email)
       })
   }
@@ -598,7 +609,7 @@ const Editor: NextPage<{
     <div
       className={styles.container}
       style={{
-        paddingTop:"80px",
+        paddingTop: '80px',
         flexDirection: isDesktop ? 'row' : 'column',
         height: isDesktop ? `100vh` : 'auto',
       }}
@@ -654,25 +665,31 @@ const Editor: NextPage<{
           <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <div style={{display:"flex", alignItems:"center", width:"100%", height:"500px"}}>
-          <ImageNext
-            src={thumbnailURL}
-            width={500}
-            height={500}
-            layout="fill"
-            objectFit='contain'
-            placeholder="blur"
-            blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
-            onError={() => console.log('Could not load thumbnail')}
-          />
-
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '100%',
+              height: '500px',
+            }}
+          >
+            <ImageNext
+              src={thumbnailURL}
+              width={500}
+              height={500}
+              layout="fill"
+              objectFit="contain"
+              placeholder="blur"
+              blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
+              onError={() => console.log('Could not load thumbnail')}
+            />
           </div>
         </Modal.Body>
         <Modal.Footer>
           <Button type="secondary" onClick={() => setShowThumbnailModal(false)}>
             Close
           </Button>
-          </Modal.Footer>
+        </Modal.Footer>
       </Modal>
       {
         //Email modal
