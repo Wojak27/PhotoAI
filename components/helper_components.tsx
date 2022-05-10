@@ -98,16 +98,16 @@ export function generateEditorProperties(
   for (const [key, value] of Object.entries(firebaseState) as any) {
     if (key === 'last_modified') continue
     let obj = {}
-    if (value.type === 'position' || value.type === 'metadata') {
+    if (value?.type === 'position' || value?.type === 'metadata') {
       continue
-    } else if (value.type === 'selection') {
+    } else if (value?.type === 'selection') {
       obj = {
         title: key,
         icon: value.icon,
         order: value.order,
         children: (
           <ItemHolderVertical>
-            {value?.checkbox && (
+            {value.checkbox && (
               <CheckboxHorizontal
                 value={value.checkbox.value}
                 text={value.checkbox.text}
@@ -171,6 +171,7 @@ export function generateEditorProperties(
                     />
                   ) : (
                     <FileUploader
+                      key={`${indexc}`}
                       multiple={false}
                       handleChange={(e: any) => {
                         dropOnChange(key, child[0], e)
@@ -199,6 +200,7 @@ export function generateEditorProperties(
                   return (
                     <div className={styles.imageSelectHolder} key={`${indexc}`}>
                       <PopoverPicker
+                        key={`${indexc}`}
                         color={firebaseState[key]['options'][keyv].color}
                         onChange={(color: any) => {
                           setFirebaseState(key, {
@@ -245,13 +247,11 @@ export function generateEditorProperties(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          setFirebaseState(
-                            key,
-                            keyv,
-                            e.target.value,
-                            null,
-                            'text'
-                          )
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: e.target.value,
+                            value: 'text',
+                          })
                         }}
                         onBlur={(e: any) => {
                           saveUserStateToFirebase(
@@ -284,7 +284,6 @@ export function generateEditorProperties(
                       .text
                   }
                   onChange={(item: any) => {
-                    console.log('item: ', item)
                     onDropdownSelectionChange(key, item)
                   }}
                 >
@@ -319,7 +318,7 @@ export function generateEditorProperties(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
-                          setFirebaseState(key, keyv, e, null, true)
+                          setFirebaseState(key, {key2: keyv, data:e, value:true})
                         }}
                         onAfterChange={(e: any) => {
                           saveUserStateToFirebase(

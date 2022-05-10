@@ -31,7 +31,6 @@ export default function useCanvasUniformSize(
     canvasAspectRatio = 1 / canvasAspectRatio
   }
 
-  console.log('aspect ratio: ', canvasAspectRatio)
 
   const getCanvasHeight = (): { cheight: number; isWidth1: boolean } => {
     let isWidth1: boolean = true
@@ -127,9 +126,6 @@ export default function useCanvasUniformSize(
   const canvasMinHeight = editorState?.windowRatio > 1 ? 300 / canvasAspectRatio : 300;
   const canvasMinWidth = editorState?.windowRatio > 1 ? 300 : 300 * canvasAspectRatio;
 
-  console.log(canvasMinWidth, canvasMinHeight)
-  console.log(canvasWidth, canvasHeight)
-
   if (canvasWidth < canvasMinWidth) {
     canvasWidth = canvasMinWidth
     canvasHeight = canvasMinHeight
@@ -137,7 +133,6 @@ export default function useCanvasUniformSize(
     canvasHeight = canvasMinHeight
     canvasWidth = canvasMinWidth
   }
-  console.log('is width: ', isWidth1 && isWidth2)
   return {
     canvasWidth: canvasWidth,
     canvasHeight: canvasHeight,

@@ -124,7 +124,6 @@ const Editor: NextPage<{
     key: string,
     modelName: string
   ): Promise<any> => {
-    console.log('getServerSideContent', key, modelName)
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
     if (!editorState.imageFile) throw new Error('Image is not defined')
@@ -188,7 +187,6 @@ const Editor: NextPage<{
       })
       .then(async (response) => {
         await loadImage(response.data.resurl)
-        console.log('Image loaded!!!!!!!!')
         setFirebaseState(key, {
           key2: modelName,
           data: response.data.resurl as string,
@@ -202,7 +200,6 @@ const Editor: NextPage<{
         setIsLoading(false)
       })
       .catch((e: any) => {
-        console.log(e)
         notify()
         setIsLoading(false)
       })
@@ -360,8 +357,8 @@ const Editor: NextPage<{
   const setFirebaseState = (
     key1: any,
     props: {
-      data: any
       key2?: any
+      data: any
       selected?: boolean
       value?: boolean | string
       checkbox?: boolean
@@ -373,6 +370,7 @@ const Editor: NextPage<{
       if (typeof props.value === 'string') {
         temp[key1].options[props.key2][props.value] = props.data
       } else {
+        console.log("Correct")
         temp[key1].options[props.key2].value = props.data
       }
     } else if (props.key2) {
@@ -384,6 +382,7 @@ const Editor: NextPage<{
     } else {
       temp[key1] = props.data
     }
+    console.log("incorrect")
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp })
     if (props.sync) {
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
@@ -453,7 +452,6 @@ const Editor: NextPage<{
       pos2 = 0,
       pos3 = 0,
       pos4 = 0
-    console.log('Element: ', elmnt)
     elmnt.onmousedown = dragMouseDown
     elmnt.addEventListener(
       'touchstart',
@@ -550,12 +548,10 @@ const Editor: NextPage<{
   const addToCart = async (email?: string) => {
     const id = editorState.projectID
     if (!cartID || (cartID && cartCount === 0)) {
-      console.log('Create new cart')
       let obj: any = {}
       obj[id] = id
       dispatchRedux(createCart(obj))
     } else {
-      console.log('add to cart', cartID)
       dispatchRedux(addItemToCart(cartID, id, thumbnailURL))
     }
     if (email) {
@@ -570,12 +566,10 @@ const Editor: NextPage<{
   }
 
   const onSubmit = async (data: any) => {
-    console.log('Add to cart with email')
     setShowEmailModal(false)
     axios
       .get('/api/get_composition_thumbnail/' + editorState.projectID)
       .then((res: any) => {
-        console.log('Thumbnail', res.data.resurl)
         setThumbnailURL(res.data.resurl)
         setShowThumbnailModal(true)
         setFirebaseState('thumbnail', { data: res.data.resurl })

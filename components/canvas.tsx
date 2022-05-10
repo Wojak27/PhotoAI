@@ -31,7 +31,6 @@ const Canvas: FC<CanvasProps> = ({
   imageContainerRef,
   imagePainterCallbacks,
 }) => {
-  console.log('Mode: ', mode)
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
     useCanvasUniformSize(editorState)
 
@@ -112,7 +111,6 @@ const Canvas: FC<CanvasProps> = ({
   const isDrawingActive = editorState?.drawing.isDrawingActive
 
   const getImageforID = ():any => {
-    console.log('getImageforID', selectedStyleURL)
     if(!selectedStyleURL) return imageFile
     if(selectedStyle === "none") return selectedStyleURL;
     if(selectedStyleURL && !originalColors) return selectedStyleURL;

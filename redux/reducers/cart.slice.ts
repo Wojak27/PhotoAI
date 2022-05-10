@@ -67,7 +67,6 @@ export const addItemToCart = (cartID:string, item:any, thumbnailURL:any) => asyn
     dispatch({type:""});
   }else{
     const resItems = response.data.items;
-    console.log("addItemToCart: ", response.data);
     dispatch({ type: ACTION_CART.ADD_ITEM, payload: {...resItems, thumbnailURL} });
   }
 }
@@ -97,7 +96,6 @@ export const placeOrder = () => async(dispatch: any, getState: any) => {
 
 export const createCart = (items:any) => async(dispatch: any, getState: any) => {
   // TODO: create a cart if one does not exist
-  console.log("Creating cart");
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
   const formData = new FormData();
   formData.append("items", JSON.stringify(items));

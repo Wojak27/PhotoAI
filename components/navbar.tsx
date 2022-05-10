@@ -109,9 +109,8 @@ export default function Navbar() {
         </div>
         {MENU_ITEMS.map((item: MenuItem, index: number) => {
           return (
-            <>
+            <span key={index}>
               <span
-                key={index}
                 className={`${style.navTextColumn} ${
                   router.pathname === item.route ? style.active : ''
                 }`}
@@ -120,7 +119,7 @@ export default function Navbar() {
                 {item.name}
               </span>
               <hr />
-            </>
+            </span>
           )
         })}
       </Drawer>

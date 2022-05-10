@@ -13,13 +13,10 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter();
   const dispatch = useDispatch()
   useEffect(() => {
-    console.log("cartID", cartID)
     if(cartID && !cookies["cart"]) {
       // When the user puts something to the cart, we need to save the cartID to the cookie
-      console.log("Found cartID", cartID)
       setCookie('cart', cartID, {path: '/'})
     } else if(!cartID && cookies["cart"]) {
-      console.log("Cookies cartID", cookies["cart"])
       // When the user opens the website for the first time and the cookie exists, 
       // we need to fetch the cart items from the cookie
       dispatch(fetchCartItems(cookies["cart"]));
@@ -28,13 +25,11 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
         // If the cookie cartID and cartID are different, override the cookie
         // (happens if the user clears the cart and then starts the new on OR
         // if the cart has been deleted from the backend)
-        console.log("Set cartID to cookie", cartID)
         setCookie('cart', cartID, {path: '/'});
       }
     }
 
   }, [cartID]);
-  console.log("baspath: ", router.pathname)
   return (
     <>
       {!(router.pathname.includes("print")) && <Navbar />}

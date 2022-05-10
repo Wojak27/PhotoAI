@@ -38,7 +38,6 @@ const Cart: NextPage = () => {
   };
 
   const handleDeleteItem = () => {
-    console.log(currentItem);
     setConfirmLoading(true);
     dispatch(removeItem(currentItem));
   };
@@ -49,12 +48,10 @@ const Cart: NextPage = () => {
 
   const deleteItemModal = (editorID: string) => {
     setCurrentItem(editorID);
-    console.log("show modal");
     setShowModal(true);
   };
 
   const goToCheckout = () => {
-    console.log("go to checkout");
     dispatch(placeOrder());
     // router.push("/checkout");
   };
@@ -103,7 +100,6 @@ const Cart: NextPage = () => {
               cartCount > paginationLimit
                 ? {
                     onChange: (page: any) => {
-                      console.log(page);
                     },
                     pageSize: paginationLimit,
                   }

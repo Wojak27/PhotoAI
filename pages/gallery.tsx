@@ -158,13 +158,13 @@ const Gallery: NextPage = () => {
       <span className={styles.headerText}>For pet lovers</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <GalleryItemComponent item={item}/>
+          return <GalleryItemComponent key={index} item={item}/>
         })}
       </div>
       <span className={styles.headerText}>For friends</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <GalleryItemComponent item={item}/>
+          return <GalleryItemComponent key={index} item={item}/>
         })}
       </div>
     </div>

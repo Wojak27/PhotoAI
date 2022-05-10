@@ -18,7 +18,6 @@ export function useWindowSize(): Size {
     // Handler to call on window resize
     function handleResize() {
       // Set window width/height to state
-      console.log("resize", window.innerWidth, window.innerHeight);
       setWindowSize({
         width: window.innerWidth,
         height: window.innerHeight,
