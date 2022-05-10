@@ -5,7 +5,6 @@ $list-item-max-height: 400px;
 $editor-container-padding-h: 2em;
 $canvas-height: calc(90vh - $header-height - 2 * $editor-container-padding-h);
 $properties-min-width: 400px;
-$canvas-ratio: 4/3;
 
 $input-background-color: rgb(245, 245, 245);
 $input-color: rgb(82, 82, 82);
@@ -18,7 +17,6 @@ $transition-delay: 1s;
   editorContainerPaddingH: $editor-container-padding-h;
   canvasHeight: $canvas-height;
   propertiesMinWidth: $properties-min-width;
-  canvasRatio: $canvas-ratio;
   inputBackgroundColor: $input-background-color;
   inputColor: $input-color;
   inputBorder: $input-border;
