@@ -125,69 +125,6 @@ const Canvas: FC<CanvasProps> = ({
     }
   }
 
-  const [defaultCanvasLayerProps, setDefaultCanvasProps] =
-    useState<CanvasLayerProps>({
-      imageContainerRef: imageContainerRef,
-      fontSize: fontSize,
-      canvasUnit: canvasUnit,
-      color: color,
-      editorState: editorState,
-      textColor: textColor,
-      editorPrintSettings: editorPrintSettings,
-      print: print,
-      valueScale: valueScale,
-      contrast: contrast,
-      blur: blur,
-      invert: invert,
-      brightness: brightness,
-      grayscale: grayscale,
-      hueRotate: hueRotate,
-      sepia: sepia,
-      saturate: saturate,
-      rotate: rotate,
-      segmenationMask: segmenationMask,
-      backgroundImage: backgroundImage,
-      titleText: titleText,
-      descriptionText: descriptionText,
-      opacity: opacity,
-      extraMask: extraMask,
-      imgRef: imgRef,
-      image: imageFile,
-      selectedStyle: selectedStyleURL,
-    })
-
-  useEffect(() => {
-    setDefaultCanvasProps((p: any) => ({
-      imageContainerRef: imageContainerRef,
-      fontSize: fontSize,
-      canvasUnit: canvasUnit,
-      color: color,
-      editorState: editorState,
-      textColor: textColor,
-      editorPrintSettings: editorPrintSettings,
-      print: print,
-      valueScale: valueScale,
-      contrast: contrast,
-      blur: blur,
-      invert: invert,
-      brightness: brightness,
-      grayscale: grayscale,
-      hueRotate: hueRotate,
-      sepia: sepia,
-      saturate: saturate,
-      rotate: rotate,
-      segmenationMask: segmenationMask,
-      backgroundImage: backgroundImage,
-      titleText: titleText,
-      descriptionText: descriptionText,
-      opacity: opacity,
-      extraMask: extraMask,
-      imgRef: imgRef,
-      image: imageFile,
-      selectedStyle: selectedStyleURL,
-    }))
-  }, [editorState.FIREBASE_STATE])
-
   return (
     <span
       style={{

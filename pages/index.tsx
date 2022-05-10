@@ -1,23 +1,10 @@
 import type { NextPage } from 'next'
 import Head from 'next/head'
 import styles from '../styles/Home.module.scss'
-import React, { useEffect, useState } from 'react'
-import { Carousel } from 'react-bootstrap'
-import image1 from '../images/image1.jpeg'
-import image2 from '../images/image2.jpeg'
-import image3 from '../images/image3.jpeg'
-import image4 from '../images/image4.jpeg'
+import React from 'react'
 import Image from 'next/image'
-import { Router, useRouter } from 'next/router'
+import { useRouter } from 'next/router'
 import useMediaQuery from 'hooks/mediaquery'
-import { Autoplay, Pagination, Navigation } from 'swiper'
-// Import Swiper React components
-import { Swiper, SwiperSlide } from 'swiper/react'
-// Import Swiper styles
-// Import Swiper styles
-import 'swiper/css'
-import 'swiper/css/pagination'
-import 'swiper/css/navigation'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { ROUTER_PATH } from '@/constants/routes'
 import { MaxWidth1500px } from '@components/helper_components'
@@ -56,7 +43,6 @@ const Creation: NextPage = () => {
 }
 
 const Midsection: React.FC<{}> = () => {
-  const [index, setIndex] = useState(0)
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
@@ -127,13 +113,11 @@ const Midsection: React.FC<{}> = () => {
           overflow: 'hidden',
         }}
       >
-        <SwiperSlide>
           <SliderElementContainer
             imageURL={
               'https://wallup.net/wp-content/uploads/2019/09/335422-architecture-room-living-room.jpg'
             }
           />
-        </SwiperSlide>
       </div>
     </div>
   )
