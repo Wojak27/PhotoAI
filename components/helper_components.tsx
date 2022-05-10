@@ -318,6 +318,7 @@ export function generateEditorProperties(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
+                          console.log("data: ", e)
                           setFirebaseState(key, {key2: keyv, data:e, value:true})
                         }}
                         onAfterChange={(e: any) => {

@@ -6,7 +6,7 @@ import cssText from '../styles/TheBird.module.scss'
 import { ImagePainterCallbacks, type EditorMode } from 'types/componentTypes'
 import useCanvasUniformSize, {
   CanvasUnits,
-} from '../hooks/useCanvasUniformSize';
+} from '../hooks/useCanvasUniformSize'
 
 interface CanvasProps {
   mode: EditorMode
@@ -99,10 +99,12 @@ const Canvas: FC<CanvasProps> = ({
   ).style?.options[
     (!print ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
   ]
-  const selectedStyle = (!print ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected;
+  const selectedStyle = (
+    !print ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).style?.selected
   const originalColors = (
     !print ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).style?.checkbox?.value;
+  ).style?.checkbox?.value
   const defaultSentence = ` The bird is the word `
   const componentRef = useRef<HTMLDivElement>(null)
   const defaultLength = defaultSentence.length
@@ -110,45 +112,81 @@ const Canvas: FC<CanvasProps> = ({
   const imagePainterRef = editorState?.refs?.imagePainterRef
   const isDrawingActive = editorState?.drawing.isDrawingActive
 
-  const getImageforID = ():any => {
-    if(!selectedStyleURL) return imageFile
-    if(selectedStyle === "none") return selectedStyleURL;
-    if(selectedStyleURL && !originalColors) return selectedStyleURL;
-    if(selectedStyleURL && originalColors) {
-      return selectedStyleURL.split('.')[0]+"_orig."+selectedStyleURL.split('.')[1];
+  const getImageforID = (): any => {
+    if (!selectedStyleURL) return imageFile
+    if (selectedStyle === 'none') return selectedStyleURL
+    if (selectedStyleURL && !originalColors) return selectedStyleURL
+    if (selectedStyleURL && originalColors) {
+      return (
+        selectedStyleURL.split('.')[0] +
+        '_orig.' +
+        selectedStyleURL.split('.')[1]
+      )
     }
   }
 
-  const defaultCanvasLayerProps: CanvasLayerProps = {
-    imageContainerRef:imageContainerRef,
-    fontSize:fontSize,
-    canvasUnit:canvasUnit,
-    color:color,
-    editorState:editorState,
-    textColor:textColor,
-    editorPrintSettings:editorPrintSettings,
-    print:print,
-    valueScale:valueScale,
-    contrast:contrast,
-    blur:blur,
-    invert:invert,
-    brightness:brightness,
-    grayscale:grayscale,
-    hueRotate:hueRotate,
-    sepia:sepia,
-    saturate:saturate,
-    rotate:rotate,
-    segmenationMask:segmenationMask,
-    backgroundImage:backgroundImage,
-    titleText:titleText,
-    descriptionText:descriptionText,
-    opacity:opacity,
-    extraMask:extraMask,
-    imgRef:imgRef,
-    image:imageFile,
-    selectedStyle:selectedStyleURL,
-  }
+  const [defaultCanvasLayerProps, setDefaultCanvasProps] =
+    useState<CanvasLayerProps>({
+      imageContainerRef: imageContainerRef,
+      fontSize: fontSize,
+      canvasUnit: canvasUnit,
+      color: color,
+      editorState: editorState,
+      textColor: textColor,
+      editorPrintSettings: editorPrintSettings,
+      print: print,
+      valueScale: valueScale,
+      contrast: contrast,
+      blur: blur,
+      invert: invert,
+      brightness: brightness,
+      grayscale: grayscale,
+      hueRotate: hueRotate,
+      sepia: sepia,
+      saturate: saturate,
+      rotate: rotate,
+      segmenationMask: segmenationMask,
+      backgroundImage: backgroundImage,
+      titleText: titleText,
+      descriptionText: descriptionText,
+      opacity: opacity,
+      extraMask: extraMask,
+      imgRef: imgRef,
+      image: imageFile,
+      selectedStyle: selectedStyleURL,
+    })
 
+  useEffect(() => {
+    setDefaultCanvasProps((p: any) => ({
+      imageContainerRef: imageContainerRef,
+      fontSize: fontSize,
+      canvasUnit: canvasUnit,
+      color: color,
+      editorState: editorState,
+      textColor: textColor,
+      editorPrintSettings: editorPrintSettings,
+      print: print,
+      valueScale: valueScale,
+      contrast: contrast,
+      blur: blur,
+      invert: invert,
+      brightness: brightness,
+      grayscale: grayscale,
+      hueRotate: hueRotate,
+      sepia: sepia,
+      saturate: saturate,
+      rotate: rotate,
+      segmenationMask: segmenationMask,
+      backgroundImage: backgroundImage,
+      titleText: titleText,
+      descriptionText: descriptionText,
+      opacity: opacity,
+      extraMask: extraMask,
+      imgRef: imgRef,
+      image: imageFile,
+      selectedStyle: selectedStyleURL,
+    }))
+  }, [editorState.FIREBASE_STATE])
 
   return (
     <span
@@ -228,7 +266,33 @@ const Canvas: FC<CanvasProps> = ({
               />
             )}
             <CanvasLayer
-              {...defaultCanvasLayerProps}
+              imageContainerRef={imageContainerRef}
+              fontSize={fontSize}
+              canvasUnit={canvasUnit}
+              color={color}
+              editorState={editorState}
+              textColor={textColor}
+              editorPrintSettings={editorPrintSettings}
+              print={print}
+              valueScale={valueScale}
+              contrast={contrast}
+              blur={blur}
+              invert={invert}
+              brightness={brightness}
+              grayscale={grayscale}
+              hueRotate={hueRotate}
+              sepia={sepia}
+              saturate={saturate}
+              rotate={rotate}
+              segmenationMask={segmenationMask}
+              backgroundImage={backgroundImage}
+              titleText={titleText}
+              descriptionText={descriptionText}
+              opacity={opacity}
+              extraMask={extraMask}
+              imgRef={imgRef}
+              image={imageFile}
+              selectedStyle={selectedStyleURL}
             >
               <img
                 src={getImageforID()}
@@ -277,120 +341,132 @@ type CanvasLayerProps = {
   canvasUnit: any
   color: any
   textColor: any
-  editorState: any 
+  editorState: any
   maskBorder?: any
-  editorPrintSettings: any 
+  editorPrintSettings: any
   valueScale: number
   contrast: number
   blur: number
   invert: number
   brightness: number
   grayscale: number
-  hueRotate: number 
+  hueRotate: number
   sepia: number
   saturate: number
   rotate: number
-  segmenationMask: string 
+  segmenationMask: string
   backgroundImage: string
   titleText: string
   descriptionText: string
   opacity: number
   extraMask: string
   imgRef: any
-  image: any 
+  image: any
   selectedStyle: any
   children?: any
   print: boolean | undefined
 }
 
-const CanvasLayer: FC<CanvasLayerProps> = (props): JSX.Element => {
-
+const CanvasLayer: FC<CanvasLayerProps> = ({
+  imageContainerRef,
+  fontSize,
+  canvasUnit,
+  color,
+  textColor,
+  editorState,
+  maskBorder,
+  editorPrintSettings,
+  valueScale,
+  contrast,
+  blur,
+  invert,
+  brightness,
+  grayscale,
+  hueRotate,
+  sepia,
+  saturate,
+  rotate,
+  segmenationMask,
+  backgroundImage,
+  descriptionText,
+  opacity,
+  extraMask,
+  imgRef,
+  image,
+  selectedStyle,
+  children,
+  print,
+}): JSX.Element => {
   return (
     <div
       className={cssText.contentBg}
-      ref={props.imageContainerRef}
+      ref={imageContainerRef}
       style={{
-        fontSize: `${props.fontSize * props.canvasUnit}px`,
-        backgroundColor: props.color,
-        color: props.textColor,
-        cursor: props.editorState?.isMovingActive
-          ? props.editorState?.isMoving
+        fontSize: `${fontSize * canvasUnit}px`,
+        backgroundColor: color,
+        color: textColor,
+        cursor: editorState?.isMovingActive
+          ? editorState?.isMoving
             ? 'grabbing'
             : 'grab'
           : 'default',
         touchAction: 'none',
-        left: (!props.print
-          ? props.editorState?.FIREBASE_STATE
-          : props.editorPrintSettings
-        ).imagePos.options.position.left,
-        top: (!props.print
-          ? props.editorState?.FIREBASE_STATE
-          : props.editorPrintSettings
-        ).imagePos.options.position.top,
-        transform: `scale(${props.valueScale}) rotate(${props.rotate}deg)`,
-        filter: `contrast(${props.contrast}%) blur(${blur}px) invert(${props.invert}%) opacity(${props.opacity}%) brightness(${props.brightness}%) grayscale(${props.grayscale}%) hue-rotate(${props.hueRotate}deg) sepia(${props.sepia}%) saturate(${props.saturate}%)`,
+        left: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+          .imagePos.options.position.left,
+        top: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+          .imagePos.options.position.top,
+        transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+        filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
         maskImage:
-          (props.segmenationMask && props.segmenationMask !== 'none') ||
-          (props.extraMask && props.extraMask !== '')
+          (segmenationMask && segmenationMask !== 'none') ||
+          (extraMask && extraMask !== '')
             ? ` 
               ${
-                props.segmenationMask &&
-                props.segmenationMask !== 'none' &&
-                'url(' + props.segmenationMask + ')'
+                segmenationMask &&
+                segmenationMask !== 'none' &&
+                'url(' + segmenationMask + ')'
               }
               ${
-                props.segmenationMask &&
-                props.segmenationMask !== 'none' &&
-                props.extraMask &&
-                props.extraMask !== '' &&
+                segmenationMask &&
+                segmenationMask !== 'none' &&
+                extraMask &&
+                extraMask !== '' &&
                 ','
               } 
-              ${
-                props.extraMask &&
-                props.extraMask !== '' &&
-                'url(' + props.extraMask + ')'
-              } 
+              ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
             : 'none',
         WebkitMaskImage:
-          (props.segmenationMask && props.segmenationMask !== 'none') ||
-          (props.extraMask && props.extraMask !== '')
+          (segmenationMask && segmenationMask !== 'none') ||
+          (extraMask && extraMask !== '')
             ? ` 
                     ${
-                      props.segmenationMask &&
-                      props.segmenationMask !== 'none' && 
-                      'url(' + props.segmenationMask + ')'
+                      segmenationMask &&
+                      segmenationMask !== 'none' &&
+                      'url(' + segmenationMask + ')'
                     }
                     ${
-                      props.segmenationMask &&
-                      props.segmenationMask !== 'none' &&
-                      props.extraMask &&
-                      props.extraMask !== '' &&
+                      segmenationMask &&
+                      segmenationMask !== 'none' &&
+                      extraMask &&
+                      extraMask !== '' &&
                       ','
                     } 
                     ${
-                      props.extraMask &&
-                      props.extraMask !== '' &&
-                      'url(' + props.extraMask + ')'
+                      extraMask && extraMask !== '' && 'url(' + extraMask + ')'
                     } 
                       `
             : 'none',
         maskSize:
-          props.segmenationMask && props.segmenationMask !== 'none'
+          segmenationMask && segmenationMask !== 'none'
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          props.segmenationMask && props.segmenationMask !== 'none'
-            ? 'contain'
-            : 'none',
+          segmenationMask && segmenationMask !== 'none' ? 'contain' : 'none',
         maskClip:
-          props.segmenationMask && props.segmenationMask !== 'none'
-            ? 'margin-box'
-            : 'none',
+          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
         WebkitMaskClip:
-          props.segmenationMask && props.segmenationMask !== 'none'
-            ? 'margin-box'
-            : 'none',
+          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',
@@ -398,8 +474,10 @@ const CanvasLayer: FC<CanvasLayerProps> = (props): JSX.Element => {
         WebkitBackfaceVisibility: 'hidden',
         backfaceVisibility: 'hidden',
       }}
-    >{props.children}</div>
+    >
+      {children}
+    </div>
   )
 }
 
-export default Canvas;
+export default Canvas

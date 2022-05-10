@@ -365,6 +365,7 @@ const Editor: NextPage<{
       sync?: boolean
     }
   ) => {
+    console.log("props, data", props.data)
     let temp = Object.assign({}, editorState.FIREBASE_STATE)
     if (props.key2 && props.value) {
       if (typeof props.value === 'string') {
@@ -532,6 +533,7 @@ const Editor: NextPage<{
   }
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
+    console.log("Saving")
     await setDoc(doc(getDB(true), 'userEditorSettings', id), state)
   }
 
