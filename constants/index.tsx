@@ -1,5 +1,5 @@
-import { GALLERY_PATH } from "./routes";
+import { ROUTER_PATH } from "./routes";
 
 export{
-    GALLERY_PATH
+    ROUTER_PATH
 }
