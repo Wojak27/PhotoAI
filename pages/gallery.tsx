@@ -1,4 +1,5 @@
 import { NextPage } from 'next'
+import Head from 'next/head'
 import React, { FC } from 'react'
 import styles from '../styles/Gallery.module.scss'
 import stylesHome from '../styles/Home.module.scss'
@@ -149,6 +150,11 @@ const Gallery: NextPage = () => {
 
   return (
     <div className={styles.container}>
+      <Head>
+        <title>Gallery Artsifai</title>
+        <meta name="description" content="Gallery of the compositions" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
       <span className={styles.headerText}>For pet lovers</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {

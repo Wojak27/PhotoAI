@@ -6,6 +6,7 @@ import React, {
   useReducer,
   useCallback,
 } from 'react'
+import Head from 'next/head'
 import { NextPage } from 'next'
 import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
@@ -614,6 +615,11 @@ const Editor: NextPage<{
         height: isDesktop ? `100vh` : 'auto',
       }}
     >
+      <Head>
+        <title>Creator Artsifai</title>
+        <meta name="description" content="Your photos, your art" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
       <EditorComponent
         editorState={editorState}
         mode={
