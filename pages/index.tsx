@@ -67,6 +67,10 @@ const Midsection: React.FC<{}> = () => {
           zIndex: '10',
           width: isDesktop ? '50%' :"100%",
           height: isDesktop ? '80%' : "100%",
+          WebkitAlignContent: 'center',
+          WebkitJustifyContent: 'center',
+          alignContent: 'center',
+          justifyContent: 'center',
           display: 'grid',
           placeItems: isDesktop ? 'center' : 'end center',
         }}
