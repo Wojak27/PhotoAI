@@ -6,7 +6,7 @@ export default function Footer() {
     <div className={style.footerContainer}>
       <div className={style.headerFooter}>
         <div className={style.footerLeft}>
-        <img src={"logo_resized.png"} height={50} width={100}/>
+        <img src={"/logo_resized.png"} height={50} width={100}/>
         <h1>Artsifai</h1>
         </div>
         <div className={style.searchContainer}>
