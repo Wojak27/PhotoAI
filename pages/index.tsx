@@ -1,7 +1,7 @@
 import type { NextPage } from 'next'
 import Head from 'next/head'
 import styles from '../styles/Home.module.scss'
-import React from 'react'
+import React, { FC } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
 import useMediaQuery from 'hooks/mediaquery'
@@ -37,6 +37,9 @@ const Creation: NextPage = () => {
           />
         </MaxWidth1500px>
         <PresentationGallery />
+        {/* <MaxWidth1500px>
+          <MissionTexts />
+        </MaxWidth1500px> */}
       </main>
     </div>
   )
@@ -61,12 +64,12 @@ const Midsection: React.FC<{}> = () => {
       <div
         style={{
           position: 'absolute',
-          top: isDesktop ? '0px' : "auto",
-          bottom: !isDesktop ? '-20px' : "auto",
+          top: isDesktop ? '0px' : 'auto',
+          bottom: !isDesktop ? '-20px' : 'auto',
           left: '0px',
           zIndex: '10',
-          width: isDesktop ? '50%' :"100%",
-          height: isDesktop ? '80%' : "100%",
+          width: isDesktop ? '50%' : '100%',
+          height: isDesktop ? '80%' : '100%',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
           alignContent: 'center',
@@ -75,40 +78,43 @@ const Midsection: React.FC<{}> = () => {
           placeItems: isDesktop ? 'center' : 'end center',
         }}
       >
-        {isDesktop &&
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'start',
-            fontSize: '30px',
-            alignItems: 'center',
-            gap: '30px',
-            backgroundColor: 'rgba(255,255,255,0.8)',
-            padding: '20px',
-            backdropFilter: 'blur(10)',
-            borderRadius: '7px',
-            // border: "10px solid rgba(100,0,0,1)",
-          }}
-        >
-          <span className={styles.boxText}>Your photos, your art</span>
-          <Button
-            type="primary"
-            onClick={() => router.push(ROUTER_PATH.GALLERY)}
-            round={true}
-            borderRadius={7}
+        {isDesktop && (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'start',
+              fontSize: '30px',
+              alignItems: 'center',
+              gap: '30px',
+              backgroundColor: 'rgba(255,255,255,0.8)',
+              padding: '20px',
+              backdropFilter: 'blur(10)',
+              borderRadius: '7px',
+              // border: "10px solid rgba(100,0,0,1)",
+            }}
           >
-            Create your own
-          </Button>
-        </div>}
-        { !isDesktop && <Button
+            <span className={styles.boxText}>Your photos, your art</span>
+            <Button
+              type="primary"
+              onClick={() => router.push(ROUTER_PATH.GALLERY)}
+              round={true}
+              borderRadius={7}
+            >
+              Create your own
+            </Button>
+          </div>
+        )}
+        {!isDesktop && (
+          <Button
             type="primary"
             onClick={() => router.push(ROUTER_PATH.GALLERY)}
             round={true}
             borderRadius={isDesktop ? 7 : undefined}
           >
             Create your own art
-          </Button>}
+          </Button>
+        )}
       </div>
       <div
         style={{
@@ -117,11 +123,11 @@ const Midsection: React.FC<{}> = () => {
           overflow: 'hidden',
         }}
       >
-          <SliderElementContainer
-            imageURL={
-              'https://wallup.net/wp-content/uploads/2019/09/335422-architecture-room-living-room.jpg'
-            }
-          />
+        <SliderElementContainer
+          imageURL={
+            'https://wallup.net/wp-content/uploads/2019/09/335422-architecture-room-living-room.jpg'
+          }
+        />
       </div>
     </div>
   )
@@ -228,7 +234,7 @@ const PresentationGallery: React.FC<{}> = () => {
       src: 'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
     },
   ]
-  const router = useRouter();
+  const router = useRouter()
   return (
     <div
       className={styles.galleryContainer}
@@ -276,7 +282,14 @@ const PresentationGallery: React.FC<{}> = () => {
           paddingTop: '1vh',
         }}
       >
-        <Button type="primary" onClick={() => router.push(ROUTER_PATH.GALLERY)} paddingHorizontal={35} round={true} borderRadius={isDesktop ? 7 : undefined} size={25}>
+        <Button
+          type="primary"
+          onClick={() => router.push(ROUTER_PATH.GALLERY)}
+          paddingHorizontal={35}
+          round={true}
+          borderRadius={isDesktop ? 7 : undefined}
+          size={25}
+        >
           Explore gallery
         </Button>
       </div>
@@ -316,6 +329,57 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
         priority={true}
         className={styles.slideImage}
       ></Image>
+    </div>
+  )
+}
+
+const MissionTexts: FC<{}> = () => {
+  return (
+    <div className={styles.missionContainer}>
+      <div className={styles.missionItem}>
+        <img
+          src={
+            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+          }
+          object-fit="cover"
+          className={styles.gridImg}
+          alt="darter"
+        />
+      </div>
+      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
+        oasijkndf
+      </div>
+      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
+        oasijkndf
+      </div>
+      <div className={styles.missionItem}>
+        <img
+          src={
+            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+          }
+          object-fit="cover"
+          className={styles.gridImg}
+          alt="darter"
+        />
+      </div>
+      <div className={styles.missionItem}>
+        <img
+          src={
+            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+          }
+          object-fit="cover"
+          className={styles.gridImg}
+          alt="darter"
+        />
+      </div>
+      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
+        oasijkndf
+      </div>
+      <div
+        className={`${styles.missionItem} ${styles.blue} ${styles.text} ${styles.wide}`}
+      >
+        oasijkndf
+      </div>
     </div>
   )
 }

@@ -73,10 +73,10 @@
 .imageContainer {
   position: relative;
   display: grid;
+  place-items: center;
   width: 100%;
   height: auto;
   overflow: hidden;
-  position: relative;
   padding: 20px;
   border: 5px solid #000000;
   box-shadow: none;
@@ -85,8 +85,7 @@
   &::before {
     position: absolute;
     content: attr(data-text);
-    display: grid;
-    place-content: center;
+    text-align: center;
     padding: 10px;
     border-radius: 5px;
     color: white;
