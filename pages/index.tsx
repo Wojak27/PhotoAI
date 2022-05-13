@@ -37,9 +37,9 @@ const Creation: NextPage = () => {
           />
         </MaxWidth1500px>
         <PresentationGallery />
-        {/* <MaxWidth1500px>
+        <MaxWidth1500px>
           <MissionTexts />
-        </MaxWidth1500px> */}
+        </MaxWidth1500px>
       </main>
     </div>
   )

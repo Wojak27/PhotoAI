@@ -440,12 +440,20 @@ const Editor: NextPage<{
       dragElement(editorState.refs.componentRef.current)
     }
   }
+
+  
   function dragElement(elmnt: any, cancel?: boolean) {
+    const onTouchStartEvent = (e: any) => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      dragMouseDown(e)
+    }
     if (cancel) {
       elmnt.onmousedown = () => {}
-      elmnt.ontouchstart = () => {}
+      elmnt.removeEventListener("touchstart", onTouchStartEvent, false);
       return
     }
+
     var pos1 = 0,
       pos2 = 0,
       pos3 = 0,
@@ -454,11 +462,7 @@ const Editor: NextPage<{
     let evCache = new Array()
     elmnt.addEventListener(
       'touchstart',
-      (e: any) => {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        dragMouseDown(e)
-      },
+      onTouchStartEvent,
       { passive: false }
     )
 
