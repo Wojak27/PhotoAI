@@ -97,7 +97,7 @@ const Midsection: React.FC<{}> = () => {
             <span className={styles.boxText}>Your photos, your art</span>
             <Button
               type="primary"
-              onClick={() => router.push(ROUTER_PATH.GALLERY)}
+              onClick={() => router.push(ROUTER_PATH.CREATOR)}
               round={true}
               borderRadius={7}
             >
