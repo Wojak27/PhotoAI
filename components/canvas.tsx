@@ -7,6 +7,12 @@ import { ImagePainterCallbacks, type EditorMode } from 'types/componentTypes'
 import useCanvasUniformSize, {
   CanvasUnits,
 } from '../hooks/useCanvasUniformSize'
+import QuickPinchZoom, {
+  make3dTransformValue,
+  UpdateAction,
+} from 'react-quick-pinch-zoom'
+import { OnPinchCallback } from 'types/componentTypes'
+import useMediaQuery from 'hooks/mediaquery'
 
 interface CanvasProps {
   mode: EditorMode
@@ -18,6 +24,7 @@ interface CanvasProps {
   editorPrintSettings?: any
   imageContainerRef?: any
   imagePainterCallbacks?: ImagePainterCallbacks
+  onPinchCallbacks: OnPinchCallback
 }
 
 const Canvas: FC<CanvasProps> = ({
@@ -30,6 +37,7 @@ const Canvas: FC<CanvasProps> = ({
   editorPrintSettings,
   imageContainerRef,
   imagePainterCallbacks,
+  onPinchCallbacks,
 }) => {
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
     useCanvasUniformSize(editorState)
@@ -222,14 +230,10 @@ const Canvas: FC<CanvasProps> = ({
               saturate={saturate}
               rotate={rotate}
               segmenationMask={segmenationMask}
-              backgroundImage={backgroundImage}
               titleText={titleText}
-              descriptionText={descriptionText}
               opacity={opacity}
               extraMask={extraMask}
-              imgRef={imgRef}
-              image={imageFile}
-              selectedStyle={selectedStyleURL}
+              onPinchCallbacks={onPinchCallbacks}
             >
               <img
                 src={getImageforID()}
@@ -292,16 +296,12 @@ type CanvasLayerProps = {
   saturate: number
   rotate: number
   segmenationMask: string
-  backgroundImage: string
   titleText: string
-  descriptionText: string
   opacity: number
   extraMask: string
-  imgRef: any
-  image: any
-  selectedStyle: any
   children?: any
   print: boolean | undefined
+  onPinchCallbacks: OnPinchCallback
 }
 
 const CanvasLayer: FC<CanvasLayerProps> = ({
@@ -324,40 +324,49 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
   saturate,
   rotate,
   segmenationMask,
-  backgroundImage,
-  descriptionText,
   opacity,
   extraMask,
-  imgRef,
-  image,
-  selectedStyle,
   children,
   print,
+  onPinchCallbacks,
 }): JSX.Element => {
+  const isPointerMouse = useMediaQuery("(pointer: fine)")
   return (
-    <div
-      className={cssText.contentBg}
-      ref={imageContainerRef}
-      style={{
-        fontSize: `${fontSize * canvasUnit}px`,
-        backgroundColor: color,
-        color: textColor,
-        cursor: editorState?.isMovingActive
-          ? editorState?.isMoving
-            ? 'grabbing'
-            : 'grab'
-          : 'default',
-        touchAction: 'none',
-        left: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
-          .imagePos.options.position.left,
-        top: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
-          .imagePos.options.position.top,
-        transform: `scale(${valueScale}) rotate(${rotate}deg)`,
-        filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
-        maskImage:
-          (segmenationMask && segmenationMask !== 'none') ||
-          (extraMask && extraMask !== '')
-            ? ` 
+    <QuickPinchZoom
+      onUpdate={(e:any)=>{console.log(e);onPinchCallbacks.update(e)}}
+      onDragEnd={onPinchCallbacks.onDragEnd}
+      onZoomEnd={onPinchCallbacks.onZoomEnd}
+      zoomOutFactor={0.001}
+      minZoom={0.001}
+      maxZoom={10}
+      enabled={!isPointerMouse}
+      inertia={false}
+      draggableUnZoomed={false}
+    >
+      <div
+        className={cssText.contentBg}
+        ref={imageContainerRef}
+        style={{
+          fontSize: `${fontSize * canvasUnit}px`,
+          backgroundColor: color,
+          color: textColor,
+          cursor: editorState?.isMovingActive
+            ? editorState?.isMoving
+              ? 'grabbing'
+              : 'grab'
+            : 'default',
+          left: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+            .imagePos.options.position.left,
+          top: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+            .imagePos.options.position.top,
+          transform: `scale(${valueScale}) rotate(${rotate}deg) translate(${(!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+            .imagePos.options.position.left}, ${(!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
+              .imagePos.options.position.top})`,
+          filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
+          maskImage:
+            (segmenationMask && segmenationMask !== 'none') ||
+            (extraMask && extraMask !== '')
+              ? ` 
               ${
                 segmenationMask &&
                 segmenationMask !== 'none' &&
@@ -372,11 +381,11 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
               } 
               ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
-            : 'none',
-        WebkitMaskImage:
-          (segmenationMask && segmenationMask !== 'none') ||
-          (extraMask && extraMask !== '')
-            ? ` 
+              : 'none',
+          WebkitMaskImage:
+            (segmenationMask && segmenationMask !== 'none') ||
+            (extraMask && extraMask !== '')
+              ? ` 
                     ${
                       segmenationMask &&
                       segmenationMask !== 'none' &&
@@ -393,27 +402,32 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
                       extraMask && extraMask !== '' && 'url(' + extraMask + ')'
                     } 
                       `
-            : 'none',
-        maskSize:
-          segmenationMask && segmenationMask !== 'none'
-            ? 'contain, contain'
-            : 'none',
-        WebkitMaskSize:
-          segmenationMask && segmenationMask !== 'none' ? 'contain' : 'none',
-        maskClip:
-          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
-        WebkitMaskClip:
-          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
-        WebkitMaskPosition: 'center, center',
-        maskPosition: 'center center',
-        maskMode: 'alpha, luminance',
-        maskComposite: 'intersect',
-        WebkitBackfaceVisibility: 'hidden',
-        backfaceVisibility: 'hidden',
-      }}
-    >
-      {children}
-    </div>
+              : 'none',
+          maskSize:
+            segmenationMask && segmenationMask !== 'none'
+              ? 'contain, contain'
+              : 'none',
+          WebkitMaskSize:
+            segmenationMask && segmenationMask !== 'none' ? 'contain' : 'none',
+          maskClip:
+            segmenationMask && segmenationMask !== 'none'
+              ? 'margin-box'
+              : 'none',
+          WebkitMaskClip:
+            segmenationMask && segmenationMask !== 'none'
+              ? 'margin-box'
+              : 'none',
+          WebkitMaskPosition: 'center, center',
+          maskPosition: 'center center',
+          maskMode: 'alpha, luminance',
+          maskComposite: 'intersect',
+          WebkitBackfaceVisibility: 'hidden',
+          backfaceVisibility: 'hidden',
+        }}
+      >
+        {children}
+      </div>
+    </QuickPinchZoom>
   )
 }
 

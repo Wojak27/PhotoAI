@@ -6,10 +6,11 @@ import styles from "../styles/Editor.module.scss";
 import { IoSparkles } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 import Canvas from "./canvas";
-import { EditorMode, ImagePainterCallbacks } from "types/componentTypes";
+import { EditorMode, ImagePainterCallbacks, OnPinchCallback } from "types/componentTypes";
 import { ACTIONS } from "../reducers/reducers";
 import useCanvasUniformSize from "../hooks/useCanvasUniformSize";
 import {FaMagic} from "react-icons/fa";
+import { UpdateAction } from "react-quick-pinch-zoom";
 
 interface ImageProps {
   mode: EditorMode;
@@ -21,8 +22,9 @@ interface ImageProps {
   editorPrintSettings?: any;
   fromProject?: boolean;
   dispatch?: any;
-  imageContainerRef?: any;
+  imageContainerRef: any;
   imagePainterCallbacks?: ImagePainterCallbacks;
+  onPinchCallbacks: OnPinchCallback;
 }
 
 const ImageEditor: React.FC<ImageProps> = ({
@@ -37,6 +39,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   dispatch,
   imageContainerRef,
   imagePainterCallbacks,
+  onPinchCallbacks,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
   const [fileDropped, setFileDropped] = useState<boolean>(print ? true : fromProject ? fromProject : false
@@ -229,21 +232,6 @@ const ImageEditor: React.FC<ImageProps> = ({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          {!print &&
-          <div className={css.imgHoverShadow} onClick={removeImage}>
-            <span className={css.imgHoverShadowButton}>
-              <span className={css.imageButtonContainer}>
-                <AiFillDelete style={{ color: "white", fontSize: "70px" }} />
-                <span>Delete</span>
-              </span>
-            </span>
-            <span className={css.imgHoverShadowButton}>
-              <span className={css.imageButtonContainer}>
-                <IoSparkles style={{ color: "white", fontSize: "70px" }} />
-                <span>Stylize</span>
-              </span>
-            </span>
-          </div>}
           {containerRef.current && (
             <Canvas
               mode={mode}
@@ -255,11 +243,12 @@ const ImageEditor: React.FC<ImageProps> = ({
               editorPrintSettings={editorPrintSettings}
               imageContainerRef={imageContainerRef}
               imagePainterCallbacks={imagePainterCallbacks}
+              onPinchCallbacks={onPinchCallbacks}
             />
           )}
         </div>
       )}
-      {fileDropped && !print && (
+      {fileDropped && !print && isLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {" "}
           <span

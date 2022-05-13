@@ -1,5 +1,6 @@
 import { type } from "os";
 import React from "react";
+import { UpdateAction } from "react-quick-pinch-zoom";
 
 export type EditorMode = "full" | "bg" | "text";
 
@@ -33,7 +34,8 @@ export type ImageCallbacks = {
     onImageRotate: () => void;
     onImageSelected: (e: string) => void;
     onImageDragActivated: (reset?:any) => void;
-    onImageResize: (value: number|boolean) => void;
+    onImageResize: (value: number|boolean, save?:boolean) => void;
+    updateImagePosition: (x:number|string, y:number|string, save?:boolean) => void;
 }
 
 export type ImagePainterCallbacks = {
@@ -49,3 +51,9 @@ export type MenuItem = {
     route: string;
     submenu?: MenuItem[];
 }
+
+export type OnPinchCallback = {
+    update: (updateAction: UpdateAction) => void;
+    onDragEnd: () => void;
+    onZoomEnd: () => void;
+  }

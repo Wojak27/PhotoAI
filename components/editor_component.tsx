@@ -21,6 +21,7 @@ import { GiResize } from "react-icons/gi";
 import { BsArrowsMove } from "react-icons/bs";
 import { RiCloseCircleLine } from "react-icons/ri";
 import { BiRotateLeft } from "react-icons/bi";
+import { UpdateAction } from "react-quick-pinch-zoom";
 
 interface EditorProps {
   mode: EditorMode;
@@ -47,6 +48,7 @@ const EditorComponent: React.FC<EditorProps> = ({
 }) => {
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(editorState, editorPrintSettings);
   const isDesktop = useIsEditorDesktop(editorState, print);
+  const isPointerMouse = useMediaQuery("(pointer: fine)");
 
   const sliderColor = "rgb(0, 149, 255)";
   const { width, height } = useWindowSize();
@@ -85,6 +87,25 @@ const EditorComponent: React.FC<EditorProps> = ({
     }
   }, [width, height]);
 
+  const onUpdatePinch = ({x,y,scale}:UpdateAction) => {
+    console.log("update pinch", x, y, scale);
+    if(!x || !y || !scale) return;
+    console.log(imageContainerRef.current.style);
+    imageCallbacks?.onImageResize(scale);
+    imageCallbacks?.updateImagePosition(x, y);
+  }
+
+  const onDragEnd = () => {
+    console.log("Drag end");
+    imageCallbacks?.updateImagePosition(imageContainerRef.current.style.left, imageContainerRef.current.style.top, true);
+  }
+
+  const onZoomEnd = () => {
+    console.log("Zoom end");
+    imageCallbacks?.onImageResize(imageContainerRef.current.style.transform.split("scale(")[1].split(")")[0], true);
+  }
+
+
   return (
     <div
       className={`${styles.editorContainer} ${print && styles.print}`}
@@ -115,6 +136,11 @@ const EditorComponent: React.FC<EditorProps> = ({
               isLoading={print ? false : editorState?.isLoading}
               imageContainerRef={imageContainerRef}
               imagePainterCallbacks={imagePainterCallbacks}
+              onPinchCallbacks={{
+                update: onUpdatePinch,
+                onDragEnd: onDragEnd,
+                onZoomEnd: onZoomEnd,
+              }}
             />
           
         </div>
@@ -142,7 +168,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   <FaTrash size={23} color={"rgb(255,100,100)"} />
                 </CanvasButton>
                 <div className={styles.popupButtonsRowSubContainer}>
-                  {imagePainterCallbacks && (
+                  {/* {imagePainterCallbacks && (
                     <CanvasButton
                       isDesktop={isDesktop}
                       size={40}
@@ -158,7 +184,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         color={isDrawingActive ? "white" : "black"}
                       />
                     </CanvasButton>
-                  )}
+                  )} */}
                   {imageCallbacks && (
                     <CanvasButton
                       isDesktop={isDesktop}
@@ -175,7 +201,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   {imageCallbacks &&
-                    editorState.isResizing &&
+                    editorState.isResizing && isPointerMouse &&
                     hasResized && (
                       <CanvasButton
                         isDesktop={isDesktop}
@@ -188,7 +214,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         <RiCloseCircleLine size={20} color={"white"} />
                       </CanvasButton>
                     )}
-                  {imageCallbacks && (
+                  {imageCallbacks  && isPointerMouse && (
                     <CanvasButton
                       isDesktop={isDesktop}
                       onClick={() => imageCallbacks.onImageResize(true)}
@@ -219,7 +245,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                                 .value
                             }
                             onChange={(value) => {
-                              imageCallbacks.onImageResize(value);
+                              imageCallbacks.onImageResize(value, true);
                             }}
                             trackStyle={{
                               backgroundColor: "yellow",
@@ -234,7 +260,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   {imageCallbacks &&
-                    editorState.isMovingActive &&
+                    editorState.isMovingActive && isPointerMouse &&
                     hasMoved && (
                       <CanvasButton
                         isDesktop={isDesktop}
@@ -247,7 +273,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         <RiCloseCircleLine size={20} color={"white"} />
                       </CanvasButton>
                     )}
-                  {imageCallbacks && (
+                  {imageCallbacks && isPointerMouse && (
                     <CanvasButton
                       isDesktop={isDesktop}
                       onClick={() => imageCallbacks.onImageDragActivated()}

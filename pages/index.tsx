@@ -37,9 +37,9 @@ const Creation: NextPage = () => {
           />
         </MaxWidth1500px>
         <PresentationGallery />
-        {/* <MaxWidth1500px>
+        <MaxWidth1500px>
           <MissionTexts />
-        </MaxWidth1500px> */}
+        </MaxWidth1500px>
       </main>
     </div>
   )
@@ -97,7 +97,7 @@ const Midsection: React.FC<{}> = () => {
             <span className={styles.boxText}>Your photos, your art</span>
             <Button
               type="primary"
-              onClick={() => router.push(ROUTER_PATH.GALLERY)}
+              onClick={() => router.push(ROUTER_PATH.CREATOR)}
               round={true}
               borderRadius={7}
             >
@@ -108,7 +108,7 @@ const Midsection: React.FC<{}> = () => {
         {!isDesktop && (
           <Button
             type="primary"
-            onClick={() => router.push(ROUTER_PATH.GALLERY)}
+            onClick={() => router.push(ROUTER_PATH.CREATOR)}
             round={true}
             borderRadius={isDesktop ? 7 : undefined}
           >

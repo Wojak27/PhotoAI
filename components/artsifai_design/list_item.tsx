@@ -18,7 +18,7 @@ const ListItem: FC<{
         {children}
         <div className={style.actionHolder}>
           {actions.map((action, index) => {
-            return (<>{action}</>);
+            return (<span key={index}>{action}</span>);
           })}
         </div>
       </div>

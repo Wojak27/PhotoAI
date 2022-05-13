@@ -17,10 +17,7 @@ import EditorComponent from '../../components/editor_component'
 import { useRouter } from 'next/router'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { useDispatch, useSelector } from 'react-redux'
-import {
-  createCart,
-  addItemToCart,
-} from '../../redux/reducers/cart.slice'
+import { createCart, addItemToCart } from '../../redux/reducers/cart.slice'
 import { useCookies } from 'react-cookie'
 import { useForm } from 'react-hook-form'
 import axios from 'axios'
@@ -30,14 +27,11 @@ import { generateEditorProperties } from '../../components/helper_components'
 import { loadImage } from 'helper_functions/functions'
 import { ToastContainer, toast } from 'react-toastify'
 import useCanvasUniformSize, { CanvasUnits } from 'hooks/useCanvasUniformSize'
-import {
-  doc,
-  getDoc,
-  setDoc,
-} from 'firebase/firestore'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { v1 as uuidv1 } from 'uuid'
 import { EditorMode, EditorState } from 'types/componentTypes'
+import useMediaQuery from 'hooks/mediaquery'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -80,6 +74,7 @@ const Editor: NextPage<{
     },
     FIREBASE_STATE: editorSettings,
   }
+  const isPointerMouse = useMediaQuery('(pointer: fine)')
   const cartID = useSelector((state: any) => state.cart.cartID)
   const cartCount = useSelector((state: any) => state.cart.count)
   const [cookies, setCookie] = useCookies(['cart'])
@@ -350,7 +345,6 @@ const Editor: NextPage<{
     //   e.nativeEvent.offsetX,
     //   e.nativeEvent.offsetY
     // )
-
     // editorState.refs.ctxRef.current.stroke()
   }
 
@@ -365,13 +359,13 @@ const Editor: NextPage<{
       sync?: boolean
     }
   ) => {
-    console.log("props, data", props.data)
+    console.log('props, data', props.data)
     let temp = Object.assign({}, editorState.FIREBASE_STATE)
     if (props.key2 && props.value) {
       if (typeof props.value === 'string') {
         temp[key1].options[props.key2][props.value] = props.data
       } else {
-        console.log("Correct")
+        console.log('Correct')
         temp[key1].options[props.key2].value = props.data
       }
     } else if (props.key2) {
@@ -383,21 +377,32 @@ const Editor: NextPage<{
     } else {
       temp[key1] = props.data
     }
-    console.log("incorrect")
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp })
     if (props.sync) {
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
     }
   }
 
-  const updateImagePosition = (left: string, top: string) => {
+  const updateImagePosition = (
+    left: number | string,
+    top: number | string,
+    save?: boolean
+  ) => {
+    if (typeof left === 'number') {
+      left = `${left}px`
+    }
+    if (typeof top === 'number') {
+      top = `${top}px`
+    }
     setFirebaseState('imagePos', { key2: 'position', data: top, value: 'top' })
     setFirebaseState('imagePos', {
       key2: 'position',
       data: left,
       value: 'left',
     })
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    if (save) {
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    }
   }
 
   const onImageRotate = () => {
@@ -412,13 +417,20 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
-  const onImageResize = (value: number | boolean) => {
+  useEffect(() => {
+    if (isPointerMouse) {
+    }
+  }, [isPointerMouse])
+
+  const onImageResize = (value: number | boolean, save?: boolean) => {
     if (value === true) {
       dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
       return
     }
     setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    if (save) {
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    }
   }
 
   useEffect(() => {
@@ -431,7 +443,7 @@ const Editor: NextPage<{
   const onImageDragActivated = (reset?: any) => {
     if (editorState.isMovingActive && imageContainerRef.current) {
       if (reset) {
-        updateImagePosition('0px', '0px')
+        updateImagePosition('0px', '0px', true)
         dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
         dragElement(imageContainerRef.current, true)
         return
@@ -446,7 +458,6 @@ const Editor: NextPage<{
   function dragElement(elmnt: any, cancel?: boolean) {
     if (cancel) {
       elmnt.onmousedown = () => {}
-      elmnt.ontouchstart = () => {}
       return
     }
     var pos1 = 0,
@@ -454,17 +465,10 @@ const Editor: NextPage<{
       pos3 = 0,
       pos4 = 0
     elmnt.onmousedown = dragMouseDown
-    elmnt.addEventListener(
-      'touchstart',
-      (e: any) => {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        dragMouseDown(e)
-      },
-      { passive: false }
-    )
+    console.log("drag my Element")
 
     function dragMouseDown(e: any) {
+      console.log("dragMouseDown")
       e = e || window.event
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -472,41 +476,32 @@ const Editor: NextPage<{
       pos3 = e.clientX
       pos4 = e.clientY
       document.onmouseup = closeDragElement
-      document.ontouchend = closeDragElement
       // call a function whenever the cursor moves:
       document.onmousemove = elementDrag
-      document.ontouchmove = elementDrag
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true })
     }
 
     function elementDrag(e: any) {
+      console.log("elementDrag")
       e = e || window.event
       e.preventDefault()
       e.stopImmediatePropagation()
-      // calculate the new cursor position:
-      if (e.type === 'touchmove') {
-        pos1 = pos3 - e.touches[0].clientX
-        pos2 = pos4 - e.touches[0].clientY
-        pos3 = e.touches[0].clientX
-        pos4 = e.touches[0].clientY
-      } else {
-        pos1 = pos3 - e.clientX
-        pos2 = pos4 - e.clientY
-        pos3 = e.clientX
-        pos4 = e.clientY
-      }
+      pos1 = pos3 - e.clientX
+      pos2 = pos4 - e.clientY
+      pos3 = e.clientX
+      pos4 = e.clientY
       // set the element's new position:
-      elmnt.style.top = elmnt.offsetTop - pos2 + 'px'
-      elmnt.style.left = elmnt.offsetLeft - pos1 + 'px'
+      const top = elmnt.offsetTop - pos2 + 'px'
+      const left = elmnt.offsetLeft - pos1 + 'px'
+      updateImagePosition(left, top)
     }
 
     function closeDragElement() {
+      updateImagePosition(elmnt.offsetLeft, elmnt.offsetTop, true)
       // stop moving when mouse button is released:
       document.onmouseup = null
       document.onmousemove = null
-      document.ontouchend = null
-      document.ontouchmove = null
-      updateImagePosition(elmnt.style.left, elmnt.style.top)
+      updateImagePosition(elmnt.style.left, elmnt.style.top, true)
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
     }
   }
@@ -533,7 +528,7 @@ const Editor: NextPage<{
   }
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
-    console.log("Saving")
+    console.log('Saving user state to firebase')
     await setDoc(doc(getDB(true), 'userEditorSettings', id), state)
   }
 
@@ -626,6 +621,7 @@ const Editor: NextPage<{
           onImageSelected: handleImageDrop,
           onImageDragActivated: onImageDragActivated,
           onImageResize: onImageResize,
+          updateImagePosition: updateImagePosition,
         }}
         imagePainterCallbacks={{
           onStartDrawing: onStartDrawing,
