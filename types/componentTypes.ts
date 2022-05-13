@@ -26,6 +26,8 @@ export type EditorState = {
         canvasButtonsRef: React.Ref<HTMLDivElement>;
         printRef: React.Ref<HTMLDivElement>;
         ctxRef: React.Ref<CanvasRenderingContext2D>;
+        imageContainerRef: React.Ref<HTMLDivElement>,
+        componentRef: React.Ref<HTMLDivElement>,
     }
 };
 
@@ -34,6 +36,7 @@ export type ImageCallbacks = {
     onImageSelected: (e: string) => void;
     onImageDragActivated: (reset?:any) => void;
     onImageResize: (value: number|boolean) => void;
+    onResetPosition: () => void;
 }
 
 export type ImagePainterCallbacks = {

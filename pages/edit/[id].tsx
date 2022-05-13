@@ -47,7 +47,6 @@ const Editor: NextPage<{
     formState: { errors },
     reset,
   } = useForm()
-  const imageContainerRef = useRef<HTMLDivElement>(null)
   const initReducerState: EditorState = {
     imageDropped: fromCookie ? true : false,
     windowRatio: 1,
@@ -70,6 +69,8 @@ const Editor: NextPage<{
       canvasButtonsRef: useRef<HTMLDivElement>(null),
       printRef: useRef<HTMLDivElement>(null),
       ctxRef: useRef<CanvasRenderingContext2D>(null),
+      imageContainerRef: useRef<HTMLDivElement>(null),
+      componentRef: useRef<HTMLDivElement>(null),
     },
     FIREBASE_STATE: editorSettings,
   }
@@ -82,12 +83,6 @@ const Editor: NextPage<{
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
-  const {
-    canvasAspectRatio,
-    canvasWidth,
-    canvasHeight,
-    canvasUnit,
-  }: CanvasUnits = useCanvasUniformSize(editorState)
   const notify = () =>
     toast('Something went wrong, try again', {
       position: 'top-right',
@@ -404,7 +399,12 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
-  const onImageResize = (value: number | boolean, save?:boolean) => {
+  const onResetPosition = () => {
+    onImageDragActivated(true)
+    onImageResize(1, true)
+  }
+
+  const onImageResize = (value: number | boolean, save?: boolean) => {
     if (value === true) {
       dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
       return
@@ -417,24 +417,27 @@ const Editor: NextPage<{
 
   useEffect(() => {
     // Remove on drag listener
-    if (imageContainerRef.current && editorState?.isMovingActive === false) {
-      dragElement(imageContainerRef.current, true)
+    if (
+      editorState.refs.componentRef.current &&
+      editorState?.isMovingActive === false
+    ) {
+      dragElement(editorState.refs.componentRef.current, true)
     }
   }, [editorState.isMovingActive])
 
   const onImageDragActivated = (reset?: any) => {
-    if (editorState.isMovingActive && imageContainerRef.current) {
+    if (editorState.isMovingActive && editorState.refs.componentRef.current) {
       if (reset) {
         updateImagePosition('0px', '0px')
         dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
-        dragElement(imageContainerRef.current, true)
+        dragElement(editorState.refs.componentRef.current, true)
         return
       }
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false })
-      dragElement(imageContainerRef.current, true)
+      dragElement(editorState.refs.componentRef.current, true)
     } else {
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true })
-      dragElement(imageContainerRef.current)
+      dragElement(editorState.refs.componentRef.current)
     }
   }
   function dragElement(elmnt: any, cancel?: boolean) {
@@ -448,8 +451,7 @@ const Editor: NextPage<{
       pos3 = 0,
       pos4 = 0
     elmnt.onmousedown = dragMouseDown
-    let evCache = new Array();
-    let prevDiff = -1;
+    let evCache = new Array()
     elmnt.addEventListener(
       'touchstart',
       (e: any) => {
@@ -461,8 +463,8 @@ const Editor: NextPage<{
     )
 
     function dragMouseDown(e: any) {
-      console.log("dragMouseDown")
-      evCache.push(e);
+      console.log('dragMouseDown')
+      evCache.push(e)
       e = e || window.event
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -474,17 +476,17 @@ const Editor: NextPage<{
       // call a function whenever the cursor moves:
       document.onmousemove = elementDrag
       document.ontouchmove = elementPinch
-      
+
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true })
     }
 
     function elementPinch(ev: any) {
-      console.log("elementPinch")
+      console.log('elementPinch')
       ev = ev || window.event
       ev.preventDefault()
       ev.stopImmediatePropagation()
       // get the mouse cursor position at startup:
-      console.log("cache", evCache)
+      console.log('cache', evCache)
       // Find this event in the cache and update its record with this event
       for (var i = 0; i < evCache.length; i++) {
         if (ev.pointerId == evCache[i].pointerId) {
@@ -496,32 +498,41 @@ const Editor: NextPage<{
       // If two pointers are down, check for pinch gestures
       if (evCache.length == 2) {
         // Calculate the distance between the two pointers
-        var curDiff = Math.abs(evCache[0].touches[0].clientX - evCache[0].touches[0].clientX)
-        console.log("curDiff", curDiff)
-        if (prevDiff > 0) {
-          if (curDiff > prevDiff) {
-            // The distance between the two pointers has increased
-            console.log('Pinch moving OUT -> Zoom in', ev)
-            ev.target.style.background = 'pink'
-            onImageResize((curDiff/500 * (editorSettings.imagePos?.options?.scale?.value || 1)) + (editorSettings.imagePos?.options?.scale?.value || 1))
-          }
-          if (curDiff < prevDiff) {
-            // The distance between the two pointers has decreased
-            console.log('Pinch moving IN -> Zoom out', ev)
-            ev.target.style.background = 'lightblue'
-            onImageResize(-(curDiff/500 * (editorSettings.imagePos?.options?.scale?.value || 1)) + (editorSettings.imagePos?.options?.scale?.value || 1))
-          }
+        const aOld =
+          evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
+        const bOld =
+          evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
+        const cOld = Math.sqrt(aOld * aOld + bOld * bOld)
+        const aNew =
+          evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
+        const bNew =
+          evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
+        const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
+        const curDiff = (cOld - cNew) / (cOld + cNew)
+        console.log('curDiff', curDiff)
+
+        let newScale =
+          (curDiff / 2) *
+            (editorSettings.imagePos?.options?.scale?.value || 1) +
+          (editorSettings.imagePos?.options?.scale?.value || 1)
+        console.log('newScale', newScale)
+        if (
+          editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
+          newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
+        ) {
+          onImageResize(newScale)
+        }else{
+          newScale = editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale ? editorState.FIREBASE_STATE.imagePos.options.scale.min : editorState.FIREBASE_STATE.imagePos.options.scale.max
         }
 
-        // Cache the distance for the next move event
-        prevDiff = curDiff
-      }else{
-        elementDrag(ev);
+      } else {
+        elementDrag(ev)
       }
     }
 
     function elementDrag(e: any) {
       e = e || window.event
+      let imageElementRef = editorState.refs.imageContainerRef.current
       e.preventDefault()
       e.stopImmediatePropagation()
       // calculate the new cursor position:
@@ -537,19 +548,21 @@ const Editor: NextPage<{
         pos4 = e.clientY
       }
       // set the element's new position:
-      elmnt.style.top = elmnt.offsetTop - pos2 + 'px'
-      elmnt.style.left = elmnt.offsetLeft - pos1 + 'px'
+      if (imageElementRef) {
+        imageElementRef.style.top = imageElementRef.offsetTop - pos2 + 'px'
+        imageElementRef.style.left = imageElementRef.offsetLeft - pos1 + 'px'
+      }
     }
 
     function closeDragElement() {
       // stop moving when mouse button is released:
+      let imageElementRef = editorState.refs.imageContainerRef.current
       document.onmouseup = null
       document.onmousemove = null
       document.ontouchend = null
       document.ontouchmove = null
-      evCache = new Array();
-      prevDiff = -1;
-      updateImagePosition(elmnt.style.left, elmnt.style.top)
+      evCache = new Array()
+      updateImagePosition(imageElementRef.style.left, imageElementRef.style.top)
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
     }
   }
@@ -663,12 +676,14 @@ const Editor: NextPage<{
         }
         fromProject={fromCookie ? true : false}
         dispatch={dispatch}
-        imageContainerRef={imageContainerRef}
+        imageContainerRef={editorState.refs.imageContainerRef}
+        componentRef={editorState.refs.componentRef}
         imageCallbacks={{
           onImageRotate: onImageRotate,
           onImageSelected: handleImageDrop,
           onImageDragActivated: onImageDragActivated,
           onImageResize: onImageResize,
+          onResetPosition: onResetPosition,
         }}
         imagePainterCallbacks={{
           onStartDrawing: onStartDrawing,

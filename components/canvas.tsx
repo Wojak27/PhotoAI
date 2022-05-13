@@ -17,6 +17,7 @@ interface CanvasProps {
   editorState?: any
   editorPrintSettings?: any
   imageContainerRef?: any
+  componentRef?: any
   imagePainterCallbacks?: ImagePainterCallbacks
 }
 
@@ -29,6 +30,7 @@ const Canvas: FC<CanvasProps> = ({
   editorState,
   editorPrintSettings,
   imageContainerRef,
+  componentRef,
   imagePainterCallbacks,
 }) => {
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
@@ -106,7 +108,6 @@ const Canvas: FC<CanvasProps> = ({
     !print ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.checkbox?.value
   const defaultSentence = ` The bird is the word `
-  const componentRef = useRef<HTMLDivElement>(null)
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
   const imagePainterRef = editorState?.refs?.imagePainterRef

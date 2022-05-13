@@ -30,6 +30,7 @@ interface EditorProps {
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
+  componentRef?: any;
   imageCallbacks?: ImageCallbacks;
   imagePainterCallbacks?: ImagePainterCallbacks;
 }
@@ -42,6 +43,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   fromProject,
   dispatch,
   imageContainerRef,
+  componentRef,
   imageCallbacks,
   imagePainterCallbacks,
 }) => {
@@ -74,6 +76,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != "0px";
   const hasRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate;
   const isDrawingActive = editorState?.drawing.isDrawingActive;
+  const isPointerMouse = useMediaQuery("(pointer: fine)");
 
   useOutsideAlerter(editorState?.refs.canvasButtonsRef, () => {
     dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS });
@@ -114,6 +117,7 @@ const EditorComponent: React.FC<EditorProps> = ({
               dispatch={dispatch}
               isLoading={print ? false : editorState?.isLoading}
               imageContainerRef={imageContainerRef}
+              componentRef={componentRef}
               imagePainterCallbacks={imagePainterCallbacks}
             />
           
@@ -159,6 +163,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                   )}
                   {imageCallbacks &&
                     !editorState.isResizing &&
+                    isPointerMouse &&
                     hasResized && (
                       <CanvasButton
                         isDesktop={isDesktop}
@@ -171,7 +176,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         <RiCloseCircleLine size={20} color={"white"} />
                       </CanvasButton>
                     )}
-                  {imageCallbacks && (
+                  {imageCallbacks && isPointerMouse && (
                     <CanvasButton
                       isDesktop={isDesktop}
                       onClick={() => imageCallbacks.onImageResize(true)}
@@ -217,14 +222,18 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   {imageCallbacks &&
-                    editorState.isMovingActive &&
-                    hasMoved && (
+                    editorState.isMovingActive && ((!isPointerMouse && hasResized || hasMoved) || (isPointerMouse && hasMoved)) && 
+                    (
                       <CanvasButton
                         isDesktop={isDesktop}
                         size={35}
                         backgroundColor={"red"}
                         onClick={() => {
-                          imageCallbacks.onImageDragActivated(true);
+                          if(isPointerMouse) {
+                            imageCallbacks.onImageDragActivated(true);
+                            return;
+                          }
+                          imageCallbacks.onResetPosition();
                         }}
                       >
                         <RiCloseCircleLine size={20} color={"white"} />

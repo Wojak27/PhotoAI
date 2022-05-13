@@ -22,6 +22,7 @@ interface ImageProps {
   fromProject?: boolean;
   dispatch?: any;
   imageContainerRef?: any;
+  componentRef?: any;
   imagePainterCallbacks?: ImagePainterCallbacks;
 }
 
@@ -36,6 +37,7 @@ const ImageEditor: React.FC<ImageProps> = ({
   fromProject,
   dispatch,
   imageContainerRef,
+  componentRef,
   imagePainterCallbacks,
 }) => {
   const [newDrop, setNewDrop] = useState<boolean>(true);
@@ -239,6 +241,7 @@ const ImageEditor: React.FC<ImageProps> = ({
               print={print}
               editorPrintSettings={editorPrintSettings}
               imageContainerRef={imageContainerRef}
+              componentRef={componentRef}
               imagePainterCallbacks={imagePainterCallbacks}
             />
           )}
