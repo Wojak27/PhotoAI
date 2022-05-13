@@ -27,6 +27,7 @@ export type EditorState = {
         canvasButtonsRef: React.Ref<HTMLDivElement>;
         printRef: React.Ref<HTMLDivElement>;
         ctxRef: React.Ref<CanvasRenderingContext2D>;
+        quickPinchZoomRef: React.Ref<HTMLDivElement>;
     }
 };
 

@@ -71,6 +71,7 @@ const Editor: NextPage<{
       canvasButtonsRef: useRef<HTMLDivElement>(null),
       printRef: useRef<HTMLDivElement>(null),
       ctxRef: useRef<CanvasRenderingContext2D>(null),
+      quickPinchZoomRef: useRef<HTMLDivElement>(null),
     },
     FIREBASE_STATE: editorSettings,
   }
@@ -423,6 +424,11 @@ const Editor: NextPage<{
       return
     }
     setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
+    editorState.refs.quickPinchZoomRef.current.scaleTo({
+      y: editorState?.imagePos?.options?.position?.top || 0,
+      x: editorState?.imagePos?.options?.position?.left || 0,
+      scale:value
+    })
     if (save) {
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
     }
@@ -491,6 +497,11 @@ const Editor: NextPage<{
       // set the element's new position:
       elmnt.style.top = elmnt.offsetTop - pos2 + 'px'
       elmnt.style.left = elmnt.offsetLeft - pos1 + 'px'
+      editorState.refs.quickPinchZoomRef.current.scaleTo({
+        y: elmnt.offsetTop - pos2,
+        x: elmnt.offsetTop - pos1,
+        scale:editorState.FIREBASE_STATE.imagePos?.options?.scale?.value
+      })
       updateImagePosition(elmnt.offsetLeft - pos1 + 'px', elmnt.offsetTop - pos2 + 'px')
     }
 

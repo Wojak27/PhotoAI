@@ -336,12 +336,15 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
       onUpdate={(e:any)=>{console.log(e);onPinchCallbacks.update(e)}}
       onDragEnd={onPinchCallbacks.onDragEnd}
       onZoomEnd={onPinchCallbacks.onZoomEnd}
-      zoomOutFactor={0.001}
+      zoomOutFactor={0.1}
       minZoom={0.001}
       maxZoom={10}
-      enabled={true}
+      enabled={false}
+      setOffsetsOnce={false}
       inertia={false}
-      draggableUnZoomed={false}
+      shouldInterceptWheel={()=>true}
+      isTouch={() => "ontouchstart" in window || navigator.maxTouchPoints > 1}
+      ref={editorState.refs.quickPinchZoomRef}
     >
       <div
         className={cssText.contentBg}
@@ -355,10 +358,6 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
               ? 'grabbing'
               : 'grab'
             : 'default',
-          left: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
-            .imagePos.options.position.left,
-          top: (!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
-            .imagePos.options.position.top,
           transform: `scale(${valueScale}) rotate(${rotate}deg) translate(${(!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
             .imagePos.options.position.left}, ${(!print ? editorState?.FIREBASE_STATE : editorPrintSettings)
               .imagePos.options.position.top})`,

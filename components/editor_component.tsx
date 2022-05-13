@@ -97,7 +97,7 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const onDragEnd = () => {
     console.log("Drag end");
-    imageCallbacks?.updateImagePosition(imageContainerRef.current.style.left, imageContainerRef.current.style.top, true);
+    imageCallbacks?.updateImagePosition(editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left, editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top, true);
   }
 
   const onZoomEnd = () => {
