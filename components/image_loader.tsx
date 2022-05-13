@@ -77,30 +77,6 @@ const ImageLoader: React.FC<{
               marginBottom: '5vh',
             }}
           >
-            <div className={css.imgHoverShadow} onClick={removeImage}>
-              <div className={css.imgHoverShadowButton}>
-                <span className={css.imageButtonContainer}>
-                  <DislikeOutlined
-                    style={{ color: 'white', fontSize: '70px' }}
-                  />
-                  <span>
-                    I dont like this
-                    <br />
-                    <b>Try again</b>
-                  </span>
-                </span>
-              </div>
-              <div className={css.imgHoverShadowButton}>
-                <span className={css.imageButtonContainer}>
-                  <SendOutlined style={{ color: 'white', fontSize: '70px' }} />
-                  <span>
-                    Looks perfect!
-                    <br />
-                    <b>Go to checkout</b>
-                  </span>
-                </span>
-              </div>
-            </div>
             <img src={image} alt="" className={css.img2} />
           </div>
         </div>

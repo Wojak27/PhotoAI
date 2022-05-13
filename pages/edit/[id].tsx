@@ -17,10 +17,7 @@ import EditorComponent from '../../components/editor_component'
 import { useRouter } from 'next/router'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { useDispatch, useSelector } from 'react-redux'
-import {
-  createCart,
-  addItemToCart,
-} from '../../redux/reducers/cart.slice'
+import { createCart, addItemToCart } from '../../redux/reducers/cart.slice'
 import { useCookies } from 'react-cookie'
 import { useForm } from 'react-hook-form'
 import axios from 'axios'
@@ -30,11 +27,7 @@ import { generateEditorProperties } from '../../components/helper_components'
 import { loadImage } from 'helper_functions/functions'
 import { ToastContainer, toast } from 'react-toastify'
 import useCanvasUniformSize, { CanvasUnits } from 'hooks/useCanvasUniformSize'
-import {
-  doc,
-  getDoc,
-  setDoc,
-} from 'firebase/firestore'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { v1 as uuidv1 } from 'uuid'
 import { EditorMode, EditorState } from 'types/componentTypes'
@@ -350,7 +343,6 @@ const Editor: NextPage<{
     //   e.nativeEvent.offsetX,
     //   e.nativeEvent.offsetY
     // )
-
     // editorState.refs.ctxRef.current.stroke()
   }
 
@@ -365,13 +357,13 @@ const Editor: NextPage<{
       sync?: boolean
     }
   ) => {
-    console.log("props, data", props.data)
+    console.log('props, data', props.data)
     let temp = Object.assign({}, editorState.FIREBASE_STATE)
     if (props.key2 && props.value) {
       if (typeof props.value === 'string') {
         temp[key1].options[props.key2][props.value] = props.data
       } else {
-        console.log("Correct")
+        console.log('Correct')
         temp[key1].options[props.key2].value = props.data
       }
     } else if (props.key2) {
@@ -383,7 +375,7 @@ const Editor: NextPage<{
     } else {
       temp[key1] = props.data
     }
-    console.log("incorrect")
+    console.log('incorrect')
     dispatch({ type: ACTIONS.SET_FIREBASE_STATE, payload: temp })
     if (props.sync) {
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
@@ -412,13 +404,15 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
-  const onImageResize = (value: number | boolean) => {
+  const onImageResize = (value: number | boolean, save?:boolean) => {
     if (value === true) {
       dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
       return
     }
     setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
-    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    if (save) {
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    }
   }
 
   useEffect(() => {
@@ -454,6 +448,8 @@ const Editor: NextPage<{
       pos3 = 0,
       pos4 = 0
     elmnt.onmousedown = dragMouseDown
+    let evCache = new Array();
+    let prevDiff = -1;
     elmnt.addEventListener(
       'touchstart',
       (e: any) => {
@@ -465,6 +461,8 @@ const Editor: NextPage<{
     )
 
     function dragMouseDown(e: any) {
+      console.log("dragMouseDown")
+      evCache.push(e);
       e = e || window.event
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -475,8 +473,51 @@ const Editor: NextPage<{
       document.ontouchend = closeDragElement
       // call a function whenever the cursor moves:
       document.onmousemove = elementDrag
-      document.ontouchmove = elementDrag
+      document.ontouchmove = elementPinch
+      
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: true })
+    }
+
+    function elementPinch(ev: any) {
+      console.log("elementPinch")
+      ev = ev || window.event
+      ev.preventDefault()
+      ev.stopImmediatePropagation()
+      // get the mouse cursor position at startup:
+      console.log("cache", evCache)
+      // Find this event in the cache and update its record with this event
+      for (var i = 0; i < evCache.length; i++) {
+        if (ev.pointerId == evCache[i].pointerId) {
+          evCache[i] = ev
+          break
+        }
+      }
+
+      // If two pointers are down, check for pinch gestures
+      if (evCache.length == 2) {
+        // Calculate the distance between the two pointers
+        var curDiff = Math.abs(evCache[0].touches[0].clientX - evCache[0].touches[0].clientX)
+        console.log("curDiff", curDiff)
+        if (prevDiff > 0) {
+          if (curDiff > prevDiff) {
+            // The distance between the two pointers has increased
+            console.log('Pinch moving OUT -> Zoom in', ev)
+            ev.target.style.background = 'pink'
+            onImageResize((curDiff/500 * (editorSettings.imagePos?.options?.scale?.value || 1)) + (editorSettings.imagePos?.options?.scale?.value || 1))
+          }
+          if (curDiff < prevDiff) {
+            // The distance between the two pointers has decreased
+            console.log('Pinch moving IN -> Zoom out', ev)
+            ev.target.style.background = 'lightblue'
+            onImageResize(-(curDiff/500 * (editorSettings.imagePos?.options?.scale?.value || 1)) + (editorSettings.imagePos?.options?.scale?.value || 1))
+          }
+        }
+
+        // Cache the distance for the next move event
+        prevDiff = curDiff
+      }else{
+        elementDrag(ev);
+      }
     }
 
     function elementDrag(e: any) {
@@ -506,6 +547,8 @@ const Editor: NextPage<{
       document.onmousemove = null
       document.ontouchend = null
       document.ontouchmove = null
+      evCache = new Array();
+      prevDiff = -1;
       updateImagePosition(elmnt.style.left, elmnt.style.top)
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
     }
@@ -533,7 +576,7 @@ const Editor: NextPage<{
   }
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
-    console.log("Saving")
+    console.log('Saving')
     await setDoc(doc(getDB(true), 'userEditorSettings', id), state)
   }
 

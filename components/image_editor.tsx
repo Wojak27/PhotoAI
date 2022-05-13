@@ -229,21 +229,6 @@ const ImageEditor: React.FC<ImageProps> = ({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          {!print &&
-          <div className={css.imgHoverShadow} onClick={removeImage}>
-            <span className={css.imgHoverShadowButton}>
-              <span className={css.imageButtonContainer}>
-                <AiFillDelete style={{ color: "white", fontSize: "70px" }} />
-                <span>Delete</span>
-              </span>
-            </span>
-            <span className={css.imgHoverShadowButton}>
-              <span className={css.imageButtonContainer}>
-                <IoSparkles style={{ color: "white", fontSize: "70px" }} />
-                <span>Stylize</span>
-              </span>
-            </span>
-          </div>}
           {containerRef.current && (
             <Canvas
               mode={mode}
@@ -259,7 +244,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           )}
         </div>
       )}
-      {fileDropped && !print && (
+      {fileDropped && !print && isLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {" "}
           <span

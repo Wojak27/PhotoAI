@@ -41,7 +41,6 @@ overflow: hidden;
 }
 
 .contentContainer.overlay::after{
-    display: none;
     font-size: 18px;
     place-items: center;
     color:white;
@@ -53,6 +52,7 @@ overflow: hidden;
     background-color: rgba(0, 0, 0, 0.7);
     z-index: 100;
     transition: linear 0.5s;
+    display: none;
 }
 
 @media (hover:hover){    

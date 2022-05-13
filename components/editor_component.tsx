@@ -142,23 +142,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                   <FaTrash size={23} color={"rgb(255,100,100)"} />
                 </CanvasButton>
                 <div className={styles.popupButtonsRowSubContainer}>
-                  {imagePainterCallbacks && (
-                    <CanvasButton
-                      isDesktop={isDesktop}
-                      size={40}
-                      backgroundColor={
-                        isDrawingActive ? "rgb(0, 149, 255)" : "white"
-                      }
-                      onClick={() => {
-                        imagePainterCallbacks.onActivateDrawing();
-                      }}
-                    >
-                      <FaEraser
-                        size={20}
-                        color={isDrawingActive ? "white" : "black"}
-                      />
-                    </CanvasButton>
-                  )}
                   {imageCallbacks && (
                     <CanvasButton
                       isDesktop={isDesktop}
@@ -175,7 +158,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   {imageCallbacks &&
-                    editorState.isResizing &&
+                    !editorState.isResizing &&
                     hasResized && (
                       <CanvasButton
                         isDesktop={isDesktop}

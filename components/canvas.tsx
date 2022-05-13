@@ -377,22 +377,22 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
           (segmenationMask && segmenationMask !== 'none') ||
           (extraMask && extraMask !== '')
             ? ` 
-                    ${
-                      segmenationMask &&
-                      segmenationMask !== 'none' &&
-                      'url(' + segmenationMask + ')'
-                    }
-                    ${
-                      segmenationMask &&
-                      segmenationMask !== 'none' &&
-                      extraMask &&
-                      extraMask !== '' &&
-                      ','
-                    } 
-                    ${
-                      extraMask && extraMask !== '' && 'url(' + extraMask + ')'
-                    } 
-                      `
+              ${
+                segmenationMask &&
+                segmenationMask !== 'none' &&
+                'url(' + segmenationMask + ')'
+              }
+              ${
+                segmenationMask &&
+                segmenationMask !== 'none' &&
+                extraMask &&
+                extraMask !== '' &&
+                ','
+              } 
+              ${
+                extraMask && extraMask !== '' && 'url(' + extraMask + ')'
+              } 
+                `
             : 'none',
         maskSize:
           segmenationMask && segmenationMask !== 'none'
