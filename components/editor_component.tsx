@@ -201,7 +201,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   {imageCallbacks &&
-                    editorState.isResizing && isPointerMouse &&
+                    !editorState.isResizing && isPointerMouse &&
                     hasResized && (
                       <CanvasButton
                         isDesktop={isDesktop}

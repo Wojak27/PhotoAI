@@ -482,7 +482,6 @@ const Editor: NextPage<{
     }
 
     function elementDrag(e: any) {
-      console.log("elementDrag")
       e = e || window.event
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -490,9 +489,10 @@ const Editor: NextPage<{
       pos2 = pos4 - e.clientY
       pos3 = e.clientX
       pos4 = e.clientY
+      console.log("elementDrag", pos1, pos2)
       // set the element's new position:
-      const top = elmnt.offsetTop - pos2 + 'px'
-      const left = elmnt.offsetLeft - pos1 + 'px'
+      const top = pos2 + 'px'
+      const left = pos1 + 'px'
       updateImagePosition(left, top)
     }
 
