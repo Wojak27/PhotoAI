@@ -417,11 +417,6 @@ const Editor: NextPage<{
     saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
   }
 
-  useEffect(() => {
-    if (isPointerMouse) {
-    }
-  }, [isPointerMouse])
-
   const onImageResize = (value: number | boolean, save?: boolean) => {
     if (value === true) {
       dispatch({ type: ACTIONS.SET_IMAGE_RESIZING, payload: true })
@@ -443,14 +438,17 @@ const Editor: NextPage<{
   const onImageDragActivated = (reset?: any) => {
     if (editorState.isMovingActive && imageContainerRef.current) {
       if (reset) {
+        console.log("Reset")
         updateImagePosition('0px', '0px', true)
         dispatch({ type: ACTIONS.SET_IMAGE_MOVING, payload: false })
         dragElement(imageContainerRef.current, true)
         return
       }
+      console.log("image moving false")
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: false })
       dragElement(imageContainerRef.current, true)
     } else {
+      console.log("image moving true")
       dispatch({ type: ACTIONS.SET_IMAGE_MOVING_ACTIVE, payload: true })
       dragElement(imageContainerRef.current)
     }
@@ -491,9 +489,9 @@ const Editor: NextPage<{
       pos4 = e.clientY
       console.log("elementDrag", pos1, pos2)
       // set the element's new position:
-      const top = pos2 + 'px'
-      const left = pos1 + 'px'
-      updateImagePosition(left, top)
+      elmnt.style.top = elmnt.offsetTop - pos2 + 'px'
+      elmnt.style.left = elmnt.offsetLeft - pos1 + 'px'
+      updateImagePosition(elmnt.offsetLeft - pos1 + 'px', elmnt.offsetTop - pos2 + 'px')
     }
 
     function closeDragElement() {

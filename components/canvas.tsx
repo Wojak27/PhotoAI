@@ -339,7 +339,7 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
       zoomOutFactor={0.001}
       minZoom={0.001}
       maxZoom={10}
-      enabled={!isPointerMouse}
+      enabled={true}
       inertia={false}
       draggableUnZoomed={false}
     >
