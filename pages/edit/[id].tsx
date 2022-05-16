@@ -143,6 +143,7 @@ const Editor: NextPage<{
       editorState.originalImageFile,
       editorState.originalImageFile.name
     )
+    formData.append('projectID', editorSettings.projectID)
     let params = {}
     if (key === 'segmentation') {
       params = {
