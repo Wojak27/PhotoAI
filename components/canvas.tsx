@@ -408,7 +408,6 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',
-        maskComposite: 'intersect',
         WebkitBackfaceVisibility: 'hidden',
         backfaceVisibility: 'hidden',
       }}
