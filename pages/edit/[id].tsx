@@ -31,6 +31,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { v1 as uuidv1 } from 'uuid'
 import { EditorMode, EditorState } from 'types/componentTypes'
+import { FIREBASE_PATH } from '@/constants/routes'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -206,7 +207,8 @@ const Editor: NextPage<{
     file: any
   ) => {
     const formData = new FormData()
-    formData.append('image', file, file.name)
+    formData.append('image', file, file.name);
+    formData.append('projectID', editorSettings.projectID);
     return axios
       .post('/api/upload_image', formData, {
         headers: {
@@ -595,7 +597,7 @@ const Editor: NextPage<{
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
     console.log('Saving')
-    await setDoc(doc(getDB(true), 'userEditorSettings', id), state)
+    await setDoc(doc(getDB(true), FIREBASE_PATH.USER_PROJECTS, id), state)
   }
 
   const getOrigImageFromID = async () => {
@@ -809,18 +811,17 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   if (projectID) {
     // project exists, get it from firestore
-    docRef = doc(getDB(), 'userEditorSettings', projectID as string)
+    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS, projectID as string)
   } else {
     // project needst to be initiated
 
-    // TODO: Fetch the values from firestore
     const modes: Array<string> = ['bg', 'text']
     if (!modes.includes(id as string)) {
       return {
         notFound: true,
       }
     }
-    docRef = doc(getDB(), 'defaultEditorSettings', id as string)
+    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS, id as string)
   }
   if (!docRef) {
     return {
