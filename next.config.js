@@ -54,7 +54,7 @@ const nextConfig = {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
         destination:
-          'https://storage.googleapis.com/autoart-791ec.appspot.com/:path*',
+          'https://storage.googleapis.com/artsifai-dev.appspot.com/:path*',
       },
       {
         source: '/api/:path*',
@@ -63,7 +63,14 @@ const nextConfig = {
     ]
   },
   images: {
-    domains: ['www.google.com','wallup.net', 'cdn.pixabay.com', 'www.pixabay.com', 'storage.googleapis.com'],
+    domains: [
+      'www.google.com',
+      'wallup.net',
+      'cdn.pixabay.com',
+      'www.pixabay.com',
+      'storage.googleapis.com',
+      'firestore.googleapis.com',
+    ],
   },
 }
 

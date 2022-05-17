@@ -144,7 +144,7 @@ const Editor: NextPage<{
       editorState.originalImageFile,
       editorState.originalImageFile.name
     )
-    formData.append('projectID', editorSettings.projectID)
+    formData.append('projectID', editorState.projectID)
     let params = {}
     if (key === 'segmentation') {
       params = {
@@ -207,8 +207,11 @@ const Editor: NextPage<{
     file: any
   ) => {
     const formData = new FormData()
-    formData.append('image', file, file.name);
-    formData.append('projectID', editorSettings.projectID);
+    formData.append('image', file, file.name)
+    formData.append('projectID', editorState.projectID)
+    for (var value of formData.values() as any) {
+      console.log(value)
+    }
     return axios
       .post('/api/upload_image', formData, {
         headers: {
@@ -444,7 +447,6 @@ const Editor: NextPage<{
     }
   }
 
-  
   function dragElement(elmnt: any, cancel?: boolean) {
     const onTouchStartEvent = (e: any) => {
       e.preventDefault()
@@ -453,7 +455,7 @@ const Editor: NextPage<{
     }
     if (cancel) {
       elmnt.onmousedown = () => {}
-      elmnt.removeEventListener("touchstart", onTouchStartEvent, false);
+      elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
       return
     }
 
@@ -463,11 +465,7 @@ const Editor: NextPage<{
       pos4 = 0
     elmnt.onmousedown = dragMouseDown
     let evCache = new Array()
-    elmnt.addEventListener(
-      'touchstart',
-      onTouchStartEvent,
-      { passive: false }
-    )
+    elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
 
     function dragMouseDown(e: any) {
       console.log('dragMouseDown')
@@ -528,10 +526,12 @@ const Editor: NextPage<{
           newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
         ) {
           onImageResize(newScale)
-        }else{
-          newScale = editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale ? editorState.FIREBASE_STATE.imagePos.options.scale.min : editorState.FIREBASE_STATE.imagePos.options.scale.max
+        } else {
+          newScale =
+            editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale
+              ? editorState.FIREBASE_STATE.imagePos.options.scale.min
+              : editorState.FIREBASE_STATE.imagePos.options.scale.max
         }
-
       } else {
         elementDrag(ev)
       }
@@ -821,7 +821,11 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         notFound: true,
       }
     }
-    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS, id as string)
+    docRef = doc(
+      getDB(),
+      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS,
+      id as string
+    )
   }
   if (!docRef) {
     return {
