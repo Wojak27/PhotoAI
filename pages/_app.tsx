@@ -1,29 +1,70 @@
-import "../styles/globals.scss";
-import "../styles/fonts.scss";
-import type { AppProps } from "next/app";
-import "react-toastify/dist/ReactToastify.css";
-import Layout from "../components/page_layout";
-import "antd/dist/antd.css"; // or 'antd/dist/antd.less'
-import {CookiesProvider} from 'react-cookie';
-import store from "../redux/store";
-import { Provider } from "react-redux";
-import {NextIntlProvider} from 'next-intl';
-import NextNProgress from 'nextjs-progressbar';
+import '../styles/globals.scss'
+import '../styles/fonts.scss'
+import type { NextRouter } from 'next/router'
+import type { AppInitialProps } from 'next/app'
+import type { NextComponentType } from 'next'
+import type { NextPageContext } from 'next'
+import type { Router } from 'next/router'
+import 'react-toastify/dist/ReactToastify.css'
+import Layout from '../components/page_layout'
+import 'antd/dist/antd.css' // or 'antd/dist/antd.less'
+import { CookiesProvider } from 'react-cookie'
+import store from '../redux/store'
+import { Provider } from 'react-redux'
+import { NextIntlProvider } from 'next-intl'
+import NextNProgress from 'nextjs-progressbar'
+import { SessionProvider } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
 
-function MyApp({ Component, pageProps }: AppProps) {
-  
+// https://next-auth.js.org/getting-started/client
+type RouterAuth = Router & { auth: boolean }
+type ComponentType = NextComponentType<NextPageContext, any, {}> & {
+  auth: boolean
+}
+type AppPropsType<
+  R extends NextRouter = NextRouter,
+  P = {}
+> = AppInitialProps & {
+  Component: ComponentType
+  router: R
+  __N_SSG?: boolean
+  __N_SSP?: boolean
+  __N_RSC?: boolean
+}
+type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
+
+function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
-    <NextIntlProvider messages={pageProps.messages}>
-      <CookiesProvider>
-        <Provider store={store}>
-          <Layout>
+    <SessionProvider session={pageProps.session} refetchInterval={0}>
+      <NextIntlProvider messages={pageProps.messages}>
+        <CookiesProvider>
+          <Provider store={store}>
             <NextNProgress />
-            <Component {...pageProps}/>
-          </Layout>
-        </Provider>
-      </CookiesProvider>
-    </NextIntlProvider>
-  );
+            {Component.auth ? (
+              <Auth>
+                <Component {...pageProps} />
+              </Auth>
+            ) : (
+              <Layout>
+                <Component {...pageProps} />
+              </Layout>
+            )}
+          </Provider>
+        </CookiesProvider>
+      </NextIntlProvider>
+    </SessionProvider>
+  )
 }
 
-export default MyApp;
+function Auth({ children }: { children: any }) {
+  // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
+  const { status } = useSession({ required: true })
+
+  if (status === 'loading') {
+    return <div>Loading...</div>
+  }
+
+  return children
+}
+
+export default MyApp

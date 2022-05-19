@@ -49,7 +49,7 @@ export default function cartReducer(state = initialState, action: any) {
 export const fetchCartItems = (cartID?:string) => async (dispatch: any, getState: any) => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server, delete them from the cookie
-  const response = await axios.get("/api/get_cart_items/"+cartID);
+  const response = await axios.get("/backend/get_cart_items/"+cartID);
   if (response.data === false ) {
     response.data = {
       items: {},
@@ -62,7 +62,7 @@ export const addItemToCart = (cartID:string, item:any, thumbnailURL:any) => asyn
   // TODO: save the cart state in the cookie
   const formData = new FormData();
   formData.append("item", item);
-  const response = await axios.post("/api/add_to_cart/"+cartID, formData);
+  const response = await axios.post("/backend/add_to_cart/"+cartID, formData);
   if(response.data?.exists) {
     dispatch({type:""});
   }else{
@@ -76,21 +76,21 @@ export const removeItem = (itemId:any) => async(dispatch: any, getState: any) =>
   // If the user confirms, remove the item from the cart and cookie, send a DELETE request to the server
   const formData = new FormData();
   formData.append("itemId", itemId);
-  const response = await axios.delete(`/api/delete_cart_item/${getState().cart.cartID}`, {data: formData});
+  const response = await axios.delete(`/backend/delete_cart_item/${getState().cart.cartID}`, {data: formData});
   dispatch({ type: ACTION_CART.REMOVE_ITEM, payload: response.data.items });
 }
 
 export const clearCart = () => async(dispatch: any, getState: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
-  await axios.delete("/api/delete_cart", { data: { items: getState().cart } });
+  await axios.delete("/backend/delete_cart", { data: { items: getState().cart } });
   dispatch({ type: ACTION_CART.CLEAR_CART });
 }
 
 export const placeOrder = () => async(dispatch: any, getState: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
-  await axios.post(`/api/checkout/${getState().cart.cartID}`, { data: { items: getState().cart } });
+  await axios.post(`/backend/checkout/${getState().cart.cartID}`, { data: { items: getState().cart } });
   // dispatch({ type: ACTION_CART.CLEAR_CART });
 }
 
@@ -99,7 +99,7 @@ export const createCart = (items:any) => async(dispatch: any, getState: any) => 
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
   const formData = new FormData();
   formData.append("items", JSON.stringify(items));
-  const response = await axios.post("/api/create_cart", formData);
+  const response = await axios.post("/backend/create_cart", formData);
   const cartID = response.data.id;
   const resItems = response.data.items;
   const email = response.data.email ? response.data.email : "";

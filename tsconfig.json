@@ -39,14 +39,29 @@
       ],
       "@/constants": [
         "constants/index.ts"
-      ]
+      ],
+      "@/components/*": [
+        "components/*"
+      ],
+      "@/admin-components/*": [
+        "components/admin/*"
+      ],
+      "@/redux/*": [
+        "redux/*"
+      ],
+      "@/types/*": [
+        "types/*"
+      ],
     },
     "skipLibCheck": true
   },
+  "typeRoots": ["./types"],
   "include": [
-    "next-env.d.ts",
+    "./types/process.d.ts",
+    "./types/next-env.d.ts",
+    "./types/next-auth.d.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
   ],
   "exclude": [
     "node_modules"

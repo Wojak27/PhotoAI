@@ -57,7 +57,7 @@ const nextConfig = {
           'https://storage.googleapis.com/artsifai-dev.appspot.com/:path*',
       },
       {
-        source: '/api/:path*',
+        source: '/backend/:path*',
         destination: process.env.FIREBASE_BACKEND_URL + '/:path*',
       },
     ]

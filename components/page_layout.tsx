@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {createCart, fetchCartItems} from "../redux/reducers/cart.slice";
 import { useRouter } from "next/router";
+import Head from 'next/head'
 import styles from "../styles/Home.module.scss";
 
 const Layout: React.FC<{ children: any }> = ({ children }) => {
@@ -32,6 +33,11 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
   }, [cartID]);
   return (
     <>
+    <Head>
+      <noscript>
+        <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
+      </noscript>
+    </Head>
       {!(router.pathname.includes("print")) && <Navbar />}
         <main>{children}</main>
       {!(router.pathname.includes("print")) && <Footer />}
