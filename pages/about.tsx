@@ -1,7 +1,10 @@
 import { NextPage } from 'next'
-import React, { FC } from 'react'
-import style from '../styles/About.module.scss'
+
+// Local imports
 import { MaxWidth1500px } from '@components/helper_components'
+
+// Styles
+import style from '@styles/About.module.scss'
 
 const About: NextPage = () => {
   return (
@@ -21,7 +24,9 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
           <div className={`${style.gridComponent} ${style.black}`}>
@@ -33,7 +38,9 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
           <div className={`${style.gridComponent} ${style.black}`}>
@@ -45,7 +52,9 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
           <div className={`${style.gridRow} ${style.x2}`}>
@@ -60,7 +69,9 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
           <div className={`${style.gridComponent} ${style.black}`}>
@@ -72,7 +83,9 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
           <div className={`${style.gridComponent} ${style.black}`}>
@@ -84,11 +97,25 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
             This is the place where the dreams come true
           </div>
-          <div className={style.gridRow}>
-            THis is a footer to about page
+          <div className={style.gridRow}>THis is a footer to about page</div>
+          <div className={`${style.gridComponent} ${style.black}`}>
+            <img
+              src={
+                'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+              }
+              className={style.gridImg}
+              alt="darter"
+            />
+          </div>
+          <div
+            className={`${style.gridComponent} ${style.brown} ${style.text}`}
+          >
+            This is the place where the dreams come true
           </div>
           <div className={`${style.gridComponent} ${style.black}`}>
             <img
@@ -99,21 +126,7 @@ const About: NextPage = () => {
               alt="darter"
             />
           </div>
-          <div className={`${style.gridComponent} ${style.brown} ${style.text}`}>
-            This is the place where the dreams come true
-          </div>
-          <div className={`${style.gridComponent} ${style.black}`}>
-            <img
-              src={
-                'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
-              }
-              className={style.gridImg}
-              alt="darter"
-            />
-          </div>
-          <div className={style.gridRow}>
-            THis is a footer to about page
-          </div>
+          <div className={style.gridRow}>THis is a footer to about page</div>
         </div>
       </MaxWidth1500px>
     </div>

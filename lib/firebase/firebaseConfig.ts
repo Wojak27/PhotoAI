@@ -2,43 +2,43 @@
  * *********************************************************************************************
  * ********************* RUN IN EMULATOR *******************************************************
  * *********************************************************************************************
- * 
+ *
  * To enable the emulator, you need to change the environment variables in the .env file:
- * 
+ *
  *      process.env.NEXT_PUBLIC_DB_HOST
- * 
+ *
  * To run the emulator, you need to run the following command:
- * 
+ *
  *      firebase emulators:start --export-on-exit="./my-local-dump" --import="./my-local-dump"
- * 
+ *
  * *********************************************************************************************
  * ********************* QUIT EMULATOR *********************************************************
  * *********************************************************************************************
- * 
- * To quit running emulator change 
- * 
- *      process.env.NEXT_PUBLIC_DB_HOST 
- * 
+ *
+ * To quit running emulator change
+ *
+ *      process.env.NEXT_PUBLIC_DB_HOST
+ *
  * to something else than localhost
- * 
+ *
  */
 
-import * as firebase from "firebase/app";
-import "firebase/auth";
-import "firebase/firestore";
-import { FirebaseStorage, getStorage, ref } from "firebase/storage";
-import "firebase/storage";
-import { logEvent, isSupported } from "firebase/analytics";
-import { getAuth, connectAuthEmulator, Auth } from "firebase/auth";
+import * as firebase from 'firebase/app'
+import 'firebase/auth'
+import 'firebase/firestore'
+import { FirebaseStorage, getStorage, ref } from 'firebase/storage'
+import 'firebase/storage'
+import { logEvent, isSupported } from 'firebase/analytics'
+import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth'
 import firestore, {
   connectFirestoreEmulator,
   Firestore,
   getFirestore,
-} from "firebase/firestore";
-import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
+} from 'firebase/firestore'
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
 
-import { initializeApp, getApps } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+import { initializeApp, getApps } from 'firebase/app'
+import { getAnalytics } from 'firebase/analytics'
 
 export const createFirebaseApp = () => {
   const clientCredentials = {
@@ -50,76 +50,79 @@ export const createFirebaseApp = () => {
     messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
     measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
-  };
+  }
 
   if (getApps().length <= 0) {
-    initializeApp(clientCredentials);
+    initializeApp(clientCredentials)
     // Check that `window` is in scope for the analytics module!
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       // Enable analytics. https://firebase.google.com/docs/analytics/get-started
-      if ("measurementId" in clientCredentials) {
-        getAnalytics();
+      if ('measurementId' in clientCredentials) {
+        getAnalytics()
       }
     }
   }
-};
-
-const db = getDB();
-const auth = getAuthentication();
-const functions = getCloudFunctions();
-
-export function getFirestorage(): [FirebaseStorage, any] {
-  createFirebaseApp();
-  const storage = getStorage();
-  return [storage, ref];
 }
 
-export function getDB(nonHost?:boolean): Firestore {
-  createFirebaseApp();
-  const d: Firestore = getFirestore();
+const db = getDB()
+const auth = getAuthentication()
+const functions = getCloudFunctions()
+
+export function getFirestorage(): [FirebaseStorage, any] {
+  createFirebaseApp()
+  const storage = getStorage()
+  return [storage, ref]
+}
+
+export function getDB(nonHost?: boolean): Firestore {
+  createFirebaseApp()
+  const d: Firestore = getFirestore()
   try {
-    if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
+    if (process.env.NEXT_PUBLIC_DB_HOST === 'localhost') {
       // if(process.env.NEXT_PUBLIC_NETWORK_HOST){
-        if(nonHost && process.env.NEXT_PUBLIC_NETWORK_HOST){
-          connectFirestoreEmulator(d, process.env.NEXT_PUBLIC_NETWORK_HOST, 8081);
-        }else{
-          console.log("Use localhost")
-          connectFirestoreEmulator(d, "localhost", 8081);
-        }
-      
-      console.log("Use Emulator DB");
+      if (nonHost && process.env.NEXT_PUBLIC_NETWORK_HOST) {
+        connectFirestoreEmulator(d, process.env.NEXT_PUBLIC_NETWORK_HOST, 8081)
+      } else {
+        console.log('Use localhost')
+        connectFirestoreEmulator(d, 'localhost', 8081)
+      }
+
+      console.log('Use Emulator DB')
     } else {
-      console.log("Use Real DB");
+      console.log('Use Real DB')
     }
   } catch (err) {
-    console.log("Emulator already running");
+    console.log('Emulator already running')
   }
 
-  return d;
+  return d
 }
 
 function getAuthentication() {
-  const auth = getAuth();
-  if (process.env.NEXT_PUBLIC_DB_HOST === "localhost") {
-    console.log("Use Emulator Auth");
-    if(process.env.NEXT_PUBLIC_NETWORK_HOST){
-      connectAuthEmulator(auth, `http://${process.env.NEXT_PUBLIC_NETWORK_HOST}:9099`);
-    }else{
-      connectAuthEmulator(auth, "http://localhost:9099");
+  const auth = getAuth()
+  if (process.env.NEXT_PUBLIC_DB_HOST === 'localhost') {
+    console.log('Use Emulator Auth')
+    if (process.env.NEXT_PUBLIC_NETWORK_HOST) {
+      connectAuthEmulator(
+        auth,
+        `http://${process.env.NEXT_PUBLIC_NETWORK_HOST}:9099`
+      )
+    } else {
+      connectAuthEmulator(auth, 'http://localhost:9099')
     }
   }
 
-  return auth;
+  return auth
 }
 
 function getCloudFunctions() {
-  const functions = getFunctions(firebase.getApp(), "europe-west3");
-  if (process.env.NEXT_EMULATE_FUNCTIONS === "true") {
-    connectFunctionsEmulator(functions, "localhost", 5001);
-    console.log("Use Emulator Functions");
+  const functions = getFunctions(firebase.getApp(), 'europe-west3')
+  if (process.env.NEXT_EMULATE_FUNCTIONS === 'true') {
+    connectFunctionsEmulator(functions, 'localhost', 5001)
+    console.log('Use Emulator Functions')
   }
 
-  return functions;
+  return functions
 }
 
 const getFirebaseToken = (): Promise<any> => {
@@ -129,12 +132,12 @@ const getFirebaseToken = (): Promise<any> => {
     .then((token: any) => {
       return {
         headers: { Authorization: `Bearer ${token}` },
-      };
+      }
     })
     .catch((err: any) => {
-      console.log("getFirebaseToken error: ", err);
-      return Promise.reject({ status: 403 });
-    });
-};
+      console.log('getFirebaseToken error: ', err)
+      return Promise.reject({ status: 403 })
+    })
+}
 
-export { db, auth, functions, getFirebaseToken };
+export { db, auth, functions, getFirebaseToken }

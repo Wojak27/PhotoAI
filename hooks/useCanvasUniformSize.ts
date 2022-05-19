@@ -1,6 +1,6 @@
 import { useWindowSize } from './useWindowSize'
-import useMediaQuery from '../hooks/mediaquery'
-import styles from '../styles/Editor.module.scss'
+import useMediaQuery from '@hooks/mediaquery'
+import styles from '@styles/Editor.module.scss'
 
 export type CanvasUnits = {
   canvasWidth: number
@@ -30,7 +30,6 @@ export default function useCanvasUniformSize(
   if (isRotated) {
     canvasAspectRatio = 1 / canvasAspectRatio
   }
-
 
   const getCanvasHeight = (): { cheight: number; isWidth1: boolean } => {
     let isWidth1: boolean = true
@@ -123,8 +122,10 @@ export default function useCanvasUniformSize(
 
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
 
-  const canvasMinHeight = editorState?.windowRatio > 1 ? 300 / canvasAspectRatio : 300;
-  const canvasMinWidth = editorState?.windowRatio > 1 ? 300 : 300 * canvasAspectRatio;
+  const canvasMinHeight =
+    editorState?.windowRatio > 1 ? 300 / canvasAspectRatio : 300
+  const canvasMinWidth =
+    editorState?.windowRatio > 1 ? 300 : 300 * canvasAspectRatio
 
   if (canvasWidth < canvasMinWidth) {
     canvasWidth = canvasMinWidth

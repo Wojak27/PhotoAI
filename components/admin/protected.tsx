@@ -1,8 +1,8 @@
 import { useSession } from 'next-auth/react'
-import AccessDenied from '@/admin-components/access_denied'
-import Layout from "@/admin-components/layout"
+import AccessDenied from '@admin-components/access_denied'
+import Layout from '@admin-components/layout'
 
-const Protected:React.FC<{children:any}> = ({children}) => {
+const Protected: React.FC<{ children: any }> = ({ children }) => {
   const { data: session, status } = useSession()
   const loading = status === 'loading'
 
@@ -17,12 +17,7 @@ const Protected:React.FC<{children:any}> = ({children}) => {
   }
 
   // If session exists, display content
-  return (
-    <Layout>
-      {children}
-    </Layout>
-  )
+  return <Layout>{children}</Layout>
 }
 
 export default Protected
-

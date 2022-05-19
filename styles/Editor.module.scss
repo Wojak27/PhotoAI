@@ -1,5 +1,5 @@
-@import "variables.scss";
-@import "fonts.scss";
+@import 'variables.scss';
+@import 'fonts.scss';
 
 $list-item-max-height: 400px;
 $editor-container-padding-h: 2em;
@@ -12,7 +12,7 @@ $input-border: 1px solid rgb(200, 200, 200);
 $input-border-focus: 3px solid rgb(17, 41, 63);
 $transition-delay: 1s;
 
-:export{
+:export {
   listItemMaxHeight: $list-item-max-height;
   editorContainerPaddingH: $editor-container-padding-h;
   canvasHeight: $canvas-height;
@@ -27,7 +27,7 @@ $transition-delay: 1s;
 
 .container {
   width: 100%;
-  height: 100vh;
+  height: calc(100vh - $header-height);
   min-height: 500px;
   min-width: 300px;
   display: flex;
@@ -45,7 +45,7 @@ $transition-delay: 1s;
   justify-content: flex-start;
   background-color: rgb(230, 230, 230);
   box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
-  &.print{
+  &.print {
     box-shadow: none !important;
     background-color: white;
   }
@@ -68,7 +68,7 @@ $transition-delay: 1s;
     box-sizing: content-box;
     flex: 1 1;
     padding-bottom: 60px;
-    .print{
+    .print {
       box-shadow: none !important;
     }
   }
@@ -181,7 +181,6 @@ $transition-delay: 1s;
   padding: 0 2vw;
 }
 
-
 .listContainer {
   width: 100%;
   height: 100%;
@@ -209,7 +208,7 @@ $transition-delay: 1s;
   overflow: auto;
 }
 
-.listItem[type="colors"] {
+.listItem[type='colors'] {
   overflow: visible;
 }
 .listItemContent.active {
@@ -303,7 +302,7 @@ $transition-delay: 1s;
   cursor: pointer;
 }
 
-.maxWidth1500px{
+.maxWidth1500px {
   width: 1500px;
   max-width: 100%;
 }
@@ -390,7 +389,7 @@ $transition-delay: 1s;
 }
 
 .prefImageHolder:after {
-  content: "\A";
+  content: '\A';
   position: absolute;
   width: 100%;
   height: 100%;
@@ -477,13 +476,13 @@ div.textsContainer {
   box-shadow: 0px 5px 30px 0px rgba(100, 100, 100, 0.2);
   position: relative;
   box-sizing: border-box;
-  .print{
+  .print {
     box-shadow: none !important;
   }
 }
 
-@media print{
-  .canvas{
+@media print {
+  .canvas {
     box-shadow: none !important;
   }
 }
@@ -533,7 +532,7 @@ div.textsContainer {
 }
 
 @media print {
-  .popupButtonsRowSubContainer{
+  .popupButtonsRowSubContainer {
     display: none;
   }
 }
@@ -644,7 +643,7 @@ div.textsContainer {
 
   &::before {
     box-sizing: border-box;
-    content: "";
+    content: '';
     position: absolute;
     z-index: -2;
     left: -50%;
@@ -664,7 +663,7 @@ div.textsContainer {
 
   &::after {
     box-sizing: border-box;
-    content: "";
+    content: '';
     position: absolute;
     z-index: -1;
     background: white;

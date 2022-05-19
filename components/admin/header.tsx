@@ -1,15 +1,18 @@
-import Link from 'next/link'
 import { signIn, signOut, useSession } from 'next-auth/react'
-import styles from './header.module.css'
-import style from '@styles/Admin.module.scss'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
-import { MenuItem } from 'types/componentTypes'
+import React, { useState } from 'react'
 import { AiOutlineMenu } from 'react-icons/ai'
 import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
-import { ADMIN_CONSTANTS } from '@/constants/admin'
+
+// Local imports
+import { ADMIN_CONSTANTS } from '@constants/admin'
+import { MenuItem } from '@/types/componentTypes'
+
+// Styles
 import style1 from '@styles/NavFoot.module.scss'
+import styles from './header.module.css'
+import style from '@styles/Admin.module.scss'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -35,27 +38,27 @@ export default function Header() {
     },
     {
       name: 'Composition Creator',
-      route: ADMIN_CONSTANTS.adminPath +"/composition_creator",
+      route: ADMIN_CONSTANTS.adminPath + '/composition/composition_creator',
     },
     {
       name: 'Public composition gallery',
-      route: ADMIN_CONSTANTS.adminPath+'/public_compositions',
+      route: ADMIN_CONSTANTS.adminPath + '/public_compositions',
     },
     {
       name: 'All compositions',
-      route: ADMIN_CONSTANTS.adminPath+'/all_compositions',
+      route: ADMIN_CONSTANTS.adminPath + '/all_compositions',
     },
     {
       name: 'Create style',
-      route: ADMIN_CONSTANTS.adminPath+'/create_style',
+      route: ADMIN_CONSTANTS.adminPath + '/create_style',
     },
     {
       name: 'Style list',
-      route: ADMIN_CONSTANTS.adminPath+'/style_list',
+      route: ADMIN_CONSTANTS.adminPath + '/style_list',
     },
     {
       name: 'Landing page compositions',
-      route: ADMIN_CONSTANTS.adminPath+'/landing_page_compositions',
+      route: ADMIN_CONSTANTS.adminPath + '/landing_page_compositions',
     },
   ]
 
@@ -71,13 +74,13 @@ export default function Header() {
       </noscript>
 
       <div className={styles.signedInStatus}>
-        <p
+        <span
           className={`nojs-show ${
             !session && loading ? styles.loading : styles.loaded
           }`}
         >
           {!session && (
-            <>
+            <div>
               <span className={styles.notSignedInText}>
                 You are not signed in
               </span>
@@ -91,10 +94,10 @@ export default function Header() {
               >
                 Sign in
               </a>
-            </>
+            </div>
           )}
           {session?.user && (
-            <div>
+            <div style={{ position: 'relative' }}>
               <AiOutlineMenu
                 onClick={showDrawer}
                 style={{ cursor: 'pointer', float: 'left' }}
@@ -129,7 +132,7 @@ export default function Header() {
               </a>
             </div>
           )}
-        </p>
+        </span>
         <Drawer
           placement="left"
           onClose={onClose}

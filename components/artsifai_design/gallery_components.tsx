@@ -1,5 +1,5 @@
-import React, { FC, ReactNode } from 'react'
-import style from '../../styles/ArtsifaiDesign.module.scss'
+import { FC } from 'react'
+import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 
 const GalleryItemComponent: FC<{

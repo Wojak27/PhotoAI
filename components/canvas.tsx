@@ -1,12 +1,12 @@
-import React, { FC, useState, useRef, useEffect } from 'react'
-import ReactDOM from 'react-dom'
-import { useWindowSize, Size } from 'hooks/useWindowSize'
-import css from '../styles/ImageDrop.module.scss'
-import cssText from '../styles/TheBird.module.scss'
-import { ImagePainterCallbacks, type EditorMode } from 'types/componentTypes'
-import useCanvasUniformSize, {
-  CanvasUnits,
-} from '../hooks/useCanvasUniformSize'
+import { FC } from 'react'
+
+// Local imports
+import { ImagePainterCallbacks, type EditorMode } from '@/types/componentTypes'
+import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+
+// Styles
+import css from '@styles/Canvas.module.scss'
+import cssText from '@styles/TheBird.module.scss'
 
 interface CanvasProps {
   mode: EditorMode
@@ -139,7 +139,6 @@ const Canvas: FC<CanvasProps> = ({
     >
       {mode === 'text' ? (
         <div className={cssText.container}>
-          {/* <div className={css.shaped}></div> */}
           <div
             className={`${cssText.contentContainer} ${
               editorState.isMovingActive && cssText.isMoving
@@ -176,9 +175,8 @@ const Canvas: FC<CanvasProps> = ({
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) : mode === 'bg' ? (
+      ) : mode === 'bg' || 'comosition_creator' ? (
         <div className={cssText.container}>
-          {/* <div className={css.shaped}></div> */}
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${
               editorState?.isMovingActive && cssText.isMoving
@@ -237,9 +235,6 @@ const Canvas: FC<CanvasProps> = ({
                 alt=""
                 className={cssText.img}
                 ref={imgRef}
-                style={{
-                  filter: `sepia(${invert}%)`,
-                }}
               />
             </CanvasLayer>
 
@@ -265,7 +260,7 @@ const Canvas: FC<CanvasProps> = ({
         <img
           src={!print ? imageFile : editorPrintSettings.style.options.none}
           alt=""
-          className={css.img}
+          className={cssText.img}
           ref={imgRef}
         />
       )}
@@ -390,9 +385,7 @@ const CanvasLayer: FC<CanvasLayerProps> = ({
                 extraMask !== '' &&
                 ','
               } 
-              ${
-                extraMask && extraMask !== '' && 'url(' + extraMask + ')'
-              } 
+              ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
             : 'none',
         maskSize:

@@ -1,17 +1,17 @@
-import React, { useCallback, useRef, useState } from "react";
-import { HexColorInput, HexColorPicker } from "react-colorful";
+import React, { useRef, useState } from 'react'
+import { HexColorInput, HexColorPicker } from 'react-colorful'
 
-import useClickOutside from "../hooks/useClickOutside";
+import useClickOutside from '../hooks/useClickOutside'
 
 export const PopoverPicker = ({ color, onChange, onClose }) => {
-  const popover = useRef();
-  const [isOpen, toggle] = useState(false);
+  const popover = useRef()
+  const [isOpen, toggle] = useState(false)
 
   const close = () => {
-    toggle(false);
-    onClose(color);
+    toggle(false)
+    onClose(color)
   }
-  useClickOutside(popover, close);
+  useClickOutside(popover, close)
 
   return (
     <div className="picker">
@@ -32,5 +32,5 @@ export const PopoverPicker = ({ color, onChange, onClose }) => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}

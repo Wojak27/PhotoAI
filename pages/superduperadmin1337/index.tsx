@@ -1,10 +1,8 @@
-import Protected from '@/admin-components/protected'
+import Protected from '@admin-components/protected'
 
 function Index(): JSX.Element {
   return (
-      <Protected>
-        This page is only accessible to authenticated users.
-      </Protected>
+    <Protected>This page is only accessible to authenticated users.</Protected>
   )
 }
 

@@ -1,36 +1,39 @@
-import React, {
-  useEffect,
-  useState,
-  useRef,
-  useReducer,
-  useCallback,
-} from 'react'
+import { useEffect, useState, useRef, useReducer, useCallback } from 'react'
 import Head from 'next/head'
-import { NextPage } from 'next'
 import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
-import { Button } from '@/artsifai'
-import styles from '@styles/Editor.module.scss'
-import PropertiesComponent from '@/components/properties_component'
-import EditorComponent from '@/components/editor_component'
+import { v1 as uuidv1 } from 'uuid'
 import { useRouter } from 'next/router'
-import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
-import { useDispatch, useSelector } from 'react-redux'
-import { createCart, addItemToCart } from '@/redux/reducers/cart.slice'
 import { useCookies } from 'react-cookie'
 import { useForm } from 'react-hook-form'
 import axios from 'axios'
-import { editorReducer, ACTIONS } from 'reducers/reducers'
-import { generateEditorProperties } from '@/components/helper_components'
-import { loadImage } from 'helper_functions/functions'
+import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { getDB } from '@lib/firebase/firebaseConfig'
-import { v1 as uuidv1 } from 'uuid'
-import { EditorMode, EditorState, EditorProps } from '@/types/componentTypes'
-import { FIREBASE_PATH } from '@/constants/routes'
+import { doc, setDoc } from 'firebase/firestore'
 
-export default function EditorPage({ editorSettings, fromCookie, messages, session, compositionCreator }:EditorProps) {
+// Local imports
+import PropertiesComponent from '@components/properties_component'
+import EditorComponent from '@components/editor_component'
+import { generateEditorProperties } from '@components/helper_components'
+import { EditorMode, EditorState, EditorProps } from '@/types/componentTypes'
+import { createCart, addItemToCart } from '@redux/reducers/cart.slice'
+import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
+import { editorReducer, ACTIONS } from 'reducers/reducers'
+import { loadImage } from 'helper_functions/functions'
+import { getDB } from '@lib/firebase/firebaseConfig'
+import { FIREBASE_PATH } from '@constants/routes'
+import { Button } from '@artsifai'
+
+// Styles
+import styles from '@styles/Editor.module.scss'
+
+export default function EditorPage({
+  editorSettings,
+  fromCookie,
+  messages,
+  session,
+  compositionCreator,
+}: EditorProps) {
   const router = useRouter()
   const {
     register,
@@ -224,118 +227,17 @@ export default function EditorPage({ editorSettings, fromCookie, messages, sessi
     dispatch({ type: ACTIONS.SET_IS_LOADING, payload: isLoading })
   }
 
-  const onActivateDrawing = () => {
-    // dispatch({
-    //   type: ACTIONS.SET_DRAWING_ACTIVE,
-    //   payload: !editorState.drawing.isDrawingActive,
-    // })
-  }
+  const onActivateDrawing = () => {}
 
-  const initNewCanvasContext = () => {
-    // const canvas = editorState.refs.imagePainterRef.current
-    // const ctx = canvas.getContext('2d')
-    // ctx.lineCap = 'round'
-    // ctx.lineJoin = 'round'
-    // ctx.globalAlpha = editorState.drawing.lineOpacity
-    // ctx.strokeStyle = editorState.drawing.lineColor
-    // ctx.lineWidth = editorState.drawing.lineWidth
-    // ctx.translate(0.1, 0.1)
-    // ctx.imageSmoothingEnabled = true
-    // dispatch({ type: ACTIONS.SET_CTXREF, payload: ctx })
-  }
-
-  // useEffect(() => {
-  //   if (!editorState.drawing.isDrawingActive) {
-  //     dispatch({ type: ACTIONS.SET_CTXREF, payload: null })
-  //     return
-  //   }
-  //   initNewCanvasContext()
-  // }, [editorState.drawing.isDrawingActive])
+  const initNewCanvasContext = () => {}
 
   // Function for starting the drawing
-  const onStartDrawing = (e: any) => {
-    // editorState.refs.ctxRef.current.beginPath()
-    // editorState.refs.ctxRef.current.translate(0.1, 0.1)
-    // editorState.refs.ctxRef.current.moveTo(
-    //   e.nativeEvent.offsetX,
-    //   e.nativeEvent.offsetY
-    // )
-    // dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: true })
-  }
-
-  // const extractCanvasImageAndUpload = () => {
-  //   const canvas = editorState.refs.imagePainterRef.current
-  //   // canvas.style.display ="none";
-  //   const uploadToFirebase = (saveCanvas: any) => {
-  //     saveCanvas.toBlob((blob: Blob) => {
-  //       console.log('blob', blob)
-  //       let file = new File([blob], `${editorState.projectID}_extramask.png`, {
-  //         type: 'image/png',
-  //       })
-  //       saveImageToFirebaseStorage('imagePos', 'eraser', file)
-  //       console.log('Extracting image...', file)
-  //     }, 'image/png')
-  //     saveCanvas.remove()
-  //   }
-
-  //   let image = new Image()
-  //   image.crossOrigin = 'anonymous'
-  //   image.src = canvas.toDataURL('image/png', 1.0)
-  //   image.onload = () => {
-  //     let np = require('numjs')
-  //     let img = np.images.read(image)
-  //     img = np.subtract(img, np.ones(img.shape).multiply(255)).multiply(-1)
-  //     if (editorState?.FIREBASE_STATE?.imagePos?.options?.eraser) {
-  //       const img2 = new Image()
-  //       img2.crossOrigin = 'anonymous'
-  //       img2.src = editorState.FIREBASE_STATE.imagePos.options.eraser
-  //       img2.onload = () => {
-  //         let image2 = np.images.read(img2)
-  //         image2 = np
-  //           .subtract(image2, np.ones(img.shape).multiply(255))
-  //           .multiply(-1)
-  //         image2 = np.subtract(image2, img).multiply(-1)
-  //         image2 = np.clip(image2, 0, 255)
-  //         let imgContainer = document.createElement('canvas')
-  //         imgContainer.width = image2.shape[1]
-  //         imgContainer.height = image2.shape[0]
-  //         np.images.save(image2, imgContainer)
-  //         console.log('on load')
-  //         uploadToFirebase(imgContainer)
-  //       }
-  //     } else {
-  //       let imgContainer = document.createElement('canvas')
-  //       imgContainer.width = img.shape[1]
-  //       imgContainer.height = img.shape[0]
-  //       np.images.save(img, imgContainer)
-  //       uploadToFirebase(imgContainer)
-  //     }
-  //   }
-  // }
+  const onStartDrawing = (e: any) => {}
 
   // Function for ending the drawing
-  const onEndDrawing = () => {
-    // editorState.refs.ctxRef.current.closePath()
-    // extractCanvasImageAndUpload()
-    // dispatch({ type: ACTIONS.SET_IS_DRAWING, payload: false })
-  }
+  const onEndDrawing = () => {}
 
-  const onDraw = (e: any) => {
-    // if (!editorState.drawing.isDrawing) {
-    //   return
-    // }
-    // console.log(
-    //   'Drawing: ',
-    //   editorState.drawing.isDrawing,
-    //   e.nativeEvent.offsetX,
-    //   e.nativeEvent.offsetY
-    // )
-    // editorState.refs.ctxRef.current.lineTo(
-    //   e.nativeEvent.offsetX,
-    //   e.nativeEvent.offsetY
-    // )
-    // editorState.refs.ctxRef.current.stroke()
-  }
+  const onDraw = (e: any) => {}
 
   const setFirebaseState = (
     key1: any,
@@ -654,9 +556,7 @@ export default function EditorPage({ editorSettings, fromCookie, messages, sessi
     <div
       className={styles.container}
       style={{
-        paddingTop: '80px',
         flexDirection: isDesktop ? 'row' : 'column',
-        height: isDesktop ? `100vh` : 'auto',
       }}
     >
       <Head>

@@ -1,9 +1,11 @@
 import { NextPage } from 'next'
 import Head from 'next/head'
-import React, { FC } from 'react'
-import styles from '../styles/Gallery.module.scss'
-import stylesHome from '../styles/Home.module.scss'
+
+// Local imports
 import { GalleryItemComponent } from '@components/artsifai_design'
+
+// Styles
+import styles from '@styles/Gallery.module.scss'
 
 const Gallery: NextPage = () => {
   const sampleData = [
@@ -158,13 +160,13 @@ const Gallery: NextPage = () => {
       <span className={styles.headerText}>For pet lovers</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <GalleryItemComponent key={index} item={item}/>
+          return <GalleryItemComponent key={index} item={item} />
         })}
       </div>
       <span className={styles.headerText}>For friends</span>
       <div className={styles.galleryContainer}>
         {sampleData.map((item: any, index: number) => {
-          return <GalleryItemComponent key={index} item={item}/>
+          return <GalleryItemComponent key={index} item={item} />
         })}
       </div>
     </div>

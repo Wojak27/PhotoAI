@@ -1,9 +1,12 @@
-import React, { FC } from 'react'
-import styles from '../styles/Editor.module.scss'
+import { FC } from 'react'
 import { AiOutlineCheck } from 'react-icons/ai'
 import { FileUploader } from 'react-drag-drop-files'
-import { PopoverPicker } from './PopoverPicker'
 import { Slider, Select } from 'antd'
+import { PopoverPicker } from './PopoverPicker'
+
+// Styles
+import styles from '@styles/Editor.module.scss'
+
 const { Option } = Select
 
 export const FlexRow: FC<{ children?: any; props?: any }> = ({
@@ -318,8 +321,12 @@ export function generateEditorProperties(
                       <Slider
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
-                          console.log("data: ", e)
-                          setFirebaseState(key, {key2: keyv, data:e, value:true})
+                          console.log('data: ', e)
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: e,
+                            value: true,
+                          })
                         }}
                         onAfterChange={(e: any) => {
                           saveUserStateToFirebase(

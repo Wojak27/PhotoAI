@@ -1,13 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
-import {
-  FileImageFilled,
-  PictureFilled,
-  SendOutlined,
-  DislikeOutlined,
-  DeleteFilled,
-} from '@ant-design/icons'
-import css from '../styles/ImageDrop.module.scss'
-import Image from 'next/image'
+import { useEffect, useState } from 'react'
+import css from '@styles/ImageDrop.module.scss'
 
 const ImageLoader: React.FC<{
   imageSrc: any

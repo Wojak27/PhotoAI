@@ -1,6 +1,16 @@
 import { type } from 'os'
 import React from 'react'
 
+export type ButtonType =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'info'
+  | 'light'
+  | 'danger-light'
+
 export type EditorMode = 'full' | 'bg' | 'text'
 
 export type EditorState = {

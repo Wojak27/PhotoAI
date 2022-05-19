@@ -1,5 +1,4 @@
-import React from 'react'
-import Protected from '@/admin-components/protected'
+import Protected from '@admin-components/protected'
 
 function style_list() {
   return (

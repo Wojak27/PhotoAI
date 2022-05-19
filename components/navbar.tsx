@@ -1,13 +1,16 @@
-import React, { FC, useState } from 'react'
-import style from '../styles/NavFoot.module.scss'
+import { FC, useState } from 'react'
 import { BsBag } from 'react-icons/bs'
-import useMediaQuery from '../hooks/mediaquery'
 import { AiOutlineMenu } from 'react-icons/ai'
 import { useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
 import { Drawer } from 'antd'
-import { MenuItem } from 'types/componentTypes'
 import { CloseButton } from 'react-bootstrap'
+
+import { MenuItem } from '@/types/componentTypes'
+import useMediaQuery from '@hooks/mediaquery'
+
+// Styles
+import style from '@styles/NavFoot.module.scss'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -82,8 +85,7 @@ export default function Navbar() {
           onClick={() => router.push('/')}
         >
           <img src="/logo_resized.png" height={40} width={70} />
-          {isDesktop &&
-            <span>Artsifai</span>}
+          {isDesktop && <span>Artsifai</span>}
         </div>
         <div className={style.navbarRight}>
           <Cart

@@ -1,20 +1,20 @@
-import React from 'react'
-import Protected from '@/admin-components/protected'
-import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { GetServerSidePropsContext } from 'next'
 import { doc, getDoc } from 'firebase/firestore'
-import { FIREBASE_PATH } from '@/constants/routes'
-import { NextPage } from 'next'
-import { EditorProps } from '@/types/componentTypes'
-import EditorPage from '@components/editor_page'
 import { useSession } from 'next-auth/react'
 
-function all_compositions(props:EditorProps) {
+// Local imports
+import Protected from '@admin-components/protected'
+import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
+import { FIREBASE_PATH } from '@constants/routes'
+import { EditorProps } from '@/types/componentTypes'
+import EditorPage from '@components/editor_page'
+
+function all_compositions(props: EditorProps) {
   const { data: session, status } = useSession()
 
   return (
     <Protected>
-      <EditorPage {...props} session={session} compositionCreator={true}/>
+      <EditorPage {...props} session={session} compositionCreator={true} />
     </Protected>
   )
 }
@@ -30,8 +30,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS, projectID as string)
   } else {
     // project needst to be initiated
-
-    const modes: Array<string> = ['bg', 'text']
+    const modes: Array<string> = ['composition_creator']
     if (!modes.includes(id as string)) {
       return {
         notFound: true,
@@ -42,6 +41,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS,
       id as string
     )
+
+    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS, 'bg')
   }
   if (!docRef) {
     return {

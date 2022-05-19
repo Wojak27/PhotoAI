@@ -1,17 +1,22 @@
 import { NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { doc, getDoc } from 'firebase/firestore'
+
+// Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import {EditorProps } from '@/types/componentTypes'
-import { FIREBASE_PATH } from '@/constants/routes'
+import { EditorProps } from '@/types/componentTypes'
+import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
-  return <EditorPage {...props}/>
-  
+  return (
+    <div style={{ paddingTop: '80px' }}>
+      <EditorPage {...props} />
+    </div>
+  )
 }
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {

@@ -1,13 +1,17 @@
 import type { NextPage } from 'next'
 import Head from 'next/head'
-import styles from '../styles/Home.module.scss'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
-import useMediaQuery from 'hooks/mediaquery'
+
+// Local imports
+import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
-import { ROUTER_PATH } from '@/constants/routes'
+import { ROUTER_PATH } from '@constants/routes'
 import { MaxWidth1500px } from '@components/helper_components'
+
+// Styles
+import styles from '@styles/Home.module.scss'
 
 const Creation: NextPage = () => {
   return (

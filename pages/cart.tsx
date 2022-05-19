@@ -1,83 +1,86 @@
-import { NextPage } from "next";
-import React, { FC, useEffect, useState } from "react";
-import { List, Avatar, Space } from "antd";
-import { MessageOutlined, LikeOutlined, StarOutlined } from "@ant-design/icons";
-import { useSelector, useDispatch } from "react-redux";
-import { ListItem, Button } from "@/artsifai";
-import { FaTrashAlt, FaEdit, FaAngleRight } from "react-icons/fa";
-import style from "../styles/Cart.module.scss";
-import { useRouter } from "next/router";
-import { removeItem, placeOrder } from "redux/reducers/cart.slice";
-import { Modal } from "react-bootstrap";
+import { NextPage } from 'next'
+import { useEffect, useState } from 'react'
+import { List } from 'antd'
+import { useSelector, useDispatch } from 'react-redux'
+import { FaTrashAlt, FaEdit, FaAngleRight } from 'react-icons/fa'
+import { useRouter } from 'next/router'
+import { Modal } from 'react-bootstrap'
+
+// Local imports
+import { ListItem, Button } from '@artsifai'
+import { removeItem, placeOrder } from '@redux/reducers/cart.slice'
+
+// Styles
+import style from '@styles/Cart.module.scss'
 
 const Cart: NextPage = () => {
-  const cartItems = useSelector((state: any) => state.cart.items);
-  const cartCount = useSelector((state: any) => state.cart.count);
-  const dispatch = useDispatch();
-  const router = useRouter();
-  const [showModal, setShowModal] = useState(false);
-  const [currentItem, setCurrentItem] = useState("");
-  const [confirmLoading, setConfirmLoading] = useState(false);
-  const paginationLimit = 20;
+  const cartItems = useSelector((state: any) => state.cart.items)
+  const cartCount = useSelector((state: any) => state.cart.count)
+  const dispatch = useDispatch()
+  const router = useRouter()
+  const [showModal, setShowModal] = useState(false)
+  const [currentItem, setCurrentItem] = useState('')
+  const [confirmLoading, setConfirmLoading] = useState(false)
+  const paginationLimit = 20
 
-  const listData = [];
+  const listData = []
   for (let i = 0; i < 23; i++) {
     listData.push({
-      href: "https://ant.design",
+      href: 'https://ant.design',
       title: `ant design part ${i}`,
-      avatar: "https://joeschmoe.io/api/v1/random",
+      avatar: 'https://joeschmoe.io/api/v1/random',
       description:
-        "Ant Design, a design language for background applications, is refined by Ant UED Team.",
+        'Ant Design, a design language for background applications, is refined by Ant UED Team.',
       content:
-        "We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.",
-    });
+        'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
+    })
   }
 
   const goToEdit = (editorID: string) => {
-    router.push(`/edit/s?projectID=${editorID}`);
-  };
+    router.push(`/edit/s?projectID=${editorID}`)
+  }
 
   const handleDeleteItem = () => {
-    setConfirmLoading(true);
-    dispatch(removeItem(currentItem));
-  };
+    setConfirmLoading(true)
+    dispatch(removeItem(currentItem))
+  }
 
   const handleCancel = () => {
-    setShowModal(false);
-  };
+    setShowModal(false)
+  }
 
   const deleteItemModal = (editorID: string) => {
-    setCurrentItem(editorID);
-    setShowModal(true);
-  };
+    setCurrentItem(editorID)
+    setShowModal(true)
+  }
 
   const goToCheckout = () => {
-    dispatch(placeOrder());
+    dispatch(placeOrder())
     // router.push("/checkout");
-  };
+  }
 
   useEffect(() => {
-    setConfirmLoading(false);
+    setConfirmLoading(false)
     setTimeout(() => {
-      setShowModal(false);
-    }, 1000);
-  }, [cartCount]);
+      setShowModal(false)
+    }, 1000)
+  }, [cartCount])
 
   return (
     <div
       style={{
-        display: "grid",
-        placeItems: "center",
-        marginBottom: "50px",
-        minHeight: "100vh",
-        paddingTop:"80px"
+        display: 'grid',
+        placeItems: 'center',
+        marginBottom: '50px',
+        minHeight: '100vh',
+        paddingTop: '80px',
       }}
     >
-      <div style={{ maxWidth: "1000px", minWidth: "200px" }}>
+      <div style={{ maxWidth: '1000px', minWidth: '200px' }}>
         {cartCount > 0 && (
           <div className={style.header}>
             <span className={style.title}>Din kundvagn</span>
-            <Button type="success"  onClick={() => goToCheckout()}>
+            <Button type="success" onClick={() => goToCheckout()}>
               Till kassan <FaAngleRight size={20} />
             </Button>
           </div>
@@ -85,8 +88,8 @@ const Cart: NextPage = () => {
         {cartCount === 0 && (
           <div className={style.empty}>
             <span className={style.emptyText}>
-              Din kundvagn är tom{" "}
-              <Button type="light" onClick={() => router.push("/")}>
+              Din kundvagn är tom{' '}
+              <Button type="light" onClick={() => router.push('/')}>
                 <u>Till huvudsidan</u>
               </Button>
             </span>
@@ -99,8 +102,7 @@ const Cart: NextPage = () => {
             pagination={
               cartCount > paginationLimit
                 ? {
-                    onChange: (page: any) => {
-                    },
+                    onChange: (page: any) => {},
                     pageSize: paginationLimit,
                   }
                 : false
@@ -123,15 +125,25 @@ const Cart: NextPage = () => {
                   <img
                     width={272}
                     alt="logo"
-                    src={"https://images.unsplash.com/photo-1651648814980-55936f67f9f7?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1171&q=80"}
+                    src={
+                      'https://images.unsplash.com/photo-1651648814980-55936f67f9f7?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1171&q=80'
+                    }
                   />
                 }
                 title={item}
                 actions={[
-                  <Button onClick={() => goToEdit(item)} type={"primary"} key={1}>
+                  <Button
+                    onClick={() => goToEdit(item)}
+                    type={'primary'}
+                    key={1}
+                  >
                     <FaEdit /> &nbsp; Edit
                   </Button>,
-                  <Button onClick={() => deleteItemModal(item)} type={"danger"} key={2}>
+                  <Button
+                    onClick={() => deleteItemModal(item)}
+                    type={'danger'}
+                    key={2}
+                  >
                     <FaTrashAlt /> &nbsp; Delete
                   </Button>,
                 ]}
@@ -142,7 +154,7 @@ const Cart: NextPage = () => {
           />
         )}
         <Modal
-            show={showModal}
+          show={showModal}
           size="lg"
           aria-labelledby="contained-modal-title-vcenter"
           centered
@@ -153,21 +165,25 @@ const Cart: NextPage = () => {
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            
             <p>
-              Are you sure you want to delete this item? This action is not reversible. 
-              <br/>
+              Are you sure you want to delete this item? This action is not
+              reversible.
+              <br />
               Your styles will be lost forever.
             </p>
           </Modal.Body>
           <Modal.Footer>
-            <Button onClick={()=>handleCancel()} type="success">Close</Button>
-            <Button onClick={()=>handleDeleteItem()} type="danger-light"><FaTrashAlt /> Delete</Button>
+            <Button onClick={() => handleCancel()} type="success">
+              Close
+            </Button>
+            <Button onClick={() => handleDeleteItem()} type="danger-light">
+              <FaTrashAlt /> Delete
+            </Button>
           </Modal.Footer>
         </Modal>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Cart;
+export default Cart

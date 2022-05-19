@@ -1,13 +1,13 @@
-import React from "react";
-import style from "../styles/NavFoot.module.scss";
+import React from 'react'
+import style from '@styles/NavFoot.module.scss'
 
 export default function Footer() {
   return (
     <div className={style.footerContainer}>
       <div className={style.headerFooter}>
         <div className={style.footerLeft}>
-        <img src={"/logo_resized.png"} height={50} width={100}/>
-        <h1>Artsifai</h1>
+          <img src={'/logo_resized.png'} height={50} width={100} />
+          <h1>Artsifai</h1>
         </div>
         <div className={style.searchContainer}>
           <input type="text" placeholder="Search" className={style.search} />
@@ -39,5 +39,5 @@ export default function Footer() {
       </div>
       <div className={style.footerFooter}></div>
     </div>
-  );
+  )
 }

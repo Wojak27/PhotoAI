@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "es5",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
@@ -19,39 +15,18 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
-      "@components/*": [
-        "components/*"
-      ],
-      "@styles/*": [
-        "styles/*"
-      ],
-      "@lib/*": [
-        "lib/*"
-      ],
-      "@/artsifai/*": [
-        "components/artsifai_design/*"
-      ],
-      "@/artsifai": [
-        "components/artsifai_design/index.ts"
-      ],
-      "@/constants/*": [
-        "constants/*"
-      ],
-      "@/constants": [
-        "constants/index.ts"
-      ],
-      "@/components/*": [
-        "components/*"
-      ],
-      "@/admin-components/*": [
-        "components/admin/*"
-      ],
-      "@/redux/*": [
-        "redux/*"
-      ],
-      "@/types/*": [
-        "types/*"
-      ],
+      "@components/*": ["components/*"],
+      "@styles/*": ["styles/*"],
+      "@lib/*": ["lib/*"],
+      "@artsifai/*": ["components/artsifai_design/*"],
+      "@artsifai": ["components/artsifai_design/index.ts"],
+      "@constants/*": ["constants/*"],
+      "@constants": ["constants/index.ts"],
+      "@admin-components/*": ["components/admin/*"],
+      "@redux/*": ["redux/*"],
+      "@/types/*": ["types/*"],
+      "@reducers/*": ["reducers/*"],
+      "@hooks/*": ["hooks/*"]
     },
     "skipLibCheck": true
   },
@@ -61,9 +36,7 @@
     "./types/next-env.d.ts",
     "./types/next-auth.d.ts",
     "**/*.ts",
-    "**/*.tsx",
+    "**/*.tsx"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

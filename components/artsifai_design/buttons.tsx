@@ -1,6 +1,6 @@
 import React, { FC, useState } from 'react'
-import style from '../../styles/ArtsifaiDesign.module.scss'
-import { ButtonType } from './types'
+import style from '@styles/ArtsifaiDesign.module.scss'
+import { ButtonType } from '@/types/componentTypes'
 
 export const Button: FC<{
   children: any
@@ -66,7 +66,7 @@ export const Button: FC<{
       style={{
         backgroundColor: getButtonBackgroundColor(type),
         color: getButtonTextColor(type),
-        borderRadius: round ? borderRadius ? borderRadius : size : '4px',
+        borderRadius: round ? (borderRadius ? borderRadius : size) : '4px',
         fontSize: size,
         paddingLeft: `${paddingHorizontal}px`,
         paddingRight: `${paddingHorizontal}px`,
