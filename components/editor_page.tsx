@@ -2,7 +2,6 @@ import { useEffect, useState, useRef, useReducer, useCallback } from 'react'
 import Head from 'next/head'
 import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
-import { v1 as uuidv1 } from 'uuid'
 import { useRouter } from 'next/router'
 import { useCookies } from 'react-cookie'
 import { useForm } from 'react-hook-form'
@@ -15,24 +14,25 @@ import { doc, setDoc } from 'firebase/firestore'
 import PropertiesComponent from '@components/properties_component'
 import EditorComponent from '@components/editor_component'
 import { generateEditorProperties } from '@components/helper_components'
-import { EditorMode, EditorState, EditorProps } from '@/types/componentTypes'
+import { EditorMode, EditorState, EditorProps, GenericPropsFunctionType } from '@/types/componentTypes'
 import { createCart, addItemToCart } from '@redux/reducers/cart.slice'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { editorReducer, ACTIONS } from 'reducers/reducers'
 import { loadImage } from 'helper_functions/functions'
 import { getDB } from '@lib/firebase/firebaseConfig'
-import { FIREBASE_PATH } from '@constants/routes'
+import { BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
 import { Button } from '@artsifai'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
+import { EDITOR_MODES } from '@constants/projectConstants'
 
 export default function EditorPage({
   editorSettings,
   fromCookie,
   messages,
   session,
-  compositionCreator,
+  mode
 }: EditorProps) {
   const router = useRouter()
   const {
@@ -489,7 +489,7 @@ export default function EditorPage({
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
     console.log('Saving')
-    await setDoc(doc(getDB(true), FIREBASE_PATH.USER_PROJECTS, id), state)
+    await setDoc(doc(getDB(true), FIREBASE_PATH.USER_PROJECTS_COLLECTION, id), state)
   }
 
   const getOrigImageFromID = async () => {
@@ -518,7 +518,7 @@ export default function EditorPage({
     }
   }
 
-  const showEmailSignupModal = () => {
+  const showEmailSignupModal:GenericPropsFunctionType = () => {
     setShowEmailModal(true)
   }
 
@@ -538,6 +538,14 @@ export default function EditorPage({
       })
   }
 
+  const onShowCompositionPreview:GenericPropsFunctionType = () => {
+    console.log("onShowCompositionPreview")
+  }
+
+  const onCreateComposition:GenericPropsFunctionType = () => {
+    console.log("onCreateComposition")
+  }
+
   useEffect(() => {
     if (fromCookie) {
       getOrigImageFromID()
@@ -545,11 +553,11 @@ export default function EditorPage({
     }
 
     // create id for the new project
-    const id = uuidv1() + '_' + router.query.id
-    dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
-    console.log('editorState', editorState)
-    // save the project settings in the firestore
-    saveUserStateToFirebase(id, editorSettings)
+    // const id = uuidv1() + '_' + router.query.id
+    axios.post(BACKEND_PATH.CREATE_PROJECT_ID).then((res: any) => {
+        const id = res.data.id
+        dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
+    })
   }, [])
 
   return (
@@ -601,8 +609,12 @@ export default function EditorPage({
         )}
         editorState={editorState}
         dispatch={dispatch}
-        addToCart={() => addToCart()}
-        saveForLaterCallback={showEmailSignupModal}
+        propertiesFooterCallbacks={{
+          addToCart: mode === EDITOR_MODES.EDITOR ? addItemToCart : undefined,
+          saveForLater: mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
+          seeCompositionPreview: mode===EDITOR_MODES.COMPOSITION_CREATOR && session ? onShowCompositionPreview : undefined,
+          createComposition: mode===EDITOR_MODES.COMPOSITION_CREATOR && session ? onCreateComposition : undefined,
+        }}
       />
       {
         //Thumbnail modal

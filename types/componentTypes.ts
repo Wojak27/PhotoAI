@@ -1,4 +1,3 @@
-import { type } from 'os'
 import React from 'react'
 
 export type ButtonType =
@@ -11,7 +10,6 @@ export type ButtonType =
   | 'light'
   | 'danger-light'
 
-export type EditorMode = 'full' | 'bg' | 'text'
 
 export type EditorState = {
   imageFile: string
@@ -66,7 +64,24 @@ export type MenuItem = {
 export type EditorProps = {
   editorSettings: any
   fromCookie: boolean | string
-  messages: any
-  session?: any
-  compositionCreator: boolean
+  mode: EditorMode
+  messages: any 
+  session: any | null
+  compositionCreator: boolean | undefined
 }
+
+
+export type PropertiesCallbacksType = {
+  saveForLater: GenericAsyncFunctionType | undefined
+  addToCart: GenericFunctionType | undefined
+  seeCompositionPreview: GenericAsyncFunctionType | undefined
+  createComposition: GenericAsyncFunctionType | undefined
+}
+
+export type GenericAsyncFunctionType = (...args: any[]) => Promise<any>
+
+export type GenericPropsFunctionType = (props?:any) => any
+
+export type GenericFunctionType = (...args: any[]) => any
+
+export type EditorMode = 'bg' | 'text' | 'composition_creator'

@@ -8,6 +8,7 @@ import { CloseButton } from 'react-bootstrap'
 
 import { MenuItem } from '@/types/componentTypes'
 import useMediaQuery from '@hooks/mediaquery'
+import { ROUTER_PATH } from '@constants/routes'
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
@@ -28,19 +29,19 @@ export default function Navbar() {
   const MENU_ITEMS: Array<MenuItem> = [
     {
       name: 'Home',
-      route: '/',
+      route: ROUTER_PATH.HOME,
     },
     {
       name: 'Gallery',
-      route: '/gallery',
+      route: ROUTER_PATH.GALLERY,
     },
     {
       name: 'Creator',
-      route: '/edit/bg',
+      route: ROUTER_PATH.CREATOR,
     },
     {
       name: 'About',
-      route: '/about',
+      route: ROUTER_PATH.ABOUT,
     },
   ]
 
@@ -82,7 +83,7 @@ export default function Navbar() {
             gap: '20px',
             alignContent: 'center',
           }}
-          onClick={() => router.push('/')}
+          onClick={() => router.push(ROUTER_PATH.HOME)}
         >
           <img src="/logo_resized.png" height={40} width={70} />
           {isDesktop && <span>Artsifai</span>}
@@ -90,7 +91,7 @@ export default function Navbar() {
         <div className={style.navbarRight}>
           <Cart
             itemCount={cartCount ? cartCount : 0}
-            onClick={() => router.push('/cart')}
+            onClick={() => router.push(ROUTER_PATH.CART)}
           />
         </div>
       </div>

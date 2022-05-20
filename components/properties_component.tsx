@@ -10,25 +10,29 @@ import {
 import { AiFillQuestionCircle } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
 import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/router'
 
 // Local imports
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
+import {PropertiesCallbacksType} from '@/types/componentTypes'
+import { EditorMode } from '@/types/componentTypes'
+import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '../styles/Editor.module.scss'
+
 
 const PropertiesComponent: FC<{
   editorProperties: Array<any>
   editorState: any
   dispatch: any
-  addToCart: Function
-  saveForLaterCallback: Function
+  propertiesFooterCallbacks: PropertiesCallbacksType
 }> = ({
-  editorProperties: items,
+  editorProperties,
   editorState,
   dispatch,
-  addToCart,
-  saveForLaterCallback,
+  propertiesFooterCallbacks
 }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
   const isDesktop = useIsEditorDesktop(editorState)
@@ -36,23 +40,21 @@ const PropertiesComponent: FC<{
     <>
       {isDesktop && (
         <PropertiesDesktopComponent
-          items={items}
+          items={editorProperties}
           defaultOpen={defaultOpen}
           projectID={editorState.projectID}
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
-          addToCart={addToCart}
-          saveForLaterCallback={saveForLaterCallback}
+          propertiesFooterCallbacks={propertiesFooterCallbacks}
         />
       )}
       {!isDesktop && (
         <PropertiesMobileComponent
-          items={items}
+          items={editorProperties}
           defaultOpen={defaultOpen}
           printRef={editorState.refs.printRef}
           show={editorState.imageDropped}
-          addToCart={addToCart}
-          saveForLaterCallback={saveForLaterCallback}
+          propertiesFooterCallbacks={propertiesFooterCallbacks}
         />
       )}
     </>
@@ -66,8 +68,7 @@ const PropertiesDesktopComponent: React.FC<{
   projectID?: string
   printRef: any
   show: boolean
-  addToCart: Function
-  saveForLaterCallback: Function
+  propertiesFooterCallbacks: PropertiesCallbacksType
 }> = ({
   ref,
   defaultOpen,
@@ -75,8 +76,8 @@ const PropertiesDesktopComponent: React.FC<{
   projectID,
   printRef,
   show,
-  addToCart,
-  saveForLaterCallback,
+  propertiesFooterCallbacks: PropertiesCallbacksType
+
 }) => {
   return (
     <div
@@ -92,8 +93,7 @@ const PropertiesDesktopComponent: React.FC<{
         <ListBody defaultOpen={defaultOpen} items={items} />
         <ListFooter
           printRef={printRef}
-          addToCart={addToCart}
-          saveForLaterCallback={saveForLaterCallback}
+          propertiesCallbacks={PropertiesCallbacksType}
         />
       </div>
     </div>
@@ -105,15 +105,13 @@ const PropertiesMobileComponent: React.FC<{
   items: Array<any>
   printRef: any
   show: boolean
-  addToCart: Function
-  saveForLaterCallback: Function
+  propertiesFooterCallbacks: PropertiesCallbacksType
 }> = ({
   defaultOpen,
   items,
   printRef,
   show,
-  addToCart,
-  saveForLaterCallback,
+  propertiesFooterCallbacks
 }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
 
@@ -145,8 +143,7 @@ const PropertiesMobileComponent: React.FC<{
       </div>
       <ListFooter
         printRef={printRef}
-        addToCart={addToCart}
-        saveForLaterCallback={saveForLaterCallback}
+        propertiesCallbacks={propertiesFooterCallbacks}
       />
     </div>
   )
@@ -154,9 +151,52 @@ const PropertiesMobileComponent: React.FC<{
 
 const ListFooter: React.FC<{
   printRef: any
-  addToCart: Function
+  propertiesCallbacks: PropertiesCallbacksType
+}> = ({ printRef, propertiesCallbacks }) => {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+  const mode = (
+    router.query.projectID
+      ? (router.query.projectID as string).split('_')[1]
+      : router.query.id
+  ) as EditorMode
+  return (
+    <>
+      {mode === EDITOR_MODES.EDITOR && (
+        <AddToCartButton
+          addToCart={propertiesCallbacks.addToCart!}
+          saveForLaterCallback={propertiesCallbacks.saveForLater!}
+        />
+      )}
+      {
+      // Only show the print button if the user is logged in
+      mode === EDITOR_MODES.COMPOSITION_CREATOR && session && (
+        <CreateCompositionButton
+          seePreview={propertiesCallbacks.seeCompositionPreview!}
+          createComposition={propertiesCallbacks.createComposition!}
+        />
+      )}
+    </>
+  )
+}
+
+const CreateCompositionButton:FC<{seePreview: () => void, createComposition: () => void}> = ({seePreview, createComposition}) => {
+  return (
+    <>
+      <div className={styles.listFooter} onClick={seePreview} style={{backgroundColor:"orange"}}>
+        See preview
+      </div>
+      <div className={styles.listFooter} onClick={createComposition} style={{backgroundColor:"orange"}}>
+        Create composition
+      </div>
+    </>
+  )
+}
+
+const AddToCartButton: FC<{
   saveForLaterCallback: Function
-}> = ({ printRef, addToCart, saveForLaterCallback }) => {
+  addToCart: Function
+}> = ({ saveForLaterCallback, addToCart }) => {
   return (
     <>
       <a href="#" onClick={() => saveForLaterCallback()}>

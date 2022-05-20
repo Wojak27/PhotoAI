@@ -3,6 +3,7 @@ import { FC } from 'react'
 // Local imports
 import { ImagePainterCallbacks, type EditorMode } from '@/types/componentTypes'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
@@ -175,7 +176,7 @@ const Canvas: FC<CanvasProps> = ({
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) : mode === 'bg' || 'comosition_creator' ? (
+      ) : mode === EDITOR_MODES.EDITOR || EDITOR_MODES.COMPOSITION_CREATOR ? (
         <div className={cssText.container}>
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${

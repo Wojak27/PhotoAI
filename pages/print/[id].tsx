@@ -8,6 +8,7 @@ import { useRouter } from 'next/router'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import EditorComponent from '@components/editor_component'
 import { EditorMode } from '@/types/componentTypes'
+import { EDITOR_MODES } from '@constants/projectConstants'
 
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter()
@@ -61,6 +62,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   return {
     props: {
       editorSettings: docSnap.data(),
+      mode: EDITOR_MODES.EDITOR,
     }, // will be passed to the page component as props
   }
 }

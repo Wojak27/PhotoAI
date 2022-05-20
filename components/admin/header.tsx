@@ -6,7 +6,7 @@ import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
 
 // Local imports
-import { ADMIN_CONSTANTS } from '@constants/admin'
+import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import { MenuItem } from '@/types/componentTypes'
 
 // Styles
@@ -34,31 +34,31 @@ export default function Header() {
   const MENU_ITEMS: Array<MenuItem> = [
     {
       name: 'Home',
-      route: ADMIN_CONSTANTS.adminPath,
+      route: ADMIN_BASE_PATH,
     },
     {
       name: 'Composition Creator',
-      route: ADMIN_CONSTANTS.adminPath + '/composition/composition_creator',
+      route: ADMIN_PATHS.COMPOSITION_CREATOR,
     },
     {
       name: 'Public composition gallery',
-      route: ADMIN_CONSTANTS.adminPath + '/public_compositions',
+      route: ADMIN_PATHS.PUBLIC_COMPOSITIONS_GALLERY,
     },
     {
       name: 'All compositions',
-      route: ADMIN_CONSTANTS.adminPath + '/all_compositions',
+      route: ADMIN_PATHS.ALL_COMPOSITIONS,
     },
     {
       name: 'Create style',
-      route: ADMIN_CONSTANTS.adminPath + '/create_style',
+      route: ADMIN_PATHS.CREATE_STYLE,
     },
     {
       name: 'Style list',
-      route: ADMIN_CONSTANTS.adminPath + '/style_list',
+      route: ADMIN_PATHS.STYLE_LIST,
     },
     {
       name: 'Landing page compositions',
-      route: ADMIN_CONSTANTS.adminPath + '/landing_page_compositions',
+      route: ADMIN_PATHS.LANDING_PAGE_COMPOSITIONS,
     },
   ]
 

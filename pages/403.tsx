@@ -1,11 +1,14 @@
 import {Button, Result } from "antd"
+import {useRouter} from "next/router"
+import { ROUTER_PATH } from "@constants/routes"
 
 
-export default function Custom404() {
+export default function Custom403() {
+  const router = useRouter()
   return <Result
-    status="403"
-    title="403"
-    subTitle="Sorry, you are not authorized to access this page."
-    extra={<Button type="primary">Back Home</Button>}
+    status="500"
+    title="500"
+    subTitle="Sorry, something went wrong."
+    extra={<Button type="primary" onClick={()=>router.push(ROUTER_PATH.HOME)}>Back Home</Button>}
   />
 }

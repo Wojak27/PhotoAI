@@ -8,6 +8,8 @@ import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { FIREBASE_PATH } from '@constants/routes'
 import { EditorProps } from '@/types/componentTypes'
 import EditorPage from '@components/editor_page'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import type {EditorMode} from '@/types/componentTypes'
 
 function all_compositions(props: EditorProps) {
   const { data: session, status } = useSession()
@@ -26,23 +28,17 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   let docRef: any = null
 
   if (projectID) {
+    // TODO: Fix this for compositions
     // project exists, get it from firestore
-    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS, projectID as string)
+    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION, projectID as string)
   } else {
-    // project needst to be initiated
-    const modes: Array<string> = ['composition_creator']
-    if (!modes.includes(id as string)) {
+    if ((id as string) !== EDITOR_MODES.COMPOSITION_CREATOR) {
       return {
         notFound: true,
       }
     }
-    docRef = doc(
-      getDB(),
-      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS,
-      id as string
-    )
 
-    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS, 'bg')
+    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION, EDITOR_MODES.EDITOR)
   }
   if (!docRef) {
     return {
@@ -51,6 +47,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   const docSnap = await getDoc(docRef)
+
 
   if (!docSnap.exists()) {
     return {
@@ -74,6 +71,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       editorSettings: docSnap.data(),
       fromCookie: projectID ? projectID : false,
+      mode: EDITOR_MODES.COMPOSITION_CREATOR,
       loc,
     }, // will be passed to the page component as props
   }

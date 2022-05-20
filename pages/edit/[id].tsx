@@ -7,6 +7,8 @@ import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps } from '@/types/componentTypes'
 import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import type { EditorMode } from '@/types/componentTypes'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -27,19 +29,18 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   if (projectID) {
     // project exists, get it from firestore
-    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS, projectID as string)
+    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION, projectID as string)
   } else {
     // project needst to be initiated
 
-    const modes: Array<string> = ['bg', 'text']
-    if (!modes.includes(id as string)) {
+    if (id !== EDITOR_MODES.EDITOR) {
       return {
         notFound: true,
       }
     }
     docRef = doc(
       getDB(),
-      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_SETTINGS,
+      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
       id as string
     )
   }
@@ -73,6 +74,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       editorSettings: docSnap.data(),
       fromCookie: projectID ? projectID : false,
+      mode: projectID
+        ? (projectID as string).split('_')[1]
+        : (id as EditorMode),
       loc,
     }, // will be passed to the page component as props
   }

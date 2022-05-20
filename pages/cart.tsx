@@ -12,6 +12,7 @@ import { removeItem, placeOrder } from '@redux/reducers/cart.slice'
 
 // Styles
 import style from '@styles/Cart.module.scss'
+import { ROUTER_PATH } from '@constants/routes'
 
 const Cart: NextPage = () => {
   const cartItems = useSelector((state: any) => state.cart.items)
@@ -37,7 +38,7 @@ const Cart: NextPage = () => {
   }
 
   const goToEdit = (editorID: string) => {
-    router.push(`/edit/s?projectID=${editorID}`)
+    router.push(`${ROUTER_PATH.SAVED_CREATOR}?projectID=${editorID}`)
   }
 
   const handleDeleteItem = () => {
@@ -56,7 +57,7 @@ const Cart: NextPage = () => {
 
   const goToCheckout = () => {
     dispatch(placeOrder())
-    // router.push("/checkout");
+    // router.push(ROUTER_PATH.CHECKOUT);
   }
 
   useEffect(() => {
@@ -89,7 +90,7 @@ const Cart: NextPage = () => {
           <div className={style.empty}>
             <span className={style.emptyText}>
               Din kundvagn är tom{' '}
-              <Button type="light" onClick={() => router.push('/')}>
+              <Button type="light" onClick={() => router.push(ROUTER_PATH.HOME)}>
                 <u>Till huvudsidan</u>
               </Button>
             </span>
