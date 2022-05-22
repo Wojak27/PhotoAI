@@ -77,14 +77,31 @@ const PropertiesDesktopComponent: React.FC<{
   show,
   propertiesFooterCallbacks: PropertiesCallbacksType,
 }) => {
+  const router = useRouter()
+
+  const mode = (
+    router.query.projectID
+      ? (router.query.projectID as string).split('_')[1]
+      : router.query.id
+  ) as EditorMode
+
+  const isCompositionCreator = mode === EDITOR_MODES.COMPOSITION_CREATOR
+
   return (
     <div
       ref={ref}
       className={`${styles.propertiesContainer} ${show && styles.active}`}
     >
       <div className={styles.listContainer}>
-        <div className={styles.listHeader}>
-          <h1>Customize your style</h1>
+        <div
+          className={`${styles.listHeader} ${
+            isCompositionCreator && styles.isCompositionCreator
+          }`}
+        >
+          <h1>
+            Customize your
+            {isCompositionCreator ? ' COMPOSITION' : ' style'}
+          </h1>
           {/* <p>Change illustration, labels and appearance</p> */}
           <p>ID: {projectID} </p>
         </div>

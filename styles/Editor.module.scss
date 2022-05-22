@@ -264,6 +264,10 @@ $transition-delay: 1s;
   font-family: $regular-font;
 }
 
+.isCompositionCreator {
+  background-color: orange;
+}
+
 .rotate90 {
   transition: linear 0.1s;
   transform: rotate(90deg);
