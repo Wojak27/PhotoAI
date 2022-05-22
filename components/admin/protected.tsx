@@ -1,17 +1,15 @@
 import AccessDenied from '@admin-components/access_denied'
 import Layout from '@admin-components/layout'
-import { useAuth, isLoading } from '@providers/auth_provider'
+import { useSession } from '@providers/auth_provider'
 
 const Protected: React.FC<{ children: any }> = ({ children }) => {
-  const auth = useAuth()
+  console.log('Protected')
+  const user = useSession()
 
-  console.log('session', auth)
-
-  // When rendering client side don't display anything until loading is complete
-  if (typeof window !== 'undefined' && isLoading()) return null
+  console.log('session', user)
 
   // If no session exists, display access denied message
-  if (!auth) {
+  if (!user) {
     return <AccessDenied />
   }
 

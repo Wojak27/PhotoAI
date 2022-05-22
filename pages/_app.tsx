@@ -6,9 +6,9 @@ import type { Router } from 'next/router'
 import { Provider } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
-import AuthProvider, { useAuth, isLoading } from 'providers/auth_provider'
+import AuthProvider, { useAuth } from 'providers/auth_provider'
 import { CookiesProvider } from 'react-cookie'
-
+import { useRouter } from 'next/router'
 // Local imports
 import Layout from '@components/page_layout'
 import store from '@redux/store'
@@ -61,11 +61,16 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
 
 function Auth({ children }: { children: any }) {
   // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
+  const router = useRouter()
   const auth = useAuth({ required: true })
+  const user = auth.currentUser
 
-  if (isLoading() === true) {
-    return <div>Loading...</div>
+  console.log('user', user)
+  if (!user) {
+    return <div>Redirecting to signin</div>
   }
+
+  console.log('Return user')
 
   return children
 }

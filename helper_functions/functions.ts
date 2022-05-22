@@ -49,16 +49,3 @@ export const helloWorld = async (): Promise<string> => {
   })
   return promise
 }
-
-
-
-export const getBearerToken = async (): Promise<string> => {
-  const promise = new Promise<string>(async (resolve: any, reject: any) => {
-    const token: string = await axios.get(ADMIN_BACKEND_PATH.GET_TOKEN)
-    if (token) {
-      resolve(token)
-    }
-    reject('Token not found')
-  })
-  return promise
-}

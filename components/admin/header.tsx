@@ -1,4 +1,4 @@
-import { signIn, signOut, isLoading, useAuth } from '@providers/auth_provider'
+import { useSignIn, useSignOut, useSession } from '@providers/auth_provider'
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { AiOutlineMenu } from 'react-icons/ai'
@@ -64,6 +64,10 @@ export default function Header() {
     onClose()
   }
 
+  const user = useSession()
+  const signOut = useSignOut()
+  console.log('user', user)
+
   return (
     <div className={style.pageContainer}>
       <noscript>
@@ -71,31 +75,8 @@ export default function Header() {
       </noscript>
 
       <div className={styles.signedInStatus}>
-        <span
-          className={`nojs-show ${
-            !useAuth()?.currentUser && isLoading()
-              ? styles.loading
-              : styles.loaded
-          }`}
-        >
-          {!useAuth()?.currentUser && (
-            <div>
-              <span className={styles.notSignedInText}>
-                You are not signed in
-              </span>
-              <a
-                href={`/api/auth/signin`}
-                className={styles.buttonPrimary}
-                onClick={(e) => {
-                  e.preventDefault()
-                  signIn()
-                }}
-              >
-                Sign in
-              </a>
-            </div>
-          )}
-          {useAuth()?.currentUser && (
+        <span className={`nojs-show ${!user ? styles.loading : styles.loaded}`}>
+          {user && (
             <div style={{ position: 'relative' }}>
               <AiOutlineMenu
                 onClick={showDrawer}
@@ -109,10 +90,9 @@ export default function Header() {
               >
                 <small>Signed in as</small>
                 <br />
-                <strong>{useAuth()?.currentUser}</strong>
+                <strong> {user.displayName}</strong>
               </span>
-              <a
-                href={`/api/auth/signout`}
+              <span
                 className={styles.button}
                 onClick={(e) => {
                   e.preventDefault()
@@ -120,7 +100,7 @@ export default function Header() {
                 }}
               >
                 Sign out
-              </a>
+              </span>
             </div>
           )}
         </span>

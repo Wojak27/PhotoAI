@@ -6,7 +6,7 @@ import 'firebase/firestore'
 import { FirebaseStorage, getStorage, ref } from 'firebase/storage'
 import 'firebase/storage'
 import { logEvent, isSupported } from 'firebase/analytics'
-import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth'
+import { getAuth, Auth, onAuthStateChanged, User } from 'firebase/auth'
 import firestore, {
   connectFirestoreEmulator,
   Firestore,
@@ -33,9 +33,9 @@ type AuthPropsType = {
 }
 
 type AuthType = {
-  isLoading: boolean
-  useAuth: (arg0?: AuthPropsType) => Auth
+  useAuth: () => Auth
   useFirestore: () => Firestore
+  useSession: () => User | null | undefined
   getFirebaseToken: () => Promise<string> | null
   signIn: () => Promise<void>
   signOut: () => Promise<void>
@@ -44,10 +44,9 @@ type AuthType = {
 const AuthContext = createContext({} as AuthType)
 
 const AuthProvider = ({ children }: { children: any }) => {
-  const [isLoading, setIsLoading] = useState(true)
-  const [db, setDB] = useState<Firestore>()
-  const [auth, setAuth] = useState<Auth>()
   const router = useRouter()
+  const [auth, setAuth] = useState<Auth>()
+  const [session, setSession] = useState<User | null | undefined>(undefined)
 
   const createFirebaseApp = () => {
     if (getApps().length <= 0) {
@@ -65,22 +64,30 @@ const AuthProvider = ({ children }: { children: any }) => {
   function getDB(): Firestore {
     createFirebaseApp()
     const d: Firestore = getFirestore()
-    setDB(d)
     return d
   }
 
   function getAuthentication() {
     createFirebaseApp()
-    setAuth(getAuth())
-    return getAuth()
+    const a: Auth = getAuth()
+    onAuthStateChanged(a, (user: any) => {
+      if (user) {
+        setSession(user)
+        console.log('User signed in:', user)
+      } else {
+        setSession(null)
+        console.log('User signed out')
+      }
+    })
+    return a
   }
 
   const getFirebaseToken = (): Promise<any> | null => {
-    if (!auth?.currentUser) {
+    if (!session) {
       return null
     }
-    return auth.currentUser
-      ? auth.currentUser
+    return session
+      ? session
           ?.getIdToken()
           .then((token: any) => {
             return {
@@ -95,7 +102,7 @@ const AuthProvider = ({ children }: { children: any }) => {
   }
 
   async function signIn(): Promise<void> {
-    // TODO: Get user from firebase auth
+    const auth = getAuthentication()
     if (!auth) {
       return
     }
@@ -106,7 +113,7 @@ const AuthProvider = ({ children }: { children: any }) => {
   }
 
   async function signOut(): Promise<void> {
-    // TODO: Implement sign out
+    const auth = getAuthentication()
     if (!auth?.currentUser) {
       return
     }
@@ -114,31 +121,23 @@ const AuthProvider = ({ children }: { children: any }) => {
     router.push('/')
   }
 
-  const useAuth = (props?: AuthPropsType) => {
-    const { required } = props || {}
-    if (required) {
-      if (!auth?.currentUser) {
-        signIn()
-      }
-    }
-    setAuth(getAuthentication())
-    return getAuth()
+  const useAuth = () => {
+    return getAuthentication()
   }
 
   const useFirestore = () => {
-    setDB(getDB())
     return getDB()
   }
 
-  useEffect(() => {
-    createFirebaseApp()
-  }, [])
+  const useSession = () => {
+    return session
+  }
 
   return (
     <AuthContext.Provider
       value={{
-        isLoading,
         useAuth,
+        useSession,
         useFirestore,
         getFirebaseToken,
         signIn,
@@ -155,13 +154,13 @@ export const useAuth = (props?: AuthPropsType) => {
   if (context === undefined) {
     throw new Error('useAuth must be used within a AuthProvider')
   }
-  if (context.useAuth().currentUser && context.useAuth().currentUser?.uid) {
-    return context.useAuth()
-  }
-  if (props?.required) {
+  console.log('useAuth', props?.required && context.useSession() === null)
+  if (props?.required && context.useSession() === null) {
+    console.log('Redirect to signing')
     context.signIn()
   }
-  return null
+  const auth = context.useAuth()
+  return auth
 }
 
 export const useFirestore = () => {
@@ -172,15 +171,7 @@ export const useFirestore = () => {
   return context.useFirestore()
 }
 
-export const isLoading = () => {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('isLoading must be used within a AuthProvider')
-  }
-  return context.isLoading
-}
-
-export const getFirebaseToken = () => {
+export const useFirebaseToken = () => {
   const context = useContext(AuthContext)
   if (context === undefined) {
     throw new Error('getFirebaseToken must be used within a AuthProvider')
@@ -188,7 +179,7 @@ export const getFirebaseToken = () => {
   return context.getFirebaseToken
 }
 
-export const signIn = () => {
+export const useSignIn = () => {
   const context = useContext(AuthContext)
   if (context === undefined) {
     throw new Error('signIn must be used within a AuthProvider')
@@ -196,12 +187,20 @@ export const signIn = () => {
   return context.signIn
 }
 
-export const signOut = () => {
+export const useSignOut = () => {
   const context = useContext(AuthContext)
   if (context === undefined) {
     throw new Error('signOut must be used within a AuthProvider')
   }
   return context.signOut
+}
+
+export const useSession = () => {
+  const context = useContext(AuthContext)
+  if (context === undefined) {
+    throw new Error('useSession must be used within a AuthProvider')
+  }
+  return context.useSession()
 }
 
 export default AuthProvider

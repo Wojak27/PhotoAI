@@ -1,16 +1,40 @@
-import { NextPage } from 'next'
 import { useRouter } from 'next/router'
 import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/index'
+import { useAuth } from '@providers/auth_provider'
+import { useSignInWithGoogle } from 'react-firebase-hooks/auth'
 
 // styles
 import style from '@styles/SignIn.module.scss'
-import GoogleLogin from 'react-google-login'
+import { FC } from 'react'
 
-const Signin: NextPage = () => {
+const Signin: FC = () => {
   const router = useRouter()
-  const responseGoogle = (response: any) => {
-    console.log(response)
+  const [signInWithGoogle, user, loading, error] = useSignInWithGoogle(
+    useAuth()
+  )
+
+  if (error) {
+    return (
+      <div>
+        <p>Error: {error.message}</p>
+      </div>
+    )
+  }
+
+  const login = async () => {
+    signInWithGoogle()
+      .then(() => {
+        router.back()
+      })
+      .catch((err) => {
+        console.log('login error: ', err)
+      })
+  }
+  if (user) {
     router.push(ADMIN_BASE_PATH)
+  }
+  if (loading) {
+    return <div>Loading...</div>
   }
 
   const errorGoogle = (response: any) => {
@@ -19,13 +43,7 @@ const Signin: NextPage = () => {
 
   return (
     <div className={style.container}>
-      <GoogleLogin
-        clientId={process.env.GOOGLE_ID}
-        buttonText="Sign In with Google"
-        onSuccess={responseGoogle}
-        onFailure={responseGoogle}
-        cookiePolicy={'single_host_origin'}
-      />
+      <button onClick={login}>Log in</button>
     </div>
   )
 }

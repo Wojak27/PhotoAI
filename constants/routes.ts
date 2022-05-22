@@ -39,6 +39,7 @@ export const BACKEND_PATH = {
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'
 
 export const ADMIN_BACKEND_PATH = {
+  HELLO_WORLD: `${ADMIN_BASE_PATH}/`,
   CREATE_COMPOSITION: ADMIN_BASE_PATH + '/create_composition',
   UPDATE_COMPOSITION: ADMIN_BASE_PATH + '/update_composition',
   DELETE_COMPOSITION: ADMIN_BASE_PATH + '/delete_composition',
@@ -49,5 +50,4 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
   UPDATE_STYLE: ADMIN_BASE_PATH + '/update_style',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
-  GET_TOKEN: '/api/jwt',
 }
