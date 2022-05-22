@@ -154,7 +154,7 @@ const Gallery: NextPage = () => {
     <div className={styles.container}>
       <Head>
         <title>Gallery Artsifai</title>
-        <meta name="description" content="Gallery of the compositions" />
+        <meta name="description" content="Gallery of the inspirations" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <span className={styles.headerText}>For pet lovers</span>

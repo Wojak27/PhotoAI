@@ -12,12 +12,12 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
 
-function all_compositions(props: EditorProps) {
+function all_inspirations(props: EditorProps) {
   // const { data: session, status } = useSession()
   const session = useSession()
   return (
     <Protected>
-      <EditorPage {...props} session={session} compositionCreator={true} />
+      <EditorPage {...props} session={session} inspirationCreator={true} />
     </Protected>
   )
 }
@@ -29,7 +29,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   let docRef: any = null
 
   if (projectID) {
-    // TODO: Fix this for compositions
+    // TODO: Fix this for inspirations
     // project exists, get it from firestore
     docRef = doc(
       getDB(),
@@ -37,7 +37,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       projectID as string
     )
   } else {
-    if ((id as string) !== EDITOR_MODES.COMPOSITION_CREATOR) {
+    if ((id as string) !== EDITOR_MODES.INSPIRATION_CREATOR) {
       return {
         notFound: true,
       }
@@ -79,12 +79,12 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       editorSettings: docSnap.data(),
       fromCookie: projectID ? projectID : false,
-      mode: EDITOR_MODES.COMPOSITION_CREATOR,
+      mode: EDITOR_MODES.INSPIRATION_CREATOR,
       loc,
     }, // will be passed to the page component as props
   }
 }
 
-all_compositions.auth = true
+all_inspirations.auth = true
 
-export default all_compositions
+export default all_inspirations

@@ -176,7 +176,7 @@ const Canvas: FC<CanvasProps> = ({
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) : mode === EDITOR_MODES.EDITOR || EDITOR_MODES.COMPOSITION_CREATOR ? (
+      ) : mode === EDITOR_MODES.EDITOR || EDITOR_MODES.INSPIRATION_CREATOR ? (
         <div className={cssText.container}>
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${

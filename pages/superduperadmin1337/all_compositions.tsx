@@ -1,13 +1,13 @@
 import Protected from '@admin-components/protected'
 
-function all_compositions() {
+function all_inspirations() {
   return (
     <Protected>
-      <div>all_compositions</div>
+      <div>all_inspirations</div>
     </Protected>
   )
 }
 
-all_compositions.auth = true
+all_inspirations.auth = true
 
-export default all_compositions
+export default all_inspirations

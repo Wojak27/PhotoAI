@@ -85,7 +85,7 @@ const PropertiesDesktopComponent: React.FC<{
       : router.query.id
   ) as EditorMode
 
-  const isCompositionCreator = mode === EDITOR_MODES.COMPOSITION_CREATOR
+  const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   return (
     <div
@@ -95,12 +95,12 @@ const PropertiesDesktopComponent: React.FC<{
       <div className={styles.listContainer}>
         <div
           className={`${styles.listHeader} ${
-            isCompositionCreator && styles.isCompositionCreator
+            isInspirationCreator && styles.isInspirationCreator
           }`}
         >
           <h1>
             Customize your
-            {isCompositionCreator ? ' COMPOSITION' : ' style'}
+            {isInspirationCreator ? ' INSPIRATION' : ' style'}
           </h1>
           {/* <p>Change illustration, labels and appearance</p> */}
           <p>ID: {projectID} </p>
@@ -179,11 +179,11 @@ const ListFooter: React.FC<{
       )}
       {
         // Only show the print button if the user is logged in
-        mode === EDITOR_MODES.COMPOSITION_CREATOR && (
+        mode === EDITOR_MODES.INSPIRATION_CREATOR && (
           // session &&
-          <CreateCompositionButton
-            seePreview={propertiesCallbacks.seeCompositionPreview!}
-            createComposition={propertiesCallbacks.createComposition!}
+          <CreateInspirationButton
+            seePreview={propertiesCallbacks.seeInspirationPreview!}
+            createInspiration={propertiesCallbacks.createInspiration!}
           />
         )
       }
@@ -191,10 +191,10 @@ const ListFooter: React.FC<{
   )
 }
 
-const CreateCompositionButton: FC<{
+const CreateInspirationButton: FC<{
   seePreview: () => void
-  createComposition: () => void
-}> = ({ seePreview, createComposition }) => {
+  createInspiration: () => void
+}> = ({ seePreview, createInspiration }) => {
   return (
     <>
       <div
@@ -204,8 +204,8 @@ const CreateCompositionButton: FC<{
       >
         See preview
       </div>
-      <div className={styles.listFooter} onClick={createComposition}>
-        Create composition
+      <div className={styles.listFooter} onClick={createInspiration}>
+        Create inspiration
       </div>
     </>
   )

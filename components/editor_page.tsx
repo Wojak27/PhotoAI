@@ -502,11 +502,11 @@ export default function EditorPage({
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
     const url =
-      session && mode === EDITOR_MODES.COMPOSITION_CREATOR
-        ? ADMIN_BACKEND_PATH.UPDATE_COMPOSITION + '/' + id
+      session && mode === EDITOR_MODES.INSPIRATION_CREATOR
+        ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-    if (session && mode === EDITOR_MODES.COMPOSITION_CREATOR) {
+    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
       const token = await getFirebaseToken()
       token.headers = {
         ...token.headers,
@@ -557,7 +557,7 @@ export default function EditorPage({
   const onSubmit = async (data: any) => {
     setShowEmailModal(false)
     axios
-      .get(BACKEND_PATH.GET_COMPOSITION_THUMBNAIL + editorState.projectID)
+      .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + editorState.projectID)
       .then((res: any) => {
         setThumbnailURL(res.data.resurl)
         setShowThumbnailModal(true)
@@ -570,12 +570,12 @@ export default function EditorPage({
       })
   }
 
-  const onShowCompositionPreview: GenericPropsFunctionType = () => {
-    console.log('onShowCompositionPreview')
+  const onShowInspirationPreview: GenericPropsFunctionType = () => {
+    console.log('onShowInspirationPreview')
   }
 
-  const onCreateFinalComposition: GenericPropsFunctionType = async () => {
-    console.log('onCreateComposition')
+  const onCreateFinalInspiration: GenericPropsFunctionType = async () => {
+    console.log('onCreateInspiration')
     console.log('Saving settings to firestore')
     const formData = new FormData()
     formData.append(
@@ -583,9 +583,9 @@ export default function EditorPage({
       JSON.stringify(editorState.FIREBASE_STATE)
     )
     const url =
-      ADMIN_BACKEND_PATH.CREATE_FINAL_COMPOSITION + '/' + editorState.projectID
+      ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-    if (session && mode === EDITOR_MODES.COMPOSITION_CREATOR) {
+    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
       const token = await getFirebaseToken()
       token.headers = {
         ...token.headers,
@@ -616,7 +616,7 @@ export default function EditorPage({
       const url =
         EDITOR_MODES.EDITOR === mode
           ? BACKEND_PATH.CREATE_PROJECT_ID
-          : ADMIN_BACKEND_PATH.CREATE_COMPOSITION_ID
+          : ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
 
       if (EDITOR_MODES.EDITOR === mode) {
         axios.get(url).then((res: any) => {
@@ -687,13 +687,13 @@ export default function EditorPage({
           addToCart: mode === EDITOR_MODES.EDITOR ? addItemToCart : undefined,
           saveForLater:
             mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
-          seeCompositionPreview:
-            mode === EDITOR_MODES.COMPOSITION_CREATOR && session
-              ? onShowCompositionPreview
+          seeInspirationPreview:
+            mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+              ? onShowInspirationPreview
               : undefined,
-          createComposition:
-            mode === EDITOR_MODES.COMPOSITION_CREATOR && session
-              ? onCreateFinalComposition
+          createInspiration:
+            mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+              ? onCreateFinalInspiration
               : undefined,
         }}
       />

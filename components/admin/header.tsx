@@ -34,16 +34,16 @@ export default function Header() {
       route: ADMIN_BASE_PATH,
     },
     {
-      name: 'Composition Creator',
-      route: ADMIN_PATHS.COMPOSITION_CREATOR,
+      name: 'Inspiration Creator',
+      route: ADMIN_PATHS.INSPIRATION_CREATOR,
     },
     {
-      name: 'Public composition gallery',
-      route: ADMIN_PATHS.PUBLIC_COMPOSITIONS_GALLERY,
+      name: 'Public inspiration gallery',
+      route: ADMIN_PATHS.PUBLIC_INSPIRATIONS_GALLERY,
     },
     {
-      name: 'All compositions',
-      route: ADMIN_PATHS.ALL_COMPOSITIONS,
+      name: 'All inspirations',
+      route: ADMIN_PATHS.ALL_INSPIRATIONS,
     },
     {
       name: 'Create style',
@@ -54,8 +54,8 @@ export default function Header() {
       route: ADMIN_PATHS.STYLE_LIST,
     },
     {
-      name: 'Landing page compositions',
-      route: ADMIN_PATHS.LANDING_PAGE_COMPOSITIONS,
+      name: 'Landing page inspirations',
+      route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
     },
   ]
 
