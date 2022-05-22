@@ -9,6 +9,7 @@ import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import EditorComponent from '@components/editor_component'
 import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
+import { FIREBASE_PATH } from '@constants/routes'
 
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter()
@@ -36,8 +37,20 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   let docRef: any = null
 
   if (id) {
-    // project exists, get it from firestore
-    docRef = doc(getDB(), 'userEditorSettings', id as string)
+    const i = (id as string).split('_')[1]
+    if (id === EDITOR_MODES.EDITOR) {
+      docRef = doc(
+        getDB(),
+        FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+        id as string
+      )
+    } else if (id === EDITOR_MODES.COMPOSITION_CREATOR) {
+      docRef = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_COMPOSITION_COLLECTION,
+        id as string
+      )
+    }
   } else {
     // id must exist
 

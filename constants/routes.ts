@@ -14,6 +14,8 @@ export const FIREBASE_PATH = {
     '/templates/defaultEditorSettings/settings',
   USER_PROJECTS_COLLECTION: '/user_tables/editorSettings/userProjects',
   LOCALES_TABLE: '/locales',
+  ADMIN_COMPOSITION_COLLECTION:
+    '/admin_tables/compositions/proposedCompositions',
 }
 
 const BACKEND_BASE_PATH = '/backend'
@@ -40,7 +42,7 @@ const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'
 
 export const ADMIN_BACKEND_PATH = {
   HELLO_WORLD: `${ADMIN_BASE_PATH}/`,
-  CREATE_COMPOSITION: ADMIN_BASE_PATH + '/create_composition',
+  CREATE_COMPOSITION_ID: ADMIN_BASE_PATH + '/create_composition',
   UPDATE_COMPOSITION: ADMIN_BASE_PATH + '/update_composition',
   DELETE_COMPOSITION: ADMIN_BASE_PATH + '/delete_composition',
   MAKE_COMPOSITION_PUBLIC: ADMIN_BASE_PATH + '/make_composition_public',

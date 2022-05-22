@@ -10,17 +10,14 @@ import { EditorProps } from '@/types/componentTypes'
 import EditorPage from '@components/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
+import { useSession } from '@providers/auth_provider'
 
 function all_compositions(props: EditorProps) {
   // const { data: session, status } = useSession()
-
+  const session = useSession()
   return (
     <Protected>
-      <EditorPage
-        {...props}
-        // session={session}
-        compositionCreator={true}
-      />
+      <EditorPage {...props} session={session} compositionCreator={true} />
     </Protected>
   )
 }

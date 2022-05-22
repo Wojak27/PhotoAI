@@ -183,15 +183,11 @@ const CreateCompositionButton: FC<{
       <div
         className={styles.listFooter}
         onClick={seePreview}
-        style={{ backgroundColor: 'orange' }}
+        style={{ backgroundColor: 'blue' }}
       >
         See preview
       </div>
-      <div
-        className={styles.listFooter}
-        onClick={createComposition}
-        style={{ backgroundColor: 'orange' }}
-      >
+      <div className={styles.listFooter} onClick={createComposition}>
         Create composition
       </div>
     </>

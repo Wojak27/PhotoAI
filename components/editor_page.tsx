@@ -24,12 +24,17 @@ import { createCart, addItemToCart } from '@redux/reducers/cart.slice'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { editorReducer, ACTIONS } from 'reducers/reducers'
 import { loadImage } from '@functions/functions'
-import { BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
+import {
+  ADMIN_BACKEND_PATH,
+  BACKEND_PATH,
+  FIREBASE_PATH,
+} from '@constants/routes'
 import { Button } from '@artsifai'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { EDITOR_MODES } from '@constants/projectConstants'
+import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 
 export default function EditorPage({
   editorSettings,
@@ -495,12 +500,21 @@ export default function EditorPage({
     console.log('Saving settings to firestore')
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
+    const url =
+      session && mode === EDITOR_MODES.COMPOSITION_CREATOR
+        ? ADMIN_BACKEND_PATH.UPDATE_COMPOSITION + '/' + id
+        : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+    if (session && mode === EDITOR_MODES.COMPOSITION_CREATOR) {
+      const token = await getFirebaseToken()
+      token.headers = {
+        ...token.headers,
+        'Content-Type': 'multipart/form-data',
+      }
+      headers = token
+    }
     axios
-      .post(BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+      .post(url, formData, headers)
       .then((res) => {
         console.log('res', res)
       })
@@ -571,10 +585,26 @@ export default function EditorPage({
 
     // create id for the new project
     // const id = uuidv1() + '_' + router.query.id
-    axios.post(BACKEND_PATH.CREATE_PROJECT_ID).then((res: any) => {
-      const id = res.data.id
-      dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
-    })
+    const createProjectId = async () => {
+      const url =
+        EDITOR_MODES.EDITOR === mode
+          ? BACKEND_PATH.CREATE_PROJECT_ID
+          : ADMIN_BACKEND_PATH.CREATE_COMPOSITION_ID
+
+      if (EDITOR_MODES.EDITOR === mode) {
+        axios.get(url).then((res: any) => {
+          const id = res.data.id
+          dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
+        })
+      } else {
+        const headers = await getFirebaseToken()
+        axios.get(url, headers).then((res: any) => {
+          const id = res.data.id
+          dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
+        })
+      }
+    }
+    createProjectId()
   }, [])
 
   return (
