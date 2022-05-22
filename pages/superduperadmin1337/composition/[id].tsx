@@ -1,6 +1,6 @@
 import { GetServerSidePropsContext } from 'next'
 import { doc, getDoc } from 'firebase/firestore'
-import { useSession } from 'next-auth/react'
+// import { useSession } from 'next-auth/react'
 
 // Local imports
 import Protected from '@admin-components/protected'
@@ -9,14 +9,18 @@ import { FIREBASE_PATH } from '@constants/routes'
 import { EditorProps } from '@/types/componentTypes'
 import EditorPage from '@components/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import type {EditorMode} from '@/types/componentTypes'
+import type { EditorMode } from '@/types/componentTypes'
 
 function all_compositions(props: EditorProps) {
-  const { data: session, status } = useSession()
+  // const { data: session, status } = useSession()
 
   return (
     <Protected>
-      <EditorPage {...props} session={session} compositionCreator={true} />
+      <EditorPage
+        {...props}
+        // session={session}
+        compositionCreator={true}
+      />
     </Protected>
   )
 }
@@ -30,7 +34,11 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   if (projectID) {
     // TODO: Fix this for compositions
     // project exists, get it from firestore
-    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION, projectID as string)
+    docRef = doc(
+      getDB(),
+      FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+      projectID as string
+    )
   } else {
     if ((id as string) !== EDITOR_MODES.COMPOSITION_CREATOR) {
       return {
@@ -38,7 +46,11 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       }
     }
 
-    docRef = doc(getDB(), FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION, EDITOR_MODES.EDITOR)
+    docRef = doc(
+      getDB(),
+      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
+      EDITOR_MODES.EDITOR
+    )
   }
   if (!docRef) {
     return {
@@ -47,7 +59,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   const docSnap = await getDoc(docRef)
-
 
   if (!docSnap.exists()) {
     return {

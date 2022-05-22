@@ -1,4 +1,4 @@
-import { signIn } from "next-auth/react"
+import {signIn } from '@providers/auth_provider'
 
 export default function AccessDenied() {
   return (

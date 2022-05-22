@@ -10,18 +10,17 @@ import {
 import { AiFillQuestionCircle } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
 import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
-import { useSession } from 'next-auth/react'
+// import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/router'
 
 // Local imports
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
-import {PropertiesCallbacksType} from '@/types/componentTypes'
+import { PropertiesCallbacksType } from '@/types/componentTypes'
 import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '../styles/Editor.module.scss'
-
 
 const PropertiesComponent: FC<{
   editorProperties: Array<any>
@@ -32,7 +31,7 @@ const PropertiesComponent: FC<{
   editorProperties,
   editorState,
   dispatch,
-  propertiesFooterCallbacks
+  propertiesFooterCallbacks,
 }) => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
   const isDesktop = useIsEditorDesktop(editorState)
@@ -76,8 +75,7 @@ const PropertiesDesktopComponent: React.FC<{
   projectID,
   printRef,
   show,
-  propertiesFooterCallbacks: PropertiesCallbacksType
-
+  propertiesFooterCallbacks: PropertiesCallbacksType,
 }) => {
   return (
     <div
@@ -106,13 +104,7 @@ const PropertiesMobileComponent: React.FC<{
   printRef: any
   show: boolean
   propertiesFooterCallbacks: PropertiesCallbacksType
-}> = ({
-  defaultOpen,
-  items,
-  printRef,
-  show,
-  propertiesFooterCallbacks
-}) => {
+}> = ({ defaultOpen, items, printRef, show, propertiesFooterCallbacks }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
 
   return (
@@ -153,7 +145,7 @@ const ListFooter: React.FC<{
   printRef: any
   propertiesCallbacks: PropertiesCallbacksType
 }> = ({ printRef, propertiesCallbacks }) => {
-  const { data: session, status } = useSession()
+  // const { data: session, status } = useSession()
   const router = useRouter()
   const mode = (
     router.query.projectID
@@ -169,24 +161,37 @@ const ListFooter: React.FC<{
         />
       )}
       {
-      // Only show the print button if the user is logged in
-      mode === EDITOR_MODES.COMPOSITION_CREATOR && session && (
-        <CreateCompositionButton
-          seePreview={propertiesCallbacks.seeCompositionPreview!}
-          createComposition={propertiesCallbacks.createComposition!}
-        />
-      )}
+        // Only show the print button if the user is logged in
+        mode === EDITOR_MODES.COMPOSITION_CREATOR && (
+          // session &&
+          <CreateCompositionButton
+            seePreview={propertiesCallbacks.seeCompositionPreview!}
+            createComposition={propertiesCallbacks.createComposition!}
+          />
+        )
+      }
     </>
   )
 }
 
-const CreateCompositionButton:FC<{seePreview: () => void, createComposition: () => void}> = ({seePreview, createComposition}) => {
+const CreateCompositionButton: FC<{
+  seePreview: () => void
+  createComposition: () => void
+}> = ({ seePreview, createComposition }) => {
   return (
     <>
-      <div className={styles.listFooter} onClick={seePreview} style={{backgroundColor:"orange"}}>
+      <div
+        className={styles.listFooter}
+        onClick={seePreview}
+        style={{ backgroundColor: 'orange' }}
+      >
         See preview
       </div>
-      <div className={styles.listFooter} onClick={createComposition} style={{backgroundColor:"orange"}}>
+      <div
+        className={styles.listFooter}
+        onClick={createComposition}
+        style={{ backgroundColor: 'orange' }}
+      >
         Create composition
       </div>
     </>

@@ -1,5 +1,6 @@
 import { ACTION_CART, Cart } from '../types'
 import axios from 'axios'
+import { BACKEND_PATH } from '@constants/routes'
 
 const initialState: Cart = { count: 0, items: {}, cartID: '' }
 
@@ -49,7 +50,7 @@ export const fetchCartItems =
   (cartID?: string) => async (dispatch: any, getState: any) => {
     // TODO: fetch cart items from server given items in the cookie.
     // If some items don't exist in the server, delete them from the cookie
-    const response = await axios.get('/backend/get_cart_items/' + cartID)
+    const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + cartID)
     if (response.data === false) {
       response.data = {
         items: {},
@@ -68,7 +69,7 @@ export const addItemToCart =
     const formData = new FormData()
     formData.append('item', item)
     const response = await axios.post(
-      '/backend/add_to_cart/' + cartID,
+       BACKEND_PATH.ADD_TO_CART+ cartID,
       formData
     )
     if (response.data?.exists) {
@@ -119,7 +120,7 @@ export const createCart =
     // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
     const formData = new FormData()
     formData.append('items', JSON.stringify(items))
-    const response = await axios.post('/backend/create_cart', formData)
+    const response = await axios.post(BACKEND_PATH.CREATE_CART, formData)
     const cartID = response.data.id
     const resItems = response.data.items
     const email = response.data.email ? response.data.email : ''

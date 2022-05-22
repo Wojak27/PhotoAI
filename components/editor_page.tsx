@@ -14,12 +14,16 @@ import { doc, setDoc } from 'firebase/firestore'
 import PropertiesComponent from '@components/properties_component'
 import EditorComponent from '@components/editor_component'
 import { generateEditorProperties } from '@components/helper_components'
-import { EditorMode, EditorState, EditorProps, GenericPropsFunctionType } from '@/types/componentTypes'
+import {
+  EditorMode,
+  EditorState,
+  EditorProps,
+  GenericPropsFunctionType,
+} from '@/types/componentTypes'
 import { createCart, addItemToCart } from '@redux/reducers/cart.slice'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { editorReducer, ACTIONS } from 'reducers/reducers'
-import { loadImage } from 'helper_functions/functions'
-import { getDB } from '@lib/firebase/firebaseConfig'
+import { loadImage } from '@functions/functions'
 import { BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
 import { Button } from '@artsifai'
 
@@ -32,7 +36,7 @@ export default function EditorPage({
   fromCookie,
   messages,
   session,
-  mode
+  mode,
 }: EditorProps) {
   const router = useRouter()
   const {
@@ -159,7 +163,7 @@ export default function EditorPage({
     }, 300 * 1000) // connection timeout here in ms (5 seconds)
 
     response = axios
-      .post('/compute/predict', formData, {
+      .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           Accept: '*/*',
@@ -206,7 +210,7 @@ export default function EditorPage({
       console.log(value)
     }
     return axios
-      .post('/backend/upload_image', formData, {
+      .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           Accept: '*/*',
@@ -488,8 +492,21 @@ export default function EditorPage({
   }
 
   const saveUserStateToFirebase = async (id: any, state: any) => {
-    console.log('Saving')
-    await setDoc(doc(getDB(true), FIREBASE_PATH.USER_PROJECTS_COLLECTION, id), state)
+    console.log('Saving settings to firestore')
+    const formData = new FormData()
+    formData.append('editorSettings', JSON.stringify(state))
+    axios
+      .post(BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      .then((res) => {
+        console.log('res', res)
+      })
+      .catch((err) => {
+        console.log('err', err)
+      })
   }
 
   const getOrigImageFromID = async () => {
@@ -514,18 +531,18 @@ export default function EditorPage({
     if (email) {
       let formData = new FormData()
       formData.append('email', email)
-      await axios.post('/backend/set_reminder', formData)
+      await axios.post(BACKEND_PATH.SET_REMINDER, formData)
     }
   }
 
-  const showEmailSignupModal:GenericPropsFunctionType = () => {
+  const showEmailSignupModal: GenericPropsFunctionType = () => {
     setShowEmailModal(true)
   }
 
   const onSubmit = async (data: any) => {
     setShowEmailModal(false)
     axios
-      .get('/backend/get_composition_thumbnail/' + editorState.projectID)
+      .get(BACKEND_PATH.GET_COMPOSITION_THUMBNAIL + editorState.projectID)
       .then((res: any) => {
         setThumbnailURL(res.data.resurl)
         setShowThumbnailModal(true)
@@ -538,12 +555,12 @@ export default function EditorPage({
       })
   }
 
-  const onShowCompositionPreview:GenericPropsFunctionType = () => {
-    console.log("onShowCompositionPreview")
+  const onShowCompositionPreview: GenericPropsFunctionType = () => {
+    console.log('onShowCompositionPreview')
   }
 
-  const onCreateComposition:GenericPropsFunctionType = () => {
-    console.log("onCreateComposition")
+  const onCreateComposition: GenericPropsFunctionType = () => {
+    console.log('onCreateComposition')
   }
 
   useEffect(() => {
@@ -555,8 +572,8 @@ export default function EditorPage({
     // create id for the new project
     // const id = uuidv1() + '_' + router.query.id
     axios.post(BACKEND_PATH.CREATE_PROJECT_ID).then((res: any) => {
-        const id = res.data.id
-        dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
+      const id = res.data.id
+      dispatch({ type: ACTIONS.SET_PROJECT_ID, payload: id })
     })
   }, [])
 
@@ -611,9 +628,16 @@ export default function EditorPage({
         dispatch={dispatch}
         propertiesFooterCallbacks={{
           addToCart: mode === EDITOR_MODES.EDITOR ? addItemToCart : undefined,
-          saveForLater: mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
-          seeCompositionPreview: mode===EDITOR_MODES.COMPOSITION_CREATOR && session ? onShowCompositionPreview : undefined,
-          createComposition: mode===EDITOR_MODES.COMPOSITION_CREATOR && session ? onCreateComposition : undefined,
+          saveForLater:
+            mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
+          seeCompositionPreview:
+            mode === EDITOR_MODES.COMPOSITION_CREATOR && session
+              ? onShowCompositionPreview
+              : undefined,
+          createComposition:
+            mode === EDITOR_MODES.COMPOSITION_CREATOR && session
+              ? onCreateComposition
+              : undefined,
         }}
       />
       {

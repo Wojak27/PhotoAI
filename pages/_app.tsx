@@ -6,8 +6,7 @@ import type { Router } from 'next/router'
 import { Provider } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
-import { SessionProvider } from 'next-auth/react'
-import { useSession } from 'next-auth/react'
+import AuthProvider, { useAuth, isLoading } from 'providers/auth_provider'
 import { CookiesProvider } from 'react-cookie'
 
 // Local imports
@@ -39,7 +38,7 @@ type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
-    <SessionProvider session={pageProps.session} refetchInterval={0}>
+    <AuthProvider>
       <NextIntlProvider messages={pageProps.messages}>
         <CookiesProvider>
           <Provider store={store}>
@@ -56,15 +55,15 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
           </Provider>
         </CookiesProvider>
       </NextIntlProvider>
-    </SessionProvider>
+    </AuthProvider>
   )
 }
 
 function Auth({ children }: { children: any }) {
   // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
-  const { status } = useSession({ required: true })
+  const auth = useAuth({ required: true })
 
-  if (status === 'loading') {
+  if (isLoading() === true) {
     return <div>Loading...</div>
   }
 

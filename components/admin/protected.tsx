@@ -1,18 +1,17 @@
-import { useSession } from 'next-auth/react'
 import AccessDenied from '@admin-components/access_denied'
 import Layout from '@admin-components/layout'
+import { useAuth, isLoading } from '@providers/auth_provider'
 
 const Protected: React.FC<{ children: any }> = ({ children }) => {
-  const { data: session, status } = useSession()
-  const loading = status === 'loading'
+  const auth = useAuth()
 
-  console.log('session', session)
+  console.log('session', auth)
 
   // When rendering client side don't display anything until loading is complete
-  if (typeof window !== 'undefined' && loading) return null
+  if (typeof window !== 'undefined' && isLoading()) return null
 
   // If no session exists, display access denied message
-  if (!session) {
+  if (!auth) {
     return <AccessDenied />
   }
 

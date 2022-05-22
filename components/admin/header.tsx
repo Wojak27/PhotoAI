@@ -1,4 +1,4 @@
-import { signIn, signOut, useSession } from 'next-auth/react'
+import { signIn, signOut, isLoading, useAuth } from '@providers/auth_provider'
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { AiOutlineMenu } from 'react-icons/ai'
@@ -18,9 +18,6 @@ import style from '@styles/Admin.module.scss'
 // component that works on pages which support both client and server side
 // rendering, and avoids any flash incorrect content on initial page load.
 export default function Header() {
-  const { data: session, status } = useSession()
-  const loading = status === 'loading'
-
   const router = useRouter()
   const [visible, setVisible] = useState(false)
 
@@ -76,10 +73,12 @@ export default function Header() {
       <div className={styles.signedInStatus}>
         <span
           className={`nojs-show ${
-            !session && loading ? styles.loading : styles.loaded
+            !useAuth()?.currentUser && isLoading()
+              ? styles.loading
+              : styles.loaded
           }`}
         >
-          {!session && (
+          {!useAuth()?.currentUser && (
             <div>
               <span className={styles.notSignedInText}>
                 You are not signed in
@@ -96,29 +95,21 @@ export default function Header() {
               </a>
             </div>
           )}
-          {session?.user && (
+          {useAuth()?.currentUser && (
             <div style={{ position: 'relative' }}>
               <AiOutlineMenu
                 onClick={showDrawer}
                 style={{ cursor: 'pointer', float: 'left' }}
                 size={30}
               />
-              {session.user.image && (
-                <span
-                  style={{
-                    backgroundImage: `url('${session.user.image}')`,
-                    marginLeft: '20px',
-                  }}
-                  className={styles.avatar}
-                />
-              )}
+
               <span
                 className={styles.signedInText}
                 style={{ marginLeft: '40px' }}
               >
                 <small>Signed in as</small>
                 <br />
-                <strong>{session.user.email ?? session.user.name}</strong>
+                <strong>{useAuth()?.currentUser}</strong>
               </span>
               <a
                 href={`/api/auth/signout`}
