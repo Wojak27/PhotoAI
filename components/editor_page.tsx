@@ -35,6 +35,7 @@ import { Button } from '@artsifai'
 import styles from '@styles/Editor.module.scss'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
+import { ADMIN_BASE_PATH } from '@constants/admin'
 
 export default function EditorPage({
   editorSettings,
@@ -573,8 +574,34 @@ export default function EditorPage({
     console.log('onShowCompositionPreview')
   }
 
-  const onCreateComposition: GenericPropsFunctionType = () => {
+  const onCreateFinalComposition: GenericPropsFunctionType = async () => {
     console.log('onCreateComposition')
+    console.log('Saving settings to firestore')
+    const formData = new FormData()
+    formData.append(
+      'editorSettings',
+      JSON.stringify(editorState.FIREBASE_STATE)
+    )
+    const url =
+      ADMIN_BACKEND_PATH.CREATE_FINAL_COMPOSITION + '/' + editorState.projectID
+    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+    if (session && mode === EDITOR_MODES.COMPOSITION_CREATOR) {
+      const token = await getFirebaseToken()
+      token.headers = {
+        ...token.headers,
+        'Content-Type': 'multipart/form-data',
+      }
+      headers = token
+    }
+    axios
+      .post(url, formData, headers)
+      .then((res) => {
+        console.log('res', res)
+        router.push(ADMIN_BASE_PATH)
+      })
+      .catch((err) => {
+        console.log('err', err)
+      })
   }
 
   useEffect(() => {
@@ -666,7 +693,7 @@ export default function EditorPage({
               : undefined,
           createComposition:
             mode === EDITOR_MODES.COMPOSITION_CREATOR && session
-              ? onCreateComposition
+              ? onCreateFinalComposition
               : undefined,
         }}
       />

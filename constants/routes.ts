@@ -45,6 +45,7 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_COMPOSITION_ID: ADMIN_BASE_PATH + '/create_composition',
   UPDATE_COMPOSITION: ADMIN_BASE_PATH + '/update_composition',
   DELETE_COMPOSITION: ADMIN_BASE_PATH + '/delete_composition',
+  CREATE_FINAL_COMPOSITION: ADMIN_BASE_PATH + '/create_final_composition',
   MAKE_COMPOSITION_PUBLIC: ADMIN_BASE_PATH + '/make_composition_public',
   MOVE_COMPOSITION_TO_LANDING: ADMIN_BASE_PATH + '/move_composition_to_landing',
   REMOVE_COMPOSITION_FROM_LANDING:
