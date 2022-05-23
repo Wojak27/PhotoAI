@@ -5,6 +5,7 @@ import { helloWorld } from '@functions/functions'
 import { useFirebaseToken } from '@providers/auth_provider'
 import axios from 'axios'
 import { useModalHooks } from '@providers/modal_provider'
+import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { useEffect } from 'react'
 // import { getSession } from 'next-auth/react'
 
@@ -17,6 +18,15 @@ function Index(): JSX.Element {
     onSetModalFooter,
     onSetModalSize,
   } = useModalHooks()
+
+  const {
+    onHideDrawer,
+    onShowDrawer,
+    onSetDrawerContent,
+    onSetDrawerExtra,
+    onSetDrawerSize,
+    onSetDrawerTitle,
+  } = useDrawerHooks()
 
   console.log('helloWorld admin')
   // const session = getSession()
@@ -46,9 +56,25 @@ function Index(): JSX.Element {
     )
   }
 
-  useEffect(()=>{
+  const testDrawer = () => {
+    onSetDrawerTitle('Drawer Title')
+    onSetDrawerContent('Drawer Content')
+    onSetDrawerExtra(
+      <Button
+        onClick={() => {
+          onHideDrawer()
+        }}
+      >
+        Close
+      </Button>
+    )
+    onSetDrawerSize('700px')
+  }
+
+  useEffect(() => {
     testModal()
-  },[])
+    testDrawer()
+  }, [])
 
   console.log('Superduperadmin1337')
   return (
@@ -65,6 +91,9 @@ function Index(): JSX.Element {
       </Button>
       <Button type="primary" onClick={() => onShowModal()}>
         Show modal
+      </Button>
+      <Button type="primary" onClick={() => onShowDrawer()}>
+        Show Drawer
       </Button>
     </Protected>
   )

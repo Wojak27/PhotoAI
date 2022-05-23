@@ -8,6 +8,7 @@ import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
 import AuthProvider, { useAuth } from '@providers/auth_provider'
 import ModalProvider from '@providers/modal_provider'
+import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
 // Local imports
@@ -41,22 +42,24 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
     <AuthProvider>
       <ModalProvider>
-        <NextIntlProvider messages={pageProps.messages}>
-          <CookiesProvider>
-            <Provider store={store}>
-              <NextNProgress />
-              {Component.auth ? (
-                <Auth>
-                  <Component {...pageProps} />
-                </Auth>
-              ) : (
-                <Layout>
-                  <Component {...pageProps} />
-                </Layout>
-              )}
-            </Provider>
-          </CookiesProvider>
-        </NextIntlProvider>
+        <DrawerProvider>
+          <NextIntlProvider messages={pageProps.messages}>
+            <CookiesProvider>
+              <Provider store={store}>
+                <NextNProgress />
+                {Component.auth ? (
+                  <Auth>
+                    <Component {...pageProps} />
+                  </Auth>
+                ) : (
+                  <Layout>
+                    <Component {...pageProps} />
+                  </Layout>
+                )}
+              </Provider>
+            </CookiesProvider>
+          </NextIntlProvider>
+        </DrawerProvider>
       </ModalProvider>
     </AuthProvider>
   )
