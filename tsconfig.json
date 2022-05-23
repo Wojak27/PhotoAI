@@ -28,7 +28,8 @@
       "@reducers/*": ["reducers/*"],
       "@hooks/*": ["hooks/*"],
       "@functions/*": ["helper_functions/*"],
-      "@providers/*": ["providers/*"]
+      "@providers/*": ["providers/*"],
+      "@modals/*": ["components/modals/*"],
     },
     "skipLibCheck": true
   },

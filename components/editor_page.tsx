@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useReducer, useCallback } from 'react'
 import Head from 'next/head'
 import ImageNext from 'next/image'
-import { Modal } from 'react-bootstrap'
+import { Modal, Spinner } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useCookies } from 'react-cookie'
 import { useForm } from 'react-hook-form'
@@ -30,6 +30,7 @@ import {
   FIREBASE_PATH,
 } from '@constants/routes'
 import { Button } from '@artsifai'
+import InspirationInstructionModal from './modals/instruction_modal'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -122,36 +123,15 @@ export default function EditorPage({
     }
   }, [])
 
-  const createModal = (thumbnailURL:any, editorState:any) => {
-    onSetModalTitle('Create Inspiration')
-    onSetModalContent(
-      <div style={{ display: 'flex', height: '500px', width: '100%' }}>
-        <div style={{ width: '100%', height: '100%' }}>
-          {editorState.imageFile && (
-            <img
-              src={URL.createObjectURL(editorState.originalImageFile)}
-              style={{ height: '100%', width: '100%', objectFit: 'contain' }}
-            />
-          )}
-        </div>
-        <div style={{ width: '100%', height: '100%' }}>
-          {thumbnailURL !== '' ? (
-            <img src={thumbnailURL} style={{ height: '100%', width: '100%' }} />
-          ) : editorState.imageFile &&  (
-            <img
-              src={URL.createObjectURL(editorState.originalImageFile)}
-              style={{ height: '100%', width: '100%', objectFit: 'contain' }}
-            />
-          )}
-        </div>
-      </div>
-    )
-  }
-
   useEffect(() => {
     console.log('mode', mode)
-    if (mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-      createModal(thumbnailURL, editorState)
+    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+      InspirationInstructionModal(
+        thumbnailURL,
+        editorState.imageFile ? URL.createObjectURL(editorState.imageFile) : '',
+        onSetModalTitle,
+        onSetModalContent
+      )
     }
   }, [thumbnailURL, editorState, mode])
 
@@ -612,12 +592,18 @@ export default function EditorPage({
       })
   }
 
-  const onShowInspirationPreview: GenericPropsFunctionType = async() => {
+  const onShowInspirationPreview: GenericPropsFunctionType = async () => {
     console.log('onShowInspirationPreview')
     onShowModal()
+    setThumbnailURL('')
     const headers = await getFirebaseToken()
     axios
-      .get(ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + '/' + editorState.projectID, headers)
+      .get(
+        ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+          '/' +
+          editorState.projectID,
+        headers
+      )
       .then((res: any) => {
         setThumbnailURL(res.data.resurl)
         setFirebaseState('thumbnail', { data: res.data.resurl })
