@@ -14,6 +14,7 @@ import { doc, setDoc } from 'firebase/firestore'
 import PropertiesComponent from '@components/properties_component'
 import EditorComponent from '@components/editor_component'
 import { generateEditorProperties } from '@components/helper_components'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import {
   EditorMode,
   EditorState,
@@ -592,6 +593,7 @@ export default function EditorPage({
       })
   }
 
+  const { canvasAspectRatio } = useCanvasUniformSize(editorState)
   const onShowInspirationPreview: GenericPropsFunctionType = async () => {
     console.log('onShowInspirationPreview')
     onShowModal()
@@ -601,7 +603,9 @@ export default function EditorPage({
       .get(
         ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
           '/' +
-          editorState.projectID,
+          editorState.projectID +
+          '?aspectRatio=' +
+          canvasAspectRatio,
         headers
       )
       .then((res: any) => {

@@ -36,7 +36,7 @@ const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string,
         }}
       >
         {thumbnailURL !== '' ? (
-          <img src={thumbnailURL} style={{ height: '400px', width: '400px' }} />
+          <img src={thumbnailURL} style={{ height: '100%', width: '100%', objectFit:'contain' }} />
         ) : (
           defaultImage && (
             <div
@@ -52,13 +52,15 @@ const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string,
                   height: '100%',
                   width: '100%',
                   position: 'relative',
+                  display: 'grid',
+                  placeItems: 'center',
                 }}
               >
                 <img
                   src={defaultImage}
                   style={{
-                    height: '400px',
-                    width: '400px',
+                    height: '100%',
+                    width: '100%',
                     objectFit: 'contain',
                     position: 'absolute',
                     top: '0',
@@ -67,8 +69,8 @@ const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string,
                 />
                 <div
                   style={{
-                    height: '400px',
-                    width: '400px',
+                    height: '100%',
+                    width: '100%',
                     backgroundColor: 'rgba(0,0,0,0.7)',
                     position: 'absolute',
                     top: '0',
