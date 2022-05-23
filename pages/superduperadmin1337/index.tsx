@@ -4,9 +4,20 @@ import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { helloWorld } from '@functions/functions'
 import { useFirebaseToken } from '@providers/auth_provider'
 import axios from 'axios'
+import { useModalHooks } from '@providers/modal_provider'
+import { useEffect } from 'react'
 // import { getSession } from 'next-auth/react'
 
 function Index(): JSX.Element {
+  const {
+    onHideModal,
+    onShowModal,
+    onSetModalContent,
+    onSetModalTitle,
+    onSetModalFooter,
+    onSetModalSize,
+  } = useModalHooks()
+
   console.log('helloWorld admin')
   // const session = getSession()
   const getFToken = useFirebaseToken()
@@ -21,6 +32,24 @@ function Index(): JSX.Element {
     axios.get(ADMIN_BACKEND_PATH.HELLO_WORLD, headers)
   }
 
+  const testModal = () => {
+    onSetModalTitle('Modal Title')
+    onSetModalContent('Modal Content')
+    onSetModalFooter(
+      <Button
+        onClick={() => {
+          onHideModal()
+        }}
+      >
+        Close
+      </Button>
+    )
+  }
+
+  useEffect(()=>{
+    testModal()
+  },[])
+
   console.log('Superduperadmin1337')
   return (
     <Protected>
@@ -33,6 +62,9 @@ function Index(): JSX.Element {
       </Button>
       <Button type="primary" onClick={() => helloWorld()}>
         Hello world
+      </Button>
+      <Button type="primary" onClick={() => onShowModal()}>
+        Show modal
       </Button>
     </Protected>
   )

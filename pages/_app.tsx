@@ -6,7 +6,8 @@ import type { Router } from 'next/router'
 import { Provider } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
-import AuthProvider, { useAuth } from 'providers/auth_provider'
+import AuthProvider, { useAuth } from '@providers/auth_provider'
+import ModalProvider from '@providers/modal_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
 // Local imports
@@ -39,22 +40,24 @@ type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
     <AuthProvider>
-      <NextIntlProvider messages={pageProps.messages}>
-        <CookiesProvider>
-          <Provider store={store}>
-            <NextNProgress />
-            {Component.auth ? (
-              <Auth>
-                <Component {...pageProps} />
-              </Auth>
-            ) : (
-              <Layout>
-                <Component {...pageProps} />
-              </Layout>
-            )}
-          </Provider>
-        </CookiesProvider>
-      </NextIntlProvider>
+      <ModalProvider>
+        <NextIntlProvider messages={pageProps.messages}>
+          <CookiesProvider>
+            <Provider store={store}>
+              <NextNProgress />
+              {Component.auth ? (
+                <Auth>
+                  <Component {...pageProps} />
+                </Auth>
+              ) : (
+                <Layout>
+                  <Component {...pageProps} />
+                </Layout>
+              )}
+            </Provider>
+          </CookiesProvider>
+        </NextIntlProvider>
+      </ModalProvider>
     </AuthProvider>
   )
 }
