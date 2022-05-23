@@ -36,6 +36,7 @@ import styles from '@styles/Editor.module.scss'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { ADMIN_BASE_PATH } from '@constants/admin'
+import { useModalHooks } from '@providers/modal_provider'
 
 export default function EditorPage({
   editorSettings,
@@ -45,6 +46,15 @@ export default function EditorPage({
   mode,
 }: EditorProps) {
   const router = useRouter()
+  const {
+    onHideModal,
+    onShowModal,
+    onSetModalContent,
+    onSetBackdrop,
+    onSetModalFooter,
+    onSetModalSize,
+    onSetModalTitle,
+  } = useModalHooks()
   const {
     register,
     handleSubmit,
@@ -111,6 +121,39 @@ export default function EditorPage({
       document.removeEventListener('keydown', escFunction, false)
     }
   }, [])
+
+  const createModal = (thumbnailURL:any, editorState:any) => {
+    onSetModalTitle('Create Inspiration')
+    onSetModalContent(
+      <div style={{ display: 'flex', height: '500px', width: '100%' }}>
+        <div style={{ width: '100%', height: '100%' }}>
+          {editorState.imageFile && (
+            <img
+              src={URL.createObjectURL(editorState.originalImageFile)}
+              style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+            />
+          )}
+        </div>
+        <div style={{ width: '100%', height: '100%' }}>
+          {thumbnailURL !== '' ? (
+            <img src={thumbnailURL} style={{ height: '100%', width: '100%' }} />
+          ) : editorState.imageFile &&  (
+            <img
+              src={URL.createObjectURL(editorState.originalImageFile)}
+              style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+            />
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  useEffect(() => {
+    console.log('mode', mode)
+    if (mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+      createModal(thumbnailURL, editorState)
+    }
+  }, [thumbnailURL, editorState, mode])
 
   const getServerSideContent = (
     key: string,
@@ -238,8 +281,6 @@ export default function EditorPage({
   }
 
   const onActivateDrawing = () => {}
-
-  const initNewCanvasContext = () => {}
 
   // Function for starting the drawing
   const onStartDrawing = (e: any) => {}
@@ -505,6 +546,7 @@ export default function EditorPage({
       session && mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+    console.log('url', url)
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
     if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
       const token = await getFirebaseToken()
@@ -570,8 +612,20 @@ export default function EditorPage({
       })
   }
 
-  const onShowInspirationPreview: GenericPropsFunctionType = () => {
+  const onShowInspirationPreview: GenericPropsFunctionType = async() => {
     console.log('onShowInspirationPreview')
+    onShowModal()
+    const headers = await getFirebaseToken()
+    axios
+      .get(ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + '/' + editorState.projectID, headers)
+      .then((res: any) => {
+        setThumbnailURL(res.data.resurl)
+        setFirebaseState('thumbnail', { data: res.data.resurl })
+        saveUserStateToFirebase(
+          editorState.projectID,
+          editorState.FIREBASE_STATE
+        )
+      })
   }
 
   const onCreateFinalInspiration: GenericPropsFunctionType = async () => {

@@ -17,6 +17,7 @@ function Index(): JSX.Element {
     onSetModalTitle,
     onSetModalFooter,
     onSetModalSize,
+    onSetBackdrop,
   } = useModalHooks()
 
   const {
@@ -45,6 +46,7 @@ function Index(): JSX.Element {
   const testModal = () => {
     onSetModalTitle('Modal Title')
     onSetModalContent('Modal Content')
+    onSetBackdrop('static')
     onSetModalFooter(
       <Button
         onClick={() => {

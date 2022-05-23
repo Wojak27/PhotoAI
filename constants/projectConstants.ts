@@ -1,5 +1,6 @@
 export const EDITOR_MODES: any = {
   INSPIRATION_CREATOR: 'inspiration_creator',
+  INSPIRATION: 'inspiration',
   EDITOR: 'bg',
 }
 

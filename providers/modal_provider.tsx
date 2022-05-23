@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState } from 'react'
 import { Modal } from 'react-bootstrap'
 
 type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
+type BackdropType = boolean | 'static'
 
 type ModalProviderType = {
   onHideModal: () => void
@@ -10,6 +11,7 @@ type ModalProviderType = {
   onSetModalTitle: (modalTitle: string) => void
   onSetModalFooter: (modalFooter: React.ReactNode) => void
   onSetModalSize: (modalSize: ModalSizeType) => void
+  onSetBackdrop: (backdrop: BackdropType) => void
 }
 
 const ModalContext = createContext({} as ModalProviderType)
@@ -28,6 +30,7 @@ function ModalProvider({
   const [modalSize, setModalSize] = useState<ModalSizeType>(
     defaultSize ? defaultSize : 'lg'
   )
+  const [backdrop, setBackdrop] = useState<BackdropType>(true)
 
   const onHideModal = () => {
     setShowModal(false)
@@ -53,6 +56,10 @@ function ModalProvider({
     setModalSize(modalSize)
   }
 
+  const onSetBackdrop = (backdrop: BackdropType) => {
+    setBackdrop(backdrop)
+  }
+
   return (
     <ModalContext.Provider
       value={{
@@ -62,6 +69,7 @@ function ModalProvider({
         onSetModalFooter,
         onSetModalTitle,
         onSetModalSize,
+        onSetBackdrop,
       }}
     >
       {children}
@@ -71,6 +79,7 @@ function ModalProvider({
         centered
         show={showModal}
         onHide={onHideModal}
+        backdrop={backdrop}
       >
         <Modal.Header closeButton>
           <Modal.Title id="contained-modal-title-vcenter">

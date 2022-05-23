@@ -23,7 +23,7 @@ const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
     >
       <EditorComponent
         editorPrintSettings={editorSettings}
-        mode={(router.query.id as string).split('_')[1] as EditorMode}
+        mode={EDITOR_MODES.EDITOR as EditorMode}
         print={true}
       />
     </div>
@@ -38,13 +38,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   if (id) {
     const i = (id as string).split('_')[1]
-    if (id === EDITOR_MODES.EDITOR) {
+    if (i === EDITOR_MODES.EDITOR) {
       docRef = doc(
         getDB(),
         FIREBASE_PATH.USER_PROJECTS_COLLECTION,
         id as string
       )
-    } else if (id === EDITOR_MODES.INSPIRATION_CREATOR) {
+    } else if (i === EDITOR_MODES.INSPIRATION) {
       docRef = doc(
         getDB(),
         FIREBASE_PATH.ADMIN_INSPIRATION_COLLECTION,

@@ -45,6 +45,7 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_INSPIRATION_ID: ADMIN_BASE_PATH + '/create_inspiration',
   UPDATE_INSPIRATION: ADMIN_BASE_PATH + '/update_inspiration',
   DELETE_INSPIRATION: ADMIN_BASE_PATH + '/delete_inspiration',
+  GET_INSPIRATION_THUMBNAIL: ADMIN_BASE_PATH + '/get_inspiration_thumbnail',
   CREATE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/create_final_inspiration',
   MAKE_INSPIRATION_PUBLIC: ADMIN_BASE_PATH + '/make_inspiration_public',
   MOVE_INSPIRATION_TO_LANDING: ADMIN_BASE_PATH + '/move_inspiration_to_landing',
