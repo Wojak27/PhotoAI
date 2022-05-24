@@ -1,17 +1,32 @@
 import Protected from '@admin-components/protected'
-import { useState, useEffect } from 'react'
+import React, {
+  useState,
+  useEffect,
+  FC,
+  ReactChildren,
+  ReactChild,
+} from 'react'
 import { Button } from '@components/artsifai_design'
 import styles from '@styles/Home.module.scss'
 import useMediaQuery from '@hooks/mediaquery'
 import { useRouter } from 'next/router'
 import { GalleryItemComponent } from '@components/artsifai_design'
-import { ROUTER_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
 import { FIREBASE_PATH } from '@constants/routes'
-import { collection, getDocs, query } from 'firebase/firestore'
-import { getDB } from '@lib/firebase/firebaseConfig'
+import {
+  collection,
+  getDoc,
+  query,
+  doc,
+  DocumentReference,
+  DocumentData,
+  DocumentSnapshot,
+} from 'firebase/firestore'
+import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
+import { AiOutlinePlus } from 'react-icons/ai'
 
 function landing_page_inspirations() {
   const {
@@ -23,9 +38,132 @@ function landing_page_inspirations() {
     onSetDrawerTitle,
   } = useDrawerHooks()
 
+  const [currentCol, setCurrentCol] = useState<string>('firstCol')
+
+  const onShowAllInspirationsDrawer = (column: string) => {
+    console.log('column', column)
+    onShowDrawer()
+    setCurrentCol(column)
+  }
+
+  const addInspirationToColumn = (item: any, column: string) => {
+    console.log('Item', item)
+    console.log('current column', column)
+    let func = setFirstCol
+    if (column === 'secondCol') {
+      func = setSecondCol
+    } else if (column === 'thirdCol') {
+      func = setThirdCol
+    } else if (column === 'fourthCol') {
+      func = setFourthCol
+    }
+    func((p: any) => [
+      <GalleryItemComponent
+        item={{
+          src: item.src,
+          price: '59',
+          buttonText: 'My button',
+        }}
+        key={'s'}
+        maxSize={maxImageSize}
+        inEditorText={'Delete from list'}
+        buttonType={'warning'}
+      />,
+      ...p,
+    ])
+  }
+
+  const [firstCol, setFirstCol] = useState<any[]>([
+    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('firstCol')} />,
+  ])
+  const [secondCol, setSecondCol] = useState<any[]>([
+    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('secondCol')} />,
+  ])
+  const [thirdCol, setThirdCol] = useState<any[]>([
+    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('thirdCol')} />,
+  ])
+  const [fourthCol, setFourthCol] = useState<any[]>([
+    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('fourthCol')} />,
+  ])
+  const [maxImageSize, setMaxImageSize] = useState<number>(300)
+
+  const onSaveLandingPageTemplate = async () => {
+    const headers = await getFirebaseToken()
+    const formData = new FormData()
+    formData.append('firstCol', JSON.stringify(firstCol))
+    formData.append('secondCol', JSON.stringify(secondCol))
+    formData.append('thirdCol', JSON.stringify(thirdCol))
+    formData.append('fourthCol', JSON.stringify(fourthCol))
+    axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT, formData, headers)
+  }
+
+  useEffect(() => {
+    const getInspirations = async () => {
+      console.log('Get inspirations')
+      const firstRow: DocumentReference<DocumentData> = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/first_row'
+      )
+      const secondRow: DocumentReference<DocumentData> = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/second_row'
+      )
+      const thirdRow: DocumentReference<DocumentData> = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/third_row'
+      )
+      const fourthRow: DocumentReference<DocumentData> = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourth_row'
+      )
+      const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
+      const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
+      const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
+      const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
+      const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
+      rows.forEach((row: DocumentSnapshot, colIndex: number) => {
+        if (row.exists()) {
+          row.data().forEach((item: any, index: number) => {
+            let func = setFirstCol
+            if (colIndex === 1) {
+              func = setSecondCol
+            } else if (colIndex === 2) {
+              func = setThirdCol
+            } else if (colIndex === 3) {
+              func = setFourthCol
+            }
+            func((p: any) => [
+              <GalleryItemComponent
+                item={{
+                  src: item.thumbnail,
+                  price: '59',
+                  buttonText: 'My button',
+                }}
+                key={index}
+                maxSize={maxImageSize}
+                inEditorText={'Delete from list'}
+                buttonType={'warning'}
+              />,
+              ...p,
+            ])
+          })
+        }
+      })
+    }
+    getInspirations()
+  }, [])
+
   const testDrawer = () => {
     onSetDrawerTitle('All created inspirations')
-    onSetDrawerContent(<AllInspirationsGallery />)
+    onSetDrawerContent(
+      <AllInspirationsGallery
+        maxSize={200}
+        inEditorText="Add to landing"
+        inEditorCallback={(item: any) =>
+          addInspirationToColumn(item, currentCol)
+        }
+      />
+    )
     onSetDrawerExtra(
       <Button
         onClick={() => {
@@ -43,41 +181,34 @@ function landing_page_inspirations() {
   }, [])
 
   return (
-    <Protected
-      drawerButton={<Button onClick={onShowDrawer}>Open drawer</Button>}
-    >
-      <div>all_inspirations</div>
-      <PresentationGallery />
+    <Protected>
+      <PresentationGallery
+        firstCol={firstCol}
+        secondCol={secondCol}
+        thirdCol={thirdCol}
+        fourthCol={fourthCol}
+        onSaveLandingPageTemplate={onSaveLandingPageTemplate}
+      />
     </Protected>
   )
 }
 
-export const PresentationGallery: React.FC<{}> = () => {
+export const PresentationGallery: React.FC<{
+  onSaveLandingPageTemplate: Function
+  firstCol: any[]
+  secondCol: any[]
+  thirdCol: any[]
+  fourthCol: any[]
+}> = ({
+  onSaveLandingPageTemplate,
+  firstCol,
+  secondCol,
+  thirdCol,
+  fourthCol,
+}) => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
-  const [firstRow, setFirstRow] = useState<any[]>([])
-  const [secondRow, setSecondRow] = useState<any[]>([])
-  const [thirdRow, setThirsRow] = useState<any[]>([])
-  const [fourthRow, setFourthRow] = useState<any[]>([])
 
-  useEffect(() => {
-    const getInspirations = async () => {
-      console.log('Get inspirations')
-      const q = query(
-        collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
-      )
-      const querySnapshot = await getDocs(q)
-      querySnapshot.forEach((doc) => {
-        // doc.data() is never undefined for query doc snapshots
-        console.log(doc.id, ' => ', doc.data())
-        setFirstRow((p: any) => [
-          ...p,
-          { src: doc.data().thumbnail, price: '59', buttonText: 'My button' },
-        ])
-      })
-    }
-    getInspirations()
-  }, [])
   return (
     <div
       className={styles.galleryContainer}
@@ -90,29 +221,29 @@ export const PresentationGallery: React.FC<{}> = () => {
         }}
         className={styles.headerGallery}
       >
-        Explore our inspirations
+        Landing page inspirations{' '}
+        <Button type="warning" onClick={onSaveLandingPageTemplate}>
+          {' '}
+          Save draft
+        </Button>
       </div>
       <div className={styles.galleryRow}>
-        <div className="col-xs-4 col-md-3">
-          {firstRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
+        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+          {firstCol.map((item: React.ReactNode, index) => item)}
         </div>
-        <div className="col-xs-4 col-md-3">
-          {secondRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
+        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+          {secondCol.map((item: any, index) => item)}
         </div>
-        <div className="col-xs-4 col-md-3">
-          {thirdRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
+        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+          {thirdCol.map((item: any, index) => item)}
         </div>
         {isDesktop && (
-          <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
-            {fourthRow.map((item: any, index) => (
-              <GalleryItemComponent item={item} key={index} />
-            ))}
+          <div
+            className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'} ${
+              styles.galleryColumn
+            }`}
+          >
+            {fourthCol.map((item: React.ReactNode, index) => item)}
           </div>
         )}
       </div>
@@ -124,19 +255,16 @@ export const PresentationGallery: React.FC<{}> = () => {
           paddingBottom: '10vh',
           paddingTop: '1vh',
         }}
-      >
-        <Button
-          type="primary"
-          onClick={() => router.push(ROUTER_PATH.GALLERY)}
-          paddingHorizontal={35}
-          round={true}
-          borderRadius={isDesktop ? 7 : undefined}
-          size={25}
-        >
-          Explore gallery
-        </Button>
-      </div>
+      ></div>
     </div>
+  )
+}
+
+const AddMoreButton: FC<{ onClick: Function }> = ({ onClick }) => {
+  return (
+    <Button onClick={onClick} type="success">
+      Add another &nbsp; <AiOutlinePlus size={20} />
+    </Button>
   )
 }
 

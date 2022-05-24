@@ -12,6 +12,7 @@ export const Button: FC<{
   borderRadius?: number
   paddingHorizontal?: number
   paddingVertical?: number
+  style?: any
 }> = ({
   children,
   onClick,
@@ -64,6 +65,7 @@ export const Button: FC<{
       className={`${style.button}`}
       disabled={props.disabled}
       style={{
+        ...style,
         backgroundColor: getButtonBackgroundColor(type),
         color: getButtonTextColor(type),
         borderRadius: round ? (borderRadius ? borderRadius : size) : '4px',

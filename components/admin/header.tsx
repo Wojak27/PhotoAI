@@ -13,6 +13,8 @@ import { MenuItem } from '@/types/componentTypes'
 import style1 from '@styles/NavFoot.module.scss'
 import styles from './header.module.css'
 import style from '@styles/Admin.module.scss'
+import { VscSignOut } from 'react-icons/vsc'
+import { Button } from '@components/artsifai_design'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -92,15 +94,14 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
                 <br />
                 <strong> {user.displayName}</strong>
               </span>
-              <span
-                className={styles.button}
-                onClick={(e) => {
-                  e.preventDefault()
-                  signOut()
-                }}
+              <Button
+                type="success"
+                onClick={signOut}
+                style={{ float: 'right' }}
               >
-                Sign out
-              </span>
+                Sign out &nbsp;
+                <VscSignOut size={20} />
+              </Button>
               {drawerButton}
             </div>
           )}

@@ -18,6 +18,13 @@ export const FIREBASE_PATH = {
     '/admin_tables/inspirations/proposedInspirations',
   ADMIN_FINAL_INSPIRATIONS_COLLECTION:
     '/admin_tables/inspirations/finalInspirations',
+  ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
+    '/admin_tables/pages/landing_page_draft',
+  ADMIN_PUBLIC_COLLECTION_PAGE_DRAFT:
+    '/admin_tables/pages/public_collection_draft',
+  ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page/final',
+  ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
+    '/templates/pages/public_collections/final',
 }
 
 const BACKEND_BASE_PATH = '/backend'
@@ -50,7 +57,7 @@ export const ADMIN_BACKEND_PATH = {
   GET_INSPIRATION_THUMBNAIL: ADMIN_BASE_PATH + '/get_inspiration_thumbnail',
   CREATE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/create_final_inspiration',
   MAKE_INSPIRATION_PUBLIC: ADMIN_BASE_PATH + '/make_inspiration_public',
-  MOVE_INSPIRATION_TO_LANDING: ADMIN_BASE_PATH + '/move_inspiration_to_landing',
+  SAVE_LANDING_PAGE_DRAFT: ADMIN_BASE_PATH + '/save_landing_page_draft',
   REMOVE_INSPIRATION_FROM_LANDING:
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',

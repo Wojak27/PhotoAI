@@ -14,12 +14,16 @@ import { getDB } from '@lib/firebase/firebaseConfig'
 function all_inspirations() {
   return (
     <Protected>
-      <PresentationGallery />
+      <PresentationGallery maxSize={300} />
     </Protected>
   )
 }
 
-export const PresentationGallery: React.FC<{}> = () => {
+export const PresentationGallery: React.FC<{
+  maxSize?: number
+  inEditorText?: string
+  inEditorCallback?: Function
+}> = ({ maxSize, inEditorCallback, inEditorText }) => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
   const [firstRow, setFirstRow] = useState<any[]>([])
@@ -36,7 +40,12 @@ export const PresentationGallery: React.FC<{}> = () => {
         console.log(doc.id, ' => ', doc.data())
         setFirstRow((p: any) => [
           ...p,
-          { src: doc.data().thumbnail, price: '59', buttonText: 'Mybutton' },
+          {
+            src: doc.data().thumbnail,
+            price: '59',
+            buttonText: 'Mybutton',
+            data: { ...doc.data(), inspirationID: doc.id },
+          },
         ])
       })
     }
@@ -49,10 +58,18 @@ export const PresentationGallery: React.FC<{}> = () => {
         flexWrap: 'wrap',
         paddingRight: '2vw',
         paddingLeft: '2wv',
+        gap: '20px',
+        paddingTop: '100px',
       }}
     >
       {firstRow.map((item: any, index) => (
-        <GalleryItemComponent item={item} key={index} />
+        <GalleryItemComponent
+          item={item}
+          key={index}
+          maxSize={maxSize}
+          inEditorText={inEditorText}
+          inEditorCallback={inEditorCallback}
+        />
       ))}
     </div>
   )

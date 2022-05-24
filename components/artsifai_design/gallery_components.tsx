@@ -1,19 +1,29 @@
 import { FC } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
+import { ButtonType } from '@/types/componentTypes'
 
 const GalleryItemComponent: FC<{
   item: any
   maxSize?: number
-}> = ({ item }) => {
+  inEditorText?: string
+  inEditorCallback?: Function
+  buttonType?: ButtonType
+}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType }) => {
   return (
     <div className={style.galleryItemContainer}>
-      <div className={style.imageContainer} data-text="Make your own">
+      <div
+        className={style.imageContainer}
+        data-text={inEditorText ? inEditorText : 'Make your own'}
+        onClick={() =>
+          inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
+        }
+      >
         <img
           src={item.src}
           style={{
             objectFit: 'contain',
-            width: '100%',
+            width: maxSize ? maxSize : '100%',
             height: 'auto',
           }}
           loading="lazy"
@@ -22,8 +32,10 @@ const GalleryItemComponent: FC<{
       <span className={style.priceContainer}>{item.price}</span>
       <div className={style.active}>
         <Button
-          type="primary"
-          onClick={() => console.log('clicked')}
+          type={buttonType ? buttonType : 'primary'}
+          onClick={() =>
+            inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
+          }
           round={true}
           size={10}
         >
