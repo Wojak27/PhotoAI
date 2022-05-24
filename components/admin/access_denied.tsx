@@ -1,6 +1,7 @@
-import {signIn } from '@providers/auth_provider'
+import { useSignIn } from '@providers/auth_provider'
 
 export default function AccessDenied() {
+  const signIn = useSignIn()
   return (
     <>
       <h1>Access Denied</h1>
