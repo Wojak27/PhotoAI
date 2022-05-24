@@ -68,27 +68,34 @@ function landing_page_inspirations() {
     onHideDrawer()
     console.log('current column: ssdeasds', currentCol)
     let func = setFirstCol
+    let funcData = setDataFirst
     if (currentCol === 'secondCol') {
       func = setSecondCol
+      funcData = setDataSecond
     } else if (currentCol === 'thirdCol') {
       func = setThirdCol
+      funcData = setDataThird
     } else if (currentCol === 'fourthCol') {
       func = setFourthCol
+      funcData = setDataFourth
     }
     func((p: any) => [
+      p[-1],
       <GalleryItemComponent
         item={{
           src: item.src,
           price: '59',
           buttonText: 'My button',
+          data: item.data,
         }}
         key={'s'}
         maxSize={maxImageSize}
         inEditorText={'Delete from list'}
         buttonType={'warning'}
       />,
-      ...p,
+      ...p.slice(0, p.length - 1),
     ])
+    funcData((p: any) => [...p, item.data])
   }
 
   const [firstCol, setFirstCol] = useState<any[]>([
@@ -103,15 +110,20 @@ function landing_page_inspirations() {
   const [fourthCol, setFourthCol] = useState<any[]>([
     <AddMoreButton onClick={() => onShowAllInspirationsDrawer('fourthCol')} />,
   ])
+
+  const [dataFirst, setDataFirst] = useState<any[]>([])
+  const [dataSecond, setDataSecond] = useState<any[]>([])
+  const [dataThird, setDataThird] = useState<any[]>([])
+  const [dataFourth, setDataFourth] = useState<any[]>([])
   const [maxImageSize, setMaxImageSize] = useState<number>(300)
 
   const onSaveLandingPageTemplate = async () => {
     const headers = await getFirebaseToken()
     const formData = new FormData()
-    formData.append('firstCol', JSON.stringify(firstCol))
-    formData.append('secondCol', JSON.stringify(secondCol))
-    formData.append('thirdCol', JSON.stringify(thirdCol))
-    formData.append('fourthCol', JSON.stringify(fourthCol))
+    formData.append('firstCol', JSON.stringify(dataFirst))
+    formData.append('secondCol', JSON.stringify(dataSecond))
+    formData.append('thirdCol', JSON.stringify(dataThird))
+    formData.append('fourthCol', JSON.stringify(dataFourth))
     axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT, formData, headers)
   }
 
@@ -120,51 +132,62 @@ function landing_page_inspirations() {
       console.log('Get inspirations')
       const firstRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/first_row'
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/firstCol'
       )
       const secondRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/second_row'
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/secondCol'
       )
       const thirdRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/third_row'
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/thirdCol'
       )
       const fourthRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourth_row'
+        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourthCol'
       )
       const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
       const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
       const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
       const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
       const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
+      console.log('Rows: ', rows)
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
         if (row.exists()) {
-          row.data().forEach((item: any, index: number) => {
-            let func = setFirstCol
-            if (colIndex === 1) {
-              func = setSecondCol
-            } else if (colIndex === 2) {
-              func = setThirdCol
-            } else if (colIndex === 3) {
-              func = setFourthCol
+          console.log('Row: ', row.data().inspirations)
+          Object.values(row.data().inspirations).forEach(
+            (item: any, index: number) => {
+              console.log('item: ', item)
+              let func = setFirstCol
+              let funcData = setDataFirst
+              if (colIndex === 1) {
+                func = setSecondCol
+                funcData = setDataSecond
+              } else if (colIndex === 2) {
+                func = setThirdCol
+                funcData = setDataThird
+              } else if (colIndex === 3) {
+                func = setFourthCol
+                funcData = setDataFourth
+              }
+              func((p: any) => [
+                <GalleryItemComponent
+                  item={{
+                    src: item.thumbnail,
+                    price: '59',
+                    buttonText: 'My button',
+                    data: item,
+                  }}
+                  key={'s'}
+                  maxSize={maxImageSize}
+                  inEditorText={'Delete from list'}
+                  buttonType={'warning'}
+                />,
+                ...p,
+              ])
+              funcData((p: any) => [...p, item])
             }
-            func((p: any) => [
-              <GalleryItemComponent
-                item={{
-                  src: item.thumbnail,
-                  price: '59',
-                  buttonText: 'My button',
-                }}
-                key={index}
-                maxSize={maxImageSize}
-                inEditorText={'Delete from list'}
-                buttonType={'warning'}
-              />,
-              ...p,
-            ])
-          })
+          )
         }
       })
     }
