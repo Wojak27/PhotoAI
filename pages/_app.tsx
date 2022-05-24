@@ -40,12 +40,12 @@ type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
-    <AuthProvider>
-      <ModalProvider>
-        <DrawerProvider>
-          <NextIntlProvider messages={pageProps.messages}>
-            <CookiesProvider>
-              <Provider store={store}>
+    <Provider store={store}>
+      <AuthProvider>
+        <ModalProvider>
+          <DrawerProvider>
+            <NextIntlProvider messages={pageProps.messages}>
+              <CookiesProvider>
                 <NextNProgress />
                 {Component.auth ? (
                   <Auth>
@@ -56,12 +56,12 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
                     <Component {...pageProps} />
                   </Layout>
                 )}
-              </Provider>
-            </CookiesProvider>
-          </NextIntlProvider>
-        </DrawerProvider>
-      </ModalProvider>
-    </AuthProvider>
+              </CookiesProvider>
+            </NextIntlProvider>
+          </DrawerProvider>
+        </ModalProvider>
+      </AuthProvider>
+    </Provider>
   )
 }
 

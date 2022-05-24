@@ -1,8 +1,8 @@
-import { ACTION_CART, Cart } from '../types'
+import { ACTION_CART, CartType } from '../types'
 import axios from 'axios'
 import { BACKEND_PATH } from '@constants/routes'
 
-const initialState: Cart = { count: 0, items: {}, cartID: '' }
+const initialState: CartType = { count: 0, items: {}, cartID: '' }
 
 export default function cartReducer(state = initialState, action: any) {
   switch (action.type) {
@@ -69,7 +69,7 @@ export const addItemToCart =
     const formData = new FormData()
     formData.append('item', item)
     const response = await axios.post(
-       BACKEND_PATH.ADD_TO_CART+ cartID,
+      BACKEND_PATH.ADD_TO_CART + cartID,
       formData
     )
     if (response.data?.exists) {

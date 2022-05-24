@@ -1,6 +1,4 @@
-import { ACTION_CART, ACTION_INSPIRATIONS, InspirationsType } from '../../types'
-import axios from 'axios'
-import { BACKEND_PATH } from '@constants/routes'
+import { ACTION_INSPIRATIONS, InspirationsType } from '../../types'
 
 const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
 
@@ -9,12 +7,22 @@ export default function inspirationsReducer(state = initialState, action: any) {
     case ACTION_INSPIRATIONS.CHANGE_COL:
       return {
         ...state,
-        currentLandingColumn: action.payload,
+        currentLandingColumn: action.payload.currentLandingColumn,
       }
     default:
       return state
   }
 }
+
+// Thunk function
+export const updateCurrentCol =
+  (currentColumn?: string) => async (dispatch: any, getState: any) => {
+    console.log('New column: ', currentColumn)
+    dispatch({
+      type: ACTION_INSPIRATIONS.CHANGE_COL,
+      payload: { currentLandingColumn: currentColumn },
+    })
+  }
 
 // Thunk function
 // export const fetchCartItems =

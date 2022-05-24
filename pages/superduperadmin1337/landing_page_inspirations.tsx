@@ -5,6 +5,7 @@ import React, {
   FC,
   ReactChildren,
   ReactChild,
+  useCallback,
 } from 'react'
 import { Button } from '@components/artsifai_design'
 import styles from '@styles/Home.module.scss'
@@ -29,6 +30,7 @@ import { PresentationGallery as AllInspirationsGallery } from './all_inspiration
 import { AiOutlinePlus } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
 import { ACTION_INSPIRATIONS } from '@redux/types'
+import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 
 function landing_page_inspirations() {
   const {
@@ -49,15 +51,21 @@ function landing_page_inspirations() {
   }, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
     console.log('column', column)
+    dispatchRedux(updateCurrentCol(column))
     onShowDrawer()
-    dispatchRedux({
-      type: ACTION_INSPIRATIONS.CHANGE_COL,
-      payload: column,
-    })
   }
 
-  const addInspirationToColumn = (item: any) => {
+  const addInspirationToColumn = useCallback(
+    (event: any) => {
+      console.log('Current target: ', event, currentCol)
+      addInspirationToColumnHelper(event, currentCol)
+    },
+    [currentCol]
+  )
+
+  const addInspirationToColumnHelper = (item: any, currentCol: any) => {
     console.log('Item', item)
+    onHideDrawer()
     console.log('current column: ssdeasds', currentCol)
     let func = setFirstCol
     if (currentCol === 'secondCol') {
@@ -169,24 +177,15 @@ function landing_page_inspirations() {
       <AllInspirationsGallery
         maxSize={200}
         inEditorText="Add to landing"
-        inEditorCallback={(item: any) => addInspirationToColumn(item)}
+        inEditorCallback={addInspirationToColumn}
       />
-    )
-    onSetDrawerExtra(
-      <Button
-        onClick={() => {
-          onHideDrawer()
-        }}
-      >
-        Close
-      </Button>
     )
     onSetDrawerSize('100vw')
   }
 
   useEffect(() => {
     testDrawer()
-  }, [])
+  }, [currentCol])
 
   return (
     <Protected>
