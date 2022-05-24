@@ -160,7 +160,7 @@ const TextSection: React.FC<{
   )
 }
 
-const PresentationGallery: React.FC<{}> = () => {
+export const PresentationGallery: React.FC<{}> = () => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const firstRow = [
     {

@@ -2,7 +2,10 @@ import AccessDenied from '@admin-components/access_denied'
 import Layout from '@admin-components/layout'
 import { useSession } from '@providers/auth_provider'
 
-const Protected: React.FC<{ children: any }> = ({ children }) => {
+const Protected: React.FC<{
+  children: any
+  drawerButton?: React.ReactNode
+}> = ({ children, drawerButton }) => {
   console.log('Protected')
   const user = useSession()
 
@@ -14,7 +17,7 @@ const Protected: React.FC<{ children: any }> = ({ children }) => {
   }
 
   // If session exists, display content
-  return <Layout>{children}</Layout>
+  return <Layout drawerButton={drawerButton}>{children}</Layout>
 }
 
 export default Protected

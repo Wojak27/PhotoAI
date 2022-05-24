@@ -282,7 +282,7 @@ export function generateEditorProperties(
               <div className={styles.textsContainer}>
                 <span>{key}</span>
                 <Select
-                  defaultValue={
+                  value={
                     firebaseState[key]['options'][firebaseState[key].selected]
                       .text
                   }
@@ -291,10 +291,12 @@ export function generateEditorProperties(
                   }}
                 >
                   {Object.keys(firebaseState[key].options).map(
-                    (item: any, indexd: number) => {
+                    (item: string, indexd: number) => {
+                      const value = firebaseState[key].options[item]
+                      console.log('value', value)
                       return (
                         <Option value={item} key={indexd}>
-                          {item.text}
+                          {value.text}
                         </Option>
                       )
                     }

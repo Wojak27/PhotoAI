@@ -4,6 +4,7 @@ import { Button } from './buttons'
 
 const GalleryItemComponent: FC<{
   item: any
+  maxSize?: number
 }> = ({ item }) => {
   return (
     <div className={style.galleryItemContainer}>

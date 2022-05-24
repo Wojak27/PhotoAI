@@ -13,6 +13,7 @@ import { ACTIONS } from '@reducers/reducers'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
+import { useSession } from '@providers/auth_provider'
 
 // React Icons
 import { FaTrash } from 'react-icons/fa'
@@ -51,6 +52,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorPrintSettings
   )
   const isDesktop = useIsEditorDesktop(editorState, print)
+  const session = useSession()
 
   const sliderColor = 'rgb(0, 149, 255)'
   const { width, height } = useWindowSize()
@@ -89,6 +91,11 @@ const EditorComponent: React.FC<EditorProps> = ({
       dispatch({ type: ACTIONS.SET_WINDOW_RATIO, payload: height / width })
     }
   }, [width, height])
+
+  const deleteCurrentProject = () => {
+    // TODO: connect button to the backend
+    console.log('Delete current project, TODO')
+  }
 
   return (
     <div
@@ -145,13 +152,15 @@ const EditorComponent: React.FC<EditorProps> = ({
                     editorState?.imageDropped && styles.active
                   }`}
                 >
-                  <CanvasButton
-                    onClick={() => {}}
-                    size={40}
-                    isDesktop={isDesktop}
-                  >
-                    <FaTrash size={23} color={'rgb(255,100,100)'} />
-                  </CanvasButton>
+                  {session && (
+                    <CanvasButton
+                      onClick={() => deleteCurrentProject()}
+                      size={40}
+                      isDesktop={isDesktop}
+                    >
+                      <FaTrash size={23} color={'rgb(255,100,100)'} />
+                    </CanvasButton>
+                  )}
                   <div className={styles.popupButtonsRowSubContainer}>
                     {imageCallbacks && (
                       <CanvasButton

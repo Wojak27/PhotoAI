@@ -10,7 +10,6 @@ import {
 import { AiFillQuestionCircle } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
 import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
-// import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/router'
 
 // Local imports

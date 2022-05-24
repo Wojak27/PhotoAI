@@ -1,6 +1,6 @@
 import { useSignIn, useSignOut, useSession } from '@providers/auth_provider'
 import { useRouter } from 'next/router'
-import React, { useState } from 'react'
+import React, { FC, useState } from 'react'
 import { AiOutlineMenu } from 'react-icons/ai'
 import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
@@ -17,7 +17,7 @@ import style from '@styles/Admin.module.scss'
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
 // rendering, and avoids any flash incorrect content on initial page load.
-export default function Header() {
+const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
   const router = useRouter()
   const [visible, setVisible] = useState(false)
 
@@ -101,6 +101,7 @@ export default function Header() {
               >
                 Sign out
               </span>
+              {drawerButton}
             </div>
           )}
         </span>
@@ -140,3 +141,5 @@ export default function Header() {
     </div>
   )
 }
+
+export default Header

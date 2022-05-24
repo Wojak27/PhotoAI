@@ -596,6 +596,10 @@ export default function EditorPage({
   const { canvasAspectRatio } = useCanvasUniformSize(editorState)
   const onShowInspirationPreview: GenericPropsFunctionType = async () => {
     console.log('onShowInspirationPreview')
+    createThumbnailModal()
+  }
+
+  const createThumbnailModal = async () => {
     onShowModal()
     setThumbnailURL('')
     const headers = await getFirebaseToken()

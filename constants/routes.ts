@@ -16,6 +16,8 @@ export const FIREBASE_PATH = {
   LOCALES_TABLE: '/locales',
   ADMIN_INSPIRATION_COLLECTION:
     '/admin_tables/inspirations/proposedInspirations',
+  ADMIN_FINAL_INSPIRATIONS_COLLECTION:
+    '/admin_tables/inspirations/finalInspirations',
 }
 
 const BACKEND_BASE_PATH = '/backend'
