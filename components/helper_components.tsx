@@ -100,6 +100,7 @@ export function generateEditorProperties(
   let items: any = []
   for (const [key, value] of Object.entries(firebaseState) as any) {
     if (key === 'last_modified') continue
+    if (key === 'thumbnail') continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
