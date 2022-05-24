@@ -79,22 +79,25 @@ function landing_page_inspirations() {
       func = setFourthCol
       funcData = setDataFourth
     }
-    func((p: any) => [
-      p[-1],
-      <GalleryItemComponent
-        item={{
-          src: item.src,
-          price: '59',
-          buttonText: 'My button',
-          data: item.data,
-        }}
-        key={'s'}
-        maxSize={maxImageSize}
-        inEditorText={'Delete from list'}
-        buttonType={'warning'}
-      />,
-      ...p.slice(0, p.length - 1),
-    ])
+    func((p: any) => {
+      console.log('slice: ', p, p.slice(1, p.length))
+      return [
+        ...p.slice(0, p.length - 1),
+        <GalleryItemComponent
+          item={{
+            src: item.src,
+            price: '59',
+            buttonText: 'My button',
+            data: item.data,
+          }}
+          key={'s'}
+          maxSize={maxImageSize}
+          inEditorText={'Delete from list'}
+          buttonType={'warning'}
+        />,
+        p[p.length - 1],
+      ]
+    })
     funcData((p: any) => [...p, item.data])
   }
 
@@ -155,8 +158,9 @@ function landing_page_inspirations() {
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
         if (row.exists()) {
           console.log('Row: ', row.data().inspirations)
-          Object.values(row.data().inspirations).forEach(
-            (item: any, index: number) => {
+          Object.values(row.data().inspirations)
+            .reverse()
+            .forEach((item: any, index: number) => {
               console.log('item: ', item)
               let func = setFirstCol
               let funcData = setDataFirst
@@ -186,8 +190,7 @@ function landing_page_inspirations() {
                 ...p,
               ])
               funcData((p: any) => [...p, item])
-            }
-          )
+            })
         }
       })
     }
