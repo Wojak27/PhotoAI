@@ -1,0 +1,34 @@
+import { ACTION_CART, ACTION_INSPIRATIONS, InspirationsType } from '../../types'
+import axios from 'axios'
+import { BACKEND_PATH } from '@constants/routes'
+
+const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
+
+export default function inspirationsReducer(state = initialState, action: any) {
+  switch (action.type) {
+    case ACTION_INSPIRATIONS.CHANGE_COL:
+      return {
+        ...state,
+        currentLandingColumn: action.payload,
+      }
+    default:
+      return state
+  }
+}
+
+// Thunk function
+// export const fetchCartItems =
+//   (cartID?: string) => async (dispatch: any, getState: any) => {
+//     // TODO: fetch cart items from server given items in the cookie.
+//     // If some items don't exist in the server, delete them from the cookie
+//     const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + cartID)
+//     if (response.data === false) {
+//       response.data = {
+//         items: {},
+//       }
+//     }
+//     dispatch({
+//       type: ACTION_CART.LOAD_CART,
+//       payload: { items: response.data.items, cartID: cartID },
+//     })
+//   }

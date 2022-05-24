@@ -27,6 +27,8 @@ import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
 import { AiOutlinePlus } from 'react-icons/ai'
+import { useDispatch, useSelector } from 'react-redux'
+import { ACTION_INSPIRATIONS } from '@redux/types'
 
 function landing_page_inspirations() {
   const {
@@ -38,23 +40,31 @@ function landing_page_inspirations() {
     onSetDrawerTitle,
   } = useDrawerHooks()
 
-  const [currentCol, setCurrentCol] = useState<string>('firstCol')
-
+  const dispatchRedux = useDispatch()
+  const currentCol = useSelector(
+    (state: any) => state.inspirations.currentLandingColumn
+  )
+  useEffect(() => {
+    console.log('currentCol changed value to: ', currentCol)
+  }, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
     console.log('column', column)
     onShowDrawer()
-    setCurrentCol(column)
+    dispatchRedux({
+      type: ACTION_INSPIRATIONS.CHANGE_COL,
+      payload: column,
+    })
   }
 
-  const addInspirationToColumn = (item: any, column: string) => {
+  const addInspirationToColumn = (item: any) => {
     console.log('Item', item)
-    console.log('current column', column)
+    console.log('current column: ssdeasds', currentCol)
     let func = setFirstCol
-    if (column === 'secondCol') {
+    if (currentCol === 'secondCol') {
       func = setSecondCol
-    } else if (column === 'thirdCol') {
+    } else if (currentCol === 'thirdCol') {
       func = setThirdCol
-    } else if (column === 'fourthCol') {
+    } else if (currentCol === 'fourthCol') {
       func = setFourthCol
     }
     func((p: any) => [
@@ -159,9 +169,7 @@ function landing_page_inspirations() {
       <AllInspirationsGallery
         maxSize={200}
         inEditorText="Add to landing"
-        inEditorCallback={(item: any) =>
-          addInspirationToColumn(item, currentCol)
-        }
+        inEditorCallback={(item: any) => addInspirationToColumn(item)}
       />
     )
     onSetDrawerExtra(
