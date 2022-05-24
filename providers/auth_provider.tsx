@@ -161,6 +161,7 @@ export const useAuth = (props?: AuthPropsType) => {
   }
   const auth = context.useAuth()
   return auth
+  
 }
 
 export const useFirestore = () => {
