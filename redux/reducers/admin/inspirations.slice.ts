@@ -1,10 +1,10 @@
-import { ACTION_INSPIRATIONS, InspirationsType } from '../../types'
+import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
 
 const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
 
 export default function inspirationsReducer(state = initialState, action: any) {
   switch (action.type) {
-    case ACTION_INSPIRATIONS.CHANGE_COL:
+    case ACTIONS_INSPIRATIONS.CHANGE_COL:
       return {
         ...state,
         currentLandingColumn: action.payload.currentLandingColumn,
@@ -19,7 +19,7 @@ export const updateCurrentCol =
   (currentColumn?: string) => async (dispatch: any, getState: any) => {
     console.log('New column: ', currentColumn)
     dispatch({
-      type: ACTION_INSPIRATIONS.CHANGE_COL,
+      type: ACTIONS_INSPIRATIONS.CHANGE_COL,
       payload: { currentLandingColumn: currentColumn },
     })
   }

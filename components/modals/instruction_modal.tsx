@@ -1,7 +1,16 @@
+import { Button } from '@components/artsifai_design'
 import { useModalHooks } from '@providers/modal_provider'
 import { Spinner } from 'react-bootstrap'
+import { FooterCallbacksType } from '@/types/componentTypes'
 
-const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string, onSetModalTitle: Function, onSetModalContent: Function) => {
+const InspirationInstructionModal = (
+  thumbnailURL: string,
+  defaultImage: string,
+  onSetModalTitle: Function,
+  onSetModalContent: Function,
+  onSetModalFooter: Function,
+  footerCallbacks: FooterCallbacksType
+) => {
   onSetModalTitle('Create Inspiration')
   onSetModalContent(
     <div
@@ -36,7 +45,10 @@ const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string,
         }}
       >
         {thumbnailURL !== '' ? (
-          <img src={thumbnailURL} style={{ height: '100%', width: '100%', objectFit:'contain' }} />
+          <img
+            src={thumbnailURL}
+            style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+          />
         ) : (
           defaultImage && (
             <div
@@ -86,6 +98,16 @@ const InspirationInstructionModal = (thumbnailURL: string, defaultImage: string,
           )
         )}
       </div>
+    </div>
+  )
+  onSetModalFooter(
+    <div>
+      <Button type="primary" onClick={() => footerCallbacks.onSave()}>
+        Save and exit
+      </Button>
+      <Button type="primary" onClick={() => footerCallbacks.onSaveAndClose()}>
+        Save and continue
+      </Button>
     </div>
   )
 }

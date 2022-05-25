@@ -129,9 +129,24 @@ export default function EditorPage({
     if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
       InspirationInstructionModal(
         thumbnailURL,
-        editorState.imageFile ? URL.createObjectURL(editorState.imageFile) : '',
+        editorState.originalImageFile ? (typeof(editorState.originalImageFile) === "string") ? editorState.originalImageFile : URL.createObjectURL(editorState.originalImageFile) : '',
         onSetModalTitle,
-        onSetModalContent
+        onSetModalContent,
+        onSetModalFooter,
+        {
+          onSave: () => {
+            console.log("save")
+            onHideModal()
+            onCreateFinalInspiration()
+            router.push(ADMIN_BASE_PATH)
+          },
+          onSaveAndClose: () => {
+            console.log("save and close")
+            onHideModal()
+            onCreateFinalInspiration()
+            router.push(ADMIN_BASE_PATH)
+          },
+        }
       )
     }
   }, [thumbnailURL, editorState, mode])

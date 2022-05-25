@@ -83,3 +83,8 @@ export type GenericPropsFunctionType = (props?: any) => any
 export type GenericFunctionType = (...args: any[]) => any
 
 export type EditorMode = 'bg' | 'text' | 'inspiration_creator'
+
+export type FooterCallbacksType = {
+  onSave: GenericFunctionType
+  onSaveAndClose: GenericFunctionType
+}

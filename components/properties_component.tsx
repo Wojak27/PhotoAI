@@ -203,9 +203,9 @@ const CreateInspirationButton: FC<{
       >
         See preview
       </div>
-      <div className={styles.listFooter} onClick={createInspiration}>
+      {/* <div className={styles.listFooter} onClick={createInspiration}>
         Create inspiration
-      </div>
+      </div> */}
     </>
   )
 }

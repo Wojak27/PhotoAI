@@ -1,4 +1,4 @@
-import { ACTION_CART, CartType } from '../types'
+import { ACTIONS_CART, CartType } from '../types'
 import axios from 'axios'
 import { BACKEND_PATH } from '@constants/routes'
 
@@ -6,33 +6,33 @@ const initialState: CartType = { count: 0, items: {}, cartID: '' }
 
 export default function cartReducer(state = initialState, action: any) {
   switch (action.type) {
-    case ACTION_CART.ADD_ITEM:
+    case ACTIONS_CART.ADD_ITEM:
       return {
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
         thumbnailURL: action.thumbnailURL,
       }
-    case ACTION_CART.REMOVE_ITEM:
+    case ACTIONS_CART.REMOVE_ITEM:
       return {
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
       }
-    case ACTION_CART.CLEAR_CART:
+    case ACTIONS_CART.CLEAR_CART:
       return {
         ...state,
         items: [],
         count: 0,
       }
-    case ACTION_CART.LOAD_CART:
+    case ACTIONS_CART.LOAD_CART:
       return {
         ...state,
         items: action.payload.items,
         count: Object.keys(action.payload.items).length,
         cartID: action.payload.cartID,
       }
-    case ACTION_CART.CREATE_CART:
+    case ACTIONS_CART.CREATE_CART:
       return {
         ...state,
         items: action.payload.items,
@@ -57,7 +57,7 @@ export const fetchCartItems =
       }
     }
     dispatch({
-      type: ACTION_CART.LOAD_CART,
+      type: ACTIONS_CART.LOAD_CART,
       payload: { items: response.data.items, cartID: cartID },
     })
   }
@@ -77,7 +77,7 @@ export const addItemToCart =
     } else {
       const resItems = response.data.items
       dispatch({
-        type: ACTION_CART.ADD_ITEM,
+        type: ACTIONS_CART.ADD_ITEM,
         payload: { ...resItems, thumbnailURL },
       })
     }
@@ -93,7 +93,7 @@ export const removeItem =
       `/backend/delete_cart_item/${getState().cart.cartID}`,
       { data: formData }
     )
-    dispatch({ type: ACTION_CART.REMOVE_ITEM, payload: response.data.items })
+    dispatch({ type: ACTIONS_CART.REMOVE_ITEM, payload: response.data.items })
   }
 
 export const clearCart = () => async (dispatch: any, getState: any) => {
@@ -102,7 +102,7 @@ export const clearCart = () => async (dispatch: any, getState: any) => {
   await axios.delete('/backend/delete_cart', {
     data: { items: getState().cart },
   })
-  dispatch({ type: ACTION_CART.CLEAR_CART })
+  dispatch({ type: ACTIONS_CART.CLEAR_CART })
 }
 
 export const placeOrder = () => async (dispatch: any, getState: any) => {
@@ -125,7 +125,7 @@ export const createCart =
     const resItems = response.data.items
     const email = response.data.email ? response.data.email : ''
     dispatch({
-      type: ACTION_CART.CREATE_CART,
+      type: ACTIONS_CART.CREATE_CART,
       payload: { cartID: cartID, items: resItems, email: email },
     })
   }

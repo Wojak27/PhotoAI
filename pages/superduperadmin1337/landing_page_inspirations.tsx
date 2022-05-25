@@ -29,7 +29,7 @@ import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
 import { AiOutlinePlus } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTION_INSPIRATIONS } from '@redux/types'
+import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 
 function landing_page_inspirations() {
