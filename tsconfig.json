@@ -25,11 +25,11 @@
       "@admin-components/*": ["components/admin/*"],
       "@redux/*": ["redux/*"],
       "@/types/*": ["types/*"],
-      "@reducers/*": ["reducers/*"],
+      "@redux_types": ["redux/types.ts"],
       "@hooks/*": ["hooks/*"],
       "@functions/*": ["helper_functions/*"],
       "@providers/*": ["providers/*"],
-      "@modals/*": ["components/modals/*"],
+      "@modals/*": ["components/modals/*"]
     },
     "skipLibCheck": true
   },

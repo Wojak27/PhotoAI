@@ -10,11 +10,20 @@ export type ButtonType =
   | 'light'
   | 'danger-light'
 
+export type EditorStateRefs = {
+  imagePainterRef: React.Ref<HTMLCanvasElement>
+  canvasButtonsRef: React.Ref<HTMLDivElement>
+  printRef: React.Ref<HTMLDivElement>
+  ctxRef: React.Ref<CanvasRenderingContext2D>
+  imageContainerRef: React.Ref<HTMLDivElement>
+  componentRef: React.Ref<HTMLDivElement>
+}
+
 export type EditorState = {
-  imageFile: string
-  originalImageFile: string
+  imageFile: File | undefined
+  originalImageFile: File | undefined
   imageDropped: boolean
-  projectID: string | boolean
+  projectID: string
   isLoading: boolean
   windowRatio: number
   FIREBASE_STATE: any
@@ -28,14 +37,7 @@ export type EditorState = {
     lineColor: string
     lineOpacity: number
   }
-  refs: {
-    imagePainterRef: React.Ref<HTMLCanvasElement>
-    canvasButtonsRef: React.Ref<HTMLDivElement>
-    printRef: React.Ref<HTMLDivElement>
-    ctxRef: React.Ref<CanvasRenderingContext2D>
-    imageContainerRef: React.Ref<HTMLDivElement>
-    componentRef: React.Ref<HTMLDivElement>
-  }
+  refs: EditorStateRefs
 }
 
 export type ImageCallbacks = {

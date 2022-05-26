@@ -13,46 +13,43 @@ import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
 import { useRouter } from 'next/router'
 
 // Local imports
-import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
-import { PropertiesCallbacksType } from '@/types/componentTypes'
-import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '../styles/Editor.module.scss'
+import { useSelector } from 'react-redux'
+import { addItemToCart } from '@redux/reducers/cart.slice'
+import { onCreateFinalInspiration } from '@redux/reducers/editor'
 
-const PropertiesComponent: FC<{
-  editorProperties: Array<any>
-  editorState: any
-  dispatch: any
-  propertiesFooterCallbacks: PropertiesCallbacksType
-}> = ({
-  editorProperties,
-  editorState,
-  dispatch,
-  propertiesFooterCallbacks,
-}) => {
+const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
-  const isDesktop = useIsEditorDesktop(editorState)
+  const isDesktop = useSelector(
+    (state: any) => state.editor.pageState.isDesktop
+  )
+
+  const printRef = useSelector(
+    (state: any) => state.editor.editorState.refs.printRef
+  )
+  const items = useSelector(
+    (state: any) => state.editor.editorState.FIREBASE_STATE
+  )
+  const show = useSelector(
+    (state: any) => state.editor.editorState.imageDropped
+  )
   return (
     <>
       {isDesktop && (
         <PropertiesDesktopComponent
-          items={editorProperties}
           defaultOpen={defaultOpen}
-          projectID={editorState.projectID}
-          printRef={editorState.refs.printRef}
-          show={editorState.imageDropped}
-          propertiesFooterCallbacks={propertiesFooterCallbacks}
+          items={items}
+          show={show}
         />
       )}
       {!isDesktop && (
         <PropertiesMobileComponent
-          items={editorProperties}
           defaultOpen={defaultOpen}
-          printRef={editorState.refs.printRef}
-          show={editorState.imageDropped}
-          propertiesFooterCallbacks={propertiesFooterCallbacks}
+          items={items}
+          show={show}
         />
       )}
     </>
@@ -60,37 +57,18 @@ const PropertiesComponent: FC<{
 }
 
 const PropertiesDesktopComponent: React.FC<{
-  ref?: any
   defaultOpen: number
   items: Array<any>
-  projectID?: string
-  printRef: any
   show: boolean
-  propertiesFooterCallbacks: PropertiesCallbacksType
-}> = ({
-  ref,
-  defaultOpen,
-  items,
-  projectID,
-  printRef,
-  show,
-  propertiesFooterCallbacks: PropertiesCallbacksType,
-}) => {
-  const router = useRouter()
-
-  const mode = (
-    router.query.projectID
-      ? (router.query.projectID as string).split('_')[1]
-      : router.query.id
-  ) as EditorMode
-
+}> = ({ defaultOpen, items, show }) => {
+  const projectID = useSelector(
+    (state: any) => state.editor.editorState.projectID
+  )
+  const mode = useSelector((state: any) => state.editor.pageState.mode)
   const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   return (
-    <div
-      ref={ref}
-      className={`${styles.propertiesContainer} ${show && styles.active}`}
-    >
+    <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
         <div
           className={`${styles.listHeader} ${
@@ -105,10 +83,7 @@ const PropertiesDesktopComponent: React.FC<{
           <p>ID: {projectID} </p>
         </div>
         <ListBody defaultOpen={defaultOpen} items={items} />
-        <ListFooter
-          printRef={printRef}
-          propertiesCallbacks={PropertiesCallbacksType}
-        />
+        <ListFooter />
       </div>
     </div>
   )
@@ -117,10 +92,8 @@ const PropertiesDesktopComponent: React.FC<{
 const PropertiesMobileComponent: React.FC<{
   defaultOpen: number
   items: Array<any>
-  printRef: any
   show: boolean
-  propertiesFooterCallbacks: PropertiesCallbacksType
-}> = ({ defaultOpen, items, printRef, show, propertiesFooterCallbacks }) => {
+}> = ({ defaultOpen, items, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
 
   return (
@@ -149,25 +122,28 @@ const PropertiesMobileComponent: React.FC<{
           {items[current].children}
         </div>
       </div>
-      <ListFooter
-        printRef={printRef}
-        propertiesCallbacks={propertiesFooterCallbacks}
-      />
+      <ListFooter />
     </div>
   )
 }
 
-const ListFooter: React.FC<{
-  printRef: any
-  propertiesCallbacks: PropertiesCallbacksType
-}> = ({ printRef, propertiesCallbacks }) => {
+const ListFooter: React.FC<{}> = ({}) => {
+  const mode = useSelector((state: any) => state.editor.pageState.mode)
+  const propertiesFooterCallbacks = {
+    addToCart: mode === EDITOR_MODES.EDITOR ? addItemToCart : undefined,
+    saveForLater:
+      mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
+    seeInspirationPreview:
+      mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+        ? onShowInspirationPreview
+        : undefined,
+    createInspiration:
+      mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+        ? onCreateFinalInspiration
+        : undefined,
+  }
+
   // const { data: session, status } = useSession()
-  const router = useRouter()
-  const mode = (
-    router.query.projectID
-      ? (router.query.projectID as string).split('_')[1]
-      : router.query.id
-  ) as EditorMode
   return (
     <>
       {mode === EDITOR_MODES.EDITOR && (

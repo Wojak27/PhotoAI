@@ -1,0 +1,543 @@
+import { EditorState } from '@/types/componentTypes'
+import InspirationInstructionModal from '@components/modals/instruction_modal'
+import { ADMIN_BASE_PATH } from '@constants/admin'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
+import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
+import { useSession } from '@providers/auth_provider'
+import { addItemToCart, createCart } from '@redux/reducers/cart.slice'
+import { ACTIONS_EDITOR } from '@redux/types'
+import axios from 'axios'
+import { useCallback } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-toastify'
+import { loadImage } from './functions'
+
+const editorState = useSelector((state: any) => state.editor.editorState)
+const dispatch = useDispatch()
+const session = useSession()
+const mode = useSelector((state: any) => state.editor.pageState.mode)
+
+const onImageDragActivated = (reset?: any) => {
+  if (!editorState.refs.componentRef) return
+  if (editorState.isMovingActive && editorState.refs.componentRef.current) {
+    if (reset) {
+      updateImagePosition('0px', '0px')
+      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
+      dragElement(editorState.refs.componentRef.current, true)
+      return
+    }
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
+    dragElement(editorState.refs.componentRef.current, true)
+  } else {
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
+    dragElement(editorState.refs.componentRef.current)
+  }
+}
+
+export function dragElement(elmnt: any, cancel?: boolean) {
+  const onTouchStartEvent = (e: any) => {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    dragMouseDown(e)
+  }
+  if (cancel) {
+    elmnt.onmousedown = () => {}
+    elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
+    return
+  }
+
+  var pos1 = 0,
+    pos2 = 0,
+    pos3 = 0,
+    pos4 = 0
+  elmnt.onmousedown = dragMouseDown
+  let evCache = new Array()
+  elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
+
+  function dragMouseDown(e: any) {
+    console.log('dragMouseDown')
+    evCache.push(e)
+    e = e || window.event
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    // get the mouse cursor position at startup:
+    pos3 = e.clientX
+    pos4 = e.clientY
+    document.onmouseup = closeDragElement
+    document.ontouchend = closeDragElement
+    // call a function whenever the cursor moves:
+    document.onmousemove = elementDrag
+    document.ontouchmove = elementPinch
+
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: true })
+  }
+
+  function elementPinch(ev: any) {
+    console.log('elementPinch')
+    ev = ev || window.event
+    ev.preventDefault()
+    ev.stopImmediatePropagation()
+    // get the mouse cursor position at startup:
+    console.log('cache', evCache)
+    // Find this event in the cache and update its record with this event
+    for (var i = 0; i < evCache.length; i++) {
+      if (ev.pointerId == evCache[i].pointerId) {
+        evCache[i] = ev
+        break
+      }
+    }
+
+    // If two pointers are down, check for pinch gestures
+    if (evCache.length == 2) {
+      // Calculate the distance between the two pointers
+      const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
+      const bOld = evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
+      const cOld = Math.sqrt(aOld * aOld + bOld * bOld)
+      const aNew = evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
+      const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
+      const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
+      const curDiff = (cOld - cNew) / (cOld + cNew)
+      console.log('curDiff', curDiff)
+
+      let newScale =
+        (curDiff / 2) *
+          (firebaseInitialState.imagePos?.options?.scale?.value || 1) +
+        (firebaseInitialState.imagePos?.options?.scale?.value || 1)
+      console.log('newScale', newScale)
+      if (
+        editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
+        newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
+      ) {
+        onImageResize(newScale)
+      } else {
+        newScale =
+          editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale
+            ? editorState.FIREBASE_STATE.imagePos.options.scale.min
+            : editorState.FIREBASE_STATE.imagePos.options.scale.max
+      }
+    } else {
+      elementDrag(ev)
+    }
+  }
+
+  function elementDrag(e: any) {
+    e = e || window.event
+    let imageElementRef = editorState.refs.imageContainerRef.current
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    // calculate the new cursor position:
+    if (e.type === 'touchmove') {
+      pos1 = pos3 - e.touches[0].clientX
+      pos2 = pos4 - e.touches[0].clientY
+      pos3 = e.touches[0].clientX
+      pos4 = e.touches[0].clientY
+    } else {
+      pos1 = pos3 - e.clientX
+      pos2 = pos4 - e.clientY
+      pos3 = e.clientX
+      pos4 = e.clientY
+    }
+    // set the element's new position:
+    if (imageElementRef) {
+      imageElementRef.style.top = imageElementRef.offsetTop - pos2 + 'px'
+      imageElementRef.style.left = imageElementRef.offsetLeft - pos1 + 'px'
+    }
+  }
+
+  function closeDragElement() {
+    // stop moving when mouse button is released:
+    let imageElementRef = editorState.refs.imageContainerRef.current
+    document.onmouseup = null
+    document.onmousemove = null
+    document.ontouchend = null
+    document.ontouchmove = null
+    evCache = new Array()
+    updateImagePosition(imageElementRef.style.left, imageElementRef.style.top)
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
+  }
+}
+
+const updateImagePosition = (left: string, top: string) => {
+  setFirebaseState('imagePos', { key2: 'position', data: top, value: 'top' })
+  setFirebaseState('imagePos', {
+    key2: 'position',
+    data: left,
+    value: 'left',
+  })
+  saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+}
+
+const setFirebaseState = (
+  key1: any,
+  props: {
+    key2?: any
+    data: any
+    selected?: boolean
+    value?: boolean | string
+    checkbox?: boolean
+    sync?: boolean
+  }
+) => {
+  console.log('props, data', props.data)
+  let temp = Object.assign({}, editorState.FIREBASE_STATE)
+  if (props.key2 && props.value) {
+    if (typeof props.value === 'string') {
+      temp[key1].options[props.key2][props.value] = props.data
+    } else {
+      console.log('Correct')
+      temp[key1].options[props.key2].value = props.data
+    }
+  } else if (props.key2) {
+    temp[key1].options[props.key2] = props.data
+  } else if (props.selected) {
+    temp[key1].selected = props.data
+  } else if (props.checkbox) {
+    temp[key1].checkbox.value = props.data
+  } else {
+    temp[key1] = props.data
+  }
+  console.log('incorrect')
+  dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
+  if (props.sync) {
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
+}
+
+export const saveUserStateToFirebase = async (id: any, state: any) => {
+  console.log('Saving settings to firestore')
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(state))
+  const url =
+    session && mode === EDITOR_MODES.INSPIRATION_CREATOR
+      ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
+      : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+  console.log('url', url)
+  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+    const token = await getFirebaseToken()
+    token.headers = {
+      ...token.headers,
+      'Content-Type': 'multipart/form-data',
+    }
+    headers = token
+  }
+  axios
+    .post(url, formData, headers)
+    .then((res) => {
+      console.log('res', res)
+    })
+    .catch((err) => {
+      console.log('err', err)
+    })
+}
+
+export const getOrigImageFromID = async () => {
+  const response = await fetch(
+    editorState.FIREBASE_STATE['style'].options['none']
+  )
+  // here image is url/location of image
+  const blob = await response.blob()
+  const file = new File([blob], 'image.jpg', { type: blob.type })
+  dispatch({ type: ACTIONS_EDITOR.SET_ORIGINAL_IMAGE_FILE, payload: file })
+}
+
+export const onImageResize = (value: number | boolean, save?: boolean) => {
+  if (value === true) {
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
+    return
+  }
+  setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
+  if (save) {
+    saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  }
+}
+
+export const onResetPosition = () => {
+  onImageDragActivated(true)
+  onImageResize(1, true)
+}
+
+export const onImageRotate = () => {
+  setFirebaseState('imagePos', {
+    key2: 'rotate',
+    data: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+  })
+  dispatch({
+    type: ACTIONS_EDITOR.SET_IMAGE_ROTATE,
+    payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+  })
+  saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+}
+
+export const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
+  if (e) {
+    const file = e
+    saveImageToFirebaseStorage(key, indexc, file)
+  }
+}
+
+export const saveImageToFirebaseStorage = (
+  key: string,
+  option: string,
+  file: any
+) => {
+  const formData = new FormData()
+  formData.append('image', file, file.name)
+  formData.append('projectID', editorState.projectID)
+  for (var value of formData.values() as any) {
+    console.log(value)
+  }
+  return axios
+    .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Accept: '*/*',
+        Connection: 'keep-alive',
+      },
+    })
+    .then((res) => {
+      console.log('res.data.url', option, res.data.resurl)
+      setFirebaseState(key, { key2: option, data: res.data.resurl as string })
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    })
+}
+
+export const setIsLoading = (isLoading: boolean) => {
+  dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
+}
+
+export const onActivateDrawing = () => {}
+
+// Function for starting the drawing
+export const onStartDrawing = (e: any) => {}
+
+// Function for ending the drawing
+export const onEndDrawing = () => {}
+
+export const onDraw = (e: any) => {}
+
+export const handleImageDrop = (e: string) => {
+  dispatch({ type: ACTIONS_EDITOR.SET_ORIGINAL_IMAGE_FILE, payload: e })
+  saveImageToFirebaseStorage('style', 'none', e)
+}
+
+export const getServerSideContent = (
+  key: string,
+  modelName: string
+): Promise<any> => {
+  if (!modelName) throw new Error('Model name is not defined')
+  if (!key) throw new Error('Key is not defined')
+  if (!editorState.imageFile) throw new Error('Image is not defined')
+  if (key === 'style' && modelName === 'none') {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_IMAGE_FILE,
+      payload: editorState.originalImageFile,
+    })
+    return Promise.resolve()
+  }
+  if (modelName === 'none') {
+    return Promise.resolve()
+  }
+  setIsLoading(true)
+  // TODO: implement the model inference before you set the state to the new selection
+  if (
+    editorState.FIREBASE_STATE[key]?.options[modelName] &&
+    editorState.FIREBASE_STATE[key]?.options[modelName] !== ''
+  ) {
+    setIsLoading(false)
+    return Promise.resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
+  }
+
+  const formData = new FormData()
+  formData.append(
+    'image',
+    editorState.originalImageFile!,
+    editorState.originalImageFile!.name
+  )
+  formData.append('projectID', editorState.projectID)
+  let params = {}
+  if (key === 'segmentation') {
+    params = {
+      segmentation: modelName,
+    }
+  } else if (key === 'style') {
+    params = {
+      style: modelName,
+    }
+  }
+  formData.append('params', JSON.stringify(params))
+  let response: any = null
+  const source: any = axios.CancelToken.source()
+
+  setTimeout(() => {
+    if (response === null) {
+      source.cancel()
+    }
+  }, 300 * 1000) // connection timeout here in ms (5 seconds)
+
+  response = axios
+    .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Accept: '*/*',
+        Connection: 'keep-alive',
+      },
+      cancelToken: source.token,
+      timeout: 300 * 1000,
+    })
+    .then(async (response) => {
+      await loadImage(response.data.resurl)
+      setFirebaseState(key, {
+        key2: modelName,
+        data: response.data.resurl as string,
+      })
+      if (key === 'style') {
+        dispatch({
+          type: ACTIONS_EDITOR.SET_IMAGE_FILE,
+          payload: response.data.resurl as string,
+        })
+      }
+      setIsLoading(false)
+    })
+    .catch((e: any) => {
+      notifyProcessingError()
+      setIsLoading(false)
+    })
+  return response
+}
+
+export const escFunction = useCallback((event) => {
+  if (event.key === 'Escape') {
+    dispatch({
+      type: ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS,
+      payload: false,
+    })
+  }
+}, [])
+
+export const notifyProcessingError = () =>
+  toast('Something went wrong, try again', {
+    position: 'top-right',
+    autoClose: 5000,
+    hideProgressBar: false,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+    progress: undefined,
+  })
+
+export const showInspirationPreviewModal = () => {
+  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+    InspirationInstructionModal(
+      thumbnailURL,
+      editorState.originalImageFile
+        ? typeof editorState.originalImageFile === 'string'
+          ? editorState.originalImageFile
+          : URL.createObjectURL(editorState.originalImageFile)
+        : '',
+      onSetModalTitle,
+      onSetModalContent,
+      onSetModalFooter,
+      {
+        onSave: () => {
+          console.log('save')
+          onHideModal()
+          dispatch(onCreateFinalInspiration())
+          router.push(ADMIN_BASE_PATH)
+        },
+        onSaveAndClose: () => {
+          console.log('save and close')
+          onHideModal()
+          dispatch(onCreateFinalInspiration())
+          router.push(ADMIN_BASE_PATH)
+        },
+      }
+    )
+  }
+}
+
+export const selectionOnClicked = async (key: any, indexc: any) => {
+  // make a request to the backend to get the model inference
+  setFirebaseState(key, { data: indexc, selected: true })
+  if (key === 'segmentation' || key === 'style') {
+    await getServerSideContent(key, indexc)
+  }
+  saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+}
+
+export const onSubmit = async (data: any) => {
+  setShowEmailModal(false)
+  axios
+    .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + editorState.projectID)
+    .then((res: any) => {
+      setThumbnailURL(res.data.resurl)
+      setShowThumbnailModal(true)
+      setFirebaseState('thumbnail', { data: res.data.resurl })
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+      addToCart(data.email)
+    })
+}
+
+export const createThumbnailModal = async () => {
+  onShowModal()
+  setThumbnailURL('')
+  const headers = await getFirebaseToken()
+  axios
+    .get(
+      ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+        '/' +
+        editorState.projectID +
+        '?aspectRatio=' +
+        canvasAspectRatio,
+      headers
+    )
+    .then((res: any) => {
+      setThumbnailURL(res.data.resurl)
+      setFirebaseState('thumbnail', { data: res.data.resurl })
+      saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    })
+}
+
+// const id = uuidv1() + '_' + router.query.id
+// create id for the new project
+export const createProjectId = async () => {
+  const url =
+    EDITOR_MODES.EDITOR === mode
+      ? BACKEND_PATH.CREATE_PROJECT_ID
+      : ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+
+  if (EDITOR_MODES.EDITOR === mode) {
+    axios.get(url).then((res: any) => {
+      const id = res.data.id
+      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+    })
+  } else {
+    const headers = await getFirebaseToken()
+    axios.get(url, headers).then((res: any) => {
+      const id = res.data.id
+      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+    })
+  }
+}
+
+export const onDropdownSelectionChange = (key: string, indexc: string) => {
+  setFirebaseState(key, { data: indexc, selected: true })
+  saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+}
+
+const addToCart = async (email?: string) => {
+  const id = editorState.projectID
+  if (!cartID || (cartID && cartCount === 0)) {
+    let obj: any = {}
+    obj[id] = id
+    dispatch(createCart(obj))
+  } else {
+    dispatch(addItemToCart(cartID, id, thumbnailURL))
+  }
+  if (email) {
+    let formData = new FormData()
+    formData.append('email', email)
+    await axios.post(BACKEND_PATH.SET_REMINDER, formData)
+  }
+}
