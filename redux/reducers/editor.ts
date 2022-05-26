@@ -1,6 +1,6 @@
-import { ACTIONS_EDITOR, InspirationsType } from '../types'
+import { ACTIONS_EDITOR, EditorStateType } from '../types'
 
-const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
+const initialState: EditorStateType = { currentLandingColumn: 'firstCol' }
 
 export default function inspirationsReducer(state = initialState, action: any) {
   switch (action.type) {

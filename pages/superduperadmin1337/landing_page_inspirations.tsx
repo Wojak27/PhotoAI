@@ -63,22 +63,38 @@ function landing_page_inspirations() {
     [currentCol]
   )
 
-  const addInspirationToColumnHelper = (item: any, currentCol: any) => {
-    console.log('Item', item)
-    onHideDrawer()
-    console.log('current column: ssdeasds', currentCol)
+  const deleteFromList = (column: string, index: number): void => {
+    console.log('Delete')
+    const [func, funcData] = getColumnUpdateFunctions(column)
+    func((p: any) => {
+      const sp = p.splice(index, 1)
+      return [...p]
+    })
+    funcData((p: any) => {
+      const sp = p.splice(index, 1)
+      return [...p]
+    })
+  }
+
+  const getColumnUpdateFunctions = (col: string): Function[] => {
     let func = setFirstCol
     let funcData = setDataFirst
-    if (currentCol === 'secondCol') {
+    if (col === 'secondCol') {
       func = setSecondCol
       funcData = setDataSecond
-    } else if (currentCol === 'thirdCol') {
+    } else if (col === 'thirdCol') {
       func = setThirdCol
       funcData = setDataThird
-    } else if (currentCol === 'fourthCol') {
+    } else if (col === 'fourthCol') {
       func = setFourthCol
       funcData = setDataFourth
     }
+    return [func, funcData]
+  }
+
+  const addInspirationToColumnHelper = (item: any, currentCol: any) => {
+    onHideDrawer()
+    const [func, funcData] = getColumnUpdateFunctions(currentCol)
     func((p: any) => {
       console.log('slice: ', p, p.slice(1, p.length))
       return [
@@ -90,9 +106,10 @@ function landing_page_inspirations() {
             buttonText: 'My button',
             data: item.data,
           }}
-          key={'s'}
+          key={p.length}
           maxSize={maxImageSize}
           inEditorText={'Delete from list'}
+          inEditorCallback={() => deleteFromList(currentCol, p.length)}
           buttonType={'warning'}
         />,
         p[p.length - 1],
@@ -182,9 +199,15 @@ function landing_page_inspirations() {
                     buttonText: 'My button',
                     data: item,
                   }}
-                  key={'s'}
+                  key={p.length}
                   maxSize={maxImageSize}
                   inEditorText={'Delete from list'}
+                  inEditorCallback={() =>
+                    deleteFromList(
+                      JSON.parse(JSON.stringify(currentCol)),
+                      p.length
+                    )
+                  }
                   buttonType={'warning'}
                 />,
                 ...p,
