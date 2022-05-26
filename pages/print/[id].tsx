@@ -21,11 +21,7 @@ const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
         placeItems: 'center',
       }}
     >
-      <EditorComponent
-        editorPrintSettings={editorSettings}
-        mode={EDITOR_MODES.EDITOR as EditorMode}
-        print={true}
-      />
+      <EditorComponent editorPrintSettings={editorSettings} print={true} />
     </div>
   )
 }

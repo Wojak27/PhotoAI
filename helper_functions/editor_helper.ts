@@ -1,4 +1,3 @@
-import { EditorState } from '@/types/componentTypes'
 import InspirationInstructionModal from '@components/modals/instruction_modal'
 import { ADMIN_BASE_PATH } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -8,15 +7,38 @@ import { useSession } from '@providers/auth_provider'
 import { addItemToCart, createCart } from '@redux/reducers/cart.slice'
 import { ACTIONS_EDITOR } from '@redux/types'
 import axios from 'axios'
+import { useRouter } from 'next/router'
 import { useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
 import { loadImage } from './functions'
+import { useModalHooks } from '@providers/modal_provider'
+import { onCreateFinalInspiration } from '@redux/reducers/editor'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 
-const editorState = useSelector((state: any) => state.editor.editorState)
 const dispatch = useDispatch()
 const session = useSession()
+const router = useRouter()
+const editorState = useSelector((state: any) => state.editor.editorState)
 const mode = useSelector((state: any) => state.editor.pageState.mode)
+const firebaseState = editorState.FIREBASE_STATE
+const thumbnailURL = useSelector(
+  (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
+)
+
+const canvasAspectRatio = useCanvasUniformSize(editorState)
+
+const { cartID, count: cartCount } = useSelector((state: any) => state.cart)
+
+const {
+  onHideModal,
+  onShowModal,
+  onSetModalContent,
+  onSetModalTitle,
+  onSetModalFooter,
+  onSetModalSize,
+  onSetBackdrop,
+} = useModalHooks()
 
 const onImageDragActivated = (reset?: any) => {
   if (!editorState.refs.componentRef) return
@@ -101,9 +123,8 @@ export function dragElement(elmnt: any, cancel?: boolean) {
       console.log('curDiff', curDiff)
 
       let newScale =
-        (curDiff / 2) *
-          (firebaseInitialState.imagePos?.options?.scale?.value || 1) +
-        (firebaseInitialState.imagePos?.options?.scale?.value || 1)
+        (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
+        (firebaseState.imagePos?.options?.scale?.value || 1)
       console.log('newScale', newScale)
       if (
         editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
@@ -467,12 +488,10 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
 }
 
 export const onSubmit = async (data: any) => {
-  setShowEmailModal(false)
+  dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
   axios
     .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + editorState.projectID)
     .then((res: any) => {
-      setThumbnailURL(res.data.resurl)
-      setShowThumbnailModal(true)
       setFirebaseState('thumbnail', { data: res.data.resurl })
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
       addToCart(data.email)
@@ -481,7 +500,7 @@ export const onSubmit = async (data: any) => {
 
 export const createThumbnailModal = async () => {
   onShowModal()
-  setThumbnailURL('')
+  dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
   const headers = await getFirebaseToken()
   axios
     .get(
@@ -493,7 +512,6 @@ export const createThumbnailModal = async () => {
       headers
     )
     .then((res: any) => {
-      setThumbnailURL(res.data.resurl)
       setFirebaseState('thumbnail', { data: res.data.resurl })
       saveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
     })

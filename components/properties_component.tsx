@@ -17,9 +17,11 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '../styles/Editor.module.scss'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { addItemToCart } from '@redux/reducers/cart.slice'
 import { onCreateFinalInspiration } from '@redux/reducers/editor'
+import { ACTIONS_EDITOR } from '@redux/types'
+import { useSession } from '@providers/auth_provider'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -128,14 +130,23 @@ const PropertiesMobileComponent: React.FC<{
 }
 
 const ListFooter: React.FC<{}> = ({}) => {
+  const dispatch = useDispatch()
   const mode = useSelector((state: any) => state.editor.pageState.mode)
-  const propertiesFooterCallbacks = {
-    addToCart: mode === EDITOR_MODES.EDITOR ? addItemToCart : undefined,
-    saveForLater:
-      mode === EDITOR_MODES.EDITOR ? showEmailSignupModal : undefined,
+  const showEmailSignupModal = dispatch({
+    type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
+    payload: true,
+  })
+  const onShowInspirationPreviewModal = dispatch({
+    type: ACTIONS_EDITOR.SHOW_INSPIRATION_PREVIEW_MODAL,
+    payload: true,
+  })
+  const session = useSession()
+  const propertiesCallbacks = {
+    addToCart: addItemToCart,
+    saveForLater: showEmailSignupModal,
     seeInspirationPreview:
       mode === EDITOR_MODES.INSPIRATION_CREATOR && session
-        ? onShowInspirationPreview
+        ? onShowInspirationPreviewModal
         : undefined,
     createInspiration:
       mode === EDITOR_MODES.INSPIRATION_CREATOR && session
@@ -167,8 +178,8 @@ const ListFooter: React.FC<{}> = ({}) => {
 }
 
 const CreateInspirationButton: FC<{
-  seePreview: () => void
-  createInspiration: () => void
+  seePreview: any
+  createInspiration: any
 }> = ({ seePreview, createInspiration }) => {
   return (
     <>
@@ -179,16 +190,13 @@ const CreateInspirationButton: FC<{
       >
         See preview
       </div>
-      {/* <div className={styles.listFooter} onClick={createInspiration}>
-        Create inspiration
-      </div> */}
     </>
   )
 }
 
 const AddToCartButton: FC<{
-  saveForLaterCallback: Function
-  addToCart: Function
+  saveForLaterCallback: any
+  addToCart: any
 }> = ({ saveForLaterCallback, addToCart }) => {
   return (
     <>

@@ -47,8 +47,6 @@ export default function EditorPage({
     reset,
   } = useForm()
 
-  const cartID = useSelector((state: any) => state.cart.cartID)
-  const cartCount = useSelector((state: any) => state.cart.count)
   const editorState = useSelector((state: any) => state.editor.editorState)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
@@ -104,22 +102,8 @@ export default function EditorPage({
         <meta name="description" content="Your photos, your art" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <EditorComponent
-        editorState={editorState}
-        mode={
-          (router.query.projectID
-            ? (router.query.projectID as string).split('_')[1]
-            : router.query.id) as EditorMode
-        }
-        fromProject={fromCookie ? true : false}
-        dispatch={dispatch}
-        imageContainerRef={editorState.refs.imageContainerRef}
-        componentRef={editorState.refs.componentRef}
-      />
+      <EditorComponent />
       <PropertiesComponent />
-      {
-        //Thumbnail modal
-      }
       <Modal
         size="lg"
         aria-labelledby="contained-modal-title-vcenter"

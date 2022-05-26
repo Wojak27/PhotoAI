@@ -9,7 +9,6 @@ import ImageEditor from './image_editor'
 import { Slider } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
-import { ACTIONS } from '@reducers/reducers'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
@@ -21,8 +20,11 @@ import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
 import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
+import { ACTIONS_EDITOR } from '@redux/types'
+import { useDispatch, useSelector } from 'react-redux'
+import { stat } from 'fs'
 
-interface EditorProps {
+interface EditorPropsOLD {
   mode: EditorMode
   print?: boolean
   editorState?: any
@@ -35,18 +37,19 @@ interface EditorProps {
   imagePainterCallbacks?: ImagePainterCallbacks
 }
 
+interface EditorProps {
+  print?: boolean
+  editorPrintSettings?: any
+}
+
 const EditorComponent: React.FC<EditorProps> = ({
-  mode,
-  print,
-  editorState,
   editorPrintSettings,
-  fromProject,
-  dispatch,
-  imageContainerRef,
-  componentRef,
-  imageCallbacks,
-  imagePainterCallbacks,
+  print,
 }) => {
+  const dispatch = useDispatch()
+
+  const editorState = useSelector((state: any) => state.editor.editorState)
+
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(
     editorState,
     editorPrintSettings
@@ -83,12 +86,15 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
   useOutsideAlerter(editorState?.refs.canvasButtonsRef, () => {
-    dispatch({ type: ACTIONS.INACTIVATE_CANVAS_BUTTONS })
+    dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
 
   useEffect(() => {
     if (width && height && !print) {
-      dispatch({ type: ACTIONS.SET_WINDOW_RATIO, payload: height / width })
+      dispatch({
+        type: ACTIONS_EDITOR.SET_WINDOW_RATIO,
+        payload: height / width,
+      })
     }
   }, [width, height])
 
@@ -117,20 +123,7 @@ const EditorComponent: React.FC<EditorProps> = ({
           } ${editorState?.isLoading && styles.frameLoading}`}
           style={canvasStyle}
         >
-          <ImageEditor
-            mode={mode}
-            isStyle={false}
-            print={print}
-            onImageDropped={imageCallbacks?.onImageSelected}
-            editorState={editorState}
-            fromProject={fromProject}
-            editorPrintSettings={editorPrintSettings}
-            dispatch={dispatch}
-            isLoading={print ? false : editorState?.isLoading}
-            imageContainerRef={imageContainerRef}
-            componentRef={componentRef}
-            imagePainterCallbacks={imagePainterCallbacks}
-          />
+          <ImageEditor />
         </div>
         {
           // Only in editor mode

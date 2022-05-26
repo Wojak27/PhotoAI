@@ -8,6 +8,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 // Styles
 import css from '@styles/Canvas.module.scss'
 import cssText from '@styles/TheBird.module.scss'
+import { useSelector } from 'react-redux'
 
 interface CanvasProps {
   mode: EditorMode
@@ -22,18 +23,12 @@ interface CanvasProps {
   imagePainterCallbacks?: ImagePainterCallbacks
 }
 
-const Canvas: FC<CanvasProps> = ({
-  mode,
-  imageFile,
-  imgRef,
-  print,
-  parentRef,
-  editorState,
-  editorPrintSettings,
-  imageContainerRef,
-  componentRef,
-  imagePainterCallbacks,
-}) => {
+const Canvas: FC<{}> = ({}) => {
+  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorPrintSettings = useSelector(
+    (state: any) => state.editor.editorPrintSettings
+  )
+
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
     useCanvasUniformSize(editorState)
 
@@ -176,7 +171,9 @@ const Canvas: FC<CanvasProps> = ({
             <span>{descriptionText}</span>
           </div>
         </div>
-      ) : mode === EDITOR_MODES.EDITOR || EDITOR_MODES.INSPIRATION_CREATOR || EDITOR_MODES.INSPIRATION_CREATOR ? (
+      ) : mode === EDITOR_MODES.EDITOR ||
+        EDITOR_MODES.INSPIRATION_CREATOR ||
+        EDITOR_MODES.INSPIRATION_CREATOR ? (
         <div className={cssText.container}>
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${

@@ -28,20 +28,7 @@ interface ImageProps {
   imagePainterCallbacks?: ImagePainterCallbacks
 }
 
-const ImageEditor: React.FC<ImageProps> = ({
-  mode,
-  print,
-  isStyle,
-  onImageDropped,
-  isLoading,
-  editorState,
-  editorPrintSettings,
-  fromProject,
-  dispatch,
-  imageContainerRef,
-  componentRef,
-  imagePainterCallbacks,
-}) => {
+const ImageEditor: React.FC<{}> = ({}) => {
   const [newDrop, setNewDrop] = useState<boolean>(true)
   const [fileDropped, setFileDropped] = useState<boolean>(
     print ? true : fromProject ? fromProject : false
@@ -186,20 +173,7 @@ const ImageEditor: React.FC<ImageProps> = ({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          {containerRef.current && (
-            <Canvas
-              mode={mode}
-              imgRef={imgRef}
-              imageFile={image}
-              parentRef={containerRef}
-              editorState={editorState}
-              print={print}
-              editorPrintSettings={editorPrintSettings}
-              imageContainerRef={imageContainerRef}
-              componentRef={componentRef}
-              imagePainterCallbacks={imagePainterCallbacks}
-            />
-          )}
+          {containerRef.current && <Canvas />}
         </div>
       )}
       {fileDropped && !print && isLoading && (
