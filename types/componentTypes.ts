@@ -1,3 +1,4 @@
+import { FirebaseEditorStateType } from '@redux/types'
 import React from 'react'
 
 export type ButtonType =
@@ -19,25 +20,31 @@ export type EditorStateRefs = {
   componentRef: React.Ref<HTMLDivElement>
 }
 
-export type EditorState = {
+export type EditorStateType = {
+  projectID: string
   imageFile: File | undefined
   originalImageFile: File | undefined
-  imageDropped: boolean
-  projectID: string
-  isLoading: boolean
-  windowRatio: number
-  FIREBASE_STATE: any
-  isMoving: boolean
-  isMovingActive: boolean
-  isResizing: boolean
-  drawing: {
+  FIREBASE_STATE: FirebaseEditorStateType
+  canvasState: {
+    isLoading: boolean
+    imageDropped: boolean
+    windowRatio: number
+    isMoving: boolean
+    isMovingActive: boolean
+    isResizing: boolean
+  }
+  drawingState: {
     isDrawingActive: boolean
     isDrawing: boolean
     lineWidth: number
     lineColor: string
     lineOpacity: number
   }
-  refs: EditorStateRefs
+  callbacks: {
+    imageCALLBACKS: ImageCallbacks
+    imagePainterCALLBACKS: ImagePainterCallbacks
+  }
+  refs: EditorStateRefs | undefined
 }
 
 export type ImageCallbacks = {

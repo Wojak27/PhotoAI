@@ -5,7 +5,7 @@ import { ToastContainer } from 'react-toastify'
 
 // Local components
 import { EditorMode, ImagePainterCallbacks } from '@/types/componentTypes'
-import { ACTIONS } from '@reducers/reducers'
+import { ACTIONS_EDITOR } from '@redux/types'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { FaMagic } from 'react-icons/fa'
 import Canvas from './canvas'
@@ -13,7 +13,8 @@ import Canvas from './canvas'
 // Styles
 import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
-interface ImageProps {
+import { useSelector } from 'react-redux'
+interface ImagePropsOLD {
   mode: EditorMode
   print?: any
   isStyle?: boolean
@@ -28,10 +29,21 @@ interface ImageProps {
   imagePainterCallbacks?: ImagePainterCallbacks
 }
 
-const ImageEditor: React.FC<{}> = ({}) => {
+interface ImageProps {}
+
+const ImageEditor: React.FC<ImageProps> = ({}) => {
   const [newDrop, setNewDrop] = useState<boolean>(true)
+  let isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
+  let projectID = useSelector(
+    (state: any) => state.editor.editorState.projectID
+  )
+  let editorState = useSelector((state: any) => state.editor.editorState)
+  let editorPrintSettings = useSelector(
+    (state: any) => state.editor.editorPrintSettings
+  )
+
   const [fileDropped, setFileDropped] = useState<boolean>(
-    print ? true : fromProject ? fromProject : false
+    isPrint ? true : projectID ? projectID : false
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
   const [imageHover, setImageHover] = useState<boolean>(false)
@@ -54,7 +66,7 @@ const ImageEditor: React.FC<{}> = ({}) => {
     if (onImageDropped) {
       onImageDropped(file, URL.createObjectURL(file))
     }
-    dispatch({ type: ACTIONS.SET_IMAGE_DROPED })
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED })
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -79,7 +91,7 @@ const ImageEditor: React.FC<{}> = ({}) => {
       onImageDropped('')
     }
     setNewDrop(true)
-    dispatch({ type: ACTIONS.SET_IMAGE_REMOVED })
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_REMOVED })
   }
 
   function capitalizeFirstLetter(string: string) {
@@ -176,7 +188,7 @@ const ImageEditor: React.FC<{}> = ({}) => {
           {containerRef.current && <Canvas />}
         </div>
       )}
-      {fileDropped && !print && isLoading && (
+      {fileDropped && !isPrint && isLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {' '}
           <span
@@ -193,7 +205,7 @@ const ImageEditor: React.FC<{}> = ({}) => {
           </span>
         </div>
       )}
-      {!print && (
+      {!isPrint && (
         <ToastContainer
           position="top-center"
           autoClose={2000}

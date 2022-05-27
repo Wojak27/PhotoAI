@@ -20,7 +20,7 @@ import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
 import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { ACTIONS_EDITOR, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { stat } from 'fs'
 
@@ -47,7 +47,9 @@ const EditorComponent: React.FC<EditorProps> = ({
   print,
 }) => {
   const dispatch = useDispatch()
-
+  const imageCallbacks = useSelector(
+    (state: any) => state.editor.editorState.callbacks.imageCALLBACKS
+  )
   const editorState = useSelector((state: any) => state.editor.editorState)
 
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(
@@ -55,7 +57,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorPrintSettings
   )
   const isDesktop = useIsEditorDesktop(editorState, print)
-  const session = useSession()
+  const session: SessionType = useSession()
 
   const sliderColor = 'rgb(0, 149, 255)'
   const { width, height } = useWindowSize()

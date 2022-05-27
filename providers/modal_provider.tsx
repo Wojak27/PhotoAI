@@ -4,7 +4,7 @@ import { Modal } from 'react-bootstrap'
 type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
 type BackdropType = boolean | 'static'
 
-type ModalProviderType = {
+export type ModalProviderType = {
   onHideModal: () => void
   onShowModal: () => void
   onSetModalContent: (modalContent: React.ReactNode) => void
@@ -98,6 +98,6 @@ export const useModalHooks = () => {
   if (context === undefined) {
     throw new Error('signIn must be used within a AuthProvider')
   }
-  return {...context}
+  return { ...context }
 }
 export default ModalProvider

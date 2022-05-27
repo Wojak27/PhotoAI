@@ -1,4 +1,6 @@
-import { EditorMode, EditorState } from '@/types/componentTypes'
+import { EditorMode, EditorStateType } from '@/types/componentTypes'
+import { SessionCookieOptions } from 'firebase-admin/lib/auth/base-auth'
+import { User } from 'firebase/auth'
 
 export const ACTIONS_CART = {
   ADD_ITEM: 'CART/ADD_ITEM',
@@ -39,7 +41,7 @@ export const ACTIONS_EDITOR = {
   SHOW_INSPIRATION_PREVIEW_MODAL: 'EDITOR/SHOW_INSPIRATION_PREVIEW_MODAL',
 }
 
-export type CartType = {
+export type CartStateType = {
   count: number
   items: any
   cartID: string
@@ -49,6 +51,8 @@ export type InspirationsType = {
   currentLandingColumn: 'firstCol'
 }
 
+export type FirebaseEditorStateType = any
+
 export type EditorPageStateType = {
   mode: EditorMode
   saved: boolean
@@ -56,10 +60,13 @@ export type EditorPageStateType = {
   showEmailModal: boolean
   showInspirationPreviewModal: boolean
   isPrint: boolean
+  session: SessionType
 }
 
-export type EditorStateType = {
-  editorState: EditorState
+export type EditorReducerStateType = {
+  editorState: EditorStateType
   pageState: EditorPageStateType
-  editorPrintSettings: any
+  editorPrintSettings: FirebaseEditorStateType
 }
+
+export type SessionType = User | null | undefined

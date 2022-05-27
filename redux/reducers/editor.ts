@@ -1,7 +1,12 @@
-import { ACTIONS_EDITOR, EditorStateType } from '@redux/types'
+import {
+  ACTIONS_EDITOR,
+  EditorReducerStateType,
+  FirebaseEditorStateType,
+} from '@redux/types'
 import {
   EditorMode,
-  EditorState,
+  EditorStateRefs,
+  EditorStateType,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
 import { useRef } from 'react'
@@ -12,43 +17,51 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import axios from 'axios'
 import { useRouter } from 'next/router'
 import { ADMIN_BASE_PATH } from '@constants/admin'
-const getHooksValues = () => {
-  const refs = {
-    imagePainterRef: useRef<HTMLCanvasElement>(null),
-    canvasButtonsRef: useRef<HTMLDivElement>(null),
-    printRef: useRef<HTMLDivElement>(null),
-    ctxRef: useRef<CanvasRenderingContext2D>(null),
-    imageContainerRef: useRef<HTMLDivElement>(null),
-    componentRef: useRef<HTMLDivElement>(null),
-  }
+import {
+  handleImageDrop,
+  onImageDragActivated,
+  onImageResize,
+  onImageRotate,
+  onResetPosition,
+} from '@functions/editor_helper'
 
-  const session = useSession()
-  const router = useRouter()
-  return { refs, session, router }
-}
-
-const { refs, session, router } = getHooksValues()
-
-const initialState: EditorStateType = {
+const initialState: EditorReducerStateType = {
   editorState: {
-    imageDropped: false,
-    windowRatio: 1,
-    isLoading: false,
-    isMoving: false,
-    isMovingActive: false,
-    isResizing: false,
-    drawing: {
+    imageFile: undefined,
+    originalImageFile: undefined,
+    projectID: '',
+    canvasState: {
+      isLoading: false,
+      imageDropped: false,
+      windowRatio: 1,
+      isMoving: false,
+      isMovingActive: false,
+      isResizing: false,
+    },
+    drawingState: {
       isDrawingActive: false,
       isDrawing: false,
       lineWidth: 50,
       lineColor: '#ffffff',
       lineOpacity: 1,
     },
-    imageFile: undefined,
-    originalImageFile: undefined,
-    projectID: '',
-    refs: refs,
+    refs: undefined,
     FIREBASE_STATE: null,
+    callbacks: {
+      imageCALLBACKS: {
+        onImageRotate: onImageRotate,
+        onImageSelected: handleImageDrop,
+        onImageDragActivated: onImageDragActivated,
+        onImageResize: onImageResize,
+        onResetPosition: onResetPosition,
+      },
+      imagePainterCALLBACKS: {
+        onActivateDrawing: () => {},
+        onDraw: () => {},
+        onEndDrawing: () => {},
+        onStartDrawing: () => {},
+      },
+    },
   },
   pageState: {
     mode: 'bg',
@@ -57,6 +70,7 @@ const initialState: EditorStateType = {
     showEmailModal: false,
     showInspirationPreviewModal: false,
     isPrint: false,
+    session: undefined,
   },
   editorPrintSettings: null,
 }
@@ -151,7 +165,7 @@ export default function editorReducer(state = initialState, action: any) {
           isMovingActive: action.payload,
           isResizing: false,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
           },
@@ -166,7 +180,7 @@ export default function editorReducer(state = initialState, action: any) {
           isMoving: false,
           isMovingActive: false,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
           },
@@ -188,7 +202,7 @@ export default function editorReducer(state = initialState, action: any) {
           isMovingActive: false,
           isResizing: false,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
           },
@@ -204,7 +218,7 @@ export default function editorReducer(state = initialState, action: any) {
           isMovingActive: false,
           isResizing: false,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
           },
@@ -216,7 +230,7 @@ export default function editorReducer(state = initialState, action: any) {
         editorState: {
           ...state.editorState,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawing: action.payload,
           },
         },
@@ -230,7 +244,7 @@ export default function editorReducer(state = initialState, action: any) {
           isMovingActive: false,
           isResizing: false,
           drawing: {
-            ...state.editorState.drawing,
+            ...state.editorState.drawingState,
             isDrawingActive: action.payload,
           },
         },
@@ -243,7 +257,7 @@ export default function editorReducer(state = initialState, action: any) {
           refs: {
             ...state.editorState.refs,
             ctxRef: {
-              ...state.editorState.refs.ctxRef,
+              ...state.editorState?.refs?.ctxRef,
               current: action.payload,
             },
           },
@@ -283,7 +297,11 @@ export default function editorReducer(state = initialState, action: any) {
 
 // Thunk function
 export const initEditorSettings =
-  (fromCookie: string | boolean, firebaseState: EditorState) =>
+  (
+    fromCookie: string | boolean,
+    firebaseState: FirebaseEditorStateType,
+    refs: EditorStateRefs
+  ) =>
   async (dispatch: any) => {
     console.log('Redux from cookie: ', fromCookie)
     console.log('Redux editor State: ', firebaseState)
@@ -292,14 +310,16 @@ export const initEditorSettings =
       payload: {
         fromCookie: fromCookie,
         firebaseState: firebaseState,
+        refs: refs,
       },
     })
   }
 
 export const onCreateFinalInspiration: GenericPropsFunctionType =
-  () => async (dispatch: any, getState: any) => {
+  (router: any) => async (dispatch: any, getState: any) => {
     console.log('onCreateInspiration')
     console.log('Saving settings to firestore')
+    const session = getState().pageState.session
     const editorState = getState().editor.editorState
     const mode: EditorMode = getState().editor.pageState.mode
     const formData = new FormData()

@@ -1,8 +1,8 @@
-import { ACTIONS_CART, CartType } from '../types'
+import { ACTIONS_CART, CartStateType } from '../types'
 import axios from 'axios'
 import { BACKEND_PATH } from '@constants/routes'
 
-const initialState: CartType = { count: 0, items: {}, cartID: '' }
+const initialState: CartStateType = { count: 0, items: {}, cartID: '' }
 
 export default function cartReducer(state = initialState, action: any) {
   switch (action.type) {

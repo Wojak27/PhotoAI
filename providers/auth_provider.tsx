@@ -196,6 +196,7 @@ export const useSignOut = () => {
   return context.signOut
 }
 
+
 export const useSession = () => {
   const context = useContext(AuthContext)
   if (context === undefined) {

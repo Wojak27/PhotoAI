@@ -22,7 +22,6 @@ import { initEditorSettings } from '@redux/reducers/editor'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { useModalHooks } from '@providers/modal_provider'
 import {
   createProjectId,
   createThumbnailModal,
@@ -80,8 +79,17 @@ export default function EditorPage({
     createThumbnailModal()
   }
 
+  const refs = {
+    imagePainterRef: useRef<HTMLCanvasElement>(null),
+    canvasButtonsRef: useRef<HTMLDivElement>(null),
+    printRef: useRef<HTMLDivElement>(null),
+    ctxRef: useRef<CanvasRenderingContext2D>(null),
+    imageContainerRef: useRef<HTMLDivElement>(null),
+    componentRef: useRef<HTMLDivElement>(null),
+  }
+
   useEffect(() => {
-    dispatch(initEditorSettings(fromCookie, firebaseInitialState))
+    dispatch(initEditorSettings(fromCookie, firebaseInitialState, refs))
     if (fromCookie) {
       getOrigImageFromID()
       return
