@@ -5,7 +5,7 @@ import {
 } from '@redux/types'
 import {
   EditorMode,
-  EditorStateRefs,
+  EditorStateRefsType,
   EditorStateType,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
@@ -82,7 +82,10 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          imageDropped: action.payload.fromCookie ? true : false,
+          canvasState:{
+            ...state.editorState.canvasState,
+            imageDropped: action.payload.fromCookie ? true : false,
+          },
           projectID: action.payload.fromCookie
             ? action.payload.fromCookie
             : false,
@@ -99,7 +102,12 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
       return {
         ...state,
-        editorState: { ...state.editorState, imageDropped: true },
+        editorState: {
+          ...state.editorState,
+          imageDropped: true,
+          originalImageFile: action.payload,
+          imageFile: action.payload,
+        },
       }
     case ACTIONS_EDITOR.SET_IMAGE_REMOVED:
       return {
@@ -300,9 +308,9 @@ export const initEditorSettings =
   (
     fromCookie: string | boolean,
     firebaseState: FirebaseEditorStateType,
-    refs: EditorStateRefs
+    refs: EditorStateRefsType
   ) =>
-  async (dispatch: any) => {
+   (dispatch: any) => {
     console.log('Redux from cookie: ', fromCookie)
     console.log('Redux editor State: ', firebaseState)
     dispatch({

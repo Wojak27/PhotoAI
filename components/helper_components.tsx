@@ -95,7 +95,8 @@ export function generateEditorProperties(
   setFirebaseState: any,
   saveUserStateToFirebase: any,
   editorState: any,
-  onDropdownSelectionChange: Function
+  onDropdownSelectionChange: Function,
+  dispatch: any
 ) {
   let items: any = []
   for (const [key, value] of Object.entries(firebaseState) as any) {
@@ -116,11 +117,11 @@ export function generateEditorProperties(
                 value={value.checkbox.value}
                 text={value.checkbox.text}
                 onChange={() =>
-                  setFirebaseState(key, {
+                  dispatch(setFirebaseState(key, {
                     data: !value.checkbox.value,
                     checkbox: true,
                     sync: true,
-                  })
+                  }))
                 }
               />
             )}
@@ -133,7 +134,7 @@ export function generateEditorProperties(
                   <ImageHolder
                     imageUrl={'https://picsum.photos/100/100'}
                     onClick={() => {
-                      selectionOnClicked(key, child[0])
+                      dispatch(selectionOnClicked(key, child[0]))
                     }}
                     key={`${indexc}`}
                     selected={firebaseState[key].selected === child[0]}
@@ -167,7 +168,7 @@ export function generateEditorProperties(
                     <ImageHolder
                       imageUrl={'https://picsum.photos/100/100'}
                       onClick={() => {
-                        selectionOnClicked(key, child[0])
+                        dispatch(selectionOnClicked(key, child[0]))
                       }}
                       key={`${indexc}`}
                       selected={firebaseState[key].selected === child[0]}
@@ -178,8 +179,8 @@ export function generateEditorProperties(
                       key={`${indexc}`}
                       multiple={false}
                       handleChange={(e: any) => {
-                        dropOnChange(key, child[0], e)
-                        selectionOnClicked(key, child[0])
+                        dispatch(dropOnChange(key, child[0], e))
+                        dispatch(selectionOnClicked(key, child[0]))
                       }}
                       name="file"
                       types={['JPEG', 'JPG', 'PNG', 'GIF']}
@@ -207,17 +208,17 @@ export function generateEditorProperties(
                         key={`${indexc}`}
                         color={firebaseState[key]['options'][keyv].color}
                         onChange={(color: any) => {
-                          setFirebaseState(key, {
+                          dispatch(setFirebaseState(key, {
                             key2: keyv,
                             data: color,
                             value: true,
-                          })
+                          }))
                         }}
                         onClose={(color: string) => {
-                          saveUserStateToFirebase(
+                          dispatch(saveUserStateToFirebase(
                             editorState.projectID,
                             firebaseState
-                          )
+                          ))
                         }}
                       />
                       <span>{keyv}</span>
@@ -251,17 +252,17 @@ export function generateEditorProperties(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          setFirebaseState(key, {
+                          dispatch(setFirebaseState(key, {
                             key2: keyv,
                             data: e.target.value,
                             value: 'text',
-                          })
+                          }))
                         }}
                         onBlur={(e: any) => {
-                          saveUserStateToFirebase(
+                          dispatch(saveUserStateToFirebase(
                             editorState.projectID,
                             firebaseState
-                          )
+                          ))
                         }}
                       />
                     </div>
@@ -288,7 +289,7 @@ export function generateEditorProperties(
                       .text
                   }
                   onChange={(item: any) => {
-                    onDropdownSelectionChange(key, item)
+                    dispatch(onDropdownSelectionChange(key, item))
                   }}
                 >
                   {Object.keys(firebaseState[key].options).map(
@@ -325,17 +326,17 @@ export function generateEditorProperties(
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
                           console.log('data: ', e)
-                          setFirebaseState(key, {
+                          dispatch(setFirebaseState(key, {
                             key2: keyv,
                             data: e,
                             value: true,
-                          })
+                          }))
                         }}
                         onAfterChange={(e: any) => {
-                          saveUserStateToFirebase(
+                          dispatch(saveUserStateToFirebase(
                             editorState.projectID,
                             firebaseState
-                          )
+                          ))
                         }}
                         trackStyle={{
                           backgroundColor: valuev.color

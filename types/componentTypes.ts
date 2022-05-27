@@ -11,7 +11,7 @@ export type ButtonType =
   | 'light'
   | 'danger-light'
 
-export type EditorStateRefs = {
+export type EditorStateRefsType = {
   imagePainterRef: React.Ref<HTMLCanvasElement>
   canvasButtonsRef: React.Ref<HTMLDivElement>
   printRef: React.Ref<HTMLDivElement>
@@ -20,12 +20,7 @@ export type EditorStateRefs = {
   componentRef: React.Ref<HTMLDivElement>
 }
 
-export type EditorStateType = {
-  projectID: string
-  imageFile: File | undefined
-  originalImageFile: File | undefined
-  FIREBASE_STATE: FirebaseEditorStateType
-  canvasState: {
+export type CanvasStateType = {
     isLoading: boolean
     imageDropped: boolean
     windowRatio: number
@@ -33,18 +28,28 @@ export type EditorStateType = {
     isMovingActive: boolean
     isResizing: boolean
   }
-  drawingState: {
+
+export type DrawingStateType = {
     isDrawingActive: boolean
     isDrawing: boolean
     lineWidth: number
     lineColor: string
     lineOpacity: number
   }
+
+
+export type EditorStateType = {
+  projectID: string
+  imageFile: File | undefined
+  originalImageFile: File | undefined
+  FIREBASE_STATE: FirebaseEditorStateType
+  canvasState: CanvasStateType
+  drawingState: DrawingStateType
   callbacks: {
     imageCALLBACKS: ImageCallbacks
     imagePainterCALLBACKS: ImagePainterCallbacks
   }
-  refs: EditorStateRefs | undefined
+  refs: EditorStateRefsType | undefined
 }
 
 export type ImageCallbacks = {

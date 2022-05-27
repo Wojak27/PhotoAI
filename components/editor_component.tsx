@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import {
   EditorMode,
+  EditorStateRefsType,
+  EditorStateType,
   ImageCallbacks,
   ImagePainterCallbacks,
 } from '@/types/componentTypes'
@@ -50,8 +52,9 @@ const EditorComponent: React.FC<EditorProps> = ({
   const imageCallbacks = useSelector(
     (state: any) => state.editor.editorState.callbacks.imageCALLBACKS
   )
-  const editorState = useSelector((state: any) => state.editor.editorState)
-
+  const editorState:EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const editorRefs:EditorStateRefsType = useSelector((state: any) => state.editor.editorState.refs)
+  const isLoading = useSelector((state: any) => state.editor.pageState.isLoading)
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(
     editorState,
     editorPrintSettings
@@ -84,10 +87,9 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left != '0px' ||
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != '0px'
   const hasRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate
-  const isDrawingActive = editorState?.drawing.isDrawingActive
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
-  useOutsideAlerter(editorState?.refs.canvasButtonsRef, () => {
+  useOutsideAlerter(editorRefs.canvasButtonsRef, () => {
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
 
@@ -117,12 +119,12 @@ const EditorComponent: React.FC<EditorProps> = ({
     >
       <div
         className={`${styles.canvasContainer}`}
-        ref={editorState?.refs.printRef}
+        ref={editorRefs.printRef}
       >
         <div
           className={`${styles.canvas} ${print && styles.print} ${
-            (editorState?.imageDropped || print) && styles.active
-          } ${editorState?.isLoading && styles.frameLoading}`}
+            (editorState.canvasState.imageDropped || print) && styles.active
+          } ${isLoading && styles.frameLoading}`}
           style={canvasStyle}
         >
           <ImageEditor />
@@ -142,9 +144,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                 }}
               >
                 <div
-                  ref={editorState?.refs?.canvasButtonsRef}
+                  ref={editorRefs.canvasButtonsRef}
                   className={`${styles.popupButtonsRow} ${
-                    editorState?.imageDropped && styles.active
+                    editorState.canvasState.imageDropped && styles.active
                   }`}
                 >
                   {session && (
@@ -175,7 +177,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       </CanvasButton>
                     )}
                     {imageCallbacks &&
-                      !editorState.isResizing &&
+                      !editorState.canvasState.isResizing &&
                       isPointerMouse &&
                       hasResized && (
                         <CanvasButton
@@ -194,12 +196,12 @@ const EditorComponent: React.FC<EditorProps> = ({
                         isDesktop={isDesktop}
                         onClick={() => imageCallbacks.onImageResize(true)}
                         size={40}
-                        expand={editorState.isResizing}
+                        expand={editorState.canvasState.isResizing}
                         backgroundColor={
-                          editorState.isResizing ? 'rgb(0, 149, 255)' : 'white'
+                          editorState.canvasState.isResizing ? 'rgb(0, 149, 255)' : 'white'
                         }
                       >
-                        {editorState.isResizing && (
+                        {editorState.canvasState.isResizing && (
                           <div style={sliderContainerStyle}>
                             <Slider
                               vertical={isDesktop ? true : false}
@@ -230,12 +232,12 @@ const EditorComponent: React.FC<EditorProps> = ({
                         )}
                         <GiResize
                           size={23}
-                          color={editorState.isResizing ? 'white' : 'black'}
+                          color={editorState.canvasState.isResizing ? 'white' : 'black'}
                         />
                       </CanvasButton>
                     )}
                     {imageCallbacks &&
-                      editorState.isMovingActive &&
+                      editorState.canvasState.isMovingActive &&
                       ((!isPointerMouse && hasResized) ||
                         hasMoved ||
                         (isPointerMouse && hasMoved)) && (
@@ -259,13 +261,13 @@ const EditorComponent: React.FC<EditorProps> = ({
                         isDesktop={isDesktop}
                         onClick={() => imageCallbacks.onImageDragActivated()}
                         backgroundColor={
-                          editorState.isMovingActive && sliderColor
+                          editorState.canvasState.isMovingActive ? sliderColor : ""
                         }
                         size={40}
                       >
                         <BsArrowsMove
                           size={23}
-                          color={editorState.isMovingActive ? 'white' : 'black'}
+                          color={editorState.canvasState.isMovingActive ? 'white' : 'black'}
                         />
                       </CanvasButton>
                     )}

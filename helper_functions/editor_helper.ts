@@ -186,7 +186,7 @@ const updateImagePosition = (left: string, top: string) => (getState: any) => {
   )
 }
 
-const setFirebaseState =
+export const setFirebaseState =
   (
     key1: any,
     props: {
@@ -231,7 +231,7 @@ const setFirebaseState =
   }
 
 export const saveUserStateToFirebase =
-  (id: any, state: any, session: any) => async (getState: any) => {
+  (id: any, state: any, session: any) => async (dispatch:any,getState: any) => {
     const mode = getState().editor.pageState.mode
 
     console.log('Saving settings to firestore')
@@ -255,6 +255,7 @@ export const saveUserStateToFirebase =
       .post(url, formData, headers)
       .then((res) => {
         console.log('res', res)
+        dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: state })
       })
       .catch((err) => {
         console.log('err', err)
@@ -457,18 +458,14 @@ export const getServerSideContent =
     return response
   }
 
-export const escFunction = useCallback(
-  (event) => (dispatch: any) => {
-    if (event.key === 'Escape') {
-      dispatch({
-        type: ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS,
-        payload: false,
-      })
-    }
-  },
-  []
-)
-
+export const escFunction = (event:any) => (dispatch: any) => {
+  if (event.key === 'Escape') {
+    dispatch({
+      type: ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS,
+      payload: false,
+    })
+  }
+}
 export const notifyProcessingError = () =>
   toast('Something went wrong, try again', {
     position: 'top-right',
@@ -517,7 +514,7 @@ export const showInspirationPreviewModal =
   }
 
 export const selectionOnClicked =
-  (key: any, indexc: any) => async (getState: any) => {
+  (key: any, indexc: any) => async (dispatch:any,getState: any) => {
     // make a request to the backend to get the model inference
     const editorState = getState().editor.editorState
     const session: SessionType = getState().editor.pageState.session
@@ -525,11 +522,11 @@ export const selectionOnClicked =
     if (key === 'segmentation' || key === 'style') {
       await getServerSideContent(key, indexc)
     }
-    saveUserStateToFirebase(
+    dispatch(saveUserStateToFirebase(
       editorState.projectID,
       editorState.FIREBASE_STATE,
       session
-    )
+    ))
   }
 
 export const onSubmit = (data: any) => (dispatch: any, getState: any) => {

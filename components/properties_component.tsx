@@ -22,19 +22,26 @@ import { addItemToCart } from '@redux/reducers/cart.slice'
 import { onCreateFinalInspiration } from '@redux/reducers/editor'
 import { ACTIONS_EDITOR } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
+import { generateEditorProperties } from './helper_components'
+import { dropBackgroundOnChange, onDropdownSelectionChange, saveUserStateToFirebase, selectionOnClicked, setFirebaseState } from '@functions/editor_helper'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
-
-  const printRef = useSelector(
-    (state: any) => state.editor.editorState.refs.printRef
-  )
-  const items = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
-  )
+    const dispatch = useDispatch()
+  const editorState = useSelector((state: any) => state.editor.editorState)
+  const items = generateEditorProperties(
+          editorState.FIREBASE_STATE,
+          selectionOnClicked,
+          dropBackgroundOnChange,
+          setFirebaseState,
+          saveUserStateToFirebase,
+          editorState,
+          onDropdownSelectionChange,
+          dispatch
+        )
   const show = useSelector(
     (state: any) => state.editor.editorState.imageDropped
   )

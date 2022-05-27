@@ -63,7 +63,7 @@ export default function EditorPage({
   useEffect(() => {
     // Remove on drag listener
     if (
-      editorState.refs.componentRef.current &&
+      editorState.refs?.componentRef?.current &&
       editorState?.isMovingActive === false
     ) {
       dragElement(editorState.refs.componentRef.current, true)
@@ -76,7 +76,7 @@ export default function EditorPage({
 
   const onShowInspirationPreview: GenericPropsFunctionType = async () => {
     console.log('onShowInspirationPreview')
-    createThumbnailModal()
+    // createThumbnailModal()
   }
 
   const refs = {
@@ -97,6 +97,10 @@ export default function EditorPage({
 
     createProjectId()
   }, [])
+
+  if(!editorState.FIREBASE_STATE) {
+    return <div>Loading...</div>
+  }
 
   return (
     <div

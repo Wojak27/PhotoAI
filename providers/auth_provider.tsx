@@ -45,7 +45,6 @@ const AuthContext = createContext({} as AuthType)
 
 const AuthProvider = ({ children }: { children: any }) => {
   const router = useRouter()
-  const [auth, setAuth] = useState<Auth>()
   const [session, setSession] = useState<User | null | undefined>(undefined)
 
   const createFirebaseApp = () => {
@@ -61,19 +60,19 @@ const AuthProvider = ({ children }: { children: any }) => {
     }
   }
 
-  function getDB(): Firestore {
+  const getDB = (): Firestore => {
     createFirebaseApp()
     const d: Firestore = getFirestore()
     return d
   }
 
-  function getAuthentication() {
+  const getAuthentication = ():Auth => {
     createFirebaseApp()
     const a: Auth = getAuth()
     onAuthStateChanged(a, (user: any) => {
       if (user) {
-        setSession(user)
         console.log('User signed in:', user)
+        setSession(user)
       } else {
         setSession(null)
         console.log('User signed out')
@@ -101,7 +100,7 @@ const AuthProvider = ({ children }: { children: any }) => {
       : null
   }
 
-  async function signIn(): Promise<void> {
+  const signIn = async(): Promise<void> => {
     const auth = getAuthentication()
     if (!auth) {
       return
@@ -112,7 +111,7 @@ const AuthProvider = ({ children }: { children: any }) => {
     router.push('/signin')
   }
 
-  async function signOut(): Promise<void> {
+  const signOut = async() => {
     const auth = getAuthentication()
     if (!auth?.currentUser) {
       return
@@ -161,7 +160,6 @@ export const useAuth = (props?: AuthPropsType) => {
   }
   const auth = context.useAuth()
   return auth
-  
 }
 
 export const useFirestore = () => {
@@ -195,7 +193,6 @@ export const useSignOut = () => {
   }
   return context.signOut
 }
-
 
 export const useSession = () => {
   const context = useContext(AuthContext)
