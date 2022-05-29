@@ -1,6 +1,12 @@
-import { EditorMode, EditorStateType } from '@/types/componentTypes'
+import {
+  EditorMode,
+  EditorStateType,
+  GenericFunctionType,
+} from '@/types/componentTypes'
+import { BackdropType, ModalSizeType } from '@providers/modal_provider'
 import { SessionCookieOptions } from 'firebase-admin/lib/auth/base-auth'
 import { User } from 'firebase/auth'
+import React from 'react'
 
 export const ACTIONS_CART = {
   ADD_ITEM: 'CART/ADD_ITEM',
@@ -40,6 +46,8 @@ export const ACTIONS_EDITOR = {
   SHOW_INSPIRATION_PREVIEW_MODAL: 'EDITOR/SHOW_INSPIRATION_PREVIEW_MODAL',
   SET_IS_DESKTOP: 'EDITOR/SET_IS_DESKTOP',
   SET_SESSION: 'EDITOR/SET_SESSION',
+  SET_EDITOR_MODE: 'EDITOR/SET_EDITOR_MODE',
+  SET_CANVAS_PROPERTIES: 'EDITOR/SET_CANVAS_PROPERTIES',
 }
 
 export type CartStateType = {
@@ -71,3 +79,13 @@ export type EditorReducerStateType = {
 }
 
 export type SessionType = User | null | undefined
+
+export type ModalHooksType = {
+  onHideModal: GenericFunctionType
+  onShowModal: GenericFunctionType
+  onSetModalContent: (content: React.ReactNode) => void
+  onSetModalFooter: (content: React.ReactNode) => void
+  onSetModalTitle: (title: string) => void
+  onSetModalSize: (modalSize: ModalSizeType) => void
+  onSetBackdrop: (backdrop: BackdropType) => void
+}

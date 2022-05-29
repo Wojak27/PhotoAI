@@ -19,16 +19,20 @@ import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { addItemToCart } from '@redux/reducers/cart.slice'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
 import { generateEditorProperties } from '../../helper_components'
 import {
+  showInspirationModal,
   dropBackgroundOnChange,
   onDropdownSelectionChange,
   saveUserStateToFirebase,
   selectionOnClicked,
   setFirebaseState,
+  createInspirationModal,
 } from '@functions/editor_helper'
+import { GenericPropsFunctionType } from '@/types/componentTypes'
+import { useRouter } from 'next/router'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -146,11 +150,21 @@ const ListFooter: React.FC<{}> = ({}) => {
     type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
     payload: true,
   })
-  const onShowInspirationPreviewModal = dispatch({
-    type: ACTIONS_EDITOR.SHOW_INSPIRATION_PREVIEW_MODAL,
-    payload: true,
-  })
-  const session = useSession()
+  const canvasProperties = useSelector(
+    (state: any) => state.editor.editorState.canvasState.canvasProperties
+  )
+  const modalHooks: ModalHooksType = useSelector(
+    (state: any) => state.editor.editorState.hooks.modalHooks
+  )
+  const router = useRouter()
+  const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
+    console.log('onShowInspirationPreview')
+    createInspirationModal(router, modalHooks)
+    showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
+  }
+  const session = useSelector((state: any) => state.editor.pageState.session)
+  console.log('Session: ', session)
+  console.log('Editor mode:', mode)
   const propertiesCallbacks = {
     addToCart: addItemToCart,
     saveForLater: showEmailSignupModal,
@@ -164,7 +178,6 @@ const ListFooter: React.FC<{}> = ({}) => {
         : undefined,
   }
 
-  // const { data: session, status } = useSession()
   return (
     <>
       {mode === EDITOR_MODES.EDITOR && (
@@ -175,8 +188,7 @@ const ListFooter: React.FC<{}> = ({}) => {
       )}
       {
         // Only show the print button if the user is logged in
-        mode === EDITOR_MODES.INSPIRATION_CREATOR && (
-          // session &&
+        mode === EDITOR_MODES.INSPIRATION_CREATOR && session && (
           <CreateInspirationButton
             seePreview={propertiesCallbacks.seeInspirationPreview!}
             createInspiration={propertiesCallbacks.createInspiration!}

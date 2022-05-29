@@ -1,4 +1,5 @@
-import { FirebaseEditorStateType } from '@redux/types'
+import { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import { FirebaseEditorStateType, ModalHooksType } from '@redux/types'
 import React from 'react'
 
 export type ButtonType =
@@ -27,6 +28,7 @@ export type CanvasStateType = {
   isMoving: boolean
   isMovingActive: boolean
   isResizing: boolean
+  canvasProperties: CanvasUnits | undefined
 }
 
 export type DrawingStateType = {
@@ -47,6 +49,9 @@ export type EditorStateType = {
   callbacks: {
     canvasCALLBACKS: ImageCallbacks
     imagePainterCALLBACKS: ImagePainterCallbacks
+  }
+  hooks: {
+    modalHooks: ModalHooksType | undefined
   }
   refs: EditorStateRefsType | undefined
 }

@@ -505,7 +505,7 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
-export const showInspirationPreviewModal = (
+export const createInspirationModal = (
   router: any,
   modalHooks: ModalProviderType
 ) => {
@@ -514,6 +514,7 @@ export const showInspirationPreviewModal = (
   const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
   const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
+  console.log('Thumbnail:', thumbnailURL)
   if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
     InspirationInstructionModal(
       thumbnailURL,
@@ -580,7 +581,7 @@ export const onSubmit = (data: any) => {
     })
 }
 
-export const createThumbnailModal = async (
+export const showInspirationModal = async (
   canvasAspectRatio: number,
   modalHooks: ModalProviderType
 ) => {

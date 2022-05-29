@@ -22,14 +22,17 @@ import { initEditorSettings } from '@redux/reducers/editor.slice'
 import styles from '@styles/Editor.module.scss'
 import {
   createProjectId,
-  createThumbnailModal,
+  showInspirationModal,
   dragElement,
   escFunction,
   getOrigImageFromID,
   onSubmit,
 } from '@functions/editor_helper'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import { useModalHooks } from '@providers/modal_provider'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 
 export default function EditorPage({
   editorSettings: firebaseInitialState,
@@ -52,10 +55,18 @@ export default function EditorPage({
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
   const session = useSession()
+  const canvasProperties = useCanvasUniformSize(editorState)
 
   useEffect(() => {
     dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
   }, [session])
+
+  useEffect(() => {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_CANVAS_PROPERTIES,
+      payload: canvasProperties,
+    })
+  }, [canvasProperties.canvasAspectRatio])
 
   useEffect(() => {
     dispatch({ type: ACTIONS_EDITOR.SET_IS_DESKTOP, payload: isDesktop })
@@ -82,10 +93,7 @@ export default function EditorPage({
     setShowEmailModal(true)
   }
 
-  const onShowInspirationPreview: GenericPropsFunctionType = async () => {
-    console.log('onShowInspirationPreview')
-    // createThumbnailModal()
-  }
+  const modalHooks: ModalHooksType = useModalHooks()
 
   const refs = {
     imagePainterRef: useRef<HTMLCanvasElement>(null),
@@ -97,12 +105,15 @@ export default function EditorPage({
   }
 
   useEffect(() => {
-    initEditorSettings(fromCookie, firebaseInitialState, refs)
+    initEditorSettings(fromCookie, firebaseInitialState, refs, modalHooks)
     if (fromCookie) {
       getOrigImageFromID()
       return
     }
-
+    dispatch({
+      type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+      payload: EDITOR_MODES.INSPIRATION_CREATOR,
+    })
     createProjectId()
   }, [])
 

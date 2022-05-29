@@ -44,7 +44,9 @@ const InspirationInstructionModal = (
           alignContent: 'center',
         }}
       >
-        {thumbnailURL !== '' ? (
+        {thumbnailURL !== '' &&
+        thumbnailURL !== undefined &&
+        thumbnailURL !== null ? (
           <img
             src={thumbnailURL}
             style={{ height: '100%', width: '100%', objectFit: 'contain' }}

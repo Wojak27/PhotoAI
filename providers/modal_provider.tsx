@@ -1,8 +1,9 @@
+import { ModalHooksType } from '@redux/types'
 import React, { createContext, useContext, useState } from 'react'
 import { Modal } from 'react-bootstrap'
 
-type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
-type BackdropType = boolean | 'static'
+export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
+export type BackdropType = boolean | 'static'
 
 export type ModalProviderType = {
   onHideModal: () => void
@@ -93,7 +94,7 @@ function ModalProvider({
   )
 }
 
-export const useModalHooks = () => {
+export const useModalHooks = (): ModalHooksType => {
   const context = useContext(ModalContext)
   if (context === undefined) {
     throw new Error('signIn must be used within a AuthProvider')

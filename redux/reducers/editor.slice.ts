@@ -2,6 +2,7 @@ import {
   ACTIONS_EDITOR,
   EditorReducerStateType,
   FirebaseEditorStateType,
+  ModalHooksType,
 } from '@redux/types'
 import {
   EditorMode,
@@ -34,6 +35,7 @@ const initialState: EditorReducerStateType = {
       isMoving: false,
       isMovingActive: false,
       isResizing: false,
+      canvasProperties: undefined,
     },
     drawingState: {
       isDrawingActive: false,
@@ -41,6 +43,9 @@ const initialState: EditorReducerStateType = {
       lineWidth: 50,
       lineColor: '#ffffff',
       lineOpacity: 1,
+    },
+    hooks: {
+      modalHooks: undefined,
     },
     refs: undefined,
     FIREBASE_STATE: null,
@@ -83,6 +88,10 @@ export default function editorReducer(state = initialState, action: any) {
             ...state.editorState.canvasState,
             imageDropped: action.payload.fromCookie ? true : false,
           },
+          hooks: {
+            ...state.editorState.hooks,
+            modalHooks: action.payload.modalHooks,
+          },
           projectID: action.payload.fromCookie
             ? action.payload.fromCookie
             : false,
@@ -108,6 +117,17 @@ export default function editorReducer(state = initialState, action: any) {
           },
           originalImageFile: action.payload,
           imageFile: action.payload,
+        },
+      }
+    case ACTIONS_EDITOR.SET_CANVAS_PROPERTIES:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          canvasState: {
+            ...state.editorState.canvasState,
+            canvasProperties: action.payload,
+          },
         },
       }
     case ACTIONS_EDITOR.SET_IS_DESKTOP:
@@ -237,6 +257,14 @@ export default function editorReducer(state = initialState, action: any) {
           },
         },
       }
+    case ACTIONS_EDITOR.SET_EDITOR_MODE:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          mode: action.payload,
+        },
+      }
     case ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS:
       return {
         ...state,
@@ -352,7 +380,8 @@ export default function editorReducer(state = initialState, action: any) {
 export const initEditorSettings = (
   fromCookie: string | boolean,
   firebaseState: FirebaseEditorStateType,
-  refs: EditorStateRefsType
+  refs: EditorStateRefsType,
+  modalHooks: ModalHooksType
 ) => {
   const dispatch = store.dispatch
   console.log('Redux from cookie: ', fromCookie)
@@ -363,6 +392,7 @@ export const initEditorSettings = (
       fromCookie: fromCookie,
       firebaseState: firebaseState,
       refs: refs,
+      modalHooks: modalHooks,
     },
   })
 }
