@@ -1,7 +1,13 @@
 import { FC, RefObject } from 'react'
 
 // Local imports
-import { CanvasStateType, DrawingStateType, EditorStateRefsType, EditorStateType, ImagePainterCallbacks, type EditorMode } from '@/types/componentTypes'
+import {
+  CanvasStateType,
+  DrawingStateType,
+  EditorStateRefsType,
+  EditorStateType,
+  ImagePainterCallbacks,
+} from '@/types/componentTypes'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
 import { EDITOR_MODES } from '@constants/projectConstants'
 
@@ -11,87 +17,53 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 
-interface CanvasProps {
-  mode: EditorMode
-  imageFile: any
-  imgRef: any
-  print?: any
-  parentRef?: any
-  editorState?: any
-  editorPrintSettings?: any
-  imageContainerRef?: any
-  componentRef?: any
-  imagePainterCallbacks?: ImagePainterCallbacks
-}
-
 const Canvas: FC<{}> = ({}) => {
-  const editorState:EditorStateType = useSelector((state: any) => state.editor.editorState)
-  const canvasState:CanvasStateType = useSelector((state: any) => state.editor.editorState.canvasState)
-  const drawingState:DrawingStateType = useSelector((state: any) => state.editor.editorState.drawingState)
-  const pageState: EditorPageStateType = useSelector((state: any) => state.editor.pageState)
-  const imagePainterCallbacks: ImagePainterCallbacks = useSelector((state: any) => state.editor.editorState.imagePainterCallbacks)
+  const editorState: EditorStateType = useSelector(
+    (state: any) => state.editor.editorState
+  )
+  const canvasState: CanvasStateType = useSelector(
+    (state: any) => state.editor.editorState.canvasState
+  )
+  const drawingState: DrawingStateType = useSelector(
+    (state: any) => state.editor.editorState.drawingState
+  )
+  const pageState: EditorPageStateType = useSelector(
+    (state: any) => state.editor.pageState
+  )
+  const imagePainterCallbacks: ImagePainterCallbacks = useSelector(
+    (state: any) => state.editor.editorState.imagePainterCallbacks
+  )
   const editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
-  const editorRefs:EditorStateRefsType = useSelector((state: any) => state.editor.editorState.refs)
-    const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
+  const editorRefs: EditorStateRefsType = useSelector(
+    (state: any) => state.editor.editorState.refs
+  )
+  const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
     useCanvasUniformSize(editorState)
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)?.ranges?.options
-      ?.textSize?.value / 10 || DEFAULT_FONT_SIZE
+    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)?.ranges
+      ?.options?.textSize?.value / 10 || DEFAULT_FONT_SIZE
   const color = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     ?.colors?.options?.background?.color
-  const textColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    ?.colors?.options?.text?.color
-  const borderColor = (
+  const textColor = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).colors?.options?.border?.color
+  )?.colors?.options?.text?.color
   const sentenceText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).texts?.options?.text?.text
-  const titleText = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    ?.texts?.options?.title?.text
+  const titleText = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  )?.texts?.options?.title?.text
   const descriptionText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).texts?.options?.description?.text
-  const valueScale = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .imagePos?.options?.scale?.value
-  const rotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .position?.options?.rotate?.value
-  const contrast = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.contrast?.value
-  const blur = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.blur?.value
-  const grayscale = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.grayscale?.value
-  const hueRotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.hueRotate?.value
-  const invert = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.invert?.value
-  const sepia = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.sepia?.value
-  const opacity = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.opacity?.value
-  const brightness = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.brightness?.value
-  const saturate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.saturate?.value
-  const useDetection = (
+  const borderSize = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).detection?.options?.useDetection?.value
-  const borderSize = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .position?.options?.borderSize?.value
-  const segmenationMask = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).segmentation?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation
-      .selected
-  ]
-  const extraMask = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    ?.imagePos?.options?.eraser
+  ).position?.options?.borderSize?.value
   const backgroundImage = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).background?.options[
@@ -101,7 +73,8 @@ const Canvas: FC<{}> = ({}) => {
   const selectedStyleURL = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
+    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style
+      ?.selected
   ]
   const selectedStyle = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
@@ -113,7 +86,6 @@ const Canvas: FC<{}> = ({}) => {
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
   const imagePainterRef = editorState?.refs?.imagePainterRef
-  const isDrawingActive = editorState?.drawingState?.isDrawingActive
 
   const getImageforID = (): any => {
     if (!selectedStyleURL) return editorState.imageFile
@@ -198,19 +170,21 @@ const Canvas: FC<{}> = ({}) => {
                 onMouseUp={imagePainterCallbacks.onEndDrawing}
                 onMouseMove={imagePainterCallbacks.onDraw}
                 ref={imagePainterRef}
-                height={(editorRefs.imageContainerRef as RefObject<HTMLDivElement>)?.current?.clientHeight}
-                width={(editorRefs.imageContainerRef as RefObject<HTMLDivElement>)?.current?.clientWidth}
+                height={
+                  (editorRefs.imageContainerRef as RefObject<HTMLDivElement>)
+                    ?.current?.clientHeight
+                }
+                width={
+                  (editorRefs.imageContainerRef as RefObject<HTMLDivElement>)
+                    ?.current?.clientWidth
+                }
                 style={{
                   zIndex: '11',
                 }}
               />
             )}
-            <CanvasLayer >
-              <img
-                src={getImageforID()}
-                alt=""
-                className={cssText.img}
-              />
+            <CanvasLayer>
+              <img src={getImageforID()} alt="" className={cssText.img} />
             </CanvasLayer>
 
             {backgroundImage && (
@@ -233,7 +207,11 @@ const Canvas: FC<{}> = ({}) => {
         </div>
       ) : (
         <img
-          src={!isPrint ? editorState.imageFile : editorPrintSettings.style.options.none}
+          src={
+            !isPrint
+              ? editorState.imageFile
+              : editorPrintSettings.style.options.none
+          }
           alt=""
           className={cssText.img}
         />
@@ -242,92 +220,65 @@ const Canvas: FC<{}> = ({}) => {
   )
 }
 
-const CanvasLayer: FC<{children:any}> = ({children}): JSX.Element => {
-  const editorState:EditorStateType = useSelector((state: any) => state.editor.editorState)
-  const canvasState:CanvasStateType = useSelector((state: any) => state.editor.editorState.canvasState)
-  const drawingState:DrawingStateType = useSelector((state: any) => state.editor.editorState.drawingState)
-  const pageState: EditorPageStateType = useSelector((state: any) => state.editor.pageState)
-  const imagePainterCallbacks: ImagePainterCallbacks = useSelector((state: any) => state.editor.editorState.imagePainterCallbacks)
+const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
+  const editorState: EditorStateType = useSelector(
+    (state: any) => state.editor.editorState
+  )
+
   const editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  const editorRefs:EditorStateRefsType = useSelector((state: any) => state.editor.editorState.refs)
+  const editorRefs: EditorStateRefsType = useSelector(
+    (state: any) => state.editor.editorState.refs
+  )
 
-  const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
-    useCanvasUniformSize(editorState)
+  const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
 
-  const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).ranges?.options
-      ?.textSize?.value / 10
+    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).ranges
+      ?.options?.textSize?.value / 10
   const color = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .colors?.options?.background?.color
-  const textColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .colors?.options?.text?.color
-  const borderColor = (
+  const textColor = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).colors?.options?.border?.color
-  const sentenceText = (
+  ).colors?.options?.text?.color
+  const valueScale = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.text?.text
-  const titleText = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .texts?.options?.title?.text
-  const descriptionText = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.description?.text
-  const valueScale = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .imagePos?.options?.scale?.value
+  ).imagePos?.options?.scale?.value
   const rotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .position?.options?.rotate?.value
   const contrast = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.contrast?.value
   const blur = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.blur?.value
-  const grayscale = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.grayscale?.value
-  const hueRotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.hueRotate?.value
+  const grayscale = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).adjustments?.options?.grayscale?.value
+  const hueRotate = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).adjustments?.options?.hueRotate?.value
   const invert = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.invert?.value
   const sepia = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.sepia?.value
   const opacity = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.opacity?.value
-  const brightness = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.brightness?.value
+  const brightness = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).adjustments?.options?.brightness?.value
   const saturate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     .adjustments?.options?.saturate?.value
-  const useDetection = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).detection?.options?.useDetection?.value
-  const borderSize = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .position?.options?.borderSize?.value
   const segmenationMask = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).segmentation?.options[
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation
       .selected
   ]
-  const extraMask = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    ?.imagePos?.options?.eraser
-  const backgroundImage = (
+  const extraMask = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).background?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background
-      ?.selected
-  ]
-  const selectedStyleURL = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).style?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
-  ]
-  const selectedStyle = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).style?.selected
-  const originalColors = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).style?.checkbox?.value
+  )?.imagePos?.options?.eraser
+
   return (
     <div
       className={cssText.contentBg}

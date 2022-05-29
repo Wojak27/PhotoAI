@@ -8,7 +8,7 @@ import { Modal } from 'react-bootstrap'
 
 // Local imports
 import { ListItem, Button } from '@artsifai'
-import { removeItem, placeOrder } from '@redux/reducers/cart.slice'
+import { removeItemFromCart, placeOrder } from '@redux/reducers/cart.slice'
 
 // Styles
 import style from '@styles/Cart.module.scss'
@@ -43,7 +43,7 @@ const Cart: NextPage = () => {
 
   const handleDeleteItem = () => {
     setConfirmLoading(true)
-    dispatch(removeItem(currentItem))
+    removeItemFromCart(currentItem)
   }
 
   const handleCancel = () => {
@@ -56,7 +56,7 @@ const Cart: NextPage = () => {
   }
 
   const goToCheckout = () => {
-    dispatch(placeOrder())
+    placeOrder()
     // router.push(ROUTER_PATH.CHECKOUT);
   }
 
@@ -90,7 +90,10 @@ const Cart: NextPage = () => {
           <div className={style.empty}>
             <span className={style.emptyText}>
               Din kundvagn är tom{' '}
-              <Button type="light" onClick={() => router.push(ROUTER_PATH.HOME)}>
+              <Button
+                type="light"
+                onClick={() => router.push(ROUTER_PATH.HOME)}
+              >
                 <u>Till huvudsidan</u>
               </Button>
             </span>

@@ -7,7 +7,7 @@ import {
   ImagePainterCallbacks,
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
-import ImageEditor from './image_editor'
+import ImageEditor from './image_editor/image_editor'
 import { Slider } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
@@ -24,20 +24,6 @@ import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
 import { ACTIONS_EDITOR, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
-import { stat } from 'fs'
-
-interface EditorPropsOLD {
-  mode: EditorMode
-  print?: boolean
-  editorState?: any
-  editorPrintSettings?: any
-  fromProject?: boolean
-  dispatch?: any
-  imageContainerRef?: any
-  componentRef?: any
-  imageCallbacks?: ImageCallbacks
-  imagePainterCallbacks?: ImagePainterCallbacks
-}
 
 interface EditorProps {
   print?: boolean
@@ -49,12 +35,18 @@ const EditorComponent: React.FC<EditorProps> = ({
   print,
 }) => {
   const dispatch = useDispatch()
-  const imageCallbacks = useSelector(
-    (state: any) => state.editor.editorState.callbacks.imageCALLBACKS
+  const canvasCallbacks = useSelector(
+    (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
   )
-  const editorState:EditorStateType = useSelector((state: any) => state.editor.editorState)
-  const editorRefs:EditorStateRefsType = useSelector((state: any) => state.editor.editorState.refs)
-  const isLoading = useSelector((state: any) => state.editor.pageState.isLoading)
+  const editorState: EditorStateType = useSelector(
+    (state: any) => state.editor.editorState
+  )
+  const editorRefs: EditorStateRefsType = useSelector(
+    (state: any) => state.editor.editorState.refs
+  )
+  const isLoading = useSelector(
+    (state: any) => state.editor.pageState.isLoading
+  )
   const { canvasWidth, canvasHeight } = useCanvasUniformSize(
     editorState,
     editorPrintSettings
@@ -117,10 +109,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         paddingBottom: isDesktop ? '0px' : `60px`,
       }}
     >
-      <div
-        className={`${styles.canvasContainer}`}
-        ref={editorRefs.printRef}
-      >
+      <div className={`${styles.canvasContainer}`} ref={editorRefs.printRef}>
         <div
           className={`${styles.canvas} ${print && styles.print} ${
             (editorState.canvasState.imageDropped || print) && styles.active
@@ -159,7 +148,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     </CanvasButton>
                   )}
                   <div className={styles.popupButtonsRowSubContainer}>
-                    {imageCallbacks && (
+                    {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
                         size={40}
@@ -167,7 +156,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           hasRotated ? 'rgb(0, 149, 255)' : 'white'
                         }
                         onClick={() => {
-                          imageCallbacks.onImageRotate()
+                          canvasCallbacks.onCanvasRotate()
                         }}
                       >
                         <BiRotateLeft
@@ -176,7 +165,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         />
                       </CanvasButton>
                     )}
-                    {imageCallbacks &&
+                    {canvasCallbacks &&
                       !editorState.canvasState.isResizing &&
                       isPointerMouse &&
                       hasResized && (
@@ -185,20 +174,22 @@ const EditorComponent: React.FC<EditorProps> = ({
                           size={35}
                           backgroundColor={'red'}
                           onClick={() => {
-                            imageCallbacks.onImageResize(1)
+                            canvasCallbacks.onImageResize(1)
                           }}
                         >
                           <RiCloseCircleLine size={20} color={'white'} />
                         </CanvasButton>
                       )}
-                    {imageCallbacks && isPointerMouse && (
+                    {canvasCallbacks && isPointerMouse && (
                       <CanvasButton
                         isDesktop={isDesktop}
-                        onClick={() => imageCallbacks.onImageResize(true)}
+                        onClick={() => canvasCallbacks.onImageResize(true)}
                         size={40}
                         expand={editorState.canvasState.isResizing}
                         backgroundColor={
-                          editorState.canvasState.isResizing ? 'rgb(0, 149, 255)' : 'white'
+                          editorState.canvasState.isResizing
+                            ? 'rgb(0, 149, 255)'
+                            : 'white'
                         }
                       >
                         {editorState.canvasState.isResizing && (
@@ -222,7 +213,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                                   .scale.value
                               }
                               onChange={(value) => {
-                                imageCallbacks.onImageResize(value)
+                                canvasCallbacks.onImageResize(value)
                               }}
                               trackStyle={{
                                 backgroundColor: 'yellow',
@@ -232,12 +223,15 @@ const EditorComponent: React.FC<EditorProps> = ({
                         )}
                         <GiResize
                           size={23}
-                          color={editorState.canvasState.isResizing ? 'white' : 'black'}
+                          color={
+                            editorState.canvasState.isResizing
+                              ? 'white'
+                              : 'black'
+                          }
                         />
                       </CanvasButton>
                     )}
-                    {imageCallbacks &&
-                      editorState.canvasState.isMovingActive &&
+                    {canvasCallbacks &&
                       ((!isPointerMouse && hasResized) ||
                         hasMoved ||
                         (isPointerMouse && hasMoved)) && (
@@ -247,27 +241,33 @@ const EditorComponent: React.FC<EditorProps> = ({
                           backgroundColor={'red'}
                           onClick={() => {
                             if (isPointerMouse) {
-                              imageCallbacks.onImageDragActivated(true)
+                              canvasCallbacks.onImageDragActivated(true)
                               return
                             }
-                            imageCallbacks.onResetPosition()
+                            canvasCallbacks.onResetPosition()
                           }}
                         >
                           <RiCloseCircleLine size={20} color={'white'} />
                         </CanvasButton>
                       )}
-                    {imageCallbacks && (
+                    {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
-                        onClick={() => imageCallbacks.onImageDragActivated()}
+                        onClick={() => canvasCallbacks.onImageDragActivated()}
                         backgroundColor={
-                          editorState.canvasState.isMovingActive ? sliderColor : ""
+                          editorState.canvasState.isMovingActive
+                            ? sliderColor
+                            : ''
                         }
                         size={40}
                       >
                         <BsArrowsMove
                           size={23}
-                          color={editorState.canvasState.isMovingActive ? 'white' : 'black'}
+                          color={
+                            editorState.canvasState.isMovingActive
+                              ? 'white'
+                              : 'black'
+                          }
                         />
                       </CanvasButton>
                     )}

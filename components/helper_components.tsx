@@ -116,13 +116,15 @@ export function generateEditorProperties(
               <CheckboxHorizontal
                 value={value.checkbox.value}
                 text={value.checkbox.text}
-                onChange={() =>
-                  dispatch(setFirebaseState(key, {
-                    data: !value.checkbox.value,
-                    checkbox: true,
-                    sync: true,
-                  }))
-                }
+                onChange={() => {
+                  dispatch(
+                    setFirebaseState(key, {
+                      data: !value.checkbox.value,
+                      checkbox: true,
+                      sync: true,
+                    })
+                  )
+                }}
               />
             )}
             <FlexRow>
@@ -134,7 +136,8 @@ export function generateEditorProperties(
                   <ImageHolder
                     imageUrl={'https://picsum.photos/100/100'}
                     onClick={() => {
-                      dispatch(selectionOnClicked(key, child[0]))
+                      console.log('Image selected')
+                      selectionOnClicked(key, child[0])
                     }}
                     key={`${indexc}`}
                     selected={firebaseState[key].selected === child[0]}
@@ -208,17 +211,21 @@ export function generateEditorProperties(
                         key={`${indexc}`}
                         color={firebaseState[key]['options'][keyv].color}
                         onChange={(color: any) => {
-                          dispatch(setFirebaseState(key, {
-                            key2: keyv,
-                            data: color,
-                            value: true,
-                          }))
+                          dispatch(
+                            setFirebaseState(key, {
+                              key2: keyv,
+                              data: color,
+                              value: true,
+                            })
+                          )
                         }}
                         onClose={(color: string) => {
-                          dispatch(saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          ))
+                          dispatch(
+                            saveUserStateToFirebase(
+                              editorState.projectID,
+                              firebaseState
+                            )
+                          )
                         }}
                       />
                       <span>{keyv}</span>
@@ -252,17 +259,21 @@ export function generateEditorProperties(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          dispatch(setFirebaseState(key, {
-                            key2: keyv,
-                            data: e.target.value,
-                            value: 'text',
-                          }))
+                          dispatch(
+                            setFirebaseState(key, {
+                              key2: keyv,
+                              data: e.target.value,
+                              value: 'text',
+                            })
+                          )
                         }}
                         onBlur={(e: any) => {
-                          dispatch(saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          ))
+                          dispatch(
+                            saveUserStateToFirebase(
+                              editorState.projectID,
+                              firebaseState
+                            )
+                          )
                         }}
                       />
                     </div>
@@ -326,17 +337,21 @@ export function generateEditorProperties(
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
                           console.log('data: ', e)
-                          dispatch(setFirebaseState(key, {
-                            key2: keyv,
-                            data: e,
-                            value: true,
-                          }))
+                          dispatch(
+                            setFirebaseState(key, {
+                              key2: keyv,
+                              data: e,
+                              value: true,
+                            })
+                          )
                         }}
                         onAfterChange={(e: any) => {
-                          dispatch(saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          ))
+                          dispatch(
+                            saveUserStateToFirebase(
+                              editorState.projectID,
+                              firebaseState
+                            )
+                          )
                         }}
                         trackStyle={{
                           backgroundColor: valuev.color

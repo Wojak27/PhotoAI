@@ -6,7 +6,7 @@ import { doc, getDoc } from 'firebase/firestore'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps } from '@/types/componentTypes'
 import { FIREBASE_PATH } from '@constants/routes'
-import EditorPage from '@components/editor_page'
+import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 
@@ -29,7 +29,11 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   if (projectID) {
     // project exists, get it from firestore
-    docRef = doc(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION, projectID as string)
+    docRef = doc(
+      getDB(),
+      FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+      projectID as string
+    )
   } else {
     // project needst to be initiated
 

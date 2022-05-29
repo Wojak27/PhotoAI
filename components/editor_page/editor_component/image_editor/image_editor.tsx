@@ -1,68 +1,46 @@
-import { useRef, useState } from 'react'
-import { AiFillPicture } from 'react-icons/ai'
+import { FC, useRef, useState } from 'react'
 import { BsCloudArrowDownFill } from 'react-icons/bs'
 import { ToastContainer } from 'react-toastify'
 
 // Local components
-import { EditorMode, ImagePainterCallbacks } from '@/types/componentTypes'
 import { ACTIONS_EDITOR } from '@redux/types'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { FaMagic } from 'react-icons/fa'
-import Canvas from './canvas'
+import Canvas from './canvas/canvas'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-interface ImagePropsOLD {
-  mode: EditorMode
-  print?: any
-  isStyle?: boolean
-  onImageDropped?: Function
-  isLoading?: boolean
-  editorState?: any
-  editorPrintSettings?: any
-  fromProject?: boolean
-  dispatch?: any
-  imageContainerRef?: any
-  componentRef?: any
-  imagePainterCallbacks?: ImagePainterCallbacks
-}
+import { GenericFunctionType } from '@/types/componentTypes'
+import { handleImageDrop } from '@functions/editor_helper'
 
 interface ImageProps {}
 
 const ImageEditor: React.FC<ImageProps> = ({}) => {
   const dispatch = useDispatch()
-  const imageCallbacks = useSelector(
-    (state: any) => state.editor.editorState.callbacks.imageCallbacks
-  )
-  const [newDrop, setNewDrop] = useState<boolean>(true)
   let isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  let projectID = useSelector(
-    (state: any) => state.editor.editorState.projectID
-  )
   const editorState = useSelector((state: any) => state.editor.editorState)
-  const isLoading = useSelector((state: any) => state.editor.pageState.isLoading)
+  const isLoading = useSelector(
+    (state: any) => state.editor.pageState.isLoading
+  )
   let editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
 
-  const [fileDropped, setFileDropped] = useState<boolean>(
-    isPrint ? true : projectID ? projectID : false
+  const fileDropped = useSelector(
+    (state: any) => state.editor.editorState.canvasState.imageDropped
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
-  const { canvasWidth, canvasHeight, canvasUnit } = useCanvasUniformSize(
-    editorState,
-    editorPrintSettings
-  )
+  const { canvasUnit } = useCanvasUniformSize(editorState, editorPrintSettings)
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasMargin = 4
 
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    setFileDropped(true)
-    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
+    console.log('image dropped: ', file)
+    dispatch(handleImageDrop(file))
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -94,49 +72,13 @@ const ImageEditor: React.FC<ImageProps> = ({}) => {
       ref={containerRef}
     >
       {!fileDropped ? (
-        <div
-          className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
-          onDrop={onImageDrop}
-          onDragOver={(e: any) => e.preventDefault()}
-          onDragEnter={onDragEnter}
+        <DropArea
+          dragEnter={dragEnter}
+          onImageDrop={onImageDrop}
           onDragExit={onDragExit}
-          onDragLeave={onDragExit}
-        >
-          <input
-            type="file"
-            style={{
-              opacity: 0.0,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              bottom: 0,
-              right: 0,
-              width: '100%',
-              height: '100%',
-              cursor: 'pointer',
-            }}
-            onChange={onInputChange}
-          />
-          <span
-            style={{
-              display: 'grid',
-              placeItems: 'center',
-              justifyContent: 'center',
-              gap: '1em',
-              color: 'rgb(250,250,250)',
-            }}
-          >
-            {/* @ts-ignore */}
-            <BsCloudArrowDownFill
-              style={{ fontSize: '4em', color: 'rgb(250,250,250)' }}
-            />
-            {dragEnter ? (
-              <span>Drop the image here</span>
-            ) : (
-              <span>Drag and drop the image here</span>
-            )}
-          </span>
-        </div>
+          onDragEnter={onDragEnter}
+          onInputChange={onInputChange}
+        />
       ) : (
         <div
           className={`${css.imageContainer}`}
@@ -177,6 +119,58 @@ const ImageEditor: React.FC<ImageProps> = ({}) => {
           draggable
         />
       )}
+    </div>
+  )
+}
+
+type DropAreaProps = {
+  dragEnter: boolean
+  onImageDrop: GenericFunctionType
+  onDragExit: GenericFunctionType
+  onDragEnter: GenericFunctionType
+  onInputChange: GenericFunctionType
+}
+
+const DropArea: FC<DropAreaProps> = ({
+  dragEnter,
+  onImageDrop,
+  onDragExit,
+  onDragEnter,
+  onInputChange,
+}) => {
+  return (
+    <div
+      className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
+      onDrop={onImageDrop}
+      onDragOver={(e: any) => e.preventDefault()}
+      onDragEnter={onDragEnter}
+      onDragExit={onDragExit}
+      onDragLeave={onDragExit}
+    >
+      <input
+        type="file"
+        className={styles.imageDropInput}
+        onChange={onInputChange}
+      />
+      <span
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          justifyContent: 'center',
+          gap: '1em',
+          color: 'rgb(250,250,250)',
+        }}
+      >
+        {/* @ts-ignore */}
+        <BsCloudArrowDownFill
+          style={{ fontSize: '4em', color: 'rgb(250,250,250)' }}
+        />
+        {dragEnter ? (
+          <span>Drop the image here</span>
+        ) : (
+          <span>Drag and drop the image here</span>
+        )}
+      </span>
     </div>
   )
 }

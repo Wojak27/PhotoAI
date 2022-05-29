@@ -7,7 +7,7 @@ import Protected from '@admin-components/protected'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { FIREBASE_PATH } from '@constants/routes'
 import { EditorProps } from '@/types/componentTypes'
-import EditorPage from '@components/editor_page'
+import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
@@ -17,7 +17,7 @@ function all_inspirations(props: EditorProps) {
   const session = useSession()
   return (
     <Protected>
-      <EditorPage {...props} session={session} inspirationCreator={true} />
+      <EditorPage {...props} inspirationCreator={true} />
     </Protected>
   )
 }

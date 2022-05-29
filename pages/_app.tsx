@@ -12,7 +12,7 @@ import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
 // Local imports
-import Layout from '@components/page_layout'
+import Layout from '@components/page_layout/page_layout'
 import store from '@redux/store'
 
 // Styles

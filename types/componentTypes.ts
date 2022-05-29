@@ -21,22 +21,21 @@ export type EditorStateRefsType = {
 }
 
 export type CanvasStateType = {
-    isLoading: boolean
-    imageDropped: boolean
-    windowRatio: number
-    isMoving: boolean
-    isMovingActive: boolean
-    isResizing: boolean
-  }
+  isLoading: boolean
+  imageDropped: boolean
+  windowRatio: number
+  isMoving: boolean
+  isMovingActive: boolean
+  isResizing: boolean
+}
 
 export type DrawingStateType = {
-    isDrawingActive: boolean
-    isDrawing: boolean
-    lineWidth: number
-    lineColor: string
-    lineOpacity: number
-  }
-
+  isDrawingActive: boolean
+  isDrawing: boolean
+  lineWidth: number
+  lineColor: string
+  lineOpacity: number
+}
 
 export type EditorStateType = {
   projectID: string
@@ -46,15 +45,15 @@ export type EditorStateType = {
   canvasState: CanvasStateType
   drawingState: DrawingStateType
   callbacks: {
-    imageCALLBACKS: ImageCallbacks
+    canvasCALLBACKS: ImageCallbacks
     imagePainterCALLBACKS: ImagePainterCallbacks
   }
   refs: EditorStateRefsType | undefined
 }
 
 export type ImageCallbacks = {
-  onImageRotate: () => void
-  onImageSelected: (e: string) => void
+  onCanvasRotate: () => void
+  onImageSelected: (e: File) => void
   onImageDragActivated: (reset?: any) => void
   onImageResize: (value: number | boolean) => void
   onResetPosition: () => void
@@ -79,7 +78,6 @@ export type EditorProps = {
   fromCookie: boolean | string
   mode: EditorMode
   messages: any
-  session: any | null
   inspirationCreator: boolean | undefined
 }
 

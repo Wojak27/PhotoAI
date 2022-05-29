@@ -6,8 +6,8 @@ import Head from 'next/head'
 
 // Local imports
 import { fetchCartItems } from '@redux/reducers/cart.slice'
-import Navbar from './navbar'
-import Footer from './footer'
+import Navbar from './foot_head/navbar'
+import Footer from './foot_head/footer'
 
 const Layout: React.FC<{ children: any }> = ({ children }) => {
   const cartID = useSelector((state: any) => state.cart.cartID)
@@ -21,7 +21,7 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
     } else if (!cartID && cookies['cart']) {
       // When the user opens the website for the first time and the cookie exists,
       // we need to fetch the cart items from the cookie
-      dispatch(fetchCartItems(cookies['cart']))
+      fetchCartItems(cookies['cart'])
     } else if (cartID && !cookies['cart']) {
       if (cartID != cookies['cart']) {
         // If the cookie cartID and cartID are different, override the cookie

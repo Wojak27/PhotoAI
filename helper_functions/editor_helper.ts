@@ -3,7 +3,6 @@ import { ADMIN_BASE_PATH } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import { useSession } from '@providers/auth_provider'
 import { addItemToCart, createCart } from '@redux/reducers/cart.slice'
 import {
   ACTIONS_EDITOR,
@@ -11,168 +10,166 @@ import {
   SessionType,
 } from '@redux/types'
 import axios from 'axios'
-import { useRouter } from 'next/router'
-import { useCallback } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
 import { loadImage } from './functions'
-import { onCreateFinalInspiration } from '@redux/reducers/editor'
+import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { EditorMode, EditorStateType } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
+import store from '@redux/store'
 
-export const onImageDragActivated =
-  (reset?: any) => (dispatch: any, getState: any) => {
-    const editorState = getState().editorState
-    if (!editorState.refs.componentRef) return
-    if (editorState.isMovingActive && editorState.refs.componentRef.current) {
-      if (reset) {
-        updateImagePosition('0px', '0px')
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
-        dragElement(editorState.refs.componentRef.current, true)
-        return
-      }
-      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
+export const onImageDragActivated = (reset?: any) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const editorState = getState().editor.editorState
+  if (!editorState.refs.componentRef) return
+  if (editorState.isMovingActive && editorState.refs.componentRef.current) {
+    if (reset) {
+      updateImagePosition('0px', '0px')
+      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
       dragElement(editorState.refs.componentRef.current, true)
-    } else {
-      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
-      dragElement(editorState.refs.componentRef.current)
-    }
-  }
-
-export const dragElement =
-  (elmnt: any, cancel?: boolean) => (dispatch: any, getState: any) => {
-    const editorState: EditorStateType = getState().editor.editorState
-    const firebaseState: FirebaseEditorStateType =
-      getState().editorState.FIREBASE_STATE
-    const onTouchStartEvent = (e: any) => {
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      dragMouseDown(e)
-    }
-    if (cancel) {
-      elmnt.onmousedown = () => {}
-      elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
       return
     }
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
+    dragElement(editorState.refs.componentRef.current, true)
+  } else {
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
+    dragElement(editorState.refs.componentRef.current)
+  }
+}
 
-    var pos1 = 0,
-      pos2 = 0,
-      pos3 = 0,
-      pos4 = 0
-    elmnt.onmousedown = dragMouseDown
-    let evCache = new Array()
-    elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
+export const dragElement = (elmnt: any, cancel?: boolean) => {
+  const getState: any = store.getState
+  const dispatch = store.dispatch
+  const editorState: EditorStateType = getState().editor.editorState
+  const firebaseState: FirebaseEditorStateType =
+    getState().editor.editorState.FIREBASE_STATE
+  const onTouchStartEvent = (e: any) => {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    dragMouseDown(e)
+  }
+  if (cancel) {
+    elmnt.onmousedown = () => {}
+    elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
+    return
+  }
 
-    function dragMouseDown(e: any) {
-      console.log('dragMouseDown')
-      evCache.push(e)
-      e = e || window.event
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      // get the mouse cursor position at startup:
-      pos3 = e.clientX
-      pos4 = e.clientY
-      document.onmouseup = closeDragElement
-      document.ontouchend = closeDragElement
-      // call a function whenever the cursor moves:
-      document.onmousemove = elementDrag
-      document.ontouchmove = elementPinch
+  var pos1 = 0,
+    pos2 = 0,
+    pos3 = 0,
+    pos4 = 0
+  elmnt.onmousedown = dragMouseDown
+  let evCache = new Array()
+  elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
 
-      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: true })
+  function dragMouseDown(e: any) {
+    console.log('dragMouseDown')
+    evCache.push(e)
+    e = e || window.event
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    // get the mouse cursor position at startup:
+    pos3 = e.clientX
+    pos4 = e.clientY
+    document.onmouseup = closeDragElement
+    document.ontouchend = closeDragElement
+    // call a function whenever the cursor moves:
+    document.onmousemove = elementDrag
+    document.ontouchmove = elementPinch
+
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: true })
+  }
+
+  function elementPinch(ev: any) {
+    console.log('elementPinch')
+    ev = ev || window.event
+    ev.preventDefault()
+    ev.stopImmediatePropagation()
+    // get the mouse cursor position at startup:
+    console.log('cache', evCache)
+    // Find this event in the cache and update its record with this event
+    for (var i = 0; i < evCache.length; i++) {
+      if (ev.pointerId == evCache[i].pointerId) {
+        evCache[i] = ev
+        break
+      }
     }
 
-    function elementPinch(ev: any) {
-      console.log('elementPinch')
-      ev = ev || window.event
-      ev.preventDefault()
-      ev.stopImmediatePropagation()
-      // get the mouse cursor position at startup:
-      console.log('cache', evCache)
-      // Find this event in the cache and update its record with this event
-      for (var i = 0; i < evCache.length; i++) {
-        if (ev.pointerId == evCache[i].pointerId) {
-          evCache[i] = ev
-          break
-        }
-      }
+    // If two pointers are down, check for pinch gestures
+    if (evCache.length == 2) {
+      // Calculate the distance between the two pointers
+      const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
+      const bOld = evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
+      const cOld = Math.sqrt(aOld * aOld + bOld * bOld)
+      const aNew = evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
+      const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
+      const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
+      const curDiff = (cOld - cNew) / (cOld + cNew)
+      console.log('curDiff', curDiff)
 
-      // If two pointers are down, check for pinch gestures
-      if (evCache.length == 2) {
-        // Calculate the distance between the two pointers
-        const aOld =
-          evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
-        const bOld =
-          evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
-        const cOld = Math.sqrt(aOld * aOld + bOld * bOld)
-        const aNew =
-          evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
-        const bNew =
-          evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
-        const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
-        const curDiff = (cOld - cNew) / (cOld + cNew)
-        console.log('curDiff', curDiff)
-
-        let newScale =
-          (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
-          (firebaseState.imagePos?.options?.scale?.value || 1)
-        console.log('newScale', newScale)
-        if (
-          editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
-          newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
-        ) {
-          onImageResize(newScale)
-        } else {
-          newScale =
-            editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale
-              ? editorState.FIREBASE_STATE.imagePos.options.scale.min
-              : editorState.FIREBASE_STATE.imagePos.options.scale.max
-        }
+      let newScale =
+        (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
+        (firebaseState.imagePos?.options?.scale?.value || 1)
+      console.log('newScale', newScale)
+      if (
+        editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
+        newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
+      ) {
+        onImageResize(newScale)
       } else {
-        elementDrag(ev)
+        newScale =
+          editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale
+            ? editorState.FIREBASE_STATE.imagePos.options.scale.min
+            : editorState.FIREBASE_STATE.imagePos.options.scale.max
       }
-    }
-
-    function elementDrag(e: any) {
-      e = e || window.event
-      let imageElementRef = // @ts-ignore
-        editorState.refs?.imageContainerRef?.current as HTMLDivElement
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      // calculate the new cursor position:
-      if (e.type === 'touchmove') {
-        pos1 = pos3 - e.touches[0].clientX
-        pos2 = pos4 - e.touches[0].clientY
-        pos3 = e.touches[0].clientX
-        pos4 = e.touches[0].clientY
-      } else {
-        pos1 = pos3 - e.clientX
-        pos2 = pos4 - e.clientY
-        pos3 = e.clientX
-        pos4 = e.clientY
-      }
-      // set the element's new position:
-      if (imageElementRef) {
-        imageElementRef.style.top = imageElementRef.offsetTop - pos2 + 'px'
-        imageElementRef.style.left = imageElementRef.offsetLeft - pos1 + 'px'
-      }
-    }
-
-    function closeDragElement() {
-      // stop moving when mouse button is released:
-      // @ts-ignore
-      let imageElementRef = editorState.refs?.imageContainerRef?.current
-      document.onmouseup = null
-      document.onmousemove = null
-      document.ontouchend = null
-      document.ontouchmove = null
-      evCache = new Array()
-      updateImagePosition(imageElementRef.style.left, imageElementRef.style.top)
-      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
+    } else {
+      elementDrag(ev)
     }
   }
 
-const updateImagePosition = (left: string, top: string) => (getState: any) => {
+  function elementDrag(e: any) {
+    e = e || window.event
+    let imageElementRef = // @ts-ignore
+      editorState.refs?.imageContainerRef?.current as HTMLDivElement
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    // calculate the new cursor position:
+    if (e.type === 'touchmove') {
+      pos1 = pos3 - e.touches[0].clientX
+      pos2 = pos4 - e.touches[0].clientY
+      pos3 = e.touches[0].clientX
+      pos4 = e.touches[0].clientY
+    } else {
+      pos1 = pos3 - e.clientX
+      pos2 = pos4 - e.clientY
+      pos3 = e.clientX
+      pos4 = e.clientY
+    }
+    // set the element's new position:
+    if (imageElementRef) {
+      imageElementRef.style.top = imageElementRef.offsetTop - pos2 + 'px'
+      imageElementRef.style.left = imageElementRef.offsetLeft - pos1 + 'px'
+    }
+  }
+
+  function closeDragElement() {
+    // stop moving when mouse button is released:
+    // @ts-ignore
+    let imageElementRef = editorState.refs?.imageContainerRef?.current
+    document.onmouseup = null
+    document.onmousemove = null
+    document.ontouchend = null
+    document.ontouchmove = null
+    evCache = new Array()
+    updateImagePosition(imageElementRef.style.left, imageElementRef.style.top)
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
+  }
+}
+
+const updateImagePosition = (left: string, top: string) => {
+  const getState: Function = store.getState
   const editorState = getState().editor.editorState
+  const session = getState().editor.pageState.session
   setFirebaseState('imagePos', { key2: 'position', data: top, value: 'top' })
   setFirebaseState('imagePos', {
     key2: 'position',
@@ -182,123 +179,131 @@ const updateImagePosition = (left: string, top: string) => (getState: any) => {
   saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
-    getState().pageState.session
+    session
   )
 }
 
-export const setFirebaseState =
-  (
-    key1: any,
-    props: {
-      key2?: any
-      data: any
-      selected?: boolean
-      value?: boolean | string
-      checkbox?: boolean
-      sync?: boolean
-    }
-  ) =>
-  (dispatch: any, getState: any) => {
-    const editorState = getState().editor.editorState
-    const session: SessionType = getState().editor.pageState.session
-    console.log('props, data', props.data)
-    let temp = Object.assign({}, editorState.FIREBASE_STATE)
-    if (props.key2 && props.value) {
-      if (typeof props.value === 'string') {
-        temp[key1].options[props.key2][props.value] = props.data
-      } else {
-        console.log('Correct')
-        temp[key1].options[props.key2].value = props.data
-      }
-    } else if (props.key2) {
-      temp[key1].options[props.key2] = props.data
-    } else if (props.selected) {
-      temp[key1].selected = props.data
-    } else if (props.checkbox) {
-      temp[key1].checkbox.value = props.data
+export const setFirebaseState = (
+  key1: any,
+  props: {
+    key2?: any
+    data: any
+    selected?: boolean
+    value?: boolean | string
+    checkbox?: boolean
+    sync?: boolean
+  }
+) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const editorState = getState().editor.editorState
+  const session: SessionType = getState().editor.pageState.session
+  console.log('props, data', props.data)
+  let temp = Object.assign({}, editorState.FIREBASE_STATE)
+  if (props.key2 && props.value) {
+    if (typeof props.value === 'string') {
+      temp[key1].options[props.key2][props.value] = props.data
     } else {
-      temp[key1] = props.data
+      console.log('Correct')
+      temp[key1].options[props.key2].value = props.data
     }
-    console.log('incorrect')
-    dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
-    if (props.sync) {
-      saveUserStateToFirebase(
-        editorState.projectID,
-        editorState.FIREBASE_STATE,
-        session
-      )
-    }
+  } else if (props.key2) {
+    temp[key1].options[props.key2] = props.data
+  } else if (props.selected) {
+    temp[key1].selected = props.data
+  } else if (props.checkbox) {
+    temp[key1].checkbox.value = props.data
+  } else {
+    temp[key1] = props.data
   }
-
-export const saveUserStateToFirebase =
-  (id: any, state: any, session: any) => async (dispatch:any,getState: any) => {
-    const mode = getState().editor.pageState.mode
-
-    console.log('Saving settings to firestore')
-    const formData = new FormData()
-    formData.append('editorSettings', JSON.stringify(state))
-    const url =
-      session && mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
-        : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
-    console.log('url', url)
-    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-      const token = await getFirebaseToken()
-      token.headers = {
-        ...token.headers,
-        'Content-Type': 'multipart/form-data',
-      }
-      headers = token
-    }
-    axios
-      .post(url, formData, headers)
-      .then((res) => {
-        console.log('res', res)
-        dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: state })
-      })
-      .catch((err) => {
-        console.log('err', err)
-      })
-  }
-
-export const getOrigImageFromID =
-  () => async (dispatch: any, getState: any) => {
-    const editorState = getState().editor.editorState
-    const response = await fetch(
-      editorState.FIREBASE_STATE['style'].options['none']
+  console.log('incorrect')
+  dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
+  if (props.sync) {
+    saveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      session
     )
-    // here image is url/location of image
-    const blob = await response.blob()
-    const file = new File([blob], 'image.jpg', { type: blob.type })
-    dispatch({ type: ACTIONS_EDITOR.SET_ORIGINAL_IMAGE_FILE, payload: file })
   }
+}
 
-export const onImageResize =
-  (value: number | boolean, save?: boolean) =>
-  (dispatch: any, getState: any) => {
-    const editorState = getState().editor.editorState
-    const session = getState().editor.pageState.session
-    if (value === true) {
-      dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
-      return
+export const saveUserStateToFirebase = async (
+  id: any,
+  state: any,
+  session: any
+) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const mode = getState().editor.pageState.mode
+
+  console.log('Saving settings to firestore')
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(state))
+  const url =
+    session && mode === EDITOR_MODES.INSPIRATION_CREATOR
+      ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
+      : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+  console.log('url', url)
+  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+    const token = await getFirebaseToken()
+    token.headers = {
+      ...token.headers,
+      'Content-Type': 'multipart/form-data',
     }
-    setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
-    if (save) {
-      saveUserStateToFirebase(
-        editorState.projectID,
-        editorState.FIREBASE_STATE,
-        session
-      )
-    }
+    headers = token
   }
+  axios
+    .post(url, formData, headers)
+    .then((res) => {
+      console.log('res', res)
+      dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: state })
+    })
+    .catch((err) => {
+      console.log('err', err)
+    })
+}
+
+export const getOrigImageFromID = async () => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const editorState = getState().editor.editorState
+  const response = await fetch(
+    editorState.FIREBASE_STATE['style'].options['none']
+  )
+  // here image is url/location of image
+  const blob = await response.blob()
+  const file = new File([blob], 'image.jpg', { type: blob.type })
+  dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
+}
+
+export const onImageResize = (value: number | boolean, save?: boolean) => {
+  const getState: any = store.getState
+  const dispatch = store.dispatch
+  const editorState = getState().editor.editorState
+  const session = getState().editor.pageState.session
+  if (value === true) {
+    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
+    return
+  }
+  setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
+  if (save) {
+    saveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      session
+    )
+  }
+}
 
 export const onResetPosition = () => {
   onImageDragActivated(true)
   onImageResize(1, true)
 }
 
-export const onImageRotate = () => (dispatch: any, getState: any) => {
+export const onCanvasRotate = () => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
   const editorState = getState().editor.editorState
   const session = getState().editor.pageState.session
   setFirebaseState('imagePos', {
@@ -323,36 +328,51 @@ export const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
   }
 }
 
-export const saveImageToFirebaseStorage =
-  (key: string, option: string, file: any) => (getState: any) => {
-    const editorState = getState().editor.editorState
-    const session = getState().editor.pageState.session
-    const formData = new FormData()
-    formData.append('image', file, file.name)
-    formData.append('projectID', editorState.projectID)
-    for (var value of formData.values() as any) {
-      console.log(value)
-    }
-    return axios
-      .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Accept: '*/*',
-          Connection: 'keep-alive',
-        },
-      })
-      .then((res) => {
-        console.log('res.data.url', option, res.data.resurl)
-        setFirebaseState(key, { key2: option, data: res.data.resurl as string })
-        saveUserStateToFirebase(
-          editorState.projectID,
-          editorState.FIREBASE_STATE,
-          session
-        )
-      })
+export const saveImageToFirebaseStorage = (
+  key: string,
+  option: string,
+  file: any
+) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const editorState = getState().editor.editorState
+  const session = getState().editor.pageState.session
+  const formData = new FormData()
+  console.log('Filename :', file)
+  formData.append('image', file, file.name)
+  formData.append('projectID', editorState.projectID)
+  for (var value of formData.values() as any) {
+    console.log(value)
   }
+  return axios
+    .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Accept: '*/*',
+        Connection: 'keep-alive',
+      },
+    })
+    .then((res) => {
+      console.log('res.data.url', option, res.data.resurl)
 
-export const setIsLoading = (isLoading: boolean) => (dispatch: any) => {
+      setFirebaseState(key, {
+        key2: option,
+        data: res.data.resurl as string,
+      })
+      saveUserStateToFirebase(
+        editorState.projectID,
+        editorState.FIREBASE_STATE,
+        session
+      )
+      setIsLoading(false)
+    })
+    .catch((e: any) => {
+      setIsLoading(false)
+    })
+}
+
+export const setIsLoading = (isLoading: boolean) => {
+  const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
@@ -366,38 +386,42 @@ export const onEndDrawing = () => {}
 
 export const onDraw = (e: any) => {}
 
-export const handleImageDrop = (e: string) => (dispatch: any) => {
-  dispatch({ type: ACTIONS_EDITOR.SET_ORIGINAL_IMAGE_FILE, payload: e })
+export const handleImageDrop = (e: File) => (dispatch: any) => {
+  console.log('HANDLE IMAGE DROP', e)
+  setIsLoading(true)
+  dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
   saveImageToFirebaseStorage('style', 'none', e)
 }
 
-export const getServerSideContent =
-  (key: string, modelName: string) =>
-  (dispatch: any, getState: any): Promise<any> => {
+export const getServerSideContent = async (
+  key: string,
+  modelName: string
+): Promise<any> => {
+  console.log('getServerSide content: ', key, modelName)
+  const promise = new Promise((resolve: any, reject: any) => {
+    const getState: Function = store.getState
+    const dispatch = store.dispatch
     const editorState = getState().editor.editorState
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
-    if (!editorState.imageFile) throw new Error('Image is not defined')
+    if (!editorState.originalImageFile) throw new Error('Image is not defined')
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,
         payload: editorState.originalImageFile,
       })
-      return Promise.resolve()
+      return resolve()
     }
     if (modelName === 'none') {
-      return Promise.resolve()
+      return resolve()
     }
     setIsLoading(true)
-    // TODO: implement the model inference before you set the state to the new selection
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName] &&
       editorState.FIREBASE_STATE[key]?.options[modelName] !== ''
     ) {
       setIsLoading(false)
-      return Promise.resolve(
-        editorState.FIREBASE_STATE[key]?.options[modelName]
-      )
+      return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
     }
 
     const formData = new FormData()
@@ -450,15 +474,19 @@ export const getServerSideContent =
           })
         }
         setIsLoading(false)
+        resolve('ok!')
       })
       .catch((e: any) => {
         notifyProcessingError()
         setIsLoading(false)
+        return reject('Something went wrong')
       })
-    return response
-  }
+  })
+  return promise
+}
 
-export const escFunction = (event:any) => (dispatch: any) => {
+export const escFunction = (event: any) => {
+  const dispatch = store.dispatch
   if (event.key === 'Escape') {
     dispatch({
       type: ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS,
@@ -477,59 +505,65 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
-export const showInspirationPreviewModal =
-  (router: any, modalHooks: ModalProviderType) =>
-  (dispatch: any, getState: any) => {
-    const mode = getState().editor.pageState.mode
-    const session = getState().editor.pageState.session
-    const editorState = getState().editor.editorState
-    const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
-    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-      InspirationInstructionModal(
-        thumbnailURL,
-        editorState.originalImageFile
-          ? typeof editorState.originalImageFile === 'string'
-            ? editorState.originalImageFile
-            : URL.createObjectURL(editorState.originalImageFile)
-          : '',
-        modalHooks.onSetModalTitle,
-        modalHooks.onSetModalContent,
-        modalHooks.onSetModalFooter,
-        {
-          onSave: () => {
-            console.log('save')
-            modalHooks.onHideModal()
-            dispatch(onCreateFinalInspiration())
-            router.push(ADMIN_BASE_PATH)
-          },
-          onSaveAndClose: () => {
-            console.log('save and close')
-            modalHooks.onHideModal()
-            dispatch(onCreateFinalInspiration())
-            router.push(ADMIN_BASE_PATH)
-          },
-        }
-      )
-    }
+export const showInspirationPreviewModal = (
+  router: any,
+  modalHooks: ModalProviderType
+) => {
+  const getState: Function = store.getState
+  const mode = getState().editor.pageState.mode
+  const session = getState().editor.pageState.session
+  const editorState = getState().editor.editorState
+  const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
+  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+    InspirationInstructionModal(
+      thumbnailURL,
+      editorState.originalImageFile
+        ? typeof editorState.originalImageFile === 'string'
+          ? editorState.originalImageFile
+          : URL.createObjectURL(editorState.originalImageFile)
+        : '',
+      modalHooks.onSetModalTitle,
+      modalHooks.onSetModalContent,
+      modalHooks.onSetModalFooter,
+      {
+        onSave: () => {
+          console.log('save')
+          modalHooks.onHideModal()
+          onCreateFinalInspiration()
+          router.push(ADMIN_BASE_PATH)
+        },
+        onSaveAndClose: () => {
+          console.log('save and close')
+          modalHooks.onHideModal()
+          onCreateFinalInspiration()
+          router.push(ADMIN_BASE_PATH)
+        },
+      }
+    )
   }
+}
 
-export const selectionOnClicked =
-  (key: any, indexc: any) => async (dispatch:any,getState: any) => {
-    // make a request to the backend to get the model inference
-    const editorState = getState().editor.editorState
-    const session: SessionType = getState().editor.pageState.session
-    setFirebaseState(key, { data: indexc, selected: true })
-    if (key === 'segmentation' || key === 'style') {
-      await getServerSideContent(key, indexc)
-    }
-    dispatch(saveUserStateToFirebase(
-      editorState.projectID,
-      editorState.FIREBASE_STATE,
-      session
-    ))
+export const selectionOnClicked = async (key: any, indexc: any) => {
+  const getState: Function = store.getState
+  // make a request to the backend to get the model inference
+  const editorState = getState().editor.editorState
+  const session: SessionType = getState().editor.pageState.session
+  setIsLoading(true)
+  setFirebaseState(key, { data: indexc, selected: true })
+  if (key === 'segmentation' || key === 'style') {
+    console.log('Is compute: ', indexc)
+    await getServerSideContent(key, indexc)
   }
+  saveUserStateToFirebase(
+    editorState.projectID,
+    editorState.FIREBASE_STATE,
+    session
+  )
+}
 
-export const onSubmit = (data: any) => (dispatch: any, getState: any) => {
+export const onSubmit = (data: any) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
   const session: SessionType = getState().editor.pageState.session
   const editorState: EditorStateType = getState().editor.editorState
   dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
@@ -546,36 +580,41 @@ export const onSubmit = (data: any) => (dispatch: any, getState: any) => {
     })
 }
 
-export const createThumbnailModal =
-  (canvasAspectRatio: number, modalHooks: ModalProviderType) =>
-  async (dispatch: any, getState: any) => {
-    const session: SessionType = getState().editor.pageState.session
-    const editorState: EditorStateType = getState().editor.editorState
-    modalHooks.onShowModal()
-    dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
-    const headers = await getFirebaseToken()
-    axios
-      .get(
-        ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-          '/' +
-          editorState.projectID +
-          '?aspectRatio=' +
-          canvasAspectRatio,
-        headers
+export const createThumbnailModal = async (
+  canvasAspectRatio: number,
+  modalHooks: ModalProviderType
+) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const session: SessionType = getState().editor.pageState.session
+  const editorState: EditorStateType = getState().editor.editorState
+  modalHooks.onShowModal()
+  dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
+  const headers = await getFirebaseToken()
+  axios
+    .get(
+      ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+        '/' +
+        editorState.projectID +
+        '?aspectRatio=' +
+        canvasAspectRatio,
+      headers
+    )
+    .then((res: any) => {
+      setFirebaseState('thumbnail', { data: res.data.resurl })
+      saveUserStateToFirebase(
+        editorState.projectID,
+        editorState.FIREBASE_STATE,
+        session
       )
-      .then((res: any) => {
-        setFirebaseState('thumbnail', { data: res.data.resurl })
-        saveUserStateToFirebase(
-          editorState.projectID,
-          editorState.FIREBASE_STATE,
-          session
-        )
-      })
-  }
+    })
+}
 
 // const id = uuidv1() + '_' + router.query.id
 // create id for the new project
-export const createProjectId = () => async (dispatch: any, getState: any) => {
+export const createProjectId = async () => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
   const mode: EditorMode = getState().editor.pageState.mode
   const url =
     EDITOR_MODES.EDITOR === mode
@@ -596,19 +635,21 @@ export const createProjectId = () => async (dispatch: any, getState: any) => {
   }
 }
 
-export const onDropdownSelectionChange =
-  (key: string, indexc: string) => (getState: any) => {
-    const session: SessionType = getState().editor.pageState.session
-    const editorState: EditorStateType = getState().editor.editorState
-    setFirebaseState(key, { data: indexc, selected: true })
-    saveUserStateToFirebase(
-      editorState.projectID,
-      editorState.FIREBASE_STATE,
-      session
-    )
-  }
+export const onDropdownSelectionChange = (key: string, indexc: string) => {
+  const getState: Function = store.getState
+  const session: SessionType = getState().editor.pageState.session
+  const editorState: EditorStateType = getState().editor.editorState
+  setFirebaseState(key, { data: indexc, selected: true })
 
-const addToCart = (email?: string) => async (dispatch: any, getState: any) => {
+  saveUserStateToFirebase(
+    editorState.projectID,
+    editorState.FIREBASE_STATE,
+    session
+  )
+}
+
+const addToCart = async (email?: string) => {
+  const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
   const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
   const { cartID } = getState().cart.cartID
@@ -617,9 +658,9 @@ const addToCart = (email?: string) => async (dispatch: any, getState: any) => {
   if (!cartID || (cartID && cartCount === 0)) {
     let obj: any = {}
     obj[id] = id
-    dispatch(createCart(obj))
+    createCart(obj)
   } else {
-    dispatch(addItemToCart(cartID, id, thumbnailURL))
+    addItemToCart(cartID, id, thumbnailURL)
   }
   if (email) {
     let formData = new FormData()

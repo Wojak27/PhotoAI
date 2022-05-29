@@ -1,6 +1,6 @@
 import { combineReducers } from 'redux'
 import inspirationsReducer from './admin/inspirations.slice'
-import editorReducer from './editor'
+import editorReducer from './editor.slice'
 
 import cartReducer from './cart.slice'
 

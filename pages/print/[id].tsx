@@ -6,7 +6,7 @@ import { useRouter } from 'next/router'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import EditorComponent from '@components/editor_component'
+import EditorComponent from '@components/editor_page/editor_component/editor_component'
 import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { FIREBASE_PATH } from '@constants/routes'

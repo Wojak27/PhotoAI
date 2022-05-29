@@ -7,10 +7,8 @@ import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
 
 // Local imports
-import PropertiesComponent from '@components/properties_component'
-import EditorComponent from '@components/editor_component'
-import { generateEditorProperties } from '@components/helper_components'
-import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
+import PropertiesComponent from './editor_component/properties_component'
+import EditorComponent from './editor_component/editor_component'
 import {
   EditorMode,
   EditorProps,
@@ -18,7 +16,7 @@ import {
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
-import { initEditorSettings } from '@redux/reducers/editor'
+import { initEditorSettings } from '@redux/reducers/editor.slice'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -30,12 +28,13 @@ import {
   getOrigImageFromID,
   onSubmit,
 } from '@functions/editor_helper'
+import { ACTIONS_EDITOR } from '@redux/types'
+import { useSession } from '@providers/auth_provider'
 
 export default function EditorPage({
   editorSettings: firebaseInitialState,
   fromCookie,
   messages,
-  session,
   mode,
 }: EditorProps) {
   const router = useRouter()
@@ -52,6 +51,15 @@ export default function EditorPage({
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
+  const session = useSession()
+
+  useEffect(() => {
+    dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
+  }, [session])
+
+  useEffect(() => {
+    dispatch({ type: ACTIONS_EDITOR.SET_IS_DESKTOP, payload: isDesktop })
+  }, [isDesktop])
 
   useEffect(() => {
     document.addEventListener('keydown', escFunction, false)
@@ -89,7 +97,7 @@ export default function EditorPage({
   }
 
   useEffect(() => {
-    dispatch(initEditorSettings(fromCookie, firebaseInitialState, refs))
+    initEditorSettings(fromCookie, firebaseInitialState, refs)
     if (fromCookie) {
       getOrigImageFromID()
       return
@@ -98,7 +106,7 @@ export default function EditorPage({
     createProjectId()
   }, [])
 
-  if(!editorState.FIREBASE_STATE) {
+  if (!editorState.FIREBASE_STATE) {
     return <div>Loading...</div>
   }
 

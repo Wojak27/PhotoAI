@@ -6,24 +6,21 @@ import {
 import {
   EditorMode,
   EditorStateRefsType,
-  EditorStateType,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
-import { useRef } from 'react'
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
-import { useSession } from '@providers/auth_provider'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import axios from 'axios'
-import { useRouter } from 'next/router'
 import { ADMIN_BASE_PATH } from '@constants/admin'
 import {
   handleImageDrop,
   onImageDragActivated,
   onImageResize,
-  onImageRotate,
+  onCanvasRotate,
   onResetPosition,
 } from '@functions/editor_helper'
+import store from '@redux/store'
 
 const initialState: EditorReducerStateType = {
   editorState: {
@@ -48,8 +45,8 @@ const initialState: EditorReducerStateType = {
     refs: undefined,
     FIREBASE_STATE: null,
     callbacks: {
-      imageCALLBACKS: {
-        onImageRotate: onImageRotate,
+      canvasCALLBACKS: {
+        onCanvasRotate: onCanvasRotate,
         onImageSelected: handleImageDrop,
         onImageDragActivated: onImageDragActivated,
         onImageResize: onImageResize,
@@ -82,7 +79,7 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          canvasState:{
+          canvasState: {
             ...state.editorState.canvasState,
             imageDropped: action.payload.fromCookie ? true : false,
           },
@@ -100,19 +97,37 @@ export default function editorReducer(state = initialState, action: any) {
         editorState: { ...state.editorState, windowRatio: action.payload },
       }
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
+      console.log('action: ', action.payload)
       return {
         ...state,
         editorState: {
           ...state.editorState,
-          imageDropped: true,
+          canvasState: {
+            ...state.editorState.canvasState,
+            imageDropped: true,
+          },
           originalImageFile: action.payload,
           imageFile: action.payload,
+        },
+      }
+    case ACTIONS_EDITOR.SET_IS_DESKTOP:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          isDesktop: action.payload,
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_REMOVED:
       return {
         ...state,
-        editorState: { ...state.editorState, imageDropped: false },
+        editorState: {
+          ...state.editorState,
+          canvasState: {
+            ...state.editorState.canvasState,
+            imageDropped: false,
+          },
+        },
       }
     case ACTIONS_EDITOR.SET_PROJECT_ID:
       return {
@@ -129,17 +144,20 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
+          canvasState: {
+            ...state.editorState.canvasState,
+            imageDropped: false,
+          },
           imageFile: '',
           originalImageFile: '',
         },
       }
-    case ACTIONS_EDITOR.SET_ORIGINAL_IMAGE_FILE:
+    case ACTIONS_EDITOR.SET_SESSION:
       return {
         ...state,
-        editorState: {
-          ...state.editorState,
-          imageFile: action.payload,
-          originalImageFile: action.payload,
+        pageState: {
+          ...state.pageState,
+          session: action.payload,
         },
       }
     case ACTIONS_EDITOR.DELETE_ORIGINAL_IMAGE_FILE:
@@ -150,7 +168,7 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.SET_IS_LOADING:
       return {
         ...state,
-        editorState: { ...state.editorState, isLoading: action.payload },
+        pageState: { ...state.pageState, isLoading: action.payload },
       }
     case ACTIONS_EDITOR.SET_FIREBASE_STATE:
       return {
@@ -163,16 +181,25 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:
       return {
         ...state,
-        editorState: { ...state.editorState, isMoving: action.payload },
+        editorState: {
+          ...state.editorState,
+          canvasState: {
+            ...state.editorState.canvasState,
+            isMoving: action.payload,
+          },
+        },
       }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE:
       return {
         ...state,
         editorState: {
           ...state.editorState,
-          isMovingActive: action.payload,
-          isResizing: false,
-          drawing: {
+          canvasState: {
+            ...state.editorState.canvasState,
+            isMovingActive: action.payload,
+            isResizing: false,
+          },
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
@@ -184,10 +211,13 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          isResizing: action.payload,
-          isMoving: false,
-          isMovingActive: false,
-          drawing: {
+          canvasState: {
+            ...state.editorState.canvasState,
+            isResizing: action.payload,
+            isMoving: false,
+            isMovingActive: false,
+          },
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
@@ -197,19 +227,28 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS:
       return {
         ...state,
-        isMoving: false,
-        isMovingActive: false,
-        isResizing: false,
+        editorState: {
+          ...state.editorState,
+          canvasState: {
+            ...state.editorState.canvasState,
+            isMoving: false,
+            isMovingActive: false,
+            isResizing: false,
+          },
+        },
       }
     case ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS:
       return {
         ...state,
         editorState: {
           ...state.editorState,
-          isMoving: false,
-          isMovingActive: false,
-          isResizing: false,
-          drawing: {
+          canvasState: {
+            ...state.editorState.canvasState,
+            isMoving: false,
+            isMovingActive: false,
+            isResizing: false,
+          },
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
@@ -221,11 +260,14 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          imageRotate: action.payload,
-          isMoving: false,
-          isMovingActive: false,
-          isResizing: false,
-          drawing: {
+          canvasState: {
+            ...state.editorState.canvasState,
+            imageRotate: action.payload,
+            isMoving: false,
+            isMovingActive: false,
+            isResizing: false,
+          },
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawing: false,
             isDrawingActive: false,
@@ -237,7 +279,7 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          drawing: {
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawing: action.payload,
           },
@@ -248,10 +290,13 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          isMoving: false,
-          isMovingActive: false,
-          isResizing: false,
-          drawing: {
+          canvasState: {
+            ...state.editorState.canvasState,
+            isMoving: false,
+            isMovingActive: false,
+            isResizing: false,
+          },
+          drawingState: {
             ...state.editorState.drawingState,
             isDrawingActive: action.payload,
           },
@@ -304,55 +349,53 @@ export default function editorReducer(state = initialState, action: any) {
 }
 
 // Thunk function
-export const initEditorSettings =
-  (
-    fromCookie: string | boolean,
-    firebaseState: FirebaseEditorStateType,
-    refs: EditorStateRefsType
-  ) =>
-   (dispatch: any) => {
-    console.log('Redux from cookie: ', fromCookie)
-    console.log('Redux editor State: ', firebaseState)
-    dispatch({
-      type: ACTIONS_EDITOR.INIT_EDITOR,
-      payload: {
-        fromCookie: fromCookie,
-        firebaseState: firebaseState,
-        refs: refs,
-      },
-    })
-  }
+export const initEditorSettings = (
+  fromCookie: string | boolean,
+  firebaseState: FirebaseEditorStateType,
+  refs: EditorStateRefsType
+) => {
+  const dispatch = store.dispatch
+  console.log('Redux from cookie: ', fromCookie)
+  console.log('Redux editor State: ', firebaseState)
+  dispatch({
+    type: ACTIONS_EDITOR.INIT_EDITOR,
+    payload: {
+      fromCookie: fromCookie,
+      firebaseState: firebaseState,
+      refs: refs,
+    },
+  })
+}
 
-export const onCreateFinalInspiration: GenericPropsFunctionType =
-  (router: any) => async (dispatch: any, getState: any) => {
-    console.log('onCreateInspiration')
-    console.log('Saving settings to firestore')
-    const session = getState().pageState.session
-    const editorState = getState().editor.editorState
-    const mode: EditorMode = getState().editor.pageState.mode
-    const formData = new FormData()
-    formData.append(
-      'editorSettings',
-      JSON.stringify(editorState.FIREBASE_STATE)
-    )
-    const url =
-      ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
-    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-      const token = await getFirebaseToken()
-      token.headers = {
-        ...token.headers,
-        'Content-Type': 'multipart/form-data',
-      }
-      headers = token
+export const onCreateFinalInspiration: GenericPropsFunctionType = async (
+  router: any
+) => {
+  const getState: Function = store.getState
+  console.log('onCreateInspiration')
+  console.log('Saving settings to firestore')
+  const session = getState().pageState.session
+  const editorState = getState().editor.editorState
+  const mode: EditorMode = getState().editor.pageState.mode
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
+  const url =
+    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
+  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+    const token = await getFirebaseToken()
+    token.headers = {
+      ...token.headers,
+      'Content-Type': 'multipart/form-data',
     }
-    axios
-      .post(url, formData, headers)
-      .then((res) => {
-        console.log('res', res)
-        router.push(ADMIN_BASE_PATH)
-      })
-      .catch((err) => {
-        console.log('err', err)
-      })
+    headers = token
   }
+  axios
+    .post(url, formData, headers)
+    .then((res) => {
+      console.log('res', res)
+      router.push(ADMIN_BASE_PATH)
+    })
+    .catch((err) => {
+      console.log('err', err)
+    })
+}

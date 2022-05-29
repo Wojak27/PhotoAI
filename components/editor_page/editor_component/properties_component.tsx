@@ -10,40 +10,45 @@ import {
 import { AiFillQuestionCircle } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
 import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
-import { useRouter } from 'next/router'
 
 // Local imports
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
-import styles from '../styles/Editor.module.scss'
+import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { addItemToCart } from '@redux/reducers/cart.slice'
-import { onCreateFinalInspiration } from '@redux/reducers/editor'
+import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
-import { generateEditorProperties } from './helper_components'
-import { dropBackgroundOnChange, onDropdownSelectionChange, saveUserStateToFirebase, selectionOnClicked, setFirebaseState } from '@functions/editor_helper'
+import { generateEditorProperties } from '../../helper_components'
+import {
+  dropBackgroundOnChange,
+  onDropdownSelectionChange,
+  saveUserStateToFirebase,
+  selectionOnClicked,
+  setFirebaseState,
+} from '@functions/editor_helper'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
-    const dispatch = useDispatch()
+  const dispatch = useDispatch()
   const editorState = useSelector((state: any) => state.editor.editorState)
   const items = generateEditorProperties(
-          editorState.FIREBASE_STATE,
-          selectionOnClicked,
-          dropBackgroundOnChange,
-          setFirebaseState,
-          saveUserStateToFirebase,
-          editorState,
-          onDropdownSelectionChange,
-          dispatch
-        )
+    editorState.FIREBASE_STATE,
+    selectionOnClicked,
+    dropBackgroundOnChange,
+    setFirebaseState,
+    saveUserStateToFirebase,
+    editorState,
+    onDropdownSelectionChange,
+    dispatch
+  )
   const show = useSelector(
-    (state: any) => state.editor.editorState.imageDropped
+    (state: any) => state.editor.editorState.canvasState.imageDropped
   )
   return (
     <>
