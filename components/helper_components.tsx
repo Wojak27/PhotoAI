@@ -95,8 +95,7 @@ export function generateEditorProperties(
   setFirebaseState: any,
   saveUserStateToFirebase: any,
   editorState: any,
-  onDropdownSelectionChange: Function,
-  dispatch: any
+  onDropdownSelectionChange: Function
 ) {
   let items: any = []
   for (const [key, value] of Object.entries(firebaseState) as any) {
@@ -117,13 +116,11 @@ export function generateEditorProperties(
                 value={value.checkbox.value}
                 text={value.checkbox.text}
                 onChange={() => {
-                  dispatch(
-                    setFirebaseState(key, {
-                      data: !value.checkbox.value,
-                      checkbox: true,
-                      sync: true,
-                    })
-                  )
+                  setFirebaseState(key, {
+                    data: !value.checkbox.value,
+                    checkbox: true,
+                    sync: true,
+                  })
                 }}
               />
             )}
@@ -171,7 +168,7 @@ export function generateEditorProperties(
                     <ImageHolder
                       imageUrl={'https://picsum.photos/100/100'}
                       onClick={() => {
-                        dispatch(selectionOnClicked(key, child[0]))
+                        selectionOnClicked(key, child[0])
                       }}
                       key={`${indexc}`}
                       selected={firebaseState[key].selected === child[0]}
@@ -182,8 +179,8 @@ export function generateEditorProperties(
                       key={`${indexc}`}
                       multiple={false}
                       handleChange={(e: any) => {
-                        dispatch(dropOnChange(key, child[0], e))
-                        dispatch(selectionOnClicked(key, child[0]))
+                        dropOnChange(key, child[0], e)
+                        selectionOnClicked(key, child[0])
                       }}
                       name="file"
                       types={['JPEG', 'JPG', 'PNG', 'GIF']}
@@ -211,20 +208,16 @@ export function generateEditorProperties(
                         key={`${indexc}`}
                         color={firebaseState[key]['options'][keyv].color}
                         onChange={(color: any) => {
-                          dispatch(
-                            setFirebaseState(key, {
-                              key2: keyv,
-                              data: color,
-                              value: true,
-                            })
-                          )
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: color,
+                            value: true,
+                          })
                         }}
                         onClose={(color: string) => {
-                          dispatch(
-                            saveUserStateToFirebase(
-                              editorState.projectID,
-                              firebaseState
-                            )
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
                           )
                         }}
                       />
@@ -259,20 +252,16 @@ export function generateEditorProperties(
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
-                          dispatch(
-                            setFirebaseState(key, {
-                              key2: keyv,
-                              data: e.target.value,
-                              value: 'text',
-                            })
-                          )
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: e.target.value,
+                            value: 'text',
+                          })
                         }}
                         onBlur={(e: any) => {
-                          dispatch(
-                            saveUserStateToFirebase(
-                              editorState.projectID,
-                              firebaseState
-                            )
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
                           )
                         }}
                       />
@@ -300,7 +289,7 @@ export function generateEditorProperties(
                       .text
                   }
                   onChange={(item: any) => {
-                    dispatch(onDropdownSelectionChange(key, item))
+                    onDropdownSelectionChange(key, item)
                   }}
                 >
                   {Object.keys(firebaseState[key].options).map(
@@ -337,20 +326,16 @@ export function generateEditorProperties(
                         defaultValue={valuev.value}
                         onChange={(e: any) => {
                           console.log('data: ', e)
-                          dispatch(
-                            setFirebaseState(key, {
-                              key2: keyv,
-                              data: e,
-                              value: true,
-                            })
-                          )
+                          setFirebaseState(key, {
+                            key2: keyv,
+                            data: e,
+                            value: true,
+                          })
                         }}
                         onAfterChange={(e: any) => {
-                          dispatch(
-                            saveUserStateToFirebase(
-                              editorState.projectID,
-                              firebaseState
-                            )
+                          saveUserStateToFirebase(
+                            editorState.projectID,
+                            firebaseState
                           )
                         }}
                         trackStyle={{

@@ -35,7 +35,6 @@ const PropertiesComponent: FC<{}> = () => {
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
-  const dispatch = useDispatch()
   const editorState = useSelector((state: any) => state.editor.editorState)
   const items = generateEditorProperties(
     editorState.FIREBASE_STATE,
@@ -44,8 +43,7 @@ const PropertiesComponent: FC<{}> = () => {
     setFirebaseState,
     saveUserStateToFirebase,
     editorState,
-    onDropdownSelectionChange,
-    dispatch
+    onDropdownSelectionChange
   )
   const show = useSelector(
     (state: any) => state.editor.editorState.canvasState.imageDropped
