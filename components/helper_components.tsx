@@ -6,6 +6,7 @@ import { PopoverPicker } from './PopoverPicker'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
+import { Button } from './artsifai_design'
 
 const { Option } = Select
 
@@ -68,9 +69,8 @@ export const ImageHolder: FC<{
   return (
     <div className={styles.imageSelectHolder}>
       <div
-        className={`${styles.prefImageHolder} ${selected && styles.active} ${
-          computed && styles.computed
-        }`}
+        className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
+          }`}
         style={{ backgroundImage: `url(${imageUrl})` }}
         onClick={onClick}
       >
@@ -244,11 +244,10 @@ export function generateEditorProperties(
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
                       <input
-                        className={`${
-                          valuev.type === 'short'
-                            ? styles.textShort
-                            : styles.textLong
-                        }`}
+                        className={`${valuev.type === 'short'
+                          ? styles.textShort
+                          : styles.textLong
+                          }`}
                         type="text"
                         value={valuev.text}
                         onChange={(e: any) => {
@@ -322,31 +321,53 @@ export function generateEditorProperties(
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
-                      <Slider
-                        defaultValue={valuev.value}
-                        onChange={(e: any) => {
-                          console.log('data: ', e)
-                          setFirebaseState(key, {
-                            key2: keyv,
-                            data: e,
-                            value: true,
-                          })
-                        }}
-                        onAfterChange={(e: any) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          )
-                        }}
-                        trackStyle={{
-                          backgroundColor: valuev.color
-                            ? valuev.color
-                            : '#0C37F6',
-                        }}
-                        min={valuev.min}
-                        max={valuev.max}
-                        step={valuev.step}
-                      />
+                      {value.options[keyv]["buttons"] ?
+                        <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
+                          {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
+                            console.log("button", button)
+                            return (
+                              <Button type="secondary-small" onClick={() => {
+                                setFirebaseState(key, {
+                                  key2: keyv,
+                                  data: button.value,
+                                  value: true,
+                                })
+                              }}
+                                active={firebaseState[key]['options'][keyv].value === button.value}
+                              >
+                                {button.text}
+                              </Button>
+                            )
+                          })}
+                        </div>
+                        :
+
+                        <Slider
+                          defaultValue={valuev.value}
+                          onChange={(e: any) => {
+                            console.log('data: ', e)
+                            setFirebaseState(key, {
+                              key2: keyv,
+                              data: e,
+                              value: true,
+                            })
+                          }}
+                          onAfterChange={(e: any) => {
+                            saveUserStateToFirebase(
+                              editorState.projectID,
+                              firebaseState
+                            )
+                          }}
+                          trackStyle={{
+                            backgroundColor: valuev.color
+                              ? valuev.color
+                              : '#0C37F6',
+                          }}
+                          min={valuev.min}
+                          max={valuev.max}
+                          step={valuev.step}
+                        />
+                      }
                     </div>
                   )
                 }

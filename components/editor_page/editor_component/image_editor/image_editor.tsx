@@ -71,15 +71,7 @@ const ImageEditor: React.FC<ImageProps> = ({}) => {
       }}
       ref={containerRef}
     >
-      {!fileDropped ? (
-        <DropArea
-          dragEnter={dragEnter}
-          onImageDrop={onImageDrop}
-          onDragExit={onDragExit}
-          onDragEnter={onDragEnter}
-          onInputChange={onInputChange}
-        />
-      ) : (
+      {!fileDropped && !isPrint ? (
         <div
           className={`${css.imageContainer}`}
           style={{
@@ -87,6 +79,21 @@ const ImageEditor: React.FC<ImageProps> = ({}) => {
           }}
           onMouseEnter={onDragEnter}
           onMouseLeave={onMouseLeave}
+        >
+          <DropArea
+            dragEnter={dragEnter}
+            onImageDrop={onImageDrop}
+            onDragExit={onDragExit}
+            onDragEnter={onDragEnter}
+            onInputChange={onInputChange}
+          />
+        </div>
+      ) : (
+        <div
+          className={`${css.imageContainer}`}
+          style={{
+            backgroundColor: 'white',
+          }}
         >
           {containerRef.current && <Canvas />}
         </div>

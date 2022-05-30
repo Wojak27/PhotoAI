@@ -22,10 +22,12 @@ export const onImageDragActivated = (
   imageContainerRef: any,
   reset?: any
 ) => {
+  console.log("Image container ref", imageContainerRef.current)
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const isMovingActive = getState().editor.editorState.isMovingActive
   if (!canvasRef) return
+  if(!imageContainerRef) return
   if (isMovingActive && canvasRef.current) {
     if (reset) {
       updateImagePosition('0px', '0px')
@@ -154,21 +156,22 @@ export const dragElement = (
     }
     // set the element's new position:
     if (imageContainerRef) {
-      imageContainerRef.style.top = imageContainerRef.offsetTop - pos2 + 'px'
-      imageContainerRef.style.left = imageContainerRef.offsetLeft - pos1 + 'px'
+      console.log("old imageContainerRef", imageContainerRef.current.style.top)
+      imageContainerRef.current.style.top = imageContainerRef.current.offsetTop - pos2 + 'px'
+      imageContainerRef.current.style.left = imageContainerRef.current.offsetLeft - pos1 + 'px'
+      console.log("new imageContainerRef", imageContainerRef.current.style.top)
     }
   }
 
   function closeDragElement() {
     // stop moving when mouse button is released:
     // @ts-ignore
-    let imageElementRef = editorState.refs?.imageContainerRef?.current
     document.onmouseup = null
     document.onmousemove = null
     document.ontouchend = null
     document.ontouchmove = null
     evCache = new Array()
-    updateImagePosition(imageElementRef.style.left, imageElementRef.style.top)
+    updateImagePosition(imageContainerRef.current.style.left, imageContainerRef.current.style.top)
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
   }
 }
@@ -242,7 +245,6 @@ export const saveUserStateToFirebase = async (
   session: any
 ) => {
   const getState: Function = store.getState
-  const dispatch = store.dispatch
   const mode = getState().editor.pageState.mode
 
   console.log('Saving settings to firestore')
@@ -262,6 +264,7 @@ export const saveUserStateToFirebase = async (
     }
     headers = token
   }
+  console.log("Update firebase state:", state)
   axios
     .post(url, formData, headers)
     .then((res) => {
@@ -286,6 +289,7 @@ export const getOrigImageFromID = async () => {
 }
 
 export const onImageResize = (value: number | boolean, save?: boolean) => {
+  console.log("On image resize: ", value)
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState

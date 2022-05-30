@@ -355,6 +355,19 @@ export default function editorReducer(state = initialState, action: any) {
           showInspirationPreviewModal: action.payload,
         },
       }
+    case ACTIONS_EDITOR.SET_IS_PRINT:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          isPrint: action.payload,
+        },
+      }
+    case ACTIONS_EDITOR.SET_EDITOR_PRINT_SETTINGS:
+      return {
+        ...state,
+        editorPrintSettings: action.payload,
+      }
     default:
       return state
   }

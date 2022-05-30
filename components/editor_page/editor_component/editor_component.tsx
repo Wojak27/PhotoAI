@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   EditorMode,
   EditorStateRefsType,
@@ -25,6 +25,9 @@ import { BiRotateLeft } from 'react-icons/bi'
 import { ACTIONS_EDITOR, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
+import { BsPlusLg } from 'react-icons/bs'
+import { HiMinus } from 'react-icons/hi'
+import style from "@styles/ArtsifaiDesign.module.scss"
 
 interface EditorProps {
   print?: boolean
@@ -93,6 +96,50 @@ const EditorComponent: React.FC<EditorProps> = ({
     }
   }, [width, height])
 
+  useEffect(() => {
+    if (print) {
+      dispatch({ type: ACTIONS_EDITOR.SET_IS_PRINT, payload: print })
+    }
+  }, [print])
+
+  useEffect(() => {
+    if (editorPrintSettings) {
+      dispatch({
+        type: ACTIONS_EDITOR.SET_EDITOR_PRINT_SETTINGS,
+        payload: editorPrintSettings,
+      })
+    }
+  }, [editorPrintSettings])
+  const onImageResize = useCallback(
+    (isIncrement: boolean) => {
+      let value = editorState.FIREBASE_STATE.imagePos.options.scale.value
+      const stepSize = editorState.FIREBASE_STATE.imagePos.options.scale.step
+      console.log(
+        'isIncrement',
+        isIncrement,
+        isIncrement &&
+        (value + stepSize >
+          editorState.FIREBASE_STATE.imagePos.options.scale.max)
+      )
+      if (
+        !isIncrement &&
+        (value - stepSize < editorState.FIREBASE_STATE.imagePos.options.scale.min)
+      ) {
+        return
+      }
+      if (
+        isIncrement &&
+        (value + stepSize > editorState.FIREBASE_STATE.imagePos.options.scale.max)
+      ) {
+        return
+      }
+      const newValue = value + (isIncrement ? stepSize : -stepSize)
+      console.log('newValue: ', newValue)
+      canvasCallbacks.onImageResize(newValue, true)
+    },
+    [editorState.FIREBASE_STATE]
+  )
+
   const deleteCurrentProject = () => {
     // TODO: connect button to the backend
     console.log('Delete current project, TODO')
@@ -110,9 +157,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     >
       <div className={`${styles.canvasContainer}`}>
         <div
-          className={`${styles.canvas} ${print && styles.print} ${
-            (editorState.canvasState.imageDropped || print) && styles.active
-          } ${isLoading && styles.frameLoading}`}
+          className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
+            } ${isLoading && styles.frameLoading}`}
           style={canvasStyle}
         >
           <ImageEditor />
@@ -133,9 +179,8 @@ const EditorComponent: React.FC<EditorProps> = ({
               >
                 <div
                   ref={canvasButtonsRef}
-                  className={`${styles.popupButtonsRow} ${
-                    editorState.canvasState.imageDropped && styles.active
-                  }`}
+                  className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
+                    }`}
                 >
                   {session && (
                     <CanvasButton
@@ -164,71 +209,25 @@ const EditorComponent: React.FC<EditorProps> = ({
                         />
                       </CanvasButton>
                     )}
-                    {canvasCallbacks &&
-                      !editorState.canvasState.isResizing &&
-                      isPointerMouse &&
-                      hasResized && (
+                    {canvasCallbacks && isPointerMouse && (
+                      // Plus and minus
+                      <>
                         <CanvasButton
                           isDesktop={isDesktop}
-                          size={35}
-                          backgroundColor={'red'}
-                          onClick={() => {
-                            canvasCallbacks.onImageResize(1)
-                          }}
+                          onClick={() => onImageResize(true)}
+                          size={40}
                         >
-                          <RiCloseCircleLine size={20} color={'white'} />
+                          <BsPlusLg size={20} />
                         </CanvasButton>
-                      )}
-                    {canvasCallbacks && isPointerMouse && (
-                      <CanvasButton
-                        isDesktop={isDesktop}
-                        onClick={() => canvasCallbacks.onImageResize(true)}
-                        size={40}
-                        expand={editorState.canvasState.isResizing}
-                        backgroundColor={
-                          editorState.canvasState.isResizing
-                            ? 'rgb(0, 149, 255)'
-                            : 'white'
-                        }
-                      >
-                        {editorState.canvasState.isResizing && (
-                          <div style={sliderContainerStyle}>
-                            <Slider
-                              vertical={isDesktop ? true : false}
-                              min={
-                                editorState.FIREBASE_STATE.imagePos.options
-                                  .scale.min
-                              }
-                              max={
-                                editorState.FIREBASE_STATE.imagePos.options
-                                  .scale.max
-                              }
-                              step={
-                                editorState.FIREBASE_STATE.imagePos.options
-                                  .scale.step
-                              }
-                              value={
-                                editorState.FIREBASE_STATE.imagePos.options
-                                  .scale.value
-                              }
-                              onChange={(value) => {
-                                canvasCallbacks.onImageResize(value)
-                              }}
-                              trackStyle={{
-                                backgroundColor: 'yellow',
-                              }}
-                            />
-                          </div>
-                        )}
-                        <GiResize
-                          size={23}
-                          color={
-                            editorState.canvasState.isResizing
-                              ? 'white'
-                              : 'black'
-                          }
-                        />
-                      </CanvasButton>
+
+                        <CanvasButton
+                          isDesktop={isDesktop}
+                          onClick={() => onImageResize(false)}
+                          size={40}
+                        >
+                          <HiMinus size={20} />
+                        </CanvasButton>
+                      </>
                     )}
                     {canvasCallbacks &&
                       ((!isPointerMouse && hasResized) ||
@@ -240,7 +239,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           backgroundColor={'red'}
                           onClick={() => {
                             if (isPointerMouse) {
-                              canvasCallbacks.onImageDragActivated(true)
+                              canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef, true)
                               return
                             }
                             canvasCallbacks.onResetPosition(
@@ -255,7 +254,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
-                        onClick={() => canvasCallbacks.onImageDragActivated()}
+                        onClick={() => canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef)}
                         backgroundColor={
                           editorState.canvasState.isMovingActive
                             ? sliderColor

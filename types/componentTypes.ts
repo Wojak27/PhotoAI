@@ -11,6 +11,7 @@ export type ButtonType =
   | 'info'
   | 'light'
   | 'danger-light'
+  | 'secondary-small'
 
 export type EditorStateRefsType = {
   canvasButtonsRef: React.Ref<HTMLDivElement>
