@@ -1,4 +1,4 @@
-import { useState, FC } from 'react'
+import { useState, FC, useEffect } from 'react'
 import { BsFillCartPlusFill, BsChevronRight, BsBack } from 'react-icons/bs'
 import {
   FaAdjust,
@@ -20,7 +20,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import { addItemToCart } from '@redux/reducers/cart.slice'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
-import { useSession } from '@providers/auth_provider'
 import { generateEditorProperties } from '../../helper_components'
 import {
   showInspirationModal,
@@ -30,7 +29,7 @@ import {
   selectionOnClicked,
   setFirebaseState,
   createInspirationModal,
-} from '@functions/editor_helper'
+} from '@redux/editor.thunk'
 import { GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
 
@@ -146,10 +145,11 @@ const PropertiesMobileComponent: React.FC<{
 const ListFooter: React.FC<{}> = ({}) => {
   const dispatch = useDispatch()
   const mode = useSelector((state: any) => state.editor.pageState.mode)
-  const showEmailSignupModal = dispatch({
-    type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
-    payload: true,
-  })
+  const showEmailSignupModal = () =>
+    dispatch({
+      type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
+      payload: true,
+    })
   const canvasProperties = useSelector(
     (state: any) => state.editor.editorState.canvasState.canvasProperties
   )
@@ -159,9 +159,14 @@ const ListFooter: React.FC<{}> = ({}) => {
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     console.log('onShowInspirationPreview')
-    createInspirationModal(router, modalHooks)
     showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
   }
+  const thumbnailURL = useSelector(
+    (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
+  )
+  useEffect(() => {
+    createInspirationModal(router, modalHooks)
+  }, [thumbnailURL])
   const session = useSelector((state: any) => state.editor.pageState.session)
   console.log('Session: ', session)
   console.log('Editor mode:', mode)

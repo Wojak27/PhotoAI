@@ -13,12 +13,9 @@ export type ButtonType =
   | 'danger-light'
 
 export type EditorStateRefsType = {
-  imagePainterRef: React.Ref<HTMLCanvasElement>
   canvasButtonsRef: React.Ref<HTMLDivElement>
-  printRef: React.Ref<HTMLDivElement>
-  ctxRef: React.Ref<CanvasRenderingContext2D>
   imageContainerRef: React.Ref<HTMLDivElement>
-  componentRef: React.Ref<HTMLDivElement>
+  canvasRef: React.Ref<HTMLDivElement>
 }
 
 export type CanvasStateType = {
@@ -53,15 +50,18 @@ export type EditorStateType = {
   hooks: {
     modalHooks: ModalHooksType | undefined
   }
-  refs: EditorStateRefsType | undefined
 }
 
 export type ImageCallbacks = {
   onCanvasRotate: () => void
   onImageSelected: (e: File) => void
-  onImageDragActivated: (reset?: any) => void
+  onImageDragActivated: (
+    canvasRef: any,
+    imageContainerRef: any,
+    reset?: any
+  ) => void
   onImageResize: (value: number | boolean) => void
-  onResetPosition: () => void
+  onResetPosition: (canvasRef: any, imageContainerRef: any) => void
 }
 
 export type ImagePainterCallbacks = {

@@ -13,7 +13,7 @@ import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { GenericFunctionType } from '@/types/componentTypes'
-import { handleImageDrop } from '@functions/editor_helper'
+import { handleImageDrop } from '@redux/editor.thunk'
 
 interface ImageProps {}
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   EditorMode,
   EditorStateRefsType,
@@ -24,6 +24,7 @@ import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
 import { ACTIONS_EDITOR, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
+import { useRefs } from '@providers/ref_provider'
 
 interface EditorProps {
   print?: boolean
@@ -41,9 +42,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
-  const editorRefs: EditorStateRefsType = useSelector(
-    (state: any) => state.editor.editorState.refs
-  )
+  const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
@@ -81,7 +80,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const hasRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
-  useOutsideAlerter(editorRefs.canvasButtonsRef, () => {
+  useOutsideAlerter(canvasButtonsRef, () => {
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
 
@@ -109,7 +108,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         paddingBottom: isDesktop ? '0px' : `60px`,
       }}
     >
-      <div className={`${styles.canvasContainer}`} ref={editorRefs.printRef}>
+      <div className={`${styles.canvasContainer}`}>
         <div
           className={`${styles.canvas} ${print && styles.print} ${
             (editorState.canvasState.imageDropped || print) && styles.active
@@ -133,7 +132,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 }}
               >
                 <div
-                  ref={editorRefs.canvasButtonsRef}
+                  ref={canvasButtonsRef}
                   className={`${styles.popupButtonsRow} ${
                     editorState.canvasState.imageDropped && styles.active
                   }`}
@@ -244,7 +243,10 @@ const EditorComponent: React.FC<EditorProps> = ({
                               canvasCallbacks.onImageDragActivated(true)
                               return
                             }
-                            canvasCallbacks.onResetPosition()
+                            canvasCallbacks.onResetPosition(
+                              canvasRef,
+                              imageContainerRef
+                            )
                           }}
                         >
                           <RiCloseCircleLine size={20} color={'white'} />

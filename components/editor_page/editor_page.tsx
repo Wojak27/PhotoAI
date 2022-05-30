@@ -27,12 +27,13 @@ import {
   escFunction,
   getOrigImageFromID,
   onSubmit,
-} from '@functions/editor_helper'
+} from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
+import RefProvider, { useRefs } from '@providers/ref_provider'
 
 export default function EditorPage({
   editorSettings: firebaseInitialState,
@@ -79,13 +80,11 @@ export default function EditorPage({
       document.removeEventListener('keydown', escFunction, false)
     }
   }, [])
+  const { imageContainerRef, canvasRef } = useRefs()
   useEffect(() => {
     // Remove on drag listener
-    if (
-      editorState.refs?.componentRef?.current &&
-      editorState?.isMovingActive === false
-    ) {
-      dragElement(editorState.refs.componentRef.current, true)
+    if (editorState?.isMovingActive === false) {
+      dragElement(canvasRef, imageContainerRef, true)
     }
   }, [editorState.isMovingActive])
 
@@ -95,24 +94,15 @@ export default function EditorPage({
 
   const modalHooks: ModalHooksType = useModalHooks()
 
-  const refs = {
-    imagePainterRef: useRef<HTMLCanvasElement>(null),
-    canvasButtonsRef: useRef<HTMLDivElement>(null),
-    printRef: useRef<HTMLDivElement>(null),
-    ctxRef: useRef<CanvasRenderingContext2D>(null),
-    imageContainerRef: useRef<HTMLDivElement>(null),
-    componentRef: useRef<HTMLDivElement>(null),
-  }
-
   useEffect(() => {
-    initEditorSettings(fromCookie, firebaseInitialState, refs, modalHooks)
+    initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
     if (fromCookie) {
       getOrigImageFromID()
       return
     }
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-      payload: EDITOR_MODES.INSPIRATION_CREATOR,
+      payload: mode,
     })
     createProjectId()
   }, [])
@@ -122,101 +112,109 @@ export default function EditorPage({
   }
 
   return (
-    <div
-      className={styles.container}
-      style={{
-        flexDirection: isDesktop ? 'row' : 'column',
-      }}
-    >
-      <Head>
-        <title>Creator Artsifai</title>
-        <meta name="description" content="Your photos, your art" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
-      <EditorComponent />
-      <PropertiesComponent />
-      <Modal
-        size="lg"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
-        show={showThumbnailModal}
+    <RefProvider>
+      <div
+        className={styles.container}
+        style={{
+          flexDirection: isDesktop ? 'row' : 'column',
+        }}
       >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              width: '100%',
-              height: '500px',
-            }}
-          >
-            <ImageNext
-              src={thumbnailURL}
-              width={500}
-              height={500}
-              layout="fill"
-              objectFit="contain"
-              placeholder="blur"
-              blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
-              onError={() => console.log('Could not load thumbnail')}
-            />
-          </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button type="secondary" onClick={() => setShowThumbnailModal(false)}>
-            Close
-          </Button>
-        </Modal.Footer>
-      </Modal>
-      {
-        //Email modal
-      }
-      <Modal
-        size="sm"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
-        show={showEmailModal}
-      >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">
-            What's your email?
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div style={{ display: 'flex' }}>
-              <input
-                placeholder="Enter email"
-                style={{
-                  borderRadius: '5px',
-                  height: '40px',
-                  padding: '10px',
-                  boxSizing: 'border-box',
-                  margin: 'auto',
-                  border: '1px solid rgb(140,140,140)',
-                }}
-                id="email"
-                {...register('email', {
-                  required: 'required',
-                  pattern: {
-                    value: /\S+@\S+\.\S+/,
-                    message: 'Entered value does not match email format',
-                  },
-                })}
-                type="email"
+        <Head>
+          <title>Creator Artsifai</title>
+          <meta name="description" content="Your photos, your art" />
+          <link rel="icon" href="/favicon.ico" />
+        </Head>
+        <EditorComponent />
+        <PropertiesComponent />
+        <Modal
+          size="lg"
+          aria-labelledby="contained-modal-title-vcenter"
+          centered
+          show={showThumbnailModal}
+        >
+          <Modal.Header closeButton>
+            <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '100%',
+                height: '500px',
+              }}
+            >
+              <ImageNext
+                src={thumbnailURL}
+                width={500}
+                height={500}
+                layout="fill"
+                objectFit="contain"
+                placeholder="blur"
+                blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
+                onError={() => console.log('Could not load thumbnail')}
               />
-
-              <Button type="secondary" onClick={() => setShowEmailModal(false)}>
-                Close
-              </Button>
-              <button type="submit">Spara</button>
             </div>
-          </form>
-        </Modal.Body>
-      </Modal>
-    </div>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button
+              type="secondary"
+              onClick={() => setShowThumbnailModal(false)}
+            >
+              Close
+            </Button>
+          </Modal.Footer>
+        </Modal>
+        {
+          //Email modal
+        }
+        <Modal
+          size="sm"
+          aria-labelledby="contained-modal-title-vcenter"
+          centered
+          show={showEmailModal}
+        >
+          <Modal.Header closeButton>
+            <Modal.Title id="contained-modal-title-vcenter">
+              What's your email?
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div style={{ display: 'flex' }}>
+                <input
+                  placeholder="Enter email"
+                  style={{
+                    borderRadius: '5px',
+                    height: '40px',
+                    padding: '10px',
+                    boxSizing: 'border-box',
+                    margin: 'auto',
+                    border: '1px solid rgb(140,140,140)',
+                  }}
+                  id="email"
+                  {...register('email', {
+                    required: 'required',
+                    pattern: {
+                      value: /\S+@\S+\.\S+/,
+                      message: 'Entered value does not match email format',
+                    },
+                  })}
+                  type="email"
+                />
+
+                <Button
+                  type="secondary"
+                  onClick={() => setShowEmailModal(false)}
+                >
+                  Close
+                </Button>
+                <button type="submit">Spara</button>
+              </div>
+            </form>
+          </Modal.Body>
+        </Modal>
+      </div>
+    </RefProvider>
   )
 }

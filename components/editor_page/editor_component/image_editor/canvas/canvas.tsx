@@ -16,6 +16,7 @@ import css from '@styles/Canvas.module.scss'
 import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
+import { useRefs } from '@providers/ref_provider'
 
 const Canvas: FC<{}> = ({}) => {
   const editorState: EditorStateType = useSelector(
@@ -30,15 +31,10 @@ const Canvas: FC<{}> = ({}) => {
   const pageState: EditorPageStateType = useSelector(
     (state: any) => state.editor.pageState
   )
-  const imagePainterCallbacks: ImagePainterCallbacks = useSelector(
-    (state: any) => state.editor.editorState.imagePainterCallbacks
-  )
   const editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
-  const editorRefs: EditorStateRefsType = useSelector(
-    (state: any) => state.editor.editorState.refs
-  )
+  const { canvasRef } = useRefs()
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
   const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
     useCanvasUniformSize(editorState)
@@ -85,7 +81,6 @@ const Canvas: FC<{}> = ({}) => {
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
-  const imagePainterRef = editorState?.refs?.imagePainterRef
 
   const getImageforID = (): any => {
     if (!selectedStyleURL) return editorState.imageFile
@@ -109,7 +104,7 @@ const Canvas: FC<{}> = ({}) => {
         display: 'grid',
         placeItems: 'center',
       }}
-      ref={editorState.refs?.componentRef}
+      ref={canvasRef}
     >
       {pageState.mode === 'text' ? (
         <div className={cssText.container}>
@@ -164,25 +159,6 @@ const Canvas: FC<{}> = ({}) => {
               overflow: 'hidden',
             }}
           >
-            {imagePainterCallbacks && drawingState.isDrawingActive && (
-              <canvas
-                onMouseDown={imagePainterCallbacks.onStartDrawing}
-                onMouseUp={imagePainterCallbacks.onEndDrawing}
-                onMouseMove={imagePainterCallbacks.onDraw}
-                ref={imagePainterRef}
-                height={
-                  (editorRefs.imageContainerRef as RefObject<HTMLDivElement>)
-                    ?.current?.clientHeight
-                }
-                width={
-                  (editorRefs.imageContainerRef as RefObject<HTMLDivElement>)
-                    ?.current?.clientWidth
-                }
-                style={{
-                  zIndex: '11',
-                }}
-              />
-            )}
             <CanvasLayer>
               <img src={getImageforID()} alt="" className={cssText.img} />
             </CanvasLayer>
@@ -229,9 +205,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
     (state: any) => state.editor.editorPrintSettings
   )
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  const editorRefs: EditorStateRefsType = useSelector(
-    (state: any) => state.editor.editorState.refs
-  )
+  const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
 
@@ -282,7 +256,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   return (
     <div
       className={cssText.contentBg}
-      ref={editorRefs.imageContainerRef}
+      ref={imageContainerRef}
       style={{
         fontSize: `${fontSize * canvasUnit}px`,
         backgroundColor: color,

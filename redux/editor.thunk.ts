@@ -11,33 +11,41 @@ import {
 } from '@redux/types'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { loadImage } from './functions'
+import { loadImage } from '@functions/functions'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { EditorMode, EditorStateType } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 
-export const onImageDragActivated = (reset?: any) => {
+export const onImageDragActivated = (
+  canvasRef: any,
+  imageContainerRef: any,
+  reset?: any
+) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const editorState = getState().editor.editorState
-  if (!editorState.refs.componentRef) return
-  if (editorState.isMovingActive && editorState.refs.componentRef.current) {
+  const isMovingActive = getState().editor.editorState.isMovingActive
+  if (!canvasRef) return
+  if (isMovingActive && canvasRef.current) {
     if (reset) {
       updateImagePosition('0px', '0px')
       dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
-      dragElement(editorState.refs.componentRef.current, true)
+      dragElement(canvasRef.current, imageContainerRef, true)
       return
     }
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
-    dragElement(editorState.refs.componentRef.current, true)
+    dragElement(canvasRef.current, imageContainerRef, true)
   } else {
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
-    dragElement(editorState.refs.componentRef.current)
+    dragElement(canvasRef.current, imageContainerRef)
   }
 }
 
-export const dragElement = (elmnt: any, cancel?: boolean) => {
+export const dragElement = (
+  elmnt: any,
+  imageContainerRef: any,
+  cancel?: boolean
+) => {
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
@@ -129,8 +137,7 @@ export const dragElement = (elmnt: any, cancel?: boolean) => {
 
   function elementDrag(e: any) {
     e = e || window.event
-    let imageElementRef = // @ts-ignore
-      editorState.refs?.imageContainerRef?.current as HTMLDivElement
+
     e.preventDefault()
     e.stopImmediatePropagation()
     // calculate the new cursor position:
@@ -146,9 +153,9 @@ export const dragElement = (elmnt: any, cancel?: boolean) => {
       pos4 = e.clientY
     }
     // set the element's new position:
-    if (imageElementRef) {
-      imageElementRef.style.top = imageElementRef.offsetTop - pos2 + 'px'
-      imageElementRef.style.left = imageElementRef.offsetLeft - pos1 + 'px'
+    if (imageContainerRef) {
+      imageContainerRef.style.top = imageContainerRef.offsetTop - pos2 + 'px'
+      imageContainerRef.style.left = imageContainerRef.offsetLeft - pos1 + 'px'
     }
   }
 
@@ -217,7 +224,9 @@ export const setFirebaseState = (
     temp[key1] = props.data
   }
   console.log('incorrect')
-  dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
+  if (!props.sync) {
+    dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
+  }
   if (props.sync) {
     saveUserStateToFirebase(
       editorState.projectID,
@@ -257,7 +266,6 @@ export const saveUserStateToFirebase = async (
     .post(url, formData, headers)
     .then((res) => {
       console.log('res', res)
-      dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: state })
     })
     .catch((err) => {
       console.log('err', err)
@@ -296,8 +304,8 @@ export const onImageResize = (value: number | boolean, save?: boolean) => {
   }
 }
 
-export const onResetPosition = () => {
-  onImageDragActivated(true)
+export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
+  onImageDragActivated(canvasRef, imageContainerRef, true)
   onImageResize(1, true)
 }
 

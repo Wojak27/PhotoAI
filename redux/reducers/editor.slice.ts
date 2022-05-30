@@ -20,7 +20,7 @@ import {
   onImageResize,
   onCanvasRotate,
   onResetPosition,
-} from '@functions/editor_helper'
+} from '@redux/editor.thunk'
 import store from '@redux/store'
 
 const initialState: EditorReducerStateType = {
@@ -47,7 +47,6 @@ const initialState: EditorReducerStateType = {
     hooks: {
       modalHooks: undefined,
     },
-    refs: undefined,
     FIREBASE_STATE: null,
     callbacks: {
       canvasCALLBACKS: {
@@ -96,7 +95,6 @@ export default function editorReducer(state = initialState, action: any) {
             ? action.payload.fromCookie
             : false,
           FIREBASE_STATE: action.payload.firebaseState,
-          refs: action.payload.refs,
         },
       }
 
@@ -330,20 +328,6 @@ export default function editorReducer(state = initialState, action: any) {
           },
         },
       }
-    case ACTIONS_EDITOR.SET_CTXREF:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          refs: {
-            ...state.editorState.refs,
-            ctxRef: {
-              ...state.editorState?.refs?.ctxRef,
-              current: action.payload,
-            },
-          },
-        },
-      }
     case ACTIONS_EDITOR.DELETE_THUMBNAIL:
       return {
         ...state,
@@ -380,7 +364,6 @@ export default function editorReducer(state = initialState, action: any) {
 export const initEditorSettings = (
   fromCookie: string | boolean,
   firebaseState: FirebaseEditorStateType,
-  refs: EditorStateRefsType,
   modalHooks: ModalHooksType
 ) => {
   const dispatch = store.dispatch
@@ -391,7 +374,6 @@ export const initEditorSettings = (
     payload: {
       fromCookie: fromCookie,
       firebaseState: firebaseState,
-      refs: refs,
       modalHooks: modalHooks,
     },
   })
@@ -403,7 +385,7 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   const getState: Function = store.getState
   console.log('onCreateInspiration')
   console.log('Saving settings to firestore')
-  const session = getState().pageState.session
+  const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
   const mode: EditorMode = getState().editor.pageState.mode
   const formData = new FormData()
