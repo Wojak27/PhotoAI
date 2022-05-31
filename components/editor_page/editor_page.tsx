@@ -17,6 +17,8 @@ import {
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
 import { initEditorSettings } from '@redux/reducers/editor.slice'
+import {ROUTER_PATH} from '@constants/routes'
+import {ADMIN_BASE_PATH} from '@constants/admin'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -27,6 +29,7 @@ import {
   escFunction,
   getOrigImageFromID,
   onSubmit,
+  deleteCurrentProject,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
@@ -34,6 +37,8 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
+import showLeaveModal from '@components/modals/on_leave_modal'
+import { useWarningOnExit } from '@hooks/useWarningOnExit'
 
 export default function EditorPage({
   editorSettings: firebaseInitialState,
@@ -50,6 +55,7 @@ export default function EditorPage({
   } = useForm()
 
   const editorState = useSelector((state: any) => state.editor.editorState)
+  const isImageDropped:boolean = useSelector((state: any) => state.editor.editorState.canvasState.isImageDropped) || true
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -57,6 +63,14 @@ export default function EditorPage({
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
   const session = useSession()
   const canvasProperties = useCanvasUniformSize(editorState)
+  const modalHooks: ModalHooksType = useModalHooks()
+  const [imageDropped, setImageDropped] = useState<boolean>(false)
+  useWarningOnExit(imageDropped, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
+  useEffect(()=>{
+    if(isImageDropped){
+      setImageDropped(true)
+    }
+  },[isImageDropped])
 
   useEffect(() => {
     dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
@@ -92,7 +106,6 @@ export default function EditorPage({
     setShowEmailModal(true)
   }
 
-  const modalHooks: ModalHooksType = useModalHooks()
 
   useEffect(() => {
     initEditorSettings(fromCookie, firebaseInitialState, modalHooks)

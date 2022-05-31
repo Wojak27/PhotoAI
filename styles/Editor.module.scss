@@ -363,7 +363,7 @@ $transition-delay: 1s;
 .flexRow {
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: space-evenly;
   flex-wrap: wrap;
   gap: 10px;
 }

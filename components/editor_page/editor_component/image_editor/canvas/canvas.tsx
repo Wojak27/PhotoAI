@@ -17,6 +17,8 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
+import { LazyLoadImage } from 'react-lazy-load-image-component'
+import ImagePlaceholder from '@components/artsifai_design/image_placeholder'
 
 const Canvas: FC<{}> = ({}) => {
   const editorState: EditorStateType = useSelector(
@@ -160,7 +162,12 @@ const Canvas: FC<{}> = ({}) => {
             }}
           >
             <CanvasLayer>
-              <img src={getImageforID()} alt="" className={cssText.img} />
+              <LazyLoadImage
+                src={getImageforID()}
+                alt="image canvas"
+                className={cssText.img}
+                placeholder={<ImagePlaceholder />}
+              />
             </CanvasLayer>
 
             {backgroundImage && (

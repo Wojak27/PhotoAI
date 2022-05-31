@@ -22,7 +22,7 @@ export const onImageDragActivated = (
   imageContainerRef: any,
   reset?: any
 ) => {
-  console.log("Image container ref", imageContainerRef.current)
+  console.log('Image container ref', imageContainerRef.current)
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const isMovingActive = getState().editor.editorState.isMovingActive
@@ -59,7 +59,7 @@ export const dragElement = (
     dragMouseDown(e)
   }
   if (cancel) {
-    elmnt.onmousedown = () => { }
+    elmnt.onmousedown = () => {}
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -156,10 +156,12 @@ export const dragElement = (
     }
     // set the element's new position:
     if (imageContainerRef) {
-      console.log("old imageContainerRef", imageContainerRef.current.style.top)
-      imageContainerRef.current.style.top = imageContainerRef.current.offsetTop - pos2 + 'px'
-      imageContainerRef.current.style.left = imageContainerRef.current.offsetLeft - pos1 + 'px'
-      console.log("new imageContainerRef", imageContainerRef.current.style.top)
+      console.log('old imageContainerRef', imageContainerRef.current.style.top)
+      imageContainerRef.current.style.top =
+        imageContainerRef.current.offsetTop - pos2 + 'px'
+      imageContainerRef.current.style.left =
+        imageContainerRef.current.offsetLeft - pos1 + 'px'
+      console.log('new imageContainerRef', imageContainerRef.current.style.top)
     }
   }
 
@@ -171,7 +173,10 @@ export const dragElement = (
     document.ontouchend = null
     document.ontouchmove = null
     evCache = new Array()
-    updateImagePosition(imageContainerRef.current.style.left, imageContainerRef.current.style.top)
+    updateImagePosition(
+      imageContainerRef.current.style.left,
+      imageContainerRef.current.style.top
+    )
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
   }
 }
@@ -264,7 +269,7 @@ export const saveUserStateToFirebase = async (
     }
     headers = token
   }
-  console.log("Update firebase state:", state)
+  console.log('Update firebase state:', state)
   axios
     .post(url, formData, headers)
     .then((res) => {
@@ -289,7 +294,7 @@ export const getOrigImageFromID = async () => {
 }
 
 export const onImageResize = (value: number | boolean, save?: boolean) => {
-  console.log("On image resize: ", value)
+  console.log('On image resize: ', value)
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -354,7 +359,7 @@ export const saveImageToFirebaseStorage = (
   console.log('Filename :', file)
   formData.append('image', file, file.name)
   formData.append('projectID', editorState.projectID)
-  formData.append('params', JSON.stringify({ "mode": mode }))
+  formData.append('params', JSON.stringify({ mode: mode }))
   for (var value of formData.values() as any) {
     console.log(value)
   }
@@ -390,15 +395,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => { }
+export const onActivateDrawing = () => {}
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => { }
+export const onStartDrawing = (e: any) => {}
 
 // Function for ending the drawing
-export const onEndDrawing = () => { }
+export const onEndDrawing = () => {}
 
-export const onDraw = (e: any) => { }
+export const onDraw = (e: any) => {}
 
 export const handleImageDrop = (e: File) => (dispatch: any) => {
   console.log('HANDLE IMAGE DROP', e)
@@ -597,6 +602,26 @@ export const onSubmit = (data: any) => {
     })
 }
 
+export const deleteCurrentProject = async() => {
+  const promise = new Promise((resolve:any, reject:any) => {
+    console.log("On delete project")
+    const getState: Function = store.getState
+    const editorState: EditorStateType = getState().editor.editorState
+    axios
+      .delete(
+        BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
+          '/' +
+          editorState.projectID
+      )
+      .then(() => {resolve("OK!")})
+      .catch((e: any) => {
+        reject("Something went wrong", e)
+      })
+
+  })
+  return promise
+}
+
 export const showInspirationModal = async (
   canvasAspectRatio: number,
   modalHooks: ModalProviderType
@@ -611,10 +636,10 @@ export const showInspirationModal = async (
   axios
     .get(
       ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-      '/' +
-      editorState.projectID +
-      '?aspectRatio=' +
-      canvasAspectRatio,
+        '/' +
+        editorState.projectID +
+        '?aspectRatio=' +
+        canvasAspectRatio,
       headers
     )
     .then((res: any) => {

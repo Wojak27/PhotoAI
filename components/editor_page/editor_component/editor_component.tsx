@@ -30,6 +30,7 @@ import { HiMinus } from 'react-icons/hi'
 import style from "@styles/ArtsifaiDesign.module.scss"
 import axios from 'axios'
 import { BACKEND_PATH } from '@constants/routes'
+import { deleteCurrentProject } from '@redux/editor.thunk'
 
 interface EditorProps {
   print?: boolean
@@ -142,15 +143,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     [editorState.FIREBASE_STATE]
   )
 
-  const deleteCurrentProject = () => {
-    // TODO: connect button to the backend
-    console.log('Delete current project, TODO')
-    axios.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + "/" + editorState.projectID).then(() => {
-
-    }).catch((e: any) => {
-      console.error(e)
-    })
-  }
+  
 
   return (
     <div
