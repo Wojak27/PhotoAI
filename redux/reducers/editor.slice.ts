@@ -48,6 +48,7 @@ const initialState: EditorReducerStateType = {
       modalHooks: undefined,
     },
     FIREBASE_STATE: null,
+    ORIGINAL_FIREBASE_STATE: null,
     callbacks: {
       canvasCALLBACKS: {
         onCanvasRotate: onCanvasRotate,
@@ -57,10 +58,10 @@ const initialState: EditorReducerStateType = {
         onResetPosition: onResetPosition,
       },
       imagePainterCALLBACKS: {
-        onActivateDrawing: () => {},
-        onDraw: () => {},
-        onEndDrawing: () => {},
-        onStartDrawing: () => {},
+        onActivateDrawing: () => { },
+        onDraw: () => { },
+        onEndDrawing: () => { },
+        onStartDrawing: () => { },
       },
     },
   },
@@ -95,6 +96,7 @@ export default function editorReducer(state = initialState, action: any) {
             ? action.payload.fromCookie
             : false,
           FIREBASE_STATE: action.payload.firebaseState,
+          ORIGINAL_FIREBASE_STATE: action.payload.firebaseState,
         },
       }
 

@@ -45,6 +45,7 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: BACKEND_BASE_PATH + '/update_user_project',
   CHECKOUT: BACKEND_BASE_PATH + '/checkout',
   CREATE_ORDER: BACKEND_BASE_PATH + '/create_order',
+  DELETE_USER_PROJECT_FROM_FIRESTORE: BACKEND_BASE_PATH + "/delete_project",
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

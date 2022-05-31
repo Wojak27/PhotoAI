@@ -42,6 +42,7 @@ export type EditorStateType = {
   imageFile: File | undefined
   originalImageFile: File | undefined
   FIREBASE_STATE: FirebaseEditorStateType
+  ORIGINAL_FIREBASE_STATE: FirebaseEditorStateType
   canvasState: CanvasStateType
   drawingState: DrawingStateType
   callbacks: {

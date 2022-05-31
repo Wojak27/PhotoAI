@@ -28,6 +28,8 @@ import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
 import style from "@styles/ArtsifaiDesign.module.scss"
+import axios from 'axios'
+import { BACKEND_PATH } from '@constants/routes'
 
 interface EditorProps {
   print?: boolean
@@ -143,6 +145,11 @@ const EditorComponent: React.FC<EditorProps> = ({
   const deleteCurrentProject = () => {
     // TODO: connect button to the backend
     console.log('Delete current project, TODO')
+    axios.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + "/" + editorState.projectID).then(() => {
+
+    }).catch((e: any) => {
+      console.error(e)
+    })
   }
 
   return (

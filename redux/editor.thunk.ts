@@ -27,7 +27,7 @@ export const onImageDragActivated = (
   const dispatch = store.dispatch
   const isMovingActive = getState().editor.editorState.isMovingActive
   if (!canvasRef) return
-  if(!imageContainerRef) return
+  if (!imageContainerRef) return
   if (isMovingActive && canvasRef.current) {
     if (reset) {
       updateImagePosition('0px', '0px')
@@ -59,7 +59,7 @@ export const dragElement = (
     dragMouseDown(e)
   }
   if (cancel) {
-    elmnt.onmousedown = () => {}
+    elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -348,11 +348,13 @@ export const saveImageToFirebaseStorage = (
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
+  const mode = getState().editor.pageState.mode
   const session = getState().editor.pageState.session
   const formData = new FormData()
   console.log('Filename :', file)
   formData.append('image', file, file.name)
   formData.append('projectID', editorState.projectID)
+  formData.append('params', JSON.stringify({ "mode": mode }))
   for (var value of formData.values() as any) {
     console.log(value)
   }
@@ -388,15 +390,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => {}
+export const onActivateDrawing = () => { }
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => {}
+export const onStartDrawing = (e: any) => { }
 
 // Function for ending the drawing
-export const onEndDrawing = () => {}
+export const onEndDrawing = () => { }
 
-export const onDraw = (e: any) => {}
+export const onDraw = (e: any) => { }
 
 export const handleImageDrop = (e: File) => (dispatch: any) => {
   console.log('HANDLE IMAGE DROP', e)
@@ -414,6 +416,7 @@ export const getServerSideContent = async (
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState = getState().editor.editorState
+    const mode = getState().editor.pageState.mode
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
     if (!editorState.originalImageFile) throw new Error('Image is not defined')
@@ -443,7 +446,7 @@ export const getServerSideContent = async (
       editorState.originalImageFile!.name
     )
     formData.append('projectID', editorState.projectID)
-    let params = {}
+    let params: any = {}
     if (key === 'segmentation') {
       params = {
         segmentation: modelName,
@@ -453,6 +456,7 @@ export const getServerSideContent = async (
         style: modelName,
       }
     }
+    params['mode'] = mode
     formData.append('params', JSON.stringify(params))
     let response: any = null
     const source: any = axios.CancelToken.source()
@@ -607,10 +611,10 @@ export const showInspirationModal = async (
   axios
     .get(
       ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-        '/' +
-        editorState.projectID +
-        '?aspectRatio=' +
-        canvasAspectRatio,
+      '/' +
+      editorState.projectID +
+      '?aspectRatio=' +
+      canvasAspectRatio,
       headers
     )
     .then((res: any) => {
