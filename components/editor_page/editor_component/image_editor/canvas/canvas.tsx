@@ -162,11 +162,10 @@ const Canvas: FC<{}> = ({}) => {
             }}
           >
             <CanvasLayer>
-              <LazyLoadImage
+              <img
                 src={getImageforID()}
                 alt="image canvas"
                 className={cssText.img}
-                placeholder={<ImagePlaceholder />}
               />
             </CanvasLayer>
 

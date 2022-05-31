@@ -27,10 +27,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
-import style from "@styles/ArtsifaiDesign.module.scss"
-import axios from 'axios'
-import { BACKEND_PATH } from '@constants/routes'
 import { deleteCurrentProject } from '@redux/editor.thunk'
+import {useRouter} from 'next/router'
 
 interface EditorProps {
   print?: boolean
@@ -68,6 +66,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     marginRight: isDesktop && !print ? '50px' : '0px',
     zIndex: '1',
   }
+
+  const router = useRouter()
 
   const sliderContainerStyle = {
     display: 'inline-block',
@@ -184,7 +184,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 >
                   {session && (
                     <CanvasButton
-                      onClick={() => deleteCurrentProject()}
+                      onClick={() => deleteCurrentProject(()=>{router.reload()})}
                       size={40}
                       isDesktop={isDesktop}
                     >

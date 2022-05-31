@@ -15,9 +15,7 @@ export const useWarningOnExit = (
       if (Router.asPath !== url && shouldWarn && !isWarned) {
         isWarned = true
         if (window.confirm(message)) {
-          onExitCallback().then(() => {
-            Router.push(url)
-          })
+          onExitCallback(()=>{Router.push(url)})
         } else {
           isWarned = false
           Router.events.emit('routeChangeError')
@@ -35,13 +33,7 @@ export const useWarningOnExit = (
         return message
       }
 
-      onExitCallback()
-        .then(() => {
-          return null
-        })
-        .catch((e: any) => {
-          return null
-        })
+      onExitCallback(()=>{return null})
     }
 
     Router.events.on('routeChangeStart', routeChangeStart)
@@ -50,9 +42,7 @@ export const useWarningOnExit = (
       if (Router.asPath !== url && shouldWarn && !isWarned) {
         isWarned = true
         if (window.confirm(message)) {
-          onExitCallback().then(() => {
-            return true
-          })
+          onExitCallback(()=>{return true})
         } else {
           isWarned = false
           window.history.pushState(null, '', url)

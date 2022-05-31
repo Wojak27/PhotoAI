@@ -378,11 +378,6 @@ export const saveImageToFirebaseStorage = (
         key2: option,
         data: res.data.resurl as string,
       })
-      saveUserStateToFirebase(
-        editorState.projectID,
-        editorState.FIREBASE_STATE,
-        session
-      )
       setIsLoading(false)
     })
     .catch((e: any) => {
@@ -602,9 +597,9 @@ export const onSubmit = (data: any) => {
     })
 }
 
-export const deleteCurrentProject = async() => {
-  const promise = new Promise((resolve:any, reject:any) => {
-    console.log("On delete project")
+export const deleteCurrentProject = async (callback?: any) => {
+  const promise = new Promise((resolve: any, reject: any) => {
+    console.log('On delete project')
     const getState: Function = store.getState
     const editorState: EditorStateType = getState().editor.editorState
     axios
@@ -613,11 +608,13 @@ export const deleteCurrentProject = async() => {
           '/' +
           editorState.projectID
       )
-      .then(() => {resolve("OK!")})
-      .catch((e: any) => {
-        reject("Something went wrong", e)
+      .then(() => {
+        console.log('deleted')
+        resolve(callback ? callback() : 'ok!')
       })
-
+      .catch((e: any) => {
+        reject('Something went wrong', e)
+      })
   })
   return promise
 }
