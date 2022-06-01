@@ -190,5 +190,21 @@ li {
   text-transform: uppercase;
   text-align: center;
 }
+.box {
+  display: inline-block;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.img-preview {
+  overflow: hidden;
+}
+
+.error{
+  color: red;
+}
+
+.success{
+  color: green;
+}
 
 @import '../node_modules/bootstrap/scss/bootstrap';

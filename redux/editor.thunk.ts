@@ -59,7 +59,7 @@ export const dragElement = (
     dragMouseDown(e)
   }
   if (cancel) {
-    elmnt.onmousedown = () => {}
+    elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -280,6 +280,14 @@ export const saveUserStateToFirebase = async (
     })
 }
 
+export const getImageFromURL = async (url: string) => {
+  const response = await fetch(url)
+  // here image is url/location of image
+  const blob = await response.blob()
+  const file = new File([blob], 'image.jpg', { type: blob.type })
+  return file
+}
+
 export const getOrigImageFromID = async () => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
@@ -390,15 +398,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => {}
+export const onActivateDrawing = () => { }
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => {}
+export const onStartDrawing = (e: any) => { }
 
 // Function for ending the drawing
-export const onEndDrawing = () => {}
+export const onEndDrawing = () => { }
 
-export const onDraw = (e: any) => {}
+export const onDraw = (e: any) => { }
 
 export const handleImageDrop = (e: File) => (dispatch: any) => {
   console.log('HANDLE IMAGE DROP', e)
@@ -605,8 +613,8 @@ export const deleteCurrentProject = async (callback?: any) => {
     axios
       .delete(
         BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
-          '/' +
-          editorState.projectID
+        '/' +
+        editorState.projectID
       )
       .then(() => {
         console.log('deleted')
@@ -633,10 +641,10 @@ export const showInspirationModal = async (
   axios
     .get(
       ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-        '/' +
-        editorState.projectID +
-        '?aspectRatio=' +
-        canvasAspectRatio,
+      '/' +
+      editorState.projectID +
+      '?aspectRatio=' +
+      canvasAspectRatio,
       headers
     )
     .then((res: any) => {

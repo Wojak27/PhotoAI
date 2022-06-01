@@ -17,10 +17,9 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
-import { LazyLoadImage } from 'react-lazy-load-image-component'
 import ImagePlaceholder from '@components/artsifai_design/image_placeholder'
 
-const Canvas: FC<{}> = ({}) => {
+const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
@@ -111,9 +110,8 @@ const Canvas: FC<{}> = ({}) => {
       {pageState.mode === 'text' ? (
         <div className={cssText.container}>
           <div
-            className={`${cssText.contentContainer} ${
-              canvasState.isMovingActive && cssText.isMoving
-            }`}
+            className={`${cssText.contentContainer} ${canvasState.isMovingActive && cssText.isMoving
+              }`}
           >
             <div
               className={cssText.content}
@@ -128,8 +126,8 @@ const Canvas: FC<{}> = ({}) => {
               {sentenceText.repeat(
                 sentenceText.length !== 0
                   ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
-                      sentenceText.length) *
-                      repeatTimes
+                    sentenceText.length) *
+                  repeatTimes
                   : 1
               )}
             </div>
@@ -151,11 +149,9 @@ const Canvas: FC<{}> = ({}) => {
         EDITOR_MODES.INSPIRATION_CREATOR ? (
         <div className={cssText.container}>
           <div
-            className={`${cssText.contentContainer} ${cssText.overlay} ${
-              canvasState.isMovingActive && cssText.isMoving
-            } ${canvasState.isResizing && cssText.isResizing} ${
-              drawingState.isDrawingActive && cssText.isDrawing
-            }`}
+            className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
+              } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
+              }`}
             style={{
               border: `${borderSize * canvasUnit}px solid ${'black'}`,
               overflow: 'hidden',
@@ -281,39 +277,35 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
         filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
         maskImage:
           (segmenationMask && segmenationMask !== 'none') ||
-          (extraMask && extraMask !== '')
+            (extraMask && extraMask !== '')
             ? ` 
-              ${
-                segmenationMask &&
-                segmenationMask !== 'none' &&
-                'url(' + segmenationMask + ')'
-              }
-              ${
-                segmenationMask &&
-                segmenationMask !== 'none' &&
-                extraMask &&
-                extraMask !== '' &&
-                ','
-              } 
+              ${segmenationMask &&
+            segmenationMask !== 'none' &&
+            'url(' + segmenationMask + ')'
+            }
+              ${segmenationMask &&
+            segmenationMask !== 'none' &&
+            extraMask &&
+            extraMask !== '' &&
+            ','
+            } 
               ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
             : 'none',
         WebkitMaskImage:
           (segmenationMask && segmenationMask !== 'none') ||
-          (extraMask && extraMask !== '')
+            (extraMask && extraMask !== '')
             ? ` 
-              ${
-                segmenationMask &&
-                segmenationMask !== 'none' &&
-                'url(' + segmenationMask + ')'
-              }
-              ${
-                segmenationMask &&
-                segmenationMask !== 'none' &&
-                extraMask &&
-                extraMask !== '' &&
-                ','
-              } 
+              ${segmenationMask &&
+            segmenationMask !== 'none' &&
+            'url(' + segmenationMask + ')'
+            }
+              ${segmenationMask &&
+            segmenationMask !== 'none' &&
+            extraMask &&
+            extraMask !== '' &&
+            ','
+            } 
               ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
             : 'none',

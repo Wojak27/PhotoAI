@@ -22,13 +22,14 @@ import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
 import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
-import { ACTIONS_EDITOR, SessionType } from '@redux/types'
+import { ACTIONS_EDITOR, ModalHooksType, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
 import { deleteCurrentProject } from '@redux/editor.thunk'
-import {useRouter} from 'next/router'
+import { useRouter } from 'next/router'
+import { useModalHooks } from '@providers/modal_provider'
 
 interface EditorProps {
   print?: boolean
@@ -143,7 +144,42 @@ const EditorComponent: React.FC<EditorProps> = ({
     [editorState.FIREBASE_STATE]
   )
 
-  
+  const {
+    onHideModal,
+    onShowModal,
+    onSetModalContent,
+    onSetModalFooter,
+    onSetModalTitle,
+    onSetModalSize,
+    onSetBackdrop,
+  }: ModalHooksType = useModalHooks()
+
+  const onCreateDeleteProject = useCallback(() => {
+    onSetModalTitle("Delete Project")
+    onSetModalContent(
+      <div>
+        <p>Are you sure you want to delete this project?</p>
+      </div>
+    )
+    onSetModalFooter(
+      <div>
+        <button
+          className="btn btn-danger"
+          onClick={() => {
+            deleteCurrentProject()
+            onHideModal()
+            router.reload()
+          }}
+        >
+          Delete
+        </button>
+        <button className="btn btn-secondary" onClick={onHideModal}>
+          Cancel
+        </button>
+      </div>
+    )
+    onShowModal()
+  }, [onHideModal, onShowModal, onSetModalContent, onSetModalFooter, onSetModalTitle])
 
   return (
     <div
@@ -184,7 +220,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 >
                   {session && (
                     <CanvasButton
-                      onClick={() => deleteCurrentProject(()=>{router.reload()})}
+                      onClick={onCreateDeleteProject}
                       size={40}
                       isDesktop={isDesktop}
                     >

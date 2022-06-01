@@ -8,9 +8,14 @@ import 'firebase/storage'
 import { logEvent, isSupported } from 'firebase/analytics'
 import { getAuth, Auth, onAuthStateChanged, User } from 'firebase/auth'
 import firestore, {
+  collection,
   connectFirestoreEmulator,
+  doc,
   Firestore,
+  getDoc,
+  getDocs,
   getFirestore,
+  query,
 } from 'firebase/firestore'
 
 import { initializeApp, getApps } from 'firebase/app'
@@ -28,8 +33,19 @@ export const clientCredentials = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 }
 
-type AuthPropsType = {
+export type AuthPropsType = {
   required?: boolean
+}
+
+export type AuthHooksType = {
+  useAuth: any
+  useSession: any
+  useFirestore: any
+  getFirebaseToken: any
+  signIn: any
+  signOut: any
+  getDocumentFromFirebase: any
+  getCollectionFromFirebase: any
 }
 
 type AuthType = {
@@ -39,6 +55,8 @@ type AuthType = {
   getFirebaseToken: () => Promise<string> | null
   signIn: () => Promise<void>
   signOut: () => Promise<void>
+  getDocumentFromFirebase: (path: string, options: any) => Promise<any>
+  getCollectionFromFirebase: (path: string, options: any) => Promise<any>
 }
 
 const AuthContext = createContext({} as AuthType)
@@ -66,7 +84,7 @@ const AuthProvider = ({ children }: { children: any }) => {
     return d
   }
 
-  const getAuthentication = ():Auth => {
+  const getAuthentication = (): Auth => {
     createFirebaseApp()
     const a: Auth = getAuth()
     onAuthStateChanged(a, (user: any) => {
@@ -87,20 +105,20 @@ const AuthProvider = ({ children }: { children: any }) => {
     }
     return session
       ? session
-          ?.getIdToken()
-          .then((token: any) => {
-            return {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          })
-          .catch((err: any) => {
-            console.log('getFirebaseToken error: ', err)
-            return Promise.reject({ status: 403 })
-          })
+        ?.getIdToken()
+        .then((token: any) => {
+          return {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        })
+        .catch((err: any) => {
+          console.log('getFirebaseToken error: ', err)
+          return Promise.reject({ status: 403 })
+        })
       : null
   }
 
-  const signIn = async(): Promise<void> => {
+  const signIn = async (): Promise<void> => {
     const auth = getAuthentication()
     if (!auth) {
       return
@@ -111,7 +129,7 @@ const AuthProvider = ({ children }: { children: any }) => {
     router.push('/signin')
   }
 
-  const signOut = async() => {
+  const signOut = async () => {
     const auth = getAuthentication()
     if (!auth?.currentUser) {
       return
@@ -131,6 +149,33 @@ const AuthProvider = ({ children }: { children: any }) => {
   const useSession = () => {
     return session
   }
+  const getDocumentFromFirebase = async (
+    path: string,
+    options: any = {},
+  ): Promise<any> => {
+    createFirebaseApp()
+    const db = getDB()
+    const document = await getDoc(doc(db, path))
+    return document.data()
+  }
+
+  const getCollectionFromFirebase = async (
+    path: string,
+    options: any = {},
+  ): Promise<any[]> => {
+    createFirebaseApp()
+    const q = query(
+      collection(getDB(), path)
+    )
+    const querySnapshot = await getDocs(q)
+    let arr: any[] = []
+    querySnapshot.forEach((doc) => {
+      // doc.data() is never undefined for query doc snapshots
+      arr.push(doc.data())
+    })
+    return arr
+
+  }
 
   return (
     <AuthContext.Provider
@@ -141,6 +186,8 @@ const AuthProvider = ({ children }: { children: any }) => {
         getFirebaseToken,
         signIn,
         signOut,
+        getDocumentFromFirebase,
+        getCollectionFromFirebase
       }}
     >
       {children}
@@ -200,6 +247,15 @@ export const useSession = () => {
     throw new Error('useSession must be used within a AuthProvider')
   }
   return context.useSession()
+}
+
+
+export const useFirestoreHooks = (): AuthHooksType => {
+  const context = useContext(AuthContext)
+  if (context === undefined) {
+    throw new Error('signIn must be used within a AuthProvider')
+  }
+  return { ...context }
 }
 
 export default AuthProvider

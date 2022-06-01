@@ -25,6 +25,9 @@ export const FIREBASE_PATH = {
   ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page/final',
   ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
     '/templates/pages/public_collections/final',
+  ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
+  ADMIN_STYLES_PUBLISHED_COLLECTION: '/admin_tables/styles/styles_published',
+  STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
 }
 
 const BACKEND_BASE_PATH = '/backend'
@@ -62,6 +65,7 @@ export const ADMIN_BACKEND_PATH = {
   REMOVE_INSPIRATION_FROM_LANDING:
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
+  CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
   UPDATE_STYLE: ADMIN_BASE_PATH + '/update_style',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
 }

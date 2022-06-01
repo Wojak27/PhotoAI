@@ -24,6 +24,21 @@ export const updateCurrentCol =
     })
   }
 
+export const computeStyleThumbnail =
+  async (image: File) => {
+    const formData = new FormData()
+    formData.append('image', image)
+    const response = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}/compute/predict`,
+      {
+        method: 'POST',
+        body: formData,
+      }
+    )
+    const data = await response.json()
+    return data
+  }
+
 // Thunk function
 // export const fetchCartItems =
 //   (cartID?: string) => async (dispatch: any, getState: any) => {
