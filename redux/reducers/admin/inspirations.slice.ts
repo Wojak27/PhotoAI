@@ -1,3 +1,6 @@
+import { ADMIN_BACKEND_PATH } from '@constants/routes'
+import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
+import axios from 'axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
 
 const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
@@ -24,20 +27,38 @@ export const updateCurrentCol =
     })
   }
 
-export const computeStyleThumbnail =
-  async (image: File) => {
-    const formData = new FormData()
-    formData.append('image', image)
-    const response = await fetch(
-      `${process.env.REACT_APP_BACKEND_URL}/compute/predict`,
-      {
-        method: 'POST',
-        body: formData,
-      }
-    )
-    const data = await response.json()
-    return data
-  }
+export const deleteStyle = async (styleId: string) => {
+
+  const promise = new Promise(async (resolve, reject) => {
+    const headers = await getFirebaseToken()
+    await axios.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId, headers).then(() => {
+      console.log('Style deleted')
+      resolve("Style deleted")
+    })
+      .catch((error) => {
+        console.log('Error deleting style: ', error)
+        reject(error)
+      })
+  })
+  return promise
+}
+
+export const saveStyleName = async (styleId: string, styleName: string) => {
+  const promise = new Promise(async (resolve, reject) => {
+    const headers = await getFirebaseToken()
+    await axios.put(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }, headers).then(() => {
+      console.log('Style name updated')
+      resolve("Style name updated")
+    })
+      .catch((error) => {
+        console.log('Error updating style name: ', error)
+        reject(error)
+      })
+  })
+  return promise
+}
+
+
 
 // Thunk function
 // export const fetchCartItems =

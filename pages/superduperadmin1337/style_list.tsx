@@ -20,6 +20,10 @@ import { TiPlusOutline } from 'react-icons/ti'
 import axios from 'axios'
 import { getImageFromURL } from '@redux/editor.thunk'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
+import { BsFillTrashFill } from 'react-icons/bs'
+import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
+import { FiEdit } from 'react-icons/fi'
+import showLeaveModal from '@components/modals/on_leave_modal'
 
 const { Step } = Steps;
 const defaultSrc =
@@ -50,7 +54,7 @@ function style_list() {
   const [styledImage, setStyledImage] = useState<any>(null)
   const [activeStep, setActiveStep] = useState<number>(0)
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [isError, setIsError] = useState<boolean>(false)
+  const [isError, setIsError] = useState<string | boolean>(false)
   const [styleID, setStyleID] = useState<string>("")
   const [styleName, setStyleName] = useState<string>("")
 
@@ -62,8 +66,19 @@ function style_list() {
     }
   };
 
+  const [overwrite, setOverwrite] = useState<boolean>(false)
 
   const handleCreateStyleThumbnail = async (style: string): Promise<void> => {
+    setIsError(false)
+    const styleIDs = styleList.map(function (item: any) {
+      return item['styleID'];
+    });
+    const styleID = styleIDs.find(function (item: any) {
+      return item === style;
+    });
+    if (styleID) {
+      setIsError("Style ID already exists, continue to overwrite")
+    }
     setIsLoading(true)
     setStyleID(style)
     const formData = new FormData()
@@ -79,18 +94,20 @@ function style_list() {
         console.log("Blob: ", blob)
         if (blob.size === 0) {
           setIsLoading(false)
-          setIsError(true)
+          setIsError('Style does not exist!')
           return
         }
         const styleThumbnail = blob
         setStyledImage(styleThumbnail)
-        setIsError(false)
+        if (!styleID) {
+          setIsError(false)
+        }
         setIsLoading(false)
       }
       ).catch((err) => {
         console.log("Create Style Thumbnail Error: ", err)
         console.log(err)
-        setIsError(true)
+        setIsError('Style does not exist!')
         setIsLoading(false)
       })
   }
@@ -279,8 +296,8 @@ function style_list() {
         return (
           <div style={{ display: "flex" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              <Search placeholder="Write style id" onSearch={(value: string) => handleCreateStyleThumbnail(value)} loading={isLoading} enterButton="Test style" />
-              {isError && <span className='error'>Style does not exist!</span>}
+              <Search placeholder="Write style id" onSearch={(value: string) => handleCreateStyleThumbnail(value)} loading={isLoading} enterButton="Find style" />
+              {isError && <span className='error'>{isError}</span>}
               {styledImage && <span className="success">Style found!</span>}
             </div>
             {styledImage &&
@@ -348,6 +365,35 @@ function style_list() {
     }
   };
 
+  const onDeleteStyle = (id: string) => {
+    deleteStyle(id)
+  }
+
+  const showNameEditModal = (id: string, name: string) => {
+    onSetModalTitle("Edit Style Name")
+    onSetModalContent(
+      <div>
+        <Search placeholder="Write style name" onSearch={(value: string) => setStyleName(value)} loading={isLoading} enterButton="Set Name" />
+        <Button
+          type="primary"
+          onClick={() => {
+            onHideModal()
+            saveStyleName(id, styleName)
+          }}
+        >
+          Save
+        </Button>
+      </div>
+    )
+    onSetModalFooter("")
+    onShowModal()
+  }
+
+
+  const onEditStyle = (id: string, name: string) => {
+    showNameEditModal(id, name)
+  }
+
 
   useEffect((): void => {
     console.log("Rerender")
@@ -391,6 +437,14 @@ function style_list() {
                 <img src={style.image} height={300} width={300} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
                 <span>STYLE NAME: {style.styleName}</span>
                 <span>STYLE ID: {style.styleID}</span>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <Button type="default" onClick={() => onDeleteStyle(styleID)}>
+                    <BsFillTrashFill size={15} color="black" /> Delete style
+                  </Button>
+                  <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
+                    <FiEdit size={15} color="black" /> Rename
+                  </Button>
+                </div>
               </div>
             )
           })}

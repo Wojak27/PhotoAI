@@ -1,5 +1,5 @@
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
 // import { useSession } from 'next-auth/react'
 
 // Local imports
@@ -72,6 +72,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       notFound: true,
     }
   }
+  const styleOptions = await getDocs(collection(getDB(), FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION))
+  
   const loc = messages.data()
   console.log('messages', messages.data())
 

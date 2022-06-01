@@ -17,7 +17,7 @@ import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { useSession } from '@providers/auth_provider'
 
 // React Icons
-import { FaTrash } from 'react-icons/fa'
+import { BsFillTrashFill } from 'react-icons/bs'
 import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
 import { RiCloseCircleLine } from 'react-icons/ri'
@@ -224,7 +224,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       size={40}
                       isDesktop={isDesktop}
                     >
-                      <FaTrash size={23} color={'rgb(255,100,100)'} />
+                      <BsFillTrashFill size={23} color={'rgb(255,100,100)'} />
                     </CanvasButton>
                   )}
                   <div className={styles.popupButtonsRowSubContainer}>

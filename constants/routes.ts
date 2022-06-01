@@ -66,6 +66,6 @@ export const ADMIN_BACKEND_PATH = {
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
   CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
-  UPDATE_STYLE: ADMIN_BASE_PATH + '/update_style',
+  UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
 }
