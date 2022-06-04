@@ -29,8 +29,9 @@ import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
 import { AiOutlinePlus } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_INSPIRATIONS } from '@redux/types'
+import { ACTIONS_INSPIRATIONS, ModalHooksType } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
+import { useModalHooks } from '@providers/modal_provider'
 
 function landing_page_inspirations() {
   const {
@@ -41,11 +42,14 @@ function landing_page_inspirations() {
     onSetDrawerSize,
     onSetDrawerTitle,
   } = useDrawerHooks()
+  const modalHooks: ModalHooksType = useModalHooks()
 
   const dispatchRedux = useDispatch()
   const currentCol = useSelector(
     (state: any) => state.inspirations.currentLandingColumn
   )
+
+  const [reload, setReload] = useState(true)
   useEffect(() => {
     console.log('currentCol changed value to: ', currentCol)
   }, [currentCol])
@@ -63,73 +67,114 @@ function landing_page_inspirations() {
     [currentCol]
   )
 
-  const deleteFromList = (column: string, index: number): void => {
+  const deleteFromList = (column: string, id: string): void => {
     console.log('Delete')
-    const [func, funcData] = getColumnUpdateFunctions(column)
-    func((p: any) => {
-      const sp = p.splice(index, 1)
-      return [...p]
-    })
+    const [func, funcData, dataState] = getColumnUpdateFunctions(column)
+    let foundIndex = 0
     funcData((p: any) => {
-      const sp = p.splice(index, 1)
+      foundIndex = p.findIndex((e: any) => e.id === id)
+      foundIndex === -1 ? 0 : foundIndex
+      console.log('Found index: ', foundIndex, p)
+      const sp = p.splice(foundIndex, 1)
+      func((p: any) => {
+        console.log('func index: ', foundIndex)
+        const sp = p.splice(foundIndex, 1)
+        return [...p]
+      })
       return [...p]
     })
   }
 
-  const getColumnUpdateFunctions = (col: string): Function[] => {
+  const onShowAlreadyExistsModal = (column: string) => {
+    console.log('onShowAlreadyExistsModal')
+    modalHooks.onSetModalTitle('Already exists')
+    modalHooks.onSetModalContent(
+      <div>
+        <p>
+          This inspiration already exists in the {column} column.
+        </p>
+      </div>
+    )
+    modalHooks.onSetModalFooter(
+      <Button
+        onClick={() => modalHooks.onHideModal()
+          /*onShowAlreadyExistsModal*/}
+        type="primary"
+        size={10}
+      >
+        OK
+      </Button>
+    )
+    modalHooks.onShowModal()
+  }
+
+  const getColumnUpdateFunctions = (col: string): any[] => {
     let func = setFirstCol
     let funcData = setDataFirst
+    let dataState = dataFirst
     if (col === 'secondCol') {
+      console.log("Second col")
       func = setSecondCol
       funcData = setDataSecond
+      dataState = dataSecond
     } else if (col === 'thirdCol') {
+      console.log("Third col")
       func = setThirdCol
       funcData = setDataThird
+      dataState = dataThird
     } else if (col === 'fourthCol') {
+      console.log("Fourth col")
       func = setFourthCol
       funcData = setDataFourth
+      dataState = dataFourth
     }
-    return [func, funcData]
+    return [func, funcData, dataState]
   }
 
   const addInspirationToColumnHelper = (item: any, currentCol: any) => {
     onHideDrawer()
     const [func, funcData] = getColumnUpdateFunctions(currentCol)
-    func((p: any) => {
-      console.log('slice: ', p, p.slice(1, p.length))
-      return [
-        ...p.slice(0, p.length - 1),
-        <GalleryItemComponent
-          item={{
-            src: item.src,
-            price: '59',
-            buttonText: 'My button',
-            data: item.data,
-          }}
-          key={p.length}
-          maxSize={maxImageSize}
-          inEditorText={'Delete from list'}
-          inEditorCallback={() => deleteFromList(currentCol, p.length)}
-          buttonType={'warning'}
-        />,
-        p[p.length - 1],
-      ]
+    item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
+    console.log('item.data.id', item)
+    funcData((p: any) => {
+      let foundIndex = p.findIndex((e: any) => {
+        console.log('e.id', e)
+        return (e.id === item.data.id || e.id === item.id || e.id === item.data.projectID || e.inspirationID === item.data.id)
+      })
+      if (foundIndex !== -1) {
+        onShowAlreadyExistsModal(currentCol)
+        return p
+      }
+      func((p: any) => {
+        console.log('slice: ', p, p.slice(1, p.length))
+        return [
+          ...p.slice(0, p.length - 1),
+          <GalleryItemComponent
+            item={{
+              src: item.src,
+              price: '59',
+              buttonText: 'My button',
+              id: item.data.id,
+              data: item.data,
+            }}
+            key={p.length}
+            maxSize={maxImageSize}
+            inEditorText={'Delete from list'}
+            inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID)}
+            buttonType={'warning'}
+          />,
+          p[p.length - 1],
+        ]
+      })
+
+      return [...p, item.data]
     })
-    funcData((p: any) => [...p, item.data])
   }
 
-  const [firstCol, setFirstCol] = useState<any[]>([
-    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('firstCol')} />,
-  ])
-  const [secondCol, setSecondCol] = useState<any[]>([
-    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('secondCol')} />,
-  ])
-  const [thirdCol, setThirdCol] = useState<any[]>([
-    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('thirdCol')} />,
-  ])
-  const [fourthCol, setFourthCol] = useState<any[]>([
-    <AddMoreButton onClick={() => onShowAllInspirationsDrawer('fourthCol')} />,
-  ])
+  const [firstCol, setFirstCol] = useState<any[]>([])
+  const [secondCol, setSecondCol] = useState<any[]>([])
+  const [thirdCol, setThirdCol] = useState<any[]>([])
+  const [fourthCol, setFourthCol] = useState<any[]>([])
 
   const [dataFirst, setDataFirst] = useState<any[]>([])
   const [dataSecond, setDataSecond] = useState<any[]>([])
@@ -137,14 +182,18 @@ function landing_page_inspirations() {
   const [dataFourth, setDataFourth] = useState<any[]>([])
   const [maxImageSize, setMaxImageSize] = useState<number>(300)
 
-  const onSaveLandingPageTemplate = async () => {
-    const headers = await getFirebaseToken()
-    const formData = new FormData()
-    formData.append('firstCol', JSON.stringify(dataFirst))
-    formData.append('secondCol', JSON.stringify(dataSecond))
-    formData.append('thirdCol', JSON.stringify(dataThird))
-    formData.append('fourthCol', JSON.stringify(dataFourth))
-    axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT, formData, headers)
+  const onSaveLandingPageTemplate = async (): Promise<any> => {
+    const promise = new Promise(async (resolve: any, reject: any) => {
+      const headers = await getFirebaseToken()
+      const formData = new FormData()
+      formData.append('firstCol', JSON.stringify(dataFirst))
+      formData.append('secondCol', JSON.stringify(dataSecond))
+      formData.append('thirdCol', JSON.stringify(dataThird))
+      formData.append('fourthCol', JSON.stringify(dataFourth))
+      await axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT, formData, headers)
+      resolve()
+    })
+    return promise
   }
 
   useEffect(() => {
@@ -173,30 +222,31 @@ function landing_page_inspirations() {
       const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
       console.log('Rows: ', rows)
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
+        let func = setFirstCol
+        let funcData = setDataFirst
+        if (colIndex === 1) {
+          func = setSecondCol
+          funcData = setDataSecond
+        } else if (colIndex === 2) {
+          func = setThirdCol
+          funcData = setDataThird
+        } else if (colIndex === 3) {
+          func = setFourthCol
+          funcData = setDataFourth
+        }
         if (row.exists()) {
           console.log('Row: ', row.data().inspirations)
-          Object.values(row.data().inspirations)
-            .reverse()
-            .forEach((item: any, index: number) => {
-              console.log('item: ', item)
-              let func = setFirstCol
-              let funcData = setDataFirst
-              if (colIndex === 1) {
-                func = setSecondCol
-                funcData = setDataSecond
-              } else if (colIndex === 2) {
-                func = setThirdCol
-                funcData = setDataThird
-              } else if (colIndex === 3) {
-                func = setFourthCol
-                funcData = setDataFourth
-              }
+          Object.keys(row.data().inspirations)
+            .forEach((key: any, index: number) => {
+              const item = row.data().inspirations[key]
               func((p: any) => [
+                ...p,
                 <GalleryItemComponent
                   item={{
                     src: item.thumbnail,
                     price: '59',
                     buttonText: 'My button',
+                    id: key,
                     data: item,
                   }}
                   key={p.length}
@@ -204,21 +254,28 @@ function landing_page_inspirations() {
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
                     deleteFromList(
-                      JSON.parse(JSON.stringify(currentCol)),
-                      p.length
+                      colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',
+                      key
                     )
                   }
                   buttonType={'warning'}
                 />,
-                ...p,
               ])
-              funcData((p: any) => [...p, item])
+              funcData((p: any) => [...p, { ...item, id: key }])
             })
+          func((p: any) => [...p, <AddMoreButton onClick={() => onShowAllInspirationsDrawer(colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',)} />,])
         }
       })
+      setReload(false)
     }
-    getInspirations()
-  }, [])
+    if (reload) {
+      setFirstCol([])
+      setSecondCol([])
+      setThirdCol([])
+      setFourthCol([])
+      getInspirations()
+    }
+  }, [reload])
 
   const testDrawer = () => {
     onSetDrawerTitle('All created inspirations')
@@ -262,59 +319,58 @@ export const PresentationGallery: React.FC<{
   thirdCol,
   fourthCol,
 }) => {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const router = useRouter()
+    const isDesktop = useMediaQuery('(min-width: 768px)')
+    const router = useRouter()
 
-  return (
-    <div
-      className={styles.galleryContainer}
-      style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
-    >
+    return (
       <div
-        style={{
-          height: '300px',
-          fontSize: '3rem',
-        }}
-        className={styles.headerGallery}
+        className={styles.galleryContainer}
+        style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
       >
-        Landing page inspirations{' '}
-        <Button type="warning" onClick={onSaveLandingPageTemplate}>
-          {' '}
-          Save draft
-        </Button>
-      </div>
-      <div className={styles.galleryRow}>
-        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
-          {firstCol.map((item: React.ReactNode, index) => item)}
+        <div
+          style={{
+            height: '300px',
+            fontSize: '3rem',
+          }}
+          className={styles.headerGallery}
+        >
+          Landing page inspirations{' '}
+          <Button type="warning" onClick={onSaveLandingPageTemplate}>
+            {' '}
+            Save draft
+          </Button>
         </div>
-        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
-          {secondCol.map((item: any, index) => item)}
-        </div>
-        <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
-          {thirdCol.map((item: any, index) => item)}
-        </div>
-        {isDesktop && (
-          <div
-            className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'} ${
-              styles.galleryColumn
-            }`}
-          >
-            {fourthCol.map((item: React.ReactNode, index) => item)}
+        <div className={styles.galleryRow}>
+          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+            {firstCol.map((item: React.ReactNode, index) => item)}
           </div>
-        )}
+          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+            {secondCol.map((item: any, index) => item)}
+          </div>
+          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+            {thirdCol.map((item: any, index) => item)}
+          </div>
+          {isDesktop && (
+            <div
+              className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'} ${styles.galleryColumn
+                }`}
+            >
+              {fourthCol.map((item: React.ReactNode, index) => item)}
+            </div>
+          )}
+        </div>
+        <div
+          style={{
+            width: '100vw',
+            display: 'grid',
+            placeItems: 'center',
+            paddingBottom: '10vh',
+            paddingTop: '1vh',
+          }}
+        ></div>
       </div>
-      <div
-        style={{
-          width: '100vw',
-          display: 'grid',
-          placeItems: 'center',
-          paddingBottom: '10vh',
-          paddingTop: '1vh',
-        }}
-      ></div>
-    </div>
-  )
-}
+    )
+  }
 
 const AddMoreButton: FC<{ onClick: Function }> = ({ onClick }) => {
   return (
