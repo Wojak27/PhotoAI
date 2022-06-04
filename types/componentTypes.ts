@@ -37,8 +37,11 @@ export type DrawingStateType = {
   lineOpacity: number
 }
 
+export type ChosenEditorType = 'inspiration' | 'pro'
+
 export type EditorStateType = {
   projectID: string
+  chosenEditor: ChosenEditorType
   imageFile: File | undefined
   originalImageFile: File | undefined
   FIREBASE_STATE: FirebaseEditorStateType

@@ -27,6 +27,7 @@ const initialState: EditorReducerStateType = {
   editorState: {
     imageFile: undefined,
     originalImageFile: undefined,
+    chosenEditor: 'inspiration',
     projectID: '',
     canvasState: {
       isLoading: false,
@@ -136,6 +137,14 @@ export default function editorReducer(state = initialState, action: any) {
         pageState: {
           ...state.pageState,
           isDesktop: action.payload,
+        },
+      }
+    case ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          chosenEditor: action.payload,
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_REMOVED:

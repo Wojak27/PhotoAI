@@ -249,35 +249,40 @@ export const saveUserStateToFirebase = async (
   state: any,
   session: any
 ) => {
-  const getState: Function = store.getState
-  const mode = getState().editor.pageState.mode
+  const promise = new Promise(async (resolve, reject) => {
+    const getState: Function = store.getState
+    const mode = getState().editor.pageState.mode
 
-  console.log('Saving settings to firestore')
-  const formData = new FormData()
-  formData.append('editorSettings', JSON.stringify(state))
-  const url =
-    session && mode === EDITOR_MODES.INSPIRATION_CREATOR
-      ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
-      : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
-  console.log('url', url)
-  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-    const token = await getFirebaseToken()
-    token.headers = {
-      ...token.headers,
-      'Content-Type': 'multipart/form-data',
+    console.log('Saving settings to firestore')
+    const formData = new FormData()
+    formData.append('editorSettings', JSON.stringify(state))
+    const url =
+      session && mode === EDITOR_MODES.INSPIRATION_CREATOR
+        ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
+        : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+    console.log('url', url)
+    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+      const token = await getFirebaseToken()
+      token.headers = {
+        ...token.headers,
+        'Content-Type': 'multipart/form-data',
+      }
+      headers = token
     }
-    headers = token
-  }
-  console.log('Update firebase state:', state)
-  axios
-    .post(url, formData, headers)
-    .then((res) => {
-      console.log('res', res)
-    })
-    .catch((err) => {
-      console.log('err', err)
-    })
+    console.log('Update firebase state:', state)
+    axios
+      .post(url, formData, headers)
+      .then((res) => {
+        console.log('res', res)
+        resolve(res)
+      })
+      .catch((err) => {
+        console.log('err', err)
+        reject(err)
+      })
+  })
+  return promise
 }
 
 export const getImageFromURL = async (url: string) => {

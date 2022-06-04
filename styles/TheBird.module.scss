@@ -1,6 +1,6 @@
-.container{
+.container {
     overflow: auto;
-    position:relative;
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -9,18 +9,19 @@
     height: 100%;
     overflow: hidden;
 }
+
 // @media print {
 //     .container{
 //         height: 100vw !important;
 //     }
 // }
 
-.content{
-overflow: hidden;
+.content {
+    overflow: hidden;
     text-align: center;
 }
 
-.contentBg{
+.contentBg {
     width: 100%;
     height: 100%;
     overflow: hidden;
@@ -29,21 +30,21 @@ overflow: hidden;
     position: absolute;
 }
 
-.contentContainer{
+.contentContainer {
     width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    flex:18;
+    flex: 18;
     position: relative;
 }
 
-.contentContainer.overlay::after{
+.contentContainer.overlay::after {
     font-size: 18px;
     place-items: center;
-    color:white;
+    color: white;
     position: absolute;
     top: 0;
     left: 0;
@@ -55,30 +56,31 @@ overflow: hidden;
     display: none;
 }
 
-@media (pointer: fine) and (hover: hover) {    
-    .contentContainer.overlay.isMoving::after{
+@media (pointer: fine) and (hover: hover) {
+    .contentContainer.overlay.isMoving::after {
         content: "Try dragging the image";
         display: grid;
     }
-    .contentContainer.overlay.isDrawing::after{
+
+    .contentContainer.overlay.isDrawing::after {
         content: "Try drawing";
         display: grid;
     }
-    
-    .contentContainer.overlay:hover::after{
+
+    .contentContainer.overlay:hover::after {
         display: none;
     }
 }
 
 .img {
-  object-fit: contain;
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 
 
-.buttomTextContainer{
+.buttomTextContainer {
     flex: 2;
     display: flex;
     flex-direction: column;
@@ -87,23 +89,24 @@ overflow: hidden;
     width: 100%;
     font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
 }
-.buttomTextContainer>h1{
+
+.buttomTextContainer>h1 {
     font-size: 3em;
     margin: 0;
     padding: 0;
 }
 
 @media print {
- .contentContainer{
- }
- .contentBg{
-     height: 100% !important;
-     width: 100% !important;
-     mask-mode: match-source, match-source;
- }
- .buttomTextContainer{
-     z-index: 2;
-     height: 100% !important;
-     width: 100% !important;
- }
+    .contentContainer {}
+
+    .contentBg {
+        height: 100% !important;
+        width: 100% !important;
+        mask-mode: match-source, match-source;
+    }
+
+    .buttomTextContainer {
+        z-index: 2;
+        width: 100% !important;
+    }
 }

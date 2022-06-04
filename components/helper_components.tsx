@@ -215,10 +215,7 @@ export function generateEditorProperties(
                           })
                         }}
                         onClose={(color: string) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          )
+
                         }}
                       />
                       <span>{keyv}</span>
@@ -256,12 +253,6 @@ export function generateEditorProperties(
                             data: e.target.value,
                             value: 'text',
                           })
-                        }}
-                        onBlur={(e: any) => {
-                          saveUserStateToFirebase(
-                            editorState.projectID,
-                            firebaseState
-                          )
                         }}
                       />
                     </div>
@@ -351,12 +342,6 @@ export function generateEditorProperties(
                               data: e,
                               value: true,
                             })
-                          }}
-                          onAfterChange={(e: any) => {
-                            saveUserStateToFirebase(
-                              editorState.projectID,
-                              firebaseState
-                            )
                           }}
                           trackStyle={{
                             backgroundColor: valuev.color

@@ -15,17 +15,16 @@ import { useDispatch, useSelector } from 'react-redux'
 import { GenericFunctionType } from '@/types/componentTypes'
 import { handleImageDrop } from '@redux/editor.thunk'
 
-interface ImageProps {}
+interface ImageProps {
+  editorPrintSettings: any
+}
 
-const ImageEditor: React.FC<ImageProps> = ({}) => {
+const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const dispatch = useDispatch()
   let isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
   const editorState = useSelector((state: any) => state.editor.editorState)
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
-  )
-  let editorPrintSettings = useSelector(
-    (state: any) => state.editor.editorPrintSettings
   )
 
   const fileDropped = useSelector(
@@ -62,12 +61,15 @@ const ImageEditor: React.FC<ImageProps> = ({}) => {
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
+  const borderSize = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  )?.position?.options?.borderSize?.value
 
   return (
     <div
       className={`${styles.canvasImage} ${fileDropped && styles.active}`}
       style={{
-        margin: `${canvasUnit * canvasMargin}px`,
+        margin: `${borderSize !== -1 ? canvasUnit * canvasMargin : 0}px`,
       }}
       ref={containerRef}
     >

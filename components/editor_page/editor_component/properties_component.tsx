@@ -76,29 +76,56 @@ const PropertiesDesktopComponent: React.FC<{
   items: Array<any>
   show: boolean
 }> = ({ defaultOpen, items, show }) => {
-  const projectID = useSelector(
-    (state: any) => state.editor.editorState.projectID
-  )
-  const mode = useSelector((state: any) => state.editor.pageState.mode)
-  const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
+
 
   return (
     <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
-        <div
-          className={`${styles.listHeader} ${
-            isInspirationCreator && styles.isInspirationCreator
-          }`}
-        >
-          <h1>
-            Customize your
-            {isInspirationCreator ? ' INSPIRATION' : ' style'}
-          </h1>
-          {/* <p>Change illustration, labels and appearance</p> */}
-          <p>ID: {projectID} </p>
-        </div>
+        <ListHeader />
         <ListBody defaultOpen={defaultOpen} items={items} />
         <ListFooter />
+      </div>
+    </div>
+  )
+}
+
+const ListHeader: FC<{}> = () => {
+  const mode = useSelector((state: any) => state.editor.pageState.mode)
+  const projectID = useSelector(
+    (state: any) => state.editor.editorState.projectID
+  )
+  const chosenEditor = useSelector(
+    (state: any) => state.editor.editorState.chosenEditor
+  )
+  const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
+
+  const dispatch = useDispatch()
+  return (
+    <div className={`${styles.listHeaderContainer} `}>
+      <div
+        className={`${styles.listHeader}  ${isInspirationCreator && styles.isInspirationCreator
+          }`}
+      >
+        <h1>
+          Customize your
+          {isInspirationCreator ? ' INSPIRATION' : ' style'}
+        </h1>
+        {/* <p>Change illustration, labels and appearance</p> */}
+        <p>ID: {projectID} </p>
+      </div>
+      <div>
+        <div className={styles.headerTabsContainer}>
+          <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
+            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "inspiration" })}>
+            Inspiration
+            <span className={`${styles.border} ${chosenEditor === "inspiration" ? styles.active : ""}`}></span>
+          </div>
+          <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
+            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "pro" })}>
+            Pro mode
+            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -125,9 +152,8 @@ const PropertiesMobileComponent: React.FC<{
             {!item.icon && item.title}
             {item.icon && getIcon(item.icon, { size: 20 })}
             <span
-              className={`${styles.tabLine} ${
-                index === current && styles.active
-              }`}
+              className={`${styles.tabLine} ${index === current && styles.active
+                }`}
             />
           </div>
         ))}
@@ -142,7 +168,7 @@ const PropertiesMobileComponent: React.FC<{
   )
 }
 
-const ListFooter: React.FC<{}> = ({}) => {
+const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useDispatch()
   const mode = useSelector((state: any) => state.editor.pageState.mode)
   const showEmailSignupModal = () =>
@@ -182,21 +208,31 @@ const ListFooter: React.FC<{}> = ({}) => {
         ? onCreateFinalInspiration
         : undefined,
   }
+  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
+  const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+
 
   return (
     <>
       {mode === EDITOR_MODES.EDITOR && (
         <AddToCartButton
           addToCart={propertiesCallbacks.addToCart!}
-          saveForLaterCallback={propertiesCallbacks.saveForLater!}
+          saveForLaterCallback={() => {
+            saveUserStateToFirebase(projectID, firebaseState, session).then(() => {
+              propertiesCallbacks.saveForLater!();
+            })
+          }}
         />
       )}
       {
         // Only show the print button if the user is logged in
         mode === EDITOR_MODES.INSPIRATION_CREATOR && session && (
           <CreateInspirationButton
-            seePreview={propertiesCallbacks.seeInspirationPreview!}
-            createInspiration={propertiesCallbacks.createInspiration!}
+            seePreview={() => {
+              saveUserStateToFirebase(projectID, firebaseState, session).then(() => {
+                propertiesCallbacks.seeInspirationPreview!();
+              })
+            }}
           />
         )
       }
@@ -206,8 +242,7 @@ const ListFooter: React.FC<{}> = ({}) => {
 
 const CreateInspirationButton: FC<{
   seePreview: any
-  createInspiration: any
-}> = ({ seePreview, createInspiration }) => {
+}> = ({ seePreview }) => {
   return (
     <>
       <div
@@ -227,7 +262,9 @@ const AddToCartButton: FC<{
 }> = ({ saveForLaterCallback, addToCart }) => {
   return (
     <>
-      <a href="#" onClick={() => saveForLaterCallback()}>
+      <a href="#" onClick={() => {
+        saveForLaterCallback();
+      }}>
         {' '}
         Save for later{' '}
       </a>
@@ -293,8 +330,10 @@ const ListItem: React.FC<{
             {icon && getIcon(icon, { size: 15 })} {title}
           </span>
         </span>
+        <div className={styles.listSubItemContainer}>
+          {isOpen && <span className={styles.listSubItem}> {children}</span>}
+        </div>
       </span>
-      {isOpen && <span className={styles.listSubItem}> {children}</span>}
     </div>
   )
 }

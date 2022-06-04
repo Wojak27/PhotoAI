@@ -197,7 +197,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             } ${isLoading && styles.frameLoading}`}
           style={canvasStyle}
         >
-          <ImageEditor />
+          <ImageEditor editorPrintSettings={editorPrintSettings} />
         </div>
         {
           // Only in editor mode

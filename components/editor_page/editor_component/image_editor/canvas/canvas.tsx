@@ -60,7 +60,7 @@ const Canvas: FC<{}> = ({ }) => {
   ).texts?.options?.description?.text
   const borderSize = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).position?.options?.borderSize?.value
+  )?.position?.options?.borderSize?.value
   const backgroundImage = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).background?.options[
@@ -147,13 +147,17 @@ const Canvas: FC<{}> = ({ }) => {
       ) : pageState.mode === EDITOR_MODES.EDITOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ? (
-        <div className={cssText.container}>
+        <div className={cssText.container}
+          style={{
+            display: borderSize === -1 ? 'block' : 'flex'
+          }}
+        >
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
               } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
               }`}
             style={{
-              border: `${borderSize * canvasUnit}px solid ${'black'}`,
+              border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
               overflow: 'hidden',
             }}
           >
@@ -177,9 +181,17 @@ const Canvas: FC<{}> = ({ }) => {
             className={cssText.buttomTextContainer}
             style={{
               fontSize: `${1.2 * canvasUnit}px`,
+              display: borderSize === -1 ? 'block' : 'flex',
+              position: borderSize === -1 ? 'absolute' : 'relative',
+              bottom: borderSize === -1 ? '50px' : '0',
+              left: "0px",
+              right: "0px",
+              zIndex: 10,
+              textAlign: 'center',
+              color: borderSize === -1 ? 'white' : 'black',
             }}
           >
-            <h1>{titleText}</h1>
+            <h1 style={{ color: borderSize === -1 ? "white" : "black" }}>{titleText}</h1>
             <span>{descriptionText}</span>
           </div>
         </div>
@@ -193,8 +205,9 @@ const Canvas: FC<{}> = ({ }) => {
           alt=""
           className={cssText.img}
         />
-      )}
-    </span>
+      )
+      }
+    </span >
   )
 }
 
