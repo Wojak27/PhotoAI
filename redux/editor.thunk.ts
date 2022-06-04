@@ -1,5 +1,5 @@
 import InspirationInstructionModal from '@components/modals/instruction_modal'
-import { ADMIN_BASE_PATH } from '@constants/admin'
+import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
@@ -555,13 +555,13 @@ export const createInspirationModal = (
           console.log('save')
           modalHooks.onHideModal()
           onCreateFinalInspiration()
-          router.push(ADMIN_BASE_PATH)
+          router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
         onSaveAndClose: () => {
           console.log('save and close')
           modalHooks.onHideModal()
           onCreateFinalInspiration()
-          router.push(ADMIN_BASE_PATH)
+          router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
       }
     )

@@ -58,6 +58,21 @@ export const saveStyleName = async (styleId: string, styleName: string) => {
   return promise
 }
 
+export const deleteFinalInspiration = async (finalInspirationId: string) => {
+  const promise = new Promise(async (resolve, reject) => {
+    const headers = await getFirebaseToken()
+    await axios.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId, headers).then(() => {
+      console.log('Final inspiration deleted')
+      resolve("Final inspiration deleted")
+    })
+      .catch((error) => {
+        console.log('Error deleting final inspiration: ', error)
+        reject(error)
+      })
+  })
+  return promise
+}
+
 
 
 // Thunk function

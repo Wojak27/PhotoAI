@@ -26,7 +26,7 @@ export const FIREBASE_PATH = {
   ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
     '/templates/pages/public_collections/final',
   ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
-  ADMIN_STYLES_PUBLISHED_COLLECTION: '/admin_tables/styles/styles_published',
+  ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
   STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
 }
 
@@ -57,7 +57,7 @@ export const ADMIN_BACKEND_PATH = {
   HELLO_WORLD: `${ADMIN_BASE_PATH}/`,
   CREATE_INSPIRATION_ID: ADMIN_BASE_PATH + '/create_inspiration',
   UPDATE_INSPIRATION: ADMIN_BASE_PATH + '/update_inspiration',
-  DELETE_INSPIRATION: ADMIN_BASE_PATH + '/delete_inspiration',
+  DELETE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/delete_inspiration',
   GET_INSPIRATION_THUMBNAIL: ADMIN_BASE_PATH + '/get_inspiration_thumbnail',
   CREATE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/create_final_inspiration',
   MAKE_INSPIRATION_PUBLIC: ADMIN_BASE_PATH + '/make_inspiration_public',

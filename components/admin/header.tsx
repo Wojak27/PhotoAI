@@ -36,20 +36,12 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       route: ADMIN_BASE_PATH,
     },
     {
-      name: 'Inspiration Creator',
-      route: ADMIN_PATHS.INSPIRATION_CREATOR,
-    },
-    {
       name: 'Public inspiration gallery',
       route: ADMIN_PATHS.PUBLIC_INSPIRATIONS_GALLERY,
     },
     {
       name: 'All inspirations',
       route: ADMIN_PATHS.ALL_INSPIRATIONS,
-    },
-    {
-      name: 'Create style',
-      route: ADMIN_PATHS.CREATE_STYLE,
     },
     {
       name: 'Style list',
@@ -126,9 +118,8 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
             return (
               <span key={index}>
                 <span
-                  className={`${style1.navTextColumn} ${
-                    router.pathname === item.route ? style1.active : ''
-                  }`}
+                  className={`${style1.navTextColumn} ${router.pathname === item.route ? style1.active : ''
+                    }`}
                   onClick={() => onDrawerListClick(item.route)}
                 >
                   {item.name}
