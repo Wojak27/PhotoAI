@@ -220,7 +220,7 @@ function style_list() {
                       setDroppedImage(file)
                     }}
                     name="file"
-                    types={['JPEG', 'PNG', 'GIF']}
+                    types={['JPEG', 'PNG', 'GIF', 'JPG']}
                   />
                 </>
                 :
