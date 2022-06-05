@@ -9,7 +9,7 @@ import styles from '@styles/Editor.module.scss'
 import { Button } from './artsifai_design'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { requiredChanged } from '@redux/editor.thunk'
+import { requiredChanged, requiredSectionChanged } from '@redux/editor.thunk'
 
 const { Option } = Select
 
@@ -115,6 +115,8 @@ export function generateEditorProperties(
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
     } else if (value?.type === 'selection') {
+      let tot_not_required = 0
+      const tot_len = Object.keys(value.options).length
       obj = {
         title: key,
         icon: value.icon,
@@ -136,7 +138,14 @@ export function generateEditorProperties(
             )}
             <FlexRow>
               {Object.entries(value.options).map((child: any, indexc: any) => {
-                if (chosenEditor === "inspiration" && !child[1].required && child[0] !== "none") return
+                if (chosenEditor === "inspiration" && !child[1].required && child[0] !== "none") {
+                  tot_not_required++;
+                  if (tot_not_required === tot_len) {
+                    return;
+                  }
+                  return
+
+                }
                 return (
                   // <div key={`${indexc}`} className={styles.listSubItem}>
                   //   {child}
@@ -158,7 +167,7 @@ export function generateEditorProperties(
                     {isInspirationCreatorAndAdmin && child[0] !== "none" && (
                       <span>
                         <br />
-                        <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0]) }} defaultChecked={child[1].required} />
+                        <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
                         <label htmlFor='required'> &nbsp; required</label>
                       </span>
                     )}
@@ -247,6 +256,8 @@ export function generateEditorProperties(
         ),
       }
     } else if (value.type === 'texts') {
+      let tot_not_required = 0
+      let tot_len = Object.keys(value.options).length
       obj = {
         title: key,
         icon: value.icon,
@@ -256,7 +267,14 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
-                  if (chosenEditor === "inspiration" && !valuev.required) return
+                  if (chosenEditor === "inspiration" && !valuev.required) {
+                    tot_not_required++;
+                    if (tot_not_required === tot_len) {
+                      requiredSectionChanged(key, false)
+                      return;
+                    }
+                    return
+                  }
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
@@ -278,7 +296,7 @@ export function generateEditorProperties(
                       {isInspirationCreatorAndAdmin && (
                         <span>
                           <br />
-                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv) }} defaultChecked={valuev.required} />
+                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv, valuev.required) }} defaultChecked={valuev.required} />
                           <label htmlFor='required'> &nbsp; required</label>
                         </span>
                       )}
@@ -327,6 +345,8 @@ export function generateEditorProperties(
         ),
       }
     } else if (value.type === 'ranges') {
+      const tot_len = Object.keys(value.options).length
+      let tot_not_required = 0
       obj = {
         title: key,
         icon: value.icon,
@@ -336,7 +356,14 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
-                  if (chosenEditor === "inspiration" && !valuev.required) return
+                  if (chosenEditor === "inspiration" && !valuev.required) {
+                    tot_not_required++;
+                    if (tot_not_required === tot_len) {
+                      requiredSectionChanged(key, false)
+                      return;
+                    }
+                    return
+                  }
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
@@ -384,7 +411,7 @@ export function generateEditorProperties(
                       {isInspirationCreatorAndAdmin && (
                         <span>
                           <br />
-                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv) }} defaultChecked={valuev.required} />
+                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv, valuev.required) }} defaultChecked={valuev.required} />
                           <label htmlFor='required'> &nbsp; required</label>
                         </span>
                       )}

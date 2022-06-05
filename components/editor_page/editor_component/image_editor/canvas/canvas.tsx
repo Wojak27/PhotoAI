@@ -54,10 +54,10 @@ const Canvas: FC<{}> = ({ }) => {
   ).texts?.options?.text?.text
   const titleText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  )?.texts?.options?.title?.text
+  )?.texts?.options?.title
   const descriptionText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.description?.text
+  ).texts?.options?.description
   const borderSize = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.position?.options?.borderSize?.value
@@ -177,23 +177,31 @@ const Canvas: FC<{}> = ({ }) => {
               />
             )}
           </div>
-          <div
-            className={cssText.buttomTextContainer}
-            style={{
-              fontSize: `${1.2 * canvasUnit}px`,
-              display: borderSize === -1 ? 'block' : 'flex',
-              position: borderSize === -1 ? 'absolute' : 'relative',
-              bottom: borderSize === -1 ? '50px' : '0',
-              left: "0px",
-              right: "0px",
-              zIndex: 10,
-              textAlign: 'center',
-              color: borderSize === -1 ? 'white' : 'black',
-            }}
-          >
-            <h1 style={{ color: borderSize === -1 ? "white" : "black" }}>{titleText}</h1>
-            <span>{descriptionText}</span>
-          </div>
+          {
+            (titleText.required || descriptionText.required) &&
+            <div
+              className={cssText.buttomTextContainer}
+              style={{
+                fontSize: `${1.2 * canvasUnit}px`,
+                display: borderSize === -1 ? 'block' : 'flex',
+                position: borderSize === -1 ? 'absolute' : 'relative',
+                bottom: borderSize === -1 ? '50px' : '0',
+                left: "0px",
+                right: "0px",
+                zIndex: 10,
+                textAlign: 'center',
+                color: borderSize === -1 ? 'white' : 'black',
+              }}
+            >
+              {
+                titleText.required &&
+                <h1 style={{ color: borderSize === -1 ? "white" : "black" }}>{titleText.text}</h1>
+              }
+              {
+                descriptionText.required &&
+                <span>{descriptionText?.text}</span>
+              }
+            </div>}
         </div>
       ) : (
         <img

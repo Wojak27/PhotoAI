@@ -202,7 +202,7 @@ export const setFirebaseState = (
   key1: any,
   props: {
     key2?: any
-    data: any
+    data?: any
     selected?: boolean
     value?: boolean | string
     checkbox?: boolean
@@ -604,10 +604,25 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   )
 }
 
-export const requiredChanged = async (key: string, value: any) => {
+export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
   // temp[key1].options[props.key2][props.value] = props.data
-  setFirebaseState(key, { data: true, value: "required", key2: value })
-  setFirebaseState(key, { data: value, require: true, value: true })
+  setFirebaseState(key, { data: !currentBool, value: "required", key2: value })
+  console.log('Required changed: ', value, key, currentBool)
+  // temp[key1] = {
+  //     ...temp[key1],
+  //     required: props.require,
+  //   }
+  setFirebaseState(key, { require: true })
+}
+
+export const requiredSectionChanged = async (section: string, value: boolean) => {
+  // if (typeof (props.require) === "boolean") {
+  //   temp[key1] = {
+  //     ...temp[key1],
+  //     required: props.require,
+  //   }
+  // }
+  setFirebaseState(section, { require: value })
 }
 
 
