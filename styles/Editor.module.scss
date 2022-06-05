@@ -758,16 +758,18 @@ div.textsContainer {
 
   .border {
     height: 4px;
-    width: 90%;
+    width: 0%;
+    left: 50%;
     background-color: rgb(95, 95, 95);
     position: absolute;
     bottom: 0;
-    left: 5%;
+    left: 50%;
     border-radius: 2px;
-    display: none;
+    transition: linear all 0.1s;
 
     &.active {
-      display: block;
+      width: 30%;
+      left: 35%;
     }
   }
 }

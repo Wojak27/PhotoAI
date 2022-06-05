@@ -30,7 +30,7 @@ import {
   setFirebaseState,
   createInspirationModal,
 } from '@redux/editor.thunk'
-import { GenericPropsFunctionType } from '@/types/componentTypes'
+import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
 
 const PropertiesComponent: FC<{}> = () => {
@@ -38,15 +38,20 @@ const PropertiesComponent: FC<{}> = () => {
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState: any = useSelector((state: any) => state.editor.editorState)
+  const session: any = useSelector((state: any) => state.editor.pageState.session)
+  const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
+  const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
+  console.log("pageType: ", pageType)
   const items = generateEditorProperties(
     editorState.FIREBASE_STATE,
     selectionOnClicked,
     dropBackgroundOnChange,
     setFirebaseState,
     saveUserStateToFirebase,
-    editorState,
-    onDropdownSelectionChange
+    session,
+    chosenEditor,
+    pageType,
   )
   const show = useSelector(
     (state: any) => state.editor.editorState.canvasState.imageDropped
@@ -97,6 +102,7 @@ const ListHeader: FC<{}> = () => {
   const chosenEditor = useSelector(
     (state: any) => state.editor.editorState.chosenEditor
   )
+  const session = useSelector((state: any) => state.editor.pageState.session)
   const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   const dispatch = useDispatch()
@@ -122,7 +128,7 @@ const ListHeader: FC<{}> = () => {
           </div>
           <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "pro" })}>
-            Pro mode
+            All options
             <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
           </div>
         </div>
@@ -160,9 +166,10 @@ const PropertiesMobileComponent: React.FC<{
       </div>
       <div className={styles.tabContent}>
         <div className={`${styles.tabContentItem}`}>
-          {items[current].children}
+          {items[current]?.children}
         </div>
       </div>
+      <ListHeader />
       <ListFooter />
     </div>
   )

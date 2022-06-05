@@ -7,6 +7,9 @@ import { PopoverPicker } from './PopoverPicker'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { Button } from './artsifai_design'
+import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import { requiredChanged } from '@redux/editor.thunk'
 
 const { Option } = Select
 
@@ -64,26 +67,30 @@ export const ImageHolder: FC<{
   onClick: () => void
   selected: boolean
   title?: string
-  computed?: boolean
-}> = ({ imageUrl, onClick, selected, title, computed }) => {
+  computed?: boolean,
+  children?: any
+}> = ({ imageUrl, onClick, selected, title, computed, children }) => {
   return (
-    <div className={styles.imageSelectHolder}>
-      <div
-        className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
-          }`}
-        style={{ backgroundImage: `url(${imageUrl})` }}
-        onClick={onClick}
-      >
-        {selected && (
-          <AiOutlineCheck
-            color={'white'}
-            style={{ zIndex: '1000', height: '40%', width: '40%' }}
-          />
-        )}
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className={styles.imageSelectHolder}>
+        <div
+          className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
+            }`}
+          style={{ backgroundImage: `url(${imageUrl})` }}
+          onClick={onClick}
+        >
+          {selected && (
+            <AiOutlineCheck
+              color={'white'}
+              style={{ zIndex: '1000', height: '40%', width: '40%' }}
+            />
+          )}
+        </div>
+        <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+          {title && <span>{title}</span>}
+        </span>
       </div>
-      <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-        {title && <span>{title}</span>}
-      </span>
+      {children}
     </div>
   )
 }
@@ -93,14 +100,17 @@ export function generateEditorProperties(
   selectionOnClicked: Function,
   dropOnChange: any,
   setFirebaseState: any,
-  saveUserStateToFirebase: any,
-  editorState: any,
-  onDropdownSelectionChange: Function
+  onDropdownSelectionChange: Function,
+  session: any,
+  chosenEditor: ChosenEditorType,
+  pageType: EditorMode,
 ) {
   let items: any = []
+  const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
   for (const [key, value] of Object.entries(firebaseState) as any) {
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue
+    if (chosenEditor === "inspiration" && !value.required) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
@@ -126,6 +136,7 @@ export function generateEditorProperties(
             )}
             <FlexRow>
               {Object.entries(value.options).map((child: any, indexc: any) => {
+                if (chosenEditor === "inspiration" && !child[1].required && child[0] !== "none") return
                 return (
                   // <div key={`${indexc}`} className={styles.listSubItem}>
                   //   {child}
@@ -143,7 +154,15 @@ export function generateEditorProperties(
                       firebaseState[key].options[child[0]] !== ''
                     }
                     title={child[0]}
-                  />
+                  >
+                    {isInspirationCreatorAndAdmin && child[0] !== "none" && (
+                      <span>
+                        <br />
+                        <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0]) }} defaultChecked={child[1].required} />
+                        <label htmlFor='required'> &nbsp; required</label>
+                      </span>
+                    )}
+                  </ImageHolder>
                 )
               })}
             </FlexRow>
@@ -237,6 +256,7 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
+                  if (chosenEditor === "inspiration" && !valuev.required) return
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
@@ -255,6 +275,13 @@ export function generateEditorProperties(
                           })
                         }}
                       />
+                      {isInspirationCreatorAndAdmin && (
+                        <span>
+                          <br />
+                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv) }} defaultChecked={valuev.required} />
+                          <label htmlFor='required'> &nbsp; required</label>
+                        </span>
+                      )}
                     </div>
                   )
                 }
@@ -309,6 +336,7 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
+                  if (chosenEditor === "inspiration" && !valuev.required) return
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
@@ -353,6 +381,13 @@ export function generateEditorProperties(
                           step={valuev.step}
                         />
                       }
+                      {isInspirationCreatorAndAdmin && (
+                        <span>
+                          <br />
+                          <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv) }} defaultChecked={valuev.required} />
+                          <label htmlFor='required'> &nbsp; required</label>
+                        </span>
+                      )}
                     </div>
                   )
                 }

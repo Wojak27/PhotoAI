@@ -207,6 +207,7 @@ export const setFirebaseState = (
     value?: boolean | string
     checkbox?: boolean
     sync?: boolean
+    require?: boolean
   }
 ) => {
   const getState: Function = store.getState
@@ -215,22 +216,34 @@ export const setFirebaseState = (
   const session: SessionType = getState().editor.pageState.session
   console.log('props, data', props.data)
   let temp = Object.assign({}, editorState.FIREBASE_STATE)
-  if (props.key2 && props.value) {
-    if (typeof props.value === 'string') {
-      temp[key1].options[props.key2][props.value] = props.data
-    } else {
-      console.log('Correct')
-      temp[key1].options[props.key2].value = props.data
+  console.log("require", typeof (require))
+  if (typeof (props.require) === "boolean") {
+    temp[key1] = {
+      ...temp[key1],
+      required: props.require,
     }
-  } else if (props.key2) {
-    temp[key1].options[props.key2] = props.data
-  } else if (props.selected) {
-    temp[key1].selected = props.data
-  } else if (props.checkbox) {
-    temp[key1].checkbox.value = props.data
-  } else {
-    temp[key1] = props.data
-  }
+  } else
+    if (props.key2 && props.value) {
+      if (typeof props.value === 'string') {
+        console.log(typeof (temp[key1].options[props.key2]))
+        if (typeof (temp[key1].options[props.key2]) === "string") {
+          temp[key1].options[props.key2] = {}
+          temp[key1].options[props.key2][props.value] = props.data
+        } else {
+          temp[key1].options[props.key2][props.value] = props.data
+        }
+      } else {
+        temp[key1].options[props.key2].value = props.data
+      }
+    } else if (props.key2) {
+      temp[key1].options[props.key2] = props.data
+    } else if (props.selected) {
+      temp[key1].selected = props.data
+    } else if (props.checkbox) {
+      temp[key1].checkbox.value = props.data
+    } else {
+      temp[key1] = props.data
+    }
   console.log('incorrect')
   if (!props.sync) {
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
@@ -590,6 +603,13 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
     session
   )
 }
+
+export const requiredChanged = async (key: string, value: any) => {
+  // temp[key1].options[props.key2][props.value] = props.data
+  setFirebaseState(key, { data: true, value: "required", key2: value })
+  setFirebaseState(key, { data: value, require: true, value: true })
+}
+
 
 export const onSubmit = (data: any) => {
   const getState: Function = store.getState
