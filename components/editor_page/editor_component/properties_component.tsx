@@ -100,7 +100,7 @@ const ListHeader: FC<{}> = () => {
     (state: any) => state.editor.editorState.projectID
   )
   const chosenEditor = useSelector(
-    (state: any) => state.editor.editorState.chosenEditor
+    (state: any) => state.editor.editorState.chosenEditor.type
   )
   const session = useSelector((state: any) => state.editor.pageState.session)
   const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
@@ -294,11 +294,23 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
   items,
 }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
-
+  const chosenEditor = useSelector((state: any) => state.editor.editorState.chosenEditor.type)
+  const chosenIndex = useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
+  console.log('Chosen index: ', chosenIndex)
+  const dispatch = useDispatch()
   const handleClick = (index: number) => {
+    console.log("next index: ", index)
+    dispatch({
+      type: ACTIONS_EDITOR.SET_EDITOR_INDEX,
+      payload: {
+        type: chosenEditor,
+        index: index,
+      },
+    })
     setCurrent(index)
   }
 
+  console.log("Chosen index: ", chosenIndex)
   return (
     <div className={styles.listBody}>
       {items.map((listItem, index) => {
@@ -308,7 +320,7 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
             icon={listItem.icon}
             data-type={(listItem.name = 'colors' ? 'colors' : '')}
             key={index}
-            isOpen={index === current}
+            isOpen={index === chosenIndex}
             openCallback={() => handleClick(index)}
           >
             {listItem.children}

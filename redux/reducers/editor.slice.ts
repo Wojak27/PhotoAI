@@ -27,7 +27,14 @@ const initialState: EditorReducerStateType = {
   editorState: {
     imageFile: undefined,
     originalImageFile: undefined,
-    chosenEditor: 'inspiration',
+    chosenEditor: {
+      type: 'inspiration',
+      currentRow: {
+        inspiration: 1,
+        pro: 1,
+      }
+    },
+
     projectID: '',
     canvasState: {
       isLoading: false,
@@ -144,7 +151,24 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          chosenEditor: action.payload,
+          chosenEditor: {
+            ...state.editorState.chosenEditor,
+            type: action.payload
+          },
+        },
+      }
+    case ACTIONS_EDITOR.SET_EDITOR_INDEX:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          chosenEditor: {
+            ...state.editorState.chosenEditor,
+            currentRow: {
+              ...state.editorState.chosenEditor.currentRow,
+              [action.payload.type]: action.payload.index,
+            },
+          },
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_REMOVED:

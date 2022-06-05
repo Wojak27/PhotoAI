@@ -37,7 +37,14 @@ export type DrawingStateType = {
   lineOpacity: number
 }
 
-export type ChosenEditorType = 'inspiration' | 'pro'
+export type ChosenEditorType = {
+
+  type: 'inspiration' | 'pro'
+  currentRow: {
+    inspiration: number
+    pro: number
+  }
+}
 
 export type EditorStateType = {
   projectID: string

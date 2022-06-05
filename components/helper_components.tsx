@@ -107,10 +107,11 @@ export function generateEditorProperties(
 ) {
   let items: any = []
   const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
+  console.log('isInspirationCreatorAndAdmin', isInspirationCreatorAndAdmin, pageType)
   for (const [key, value] of Object.entries(firebaseState) as any) {
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue
-    if (chosenEditor === "inspiration" && !value.required) continue
+    if (chosenEditor.type === "inspiration" && !value.required) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
@@ -138,13 +139,17 @@ export function generateEditorProperties(
             )}
             <FlexRow>
               {Object.entries(value.options).map((child: any, indexc: any) => {
-                if (chosenEditor === "inspiration" && !child[1].required && child[0] !== "none") {
+                if (chosenEditor.type === "inspiration" && !child[1].required && child[0] !== "none") {
                   tot_not_required++;
                   if (tot_not_required === tot_len) {
+                    requiredSectionChanged(key, false)
                     return;
                   }
                   return
 
+                }
+                if (child[0] === 'none') {
+                  tot_not_required++;
                 }
                 return (
                   // <div key={`${indexc}`} className={styles.listSubItem}>
@@ -267,7 +272,7 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
-                  if (chosenEditor === "inspiration" && !valuev.required) {
+                  if (chosenEditor.type === "inspiration" && !valuev.required) {
                     tot_not_required++;
                     if (tot_not_required === tot_len) {
                       requiredSectionChanged(key, false)
@@ -304,6 +309,34 @@ export function generateEditorProperties(
                   )
                 }
               )}
+              {
+                // value.font_type &&
+                // <div className={styles.textsContainer} key={indexc}>
+                //   <span>{keyv}</span>
+                //   <input
+                //     className={`${valuev.type === 'short'
+                //       ? styles.textShort
+                //       : styles.textLong
+                //       }`}
+                //     type="text"
+                //     value={valuev.text}
+                //     onChange={(e: any) => {
+                //       setFirebaseState(key, {
+                //         key2: keyv,
+                //         data: e.target.value,
+                //         value: 'text',
+                //       })
+                //     }}
+                //   />
+                //   {isInspirationCreatorAndAdmin && (
+                //     <span>
+                //       <br />
+                //       <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv, valuev.required) }} defaultChecked={valuev.required} />
+                //       <label htmlFor='required'> &nbsp; required</label>
+                //     </span>
+                //   )}
+                // </div>
+              }
             </>
           </ItemHolderVertical>
         ),
@@ -356,7 +389,7 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map(
                 ([keyv, valuev]: any, indexc: number) => {
-                  if (chosenEditor === "inspiration" && !valuev.required) {
+                  if (chosenEditor.type === "inspiration" && !valuev.required) {
                     tot_not_required++;
                     if (tot_not_required === tot_len) {
                       requiredSectionChanged(key, false)
