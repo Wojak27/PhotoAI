@@ -723,16 +723,7 @@ export const createProjectId = async () => {
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
-  const getState: Function = store.getState
-  const session: SessionType = getState().editor.pageState.session
-  const editorState: EditorStateType = getState().editor.editorState
   setFirebaseState(key, { data: indexc, selected: true })
-
-  saveUserStateToFirebase(
-    editorState.projectID,
-    editorState.FIREBASE_STATE,
-    session
-  )
 }
 
 const addToCart = async (email?: string) => {

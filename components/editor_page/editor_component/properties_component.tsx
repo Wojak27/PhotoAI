@@ -48,7 +48,7 @@ const PropertiesComponent: FC<{}> = () => {
     selectionOnClicked,
     dropBackgroundOnChange,
     setFirebaseState,
-    saveUserStateToFirebase,
+    onDropdownSelectionChange,
     session,
     chosenEditor,
     pageType,

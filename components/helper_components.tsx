@@ -141,7 +141,7 @@ export function generateEditorProperties(
               {Object.entries(value.options).map((child: any, indexc: any) => {
                 if (chosenEditor.type === "inspiration" && !child[1].required && child[0] !== "none") {
                   tot_not_required++;
-                  if (tot_not_required === tot_len) {
+                  if (tot_not_required === tot_len || tot_len === 1) {
                     requiredSectionChanged(key, false)
                     return;
                   }
@@ -150,6 +150,10 @@ export function generateEditorProperties(
                 }
                 if (child[0] === 'none') {
                   tot_not_required++;
+                }
+                if (tot_not_required === tot_len || tot_len === 1) {
+                  requiredSectionChanged(key, false)
+                  return;
                 }
                 return (
                   // <div key={`${indexc}`} className={styles.listSubItem}>

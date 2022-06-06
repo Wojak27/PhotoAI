@@ -23,7 +23,6 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { BsFillTrashFill } from 'react-icons/bs'
 import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
 import { FiEdit } from 'react-icons/fi'
-import showLeaveModal from '@components/modals/on_leave_modal'
 
 const { Step } = Steps;
 const defaultSrc =

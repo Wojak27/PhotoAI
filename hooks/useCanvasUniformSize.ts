@@ -65,11 +65,11 @@ export default function useCanvasUniformSize(
       cheight =
         editorState?.windowRatio > 1 && !isDesktop
           ? (width || 1) * 0.9 -
-            headerHeight -
-            2 * editorContainerPadding * (width || 1)
+          headerHeight -
+          2 * editorContainerPadding * (width || 1)
           : (height || 1) * 0.9 -
-            headerHeight -
-            2 * editorContainerPadding * (height || 1)
+          headerHeight -
+          2 * editorContainerPadding * (height || 1)
     }
     return { cheight, isWidth1 }
   }
@@ -96,7 +96,7 @@ export default function useCanvasUniformSize(
           cwidth = width || 0
         }
       } else {
-        if (screenAspectRatio < canvasAspectRatio) {
+        if (screenAspectRatio <= canvasAspectRatio) {
           isWidth2 = true
           cwidth = width || 0
         } else {
@@ -107,13 +107,13 @@ export default function useCanvasUniformSize(
       cwidth =
         editorState?.windowRatio > 1 && !isDesktop
           ? ((width || 1) * 0.9 -
-              headerHeight -
-              2 * editorContainerPadding * (width || 1)) *
-            canvasAspectRatio
+            headerHeight -
+            2 * editorContainerPadding * (width || 1)) *
+          canvasAspectRatio
           : ((height || 1) * 0.9 -
-              headerHeight -
-              2 * editorContainerPadding * (height || 1)) *
-            canvasAspectRatio
+            headerHeight -
+            2 * editorContainerPadding * (height || 1)) *
+          canvasAspectRatio
     }
     return { cwidth, isWidth2 }
   }
