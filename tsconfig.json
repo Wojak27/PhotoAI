@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "es5",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
@@ -14,32 +18,71 @@
     "jsx": "preserve",
     "incremental": true,
     "baseUrl": ".",
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
     "paths": {
-      "@components/*": ["components/*"],
-      "@styles/*": ["styles/*"],
-      "@lib/*": ["lib/*"],
-      "@artsifai/*": ["components/artsifai_design/*"],
-      "@artsifai": ["components/artsifai_design/index.ts"],
-      "@constants/*": ["constants/*"],
-      "@constants": ["constants/index.ts"],
-      "@admin-components/*": ["components/admin/*"],
-      "@redux/*": ["redux/*"],
-      "@/types/*": ["types/*"],
-      "@redux_types": ["redux/types.ts"],
-      "@hooks/*": ["hooks/*"],
-      "@functions/*": ["helper_functions/*"],
-      "@providers/*": ["providers/*"],
-      "@modals/*": ["components/modals/*"]
+      "@components/*": [
+        "components/*"
+      ],
+      "@styles/*": [
+        "styles/*"
+      ],
+      "@lib/*": [
+        "lib/*"
+      ],
+      "@artsifai/*": [
+        "components/artsifai_design/*"
+      ],
+      "@artsifai": [
+        "components/artsifai_design/index.ts"
+      ],
+      "@constants/*": [
+        "constants/*"
+      ],
+      "@constants": [
+        "constants/index.ts"
+      ],
+      "@admin-components/*": [
+        "components/admin/*"
+      ],
+      "@redux/*": [
+        "redux/*"
+      ],
+      "@/types/*": [
+        "types/*"
+      ],
+      "@redux_types": [
+        "redux/types.ts"
+      ],
+      "@hooks/*": [
+        "hooks/*"
+      ],
+      "@functions/*": [
+        "helper_functions/*"
+      ],
+      "@providers/*": [
+        "providers/*"
+      ],
+      "@modals/*": [
+        "components/modals/*"
+      ],
+      "@node_modules/*": [
+        "node_modules/*"
+      ],
     },
-    "skipLibCheck": true
   },
-  "typeRoots": ["./types"],
+  "typeRoots": [
+    "./types"
+  ],
   "include": [
     "./types/process.d.ts",
     "./types/next-env.d.ts",
     "./types/next-auth.d.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    "**/*.d.ts",
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

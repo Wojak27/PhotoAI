@@ -1,4 +1,5 @@
-import { FC, RefObject } from 'react'
+import { FC, RefObject, useEffect } from 'react'
+import "external-svg-loader";
 
 // Local imports
 import {
@@ -76,6 +77,10 @@ const Canvas: FC<{}> = ({ }) => {
   const selectedStyle = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.selected
+  const svgOutline = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).background
+    ?.svgurl
   const originalColors = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.checkbox?.value
@@ -95,6 +100,10 @@ const Canvas: FC<{}> = ({ }) => {
       )
     }
   }
+
+  useEffect(() => {
+    console.log("svg outline", svgOutline)
+  }, [svgOutline])
 
   return (
     <span
@@ -161,6 +170,16 @@ const Canvas: FC<{}> = ({ }) => {
               overflow: 'hidden',
             }}
           >
+            {
+              svgOutline &&
+              <svg
+                data-src={svgOutline}
+                width="100%"
+                height="100%"
+                fill="yellow"
+                stroke="color: purple;"
+                strokeWidth={"10vw"}></svg>
+            }
             <CanvasLayer>
               <img
                 src={getImageforID()}
@@ -168,7 +187,6 @@ const Canvas: FC<{}> = ({ }) => {
                 className={cssText.img}
               />
             </CanvasLayer>
-
             {backgroundImage && (
               <img
                 src={backgroundImage}

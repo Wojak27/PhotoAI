@@ -185,9 +185,9 @@ const updateImagePosition = (left: string, top: string) => {
   const getState: Function = store.getState
   const editorState = getState().editor.editorState
   const session = getState().editor.pageState.session
-  setFirebaseState('imagePos', { key2: 'position', data: top, value: 'top' })
+  setFirebaseState('imagePos', { option1: 'position', data: top, value: 'top' })
   setFirebaseState('imagePos', {
-    key2: 'position',
+    option1: 'position',
     data: left,
     value: 'left',
   })
@@ -199,9 +199,10 @@ const updateImagePosition = (left: string, top: string) => {
 }
 
 export const setFirebaseState = (
-  key1: any,
+  key1: string,
   props: {
-    key2?: any
+    key2?: string
+    option1?: any
     data?: any
     selected?: boolean
     value?: boolean | string
@@ -223,27 +224,33 @@ export const setFirebaseState = (
       required: props.require,
     }
   } else
-    if (props.key2 && props.value) {
-      if (typeof props.value === 'string') {
-        console.log(typeof (temp[key1].options[props.key2]))
-        if (typeof (temp[key1].options[props.key2]) === "string") {
-          temp[key1].options[props.key2] = {}
-          temp[key1].options[props.key2][props.value] = props.data
-        } else {
-          temp[key1].options[props.key2][props.value] = props.data
-        }
-      } else {
-        temp[key1].options[props.key2].value = props.data
+    if (props.key2) {
+      temp[key1] = {
+        ...temp[key1],
+        [props.key2]: props.data
       }
-    } else if (props.key2) {
-      temp[key1].options[props.key2] = props.data
-    } else if (props.selected) {
-      temp[key1].selected = props.data
-    } else if (props.checkbox) {
-      temp[key1].checkbox.value = props.data
-    } else {
-      temp[key1] = props.data
-    }
+    } else
+      if (props.option1 && props.value) {
+        if (typeof props.value === 'string') {
+          console.log(typeof (temp[key1].options[props.option1]))
+          if (typeof (temp[key1].options[props.option1]) === "string") {
+            temp[key1].options[props.option1] = {}
+            temp[key1].options[props.option1][props.value] = props.data
+          } else {
+            temp[key1].options[props.option1][props.value] = props.data
+          }
+        } else {
+          temp[key1].options[props.option1].value = props.data
+        }
+      } else if (props.option1) {
+        temp[key1].options[props.option1] = props.data
+      } else if (props.selected) {
+        temp[key1].selected = props.data
+      } else if (props.checkbox) {
+        temp[key1].checkbox.value = props.data
+      } else {
+        temp[key1] = props.data
+      }
   console.log('incorrect')
   if (!props.sync) {
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
@@ -329,7 +336,7 @@ export const onImageResize = (value: number | boolean, save?: boolean) => {
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
     return
   }
-  setFirebaseState('imagePos', { key2: 'scale', data: value, value: true })
+  setFirebaseState('imagePos', { option1: 'scale', data: value, value: true })
   if (save) {
     saveUserStateToFirebase(
       editorState.projectID,
@@ -350,7 +357,7 @@ export const onCanvasRotate = () => {
   const editorState = getState().editor.editorState
   const session = getState().editor.pageState.session
   setFirebaseState('imagePos', {
-    key2: 'rotate',
+    option1: 'rotate',
     data: !editorState.FIREBASE_STATE.imagePos.options.rotate,
   })
   dispatch({
@@ -401,7 +408,7 @@ export const saveImageToFirebaseStorage = (
       console.log('res.data.url', option, res.data.resurl)
 
       setFirebaseState(key, {
-        key2: option,
+        option1: option,
         data: res.data.resurl as string,
       })
       setIsLoading(false)
@@ -506,9 +513,17 @@ export const getServerSideContent = async (
       .then(async (response) => {
         await loadImage(response.data.resurl)
         setFirebaseState(key, {
-          key2: modelName,
+          option1: modelName,
           data: response.data.resurl as string,
         })
+        if (response.data.svgurl) {
+          console.log("SVG URL", response.data.svgurl)
+          setFirebaseState("background", {
+            key2: "svgurl",
+            data: response.data.svgurl as string,
+          })
+        }
+
         if (key === 'style') {
           dispatch({
             type: ACTIONS_EDITOR.SET_IMAGE_FILE,
@@ -606,7 +621,7 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
 
 export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
   // temp[key1].options[props.key2][props.value] = props.data
-  setFirebaseState(key, { data: !currentBool, value: "required", key2: value })
+  setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
   console.log('Required changed: ', value, key, currentBool)
   // temp[key1] = {
   //     ...temp[key1],
