@@ -72,7 +72,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
   const loc = messages.data()
-  console.log('messages', messages.data())
 
   return {
     props: {

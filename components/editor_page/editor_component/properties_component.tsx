@@ -32,6 +32,7 @@ import {
 } from '@redux/editor.thunk'
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
+import initColorModal from '@components/modals/color_picker_modal'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -42,7 +43,6 @@ const PropertiesComponent: FC<{}> = () => {
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
   const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
-  console.log("pageType: ", pageType)
   const items = generateEditorProperties(
     editorState.FIREBASE_STATE,
     selectionOnClicked,
@@ -191,7 +191,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    console.log('onShowInspirationPreview')
     showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
   }
   const thumbnailURL = useSelector(
@@ -201,8 +200,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
     createInspirationModal(router, modalHooks)
   }, [thumbnailURL])
   const session = useSelector((state: any) => state.editor.pageState.session)
-  console.log('Session: ', session)
-  console.log('Editor mode:', mode)
   const propertiesCallbacks = {
     addToCart: addItemToCart,
     saveForLater: showEmailSignupModal,
@@ -296,10 +293,8 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
   const [current, setCurrent] = useState<number>(defaultOpen)
   const chosenEditor = useSelector((state: any) => state.editor.editorState.chosenEditor.type)
   const chosenIndex = useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
-  console.log('Chosen index: ', chosenIndex)
   const dispatch = useDispatch()
   const handleClick = (index: number) => {
-    console.log("next index: ", index)
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_INDEX,
       payload: {
@@ -310,7 +305,6 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
     setCurrent(index)
   }
 
-  console.log("Chosen index: ", chosenIndex)
   return (
     <div className={styles.listBody}>
       {items.map((listItem, index) => {

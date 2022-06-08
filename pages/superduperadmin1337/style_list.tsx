@@ -58,9 +58,7 @@ function style_list() {
   const [styleName, setStyleName] = useState<string>("")
 
   const getCropData = () => {
-    console.log("Crop Data: ", cropper);
     if (typeof cropper !== "undefined") {
-      console.log("Crop Data: ", cropper.getCropBoxData());
       setCropData(cropper.getCroppedCanvas().toDataURL());
     }
   };
@@ -90,7 +88,6 @@ function style_list() {
     })
       .then((res: any) => { return res.blob() })
       .then((blob: Blob) => {
-        console.log("Blob: ", blob)
         if (blob.size === 0) {
           setIsLoading(false)
           setIsError('Style does not exist!')
@@ -104,8 +101,6 @@ function style_list() {
         setIsLoading(false)
       }
       ).catch((err) => {
-        console.log("Create Style Thumbnail Error: ", err)
-        console.log(err)
         setIsError('Style does not exist!')
         setIsLoading(false)
       })
@@ -161,7 +156,6 @@ function style_list() {
       getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
         setStyleList(styles)
       }).catch((err: any) => {
-        console.log("Error: ", err)
         setIsError(true)
         setIsLoading(false)
       })
@@ -214,7 +208,6 @@ function style_list() {
                   <FileUploader
                     multiple={false}
                     handleChange={(file: any) => {
-                      console.log(file)
                       setImage(URL.createObjectURL(file))
                       setDroppedImage(file)
                     }}
@@ -342,7 +335,6 @@ function style_list() {
     }
   }
   useEffect(() => {
-    console.log("styleList:", styleList)
   }, [styleList])
 
   const handleNext = (nextStep: number): void => {
@@ -351,7 +343,6 @@ function style_list() {
         droppedImage && setActiveStep(nextStep)
         break
       case 2:
-        console.log("styledImage:  ", styledImage)
         styledImage && setActiveStep(nextStep)
         break
       case 3:
@@ -395,8 +386,6 @@ function style_list() {
 
 
   useEffect((): void => {
-    console.log("Rerender")
-    console.log("styledImage", styledImage)
     onSetModalTitle(
       droppedImage ? 'Test style' : 'Create Style'
     )

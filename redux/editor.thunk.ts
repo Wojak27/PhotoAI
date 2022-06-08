@@ -22,7 +22,6 @@ export const onImageDragActivated = (
   imageContainerRef: any,
   reset?: any
 ) => {
-  console.log('Image container ref', imageContainerRef.current)
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const isMovingActive = getState().editor.editorState.isMovingActive
@@ -73,7 +72,6 @@ export const dragElement = (
   elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
 
   function dragMouseDown(e: any) {
-    console.log('dragMouseDown')
     evCache.push(e)
     e = e || window.event
     e.preventDefault()
@@ -91,12 +89,10 @@ export const dragElement = (
   }
 
   function elementPinch(ev: any) {
-    console.log('elementPinch')
     ev = ev || window.event
     ev.preventDefault()
     ev.stopImmediatePropagation()
     // get the mouse cursor position at startup:
-    console.log('cache', evCache)
     // Find this event in the cache and update its record with this event
     for (var i = 0; i < evCache.length; i++) {
       if (ev.pointerId == evCache[i].pointerId) {
@@ -115,12 +111,10 @@ export const dragElement = (
       const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
       const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
       const curDiff = (cOld - cNew) / (cOld + cNew)
-      console.log('curDiff', curDiff)
 
       let newScale =
         (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
         (firebaseState.imagePos?.options?.scale?.value || 1)
-      console.log('newScale', newScale)
       if (
         editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
         newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
@@ -156,12 +150,10 @@ export const dragElement = (
     }
     // set the element's new position:
     if (imageContainerRef) {
-      console.log('old imageContainerRef', imageContainerRef.current.style.top)
       imageContainerRef.current.style.top =
         imageContainerRef.current.offsetTop - pos2 + 'px'
       imageContainerRef.current.style.left =
         imageContainerRef.current.offsetLeft - pos1 + 'px'
-      console.log('new imageContainerRef', imageContainerRef.current.style.top)
     }
   }
 
@@ -215,9 +207,7 @@ export const setFirebaseState = (
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
   const session: SessionType = getState().editor.pageState.session
-  console.log('props, data', props.data)
   let temp = Object.assign({}, editorState.FIREBASE_STATE)
-  console.log("require", typeof (require))
   if (typeof (props.require) === "boolean") {
     temp[key1] = {
       ...temp[key1],
@@ -232,7 +222,6 @@ export const setFirebaseState = (
     } else
       if (props.option1 && props.value) {
         if (typeof props.value === 'string') {
-          console.log(typeof (temp[key1].options[props.option1]))
           if (typeof (temp[key1].options[props.option1]) === "string") {
             temp[key1].options[props.option1] = {}
             temp[key1].options[props.option1][props.value] = props.data
@@ -251,7 +240,6 @@ export const setFirebaseState = (
       } else {
         temp[key1] = props.data
       }
-  console.log('incorrect')
   if (!props.sync) {
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
@@ -273,14 +261,12 @@ export const saveUserStateToFirebase = async (
     const getState: Function = store.getState
     const mode = getState().editor.pageState.mode
 
-    console.log('Saving settings to firestore')
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
     const url =
       session && mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
-    console.log('url', url)
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
     if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
       const token = await getFirebaseToken()
@@ -290,15 +276,12 @@ export const saveUserStateToFirebase = async (
       }
       headers = token
     }
-    console.log('Update firebase state:', state)
     axios
       .post(url, formData, headers)
       .then((res) => {
-        console.log('res', res)
         resolve(res)
       })
       .catch((err) => {
-        console.log('err', err)
         reject(err)
       })
   })
@@ -327,7 +310,6 @@ export const getOrigImageFromID = async () => {
 }
 
 export const onImageResize = (value: number | boolean, save?: boolean) => {
-  console.log('On image resize: ', value)
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -389,13 +371,9 @@ export const saveImageToFirebaseStorage = (
   const mode = getState().editor.pageState.mode
   const session = getState().editor.pageState.session
   const formData = new FormData()
-  console.log('Filename :', file)
   formData.append('image', file, file.name)
   formData.append('projectID', editorState.projectID)
   formData.append('params', JSON.stringify({ mode: mode }))
-  for (var value of formData.values() as any) {
-    console.log(value)
-  }
   return axios
     .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
       headers: {
@@ -405,7 +383,6 @@ export const saveImageToFirebaseStorage = (
       },
     })
     .then((res) => {
-      console.log('res.data.url', option, res.data.resurl)
 
       setFirebaseState(key, {
         option1: option,
@@ -434,7 +411,6 @@ export const onEndDrawing = () => { }
 export const onDraw = (e: any) => { }
 
 export const handleImageDrop = (e: File) => (dispatch: any) => {
-  console.log('HANDLE IMAGE DROP', e)
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
   saveImageToFirebaseStorage('style', 'none', e)
@@ -444,7 +420,6 @@ export const getServerSideContent = async (
   key: string,
   modelName: string
 ): Promise<any> => {
-  console.log('getServerSide content: ', key, modelName)
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
@@ -517,7 +492,6 @@ export const getServerSideContent = async (
           data: response.data.resurl as string,
         })
         if (response.data.svgurl) {
-          console.log("SVG URL", response.data.svgurl)
           setFirebaseState("background", {
             key2: "svgurl",
             data: response.data.svgurl as string,
@@ -571,7 +545,6 @@ export const createInspirationModal = (
   const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
   const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
-  console.log('Thumbnail:', thumbnailURL)
   if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
     InspirationInstructionModal(
       thumbnailURL,
@@ -585,13 +558,11 @@ export const createInspirationModal = (
       modalHooks.onSetModalFooter,
       {
         onSave: () => {
-          console.log('save')
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
         onSaveAndClose: () => {
-          console.log('save and close')
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
@@ -602,14 +573,18 @@ export const createInspirationModal = (
 }
 
 export const selectionOnClicked = async (key: any, indexc: any) => {
+  if (indexc === 'color') {
+    setFirebaseState(key, { data: indexc, selected: true })
+    setIsLoading(false)
+    return
+  }
   const getState: Function = store.getState
   // make a request to the backend to get the model inference
   const editorState = getState().editor.editorState
   const session: SessionType = getState().editor.pageState.session
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
-  if (key === 'segmentation' || key === 'style') {
-    console.log('Is compute: ', indexc)
+  if (key === 'segmentation' || (key === 'style' && indexc !== "color")) {
     await getServerSideContent(key, indexc)
   }
   saveUserStateToFirebase(
@@ -622,12 +597,15 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
 export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
   // temp[key1].options[props.key2][props.value] = props.data
   setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
-  console.log('Required changed: ', value, key, currentBool)
   // temp[key1] = {
   //     ...temp[key1],
   //     required: props.require,
   //   }
   setFirebaseState(key, { require: true })
+}
+
+export const changeTextActive = (key: string, value: any, currentBool: boolean) => {
+  setFirebaseState(key, { data: !currentBool, value: "is_active", option1: value })
 }
 
 export const requiredSectionChanged = async (section: string, value: boolean) => {
@@ -662,7 +640,6 @@ export const onSubmit = (data: any) => {
 
 export const deleteCurrentProject = async (callback?: any) => {
   const promise = new Promise((resolve: any, reject: any) => {
-    console.log('On delete project')
     const getState: Function = store.getState
     const editorState: EditorStateType = getState().editor.editorState
     axios
@@ -672,7 +649,6 @@ export const deleteCurrentProject = async (callback?: any) => {
         editorState.projectID
       )
       .then(() => {
-        console.log('deleted')
         resolve(callback ? callback() : 'ok!')
       })
       .catch((e: any) => {

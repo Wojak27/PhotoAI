@@ -29,7 +29,6 @@ function Index(): JSX.Element {
     onSetDrawerTitle,
   } = useDrawerHooks()
 
-  console.log('helloWorld admin')
   // const session = getSession()
   const getFToken = useFirebaseToken()
   const getToken = async () => {
@@ -78,7 +77,6 @@ function Index(): JSX.Element {
     testDrawer()
   }, [])
 
-  console.log('Superduperadmin1337')
   return (
     <Protected>
       This page is only accessible to authenticated users.{' '}

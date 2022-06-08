@@ -22,7 +22,6 @@ function all_inspirations() {
 
   const onShowDeleteDialog = (item: any) => {
     const projectID = item.data.inspirationID;
-    console.log("projectID: ", item)
     modalHooks.onSetModalTitle('Delete Inspiration')
     modalHooks.onSetModalContent(
       <div>
@@ -81,14 +80,12 @@ export const PresentationGallery: React.FC<{
 
   useEffect(() => {
     const getInspirations = async () => {
-      console.log('Get inspirations')
       const q = query(
         collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
       )
       const querySnapshot = await getDocs(q)
       querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
-        console.log(doc.id, ' => ', doc.data(), doc.id)
         setFirstRow((p: any) => [
           ...p,
           {

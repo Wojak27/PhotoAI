@@ -89,11 +89,9 @@ const AuthProvider = ({ children }: { children: any }) => {
     const a: Auth = getAuth()
     onAuthStateChanged(a, (user: any) => {
       if (user) {
-        console.log('User signed in:', user)
         setSession(user)
       } else {
         setSession(null)
-        console.log('User signed out')
       }
     })
     return a
@@ -112,7 +110,6 @@ const AuthProvider = ({ children }: { children: any }) => {
           }
         })
         .catch((err: any) => {
-          console.log('getFirebaseToken error: ', err)
           return Promise.reject({ status: 403 })
         })
       : null
@@ -200,9 +197,7 @@ export const useAuth = (props?: AuthPropsType) => {
   if (context === undefined) {
     throw new Error('useAuth must be used within a AuthProvider')
   }
-  console.log('useAuth', props?.required && context.useSession() === null)
   if (props?.required && context.useSession() === null) {
-    console.log('Redirect to signing')
     context.signIn()
   }
   const auth = context.useAuth()

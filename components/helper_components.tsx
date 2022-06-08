@@ -9,7 +9,7 @@ import styles from '@styles/Editor.module.scss'
 import { Button } from './artsifai_design'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { requiredChanged, requiredSectionChanged } from '@redux/editor.thunk'
+import { changeTextActive, requiredChanged, requiredSectionChanged } from '@redux/editor.thunk'
 
 const { Option } = Select
 
@@ -107,7 +107,6 @@ export function generateEditorProperties(
 ) {
   let items: any = []
   const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
-  console.log('isInspirationCreatorAndAdmin', isInspirationCreatorAndAdmin, pageType)
   for (const [key, value] of Object.entries(firebaseState) as any) {
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue
@@ -162,7 +161,6 @@ export function generateEditorProperties(
                   <ImageHolder
                     imageUrl={'https://picsum.photos/100/100'}
                     onClick={() => {
-                      console.log('Image selected')
                       selectionOnClicked(key, child[0])
                     }}
                     key={`${indexc}`}
@@ -212,16 +210,19 @@ export function generateEditorProperties(
                       title={child[0]}
                     />
                   ) : (
-                    <FileUploader
-                      key={`${indexc}`}
-                      multiple={false}
-                      handleChange={(e: any) => {
-                        dropOnChange(key, child[0], e)
-                        selectionOnClicked(key, child[0])
-                      }}
-                      name="file"
-                      types={['JPEG', 'JPG', 'PNG', 'GIF']}
-                    />
+                    child[0] === 'svg' ?
+                      <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
+                      :
+                      <FileUploader
+                        key={`${indexc}`}
+                        multiple={false}
+                        handleChange={(e: any) => {
+                          dropOnChange(key, child[0], e)
+                          selectionOnClicked(key, child[0])
+                        }}
+                        name="file"
+                        types={['JPEG', 'JPG', 'PNG', 'GIF']}
+                      />
                   )
                 )
               })}
@@ -287,21 +288,30 @@ export function generateEditorProperties(
                   return (
                     <div className={styles.textsContainer} key={indexc}>
                       <span>{keyv}</span>
-                      <input
-                        className={`${valuev.type === 'short'
-                          ? styles.textShort
-                          : styles.textLong
-                          }`}
-                        type="text"
-                        value={valuev.text}
-                        onChange={(e: any) => {
-                          setFirebaseState(key, {
-                            key2: keyv,
-                            data: e.target.value,
-                            value: 'text',
-                          })
-                        }}
-                      />
+                      <div style={{
+                        display: "flex", width: "100%", alignItems: "center",
+                        gap: "10px"
+
+                      }}>
+                        {typeof (valuev.is_active) === "boolean" &&
+                          <input type="checkbox" title='active' onChange={(e: any) => { changeTextActive(key, keyv, valuev.is_active) }} checked={valuev.is_active} />}
+                        <input
+                          className={`${valuev.type === 'short'
+                            ? styles.textShort
+                            : styles.textLong
+                            }`}
+                          type="text"
+                          style={{ width: "100%" }}
+                          value={valuev.text}
+                          onChange={(e: any) => {
+                            setFirebaseState(key, {
+                              key2: keyv,
+                              data: e.target.value,
+                              value: 'text',
+                            })
+                          }}
+                        />
+                      </div>
                       {isInspirationCreatorAndAdmin && (
                         <span>
                           <br />
@@ -367,7 +377,6 @@ export function generateEditorProperties(
                   {Object.keys(firebaseState[key].options).map(
                     (item: string, indexd: number) => {
                       const value = firebaseState[key].options[item]
-                      console.log('value', value)
                       return (
                         <Option value={item} key={indexd}>
                           {value.text}
@@ -407,7 +416,6 @@ export function generateEditorProperties(
                       {value.options[keyv]["buttons"] ?
                         <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
                           {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
-                            console.log("button", button)
                             return (
                               <Button type="secondary-small" onClick={() => {
                                 setFirebaseState(key, {
@@ -428,7 +436,6 @@ export function generateEditorProperties(
                         <Slider
                           defaultValue={valuev.value}
                           onChange={(e: any) => {
-                            console.log('data: ', e)
                             setFirebaseState(key, {
                               key2: keyv,
                               data: e,

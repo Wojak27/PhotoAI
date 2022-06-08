@@ -6,10 +6,8 @@ const Protected: React.FC<{
   children: any
   drawerButton?: React.ReactNode
 }> = ({ children, drawerButton }) => {
-  console.log('Protected')
   const user = useSession()
 
-  console.log('session', user)
 
   // If no session exists, display access denied message
   if (!user) {

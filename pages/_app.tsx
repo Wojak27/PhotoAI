@@ -29,13 +29,13 @@ type ComponentType = NextComponentType<NextPageContext, any, {}> & {
 type AppPropsType<
   R extends NextRouter = NextRouter,
   P = {}
-> = AppInitialProps & {
-  Component: ComponentType
-  router: R
-  __N_SSG?: boolean
-  __N_SSP?: boolean
-  __N_RSC?: boolean
-}
+  > = AppInitialProps & {
+    Component: ComponentType
+    router: R
+    __N_SSG?: boolean
+    __N_SSP?: boolean
+    __N_RSC?: boolean
+  }
 type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
@@ -71,12 +71,10 @@ function Auth({ children }: { children: any }) {
   const auth = useAuth({ required: true })
   const user = auth.currentUser
 
-  console.log('user', user)
   if (!user) {
     return <div>Redirecting to signin</div>
   }
 
-  console.log('Return user')
 
   return children
 }

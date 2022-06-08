@@ -52,7 +52,10 @@ const Canvas: FC<{}> = ({ }) => {
   )?.colors?.options?.text?.color
   const sentenceText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.text?.text
+  ).texts?.options?.overlay?.text
+  const sentenceTextIsActive = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).texts?.options?.overlay?.is_active
   const titleText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.texts?.options?.title
@@ -77,6 +80,12 @@ const Canvas: FC<{}> = ({ }) => {
   const selectedStyle = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.selected
+
+  const valueScale = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).imagePos?.options?.scale?.value
+  const rotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+    .position?.options?.rotate?.value
   const svgOutline = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).background
@@ -89,6 +98,9 @@ const Canvas: FC<{}> = ({ }) => {
   const repeatTimes = 1000
 
   const getImageforID = (): any => {
+    if (selectedStyle === "color") {
+      return backgroundImage
+    }
     if (!selectedStyleURL) return editorState.imageFile
     if (selectedStyle === 'none') return selectedStyleURL
     if (selectedStyleURL && !originalColors) return selectedStyleURL
@@ -100,10 +112,6 @@ const Canvas: FC<{}> = ({ }) => {
       )
     }
   }
-
-  useEffect(() => {
-    console.log("svg outline", svgOutline)
-  }, [svgOutline])
 
   return (
     <span
@@ -172,20 +180,67 @@ const Canvas: FC<{}> = ({ }) => {
           >
             {
               svgOutline &&
-              <svg
-                data-src={svgOutline}
-                width="100%"
-                height="100%"
-                fill="yellow"
-                stroke="color: purple;"
-                strokeWidth={"10vw"}></svg>
+              <div
+                className={cssText.contentBg}
+                style={{
+                  fontSize: `${fontSize * canvasUnit}px`,
+                  backgroundColor: color,
+                  color: textColor,
+                  cursor: editorState.canvasState.isMovingActive
+                    ? editorState.canvasState.isMoving
+                      ? 'grabbing'
+                      : 'grab'
+                    : 'default',
+                  touchAction: 'none',
+                  left: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                    .imagePos.options.position.left,
+                  top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                    .imagePos.options.position.top,
+                  transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+                }}>
+                <svg
+                  data-src={svgOutline}
+                  width="100%"
+                  height="100%"
+                >
+                </svg>
+              </div>
             }
             <CanvasLayer>
-              <img
-                src={getImageforID()}
-                alt="image canvas"
-                className={cssText.img}
-              />
+              <div style={{ position: "relative", width: "100%", height: "100%" }}>
+                <img
+                  src={getImageforID()}
+                  alt="image canvas"
+                  className={cssText.img}
+                  style={{
+                    display: selectedStyle === "color" ? "none" : "block",
+                  }}
+                />
+                <div
+                  className={cssText.content}
+                  style={{
+                    fontSize: `${fontSize * canvasUnit}px`,
+                    width: "100%",
+                    height: "100%",
+                    backgroundColor: color,
+                    color: textColor,
+                    zIndex: 11,
+                    display: sentenceTextIsActive ? "block" : "none",
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+
+                  }}
+                >
+                  {sentenceText.repeat(
+                    sentenceText.length !== 0
+                      ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
+                        sentenceText.length) *
+                      repeatTimes
+                      : 1
+                  )}
+                </div>
+              </div>
             </CanvasLayer>
             {backgroundImage && (
               <img
@@ -290,6 +345,10 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation
       .selected
   ]
+  const selectedStyleURL = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).style?.options[(!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected]
+  const selectedStyle = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
   const extraMask = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.imagePos?.options?.eraser
@@ -300,7 +359,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
       ref={imageContainerRef}
       style={{
         fontSize: `${fontSize * canvasUnit}px`,
-        backgroundColor: color,
+        backgroundColor: selectedStyle === "color" ? selectedStyleURL : color,
         color: textColor,
         cursor: editorState.canvasState.isMovingActive
           ? editorState.canvasState.isMoving
@@ -331,6 +390,8 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
               ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
                 `
             : 'none',
+        maskRepeat: 'no-repeat',
+        WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
           (segmenationMask && segmenationMask !== 'none') ||
             (extraMask && extraMask !== '')

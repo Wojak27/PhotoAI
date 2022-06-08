@@ -118,13 +118,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     (isIncrement: boolean) => {
       let value = editorState.FIREBASE_STATE.imagePos.options.scale.value
       const stepSize = editorState.FIREBASE_STATE.imagePos.options.scale.step
-      console.log(
-        'isIncrement',
-        isIncrement,
-        isIncrement &&
-        (value + stepSize >
-          editorState.FIREBASE_STATE.imagePos.options.scale.max)
-      )
       if (
         !isIncrement &&
         (value - stepSize < editorState.FIREBASE_STATE.imagePos.options.scale.min)
@@ -138,7 +131,6 @@ const EditorComponent: React.FC<EditorProps> = ({
         return
       }
       const newValue = value + (isIncrement ? stepSize : -stepSize)
-      console.log('newValue: ', newValue)
       canvasCallbacks.onImageResize(newValue, true)
     },
     [editorState.FIREBASE_STATE]

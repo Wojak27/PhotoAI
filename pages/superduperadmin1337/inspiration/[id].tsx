@@ -73,9 +73,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
   const styleOptions = await getDocs(collection(getDB(), FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION))
-  
+
   const loc = messages.data()
-  console.log('messages', messages.data())
 
   return {
     props: {

@@ -114,7 +114,6 @@ export default function editorReducer(state = initialState, action: any) {
         editorState: { ...state.editorState, windowRatio: action.payload },
       }
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
-      console.log('action: ', action.payload)
       return {
         ...state,
         editorState: {
@@ -415,8 +414,6 @@ export const initEditorSettings = (
   modalHooks: ModalHooksType
 ) => {
   const dispatch = store.dispatch
-  console.log('Redux from cookie: ', fromCookie)
-  console.log('Redux editor State: ', firebaseState)
   dispatch({
     type: ACTIONS_EDITOR.INIT_EDITOR,
     payload: {
@@ -431,8 +428,6 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   router: any
 ) => {
   const getState: Function = store.getState
-  console.log('onCreateInspiration')
-  console.log('Saving settings to firestore')
   const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
   const mode: EditorMode = getState().editor.pageState.mode
@@ -452,10 +447,8 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   axios
     .post(url, formData, headers)
     .then((res) => {
-      console.log('res', res)
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
     .catch((err) => {
-      console.log('err', err)
     })
 }

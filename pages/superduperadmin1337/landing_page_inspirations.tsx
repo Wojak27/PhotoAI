@@ -51,33 +51,27 @@ function landing_page_inspirations() {
 
   const [reload, setReload] = useState(true)
   useEffect(() => {
-    console.log('currentCol changed value to: ', currentCol)
   }, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
-    console.log('column', column)
     dispatchRedux(updateCurrentCol(column))
     onShowDrawer()
   }
 
   const addInspirationToColumn = useCallback(
     (event: any) => {
-      console.log('Current target: ', event, currentCol)
       addInspirationToColumnHelper(event, currentCol)
     },
     [currentCol]
   )
 
   const deleteFromList = (column: string, id: string): void => {
-    console.log('Delete')
     const [func, funcData, dataState] = getColumnUpdateFunctions(column)
     let foundIndex = 0
     funcData((p: any) => {
       foundIndex = p.findIndex((e: any) => e.id === id)
       foundIndex === -1 ? 0 : foundIndex
-      console.log('Found index: ', foundIndex, p)
       const sp = p.splice(foundIndex, 1)
       func((p: any) => {
-        console.log('func index: ', foundIndex)
         const sp = p.splice(foundIndex, 1)
         return [...p]
       })
@@ -86,7 +80,6 @@ function landing_page_inspirations() {
   }
 
   const onShowAlreadyExistsModal = (column: string) => {
-    console.log('onShowAlreadyExistsModal')
     modalHooks.onSetModalTitle('Already exists')
     modalHooks.onSetModalContent(
       <div>
@@ -113,17 +106,14 @@ function landing_page_inspirations() {
     let funcData = setDataFirst
     let dataState = dataFirst
     if (col === 'secondCol') {
-      console.log("Second col")
       func = setSecondCol
       funcData = setDataSecond
       dataState = dataSecond
     } else if (col === 'thirdCol') {
-      console.log("Third col")
       func = setThirdCol
       funcData = setDataThird
       dataState = dataThird
     } else if (col === 'fourthCol') {
-      console.log("Fourth col")
       func = setFourthCol
       funcData = setDataFourth
       dataState = dataFourth
@@ -135,10 +125,8 @@ function landing_page_inspirations() {
     onHideDrawer()
     const [func, funcData] = getColumnUpdateFunctions(currentCol)
     item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
-    console.log('item.data.id', item)
     funcData((p: any) => {
       let foundIndex = p.findIndex((e: any) => {
-        console.log('e.id', e)
         return (e.id === item.data.id || e.id === item.id || e.id === item.data.projectID || e.inspirationID === item.data.id)
       })
       if (foundIndex !== -1) {
@@ -146,7 +134,6 @@ function landing_page_inspirations() {
         return p
       }
       func((p: any) => {
-        console.log('slice: ', p, p.slice(1, p.length))
         return [
           ...p.slice(0, p.length - 1),
           <GalleryItemComponent
@@ -198,7 +185,6 @@ function landing_page_inspirations() {
 
   useEffect(() => {
     const getInspirations = async () => {
-      console.log('Get inspirations')
       const firstRow: DocumentReference<DocumentData> = doc(
         getDB(),
         FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/firstCol'
@@ -220,7 +206,6 @@ function landing_page_inspirations() {
       const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
       const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
       const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
-      console.log('Rows: ', rows)
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
         let func = setFirstCol
         let funcData = setDataFirst
@@ -235,7 +220,6 @@ function landing_page_inspirations() {
           funcData = setDataFourth
         }
         if (row.exists()) {
-          console.log('Row: ', row.data().inspirations)
           Object.keys(row.data().inspirations)
             .forEach((key: any, index: number) => {
               const item = row.data().inspirations[key]

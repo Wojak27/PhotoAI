@@ -38,7 +38,6 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    console.log('image dropped: ', file)
     dispatch(handleImageDrop(file))
   }
   const onImageDrop = (e: any) => {

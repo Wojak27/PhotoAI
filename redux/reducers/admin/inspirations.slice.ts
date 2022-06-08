@@ -20,7 +20,6 @@ export default function inspirationsReducer(state = initialState, action: any) {
 // Thunk function
 export const updateCurrentCol =
   (currentColumn?: string) => async (dispatch: any, getState: any) => {
-    console.log('New column: ', currentColumn)
     dispatch({
       type: ACTIONS_INSPIRATIONS.CHANGE_COL,
       payload: { currentLandingColumn: currentColumn },
@@ -32,11 +31,9 @@ export const deleteStyle = async (styleId: string) => {
   const promise = new Promise(async (resolve, reject) => {
     const headers = await getFirebaseToken()
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId, headers).then(() => {
-      console.log('Style deleted')
       resolve("Style deleted")
     })
       .catch((error) => {
-        console.log('Error deleting style: ', error)
         reject(error)
       })
   })
@@ -47,11 +44,9 @@ export const saveStyleName = async (styleId: string, styleName: string) => {
   const promise = new Promise(async (resolve, reject) => {
     const headers = await getFirebaseToken()
     await axios.put(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }, headers).then(() => {
-      console.log('Style name updated')
       resolve("Style name updated")
     })
       .catch((error) => {
-        console.log('Error updating style name: ', error)
         reject(error)
       })
   })
@@ -62,11 +57,9 @@ export const deleteFinalInspiration = async (finalInspirationId: string) => {
   const promise = new Promise(async (resolve, reject) => {
     const headers = await getFirebaseToken()
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId, headers).then(() => {
-      console.log('Final inspiration deleted')
       resolve("Final inspiration deleted")
     })
       .catch((error) => {
-        console.log('Error deleting final inspiration: ', error)
         reject(error)
       })
   })

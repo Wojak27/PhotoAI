@@ -60,7 +60,6 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
 
   const user = useSession()
   const signOut = useSignOut()
-  console.log('user', user)
 
   return (
     <div className={style.pageContainer}>
