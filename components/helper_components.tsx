@@ -152,7 +152,9 @@ export function generateEditorProperties(
         children: (
           <ItemHolderVertical>
             {
-              firebaseState[key]?.options?.color &&
+              firebaseState[key]?.options?.color && chosenEditor.type === "inspiration" &&
+              firebaseState[key]?.options?.color?.required
+              || firebaseState[key]?.options?.color && chosenEditor.type !== "inspiration" &&
               <div style={{
                 display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
                 width: "100%"
@@ -204,12 +206,12 @@ export function generateEditorProperties(
                 if (child[0] === 'none') {
                   tot_not_required++;
                 }
-                if (child[0] === 'color') {
-                  tot_not_required++;
-                }
                 if (tot_not_required === tot_len || tot_len === 1) {
                   requiredSectionChanged(key, false)
                   return;
+                }
+                if (child[0] === 'color') {
+                  return
                 }
                 return (
                   // <div key={`${indexc}`} className={styles.listSubItem}>
@@ -333,6 +335,37 @@ export function generateEditorProperties(
                       return;
                     }
                     return
+                  }
+                  if (valuev.type === 'dropdown') {
+                    return (
+                      <div className={styles.textsContainer}>
+                        <span>{keyv}</span>
+                        <Select
+                          value={
+                            valuev['options'][valuev.selected]
+                              ?.text
+                          }
+                          onChange={(item: any) => {
+                            onDropdownSelectionChange(key, item)
+                          }}
+                        >
+                          {Object.keys(valuev.options).map(
+                            (item: string, indexd: number) => {
+                              const value = valuev.options[item]
+                              return (
+                                <Option value={item} key={indexd}>
+                                  <span style={{
+                                    fontFamily: value.value
+                                  }}>
+                                    {value.text}
+                                  </span>
+                                </Option>
+                              )
+                            }
+                          )}
+                        </Select>
+                      </div>
+                    )
                   }
                   return (
                     <div className={styles.textsContainer} key={indexc}>

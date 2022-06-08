@@ -29,6 +29,7 @@
     text-align: center;
     z-index: 10;
     position: absolute;
+    transition: linear 0.2s;
 }
 
 .contentContainer {
@@ -40,6 +41,7 @@
     align-items: center;
     flex: 18;
     position: relative;
+    transition: linear 0.2s;
 }
 
 .contentContainer.overlay::after {

@@ -194,7 +194,9 @@ export const setFirebaseState = (
   key1: string,
   props: {
     key2?: string
+    key3?: string
     option1?: any
+    option2?: any
     data?: any
     selected?: boolean
     value?: boolean | string
@@ -214,37 +216,40 @@ export const setFirebaseState = (
       required: props.require,
     }
   } else
-    if (props.key2) {
-      temp[key1] = {
-        ...temp[key1],
-        [props.key2]: props.data
-      }
+    if (props.key2 && props.option1 && props.data && props.option2 && props.key3) {
+
     } else
-      if (props.option1 && props.value) {
-        console.log("setting", key1, props.option1, props.value)
-        if (typeof props.value === 'string') {
-          if (typeof (temp[key1].options[props.option1]) === "string") {
-            temp[key1].options[props.option1] = {}
-            temp[key1].options[props.option1][props.value] = props.data
-          } else {
-            temp[key1].options[props.option1][props.value] = props.data
-          }
-        } else {
-          console.log("setting", key1, props.option1, props.value)
-          temp[key1].options[props.option1] = {
-            ...temp[key1].options[props.option1],
-            value: props.data
-          }
+      if (props.key2) {
+        temp[key1] = {
+          ...temp[key1],
+          [props.key2]: props.data
         }
-      } else if (props.option1) {
-        temp[key1].options[props.option1] = props.data
-      } else if (props.selected) {
-        temp[key1].selected = props.data
-      } else if (props.checkbox) {
-        temp[key1].checkbox.value = props.data
-      } else {
-        temp[key1] = props.data
-      }
+      } else
+        if (props.option1 && props.value) {
+          console.log("setting", key1, props.option1, props.value)
+          if (typeof props.value === 'string') {
+            if (typeof (temp[key1].options[props.option1]) === "string") {
+              temp[key1].options[props.option1] = {}
+              temp[key1].options[props.option1][props.value] = props.data
+            } else {
+              temp[key1].options[props.option1][props.value] = props.data
+            }
+          } else {
+            console.log("setting", key1, props.option1, props.value)
+            temp[key1].options[props.option1] = {
+              ...temp[key1].options[props.option1],
+              value: props.data
+            }
+          }
+        } else if (props.option1) {
+          temp[key1].options[props.option1] = props.data
+        } else if (props.selected) {
+          temp[key1].selected = props.data
+        } else if (props.checkbox) {
+          temp[key1].checkbox.value = props.data
+        } else {
+          temp[key1] = props.data
+        }
   if (!props.sync) {
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
@@ -732,6 +737,9 @@ export const createProjectId = async () => {
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
+  if (key === 'texts') {
+
+  }
   setFirebaseState(key, { data: indexc, selected: true })
 }
 
