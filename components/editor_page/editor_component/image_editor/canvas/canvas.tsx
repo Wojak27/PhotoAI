@@ -45,8 +45,10 @@ const Canvas: FC<{}> = ({ }) => {
   const fontSize =
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)?.ranges
       ?.options?.textSize?.value / 10 || DEFAULT_FONT_SIZE
-  const color = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    ?.colors?.options?.background?.color
+  const backgroundColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+    ?.background?.options?.color?.value
+  const foregroundColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+    ?.style?.options?.color?.value
   const textColor = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.colors?.options?.text?.color
@@ -88,8 +90,17 @@ const Canvas: FC<{}> = ({ }) => {
     .position?.options?.rotate?.value
   const svgOutline = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).background
-    ?.svgurl
+  ).background?.options
+    ?.svgurl?.value
+  const selectedBackgroundRemoval = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).segmentation?.options[(
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).segmentation?.selected] !== "none"
+  const svgActive = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).background?.options
+    ?.svgurl?.active
   const originalColors = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.checkbox?.value
@@ -124,9 +135,46 @@ const Canvas: FC<{}> = ({ }) => {
       }}
       ref={canvasRef}
     >
-      {(pageState.mode === EDITOR_MODES.EDITOR ||
+      {pageState.mode === 'text' ? (
+        <div className={cssText.container}>
+          <div
+            className={`${cssText.contentContainer} ${canvasState.isMovingActive && cssText.isMoving
+              }`}
+          >
+            <div
+              className={cssText.content}
+              style={{
+                fontSize: `${fontSize * canvasUnit}px`,
+                width: `${canvasWidth}px`,
+                height: `${(canvasHeight * 18) / 20}px`,
+                backgroundColor: backgroundColor,
+                color: textColor,
+              }}
+            >
+              {sentenceText.repeat(
+                sentenceText.length !== 0
+                  ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
+                    sentenceText.length) *
+                  repeatTimes
+                  : 1
+              )}
+            </div>
+          </div>
+          <div
+            className={cssText.buttomTextContainer}
+            style={{
+              gap: `${2 * canvasUnit}px`,
+              fontSize: `${1.2 * canvasUnit}px`,
+              height: `${(canvasHeight * 2) / 20}px`,
+            }}
+          >
+            <h1>{titleText}</h1>
+            <span>{descriptionText}</span>
+          </div>
+        </div>
+      ) : pageState.mode === EDITOR_MODES.EDITOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ||
-        EDITOR_MODES.INSPIRATION_CREATOR) ? (
+        EDITOR_MODES.INSPIRATION_CREATOR ? (
         <div className={cssText.container}
           style={{
             display: borderSize === -1 ? 'block' : 'flex'
@@ -139,16 +187,15 @@ const Canvas: FC<{}> = ({ }) => {
             style={{
               border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
               overflow: 'hidden',
-              backgroundColor: color
             }}
           >
             {
-              svgOutline &&
+              selectedBackgroundRemoval && !backgroundImage &&
               <div
                 className={cssText.contentBg}
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: color,
+                  backgroundColor: backgroundColor,
                   color: textColor,
                   cursor: editorState.canvasState.isMovingActive
                     ? editorState.canvasState.isMoving
@@ -162,12 +209,13 @@ const Canvas: FC<{}> = ({ }) => {
                     .imagePos.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 }}>
-                <svg
-                  data-src={svgOutline}
-                  width="100%"
-                  height="100%"
-                >
-                </svg>
+                {svgOutline && svgActive &&
+                  <svg
+                    data-src={svgOutline}
+                    width="100%"
+                    height="100%"
+                  >
+                  </svg>}
               </div>
             }
             <CanvasLayer>
@@ -186,17 +234,17 @@ const Canvas: FC<{}> = ({ }) => {
                     fontSize: `${fontSize * canvasUnit}px`,
                     width: "100%",
                     height: "100%",
-                    backgroundColor: color,
+                    backgroundColor: foregroundColor,
                     color: textColor,
                     zIndex: 11,
-                    display: sentenceTextIsActive ? "block" : "none",
+                    display: selectedStyle === "color" ? "block" : "none",
                     position: "absolute",
                     top: 0,
                     left: 0,
 
                   }}
                 >
-                  {sentenceText.repeat(
+                  {sentenceTextIsActive && sentenceText.repeat(
                     sentenceText.length !== 0
                       ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
                         sentenceText.length) *

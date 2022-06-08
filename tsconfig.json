@@ -18,8 +18,6 @@
     "jsx": "preserve",
     "incremental": true,
     "baseUrl": ".",
-    "skipLibCheck": true,
-    "allowSyntheticDefaultImports": true,
     "paths": {
       "@components/*": [
         "components/*"

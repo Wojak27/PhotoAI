@@ -221,6 +221,7 @@ export const setFirebaseState = (
       }
     } else
       if (props.option1 && props.value) {
+        console.log("setting", key1, props.option1, props.value)
         if (typeof props.value === 'string') {
           if (typeof (temp[key1].options[props.option1]) === "string") {
             temp[key1].options[props.option1] = {}
@@ -229,7 +230,11 @@ export const setFirebaseState = (
             temp[key1].options[props.option1][props.value] = props.data
           }
         } else {
-          temp[key1].options[props.option1].value = props.data
+          console.log("setting", key1, props.option1, props.value)
+          temp[key1].options[props.option1] = {
+            ...temp[key1].options[props.option1],
+            value: props.data
+          }
         }
       } else if (props.option1) {
         temp[key1].options[props.option1] = props.data
@@ -492,9 +497,11 @@ export const getServerSideContent = async (
           data: response.data.resurl as string,
         })
         if (response.data.svgurl) {
+          console.log('svgurl', response.data.svgurl)
           setFirebaseState("background", {
-            key2: "svgurl",
+            option1: "svgurl",
             data: response.data.svgurl as string,
+            value: true
           })
         }
 
@@ -584,7 +591,7 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   const session: SessionType = getState().editor.pageState.session
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
-  if (key === 'segmentation' || (key === 'style' && indexc !== "color")) {
+  if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
     await getServerSideContent(key, indexc)
   }
   saveUserStateToFirebase(
@@ -592,9 +599,20 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
     editorState.FIREBASE_STATE,
     session
   )
+  setIsLoading(false)
 }
 
 export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
+  // temp[key1].options[props.key2][props.value] = props.data
+  setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
+  // temp[key1] = {
+  //     ...temp[key1],
+  //     required: props.require,
+  //   }
+  setFirebaseState(key, { require: true })
+}
+
+export const onShowSVGChanged = async (key: string, value: any, currentBool: boolean) => {
   // temp[key1].options[props.key2][props.value] = props.data
   setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
   // temp[key1] = {
