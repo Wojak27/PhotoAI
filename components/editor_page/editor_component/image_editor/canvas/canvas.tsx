@@ -124,46 +124,9 @@ const Canvas: FC<{}> = ({ }) => {
       }}
       ref={canvasRef}
     >
-      {pageState.mode === 'text' ? (
-        <div className={cssText.container}>
-          <div
-            className={`${cssText.contentContainer} ${canvasState.isMovingActive && cssText.isMoving
-              }`}
-          >
-            <div
-              className={cssText.content}
-              style={{
-                fontSize: `${fontSize * canvasUnit}px`,
-                width: `${canvasWidth}px`,
-                height: `${(canvasHeight * 18) / 20}px`,
-                backgroundColor: color,
-                color: textColor,
-              }}
-            >
-              {sentenceText.repeat(
-                sentenceText.length !== 0
-                  ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
-                    sentenceText.length) *
-                  repeatTimes
-                  : 1
-              )}
-            </div>
-          </div>
-          <div
-            className={cssText.buttomTextContainer}
-            style={{
-              gap: `${2 * canvasUnit}px`,
-              fontSize: `${1.2 * canvasUnit}px`,
-              height: `${(canvasHeight * 2) / 20}px`,
-            }}
-          >
-            <h1>{titleText}</h1>
-            <span>{descriptionText}</span>
-          </div>
-        </div>
-      ) : pageState.mode === EDITOR_MODES.EDITOR ||
+      {(pageState.mode === EDITOR_MODES.EDITOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ||
-        EDITOR_MODES.INSPIRATION_CREATOR ? (
+        EDITOR_MODES.INSPIRATION_CREATOR) ? (
         <div className={cssText.container}
           style={{
             display: borderSize === -1 ? 'block' : 'flex'
@@ -176,6 +139,7 @@ const Canvas: FC<{}> = ({ }) => {
             style={{
               border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
               overflow: 'hidden',
+              backgroundColor: color
             }}
           >
             {

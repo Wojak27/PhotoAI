@@ -33,12 +33,14 @@ import {
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
 import initColorModal from '@components/modals/color_picker_modal'
+import { useModalHooks } from '@providers/modal_provider'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
+  const colorModal: ModalHooksType = useModalHooks()
   const editorState: any = useSelector((state: any) => state.editor.editorState)
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)

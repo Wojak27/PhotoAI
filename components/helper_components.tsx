@@ -63,20 +63,21 @@ export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
 }
 
 export const ImageHolder: FC<{
-  imageUrl: string
   onClick: () => void
   selected: boolean
   title?: string
   computed?: boolean,
-  children?: any
-}> = ({ imageUrl, onClick, selected, title, computed, children }) => {
+  children?: any,
+  imageUrl?: string
+  color?:any
+}> = ({ imageUrl, onClick, selected, title, computed, children, color }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div className={styles.imageSelectHolder}>
         <div
           className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
             }`}
-          style={{ backgroundImage: `url(${imageUrl})` }}
+          style={{ backgroundImage: `${imageUrl ? "url("+imageUrl+")" : "undefined"}`, backgroundColor: `${color ? color: "undefined"}` }}
           onClick={onClick}
         >
           {selected && (
@@ -123,6 +124,28 @@ export function generateEditorProperties(
         order: value.order,
         children: (
           <ItemHolderVertical>
+            {
+              firebaseState[key]?.options?.color &&
+              <>
+            <ImageHolder
+                    color={firebaseState[key]?.options?.color}
+                    onClick={() => {
+                    }}
+                    selected={firebaseState[key].selected === "color"}
+                    computed={false}
+                    title={"color"}
+                  >
+                    {isInspirationCreatorAndAdmin  && (
+                      <span>
+                        <br />
+                        <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, "color", firebaseState[key]?.options?.color.required) }} defaultChecked={firebaseState[key]?.options?.color.required} />
+                        <label htmlFor='required'> &nbsp; required</label>
+                      </span>
+                    )}
+                  </ImageHolder>
+              </>
+
+            }
             {value.checkbox && (
               <CheckboxHorizontal
                 value={value.checkbox.value}
@@ -150,6 +173,9 @@ export function generateEditorProperties(
                 if (child[0] === 'none') {
                   tot_not_required++;
                 }
+                if (child[0] === 'color'){
+                  tot_not_required++;
+                }
                 if (tot_not_required === tot_len || tot_len === 1) {
                   requiredSectionChanged(key, false)
                   return;
@@ -171,7 +197,7 @@ export function generateEditorProperties(
                     }
                     title={child[0]}
                   >
-                    {isInspirationCreatorAndAdmin && child[0] !== "none" && (
+                    {isInspirationCreatorAndAdmin && child[0] !== "none" && child[0] !== "color" && (
                       <span>
                         <br />
                         <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
