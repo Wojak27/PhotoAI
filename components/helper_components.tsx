@@ -153,7 +153,10 @@ export function generateEditorProperties(
           <ItemHolderVertical>
             {
               firebaseState[key]?.options?.color &&
-              <>
+              <div style={{
+                display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
+                width: "100%"
+              }}>
                 <ImageHolder
                   color={firebaseState[key]?.options?.color?.value}
                   onClick={() => {
@@ -171,7 +174,7 @@ export function generateEditorProperties(
                     </span>
                   )}
                 </ImageHolder>
-              </>
+              </div>
 
             }
             {value.checkbox && (

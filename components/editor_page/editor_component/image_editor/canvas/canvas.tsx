@@ -147,7 +147,7 @@ const Canvas: FC<{}> = ({ }) => {
                 fontSize: `${fontSize * canvasUnit}px`,
                 width: `${canvasWidth}px`,
                 height: `${(canvasHeight * 18) / 20}px`,
-                backgroundColor: backgroundColor,
+                backgroundColor: backgroundImage ? "none" : backgroundColor,
                 color: textColor,
               }}
             >
@@ -190,12 +190,13 @@ const Canvas: FC<{}> = ({ }) => {
             }}
           >
             {
-              selectedBackgroundRemoval && !backgroundImage &&
+              selectedBackgroundRemoval &&
               <div
                 className={cssText.contentBg}
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: backgroundColor,
+                  backgroundColor: backgroundImage ? "none" : backgroundColor,
+                  backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
                   color: textColor,
                   cursor: editorState.canvasState.isMovingActive
                     ? editorState.canvasState.isMoving
@@ -254,13 +255,7 @@ const Canvas: FC<{}> = ({ }) => {
                 </div>
               </div>
             </CanvasLayer>
-            {backgroundImage && (
-              <img
-                src={backgroundImage}
-                alt=""
-                className={css.canvasBackground}
-              />
-            )}
+
           </div>
           {
             (titleText.required || descriptionText.required) &&
