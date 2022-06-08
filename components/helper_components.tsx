@@ -443,7 +443,7 @@ export function generateEditorProperties(
                             return (
                               <Button type="secondary-small" onClick={() => {
                                 setFirebaseState(key, {
-                                  key2: keyv,
+                                  option1: keyv,
                                   data: button.value,
                                   value: true,
                                 })
@@ -461,7 +461,7 @@ export function generateEditorProperties(
                           defaultValue={valuev.value}
                           onChange={(e: any) => {
                             setFirebaseState(key, {
-                              key2: keyv,
+                              option1: keyv,
                               data: e,
                               value: true,
                             })

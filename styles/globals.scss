@@ -19,22 +19,6 @@ a {
   text-decoration: none;
 }
 
-g,
-g::before,
-g::after {
-  box-sizing: border-box;
-  stroke: black;
-  fill: black;
-  stroke-width: 50px;
-  background-color: black;
-  opacity: 1;
-  fill-opacity: 1;
-}
-
-svg {
-  opacity: 1;
-}
-
 canvas {
   display: block;
 }

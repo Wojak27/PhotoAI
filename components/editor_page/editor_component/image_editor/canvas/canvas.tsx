@@ -147,7 +147,6 @@ const Canvas: FC<{}> = ({ }) => {
                 fontSize: `${fontSize * canvasUnit}px`,
                 width: `${canvasWidth}px`,
                 height: `${(canvasHeight * 18) / 20}px`,
-                backgroundColor: backgroundImage ? "none" : backgroundColor,
                 color: textColor,
               }}
             >
@@ -187,6 +186,10 @@ const Canvas: FC<{}> = ({ }) => {
             style={{
               border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
               overflow: 'hidden',
+              backgroundColor: backgroundImage ? "none" : backgroundColor,
+              backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundSize: 'cover',
+              backgroundPosition: "center center",
             }}
           >
             {
@@ -195,8 +198,7 @@ const Canvas: FC<{}> = ({ }) => {
                 className={cssText.contentBg}
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: backgroundImage ? "none" : backgroundColor,
-                  backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+                  backgroundColor: backgroundImage ? "transparent" : backgroundColor,
                   color: textColor,
                   cursor: editorState.canvasState.isMovingActive
                     ? editorState.canvasState.isMoving
