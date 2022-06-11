@@ -397,6 +397,7 @@ export const saveImageToFirebaseStorage = (
       setFirebaseState(key, {
         option1: option,
         data: res.data.resurl as string,
+        value: true,
       })
       setIsLoading(false)
     })
@@ -431,6 +432,7 @@ export const getServerSideContent = async (
   modelName: string
 ): Promise<any> => {
   const promise = new Promise((resolve: any, reject: any) => {
+    console.log("getserversidecontent")
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState = getState().editor.editorState
@@ -438,6 +440,7 @@ export const getServerSideContent = async (
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
     if (!editorState.originalImageFile) throw new Error('Image is not defined')
+    console.log("getserversidecontent 22222222222222222222222222222222222")
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,
@@ -450,8 +453,8 @@ export const getServerSideContent = async (
     }
     setIsLoading(true)
     if (
-      editorState.FIREBASE_STATE[key]?.options[modelName] &&
-      editorState.FIREBASE_STATE[key]?.options[modelName] !== ''
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== ''
     ) {
       setIsLoading(false)
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
@@ -500,6 +503,7 @@ export const getServerSideContent = async (
         setFirebaseState(key, {
           option1: modelName,
           data: response.data.resurl as string,
+          value: true
         })
         if (response.data.svgurl) {
           console.log('svgurl', response.data.svgurl)
@@ -597,6 +601,7 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
   if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
+    console.log("key", key, "indexc", indexc)
     await getServerSideContent(key, indexc)
   }
   saveUserStateToFirebase(

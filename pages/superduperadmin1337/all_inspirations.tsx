@@ -58,7 +58,7 @@ function all_inspirations() {
 
   return (
     <Protected>
-      <div style={{ display: "flex", flexDirection: "column", alignContent: "center", justifyContent: "center", width: "100vw" }}>
+      <div style={{ display: "grid", placeItems: "center", justifyContent: "center", width: "100vw" }}>
 
         <Button type='primary' onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}>
           Create Inspiration

@@ -28,6 +28,7 @@ export const FIREBASE_PATH = {
   ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
   ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
   STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
+  STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
 }
 
 const BACKEND_BASE_PATH = '/backend'

@@ -11,6 +11,7 @@ import ModalProvider from '@providers/modal_provider'
 import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
+import 'react-edit-text/dist/index.css';
 // Local imports
 import Layout from '@components/page_layout/page_layout'
 import store from '@redux/store'

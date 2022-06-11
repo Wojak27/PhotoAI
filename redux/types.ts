@@ -4,7 +4,6 @@ import {
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { BackdropType, ModalSizeType } from '@providers/modal_provider'
-import { SessionCookieOptions } from 'firebase-admin/lib/auth/base-auth'
 import { User } from 'firebase/auth'
 import React from 'react'
 
@@ -18,6 +17,8 @@ export const ACTIONS_CART = {
 
 export const ACTIONS_INSPIRATIONS = {
   CHANGE_COL: 'INSPIRATIONS/CHANGE_COL',
+  CHANGE_SECTION_NAME: 'INSPIRATIONS/CHANGE_SECTION_NAME',
+  CHANGE_SECTION_ORDER: 'INSPIRATIONS/CHANGE_SECTION_ORDER',
 }
 
 export const ACTIONS_EDITOR = {
@@ -62,7 +63,9 @@ export type CartStateType = {
 }
 
 export type InspirationsType = {
-  currentLandingColumn: 'firstCol'
+  currentLandingColumn: 'firstCol',
+  templateGallery: any,
+  finalGallery: any,
 }
 
 export type FirebaseEditorStateType = any

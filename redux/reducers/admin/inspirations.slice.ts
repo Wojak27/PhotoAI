@@ -3,7 +3,11 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import axios from 'axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
 
-const initialState: InspirationsType = { currentLandingColumn: 'firstCol' }
+const initialState: InspirationsType = {
+  currentLandingColumn: 'firstCol',
+  templateGallery: {},
+  finalGallery: {},
+}
 
 export default function inspirationsReducer(state = initialState, action: any) {
   switch (action.type) {
@@ -11,6 +15,28 @@ export default function inspirationsReducer(state = initialState, action: any) {
       return {
         ...state,
         currentLandingColumn: action.payload.currentLandingColumn,
+      }
+    case ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME:
+      return {
+        ...state,
+        templateGallery: {
+          ...state.templateGallery,
+          [action.payload.sectionName]: {
+            ...state.templateGallery[action.payload.sectionName],
+            name: action.payload.name,
+          },
+        },
+      }
+    case ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER:
+      return {
+        ...state,
+        templateGallery: {
+          ...state.templateGallery,
+          [action.payload.sectionName]: {
+            ...state.templateGallery[action.payload.sectionName],
+            order: action.payload.order,
+          },
+        },
       }
     default:
       return state

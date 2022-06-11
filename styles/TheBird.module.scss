@@ -29,7 +29,7 @@
     text-align: center;
     z-index: 10;
     position: absolute;
-    transition: linear 0.2s;
+    transition: transform, background-color linear 0.2s;
 }
 
 .contentContainer {

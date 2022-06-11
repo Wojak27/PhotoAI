@@ -78,7 +78,7 @@ const Canvas: FC<{}> = ({ }) => {
   ).style?.options[
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style
       ?.selected
-  ]
+  ]?.value
   const selectedStyle = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.selected
@@ -353,7 +353,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   ).segmentation?.options[
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation
       .selected
-  ]
+  ]?.value
   const selectedStyleURL = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.options[(!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected]

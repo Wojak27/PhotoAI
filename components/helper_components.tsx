@@ -27,16 +27,16 @@ export const FlexRow: FC<{ children?: any; props?: any }> = ({
 }
 
 export const CheckboxHorizontal: FC<{
-  value: boolean
+  defaultValue: boolean
   text: string
   props?: any
   onChange: (event: any) => void
-}> = ({ value, text, props, onChange }) => {
+}> = ({ defaultValue, text, props, onChange }) => {
   return (
     <div className={styles.checkboxHorizontal} {...props}>
       <input
         type="checkbox"
-        checked={value}
+        defaultChecked={defaultValue}
         id={text.split(' ').join('-')}
         onChange={onChange}
       />
@@ -84,7 +84,7 @@ export const ImageHolder: FC<{
           <div
             className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
               }`}
-            style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : "undefined"}` }}
+            style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
             onClick={onClick}
           >
             {selected && (
@@ -133,9 +133,11 @@ export function generateEditorProperties(
   chosenEditor: ChosenEditorType,
   pageType: EditorMode,
 ) {
+  console.log("generateEditorProperties", firebaseState)
   let items: any = []
   const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
   for (const [key, value] of Object.entries(firebaseState) as any) {
+    console.log("key", key)
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue
     if (chosenEditor.type === "inspiration" && !value.required) continue
@@ -143,6 +145,7 @@ export function generateEditorProperties(
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
     } else if (value?.type === 'selection') {
+      console.log("selection", value)
       let tot_not_required = 0
       const tot_len = Object.keys(value.options).length
       obj = {
@@ -181,13 +184,13 @@ export function generateEditorProperties(
             }
             {value.checkbox && (
               <CheckboxHorizontal
-                value={value.checkbox.value}
+                defaultValue={value.checkbox.value}
                 text={value.checkbox.text}
-                onChange={() => {
+                onChange={(e: any) => {
+                  console.log("On checkbox change", value.checkbox.value, e.target.checked)
                   setFirebaseState(key, {
                     data: !value.checkbox.value,
                     checkbox: true,
-                    sync: true,
                   })
                 }}
               />
@@ -218,7 +221,7 @@ export function generateEditorProperties(
                   //   {child}
                   // </div>
                   <ImageHolder
-                    imageUrl={'https://picsum.photos/100/100'}
+                    imageUrl={child[1].image}
                     onClick={() => {
                       selectionOnClicked(key, child[0])
                     }}
@@ -226,9 +229,9 @@ export function generateEditorProperties(
                     selected={firebaseState[key].selected === child[0]}
                     computed={
                       (key === 'style' || key === 'segmentation') &&
-                      firebaseState[key].options[child[0]] !== ''
+                      firebaseState[key].options[child[0]]?.value && firebaseState[key].options[child[0]]?.value !== ''
                     }
-                    title={child[0]}
+                    title={child[1].styleName ? child[1].styleName : child[0]}
                   >
                     {isInspirationCreatorAndAdmin && child[0] !== "none" && child[0] !== "color" && (
                       <span>

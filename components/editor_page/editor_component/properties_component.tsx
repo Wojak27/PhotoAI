@@ -89,7 +89,7 @@ const PropertiesDesktopComponent: React.FC<{
     <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
       <div className={styles.listContainer}>
         <ListHeader />
-        <ListBody defaultOpen={defaultOpen} items={items} />
+        <ListBody items={items} />
         <ListFooter />
       </div>
     </div>
@@ -288,15 +288,17 @@ const AddToCartButton: FC<{
   )
 }
 
-const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
-  defaultOpen,
+export const ListBody: React.FC<{ items: Array<any>; callbackClick?: Function, currentRow?: number }> = ({
   items,
+  callbackClick,
+  currentRow
 }) => {
-  const [current, setCurrent] = useState<number>(defaultOpen)
   const chosenEditor = useSelector((state: any) => state.editor.editorState.chosenEditor.type)
-  const chosenIndex = useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
+  const chosenIndex = typeof (currentRow) === "number" ? currentRow : useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
+  console.log("chosenIndex", chosenIndex, "currentRow", currentRow)
   const dispatch = useDispatch()
-  const handleClick = (index: number) => {
+
+  let handleClick = callbackClick ? callbackClick : (index: number) => {
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_INDEX,
       payload: {
@@ -304,7 +306,6 @@ const ListBody: React.FC<{ defaultOpen: number; items: Array<any> }> = ({
         index: index,
       },
     })
-    setCurrent(index)
   }
 
   return (
@@ -335,7 +336,7 @@ const ListItem: React.FC<{
   children: any
 }> = ({ title, icon, isOpen, openCallback, children }) => {
   return (
-    <div className={`${styles.listItem}`} onClick={openCallback}>
+    <div className={`${styles.listItem}`} onClick={!isOpen ? openCallback : () => { }}>
       <span className={styles.listItemTitle}>
         <span
           className={`${styles.listItemContent}  ${isOpen && styles.active} `}

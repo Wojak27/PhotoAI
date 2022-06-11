@@ -67,7 +67,11 @@
       "@node_modules/*": [
         "node_modules/*"
       ],
+      "@admin_pages/*": [
+        "pages/superduperadmin1337/*"
+      ]
     },
+    "skipLibCheck": true
   },
   "typeRoots": [
     "./types"
@@ -78,7 +82,7 @@
     "./types/next-auth.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    "**/*.d.ts",
+    "**/*.d.ts"
   ],
   "exclude": [
     "node_modules"
