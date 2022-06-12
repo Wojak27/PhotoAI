@@ -20,8 +20,8 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
     const modalHooks: ModalProviderType = useModalHooks()
     const session = useSession()
     const dispatch = useDispatch()
-    const sectionName: string = useSelector((state: any) => state.inspirations.templateGallery[sectionID].name)
-    const sectionOrder: number = useSelector((state: any) => state.inspirations.templateGallery[sectionID].order)
+    const sectionName: string = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.name)
+    const sectionOrder: number = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.order)
     const galleryRedux = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.inspirations)
 
     const onShowDeleteDialog = (item: any) => {

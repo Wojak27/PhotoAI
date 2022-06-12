@@ -37,6 +37,12 @@ const nextConfig = {
       // an optional http field can also be used to test
       // locale domains locally with http instead of https
       http: true,
+    },{
+      domain: 'artsifai.de',
+      defaultLocale: 'de',
+      // an optional http field can also be used to test
+      // locale domains locally with http instead of https
+      http: true,
     },
   ],
   async rewrites() {
@@ -54,7 +60,7 @@ const nextConfig = {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
         destination:
-          'https://storage.googleapis.com/artsifai-dev.appspot.com/:path*',
+          'https://storage.googleapis.com/'+ process.env.NEXT_PUBLIC_USER_FILES_BUCKET_NAME + '/:path*',
       },
       {
         source: '/backend/:path*',
