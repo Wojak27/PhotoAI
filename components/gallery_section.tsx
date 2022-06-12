@@ -11,45 +11,21 @@ import { FIREBASE_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';
+import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
+import { useDispatch, useSelector } from 'react-redux'
+import { ACTIONS_INSPIRATIONS } from '@redux/types'
 
-const GallerySection: FC<{ sectionID: string }> = ({ sectionID }) => {
+const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const router = useRouter()
     const modalHooks: ModalProviderType = useModalHooks()
-    const {
-        onHideDrawer,
-        onShowDrawer,
-        onSetDrawerContent,
-        onSetDrawerExtra,
-        onSetDrawerSize,
-        onSetDrawerTitle,
-    } = useDrawerHooks()
-
-
-    useEffect(() => {
-        testDrawer()
-    }, [])
-
-    const addInspirationToColumn = useCallback(
-        (event: any) => {
-            addInspirationToColumnHelper(event, "")
-        },
-        [""]
-    )
-
-    const testDrawer = () => {
-        onSetDrawerTitle('All created inspirations')
-        onSetDrawerContent(
-            <AllInspirationsGallery
-                maxSize={200}
-                inEditorText="Add to landing"
-                inEditorCallback={addInspirationToColumn}
-            />
-        )
-        onSetDrawerSize('100vw')
-    }
+    const session = useSession()
+    const dispatch = useDispatch()
+    const sectionName: string = useSelector((state: any) => state.inspirations.templateGallery[sectionID].name)
+    const sectionOrder: number = useSelector((state: any) => state.inspirations.templateGallery[sectionID].order)
+    const galleryRedux = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.inspirations)
 
     const onShowDeleteDialog = (item: any) => {
-        const projectID = item.data.inspirationID;
+        const inspirationID = item.data.inspirationID;
         modalHooks.onSetModalTitle('Delete Inspiration')
         modalHooks.onSetModalContent(
             <div>
@@ -63,8 +39,7 @@ const GallerySection: FC<{ sectionID: string }> = ({ sectionID }) => {
                     type='primary'
                     onClick={() => {
                         modalHooks.onHideModal();
-                        deleteFinalInspiration(projectID)
-                        router.reload()
+                        dispatch({ type: ACTIONS_INSPIRATIONS.REMOVE_INSPIRATION_FROM_GALLERY, payload: { inspirationId: inspirationID, sectionId: sectionID } })
                     }}
                 >
                     Yes
@@ -84,54 +59,172 @@ const GallerySection: FC<{ sectionID: string }> = ({ sectionID }) => {
     return (
         <>
             <div className={style.sectionHeader}>
-                <EditText defaultValue='mytext' onSave={() => { console.log("on save") }} />
+                <EditText defaultValue={sectionName} readonly={isPublic} onSave={(e: any) => {
+                    dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } })
+                }} />
                 &nbsp;
-                <span style={{ fontFamily: "Arial", fontSize: "20px" }}>
-                    Index:
-                    &nbsp;
-                </span>
-                <EditText defaultValue="0" style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={() => { console.log("on save") }} />
+                {
+                    !isPublic &&
+                    <>
+                        <span style={{ fontFamily: "Arial", fontSize: "20px" }}>
+                            Index:
+                            &nbsp;
+                        </span>
+                        <EditText defaultValue={sectionOrder.toString()} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
+                            dispatch({
+                                type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
+                                payload: { sectionId: sectionID, order: parseInt(e.value) }
+                            })
+                        }} />
+                        {
+                            session &&
+                            <Button type="danger" onClick={() => {
+                                console.log("delete section", sectionID)
+                                dispatch({
+                                    type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY, payload: {
+                                        sectionId: sectionID
+                                    }
+                                })
+                            }
+                            }>
+                                Delete
+                            </Button>}
+                    </>
+                }
 
             </div>
-            <PresentationGallery maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} showDrawer={onShowDrawer} />
+            <PresentationGallery galleryRedux={galleryRedux} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} />
+        </>
+    )
+}
+
+export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
+    const sectionName: string = data.name
+
+    return (
+        <>
+            <div className={style.sectionHeader}>
+                <span>
+                    {sectionName}
+                </span>
+            </div>
+            <PresentationGallery galleryRedux={data.inspirations} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={() => { }} />
         </>
     )
 }
 
 
 export const PresentationGallery: React.FC<{
+    subGalleryID: string
+    galleryRedux: any
     maxSize?: number
     inEditorText?: string
     inEditorCallback?: Function
-    showDrawer?: Function
-}> = ({ maxSize, inEditorCallback, inEditorText, showDrawer }) => {
-    const isDesktop = useMediaQuery('(min-width: 768px)')
-    const router = useRouter()
-    const [firstRow, setFirstRow] = useState<any[]>([])
+    isPublic?: boolean
+}> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
 
+    const [row, setRow] = useState<any[]>([])
+    const firestore: AuthHooksType = useFirestoreHooks()
+    const [data, setData] = useState<any[]>([])
+    const [subGallery, setSubGallery] = useState<any[]>([])
+    const dispatch = useDispatch()
+
+    const {
+        onHideDrawer,
+        onShowDrawer,
+        onSetDrawerContent,
+        onSetDrawerExtra,
+        onSetDrawerSize,
+        onSetDrawerTitle,
+    } = useDrawerHooks()
+
+
+    const testDrawer = useCallback(() => {
+        onSetDrawerTitle('All created inspirations')
+        onSetDrawerContent(
+            <AllInspirationsGallery
+                maxSize={200}
+                inEditorText="Add to gallery"
+                inEditorCallback={(event: any) => addInspirationToColumnHelper(event, subGalleryID)}
+            />
+        )
+        onSetDrawerSize('100vw')
+        onShowDrawer()
+    }, [subGalleryID])
 
 
     useEffect(() => {
+        setRow([])
         const getInspirations = async () => {
-            const q = query(
-                collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
-            )
-            const querySnapshot = await getDocs(q)
-            querySnapshot.forEach((doc) => {
+
+            galleryRedux?.forEach((doc: any) => {
                 // doc.data() is never undefined for query doc snapshots
-                setFirstRow((p: any) => [
+                setRow((p: any) => [
                     ...p,
                     {
-                        src: doc.data().thumbnail,
+                        src: doc.thumbnail,
                         price: ' ',
                         buttonText: 'Mybutton',
-                        data: { ...doc.data(), inspirationID: doc.id },
+                        data: { ...doc, inspirationID: doc.id },
                     },
                 ])
             })
         }
         getInspirations()
-    }, [])
+
+    }, [galleryRedux])
+
+
+    const addInspirationToColumnHelper = (item: any, currentCol: any) => {
+        onHideDrawer()
+        item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
+        setData((p: any) => {
+            setSubGallery((p: any) => {
+                return [
+                    ...p.slice(0, p.length - 1),
+                    <GalleryItemComponent
+                        item={{
+                            src: item.src,
+                            price: '59',
+                            buttonText: 'My button',
+                            id: item.data.id,
+                            data: item.data,
+                        }}
+                        key={p.length}
+                        maxSize={maxSize}
+                        inEditorText={'Delete from list'}
+                        inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID)}
+                        buttonType={'warning'}
+                    />,
+                    p[p.length - 1],
+                ]
+            })
+
+            return [...p, item.data]
+        })
+        dispatch({
+            type: ACTIONS_INSPIRATIONS.ADD_INSPIRATION_TO_GALLERY,
+            payload: {
+                inspiration: item.data,
+                sectionName: subGalleryID,
+            },
+        })
+    }
+
+
+    const deleteFromList = (column: string, id: string): void => {
+        let foundIndex = 0
+        setData((p: any) => {
+            foundIndex = p.findIndex((e: any) => e.id === id)
+            foundIndex === -1 ? 0 : foundIndex
+            const sp = p.splice(foundIndex, 1)
+            setSubGallery((p: any) => {
+                const sp = p.splice(foundIndex, 1)
+                return [...p]
+            })
+            return [...p]
+        })
+    }
 
 
     return (
@@ -145,16 +238,17 @@ export const PresentationGallery: React.FC<{
                 paddingTop: '100px',
             }}
         >
-            {firstRow.map((item: any, index) => (
+            {row.map((item: any, index) => (
                 <GalleryItemComponent
                     item={item}
                     key={index}
                     maxSize={maxSize}
-                    inEditorText={inEditorText}
-                    inEditorCallback={inEditorCallback}
+                    inEditorText={!isPublic ? inEditorText : "Awesome!"}
+                    inEditorCallback={!isPublic ? inEditorCallback : () => { }}
                 />
             ))}
             {
+                !isPublic &&
                 <GalleryItemComponent
                     item={{
                         src: "/plusImage.png",
@@ -166,32 +260,14 @@ export const PresentationGallery: React.FC<{
                             description: '',
                         },
                     }}
-                    key={firstRow.length}
+                    key={row.length}
                     maxSize={maxSize}
                     inEditorText={"Add new"}
-                    inEditorCallback={showDrawer ? showDrawer : undefined}
+                    inEditorCallback={testDrawer}
                 />
-            }
-            {
-                firstRow.length < 1 &&
-                <div style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100vh',
-                    width: '100%',
-                }}>
-                    <p>No Inspirations yet</p>
-                </div>
-
             }
         </div>
     )
-}
-
-function addInspirationToColumnHelper(event: any, currentCol: any) {
-    throw new Error('Function not implemented.')
 }
 
 export default GallerySection
