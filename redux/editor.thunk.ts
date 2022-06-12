@@ -216,7 +216,18 @@ export const setFirebaseState = (
       required: props.require,
     }
   } else
-    if (props.key2 && props.option1 && props.data && props.option2 && props.key3) {
+    if (props.option1 && props.selected && props.option2 && props.data) {
+      console.log("Update second option", props.option2, props.data, props.selected, props.option1)
+      temp[key1] = {
+        ...temp[key1],
+        options: {
+          ...temp[key1].options,
+          [props.option1]: {
+            ...temp[key1].options[props.option1],
+            selected: props.data,
+          }
+        }
+      }
 
     } else
       if (props.key2) {
@@ -742,10 +753,25 @@ export const createProjectId = async () => {
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
+  console.log("key", key, "indexc", indexc)
   if (key === 'texts') {
+    // if (props.key2 && props.option1 && props.selected && props.option2 && props.data) {
+    //   temp[key1] = {
+    //     ...temp[key1],
+    //     options: {
+    //       ...temp[key1].options,
+    //       [props.option1]: {
+    //         ...temp[key1].options[props.option1],
+    //         selected: props.selected,
+    //       }
+    //     }
+    //   }
 
+    // }
+    setFirebaseState(key, { data: indexc, selected: true, option1: "fontfamily", option2: true })
+  } else {
+    setFirebaseState(key, { data: indexc, selected: true })
   }
-  setFirebaseState(key, { data: indexc, selected: true })
 }
 
 const addToCart = async (email?: string) => {

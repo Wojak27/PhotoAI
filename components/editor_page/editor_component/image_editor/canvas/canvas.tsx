@@ -104,6 +104,13 @@ const Canvas: FC<{}> = ({ }) => {
   const originalColors = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.checkbox?.value
+  const fontFamily = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).texts?.options[
+    "fontfamily"
+  ]?.options[
+    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).texts?.options?.fontfamily?.selected
+  ].value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
@@ -277,11 +284,11 @@ const Canvas: FC<{}> = ({ }) => {
             >
               {
                 titleText.required &&
-                <h1 style={{ color: borderSize === -1 ? "white" : "black" }}>{titleText.text}</h1>
+                <h1 style={{ color: borderSize === -1 ? "white" : "black", fontFamily: fontFamily }}>{titleText.text}</h1>
               }
               {
                 descriptionText.required &&
-                <span>{descriptionText?.text}</span>
+                <span style={{ fontFamily: fontFamily }}>{descriptionText?.text}</span>
               }
             </div>}
         </div>
