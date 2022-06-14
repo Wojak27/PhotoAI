@@ -222,6 +222,11 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         pageState: { ...state.pageState, isLoading: action.payload },
       }
+    case ACTIONS_EDITOR.SET_PROJECT_SAVED:
+      return {
+        ...state,
+        pageState: { ...state.pageState, saved: action.payload.saved },
+      }
     case ACTIONS_EDITOR.SET_FIREBASE_STATE:
       return {
         ...state,

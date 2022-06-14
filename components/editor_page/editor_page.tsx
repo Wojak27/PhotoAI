@@ -56,6 +56,7 @@ export default function EditorPage({
 
   const editorState = useSelector((state: any) => state.editor.editorState)
   const isImageDropped: boolean = useSelector((state: any) => state.editor.editorState.canvasState.isImageDropped) || true
+  const isProjectSaved: boolean = useSelector((state: any) => state.editor.pageState.saved)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -65,7 +66,7 @@ export default function EditorPage({
   const canvasProperties = useCanvasUniformSize(editorState)
   const modalHooks: ModalHooksType = useModalHooks()
   const [imageDropped, setImageDropped] = useState<boolean>(false)
-  useWarningOnExit(imageDropped, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
+  useWarningOnExit(imageDropped && !isProjectSaved, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
   useEffect(() => {
     if (isImageDropped) {
       setImageDropped(true)
@@ -116,6 +117,12 @@ export default function EditorPage({
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
       payload: mode,
+    })
+    dispatch({
+      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+      payload: {
+        saved: false
+      },
     })
     createProjectId()
   }, [])

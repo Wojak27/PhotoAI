@@ -568,6 +568,7 @@ export const createInspirationModal = (
   modalHooks: ModalProviderType
 ) => {
   const getState: Function = store.getState
+  const dispatch = store.dispatch
   const mode = getState().editor.pageState.mode
   const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
@@ -585,11 +586,13 @@ export const createInspirationModal = (
       modalHooks.onSetModalFooter,
       {
         onSave: () => {
+          dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
         onSaveAndClose: () => {
+          dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
