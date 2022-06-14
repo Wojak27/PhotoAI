@@ -30,7 +30,7 @@ function all_inspirations() {
       </div>
     )
     modalHooks.onSetModalFooter(
-      <div>
+      <>
         <Button
           type='primary'
           onClick={() => {
@@ -49,7 +49,7 @@ function all_inspirations() {
         >
           No
         </Button>
-      </div>
+      </>
     )
     modalHooks.onShowModal()
   }

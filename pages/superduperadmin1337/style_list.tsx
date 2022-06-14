@@ -155,6 +155,7 @@ function style_list() {
       setDroppedImage(null)
       setStyledImage(null)
       setCropData("#")
+      setStyleName("")
       getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
         setStyleList(styles)
       }).catch((err: any) => {

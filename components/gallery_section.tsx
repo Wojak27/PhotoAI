@@ -34,7 +34,7 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
             </div>
         )
         modalHooks.onSetModalFooter(
-            <div>
+            <>
                 <Button
                     type='primary'
                     onClick={() => {
@@ -52,7 +52,7 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
                 >
                     No
                 </Button>
-            </div>
+            </>
         )
         modalHooks.onShowModal()
     }
