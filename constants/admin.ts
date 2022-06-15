@@ -7,4 +7,5 @@ export const ADMIN_PATHS = {
   CREATE_STYLE: `${ADMIN_BASE_PATH}/create_style`,
   STYLE_LIST: `${ADMIN_BASE_PATH}/style_list`,
   LANDING_PAGE_INSPIRATIONS: `${ADMIN_BASE_PATH}/landing_page_inspirations`,
+  EMAIL: `${ADMIN_BASE_PATH}/mail`,
 }

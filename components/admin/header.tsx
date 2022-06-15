@@ -50,6 +50,9 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
     {
       name: 'Landing page inspirations',
       route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
+    },{
+      name: 'Emails',
+      route: ADMIN_PATHS.EMAIL,
     },
   ]
 
