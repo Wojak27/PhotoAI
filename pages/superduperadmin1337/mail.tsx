@@ -3,25 +3,135 @@ import { ADMIN_BACKEND_PATH } from "@constants/routes"
 import { getFirebaseToken } from "@lib/firebase/firebaseConfig"
 import { useModalHooks } from "@providers/modal_provider"
 import { ModalHooksType } from "@redux/types"
-import { Button, Form, Input, List } from "antd"
+import { Button, Form, Input, List, Space, Table, Tag } from "antd"
+import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
+import { FilterValue, SorterResult } from "antd/lib/table/interface"
 import axios from "axios"
+import { Params } from "next/dist/server/router"
 import { FC, useEffect, useState } from "react"
 import { TiPlusOutline } from "react-icons/ti"
 
 function Mail() {
 
     const newEmailModal: ModalHooksType = useModalHooks()
-    const [emailData, setEmailData] = useState<any>()
+    const [currentPage, setCurrentPage] = useState<number>(0)
 
-    useEffect(() => {
-        const getMessages = async () => {
-            console.log("Get new mail")
-            const header = await getFirebaseToken()
-            axios.get(ADMIN_BACKEND_PATH.GET_EMAILS, header).then((res: any) => {
-                console.log("res", res)
-                setEmailData(res.data.docs)
+    interface DataType {
+        key: string;
+        title: string;
+        to: string;
+        message: string;
+        tags: string[];
+    }
+
+    const columns: ColumnsType<DataType> = [
+        {
+            title: 'To',
+            dataIndex: 'to',
+            key: 'to',
+            render: text => <a>{text}</a>,
+        },
+        {
+            title: 'Title',
+            dataIndex: 'title',
+            key: 'title',
+        },
+        {
+            title: 'Message',
+            dataIndex: 'message',
+            key: 'message',
+        },
+        {
+            title: 'Tags',
+            key: 'tags',
+            dataIndex: 'tags',
+            render: (_: any, { tags }: any) => (
+                <>
+                    {tags.map((tag: any) => {
+                        let color = tag.length > 5 ? 'geekblue' : 'green';
+                        if (tag === 'loser') {
+                            color = 'volcano';
+                        }
+                        return (
+                            <Tag color={color} key={tag}>
+                                {tag.toUpperCase()}
+                            </Tag>
+                        );
+                    })}
+                </>
+            ),
+        },
+        {
+            title: 'Action',
+            key: 'action',
+            render: (_: any, record: any) => (
+                <Space size="middle">
+                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }}>Delete</Button>
+                </Space>
+            ),
+        },
+    ];
+
+    // const data: DataType[] = [
+    //     {
+    //         key: '1',
+    //         name: 'John Brown',
+    //         age: 32,
+    //         address: 'New York No. 1 Lake Park',
+    //         tags: ['nice', 'developer'],
+    //     },
+    //     {
+    //         key: '2',
+    //         name: 'Jim Green',
+    //         age: 42,
+    //         address: 'London No. 1 Lake Park',
+    //         tags: ['loser'],
+    //     },
+    //     {
+    //         key: '3',
+    //         name: 'Joe Black',
+    //         age: 32,
+    //         address: 'Sidney No. 1 Lake Park',
+    //         tags: ['cool', 'teacher'],
+    //     },
+    // ];
+
+    const [emailData, setEmailData] = useState<DataType[]>([])
+
+    const [loading, setLoading] = useState(false);
+    const [pagination, setPagination] = useState<TablePaginationConfig>({
+        current: 1,
+        pageSize: 10,
+    });
+
+    const getMessages = async (params: Params = {}) => {
+        setLoading(true)
+        console.log("Get new mail", params)
+        const header = await getFirebaseToken()
+        axios.get(ADMIN_BACKEND_PATH.GET_EMAILS + "/" + ((params?.pagination?.current || 1) - 1) + "?pageSize=" + (pagination.pageSize || 10), header).then((res: any) => {
+            console.log("res", res)
+            const data = res.data.docs.res.map((item: any, index: number) => {
+                return {
+                    key: item.id,
+                    to: item.data.to,
+                    title: item.data.message.subject,
+                    message: item.data.message.text,
+                    tags: item.data.delivery?.state === "SUCCESS" ? ["DELIVERED"] : item.data.delivery?.state === "PENDING" ? ["PENDING"] : item.data.delivery?.state === "ERROR" ? ["ERROR"] : ["PENDING"],
+                }
             })
-        }
+            setEmailData(data)
+            setLoading(false);
+            setPagination((p: any) => {
+                return {
+                    ...params.pagination,
+                    total:res.data.docs.total
+                    // 200 is mock data, you should read it from server
+                    // total: data.totalCount,
+                }
+            });
+        })
+    }
+    useEffect(() => {
         getMessages()
     }, [])
 
@@ -44,6 +154,7 @@ function Mail() {
             axios.post(ADMIN_BACKEND_PATH.SEND_EMAIL, formData, headers).then((res: any) => {
                 console.log("Email sent: ", res)
                 newEmailModal.onHideModal()
+                getMessages()
             }).catch((error: any) => {
                 console.log("Error sending email:", error)
             })
@@ -73,35 +184,22 @@ function Mail() {
         )
         newEmailModal.onShowModal()
     }
+
+    const handleTableChange = (
+        params:any
+    ) => {
+        console.log("Params:", params)
+        getMessages({
+            pagination: params,
+        });
+    };
+
+
+
     return (
         <Protected>
-            <div style={{ display: "grid", placeItems: "center" }}>
-                <div style={{ width: "700px" }}>
-                    <h3 style={{marginBottom:"20px"}}>
-                        <u>
-                            Sent messages:
-                        </u>
-                    </h3>
-                    <List
-                        itemLayout="horizontal"
-                        dataSource={emailData}
-                        renderItem={(item: any) => (
-                            <List.Item>
-                                <List.Item.Meta
-                                    title={<span style={{ display: "flex", gap: "10px" }}><b>Title:</b> {item.message.subject}</span>}
-                                    description={`Send to: ${item.to}`}
-                                />
-                                <b>
-                                    Message:
-                                </b>
-                                <br />
-                                {item.message.text}
-                            </List.Item>
-                        )}
-                    />
-                </div>
-            </div>
-            <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal} />
+            <Table columns={columns} dataSource={emailData} loading={loading} pagination={pagination} onChange={handleTableChange}/>
+            <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal}  />
         </Protected>
     )
 }
