@@ -11,7 +11,7 @@ export default function Layout({ children, drawerButton }: Props) {
   return (
     <div className={style.pageContainer}>
       <Header drawerButton={drawerButton} />
-      <main>{children}</main>
+      <main style={{padding:"20px"}}>{children}</main>
       <Footer />
     </div>
   )

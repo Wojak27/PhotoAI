@@ -68,4 +68,6 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
   UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
+  SEND_EMAIL: ADMIN_BASE_PATH + "/create_email",
+  GET_EMAILS: ADMIN_BASE_PATH + "/get_emails"
 }
