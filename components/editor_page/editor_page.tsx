@@ -17,8 +17,8 @@ import {
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
 import { initEditorSettings } from '@redux/reducers/editor.slice'
-import {ROUTER_PATH} from '@constants/routes'
-import {ADMIN_BASE_PATH} from '@constants/admin'
+import { ROUTER_PATH } from '@constants/routes'
+import { ADMIN_BASE_PATH } from '@constants/admin'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -55,7 +55,8 @@ export default function EditorPage({
   } = useForm()
 
   const editorState = useSelector((state: any) => state.editor.editorState)
-  const isImageDropped:boolean = useSelector((state: any) => state.editor.editorState.canvasState.isImageDropped) || true
+  const isImageDropped: boolean = useSelector((state: any) => state.editor.editorState.canvasState.isImageDropped) || true
+  const isProjectSaved: boolean = useSelector((state: any) => state.editor.pageState.saved)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -65,12 +66,12 @@ export default function EditorPage({
   const canvasProperties = useCanvasUniformSize(editorState)
   const modalHooks: ModalHooksType = useModalHooks()
   const [imageDropped, setImageDropped] = useState<boolean>(false)
-  useWarningOnExit(imageDropped, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
-  useEffect(()=>{
-    if(isImageDropped){
+  useWarningOnExit(imageDropped && !isProjectSaved, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
+  useEffect(() => {
+    if (isImageDropped) {
       setImageDropped(true)
     }
-  },[isImageDropped])
+  }, [isImageDropped])
 
   useEffect(() => {
     dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
@@ -116,6 +117,12 @@ export default function EditorPage({
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
       payload: mode,
+    })
+    dispatch({
+      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+      payload: {
+        saved: false
+      },
     })
     createProjectId()
   }, [])

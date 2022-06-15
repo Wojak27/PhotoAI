@@ -194,7 +194,9 @@ export const setFirebaseState = (
   key1: string,
   props: {
     key2?: string
+    key3?: string
     option1?: any
+    option2?: any
     data?: any
     selected?: boolean
     value?: boolean | string
@@ -214,32 +216,51 @@ export const setFirebaseState = (
       required: props.require,
     }
   } else
-    if (props.key2) {
+    if (props.option1 && props.selected && props.option2 && props.data) {
+      console.log("Update second option", props.option2, props.data, props.selected, props.option1)
       temp[key1] = {
         ...temp[key1],
-        [props.key2]: props.data
-      }
-    } else
-      if (props.option1 && props.value) {
-        if (typeof props.value === 'string') {
-          if (typeof (temp[key1].options[props.option1]) === "string") {
-            temp[key1].options[props.option1] = {}
-            temp[key1].options[props.option1][props.value] = props.data
-          } else {
-            temp[key1].options[props.option1][props.value] = props.data
+        options: {
+          ...temp[key1].options,
+          [props.option1]: {
+            ...temp[key1].options[props.option1],
+            selected: props.data,
           }
-        } else {
-          temp[key1].options[props.option1].value = props.data
         }
-      } else if (props.option1) {
-        temp[key1].options[props.option1] = props.data
-      } else if (props.selected) {
-        temp[key1].selected = props.data
-      } else if (props.checkbox) {
-        temp[key1].checkbox.value = props.data
-      } else {
-        temp[key1] = props.data
       }
+
+    } else
+      if (props.key2) {
+        temp[key1] = {
+          ...temp[key1],
+          [props.key2]: props.data
+        }
+      } else
+        if (props.option1 && props.value) {
+          console.log("setting", key1, props.option1, props.value)
+          if (typeof props.value === 'string') {
+            if (typeof (temp[key1].options[props.option1]) === "string") {
+              temp[key1].options[props.option1] = {}
+              temp[key1].options[props.option1][props.value] = props.data
+            } else {
+              temp[key1].options[props.option1][props.value] = props.data
+            }
+          } else {
+            console.log("setting", key1, props.option1, props.value)
+            temp[key1].options[props.option1] = {
+              ...temp[key1].options[props.option1],
+              value: props.data
+            }
+          }
+        } else if (props.option1) {
+          temp[key1].options[props.option1] = props.data
+        } else if (props.selected) {
+          temp[key1].selected = props.data
+        } else if (props.checkbox) {
+          temp[key1].checkbox.value = props.data
+        } else {
+          temp[key1] = props.data
+        }
   if (!props.sync) {
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
@@ -387,6 +408,7 @@ export const saveImageToFirebaseStorage = (
       setFirebaseState(key, {
         option1: option,
         data: res.data.resurl as string,
+        value: true,
       })
       setIsLoading(false)
     })
@@ -421,6 +443,7 @@ export const getServerSideContent = async (
   modelName: string
 ): Promise<any> => {
   const promise = new Promise((resolve: any, reject: any) => {
+    console.log("getserversidecontent")
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState = getState().editor.editorState
@@ -428,6 +451,7 @@ export const getServerSideContent = async (
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
     if (!editorState.originalImageFile) throw new Error('Image is not defined')
+    console.log("getserversidecontent 22222222222222222222222222222222222")
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,
@@ -440,8 +464,8 @@ export const getServerSideContent = async (
     }
     setIsLoading(true)
     if (
-      editorState.FIREBASE_STATE[key]?.options[modelName] &&
-      editorState.FIREBASE_STATE[key]?.options[modelName] !== ''
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== ''
     ) {
       setIsLoading(false)
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
@@ -490,11 +514,14 @@ export const getServerSideContent = async (
         setFirebaseState(key, {
           option1: modelName,
           data: response.data.resurl as string,
+          value: true
         })
         if (response.data.svgurl) {
+          console.log('svgurl', response.data.svgurl)
           setFirebaseState("background", {
-            key2: "svgurl",
+            option1: "svgurl",
             data: response.data.svgurl as string,
+            value: true
           })
         }
 
@@ -541,6 +568,7 @@ export const createInspirationModal = (
   modalHooks: ModalProviderType
 ) => {
   const getState: Function = store.getState
+  const dispatch = store.dispatch
   const mode = getState().editor.pageState.mode
   const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
@@ -558,11 +586,13 @@ export const createInspirationModal = (
       modalHooks.onSetModalFooter,
       {
         onSave: () => {
+          dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
         onSaveAndClose: () => {
+          dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
           modalHooks.onHideModal()
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
@@ -584,7 +614,8 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   const session: SessionType = getState().editor.pageState.session
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
-  if (key === 'segmentation' || (key === 'style' && indexc !== "color")) {
+  if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
+    console.log("key", key, "indexc", indexc)
     await getServerSideContent(key, indexc)
   }
   saveUserStateToFirebase(
@@ -592,9 +623,20 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
     editorState.FIREBASE_STATE,
     session
   )
+  setIsLoading(false)
 }
 
 export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
+  // temp[key1].options[props.key2][props.value] = props.data
+  setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
+  // temp[key1] = {
+  //     ...temp[key1],
+  //     required: props.require,
+  //   }
+  setFirebaseState(key, { require: true })
+}
+
+export const onShowSVGChanged = async (key: string, value: any, currentBool: boolean) => {
   // temp[key1].options[props.key2][props.value] = props.data
   setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
   // temp[key1] = {
@@ -714,7 +756,25 @@ export const createProjectId = async () => {
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
-  setFirebaseState(key, { data: indexc, selected: true })
+  console.log("key", key, "indexc", indexc)
+  if (key === 'texts') {
+    // if (props.key2 && props.option1 && props.selected && props.option2 && props.data) {
+    //   temp[key1] = {
+    //     ...temp[key1],
+    //     options: {
+    //       ...temp[key1].options,
+    //       [props.option1]: {
+    //         ...temp[key1].options[props.option1],
+    //         selected: props.selected,
+    //       }
+    //     }
+    //   }
+
+    // }
+    setFirebaseState(key, { data: indexc, selected: true, option1: "fontfamily", option2: true })
+  } else {
+    setFirebaseState(key, { data: indexc, selected: true })
+  }
 }
 
 const addToCart = async (email?: string) => {

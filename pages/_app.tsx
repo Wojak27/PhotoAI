@@ -3,14 +3,15 @@ import type { AppInitialProps } from 'next/app'
 import type { NextComponentType } from 'next'
 import type { NextPageContext } from 'next'
 import type { Router } from 'next/router'
-import { Provider } from 'react-redux'
+import { Provider, useDispatch } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
-import AuthProvider, { useAuth } from '@providers/auth_provider'
+import AuthProvider, { useAuth, useSession } from '@providers/auth_provider'
 import ModalProvider from '@providers/modal_provider'
 import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
+import 'react-edit-text/dist/index.css';
 // Local imports
 import Layout from '@components/page_layout/page_layout'
 import store from '@redux/store'
@@ -20,6 +21,8 @@ import 'antd/dist/antd.css' // or 'antd/dist/antd.less'
 import 'react-toastify/dist/ReactToastify.css'
 import '@styles/globals.scss'
 import '@styles/fonts.scss'
+import { useEffect } from 'react'
+import { ACTIONS_EDITOR } from '@redux/types'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }

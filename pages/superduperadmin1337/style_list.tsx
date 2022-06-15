@@ -23,6 +23,8 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { BsFillTrashFill } from 'react-icons/bs'
 import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
 import { FiEdit } from 'react-icons/fi'
+import { ListBody } from '@components/editor_page/editor_component/properties_component'
+import { generateEditorProperties } from '@components/helper_components'
 
 const { Step } = Steps;
 const defaultSrc =
@@ -153,6 +155,7 @@ function style_list() {
       setDroppedImage(null)
       setStyledImage(null)
       setCropData("#")
+      setStyleName("")
       getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
         setStyleList(styles)
       }).catch((err: any) => {
@@ -414,35 +417,106 @@ function style_list() {
       </>
     )
   }, [droppedImage, styledImage, activeStep, isLoading, isError, cropData, image, cropper, styleName])
+  const firestoreHooks: AuthHooksType = useFirestoreHooks()
+  const [items, setItems] = useState<any[]>([])
+  const [currentRow, setCurrentRow] = useState<number>(0)
+  const getItems = async (): Promise<any> => {
+    const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(FIREBASE_PATH.STYLES_ALL_COLLECTION)
+    console.log("itemsList", itemsList)
+    let styles: any = {}
+    let segmentation: any = {}
+    itemsList.forEach((item: any) => {
+      console.log("item", item)
+      if (item.styleID === "deeplab") {
+        segmentation = {
+          deeplab: item
+        }
+      }
+      else {
+        styles[item.styleID] = item
+      }
+    }
+    )
+
+    let temp: any = {
+      style: {
+        selected: "none",
+        type: "selection",
+        options: {
+          ...styles,
+          "none": ""
+        }
+      },
+      segmentation: {
+        selected: "none",
+        type: "selection",
+        options: {
+          "none": "",
+          ...segmentation,
+        }
+      }
+    }
+
+    console.log("temp", temp)
+    temp = generateEditorProperties(
+      temp,
+      () => { },
+      () => { },
+      () => { },
+      () => { },
+      null,
+      {
+        type: 'pro',
+        currentRow: { inspiration: currentRow, pro: currentRow }
+      },
+      "inspiration_creator"
+    )
+    console.log("Set items", temp, "currentRow", currentRow)
+    setItems(temp)
+  }
+  useEffect((): void => {
+    getItems()
+  }, [currentRow])
   return (
     <Protected>
-      <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "row", gap: "20px" }}>
-        {
-          styleList.length > 0 &&
-          styleList.map((style: any) => {
-            return (
-              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", border: "5px solid lightgrey", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
-                <img src={style.image} height={300} width={300} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
-                <span>STYLE NAME: {style.styleName}</span>
-                <span>STYLE ID: {style.styleID}</span>
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <Button type="default" onClick={() => onDeleteStyle(styleID)}>
-                    <BsFillTrashFill size={15} color="black" /> Delete style
-                  </Button>
-                  <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
-                    <FiEdit size={15} color="black" /> Rename
-                  </Button>
+      <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", width: "100%", }}>
+        <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "row", gap: "20px", justifyContent: "center", overflow: "auto", position: "relative" }}>
+          {
+            styleList.length > 0 &&
+            styleList.map((style: any) => {
+              return (
+                <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", border: "5px solid lightgrey", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
+                  <img src={style.image} height={200} width={200} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
+                  <span>STYLE NAME: {style.styleName}</span>
+                  <span>STYLE ID: {style.styleID}</span>
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <Button type="default" onClick={() => onDeleteStyle(styleID)}>
+                      <BsFillTrashFill size={15} color="black" /> Delete style
+                    </Button>
+                    <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
+                      <FiEdit size={15} color="black" /> Rename
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        {
-          styleList.length === 0 &&
-          <div>No Styles yet</div>
+              )
+            })}
+          {
+            styleList.length === 0 &&
+            <div>No Styles yet</div>
 
-        }
+          }
 
-        <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowModal} />
+          <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowModal} />
+        </div>
+        <div style={{ maxWidth: "400px", minWidth: "350px", height: "auto" }}>
+
+          <ListBody callbackClick={(index: number) => {
+            console.log("row clicked", index);
+            if (currentRow !== index) {
+              setCurrentRow(index)
+            }
+          }} items={items} currentRow={currentRow} />
+        </div>
       </div>
     </Protected>
   )

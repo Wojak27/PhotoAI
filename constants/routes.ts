@@ -20,14 +20,16 @@ export const FIREBASE_PATH = {
     '/admin_tables/inspirations/finalInspirations',
   ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
     '/admin_tables/pages/landing_page_draft',
-  ADMIN_PUBLIC_COLLECTION_PAGE_DRAFT:
+  ADMIN_PUBLIC_GALLERY_PAGE_DRAFT:
     '/admin_tables/pages/public_collection_draft',
-  ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page/final',
+  ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page_final',
   ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
     '/templates/pages/public_collections/final',
   ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
   ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
   STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
+  STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
+  PAGE_GALLERY_FINAL: "/templates/pages/public_collection",
 }
 
 const BACKEND_BASE_PATH = '/backend'
@@ -62,6 +64,7 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/create_final_inspiration',
   MAKE_INSPIRATION_PUBLIC: ADMIN_BASE_PATH + '/make_inspiration_public',
   SAVE_LANDING_PAGE_DRAFT: ADMIN_BASE_PATH + '/save_landing_page_draft',
+  SAVE_LANDING_PAGE_PUBLIC: ADMIN_BASE_PATH + '/save_landing_page_public',
   REMOVE_INSPIRATION_FROM_LANDING:
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
@@ -69,5 +72,7 @@ export const ADMIN_BACKEND_PATH = {
   UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
   SEND_EMAIL: ADMIN_BASE_PATH + "/create_email",
-  GET_EMAILS: ADMIN_BASE_PATH + "/get_emails"
+  GET_EMAILS: ADMIN_BASE_PATH + "/get_emails",
+  SAVE_GALLERY_TEMPLATE: ADMIN_BASE_PATH + '/save_gallery_template',
+  MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
 }

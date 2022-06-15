@@ -1,4 +1,4 @@
-import { PopoverPicker } from "@components/PopoverPicker"
+import { ColorPicker } from "@components/PopoverPicker"
 import { ModalHooksType } from "@redux/types"
 
 const initColorModal = (props: ModalHooksType, onClose: any) => {
@@ -6,7 +6,7 @@ const initColorModal = (props: ModalHooksType, onClose: any) => {
     // onHideModal: GenericFunctionType;
     // onShowModal: GenericFunctionType;
     props.onSetModalContent(
-        < PopoverPicker
+        < ColorPicker
             color={"#ff0000"}
             onChange={(color: any) => {
             }}

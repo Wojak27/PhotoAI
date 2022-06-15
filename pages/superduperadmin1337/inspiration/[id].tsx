@@ -1,5 +1,5 @@
 import { GetServerSidePropsContext } from 'next'
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, QuerySnapshot } from 'firebase/firestore'
 // import { useSession } from 'next-auth/react'
 
 // Local imports
@@ -63,6 +63,44 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
 
+
+  let styleRef: any = null
+
+  styleRef = collection(
+    getDB(),
+    FIREBASE_PATH.STYLES_ALL_COLLECTION
+  )
+
+  if (!styleRef) {
+    return {
+      notFound: true,
+    }
+  }
+  let styles: any = {}
+  let segmentation: any = {}
+  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+  for (const style of styleSnap.docs) {
+    console.log(style.data())
+    const data = style.data() as any
+    if (data.styleID === "deeplab") {
+      segmentation["deeplab"] = data
+    } else {
+      styles[data.styleID] = data
+    }
+  }
+  const firebaseEditorSettings = docSnap.data() as any
+  firebaseEditorSettings.style.options = {
+    ...styles,
+    color: firebaseEditorSettings.style.options.color,
+    none: '',
+  }
+
+  firebaseEditorSettings.segmentation.options = {
+    ...segmentation,
+    none: '',
+  }
+
+
   // If everything is fine get the locales
   const messages = await getDoc(
     doc(getDB(), 'locales', locale ? (locale as string) : 'en')
@@ -72,13 +110,12 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       notFound: true,
     }
   }
-  const styleOptions = await getDocs(collection(getDB(), FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION))
 
   const loc = messages.data()
 
   return {
     props: {
-      editorSettings: docSnap.data(),
+      editorSettings: firebaseEditorSettings,
       fromCookie: projectID ? projectID : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
       loc,

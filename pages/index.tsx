@@ -1,4 +1,4 @@
-import type { NextPage } from 'next'
+import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
 import { FC } from 'react'
 import Image from 'next/image'
@@ -7,13 +7,22 @@ import { useRouter } from 'next/router'
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
-import { ROUTER_PATH } from '@constants/routes'
+import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
 import { MaxWidth1500px } from '@components/helper_components'
 
 // Styles
 import styles from '@styles/Home.module.scss'
+import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
+import { doc, DocumentData, DocumentReference, DocumentSnapshot, getDoc } from 'firebase/firestore'
 
-const Creation: NextPage = () => {
+export type LandingPageProps = {
+  firstRow: any
+  secondRow: any
+  thirdRow: any
+  fourthRow: any
+}
+
+const Creation: NextPage<LandingPageProps> = (props) => {
   return (
     <div className={styles.container}>
       <Head>
@@ -40,7 +49,7 @@ const Creation: NextPage = () => {
             color={'white'}
           />
         </MaxWidth1500px>
-        <PresentationGallery />
+        <PresentationGallery {...props} />
         <MaxWidth1500px>
           <MissionTexts />
         </MaxWidth1500px>
@@ -160,146 +169,82 @@ const TextSection: React.FC<{
   )
 }
 
-export const PresentationGallery: React.FC<{}> = () => {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const firstRow = [
-    {
-      price: 'From 70€',
-      src: 'https://cdn.pixabay.com/photo/2017/08/08/14/47/belfry-2611575_960_720.jpg',
-    },
-    {
-      price: 'From 50€',
-      src: 'https://cdn.pixabay.com/photo/2017/12/28/16/18/bicycle-3045580_960_720.jpg',
-    },
-    {
-      price: 'From 70€',
-      src: 'https://cdn.pixabay.com/photo/2020/10/14/18/35/sign-post-5655110_960_720.png',
-    },
-    {
-      price: 'From 40€',
-      src: 'https://cdn.pixabay.com/photo/2015/05/27/15/49/monkey-786858_960_720.png',
-    },
-  ]
-  const secondRow = [
-    {
-      price: 'From 60€',
-      src: 'https://cdn.pixabay.com/photo/2017/08/30/12/45/girl-2696947_960_720.jpg',
-    },
-    {
-      price: 'From 50€',
-      src: 'https://cdn.pixabay.com/photo/2017/08/25/18/48/watercolor-2681039_960_720.jpg',
-    },
-    {
-      price: 'From 60€',
-      src: 'https://cdn.pixabay.com/photo/2013/07/25/13/01/stones-167089_960_720.jpg',
-    },
-    {
-      price: 'From 70€',
-      src: 'https://cdn.pixabay.com/photo/2013/10/09/02/27/lake-192990_960_720.jpg',
-    },
-  ]
-  const thirdRow = [
-    {
-      price: 'From 40€',
-      src: 'https://cdn.pixabay.com/photo/2015/10/30/20/13/sunrise-1014712_960_720.jpg',
-    },
-    {
-      price: 'From 40€',
-      src: 'https://cdn.pixabay.com/photo/2022/04/24/16/06/nature-7153955_960_720.jpg',
-    },
-    {
-      price: 'From 50€',
-      src: 'https://cdn.pixabay.com/photo/2021/11/12/07/04/china-6788187_960_720.jpg',
-    },
-    {
-      price: 'From 70€',
-      src: 'https://cdn.pixabay.com/photo/2022/03/08/13/30/fan-7055751_960_720.jpg',
-    },
-  ]
-  const fourthRow = [
-    {
-      price: 'From 50€',
-      src: 'https://cdn.pixabay.com/photo/2014/04/10/11/24/rose-320868_960_720.jpg',
-    },
-    {
-      price: 'From 70€',
-      src: 'https://cdn.pixabay.com/photo/2015/10/16/19/18/balloon-991680_960_720.jpg',
-    },
-    {
-      price: 'From 40€',
-      src: 'https://cdn.pixabay.com/photo/2015/06/22/08/37/children-817365_960_720.jpg',
-    },
-    {
-      price: 'From 80€',
-      src: 'https://cdn.pixabay.com/photo/2022/01/22/16/54/book-6957870_960_720.jpg',
-    },
-    {
-      price: 'From 30€',
-      src: 'https://cdn.pixabay.com/photo/2016/04/30/13/12/sutterlin-1362879_960_720.jpg',
-    },
-  ]
-  const router = useRouter()
-  return (
-    <div
-      className={styles.galleryContainer}
-      style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
-    >
+export const PresentationGallery: React.FC<{
+  firstRow: any,
+  secondRow: any,
+  thirdRow: any,
+  fourthRow: any,
+}> = ({
+  firstRow,
+  secondRow,
+  thirdRow,
+  fourthRow,
+}) => {
+    const isDesktop = useMediaQuery('(min-width: 768px)')
+
+    const router = useRouter()
+    console.log("firstRow", firstRow, "secondRow", secondRow, "thirdRow", thirdRow, "fourthRow", fourthRow)
+    return (
       <div
-        style={{
-          height: '300px',
-          fontSize: '3rem',
-        }}
-        className={styles.headerGallery}
+        className={styles.galleryContainer}
+        style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
       >
-        Explore our inspirations
-      </div>
-      <div className={styles.galleryRow}>
-        <div className="col-xs-4 col-md-3">
-          {firstRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
+        <div
+          style={{
+            height: '300px',
+            fontSize: '3rem',
+          }}
+          className={styles.headerGallery}
+        >
+          Explore our inspirations
         </div>
-        <div className="col-xs-4 col-md-3">
-          {secondRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
-        </div>
-        <div className="col-xs-4 col-md-3">
-          {thirdRow.map((item: any, index) => (
-            <GalleryItemComponent item={item} key={index} />
-          ))}
-        </div>
-        {isDesktop && (
-          <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
-            {fourthRow.map((item: any, index) => (
+        <div className={styles.galleryRow}>
+          <div className="col-xs-4 col-md-3">
+            {firstRow.map((item: any, index: any) => (
               <GalleryItemComponent item={item} key={index} />
             ))}
           </div>
-        )}
-      </div>
-      <div
-        style={{
-          width: '100vw',
-          display: 'grid',
-          placeItems: 'center',
-          paddingBottom: '10vh',
-          paddingTop: '1vh',
-        }}
-      >
-        <Button
-          type="primary"
-          onClick={() => router.push(ROUTER_PATH.GALLERY)}
-          paddingHorizontal={35}
-          round={true}
-          borderRadius={isDesktop ? 7 : undefined}
-          size={25}
+          <div className="col-xs-4 col-md-3">
+            {secondRow.map((item: any, index: any) => (
+              <GalleryItemComponent item={item} key={index} />
+            ))}
+          </div>
+          <div className="col-xs-4 col-md-3">
+            {thirdRow.map((item: any, index: any) => (
+              <GalleryItemComponent item={item} key={index} />
+            ))}
+          </div>
+          {isDesktop && (
+            <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
+              {fourthRow.map((item: any, index: any) => (
+                <GalleryItemComponent item={item} key={index} />
+              ))}
+            </div>
+          )}
+        </div>
+        <div
+          style={{
+            width: '100vw',
+            display: 'grid',
+            placeItems: 'center',
+            paddingBottom: '10vh',
+            paddingTop: '1vh',
+          }}
         >
-          Explore gallery
-        </Button>
+          <Button
+            type="primary"
+            onClick={() => router.push(ROUTER_PATH.GALLERY)}
+            paddingHorizontal={35}
+            round={true}
+            borderRadius={isDesktop ? 7 : undefined}
+            size={25}
+          >
+            Explore gallery
+          </Button>
+        </div>
       </div>
-    </div>
-  )
-}
+    )
+  }
 
 const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
   imageURL,
@@ -386,6 +331,92 @@ const MissionTexts: FC<{}> = () => {
       </div>
     </div>
   )
+}
+
+export async function getStaticProps(context: GetStaticPropsContext) {
+  createFirebaseApp()
+  const firstRow: DocumentReference<DocumentData> = doc(
+    getDB(),
+    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
+  )
+  const secondRow: DocumentReference<DocumentData> = doc(
+    getDB(),
+    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
+  )
+  const thirdRow: DocumentReference<DocumentData> = doc(
+    getDB(),
+    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
+  )
+  const fourthRow: DocumentReference<DocumentData> = doc(
+    getDB(),
+    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
+  )
+  const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
+  const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
+  const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
+  const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
+  const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
+  const firstRowData: any = []
+  const secondRowData: any = []
+  const thirdRowData: any = []
+  const fourthRowData: any = []
+  rows.forEach((row: DocumentSnapshot, index: any) => {
+    if (row.exists()) {
+      row.data().inspirations.forEach((inspiration: any) => {
+        const data = inspiration
+        console.log("data", data)
+        if (data) {
+          if (index === 0) {
+            firstRowData.push({
+              src: data.thumbnail,
+              price: '59',
+              buttonText: 'My button',
+              id: data.id,
+              data: data,
+            })
+          }
+          if (index === 1) {
+            secondRowData.push({
+              src: data.thumbnail,
+              price: '59',
+              buttonText: 'My button',
+              id: data.id,
+              data: data,
+            })
+          }
+          if (index === 2) {
+            thirdRowData.push({
+              src: data.thumbnail,
+              price: '59',
+              buttonText: 'My button',
+              id: data.id,
+              data: data,
+            })
+          }
+          if (index === 3) {
+            fourthRowData.push({
+              src: data.thumbnail,
+              price: '59',
+              buttonText: 'My button',
+              id: data.id,
+              data: data,
+            })
+          }
+        }
+      })
+    }
+  }
+  )
+  console.log("firstRowData", firstRowData, "secondRowData", secondRowData, "thirdRowData", thirdRowData, "fourthRowData", fourthRowData)
+
+  return {
+    props: {
+      firstRow: firstRowData,
+      secondRow: secondRowData,
+      thirdRow: thirdRowData,
+      fourthRow: fourthRowData,
+    }, // will be passed to the page component as props
+  }
 }
 
 export default Creation

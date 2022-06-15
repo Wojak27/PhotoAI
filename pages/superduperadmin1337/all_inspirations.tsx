@@ -30,7 +30,7 @@ function all_inspirations() {
       </div>
     )
     modalHooks.onSetModalFooter(
-      <div>
+      <>
         <Button
           type='primary'
           onClick={() => {
@@ -49,7 +49,7 @@ function all_inspirations() {
         >
           No
         </Button>
-      </div>
+      </>
     )
     modalHooks.onShowModal()
   }
@@ -58,7 +58,7 @@ function all_inspirations() {
 
   return (
     <Protected>
-      <div style={{ display: "flex", flexDirection: "column", alignContent: "center", justifyContent: "center", width: "100vw" }}>
+      <div style={{ display: "grid", placeItems: "center", justifyContent: "center", width: "100vw" }}>
 
         <Button type='primary' onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}>
           Create Inspiration

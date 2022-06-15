@@ -158,6 +158,7 @@ const AuthProvider = ({ children }: { children: any }) => {
 
   const getCollectionFromFirebase = async (
     path: string,
+    asObject: boolean = false,
     options: any = {},
   ): Promise<any[]> => {
     createFirebaseApp()
@@ -165,8 +166,20 @@ const AuthProvider = ({ children }: { children: any }) => {
       collection(getDB(), path)
     )
     const querySnapshot = await getDocs(q)
-    let arr: any[] = []
-    querySnapshot.forEach((doc) => {
+    let arr: any = []
+    if (asObject) {
+      arr = querySnapshot.docs.map((doc: any) => {
+        return [
+          doc.id,
+          doc.data(),
+        ]
+      }
+      )
+      arr = Object.fromEntries(arr)
+      return arr
+    }
+
+    querySnapshot.forEach((doc: any) => {
       // doc.data() is never undefined for query doc snapshots
       arr.push(doc.data())
     })

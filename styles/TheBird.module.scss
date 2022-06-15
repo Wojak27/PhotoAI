@@ -19,6 +19,7 @@
 .content {
     overflow: hidden;
     text-align: center;
+    transition: linear 0.2s;
 }
 
 .contentBg {
@@ -28,6 +29,7 @@
     text-align: center;
     z-index: 10;
     position: absolute;
+    transition: transform, background-color linear 0.2s;
 }
 
 .contentContainer {
@@ -39,6 +41,7 @@
     align-items: center;
     flex: 18;
     position: relative;
+    transition: linear 0.2s;
 }
 
 .contentContainer.overlay::after {

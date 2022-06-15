@@ -4,7 +4,6 @@ import {
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { BackdropType, ModalSizeType } from '@providers/modal_provider'
-import { SessionCookieOptions } from 'firebase-admin/lib/auth/base-auth'
 import { User } from 'firebase/auth'
 import React from 'react'
 
@@ -18,6 +17,15 @@ export const ACTIONS_CART = {
 
 export const ACTIONS_INSPIRATIONS = {
   CHANGE_COL: 'INSPIRATIONS/CHANGE_COL',
+  ADD_INSPIRATION_TO_GALLERY: 'INSPIRATIONS/ADD_INPIRATION_TO_GALLERY',
+  REMOVE_INSPIRATION_FROM_GALLERY: 'INSPIRATIONS/REMOVE_INPIRATION_FROM_GALLERY',
+  CHANGE_INSPIRATION_ORDER: 'INSPIRATIONS/CHANGE_INSPIRATION_ORDER',
+  REMOVE_SUB_GALLERY: 'INSPIRATIONS/REMOVE_SUB_GALLERY',
+  ADD_SUB_GALLERY: 'INSPIRATIONS/ADD_SUB_GALLERY',
+  CHANGE_SECTION_ORDER: 'INSPIRATIONS/CHANGE_SUBSECTION_ORDER',
+  CHANGE_SECTION_NAME: 'INSPIRATIONS/CHANGE_SUBSECTION_NAME',
+  SET_DRAFT_GALLERY: 'INSPIRATIONS/SET_DRAFT_GALLERY',
+  SET_GALLERY: 'INSPIRATIONS/SET_GALLERY',
 }
 
 export const ACTIONS_EDITOR = {
@@ -53,6 +61,7 @@ export const ACTIONS_EDITOR = {
   UPDATE_LAYER_SCALE: 'EDITOR/UPDATE_LAYER_SCALE',
   CHANGE_CHOSEN_EDITOR: 'EDITOR/CHANGE_CHOSEN_EDITOR',
   SET_EDITOR_INDEX: 'EDITOR/SET_EDITOR_INDEX',
+  SET_PROJECT_SAVED: 'EDITOR/SET_PROJECT_SAVED',
 }
 
 export type CartStateType = {
@@ -62,7 +71,9 @@ export type CartStateType = {
 }
 
 export type InspirationsType = {
-  currentLandingColumn: 'firstCol'
+  currentLandingColumn: 'firstCol',
+  templateGallery: any,
+  finalGallery: any,
 }
 
 export type FirebaseEditorStateType = any
