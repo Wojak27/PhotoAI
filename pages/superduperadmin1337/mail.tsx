@@ -10,16 +10,20 @@ import axios from "axios"
 import { Params } from "next/dist/server/router"
 import { FC, useEffect, useState } from "react"
 import { TiPlusOutline } from "react-icons/ti"
+import { IoReloadOutline } from "react-icons/io5"
+import { BsFillTrashFill } from 'react-icons/bs'
 
 function Mail() {
 
     const newEmailModal: ModalHooksType = useModalHooks()
-    const [currentPage, setCurrentPage] = useState<number>(0)
+    const deleteEmailModal: ModalHooksType = useModalHooks()
+    const resendEmailModal: ModalHooksType = useModalHooks()
 
     interface DataType {
         key: string;
         title: string;
         to: string;
+        data:any;
         message: string;
         tags: string[];
     }
@@ -48,7 +52,7 @@ function Mail() {
             render: (_: any, { tags }: any) => (
                 <>
                     {tags.map((tag: any) => {
-                        let color = tag.length > 5 ? 'geekblue' : 'green';
+                        let color = tag === "DELIVERED" ? 'green' : tag === "PENDING" ? 'geekblue' : "red";
                         if (tag === 'loser') {
                             color = 'volcano';
                         }
@@ -66,7 +70,8 @@ function Mail() {
             key: 'action',
             render: (_: any, record: any) => (
                 <Space size="middle">
-                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }}>Delete</Button>
+                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }} onClick={()=>onDeleteEmailModal(record)}><BsFillTrashFill color={"white"} size={20} /> &nbsp; Delete</Button>
+                    <Button color="blue" type="dashed" style={{ borderColor: "blue" }}  onClick={()=>onResendEmailModal(record)}><IoReloadOutline color={"blue"} size={20}/>&nbsp; Resend</Button>
                 </Space>
             ),
         },
@@ -116,6 +121,7 @@ function Mail() {
                     to: item.data.to,
                     title: item.data.message.subject,
                     message: item.data.message.text,
+                    data: item.data,
                     tags: item.data.delivery?.state === "SUCCESS" ? ["DELIVERED"] : item.data.delivery?.state === "PENDING" ? ["PENDING"] : item.data.delivery?.state === "ERROR" ? ["ERROR"] : ["PENDING"],
                 }
             })
@@ -124,7 +130,7 @@ function Mail() {
             setPagination((p: any) => {
                 return {
                     ...params.pagination,
-                    total:res.data.docs.total
+                    total: res.data.docs.total
                     // 200 is mock data, you should read it from server
                     // total: data.totalCount,
                 }
@@ -138,6 +144,74 @@ function Mail() {
     const layout = {
         labelCol: { span: 2 },
     };
+
+    const onResendEmail = async(email:any)=>{
+        const promise = new Promise(async (resolve:any, reject:any)=>{
+            const formData = new FormData()
+            formData.append("recipient", email.to)
+            formData.append("message", email.message)
+            formData.append("title", email.title)
+            const header = await getFirebaseToken()
+            await axios.post(ADMIN_BACKEND_PATH.RESEND_EMAIL+"/"+email.key, formData, header )
+            getMessages()
+            resendEmailModal.onHideModal()
+        })
+        return promise
+    }
+
+    const onResendEmailModal = (email: any) => {
+        console.log("Resend email:", email)
+        resendEmailModal.onSetModalTitle("DELETE EMAIL")
+        resendEmailModal.onSetModalContent(
+            <span>
+                Do you want to resend email: {email.message.subject}
+            </span>
+        )
+        resendEmailModal.onSetModalFooter(
+            <>
+            <Button type="primary" onClick={()=>{resendEmailModal.onHideModal()}}>
+                No
+            </Button>
+            <Button type="default" onClick={()=>{onResendEmail(email)}}>
+                Yes
+            </Button>
+            </>
+        )
+        
+        resendEmailModal.onShowModal()
+    }
+
+    const onDeleteEmail = async(id:string)=>{
+        const promise = new Promise(async (resolve:any, reject:any)=>{
+            const header = await getFirebaseToken()
+            await axios.delete(ADMIN_BACKEND_PATH.DELETE_EMAIL+"/"+id, header )
+            getMessages()
+            deleteEmailModal.onHideModal()
+        })
+        return promise
+    }
+
+    const onDeleteEmailModal = (email: any) => {
+        console.log("Delete email:", email)
+        deleteEmailModal.onSetModalTitle("DELETE EMAIL")
+        deleteEmailModal.onSetModalContent(
+            <span>
+                Do you want to delete email: {email.message.subject}
+            </span>
+        )
+        deleteEmailModal.onSetModalFooter(
+            <>
+            <Button type="primary" onClick={()=>{deleteEmailModal.onHideModal()}}>
+                No
+            </Button>
+            <Button type="default" onClick={()=>{onDeleteEmail(email.key)}}>
+                Yes
+            </Button>
+            </>
+        )
+        
+        deleteEmailModal.onShowModal()
+    }
 
     const sendNewEmail = (values: any) => {
         console.log("values: ", values)
@@ -186,7 +260,7 @@ function Mail() {
     }
 
     const handleTableChange = (
-        params:any
+        params: any
     ) => {
         console.log("Params:", params)
         getMessages({
@@ -198,8 +272,8 @@ function Mail() {
 
     return (
         <Protected>
-            <Table columns={columns} dataSource={emailData} loading={loading} pagination={pagination} onChange={handleTableChange}/>
-            <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal}  />
+            <Table columns={columns} dataSource={emailData} loading={loading} pagination={pagination} onChange={handleTableChange} />
+            <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal} />
         </Protected>
     )
 }

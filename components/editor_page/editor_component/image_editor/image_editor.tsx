@@ -26,12 +26,11 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-
   const fileDropped = useSelector(
     (state: any) => state.editor.editorState.canvasState.imageDropped
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
-  const { canvasUnit } = useCanvasUniformSize(editorState, editorPrintSettings)
+  const { canvasUnit, canvasAspectRatio } = useCanvasUniformSize(editorState, editorPrintSettings)
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasMargin = 4
 

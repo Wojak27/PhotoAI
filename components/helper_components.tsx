@@ -258,11 +258,17 @@ export function generateEditorProperties(
               {Object.entries(value.options).map((child: any, indexc: any) => {
                 console.log("Children: ", child, "index: ", indexc, "key: ", key, "value: ", value.options)
                 return (
-                  // <div key={`${indexc}`} className={styles.listSubItem}>
-                  //   {child}
-                  // </div>
-
                   child[0] === 'none' ? (
+                    <ImageHolder
+                      imageUrl={'https://picsum.photos/100/100'}
+                      onClick={() => {
+                        selectionOnClicked(key, child[0])
+                      }}
+                      key={`${indexc}`}
+                      selected={firebaseState[key].selected === child[0]}
+                      title={child[0]}
+                    />
+                  ) : child[0] === "original" ? (
                     <ImageHolder
                       imageUrl={'https://picsum.photos/100/100'}
                       onClick={() => {
@@ -288,9 +294,10 @@ export function generateEditorProperties(
                       </>
                       :
                       child[0] === 'color' ?
-                        <ColorPicker
-                          color={child[1].value}
-                          onChange={(color: any) => {
+                      <ColorPicker
+                      color={child[1].value}
+                      onChange={(color: any) => {
+                            selectionOnClicked(key, "color")
                             console.log("color", color)
                             setFirebaseState("background", {
                               option1: "color",

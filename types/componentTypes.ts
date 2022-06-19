@@ -17,6 +17,7 @@ export type EditorStateRefsType = {
   canvasButtonsRef: React.Ref<HTMLDivElement>
   imageContainerRef: React.Ref<HTMLDivElement>
   canvasRef: React.Ref<HTMLDivElement>
+  imageRef: React.Ref<HTMLImageElement>
 }
 
 export type CanvasStateType = {

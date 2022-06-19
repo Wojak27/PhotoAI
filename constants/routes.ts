@@ -75,4 +75,6 @@ export const ADMIN_BACKEND_PATH = {
   GET_EMAILS: ADMIN_BASE_PATH + "/get_emails",
   SAVE_GALLERY_TEMPLATE: ADMIN_BASE_PATH + '/save_gallery_template',
   MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
+  DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
+  RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
 }

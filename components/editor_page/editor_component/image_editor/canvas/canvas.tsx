@@ -7,6 +7,7 @@ import {
   DrawingStateType,
   EditorStateRefsType,
   EditorStateType,
+  ImageCallbacks,
   ImagePainterCallbacks,
 } from '@/types/componentTypes'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
@@ -18,7 +19,6 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
-import ImagePlaceholder from '@components/artsifai_design/image_placeholder'
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -36,10 +36,11 @@ const Canvas: FC<{}> = ({ }) => {
   const editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
-  const { canvasRef } = useRefs()
+  const { canvasRef, imageRef , imageContainerRef} = useRefs()
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  const { canvasWidth, canvasHeight, canvasUnit }: CanvasUnits =
-    useCanvasUniformSize(editorState)
+  
+  const { canvasUnit, canvasAspectRatio } = useCanvasUniformSize(editorState, editorPrintSettings)
+
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
@@ -73,11 +74,23 @@ const Canvas: FC<{}> = ({ }) => {
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background
       ?.selected
   ]
+
+  const canvasCallbacks:ImageCallbacks = useSelector(
+    (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
+  )
+
+  const isBackgroundOriginalImageSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "original"
+  const isBackgroundColorSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "color"
   const selectedStyleURL = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.options[
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style
       ?.selected
+  ]?.value
+  const originalImageURL = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).style?.options[
+    "none"
   ]?.value
   const selectedStyle = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
@@ -131,6 +144,41 @@ const Canvas: FC<{}> = ({ }) => {
     }
   }
 
+  const onImgLoad = (): void => {
+    console.log("onImgLoad")
+    if(imageRef) {
+
+      // get image aspect ratio
+      // @ts-ignore
+      const img = imageRef.current
+      const imgWidth = img.naturalWidth
+      const imgHeight = img.naturalHeight
+      const imgAspectRatio = imgWidth / imgHeight
+      console.log("imgAspectRatio", imgAspectRatio, "canvasAspectRatio", canvasAspectRatio)
+      const imgContainerWidth:number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
+      const imgContainerHeight:number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
+      const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth/imgContainerHeight
+      const containerAspectRatio = imgContainerWidth/ imgContainerHeight
+      const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1+(1-(imgAspectRatio / containerAspectRatio))
+      console.log("Scale", scale, img) 
+      canvasCallbacks.onImageResize(scale)
+    }
+  }
+
+  useEffect(()=>{
+    onImgLoad()
+  }, [canvasAspectRatio, titleText.required, descriptionText.required])
+
+
+  useEffect(()=>{
+    console.log('isBackgroundOriginalImageSelected', isBackgroundOriginalImageSelected, 'isBackgroundColorSelected', isBackgroundColorSelected)
+  },[isBackgroundOriginalImageSelected, isBackgroundColorSelected])
+
+  useEffect(()=>{
+    console.log("Value scale", valueScale)
+  }
+  ,[valueScale])
+
   return (
     <span
       style={{
@@ -142,43 +190,7 @@ const Canvas: FC<{}> = ({ }) => {
       }}
       ref={canvasRef}
     >
-      {pageState.mode === 'text' ? (
-        <div className={cssText.container}>
-          <div
-            className={`${cssText.contentContainer} ${canvasState.isMovingActive && cssText.isMoving
-              }`}
-          >
-            <div
-              className={cssText.content}
-              style={{
-                fontSize: `${fontSize * canvasUnit}px`,
-                width: `${canvasWidth}px`,
-                height: `${(canvasHeight * 18) / 20}px`,
-                color: textColor,
-              }}
-            >
-              {sentenceText.repeat(
-                sentenceText.length !== 0
-                  ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
-                    sentenceText.length) *
-                  repeatTimes
-                  : 1
-              )}
-            </div>
-          </div>
-          <div
-            className={cssText.buttomTextContainer}
-            style={{
-              gap: `${2 * canvasUnit}px`,
-              fontSize: `${1.2 * canvasUnit}px`,
-              height: `${(canvasHeight * 2) / 20}px`,
-            }}
-          >
-            <h1>{titleText}</h1>
-            <span>{descriptionText}</span>
-          </div>
-        </div>
-      ) : pageState.mode === EDITOR_MODES.EDITOR ||
+      {pageState.mode === EDITOR_MODES.EDITOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ? (
         <div className={cssText.container}
@@ -193,8 +205,8 @@ const Canvas: FC<{}> = ({ }) => {
             style={{
               border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
               overflow: 'hidden',
-              backgroundColor: backgroundImage ? "none" : backgroundColor,
-              backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
+              backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
             }}
@@ -205,7 +217,11 @@ const Canvas: FC<{}> = ({ }) => {
                 className={cssText.contentBg}
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: backgroundImage ? "transparent" : backgroundColor,
+                  backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
+                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
+                  backgroundRepeat:"no-repeat",
+                  backgroundSize: 'contain',
+                  backgroundPosition: "center center",
                   color: textColor,
                   cursor: editorState.canvasState.isMovingActive
                     ? editorState.canvasState.isMoving
@@ -229,11 +245,16 @@ const Canvas: FC<{}> = ({ }) => {
               </div>
             }
             <CanvasLayer>
-              <div style={{ position: "relative", width: "100%", height: "100%" }}>
+              <div style={{
+                position: "relative", width: "100%", height: "100%",
+
+              }}>
                 <img
                   src={getImageforID()}
                   alt="image canvas"
                   className={cssText.img}
+                  onLoad={onImgLoad}
+                  ref={imageRef}
                   style={{
                     display: selectedStyle === "color" ? "none" : "block",
                   }}
@@ -365,9 +386,6 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.options[(!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected]
   const selectedStyle = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
-  const extraMask = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  )?.imagePos?.options?.eraser
 
   return (
     <div
@@ -388,42 +406,25 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
         top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
           .imagePos.options.position.top,
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+
         filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
         maskImage:
-          (segmenationMask && segmenationMask !== 'none') ||
-            (extraMask && extraMask !== '')
+          (segmenationMask && segmenationMask !== 'none')
             ? ` 
               ${segmenationMask &&
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
-            }
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            extraMask &&
-            extraMask !== '' &&
-            ','
-            } 
-              ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
-                `
+            }`
             : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
-          (segmenationMask && segmenationMask !== 'none') ||
-            (extraMask && extraMask !== '')
+          (segmenationMask && segmenationMask !== 'none') 
             ? ` 
               ${segmenationMask &&
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
-            }
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            extraMask &&
-            extraMask !== '' &&
-            ','
-            } 
-              ${extraMask && extraMask !== '' && 'url(' + extraMask + ')'} 
-                `
+            }`
             : 'none',
         maskSize:
           segmenationMask && segmenationMask !== 'none'

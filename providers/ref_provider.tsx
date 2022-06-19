@@ -10,6 +10,7 @@ function RefProvider({ children }: { children: any }) {
     canvasButtonsRef: useRef<HTMLDivElement>(null),
     imageContainerRef: useRef<HTMLDivElement>(null),
     canvasRef: useRef<HTMLDivElement>(null),
+    imageRef: useRef<HTMLImageElement>(null),
   }
   return <RefContext.Provider value={refs}>{children}</RefContext.Provider>
 }

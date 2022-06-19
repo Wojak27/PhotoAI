@@ -12,7 +12,7 @@ import { Slider } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
-import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
+import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { useSession } from '@providers/auth_provider'
 
@@ -51,7 +51,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-  const { canvasWidth, canvasHeight } = useCanvasUniformSize(
+  const { canvasWidth, canvasHeight }:CanvasUnits = useCanvasUniformSize(
     editorState,
     editorPrintSettings
   )
@@ -64,7 +64,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   const canvasStyle = {
     height: canvasHeight,
     width: canvasWidth,
-    marginRight: isDesktop && !print ? '50px' : '0px',
     zIndex: '1',
   }
 
@@ -131,7 +130,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         return
       }
       const newValue = value + (isIncrement ? stepSize : -stepSize)
-      canvasCallbacks.onImageResize(newValue, true)
+      canvasCallbacks.onImageResize(newValue)
     },
     [editorState.FIREBASE_STATE]
   )
@@ -187,7 +186,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         <div
           className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
             } ${isLoading && styles.frameLoading}`}
-          style={canvasStyle}
+            style={canvasStyle}
         >
           <ImageEditor editorPrintSettings={editorPrintSettings} />
         </div>

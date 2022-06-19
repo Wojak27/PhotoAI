@@ -134,6 +134,7 @@ export default function useCanvasUniformSize(
     canvasHeight = canvasMinHeight
     canvasWidth = canvasMinWidth
   }
+  console.log("Canvas aspect ratio", canvasAspectRatio)
   return {
     canvasWidth: canvasWidth,
     canvasHeight: canvasHeight,
