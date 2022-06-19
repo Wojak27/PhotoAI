@@ -11,6 +11,8 @@ $input-color: rgb(82, 82, 82);
 $input-border: 1px solid rgb(200, 200, 200);
 $input-border-focus: 3px solid rgb(17, 41, 63);
 $transition-delay: 1s;
+$menu-component-height: 50px;
+$menu-component-min-height: 40px;
 
 :export {
   listItemMaxHeight: $list-item-max-height;
@@ -115,7 +117,7 @@ $transition-delay: 1s;
   align-content: center;
   flex: 0 0;
   height: 100%;
-  min-height: 54px;
+  min-height: $menu-component-min-height;
   width: 100%;
   background-color: rgb(255, 255, 255);
   font-size: 14px;
@@ -208,7 +210,7 @@ $transition-delay: 1s;
 
 .listItem {
   width: 100%;
-  min-height: 54px;
+  min-height: $menu-component-min-height;
   display: flex;
   align-items: center;
   background-color: white;
@@ -234,19 +236,20 @@ $transition-delay: 1s;
 
 .listItemTitle {
   width: 100%;
-  min-height: 52px;
-  overflow-y: auto;
+  min-height: $menu-component-min-height;
+  overflow: hidden;
+  height: 100%;
 }
 
 .listSubItemContainer {
   overflow-y: auto;
   width: 100%;
-  max-height: 300px;
+  height: calc(100% - $menu-component-height);
 }
 
 .listSubItem {
   width: 100%;
-  min-height: 52px;
+  min-height: $menu-component-height;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -257,6 +260,7 @@ $transition-delay: 1s;
   box-shadow: rgba(0, 0, 0, 0.608) 0px 0px 16px inset;
   padding-top: 20px;
   padding-bottom: 20px;
+  overflow-y: auto;
 }
 
 .listItem:hover {
@@ -267,13 +271,14 @@ $transition-delay: 1s;
 
 .listItemContent {
   float: left;
-  padding: 15px;
+  padding: 7px;
   padding-left: 15px;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
   align-content: center;
+  height: $menu-component-height;
   gap: 10px;
 }
 

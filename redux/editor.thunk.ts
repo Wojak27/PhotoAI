@@ -410,7 +410,6 @@ export const saveImageToFirebaseStorage = (
         data: res.data.resurl as string,
         value: true,
       })
-      setIsLoading(false)
     })
     .catch((e: any) => {
       setIsLoading(false)

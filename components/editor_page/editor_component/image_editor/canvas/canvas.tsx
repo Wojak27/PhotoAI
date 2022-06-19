@@ -19,6 +19,7 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
+import { setIsLoading } from '@redux/editor.thunk';
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -154,6 +155,9 @@ const Canvas: FC<{}> = ({ }) => {
       const imgWidth = img.naturalWidth
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
+      // if(imgAspectRatio > canvasAspectRatio) {
+      //   canvasCallbacks.onCanvasRotate()
+      // }
       console.log("imgAspectRatio", imgAspectRatio, "canvasAspectRatio", canvasAspectRatio)
       const imgContainerWidth:number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
       const imgContainerHeight:number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
@@ -162,6 +166,7 @@ const Canvas: FC<{}> = ({ }) => {
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1+(1-(imgAspectRatio / containerAspectRatio))
       console.log("Scale", scale, img) 
       canvasCallbacks.onImageResize(scale)
+      setIsLoading(false)
     }
   }
 
