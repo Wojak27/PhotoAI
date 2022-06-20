@@ -37,9 +37,9 @@ const Canvas: FC<{}> = ({ }) => {
   const editorPrintSettings = useSelector(
     (state: any) => state.editor.editorPrintSettings
   )
-  const { canvasRef, imageRef , imageContainerRef} = useRefs()
+  const { canvasRef, imageRef, imageContainerRef } = useRefs()
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  
+
   const { canvasUnit, canvasAspectRatio } = useCanvasUniformSize(editorState, editorPrintSettings)
 
 
@@ -76,7 +76,7 @@ const Canvas: FC<{}> = ({ }) => {
       ?.selected
   ]
 
-  const canvasCallbacks:ImageCallbacks = useSelector(
+  const canvasCallbacks: ImageCallbacks = useSelector(
     (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
   )
 
@@ -146,8 +146,7 @@ const Canvas: FC<{}> = ({ }) => {
   }
 
   const onImgLoad = (): void => {
-    console.log("onImgLoad")
-    if(imageRef) {
+    if (imageRef) {
 
       // get image aspect ratio
       // @ts-ignore
@@ -158,31 +157,30 @@ const Canvas: FC<{}> = ({ }) => {
       // if(imgAspectRatio > canvasAspectRatio) {
       //   canvasCallbacks.onCanvasRotate()
       // }
-      console.log("imgAspectRatio", imgAspectRatio, "canvasAspectRatio", canvasAspectRatio)
-      const imgContainerWidth:number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
-      const imgContainerHeight:number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
-      const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth/imgContainerHeight
-      const containerAspectRatio = imgContainerWidth/ imgContainerHeight
-      const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1+(1-(imgAspectRatio / containerAspectRatio))
-      console.log("Scale", scale, img) 
+      const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
+      const imgContainerHeight: number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
+      const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
+      const containerAspectRatio = imgContainerWidth / imgContainerHeight
+      const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
       canvasCallbacks.onImageResize(scale)
-      setIsLoading(false)
+      // @ts-ignore
+      if (imageRef.current.complete) {
+        setIsLoading(false)
+      }
     }
   }
 
-  useEffect(()=>{
+  useEffect(() => {
     onImgLoad()
   }, [canvasAspectRatio, titleText.required, descriptionText.required])
 
 
-  useEffect(()=>{
-    console.log('isBackgroundOriginalImageSelected', isBackgroundOriginalImageSelected, 'isBackgroundColorSelected', isBackgroundColorSelected)
-  },[isBackgroundOriginalImageSelected, isBackgroundColorSelected])
+  useEffect(() => {
+  }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
-  useEffect(()=>{
-    console.log("Value scale", valueScale)
+  useEffect(() => {
   }
-  ,[valueScale])
+    , [valueScale])
 
   return (
     <span
@@ -224,7 +222,7 @@ const Canvas: FC<{}> = ({ }) => {
                   fontSize: `${fontSize * canvasUnit}px`,
                   backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
                   backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
-                  backgroundRepeat:"no-repeat",
+                  backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
                   color: textColor,
@@ -424,7 +422,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
-          (segmenationMask && segmenationMask !== 'none') 
+          (segmenationMask && segmenationMask !== 'none')
             ? ` 
               ${segmenationMask &&
             segmenationMask !== 'none' &&

@@ -295,7 +295,6 @@ export const ListBody: React.FC<{ items: Array<any>; callbackClick?: Function, c
 }) => {
   const chosenEditor = useSelector((state: any) => state.editor.editorState.chosenEditor.type)
   const chosenIndex = typeof (currentRow) === "number" ? currentRow : useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
-  console.log("chosenIndex", chosenIndex, "currentRow", currentRow)
   const dispatch = useDispatch()
 
   let handleClick = callbackClick ? callbackClick : (index: number) => {

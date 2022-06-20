@@ -109,6 +109,7 @@ export default function EditorPage({
 
 
   useEffect(() => {
+    console.log("Init editor settings: ", fromCookie, firebaseInitialState)
     initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
     if (fromCookie) {
       getOrigImageFromID()

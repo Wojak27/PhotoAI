@@ -183,7 +183,6 @@ export const PresentationGallery: React.FC<{
     const isDesktop = useMediaQuery('(min-width: 768px)')
 
     const router = useRouter()
-    console.log("firstRow", firstRow, "secondRow", secondRow, "thirdRow", thirdRow, "fourthRow", fourthRow)
     return (
       <div
         className={styles.galleryContainer}
@@ -364,7 +363,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
     if (row.exists()) {
       row.data().inspirations.forEach((inspiration: any) => {
         const data = inspiration
-        console.log("data", data)
         if (data) {
           if (index === 0) {
             firstRowData.push({
@@ -407,7 +405,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
     }
   }
   )
-  console.log("firstRowData", firstRowData, "secondRowData", secondRowData, "thirdRowData", thirdRowData, "fourthRowData", fourthRowData)
 
   return {
     props: {

@@ -51,7 +51,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-  const { canvasWidth, canvasHeight }:CanvasUnits = useCanvasUniformSize(
+  const { canvasWidth, canvasHeight }: CanvasUnits = useCanvasUniformSize(
     editorState,
     editorPrintSettings
   )
@@ -186,7 +186,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         <div
           className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
             } ${isLoading && styles.frameLoading}`}
-            style={canvasStyle}
+          style={canvasStyle}
         >
           <ImageEditor editorPrintSettings={editorPrintSettings} />
         </div>
@@ -257,9 +257,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       </>
                     )}
                     {canvasCallbacks &&
-                      ((!isPointerMouse && hasResized) ||
-                        hasMoved ||
-                        (isPointerMouse && hasMoved)) && (
+                      hasMoved && (
                         <CanvasButton
                           isDesktop={isDesktop}
                           size={35}
@@ -281,7 +279,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                     {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
-                        onClick={() => canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef)}
+                        onClick={() => {
+                          canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef)
+                        }}
                         backgroundColor={
                           editorState.canvasState.isMovingActive
                             ? sliderColor

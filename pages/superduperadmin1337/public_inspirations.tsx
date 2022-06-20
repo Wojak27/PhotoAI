@@ -23,7 +23,6 @@ function public_inspirations() {
     const getDataFromFirebase = async () => {
       const data = await firebase.getCollectionFromFirebase(`${FIREBASE_PATH.ADMIN_PUBLIC_GALLERY_PAGE_DRAFT}`, true)
       const dataFinal = await firebase.getCollectionFromFirebase(`${FIREBASE_PATH.PAGE_GALLERY_FINAL}`, true)
-      console.log("data:", data)
       dispatch({ type: ACTIONS_INSPIRATIONS.SET_DRAFT_GALLERY, payload: { gallery: data } })
       dispatch({ type: ACTIONS_INSPIRATIONS.SET_GALLERY, payload: { gallery: dataFinal } })
     }
