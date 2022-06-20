@@ -134,7 +134,7 @@ export default function EditorPage({
   return (
     <RefProvider>
       <div
-        className={styles.container}
+        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ""}`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
         }}
