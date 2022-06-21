@@ -54,6 +54,10 @@ function all_inspirations() {
     modalHooks.onShowModal()
   }
 
+  const editFinalInspiration = (item: any) => {
+    console.log("Going to edit inspiration:", item.data.inspirationID)
+    router.push(ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + item.data.inspirationID)
+  }
 
 
   return (
@@ -64,7 +68,7 @@ function all_inspirations() {
           Create Inspiration
         </Button>
       </div>
-      <PresentationGallery maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} />
+      <PresentationGallery maxSize={300} inEditorText={"Edit"} inEditorCallback={editFinalInspiration} deleteCallback={onShowDeleteDialog} />
     </Protected>
   )
 }
@@ -73,9 +77,8 @@ export const PresentationGallery: React.FC<{
   maxSize?: number
   inEditorText?: string
   inEditorCallback?: Function
-}> = ({ maxSize, inEditorCallback, inEditorText }) => {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const router = useRouter()
+  deleteCallback: Function
+}> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback }) => {
   const [firstRow, setFirstRow] = useState<any[]>([])
 
   useEffect(() => {
@@ -113,13 +116,18 @@ export const PresentationGallery: React.FC<{
       }}
     >
       {firstRow.map((item: any, index) => (
-        <GalleryItemComponent
-          item={item}
-          key={index}
-          maxSize={maxSize}
-          inEditorText={inEditorText}
-          inEditorCallback={inEditorCallback}
-        />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <GalleryItemComponent
+            item={item}
+            key={index}
+            maxSize={maxSize}
+            inEditorText={inEditorText}
+            inEditorCallback={inEditorCallback}
+          />
+          <Button onClick={() => deleteCallback(item)} type="danger">
+            Delete Inspiration
+          </Button>
+        </div>
       ))}
       {
         firstRow.length < 1 &&

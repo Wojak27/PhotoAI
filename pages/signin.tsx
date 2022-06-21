@@ -27,7 +27,6 @@ const Signin: FC = () => {
         router.back()
       })
       .catch((err) => {
-        console.log('login error: ', err)
       })
   }
   if (user) {

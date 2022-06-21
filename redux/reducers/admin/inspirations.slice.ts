@@ -72,9 +72,7 @@ export default function inspirationsReducer(state = initialState, action: any) {
         },
       }
     case ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER:
-      console.log("CHANGE_SECTION_ORDER", action.payload.order, Object.keys(state.templateGallery).length)
       if (action.payload.order >= Object.keys(state.templateGallery).length) {
-        console.log("Intex too large, return")
         return state
       }
       let tmp1 = Object.entries(state.templateGallery).map(([key, value]: any) => {
@@ -85,7 +83,6 @@ export default function inspirationsReducer(state = initialState, action: any) {
       }
       )
       tmp1 = Object.fromEntries(tmp1)
-      console.log("tmp1", tmp1)
 
       return {
         ...state,

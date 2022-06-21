@@ -79,7 +79,6 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
                         {
                             session &&
                             <Button type="danger" onClick={() => {
-                                console.log("delete section", sectionID)
                                 dispatch({
                                     type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY, payload: {
                                         sectionId: sectionID

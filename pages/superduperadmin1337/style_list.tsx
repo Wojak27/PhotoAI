@@ -422,11 +422,9 @@ function style_list() {
   const [currentRow, setCurrentRow] = useState<number>(0)
   const getItems = async (): Promise<any> => {
     const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(FIREBASE_PATH.STYLES_ALL_COLLECTION)
-    console.log("itemsList", itemsList)
     let styles: any = {}
     let segmentation: any = {}
     itemsList.forEach((item: any) => {
-      console.log("item", item)
       if (item.styleID === "deeplab") {
         segmentation = {
           deeplab: item
@@ -457,7 +455,6 @@ function style_list() {
       }
     }
 
-    console.log("temp", temp)
     temp = generateEditorProperties(
       temp,
       () => { },
@@ -471,7 +468,6 @@ function style_list() {
       },
       "inspiration_creator"
     )
-    console.log("Set items", temp, "currentRow", currentRow)
     setItems(temp)
   }
   useEffect((): void => {
@@ -511,7 +507,6 @@ function style_list() {
         <div style={{ maxWidth: "400px", minWidth: "350px", height: "auto" }}>
 
           <ListBody callbackClick={(index: number) => {
-            console.log("row clicked", index);
             if (currentRow !== index) {
               setCurrentRow(index)
             }

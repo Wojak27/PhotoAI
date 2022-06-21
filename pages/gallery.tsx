@@ -12,7 +12,6 @@ import { FIREBASE_PATH } from '@constants/routes'
 import { FinalGallerySection } from '@components/gallery_section'
 
 const Gallery: NextPage<{ galleryData: any }> = ({ galleryData }) => {
-  console.log(galleryData)
   return (
     <div className={styles.container}>
       {
@@ -43,7 +42,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   }
   )
   arr = Object.fromEntries(arr)
-  console.log("arr:", arr)
   return {
     props: {
       galleryData: arr,

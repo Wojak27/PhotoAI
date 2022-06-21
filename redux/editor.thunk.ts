@@ -24,7 +24,7 @@ export const onImageDragActivated = (
 ) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const isMovingActive = getState().editor.editorState.isMovingActive
+  const isMovingActive = getState().editor.editorState.canvasState.isMovingActive
   if (!canvasRef) return
   if (!imageContainerRef) return
   if (isMovingActive && canvasRef.current) {
@@ -217,7 +217,6 @@ export const setFirebaseState = (
     }
   } else
     if (props.option1 && props.selected && props.option2 && props.data) {
-      console.log("Update second option", props.option2, props.data, props.selected, props.option1)
       temp[key1] = {
         ...temp[key1],
         options: {
@@ -237,7 +236,6 @@ export const setFirebaseState = (
         }
       } else
         if (props.option1 && props.value) {
-          console.log("setting", key1, props.option1, props.value)
           if (typeof props.value === 'string') {
             if (typeof (temp[key1].options[props.option1]) === "string") {
               temp[key1].options[props.option1] = {}
@@ -246,7 +244,6 @@ export const setFirebaseState = (
               temp[key1].options[props.option1][props.value] = props.data
             }
           } else {
-            console.log("setting", key1, props.option1, props.value)
             temp[key1].options[props.option1] = {
               ...temp[key1].options[props.option1],
               value: props.data
@@ -318,11 +315,12 @@ export const getImageFromURL = async (url: string) => {
 }
 
 export const getOrigImageFromID = async () => {
+  console.log("Geto original image")
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
   const response = await fetch(
-    editorState.FIREBASE_STATE['style'].options['none']
+    editorState.FIREBASE_STATE['style'].options['none']?.value
   )
   // here image is url/location of image
   const blob = await response.blob()
@@ -443,7 +441,6 @@ export const getServerSideContent = async (
   modelName: string
 ): Promise<any> => {
   const promise = new Promise((resolve: any, reject: any) => {
-    console.log("getserversidecontent")
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState = getState().editor.editorState
@@ -451,7 +448,6 @@ export const getServerSideContent = async (
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
     if (!editorState.originalImageFile) throw new Error('Image is not defined')
-    console.log("getserversidecontent 22222222222222222222222222222222222")
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,
@@ -517,7 +513,6 @@ export const getServerSideContent = async (
           value: true
         })
         if (response.data.svgurl) {
-          console.log('svgurl', response.data.svgurl)
           setFirebaseState("background", {
             option1: "svgurl",
             data: response.data.svgurl as string,
@@ -615,7 +610,6 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
   if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
-    console.log("key", key, "indexc", indexc)
     await getServerSideContent(key, indexc)
   }
   saveUserStateToFirebase(
@@ -756,7 +750,6 @@ export const createProjectId = async () => {
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
-  console.log("key", key, "indexc", indexc)
   if (key === 'texts') {
     // if (props.key2 && props.option1 && props.selected && props.option2 && props.data) {
     //   temp[key1] = {

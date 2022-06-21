@@ -6,6 +6,7 @@ export const ROUTER_PATH = {
   CART: '/cart',
   SAVED_CREATOR: '/edit/saved',
   CHECKOUT: '/checkout',
+  CREATE_INSPIRATION: "/superduperadmin1337/inspiration"
 }
 
 export const FIREBASE_PATH = {

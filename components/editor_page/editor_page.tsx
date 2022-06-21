@@ -109,6 +109,7 @@ export default function EditorPage({
 
 
   useEffect(() => {
+    console.log("Init editor settings: ", fromCookie, firebaseInitialState)
     initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
     if (fromCookie) {
       getOrigImageFromID()
@@ -134,7 +135,7 @@ export default function EditorPage({
   return (
     <RefProvider>
       <div
-        className={styles.container}
+        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ""}`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
         }}

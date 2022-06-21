@@ -23,7 +23,7 @@ function Mail() {
         key: string;
         title: string;
         to: string;
-        data:any;
+        data: any;
         message: string;
         tags: string[];
     }
@@ -70,8 +70,8 @@ function Mail() {
             key: 'action',
             render: (_: any, record: any) => (
                 <Space size="middle">
-                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }} onClick={()=>onDeleteEmailModal(record)}><BsFillTrashFill color={"white"} size={20} /> &nbsp; Delete</Button>
-                    <Button color="blue" type="dashed" style={{ borderColor: "blue" }}  onClick={()=>onResendEmailModal(record)}><IoReloadOutline color={"blue"} size={20}/>&nbsp; Resend</Button>
+                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }} onClick={() => onDeleteEmailModal(record)}><BsFillTrashFill color={"white"} size={20} /> &nbsp; Delete</Button>
+                    <Button color="blue" type="dashed" style={{ borderColor: "blue" }} onClick={() => onResendEmailModal(record)}><IoReloadOutline color={"blue"} size={20} />&nbsp; Resend</Button>
                 </Space>
             ),
         },
@@ -111,10 +111,8 @@ function Mail() {
 
     const getMessages = async (params: Params = {}) => {
         setLoading(true)
-        console.log("Get new mail", params)
         const header = await getFirebaseToken()
         axios.get(ADMIN_BACKEND_PATH.GET_EMAILS + "/" + ((params?.pagination?.current || 1) - 1) + "?pageSize=" + (pagination.pageSize || 10), header).then((res: any) => {
-            console.log("res", res)
             const data = res.data.docs.res.map((item: any, index: number) => {
                 return {
                     key: item.id,
@@ -145,14 +143,14 @@ function Mail() {
         labelCol: { span: 2 },
     };
 
-    const onResendEmail = async(email:any)=>{
-        const promise = new Promise(async (resolve:any, reject:any)=>{
+    const onResendEmail = async (email: any) => {
+        const promise = new Promise(async (resolve: any, reject: any) => {
             const formData = new FormData()
             formData.append("recipient", email.to)
             formData.append("message", email.message)
             formData.append("title", email.title)
             const header = await getFirebaseToken()
-            await axios.post(ADMIN_BACKEND_PATH.RESEND_EMAIL+"/"+email.key, formData, header )
+            await axios.post(ADMIN_BACKEND_PATH.RESEND_EMAIL + "/" + email.key, formData, header)
             getMessages()
             resendEmailModal.onHideModal()
         })
@@ -160,7 +158,6 @@ function Mail() {
     }
 
     const onResendEmailModal = (email: any) => {
-        console.log("Resend email:", email)
         resendEmailModal.onSetModalTitle("DELETE EMAIL")
         resendEmailModal.onSetModalContent(
             <span>
@@ -169,22 +166,22 @@ function Mail() {
         )
         resendEmailModal.onSetModalFooter(
             <>
-            <Button type="primary" onClick={()=>{resendEmailModal.onHideModal()}}>
-                No
-            </Button>
-            <Button type="default" onClick={()=>{onResendEmail(email)}}>
-                Yes
-            </Button>
+                <Button type="primary" onClick={() => { resendEmailModal.onHideModal() }}>
+                    No
+                </Button>
+                <Button type="default" onClick={() => { onResendEmail(email) }}>
+                    Yes
+                </Button>
             </>
         )
-        
+
         resendEmailModal.onShowModal()
     }
 
-    const onDeleteEmail = async(id:string)=>{
-        const promise = new Promise(async (resolve:any, reject:any)=>{
+    const onDeleteEmail = async (id: string) => {
+        const promise = new Promise(async (resolve: any, reject: any) => {
             const header = await getFirebaseToken()
-            await axios.delete(ADMIN_BACKEND_PATH.DELETE_EMAIL+"/"+id, header )
+            await axios.delete(ADMIN_BACKEND_PATH.DELETE_EMAIL + "/" + id, header)
             getMessages()
             deleteEmailModal.onHideModal()
         })
@@ -192,7 +189,6 @@ function Mail() {
     }
 
     const onDeleteEmailModal = (email: any) => {
-        console.log("Delete email:", email)
         deleteEmailModal.onSetModalTitle("DELETE EMAIL")
         deleteEmailModal.onSetModalContent(
             <span>
@@ -201,20 +197,19 @@ function Mail() {
         )
         deleteEmailModal.onSetModalFooter(
             <>
-            <Button type="primary" onClick={()=>{deleteEmailModal.onHideModal()}}>
-                No
-            </Button>
-            <Button type="default" onClick={()=>{onDeleteEmail(email.key)}}>
-                Yes
-            </Button>
+                <Button type="primary" onClick={() => { deleteEmailModal.onHideModal() }}>
+                    No
+                </Button>
+                <Button type="default" onClick={() => { onDeleteEmail(email.key) }}>
+                    Yes
+                </Button>
             </>
         )
-        
+
         deleteEmailModal.onShowModal()
     }
 
     const sendNewEmail = (values: any) => {
-        console.log("values: ", values)
         values = values.user
         const promise = new Promise(async (resolve: any, reject: any) => {
             const recipient = values.recipient
@@ -226,7 +221,6 @@ function Mail() {
             formData.append("message", message)
             const headers = await getFirebaseToken()
             axios.post(ADMIN_BACKEND_PATH.SEND_EMAIL, formData, headers).then((res: any) => {
-                console.log("Email sent: ", res)
                 newEmailModal.onHideModal()
                 getMessages()
             }).catch((error: any) => {
@@ -262,7 +256,6 @@ function Mail() {
     const handleTableChange = (
         params: any
     ) => {
-        console.log("Params:", params)
         getMessages({
             pagination: params,
         });

@@ -105,7 +105,6 @@ export const ImageHolder: FC<{
           <ColorPicker
             color={color}
             onChange={(color: any) => {
-              console.log("color", color)
               setFirebaseState("style", {
                 option1: "color",
                 data: color.hex,
@@ -133,11 +132,9 @@ export function generateEditorProperties(
   chosenEditor: ChosenEditorType,
   pageType: EditorMode,
 ) {
-  console.log("generateEditorProperties", firebaseState)
   let items: any = []
   const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
   for (const [key, value] of Object.entries(firebaseState) as any) {
-    console.log("key", key)
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue
     if (chosenEditor.type === "inspiration" && !value.required) continue
@@ -145,7 +142,6 @@ export function generateEditorProperties(
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
     } else if (value?.type === 'selection') {
-      console.log("selection", value)
       let tot_not_required = 0
       const tot_len = Object.keys(value.options).length
       obj = {
@@ -187,7 +183,6 @@ export function generateEditorProperties(
                 defaultValue={value.checkbox.value}
                 text={value.checkbox.text}
                 onChange={(e: any) => {
-                  console.log("On checkbox change", value.checkbox.value, e.target.checked)
                   setFirebaseState(key, {
                     data: !value.checkbox.value,
                     checkbox: true,
@@ -256,7 +251,6 @@ export function generateEditorProperties(
           <ItemHolderHorizontal>
             <>
               {Object.entries(value.options).map((child: any, indexc: any) => {
-                console.log("Children: ", child, "index: ", indexc, "key: ", key, "value: ", value.options)
                 return (
                   child[0] === 'none' ? (
                     <ImageHolder
@@ -294,11 +288,10 @@ export function generateEditorProperties(
                       </>
                       :
                       child[0] === 'color' ?
-                      <ColorPicker
-                      color={child[1].value}
-                      onChange={(color: any) => {
+                        <ColorPicker
+                          color={child[1].value}
+                          onChange={(color: any) => {
                             selectionOnClicked(key, "color")
-                            console.log("color", color)
                             setFirebaseState("background", {
                               option1: "color",
                               data: color.hex,
@@ -398,7 +391,6 @@ export function generateEditorProperties(
                           style={{ width: "100%" }}
                           value={valuev.text}
                           onChange={(e: any) => {
-                            console.log("On text change", e)
                             setFirebaseState(key, {
                               option1: keyv,
                               data: e.target.value,

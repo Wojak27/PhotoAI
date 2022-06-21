@@ -27,13 +27,14 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   createFirebaseApp()
 
   let docRef: any = null
-
+  console.log("Contextr query: " + context.query)
   if (projectID) {
     // TODO: Fix this for inspirations
     // project exists, get it from firestore
+    console.log("Project id: " + projectID)
     docRef = doc(
       getDB(),
-      FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+      FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
       projectID as string
     )
   } else {
@@ -63,41 +64,41 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
 
-
-  let styleRef: any = null
-
-  styleRef = collection(
-    getDB(),
-    FIREBASE_PATH.STYLES_ALL_COLLECTION
-  )
-
-  if (!styleRef) {
-    return {
-      notFound: true,
-    }
-  }
-  let styles: any = {}
-  let segmentation: any = {}
-  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  for (const style of styleSnap.docs) {
-    console.log(style.data())
-    const data = style.data() as any
-    if (data.styleID === "deeplab") {
-      segmentation["deeplab"] = data
-    } else {
-      styles[data.styleID] = data
-    }
-  }
   const firebaseEditorSettings = docSnap.data() as any
-  firebaseEditorSettings.style.options = {
-    ...styles,
-    color: firebaseEditorSettings.style.options.color,
-    none: '',
-  }
+  if (!projectID) {
+    let styleRef: any = null
 
-  firebaseEditorSettings.segmentation.options = {
-    ...segmentation,
-    none: '',
+    styleRef = collection(
+      getDB(),
+      FIREBASE_PATH.STYLES_ALL_COLLECTION
+    )
+
+    if (!styleRef) {
+      return {
+        notFound: true,
+      }
+    }
+    let styles: any = {}
+    let segmentation: any = {}
+    const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+    for (const style of styleSnap.docs) {
+      const data = style.data() as any
+      if (data.styleID === "deeplab") {
+        segmentation["deeplab"] = data
+      } else {
+        styles[data.styleID] = data
+      }
+    }
+    firebaseEditorSettings.style.options = {
+      ...styles,
+      color: firebaseEditorSettings.style.options.color,
+      none: '',
+    }
+
+    firebaseEditorSettings.segmentation.options = {
+      ...segmentation,
+      none: '',
+    }
   }
 
 
