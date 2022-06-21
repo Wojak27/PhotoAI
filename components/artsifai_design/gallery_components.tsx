@@ -23,8 +23,8 @@ const GalleryItemComponent: FC<{
           src={item.src}
           style={{
             objectFit: 'contain',
-            width: maxSize ? maxSize : '100%',
-            height: 'auto',
+            width: 'auto',
+            height: maxSize ? maxSize : '100%',
           }}
           loading="lazy"
         />
