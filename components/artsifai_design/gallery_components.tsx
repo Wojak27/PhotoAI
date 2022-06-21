@@ -24,7 +24,9 @@ const GalleryItemComponent: FC<{
           style={{
             objectFit: 'contain',
             width: 'auto',
-            height: maxSize ? maxSize : '100%',
+            maxHeight:"400px",
+            maxWidth: '100%'
+            
           }}
           loading="lazy"
         />
