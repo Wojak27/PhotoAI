@@ -181,8 +181,12 @@ export const PresentationGallery: React.FC<{
   fourthRow,
 }) => {
     const isDesktop = useMediaQuery('(min-width: 768px)')
-
     const router = useRouter()
+    const editFinalInspiration = (item: any) => {
+      console.log("Going to edit inspiration:", item.data.inspirationID)
+      router.push(ROUTER_PATH.SAVED_CREATOR + "?projectID=" + item.data.inspirationID)
+    }
+
     return (
       <div
         className={styles.galleryContainer}
@@ -200,23 +204,23 @@ export const PresentationGallery: React.FC<{
         <div className={styles.galleryRow}>
           <div className="col-xs-4 col-md-3">
             {firstRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} />
+              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
             ))}
           </div>
           <div className="col-xs-4 col-md-3">
             {secondRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} />
+              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
             ))}
           </div>
           <div className="col-xs-4 col-md-3">
             {thirdRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} />
+              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
             ))}
           </div>
           {isDesktop && (
             <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
               {fourthRow.map((item: any, index: any) => (
-                <GalleryItemComponent item={item} key={index} />
+                <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
               ))}
             </div>
           )}

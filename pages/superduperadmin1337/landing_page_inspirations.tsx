@@ -344,6 +344,7 @@ function LandingPageInspirations() {
         maxSize={200}
         inEditorText="Add to landing"
         inEditorCallback={addInspirationToColumn}
+        deleteCallback={()=>{}}
       />
     )
     onSetDrawerSize('100vw')
