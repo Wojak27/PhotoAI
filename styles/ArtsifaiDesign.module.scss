@@ -20,6 +20,8 @@
   colorLightHover: $color-light-hover;
   borderRadius: $border-radius;
   buttonRadius: $button-radius;
+  textPrimaryColor: $text-primary-color;
+  textSecondaryColor: $text-secondary-color;
 }
 @media screen and (max-width: 768px) {
   .listItem {

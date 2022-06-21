@@ -95,6 +95,26 @@ function Index(): JSX.Element {
       <Button type="primary" onClick={() => onShowDrawer()}>
         Show Drawer
       </Button>
+      <span style={{ marginTop: "50px" }}>
+        Buttons test
+      </span>
+      <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
+        <Button type="primary" onClick={() => {}}>
+          Primary
+        </Button>
+        <Button type="secondary" onClick={() => {}}>
+          Secondary
+        </Button>
+        <Button type="success" onClick={() => {}}>
+          Success
+        </Button>
+        <Button type="warning" onClick={() => {}}>
+          Warning
+        </Button>
+        <Button type="danger" onClick={() => {}}>
+          Danger
+        </Button>
+      </div>
     </Protected>
   )
 }
