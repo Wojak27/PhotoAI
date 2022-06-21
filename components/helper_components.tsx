@@ -512,7 +512,7 @@ export function generateEditorProperties(
                           trackStyle={{
                             backgroundColor: valuev.color
                               ? valuev.color
-                              : '#0C37F6',
+                              : '#2596be',
                           }}
                           min={valuev.min}
                           max={valuev.max}

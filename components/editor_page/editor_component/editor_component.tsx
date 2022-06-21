@@ -226,9 +226,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         backgroundColor={
                           hasRotated ? 'rgb(0, 149, 255)' : 'white'
                         }
-                        onClick={() => {
-                          canvasCallbacks.onCanvasRotate()
-                        }}
+                        onClick={canvasCallbacks.onCanvasRotate}
                       >
                         <BiRotateLeft
                           size={20}

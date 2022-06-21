@@ -48,6 +48,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
     props: {
       galleryData: arr,
     }, // will be passed to the page component as props
+    revalidate: 60,
   }
 }
 

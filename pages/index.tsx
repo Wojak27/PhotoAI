@@ -416,6 +416,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
       thirdRow: thirdRowData,
       fourthRow: fourthRowData,
     }, // will be passed to the page component as props
+    revalidate: 60,
   }
 }
 
