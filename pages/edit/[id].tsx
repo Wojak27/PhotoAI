@@ -31,6 +31,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     // project exists, get it from firestore
     docRef = doc(
       getDB(),
+      projectID.includes('inspiration')? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION : 
       FIREBASE_PATH.USER_PROJECTS_COLLECTION,
       projectID as string
     )

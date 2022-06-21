@@ -4,7 +4,7 @@ export const ROUTER_PATH = {
   CREATOR: '/edit/bg',
   ABOUT: '/about',
   CART: '/cart',
-  SAVED_CREATOR: '/edit/saved',
+  SAVED_CREATOR: '/edit/s',
   CHECKOUT: '/checkout',
   CREATE_INSPIRATION: "/superduperadmin1337/inspiration"
 }
