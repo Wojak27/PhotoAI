@@ -7,7 +7,7 @@ import { useRouter } from 'next/router'
 import useMediaQuery from '@hooks/mediaquery'
 import { collection, getDocs, query } from 'firebase/firestore'
 import { getDB } from '@lib/firebase/firebaseConfig'
-import { FIREBASE_PATH } from '@constants/routes'
+import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';
@@ -100,6 +100,13 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
 export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
     const sectionName: string = data.name
 
+    const router = useRouter()
+
+    const editFinalInspiration = (item: any) => {
+        console.log("Going to edit inspiration:", item.data.inspirationID)
+        router.push(ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + item.data.inspirationID)
+    }
+
     return (
         <>
             <div className={style.sectionHeader}>
@@ -107,7 +114,7 @@ export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
                     {sectionName}
                 </span>
             </div>
-            <PresentationGallery galleryRedux={data.inspirations} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={() => { }} />
+            <PresentationGallery galleryRedux={data.inspirations} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
         </>
     )
 }
@@ -127,12 +134,16 @@ export const PresentationGallery: React.FC<{
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
     const dispatch = useDispatch()
+    const router = useRouter()
+    const session = useSession()
+    const pathIncludesAdmin = () => {
+        return router.pathname.includes("superduperadmin1337")
+    }
 
     const {
         onHideDrawer,
         onShowDrawer,
         onSetDrawerContent,
-        onSetDrawerExtra,
         onSetDrawerSize,
         onSetDrawerTitle,
     } = useDrawerHooks()
@@ -144,7 +155,10 @@ export const PresentationGallery: React.FC<{
             <AllInspirationsGallery
                 maxSize={200}
                 inEditorText="Add to gallery"
-                inEditorCallback={(event: any) => addInspirationToColumnHelper(event, subGalleryID)}
+                inEditorCallback={session && pathIncludesAdmin() === true ?
+                    (event: any) => addInspirationToColumnHelper(event, subGalleryID) :
+                    ()=>console.log("You need to be an admin to add inspirations to the gallery")}
+                deleteCallback={() => { }}
             />
         )
         onSetDrawerSize('100vw')
@@ -242,8 +256,8 @@ export const PresentationGallery: React.FC<{
                     item={item}
                     key={index}
                     maxSize={maxSize}
-                    inEditorText={!isPublic ? inEditorText : "Awesome!"}
-                    inEditorCallback={!isPublic ? inEditorCallback : () => { }}
+                    inEditorText={!isPublic ? inEditorText : "Make own"}
+                    inEditorCallback={inEditorCallback}
                 />
             ))}
             {
