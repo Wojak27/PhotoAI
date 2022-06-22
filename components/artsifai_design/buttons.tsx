@@ -71,7 +71,6 @@ export const Button: FC<{
         className={`${style.button}`}
         disabled={props.disabled}
         style={{
-          ...style,
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),
           borderRadius: round ? (borderRadius ? borderRadius : size) : '3px',
@@ -80,6 +79,7 @@ export const Button: FC<{
           paddingRight: `${paddingHorizontal}px`,
           paddingTop: `${type.split("-")[1] === "small" ? 0 : 7}px`,
           paddingBottom: `${type.split("-")[1] === "small" ? 0 : 7}px`,
+          ...style,
         }}
         onMouseOver={() => {
           setMouseOver(true)

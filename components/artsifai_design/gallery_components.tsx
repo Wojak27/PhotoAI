@@ -41,7 +41,7 @@ const GalleryItemComponent: FC<{
           round={true}
           size={10}
         >
-          {item.buttonText ? item.buttonText : 'Make own'}
+          {'Make own'}
         </Button>
       </div>
     </div>

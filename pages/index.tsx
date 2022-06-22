@@ -83,19 +83,18 @@ const Midsection: React.FC<{}> = () => {
       <div
         style={{
           position: 'absolute',
-          top: isDesktop ? 'auto' : 'auto',
-          bottom: !isDesktop ? '-20px' : '100px',
+          top:'auto',
+          bottom: isDesktop ? '100px' :'-50px',
           zIndex: '10',
           width: "100vw",
-          height: isDesktop ? 'auto' : '100%',
+          height: 'auto',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
-          placeItems: isDesktop ? 'center' : 'end center',
+          placeItems: 'center',
           left: "50%",
           transform: "translateX(-50%)",
         }}
       >
-        {isDesktop && (
           <div
             style={{
               display: 'flex',
@@ -122,8 +121,7 @@ const Midsection: React.FC<{}> = () => {
               Create your own
             </Button>
           </div>
-        )}
-        {!isDesktop && (
+        {/* {!isDesktop && (
           <Button
             type="primary"
             onClick={() => router.push(ROUTER_PATH.GALLERY)}
@@ -132,7 +130,7 @@ const Midsection: React.FC<{}> = () => {
           >
             Create your own art
           </Button>
-        )}
+        )} */}
       </div>
       <div
         style={{
@@ -220,11 +218,13 @@ export const PresentationGallery: React.FC<{
               <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
             ))}
           </div>
-          <div className="col-xs-4 col-md-3">
+          {
+            isDesktop &&
+            <div className="col-xs-4 col-md-3">
             {thirdRow.map((item: any, index: any) => (
               <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
             ))}
-          </div>
+          </div>}
           {isDesktop && (
             <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
               {fourthRow.map((item: any, index: any) => (
