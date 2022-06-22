@@ -52,6 +52,13 @@
  width: 100%;
 }
 
+@media screen and (max-width: 768px){
+  .headerContainer::after{
+    content: none;
+  }
+  
+}
+
 
 @media screen and (max-width: 768px) {
   .midSectionContainer {
