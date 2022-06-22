@@ -141,7 +141,7 @@ const Midsection: React.FC<{}> = () => {
       >
         <SliderElementContainer
           imageURL={
-            'https://wallup.net/wp-content/uploads/2019/09/335422-architecture-room-living-room.jpg'
+            '/Living_Room.png'
           }
         />
       </div>
