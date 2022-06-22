@@ -56,6 +56,9 @@
   .headerContainer::after{
     content: none;
   }
+  .headerContainer{
+    margin-top: -100px;
+  }
   
 }
 
