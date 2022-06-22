@@ -278,7 +278,7 @@ const Canvas: FC<{}> = ({ }) => {
                     width: "100%",
                     height: "100%",
                     backgroundColor: foregroundColor,
-                    color: textColor,
+                    color: "white",
                     zIndex: 11,
                     display: selectedStyle === "color" ? "block" : "none",
                     position: "absolute",
@@ -317,7 +317,7 @@ const Canvas: FC<{}> = ({ }) => {
             >
               {
                 titleText.required &&
-                <h1 style={{ color: borderSize === -1 ? "white" : "black", fontFamily: fontFamily }}>{titleText.text}</h1>
+                <h1 style={{ color: borderSize === -1 ? "white" : "black", fontFamily: fontFamily, }}>{titleText.text}</h1>
               }
               {
                 descriptionText.required &&

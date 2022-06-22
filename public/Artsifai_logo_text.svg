@@ -1,0 +1,1365 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="450mm"
+   height="117mm"
+   viewBox="0 0 450 117"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.1.1 (3bf5ae0d25, 2021-09-20)"
+   sodipodi:docname="Artsifai_watercolor with name_frame_send flowers font_stronger colors.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.49260384"
+     inkscape:cx="602.91856"
+     inkscape:cy="24.360346"
+     inkscape:window-width="1920"
+     inkscape:window-height="986"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     showguides="false"
+     width="211mm" />
+  <defs
+     id="defs2">
+    <rect
+       x="849.78472"
+       y="37.321626"
+       width="872.75187"
+       height="401.9252"
+       id="rect232749" />
+    <rect
+       x="453.6013"
+       y="-755.0452"
+       width="938.78244"
+       height="292.83122"
+       id="rect225915" />
+    <rect
+       x="364.60358"
+       y="-433.50504"
+       width="930.16976"
+       height="358.86179"
+       id="rect216493" />
+    <linearGradient
+       id="linearGradient168139"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#082c69;stop-opacity:1;"
+         offset="0"
+         id="stop168137" />
+    </linearGradient>
+    <linearGradient
+       id="linearGradient7109"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#37588b;stop-opacity:1;"
+         offset="0"
+         id="stop7107" />
+    </linearGradient>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.1080618"
+       y="-0.05403088"
+       width="1.1115165"
+       x="-0.055758238"
+       style="color-interpolation-filters:sRGB"
+       id="filter1812">
+      <feGaussianBlur
+         stdDeviation="2.5913615"
+         result="result8"
+         id="feGaussianBlur1794" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence1796" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite1798" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix1800" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap1802" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite1804" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite1806" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite1808"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend1810" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.3591635"
+       y="-0.17958173"
+       width="1.323168"
+       x="-0.161584"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.3251224"
+       y="-0.16256118"
+       width="1.320838"
+       x="-0.16041899"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-0">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-1" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-6" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-9" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-2" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-4" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-0" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-4" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-6"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-8" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.6669013"
+       y="-0.33345064"
+       width="1.6608931"
+       x="-0.33044655"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-7">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-5" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-68" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-0" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-1" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-0" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-2" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-3" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-0"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-1" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.6669013"
+       y="-0.33345064"
+       width="1.6608931"
+       x="-0.33044655"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-7-1">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-5-8" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-68-3" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-0-4" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-1-1" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-0-2" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-2-9" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-3-5" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-0-6"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-1-1" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.6669013"
+       y="-0.33345064"
+       width="1.6608931"
+       x="-0.33044655"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-7-1-1">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-5-8-5" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-68-3-4" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-0-4-3" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-1-1-6" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-0-2-1" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-2-9-2" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-3-5-8" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-0-6-2"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-1-1-9" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.6669013"
+       y="-0.33345064"
+       width="1.6608931"
+       x="-0.33044655"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-7-2">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-5-4" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-68-0" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-0-2" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-1-5" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-0-0" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-2-3" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-3-6" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-0-8"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-1-5" />
+    </filter>
+    <filter
+       inkscape:menu="Textures"
+       inkscape:label="Watercolor"
+       inkscape:menu-tooltip="Cloudy watercolor effect"
+       height="1.6669013"
+       y="-0.33345064"
+       width="1.6608931"
+       x="-0.33044655"
+       style="color-interpolation-filters:sRGB"
+       id="filter2938-7-2-9">
+      <feGaussianBlur
+         stdDeviation="11.608943"
+         result="result8"
+         id="feGaussianBlur2920-5-4-6" />
+      <feTurbulence
+         seed="27"
+         result="result7"
+         type="fractalNoise"
+         numOctaves="5"
+         baseFrequency="0.025"
+         id="feTurbulence2922-68-0-1" />
+      <feComposite
+         in2="result8"
+         result="result6"
+         operator="over"
+         in="result7"
+         id="feComposite2924-0-2-3" />
+      <feColorMatrix
+         result="result9"
+         values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -4 "
+         id="feColorMatrix2926-1-5-9" />
+      <feDisplacementMap
+         in="result7"
+         in2="result9"
+         xChannelSelector="A"
+         yChannelSelector="A"
+         scale="45"
+         result="result4"
+         id="feDisplacementMap2928-0-0-9" />
+      <feComposite
+         in2="result4"
+         result="result2"
+         operator="in"
+         in="result8"
+         id="feComposite2930-2-3-2" />
+      <feComposite
+         result="fbSourceGraphic"
+         in="result2"
+         operator="in"
+         in2="result9"
+         id="feComposite2932-3-6-7" />
+      <feComposite
+         operator="arithmetic"
+         k2="1"
+         k1="0.5"
+         in="fbSourceGraphic"
+         in2="fbSourceGraphic"
+         result="result91"
+         id="feComposite2934-0-8-8"
+         k3="0"
+         k4="0" />
+      <feBlend
+         in="fbSourceGraphic"
+         mode="multiply"
+         in2="result91"
+         id="feBlend2936-1-5-9" />
+    </filter>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g167867"
+       transform="matrix(0.8546603,0,0,0.83485198,208.29018,-113.20278)">
+      <g
+         id="g17730"
+         transform="matrix(0.55014659,0,0,0.55395559,-103.76709,91.636629)">
+        <g
+           id="g17697"
+           transform="translate(-54.690537,-2.2787724)">
+          <g
+             id="g17633"
+             transform="translate(-134.06777,-8.7352936)">
+            <ellipse
+               style="opacity:0.759536;fill:#dddddd;fill-opacity:1;stroke-width:0.563123"
+               id="path31-9-2-6"
+               cx="69.937935"
+               cy="218.69606"
+               rx="91.530693"
+               ry="87.163048" />
+          </g>
+        </g>
+        <g
+           id="g17693"
+           transform="translate(-51.272377,-2.2787724)">
+          <g
+             id="g2918"
+             style="mix-blend-mode:normal;fill:#dadada;fill-opacity:1;filter:url(#filter2938)"
+             transform="translate(-139.38491,-9.1150894)">
+            <g
+               id="g2508"
+               transform="translate(14.052429,5.6969308)"
+               style="fill:#dadada;fill-opacity:1">
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31"
+                 cx="53.495426"
+                 cy="184.17378"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0"
+                 cx="47.094627"
+                 cy="177.74423"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-7"
+                 cx="75.959076"
+                 cy="176.60486"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-52"
+                 cx="97.987213"
+                 cy="193.69565"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-6"
+                 cx="97.987213"
+                 cy="193.69565"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-5"
+                 cx="44.436062"
+                 cy="220.66112"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-4"
+                 cx="97.607414"
+                 cy="232.05498"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-43"
+                 cx="73.680305"
+                 cy="242.68925"
+                 rx="42.157291"
+                 ry="41.777493" />
+            </g>
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-00"
+               cx="-243.69446"
+               cy="38.712147"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-00-9"
+               cx="-230.15601"
+               cy="63.046036"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-8"
+               cx="-240.98018"
+               cy="53.171341"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-7-2"
+               cx="-211.35612"
+               cy="31.143221"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-52-3"
+               cx="-199.96227"
+               cy="43.296673"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-6-0"
+               cx="-199.96227"
+               cy="43.296673"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-5-0"
+               cx="-253.51343"
+               cy="70.262138"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-4-4"
+               cx="-200.34207"
+               cy="81.655998"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3"
+               cx="-248.95589"
+               cy="84.694366"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4"
+               cx="-228.25702"
+               cy="111.65985"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7"
+               cx="-189.89771"
+               cy="100.26598"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8"
+               cx="-183.44118"
+               cy="75.959076"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2"
+               cx="-183.06139"
+               cy="58.488487"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0"
+               cx="-192.17647"
+               cy="39.498722"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4"
+               cx="-225.21867"
+               cy="23.547314"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4-4"
+               cx="-245.34782"
+               cy="29.624041"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#dadada;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4-4-5"
+               cx="-251.80435"
+               cy="45.955242"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+          </g>
+        </g>
+      </g>
+      <g
+         id="g17730-5"
+         transform="matrix(0.54964748,0,0,0.55970449,-57.215337,90.307546)"
+         style="opacity:1;fill:#082c69;fill-opacity:1">
+        <g
+           id="g17697-4"
+           transform="translate(-54.690537,-2.2787724)"
+           style="fill:#082c69;fill-opacity:1">
+          <g
+             id="g17633-7"
+             transform="translate(-134.06777,-8.7352936)"
+             style="fill:#082c69;fill-opacity:1">
+            <ellipse
+               style="opacity:0.460843;fill:#082c69;fill-opacity:1;stroke-width:0.563123"
+               id="path31-9-2-6-48"
+               cx="69.937935"
+               cy="218.69606"
+               rx="91.530693"
+               ry="87.163048" />
+          </g>
+        </g>
+        <g
+           id="g17693-3"
+           transform="translate(-51.272377,-2.2787724)"
+           style="fill:#082c69;fill-opacity:1">
+          <g
+             id="g2918-1"
+             style="mix-blend-mode:normal;fill:#082c69;fill-opacity:1;filter:url(#filter2938-7)"
+             transform="translate(-139.38491,-9.1150894)">
+            <g
+               id="g2508-6"
+               transform="translate(14.052429,5.6969308)"
+               style="fill:#082c69;fill-opacity:1">
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-1"
+                 cx="53.495426"
+                 cy="184.17378"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-25"
+                 cx="47.094627"
+                 cy="177.74423"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-7-3"
+                 cx="75.959076"
+                 cy="176.60486"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-52-1"
+                 cx="97.987213"
+                 cy="193.69565"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-6-00"
+                 cx="97.987213"
+                 cy="193.69565"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-0-5-1"
+                 cx="44.436062"
+                 cy="220.66112"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-4-9"
+                 cx="97.607414"
+                 cy="232.05498"
+                 rx="42.157291"
+                 ry="41.777493" />
+              <ellipse
+                 style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+                 id="path31-43-05"
+                 cx="73.680305"
+                 cy="242.68925"
+                 rx="42.157291"
+                 ry="41.777493" />
+            </g>
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-00-8"
+               cx="-243.69446"
+               cy="38.712147"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-00-9-1"
+               cx="-230.15601"
+               cy="63.046036"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-8-5"
+               cx="-240.98018"
+               cy="53.171341"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-7-2-8"
+               cx="-211.35612"
+               cy="31.143221"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-52-3-3"
+               cx="-199.96227"
+               cy="43.296673"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-6-0-63"
+               cx="-199.96227"
+               cy="43.296673"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-0-5-0-5"
+               cx="-253.51343"
+               cy="70.262138"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-4-4-5"
+               cx="-200.34207"
+               cy="81.655998"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-5"
+               cx="-248.95589"
+               cy="84.694366"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-2"
+               cx="-249.29251"
+               cy="111.65985"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-3"
+               cx="-176.65553"
+               cy="75.959076"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-3"
+               cx="-194.04253"
+               cy="29.825003"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4-44"
+               cx="-225.21867"
+               cy="23.547314"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="opacity:0.771084;mix-blend-mode:normal;fill:#082c69;fill-opacity:1;stroke-width:0.264583;filter:url(#filter2938-7)"
+               id="path31-43-3-4-7-8-2-0-4-44-0"
+               cx="-225.21867"
+               cy="23.547314"
+               rx="42.157291"
+               ry="41.777493"
+               transform="matrix(0,-0.55970448,0.54964748,0,-2.3044358,92.864989)" />
+            <ellipse
+               style="opacity:0.771084;mix-blend-mode:normal;fill:#082c69;fill-opacity:1;stroke-width:0.264583;filter:url(#filter2938-7-1)"
+               id="path31-43-3-4-7-8-2-0-4-44-0-9"
+               cx="-225.21867"
+               cy="23.547314"
+               rx="42.157291"
+               ry="41.777493"
+               transform="matrix(0,-0.3132691,0.30211235,0,16.652972,146.33114)" />
+            <ellipse
+               style="opacity:0.771084;mix-blend-mode:normal;fill:#082c69;fill-opacity:1;stroke-width:0.264583;filter:url(#filter2938-7-1-1)"
+               id="path31-43-3-4-7-8-2-0-4-44-0-9-4"
+               cx="-225.21867"
+               cy="23.547314"
+               rx="42.157291"
+               ry="41.777493"
+               transform="matrix(0,-0.17533812,0.16605529,0,19.16577,190.96706)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4-4-2"
+               cx="-245.34782"
+               cy="29.624041"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="fill:#082c69;fill-opacity:1;stroke-width:0.264583"
+               id="path31-43-3-4-7-8-2-0-4-4-5-6"
+               cx="-257.91144"
+               cy="45.955242"
+               rx="42.157291"
+               ry="41.777493"
+               transform="rotate(-90)" />
+            <ellipse
+               style="opacity:0.771084;mix-blend-mode:normal;fill:#082c69;fill-opacity:1;stroke-width:0.264583;filter:url(#filter2938-7-2)"
+               id="path31-43-3-4-7-8-2-0-4-4-5-6-3-4"
+               cx="-257.91144"
+               cy="45.955242"
+               rx="42.157291"
+               ry="41.777493"
+               transform="matrix(0,-0.3132691,0.30211235,0,12.647183,133.37526)" />
+            <ellipse
+               style="opacity:0.771084;mix-blend-mode:normal;fill:#082c69;fill-opacity:1;stroke-width:0.264583;filter:url(#filter2938-7-2-9)"
+               id="path31-43-3-4-7-8-2-0-4-4-5-6-3-4-2"
+               cx="-257.91144"
+               cy="45.955242"
+               rx="42.157291"
+               ry="41.777493"
+               transform="matrix(0,-0.17533812,0.16605529,0,-13.57634,174.37775)" />
+          </g>
+        </g>
+      </g>
+    </g>
+    <rect
+       style="opacity:0.762048;fill:#000000;fill-opacity:0;stroke:#000000;stroke-width:3.80996;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:normal"
+       id="rect168131"
+       width="444.509"
+       height="113.49143"
+       x="2.3099134"
+       y="2.203609" />
+    <rect
+       style="opacity:0.762048;fill:none;fill-opacity:1;stroke:#c2c2c2;stroke-width:4.64291;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0.976471;paint-order:normal"
+       id="rect168131-0"
+       width="436.22397"
+       height="105.09943"
+       x="6.448885"
+       y="6.4646373" />
+    <circle
+       id="path204497"
+       style="fill:#000000;stroke:#c2c2c2;stroke-width:0.264583"
+       cx="366.88235"
+       cy="43.676468"
+       r="0.50190043" />
+    <circle
+       id="path204499"
+       style="fill:#000000;stroke:#c2c2c2;stroke-width:0.264583"
+       cx="366.88235"
+       cy="43.676468"
+       r="0.50190043" />
+    <text
+       xml:space="preserve"
+       transform="matrix(1.9607288,0,0,2.1877974,-677.09243,1668.9524)"
+       id="text225913"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:34.0658px;line-height:1.25;font-family:'Send Flowers';-inkscape-font-specification:'Send Flowers, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;white-space:pre;shape-inside:url(#rect225915);fill:#000000;fill-opacity:1;stroke:none"><tspan
+         x="453.60156"
+         y="-725.71941"
+         id="tspan3693">Artsifai</tspan></text>
+    <text
+       xml:space="preserve"
+       transform="scale(0.26458333)"
+       id="text232747"
+       style="fill:black;fill-opacity:1;line-height:1.25;stroke:none;font-family:sans-serif;font-style:normal;font-weight:normal;font-size:40px;white-space:pre;shape-inside:url(#rect232749)" />
+    <g
+       id="g116221"
+       transform="matrix(0.85543633,0,0,0.82627695,273.74046,-156.01115)"
+       style="fill:#35568b;fill-opacity:0.460838">
+      <g
+         id="g117306"
+         transform="translate(-17.090793,65.324808)"
+         style="fill:#35568b;fill-opacity:0.460838">
+        <g
+           id="g17697-0"
+           transform="matrix(0,0.54964748,-0.55970449,0,-15.706128,231.14944)"
+           style="opacity:0.762048;fill:#35568b;fill-opacity:0.460838">
+          <g
+             id="g17633-3"
+             transform="translate(-134.06777,-8.7352936)"
+             style="fill:#35568b;fill-opacity:0.460838">
+            <ellipse
+               style="opacity:1;fill:#35568b;fill-opacity:0.460838;stroke-width:0.563123"
+               id="path31-9-2-6-4"
+               cx="69.937935"
+               cy="218.69606"
+               rx="91.530693"
+               ry="87.163048" />
+          </g>
+        </g>
+        <g
+           id="g2918-6"
+           style="opacity:0.481928;mix-blend-mode:normal;fill:#35568b;fill-opacity:0.460838;filter:url(#filter2938-0)"
+           transform="matrix(0,0.54964748,-0.55970449,0,-6.4266265,156.79546)">
+          <g
+             id="g2508-4"
+             transform="translate(14.052429,5.6969308)"
+             style="fill:#35568b;fill-opacity:0.460838">
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-02"
+               cx="53.495426"
+               cy="184.17378"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-0-2"
+               cx="47.094627"
+               cy="177.74423"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-0-7-0"
+               cx="75.959076"
+               cy="176.60486"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-0-52-8"
+               cx="97.987213"
+               cy="193.69565"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-0-6-8"
+               cx="97.987213"
+               cy="193.69565"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-0-5-7"
+               cx="44.436062"
+               cy="220.66112"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-4-0"
+               cx="97.607414"
+               cy="232.05498"
+               rx="42.157291"
+               ry="41.777493" />
+            <ellipse
+               style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+               id="path31-43-0"
+               cx="73.680305"
+               cy="242.68925"
+               rx="42.157291"
+               ry="41.777493" />
+          </g>
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-00-0"
+             cx="-243.69446"
+             cy="38.712147"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-00-9-7"
+             cx="-230.15601"
+             cy="63.046036"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-0-8-2"
+             cx="-240.98018"
+             cy="53.171341"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-0-7-2-0"
+             cx="-211.35612"
+             cy="31.143221"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-0-52-3-1"
+             cx="-199.96227"
+             cy="43.296673"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-0-6-0-6"
+             cx="-199.96227"
+             cy="43.296673"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-0-5-0-2"
+             cx="-253.51343"
+             cy="70.262138"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-4-4-4"
+             cx="-200.34207"
+             cy="81.655998"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-6"
+             cx="-248.95589"
+             cy="84.694366"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-9"
+             cx="-246.96989"
+             cy="111.65985"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-5"
+             cx="-210.52985"
+             cy="100.26598"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-0"
+             cx="-174.32465"
+             cy="74.004692"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-2-3"
+             cx="-256.47345"
+             cy="103.92797"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-2-0-8"
+             cx="-195.05537"
+             cy="31.192579"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-2-0-4-8"
+             cx="-225.21867"
+             cy="23.547314"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-2-0-4-4-1"
+             cx="-238.15056"
+             cy="22.295092"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+          <ellipse
+             style="fill:#35568b;fill-opacity:0.460838;stroke-width:0.264583"
+             id="path31-43-3-4-7-8-2-0-4-4-5-8"
+             cx="-261.4007"
+             cy="45.955242"
+             rx="42.157291"
+             ry="41.777493"
+             transform="rotate(-90)" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

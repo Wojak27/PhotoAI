@@ -403,7 +403,7 @@ export const PresentationGallery: React.FC<{
     return (
       <div
         className={styles.galleryContainer}
-        style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
+        style={{ paddingRight: '5vw', paddingLeft: '5vw', width:"100%" }}
       >
         {
           !isPublic &&

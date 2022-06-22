@@ -85,8 +85,8 @@ export default function Navbar() {
           }}
           onClick={() => router.push(ROUTER_PATH.HOME)}
         >
-          <img src="/logo_resized.png" height={40} width={70} />
-          {isDesktop && <span>Artsifai</span>}
+          <img src="/Artsifai_logo.svg" height={45} width={60} />
+          {isDesktop && <span  style={{fontFamily:"SendFlowers", color:"black"}}>Artsifai</span>}
         </div>
         <div className={style.navbarRight}>
           <Cart

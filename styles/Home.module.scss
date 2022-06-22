@@ -224,7 +224,16 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding-top:40px
+  padding-top:40px;
+  padding-left:100px;
+  padding-right:100px;
+}
+
+@media screen and (max-width: 768px)  {
+  .galleryRow{
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
 
 @media screen and (max-width: 768px) {

@@ -112,11 +112,11 @@ export default function EditorPage({
     console.log("Init editor settings: ", fromCookie, firebaseInitialState)
     initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
     console.log("flom cookie:"+fromCookie, "isInspiration:",isInspiration)
-    if (fromCookie && !isInspiration) {
+    if (fromCookie && (!isInspiration && session)) {
       getOrigImageFromID()
       return
     }
-    if (isInspiration){
+    if (isInspiration && !session){
       return
     }
     dispatch({
