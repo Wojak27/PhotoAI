@@ -14,7 +14,7 @@ import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import cssText from '@styles/TheBird.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-import { GenericFunctionType } from '@/types/componentTypes'
+import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { handleImageDrop } from '@redux/editor.thunk'
 
 interface ImageProps {
@@ -24,7 +24,7 @@ interface ImageProps {
 const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const dispatch = useDispatch()
   let isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
@@ -69,7 +69,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
     <div
       className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
       style={{
-        margin: `${borderSize !== -1 ? canvasUnit * canvasMargin : 0}px`,
+        margin: `${borderSize !== -1 && (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped )? canvasUnit * canvasMargin : 0}px`,
       }}
       ref={containerRef}
     >
@@ -77,7 +77,11 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
         <div
           className={`${css.imageContainer}`}
           style={{
-            backgroundColor: !fileDropped ? 'rgb(195, 131, 103)' : 'none',
+            backgroundColor: !fileDropped && !editorState?.FIREBASE_STATE?.thumbnail ? 'rgb(195, 131, 103)' : 'white',
+            backgroundImage: editorState?.FIREBASE_STATE?.thumbnail ? `url(${editorState?.FIREBASE_STATE?.thumbnail})` : "none",
+            backgroundPosition: "center",
+            backgroundRepeat: " no-repeat",
+            backgroundSize: "cover",
           }}
           onMouseEnter={onDragEnter}
           onMouseLeave={onMouseLeave}
@@ -163,9 +167,13 @@ const DropArea: FC<DropAreaProps> = ({
   onDragEnter,
   onInputChange,
 }) => {
+  const editorState:EditorStateType = useSelector((state:any)=>state.editor.editorState)
   return (
     <div
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
+      style={{
+        backgroundColor: editorState.FIREBASE_STATE.thumbnail && "rgba(0,0,0,0.5)"
+      }}
       onDrop={onImageDrop}
       onDragOver={(e: any) => e.preventDefault()}
       onDragEnter={onDragEnter}

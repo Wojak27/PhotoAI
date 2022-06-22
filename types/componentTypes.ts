@@ -63,6 +63,7 @@ export type EditorStateType = {
   hooks: {
     modalHooks: ModalHooksType | undefined
   }
+  thumbnail?:string
 }
 
 export type ImageCallbacks = {
