@@ -172,7 +172,7 @@ const DropArea: FC<DropAreaProps> = ({
     <div
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
       style={{
-        backgroundColor: editorState.FIREBASE_STATE.thumbnail && "rgba(0,0,0,0.5)"
+        backgroundColor: editorState?.FIREBASE_STATE?.thumbnail && dragEnter ? "rgba(0,0,0,0.3)": "rgba(0,0,0,0.5)"
       }}
       onDrop={onImageDrop}
       onDragOver={(e: any) => e.preventDefault()}

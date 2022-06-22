@@ -42,10 +42,10 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-        <MaxWidth1500px props={{color:'#F4F3EE'}}>
+        <MaxWidth1000px props={{ color: '#F4F3EE' }}>
           <Midsection />
-        </MaxWidth1500px>
-        <MaxWidth1500px>
+        </MaxWidth1000px>
+        <MaxWidth1000px>
           <TextSection
             text={
               'Truly customized wall art in trendy styles, find your favorites!'
@@ -53,7 +53,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
             backgroundColor={'blue'}
             color={'white'}
           />
-        </MaxWidth1500px>
+        </MaxWidth1000px>
         <PresentationGallery {...props} />
         <MaxWidth1000px>
           <MissionTexts />
@@ -82,17 +82,15 @@ const Midsection: React.FC<{}> = () => {
       <div
         style={{
           position: 'absolute',
-          top: isDesktop ? '0px' : 'auto',
-          bottom: !isDesktop ? '-20px' : 'auto',
+          top: isDesktop ? 'auto' : 'auto',
+          bottom: !isDesktop ? '-20px' : '100px',
           right: '0px',
+          left: "0px",
           zIndex: '10',
-          width: isDesktop ? '50%' : '100%',
-          height: isDesktop ? '40%' : '100%',
+          width: isDesktop ? '100%' : '100%',
+          height: isDesktop ? 'auto' : '100%',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
-          alignContent: 'center',
-          justifyContent: 'center',
-          display: 'grid',
           placeItems: isDesktop ? 'center' : 'end center',
         }}
       >
@@ -105,10 +103,12 @@ const Midsection: React.FC<{}> = () => {
               fontSize: '30px',
               alignItems: 'center',
               gap: '30px',
-              // backgroundColor: 'rgba(255,255,255,0.8)',
+              backgroundColor: 'rgba(255,255,255,0.8)',
               padding: '20px',
+              width:"100%",
               // backdropFilter: 'blur(10)',
               borderRadius: '7px',
+              // filter: "blur(4px)"
               // border: "10px solid rgba(100,0,0,1)",
             }}
           >
@@ -143,7 +143,7 @@ const Midsection: React.FC<{}> = () => {
       >
         <SliderElementContainer
           imageURL={
-            '/Living_Room2.jpg'
+            '/proper_background.png'
           }
         />
       </div>
@@ -198,7 +198,7 @@ export const PresentationGallery: React.FC<{
       <div
         className={styles.galleryContainer}
         style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
-        
+
       >
         <div
           style={{
