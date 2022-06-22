@@ -45,13 +45,15 @@ export const CheckboxHorizontal: FC<{
   )
 }
 
-export const MaxWidth1500px: FC<{ children?: any; props?: any }> = ({
+export const MaxWidth1500px: FC<{ children?: any; props?: any , color?:string}> = ({
   children,
   props,
 }) => {
   return (
-    <div className={styles.maxWidth1500px} {...props}>
-      {children}
+    <div style={{ width: "100%", backgroundColor: props?.color ? props.color : "white", display:"inherit", justifyContent:"center" }}>
+      <div className={styles.maxWidth1500px} {...props}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -61,7 +63,7 @@ export const MaxWidth1000px: FC<{ children?: any; props?: any }> = ({
   props,
 }) => {
   return (
-    <div className={styles.maxWidth1500px} {...props} style={{width:"1000px"}}>
+    <div className={styles.maxWidth1500px} {...props} style={{ width: "1000px" }}>
       {children}
     </div>
   )

@@ -42,8 +42,10 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-        <MaxWidth1500px>
+        <MaxWidth1500px props={{color:'#F4F3EE'}}>
           <Midsection />
+        </MaxWidth1500px>
+        <MaxWidth1500px>
           <TextSection
             text={
               'Truly customized wall art in trendy styles, find your favorites!'
