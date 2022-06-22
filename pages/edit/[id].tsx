@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, query, collection, getDocs } from 'firebase/firestore'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -21,8 +21,70 @@ const Editor: NextPage<EditorProps> = (props) => {
   )
 }
 
-export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const { id, projectID, locale } = context.query
+const getInspirationPaths = async () => {
+  const q = query(
+    collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
+  )
+
+  const inspirationPaths: any[] = []
+  const querySnapshot = await getDocs(q)
+  querySnapshot.forEach((doc: any) => {
+    // doc.data() is never undefined for query doc snapshots
+    inspirationPaths.push({
+      params: {
+        id: "projectID="+doc.id,
+        locale: "de"
+      }
+    })
+    inspirationPaths.push({
+      params: {
+        id: "projectID="+doc.id,
+        locale: "se"
+      }
+    })
+    inspirationPaths.push({
+      params: {
+        id: "projectID="+doc.id,
+        locale: "en"
+      }
+    })
+    inspirationPaths.push({
+      params: {
+        id: "projectID="+doc.id,
+        locale: ""
+      }
+    })
+    inspirationPaths.push({
+      params: {
+        id: "bg"
+      }
+    })
+    console.log("Type of:", typeof ("projectID=" + doc.id))
+
+  })
+
+  console.log("inspiration Paths: " + inspirationPaths)
+  return inspirationPaths
+}
+
+export async function getStaticPaths({ locales }:any) {
+  const paths = await getInspirationPaths();
+  return {
+    paths: paths,
+    fallback: true,
+  };
+}
+
+export async function getStaticProps(context: any) {
+  const { locale } = context
+  console.log("context:", context)
+  const id = context.params.id
+  console.log("ID:", id)
+  let projectID = "";
+  if(id?.includes("projectID")){
+    projectID = (id as string).split("=")[1]
+  }
+  console.log("id:", id, "projectID", projectID)
   createFirebaseApp()
 
   let docRef: any = null
@@ -31,8 +93,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     // project exists, get it from firestore
     docRef = doc(
       getDB(),
-      projectID.includes('inspiration')? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION : 
-      FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+      projectID.includes('inspiration') ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION :
+        FIREBASE_PATH.USER_PROJECTS_COLLECTION,
       projectID as string
     )
   } else {
@@ -78,11 +140,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       editorSettings: docSnap.data(),
       fromCookie: projectID ? projectID : false,
+      isInspiration: projectID.includes("inspiration"),
       mode: projectID
         ? (projectID as string).split('_')[1]
         : (id as EditorMode),
       loc,
     }, // will be passed to the page component as props
+    revalidate: 60,
   }
 }
 

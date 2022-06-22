@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  EditorMode,
-  EditorStateRefsType,
   EditorStateType,
-  ImageCallbacks,
-  ImagePainterCallbacks,
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
 import ImageEditor from './image_editor/image_editor'
@@ -30,6 +26,7 @@ import { HiMinus } from 'react-icons/hi'
 import { deleteCurrentProject } from '@redux/editor.thunk'
 import { useRouter } from 'next/router'
 import { useModalHooks } from '@providers/modal_provider'
+import { SLIDER_COLOR } from '@constants/projectConstants'
 
 interface EditorProps {
   print?: boolean
@@ -58,7 +55,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isDesktop = useIsEditorDesktop(editorState, print)
   const session: SessionType = useSession()
 
-  const sliderColor = 'rgb(0, 149, 255)'
   const { width, height } = useWindowSize()
 
   const canvasStyle = {
@@ -282,7 +278,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         }}
                         backgroundColor={
                           editorState.canvasState.isMovingActive
-                            ? sliderColor
+                            ? SLIDER_COLOR
                             : ''
                         }
                         size={40}

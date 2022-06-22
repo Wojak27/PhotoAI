@@ -7,10 +7,12 @@ import { ACTIONS_EDITOR } from '@redux/types'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { FaMagic } from 'react-icons/fa'
 import Canvas from './canvas/canvas'
+import { GoCloudUpload } from 'react-icons/go'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
+import cssText from '@styles/TheBird.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { GenericFunctionType } from '@/types/componentTypes'
 import { handleImageDrop } from '@redux/editor.thunk'
@@ -65,7 +67,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
 
   return (
     <div
-      className={`${styles.canvasImage} ${fileDropped && styles.active}`}
+      className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
       style={{
         margin: `${borderSize !== -1 ? canvasUnit * canvasMargin : 0}px`,
       }}
@@ -98,6 +100,22 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           {containerRef.current && <Canvas />}
         </div>
       )}
+      {/* {true &&
+      <div className={`${styles.loading} ${styles.hover} ${styles.overlay}`}>
+          {' '}
+          <span
+            className={`${styles.loadingText} ${ styles.hover} ${styles.overlay}`}
+          >
+            {true ? (
+              <div style={{display:"flex"}}>
+                 <GoCloudUpload size={20}/> Drop you own image
+              </div>
+            ) : (
+              <>Done!</>
+            )}
+          </span>
+        </div>
+      } */}
       {fileDropped && !isPrint && isLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {' '}

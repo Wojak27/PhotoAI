@@ -97,6 +97,7 @@ export type EditorProps = {
   mode: EditorMode
   messages: any
   inspirationCreator: boolean | undefined
+  isInspiration?:boolean
 }
 
 export type PropertiesCallbacksType = {

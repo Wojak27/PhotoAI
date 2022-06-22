@@ -104,7 +104,9 @@ export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
 
     const editFinalInspiration = (item: any) => {
         console.log("Going to edit inspiration:", item.data.inspirationID)
-        router.push(ROUTER_PATH.SAVED_CREATOR + "?projectID=" + item.data.inspirationID)
+        router.push(
+            // (router.locale?"/"+router.locale : "")+
+             ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
     }
 
     return (

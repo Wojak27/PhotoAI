@@ -44,9 +44,9 @@ export default function EditorPage({
   editorSettings: firebaseInitialState,
   fromCookie,
   messages,
+  isInspiration,
   mode,
 }: EditorProps) {
-  const router = useRouter()
   const {
     register,
     handleSubmit,
