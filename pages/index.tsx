@@ -82,10 +82,10 @@ const Midsection: React.FC<{}> = () => {
           position: 'absolute',
           top: isDesktop ? '0px' : 'auto',
           bottom: !isDesktop ? '-20px' : 'auto',
-          left: '0px',
+          right: '0px',
           zIndex: '10',
           width: isDesktop ? '50%' : '100%',
-          height: isDesktop ? '80%' : '100%',
+          height: isDesktop ? '40%' : '100%',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
           alignContent: 'center',
@@ -103,9 +103,9 @@ const Midsection: React.FC<{}> = () => {
               fontSize: '30px',
               alignItems: 'center',
               gap: '30px',
-              backgroundColor: 'rgba(255,255,255,0.8)',
+              // backgroundColor: 'rgba(255,255,255,0.8)',
               padding: '20px',
-              backdropFilter: 'blur(10)',
+              // backdropFilter: 'blur(10)',
               borderRadius: '7px',
               // border: "10px solid rgba(100,0,0,1)",
             }}
@@ -141,7 +141,7 @@ const Midsection: React.FC<{}> = () => {
       >
         <SliderElementContainer
           imageURL={
-            '/Living_Room.png'
+            '/Living_Room2.jpg'
           }
         />
       </div>
@@ -196,6 +196,7 @@ export const PresentationGallery: React.FC<{
       <div
         className={styles.galleryContainer}
         style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
+        
       >
         <div
           style={{
