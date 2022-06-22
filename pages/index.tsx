@@ -104,9 +104,9 @@ const Midsection: React.FC<{}> = () => {
               fontSize: '30px',
               alignItems: 'center',
               gap: '30px',
-              backgroundColor: 'rgba(255,255,255,0.8)',
+              backgroundColor: 'rgba(255,255,255,0.7',
               padding: '20px',
-              // backdropFilter: 'blur(10)',
+              backdropFilter: 'blur(7px)',
               // borderRadius: '7px',
               // filter: "blur(4px)"
               // border: "10px solid rgba(100,0,0,1)",
