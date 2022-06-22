@@ -31,7 +31,27 @@
 .slideImage {
   position: 'absolute';
   bottom: '0';
+  object-fit: cover;
+  box-shadow: 0 0 8px 8px white inset;
 }
+
+.headerContainer{
+  padding-top: 150px;
+  margin-top: -100px;
+  box-sizing: content-box;
+}
+
+.headerContainer::after
+{
+ box-shadow: 0px 120px 100px 100px #F4F3E0 inset;
+ content: '';
+ display: block;
+ height: 100%;
+ position: absolute;
+ top: 0;
+ width: 100%;
+}
+
 
 @media screen and (max-width: 768px) {
   .midSectionContainer {

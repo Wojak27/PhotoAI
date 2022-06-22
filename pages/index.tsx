@@ -42,7 +42,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-        <MaxWidth1000px props={{ color: '#F4F3EE' }}>
+        <MaxWidth1000px color={'#F4F3E0' }>
           <Midsection />
         </MaxWidth1000px>
         <MaxWidth1000px>
@@ -78,20 +78,21 @@ const Midsection: React.FC<{}> = () => {
         alignContent: 'center',
         justifyContent: 'center',
       }}
+      className={styles.headerContainer}
     >
       <div
         style={{
           position: 'absolute',
           top: isDesktop ? 'auto' : 'auto',
           bottom: !isDesktop ? '-20px' : '100px',
-          right: '0px',
-          left: "0px",
           zIndex: '10',
-          width: isDesktop ? '100%' : '100%',
+          width: "100vw",
           height: isDesktop ? 'auto' : '100%',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
           placeItems: isDesktop ? 'center' : 'end center',
+          left: "50%",
+          transform: "translateX(-50%)",
         }}
       >
         {isDesktop && (
@@ -105,9 +106,8 @@ const Midsection: React.FC<{}> = () => {
               gap: '30px',
               backgroundColor: 'rgba(255,255,255,0.8)',
               padding: '20px',
-              width:"100%",
               // backdropFilter: 'blur(10)',
-              borderRadius: '7px',
+              // borderRadius: '7px',
               // filter: "blur(4px)"
               // border: "10px solid rgba(100,0,0,1)",
             }}
