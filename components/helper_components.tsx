@@ -56,6 +56,17 @@ export const MaxWidth1500px: FC<{ children?: any; props?: any }> = ({
   )
 }
 
+export const MaxWidth1000px: FC<{ children?: any; props?: any }> = ({
+  children,
+  props,
+}) => {
+  return (
+    <div className={styles.maxWidth1500px} {...props} style={{width:"1000px"}}>
+      {children}
+    </div>
+  )
+}
+
 export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContentHorizontal}>{children}</div>
 }

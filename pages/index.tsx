@@ -8,12 +8,15 @@ import { useRouter } from 'next/router'
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
-import { MaxWidth1500px } from '@components/helper_components'
+import { MaxWidth1000px, MaxWidth1500px } from '@components/helper_components'
 
 // Styles
 import styles from '@styles/Home.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { doc, DocumentData, DocumentReference, DocumentSnapshot, getDoc } from 'firebase/firestore'
+import { RiPlantLine } from "react-icons/ri"
+import { FiTruck } from "react-icons/fi"
+import { BsGlobe } from "react-icons/bs"
 
 export type LandingPageProps = {
   firstRow: any
@@ -50,9 +53,9 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           />
         </MaxWidth1500px>
         <PresentationGallery {...props} />
-        <MaxWidth1500px>
+        <MaxWidth1000px>
           <MissionTexts />
-        </MaxWidth1500px>
+        </MaxWidth1000px>
       </main>
     </div>
   )
@@ -293,7 +296,7 @@ const MissionTexts: FC<{}> = () => {
       <div className={styles.missionItem}>
         <img
           src={
-            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+            '/pic1.png'
           }
           object-fit="cover"
           className={styles.gridImg}
@@ -301,15 +304,32 @@ const MissionTexts: FC<{}> = () => {
         />
       </div>
       <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        oasijkndf
+        <h2>
+          Our Story
+        </h2>
+        <br />
+        <br />
+        <span>
+          We love to turn photos of special moments into art – as gifts for loved ones and to cherish them in our own home. We built Artsifai to give everyone an easy tool to create truly personal wall art from your photos – for yourself or as a thoughtful gift to someone special.
+        </span>
       </div>
       <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        oasijkndf
+        <h2>
+          How it works
+        </h2>
+        <br />
+        <br />
+        <span>
+          Our tool uses the power of AI to create unique art pieces from your photos in your favorite style and let’s you print them with the click of a button.
+
+          The best memories are often captured in imperfect snapshots – but don’t worry, our tool is here to help you make the absolute best of them.
+
+        </span>
       </div>
       <div className={styles.missionItem}>
         <img
           src={
-            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+            '/pic2.png'
           }
           object-fit="cover"
           className={styles.gridImg}
@@ -319,7 +339,7 @@ const MissionTexts: FC<{}> = () => {
       <div className={styles.missionItem}>
         <img
           src={
-            'https://cdn.pixabay.com/photo/2022/02/11/04/46/darter-7006544_960_720.jpg'
+            '/pic3.png'
           }
           object-fit="cover"
           className={styles.gridImg}
@@ -327,12 +347,68 @@ const MissionTexts: FC<{}> = () => {
         />
       </div>
       <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        oasijkndf
+        <h2>
+          Sustainability
+        </h2>
+        <br />
+        <br />
+        <span>
+          Our mission is to bring joy and connect people through truly personal art. We strongly believe this joy should be shared with everyone, which is why 10% of every sale go directly to [social project].
+
+          We work hard to minimize the footprint of our products as much as possible and offset the remainder through conservation projects of the highest possible certification quality.
+
+          Read more on our sustainability page.
+
+        </span>
       </div>
       <div
         className={`${styles.missionItem} ${styles.blue} ${styles.text} ${styles.wide}`}
+        style={{ placeContent: "center", width: "100%" }}
       >
-        oasijkndf
+        <div style={{
+          display: "flex",
+          justifyContent: "space-evenly",
+          gap: "120px",
+          width: "100%",
+          flexWrap: "wrap"
+        }}>
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: 'center',
+            gap: "35px"
+          }}>
+            <RiPlantLine size={50} />
+            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+              Fully climate compensated production and shipping, read more here
+            </i>
+          </div>
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: 'center',
+            gap: "35px"
+          }}>
+            <FiTruck size={50} />
+            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+              Always free shipping
+
+            </i>
+          </div>
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: 'center',
+            gap: "35px"
+          }}>
+            <BsGlobe size={50} />
+            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+              Designed in Sweden, printed by one of our partners closes to you
+            </i>
+          </div>
+
+        </div>
+
       </div>
     </div>
   )
