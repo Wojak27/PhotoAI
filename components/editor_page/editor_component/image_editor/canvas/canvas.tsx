@@ -158,7 +158,9 @@ const Canvas: FC<{}> = ({ }) => {
       const imgAspectRatio = imgWidth / imgHeight
       console.log("imgAspectRatio", imgAspectRatio)
       if (imgAspectRatio > 1 && onLoad && !isImageLoaded) {
+        console.log("Image loaded")
         canvasCallbacks.onCanvasRotate()
+        setIsImageLoaded(true)
       }
       console.log("imgAspectRatio", imgAspectRatio, "canvasAspectRatio", canvasAspectRatio)
       const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
@@ -172,7 +174,6 @@ const Canvas: FC<{}> = ({ }) => {
         canvasCallbacks.onImageResize(scale)
         // setIsLoading(false)
       }
-      setIsImageLoaded(true)
     }
   }
 

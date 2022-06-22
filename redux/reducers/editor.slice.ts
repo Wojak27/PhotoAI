@@ -94,7 +94,7 @@ export default function editorReducer(state = initialState, action: any) {
           ...state.editorState,
           canvasState: {
             ...state.editorState.canvasState,
-            imageDropped: action.payload.fromCookie ? true : false,
+            imageDropped: action.payload.fromCookie && !action.payload.isInspiration ? true : false,
           },
           hooks: {
             ...state.editorState.hooks,
@@ -423,6 +423,7 @@ export const initEditorSettings = (
     type: ACTIONS_EDITOR.INIT_EDITOR,
     payload: {
       fromCookie: fromCookie,
+      isInspiration: fromCookie ? (fromCookie as string).includes("inspiration") : false,
       firebaseState: firebaseState,
       modalHooks: modalHooks,
     },

@@ -55,7 +55,7 @@ export default function EditorPage({
   } = useForm()
 
   const editorState = useSelector((state: any) => state.editor.editorState)
-  const isImageDropped: boolean = useSelector((state: any) => state.editor.editorState.canvasState.isImageDropped) || true
+  const isImageDropped: boolean = useSelector((state: any) => state.editor.editorState.canvasState.imageDropped || true)
   const isProjectSaved: boolean = useSelector((state: any) => state.editor.pageState.saved)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
@@ -111,8 +111,12 @@ export default function EditorPage({
   useEffect(() => {
     console.log("Init editor settings: ", fromCookie, firebaseInitialState)
     initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
-    if (fromCookie) {
+    console.log("flom cookie:"+fromCookie, "isInspiration:",isInspiration)
+    if (fromCookie && !isInspiration) {
       getOrigImageFromID()
+      return
+    }
+    if (isInspiration){
       return
     }
     dispatch({
