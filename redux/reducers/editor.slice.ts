@@ -37,7 +37,7 @@ const initialState: EditorReducerStateType = {
 
     projectID: '',
     canvasState: {
-      isLoading: false,
+      isLoading: true,
       imageDropped: false,
       windowRatio: 1,
       isMoving: false,

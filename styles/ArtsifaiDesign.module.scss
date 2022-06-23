@@ -97,7 +97,7 @@
     font-size: 20px;
     transition: linear 0.3s;
     font-family: $fancy-font;
-    z-index: 10;
+    z-index: 1;
   }
   &:hover::before {
     opacity: 1;

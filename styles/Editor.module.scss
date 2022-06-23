@@ -93,7 +93,7 @@ $menu-component-min-height: 40px;
   font-size: 14px;
   transition: ease-in-out 0.5s;
   box-shadow: 0px 20px 25px 1px rgb(0 0 0 / 41%);
-    z-index: 2;
+  z-index: 2;
 }
 
 .propertiesContainer.active,
@@ -125,7 +125,7 @@ $menu-component-min-height: 40px;
   width: 100%;
   background-color: rgb(255, 255, 255);
   font-size: 14px;
-  color:white;
+  color: white;
 
 }
 
@@ -203,7 +203,7 @@ $menu-component-min-height: 40px;
   width: 100%;
   font-size: 14px;
   padding: 0 2vw;
-  color:white !important;
+  color: white !important;
 }
 
 .listContainer {
@@ -733,9 +733,11 @@ div.textsContainer {
     background-repeat: no-repeat;
     background-size: 50% 50%, 50% 50%;
     background-position: 0 0, 100% 0, 100% 100%, 0 100%;
-    background-image: linear-gradient(#399953, #399953),
-      linear-gradient(#000, #ffb700), linear-gradient(#d53e33, #d53e33),
-      linear-gradient(#377af5, #377af5);
+    background-image:
+      linear-gradient(#630f7c, #a235c4),
+      linear-gradient(#630f7c,#c589d8),
+      linear-gradient(#c589d8, #ffffff),
+      linear-gradient(#a235c4, #ffffff);
     animation: rotate 1.3s ease-in-out infinite;
   }
 
@@ -744,9 +746,6 @@ div.textsContainer {
     content: '';
     position: absolute;
     z-index: -1;
-    background: white;
-    left: 6px;
-    top: 6px;
   }
 }
 

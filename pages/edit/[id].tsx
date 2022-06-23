@@ -32,25 +32,25 @@ const getInspirationPaths = async () => {
     // doc.data() is never undefined for query doc snapshots
     inspirationPaths.push({
       params: {
-        id: "projectID="+doc.id,
+        id: "projectID=" + doc.id,
         locale: "de"
       }
     })
     inspirationPaths.push({
       params: {
-        id: "projectID="+doc.id,
+        id: "projectID=" + doc.id,
         locale: "se"
       }
     })
     inspirationPaths.push({
       params: {
-        id: "projectID="+doc.id,
+        id: "projectID=" + doc.id,
         locale: "en"
       }
     })
     inspirationPaths.push({
       params: {
-        id: "projectID="+doc.id,
+        id: "projectID=" + doc.id,
         locale: ""
       }
     })
@@ -67,7 +67,7 @@ const getInspirationPaths = async () => {
   return inspirationPaths
 }
 
-export async function getStaticPaths({ locales }:any) {
+export async function getStaticPaths({ locales }: any) {
   const paths = await getInspirationPaths();
   return {
     paths: paths,
@@ -81,7 +81,7 @@ export async function getStaticProps(context: any) {
   const id = context.params.id
   console.log("ID:", id)
   let projectID = "";
-  if(id?.includes("projectID")){
+  if (id?.includes("projectID")) {
     projectID = (id as string).split("=")[1]
   }
   console.log("id:", id, "projectID", projectID)
@@ -134,16 +134,43 @@ export async function getStaticProps(context: any) {
       notFound: true,
     }
   }
+
   const loc = messages.data()
+
+  const editorSettings: any = {
+    ...docSnap.data() as any,
+    style: {
+      ...(docSnap.data() as any).style,
+      options: {
+        ...(docSnap.data() as any).style?.options,
+        [(docSnap.data() as any).style?.selected]: {
+          ...(docSnap.data() as any).style?.options[(docSnap.data() as any).style?.selected],
+          value: "",
+        },
+      },
+      
+    },
+    segmentation: {
+      ...(docSnap.data() as any).segmentation,
+      options: {
+        ...(docSnap.data() as any).segmentation?.options,
+        [(docSnap.data() as any).segmentation?.selected]: {
+          ...(docSnap.data() as any).segmentation?.options[(docSnap.data() as any).segmentation?.selected],
+          value: "",
+        }
+
+      }
+
+    }
+
+  }
 
   return {
     props: {
-      editorSettings: docSnap.data(),
+      editorSettings: editorSettings,
       fromCookie: projectID ? projectID : false,
       isInspiration: projectID.includes("inspiration"),
-      mode: projectID
-        ? (projectID as string).split('_')[1]
-        : (id as EditorMode),
+      mode: 'bg',
       loc,
     }, // will be passed to the page component as props
     revalidate: 60,

@@ -104,22 +104,6 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           {containerRef.current && <Canvas />}
         </div>
       )}
-      {/* {true &&
-      <div className={`${styles.loading} ${styles.hover} ${styles.overlay}`}>
-          {' '}
-          <span
-            className={`${styles.loadingText} ${ styles.hover} ${styles.overlay}`}
-          >
-            {true ? (
-              <div style={{display:"flex"}}>
-                 <GoCloudUpload size={20}/> Drop you own image
-              </div>
-            ) : (
-              <>Done!</>
-            )}
-          </span>
-        </div>
-      } */}
       {fileDropped && !isPrint && isLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
           {' '}

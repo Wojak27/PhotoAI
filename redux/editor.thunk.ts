@@ -430,10 +430,24 @@ export const onEndDrawing = () => { }
 
 export const onDraw = (e: any) => { }
 
-export const handleImageDrop = (e: File) => (dispatch: any) => {
+export const handleImageDrop = (e: File) => async(dispatch: any) => {
+  const getState = store.getState
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
-  saveImageToFirebaseStorage('style', 'none', e)
+  await saveImageToFirebaseStorage('style', 'none', e)
+  if(getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
+  && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === ""
+  && getState().editor.editorState.FIREBASE_STATE.style.selected !== "color"
+  ){
+    console.log("Run style")
+    await getServerSideContent("style", getState().editor.editorState.FIREBASE_STATE.style.selected)
+  }
+  if(getState().editor.editorState.FIREBASE_STATE.segmentation.selected !== "none"
+  && getState().editor.editorState.FIREBASE_STATE.segmentation.options[getState().editor.editorState.FIREBASE_STATE.segmentation.selected].value === ""
+  ){
+    console.log("Run style")
+    await getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected)
+  }
 }
 
 export const getServerSideContent = async (

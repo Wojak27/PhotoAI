@@ -116,9 +116,7 @@ export default function EditorPage({
       getOrigImageFromID()
       return
     }
-    if (isInspiration && !session){
-      return
-    }
+    
     dispatch({
       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
       payload: mode,
