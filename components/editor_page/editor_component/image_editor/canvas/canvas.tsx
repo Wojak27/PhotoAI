@@ -19,7 +19,6 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
-import { setIsLoading } from '@redux/editor.thunk';
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -157,7 +156,7 @@ const Canvas: FC<{}> = ({ }) => {
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
       console.log("imgAspectRatio", imgAspectRatio)
-      if (imgAspectRatio > 1 && onLoad && !isImageLoaded) {
+      if (imgAspectRatio > 1 && onLoad && !isImageLoaded && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
         console.log("Image loaded")
         canvasCallbacks.onCanvasRotate()
         setIsImageLoaded(true)

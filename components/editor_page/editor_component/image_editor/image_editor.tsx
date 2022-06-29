@@ -1,4 +1,4 @@
-import { FC, useRef, useState } from 'react'
+import { FC, useEffect, useRef, useState } from 'react'
 import { BsCloudArrowDownFill } from 'react-icons/bs'
 import { ToastContainer } from 'react-toastify'
 
@@ -58,6 +58,19 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
     inputChange(e.target.files[0])
   }
 
+  const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
+  useEffect(() => {
+    if (isLoading) {
+      console.log("is loading true")
+      setIsShowingLoading(true)
+    } else {
+      setTimeout(() => {
+        setIsShowingLoading(false)
+
+      }, 1000)
+    }
+  }, [isLoading])
+
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
@@ -104,9 +117,8 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           {containerRef.current && <Canvas />}
         </div>
       )}
-      {fileDropped && !isPrint && isLoading && (
+      {fileDropped && !isPrint && isShowingLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
-          {' '}
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >

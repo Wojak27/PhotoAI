@@ -652,8 +652,8 @@ div.textsContainer {
   z-index: 1002;
   display: grid;
   place-items: center;
-  transition: linear opacity 0.5s;
-  transition-delay: $transition-delay;
+  transition: linear all 1s;
+  // transition-delay: $transition-delay;
 }
 
 .loading.active {
@@ -663,8 +663,8 @@ div.textsContainer {
 
 .loadingText {
   opacity: 0;
-  transition: linear opacity 0.5s;
-  transition-delay: $transition-delay;
+  transition: linear opacity 1s;
+  // transition-delay: $transition-delay;
 }
 
 .loadingText.active {
