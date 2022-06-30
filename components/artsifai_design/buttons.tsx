@@ -73,7 +73,7 @@ export const Button: FC<{
         style={{
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),
-          borderRadius: round ? (borderRadius ? borderRadius : size) : '3px',
+          borderRadius: round ? (borderRadius ? borderRadius : size) + "px" : '3px',
           fontSize: `${type.split("-")[1] === "small" ? 18 : 22}px`,
           paddingLeft: `${paddingHorizontal}px`,
           paddingRight: `${paddingHorizontal}px`,

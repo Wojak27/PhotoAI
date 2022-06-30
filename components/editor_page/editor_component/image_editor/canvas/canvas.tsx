@@ -156,7 +156,7 @@ const Canvas: FC<{}> = ({ }) => {
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
       console.log("imgAspectRatio", imgAspectRatio)
-      if (imgAspectRatio > 1 && onLoad && !isImageLoaded && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
+      if (imgAspectRatio > 1 && canvasAspectRatio < 1 && onLoad && !isImageLoaded && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
         console.log("Image loaded")
         canvasCallbacks.onCanvasRotate()
         setIsImageLoaded(true)
@@ -168,7 +168,7 @@ const Canvas: FC<{}> = ({ }) => {
       const containerAspectRatio = imgContainerWidth / imgContainerHeight
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
       console.log("Scale", scale, img)
-      if(typeof(scale) === "number"){
+      if (typeof (scale) === "number") {
         console.log("Adjusted")
         canvasCallbacks.onImageResize(scale)
         // setIsLoading(false)

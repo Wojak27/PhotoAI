@@ -42,7 +42,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-        <MaxWidth1000px color={'#F4F3E0' }>
+        <MaxWidth1000px color={'#F4F3E0'}>
           <Midsection />
         </MaxWidth1000px>
         <MaxWidth1000px>
@@ -83,8 +83,8 @@ const Midsection: React.FC<{}> = () => {
       <div
         style={{
           position: 'absolute',
-          top:'auto',
-          bottom: isDesktop ? '100px' :'-50px',
+          top: 'auto',
+          bottom: isDesktop ? '100px' : '-50px',
           zIndex: '10',
           width: "100vw",
           height: 'auto',
@@ -95,32 +95,30 @@ const Midsection: React.FC<{}> = () => {
           transform: "translateX(-50%)",
         }}
       >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'start',
-              fontSize: '30px',
-              alignItems: 'center',
-              gap: '30px',
-              backgroundColor: 'rgba(255,255,255,0.7)',
-              padding: '20px',
-              backdropFilter: 'blur(7px)',
-              // borderRadius: '7px',
-              // filter: "blur(4px)"
-              // border: "10px solid rgba(100,0,0,1)",
-            }}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'start',
+            fontSize: '30px',
+            alignItems: 'center',
+            gap: '30px',
+            backgroundColor: 'rgba(255,255,255,0.7)',
+            padding: '20px',
+            backdropFilter: 'blur(7px)',
+            // borderRadius: '7px',
+            // filter: "blur(4px)"
+            // border: "10px solid rgba(100,0,0,1)",
+          }}
+        >
+          <span className={styles.boxText}>Your photos, your art</span>
+          <Button
+            type="primary"
+            onClick={() => router.push(ROUTER_PATH.GALLERY)}
           >
-            <span className={styles.boxText}>Your photos, your art</span>
-            <Button
-              type="primary"
-              onClick={() => router.push(ROUTER_PATH.CREATOR)}
-              round={true}
-              borderRadius={7}
-            >
-              Create your own
-            </Button>
-          </div>
+            Explore Inspirations
+          </Button>
+        </div>
         {/* {!isDesktop && (
           <Button
             type="primary"
@@ -221,10 +219,10 @@ export const PresentationGallery: React.FC<{
           {
             isDesktop &&
             <div className="col-xs-4 col-md-3">
-            {thirdRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
-            ))}
-          </div>}
+              {thirdRow.map((item: any, index: any) => (
+                <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+              ))}
+            </div>}
           {isDesktop && (
             <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
               {fourthRow.map((item: any, index: any) => (
@@ -250,7 +248,7 @@ export const PresentationGallery: React.FC<{
             borderRadius={isDesktop ? 7 : undefined}
             size={25}
           >
-            Explore gallery
+            Go to Gallery
           </Button>
         </div>
       </div>
