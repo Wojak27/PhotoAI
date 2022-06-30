@@ -17,7 +17,6 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-import { addItemToCart } from '@redux/reducers/cart.slice'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { generateEditorProperties } from '../../helper_components'
@@ -29,6 +28,7 @@ import {
   selectionOnClicked,
   setFirebaseState,
   createInspirationModal,
+  addToCart,
 } from '@redux/editor.thunk'
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
@@ -203,7 +203,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
   }, [thumbnailURL])
   const session = useSelector((state: any) => state.editor.pageState.session)
   const propertiesCallbacks = {
-    addToCart: addItemToCart,
+    addToCart: addToCart,
     saveForLater: showEmailSignupModal,
     seeInspirationPreview:
       mode === EDITOR_MODES.INSPIRATION_CREATOR && session

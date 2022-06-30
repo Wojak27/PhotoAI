@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc, query, collection, getDocs } from 'firebase/firestore'
+import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot } from 'firebase/firestore'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -59,16 +59,71 @@ const getInspirationPaths = async () => {
         id: "bg"
       }
     })
-    console.log("Type of:", typeof ("projectID=" + doc.id))
 
   })
 
-  console.log("inspiration Paths: " + inspirationPaths)
+  // console.log("inspiration Paths: ")
+  // inspirationPaths.forEach((path: any) => {
+  //   console.log(JSON.stringify(path))
+  // }
+  // )
   return inspirationPaths
 }
 
+const getUserProjectPaths = async () => {
+  const q = query(
+    collection(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION)
+  )
+
+  const userProjectPaths: any[] = []
+  const querySnapshot = await getDocs(q)
+  querySnapshot.forEach((doc: any) => {
+    // doc.data() is never undefined for query doc snapshots
+    userProjectPaths.push({
+      params: {
+        id: "projectID=" + doc.id,
+        locale: "de"
+      }
+    })
+    userProjectPaths.push({
+      params: {
+        id: "projectID=" + doc.id,
+        locale: "se"
+      }
+    })
+    userProjectPaths.push({
+      params: {
+        id: "projectID=" + doc.id,
+        locale: "en"
+      }
+    })
+    userProjectPaths.push({
+      params: {
+        id: "projectID=" + doc.id,
+        locale: ""
+      }
+    })
+    userProjectPaths.push({
+      params: {
+        id: "bg"
+      }
+    })
+
+  })
+
+  // console.log("user project Paths: ")
+  // userProjectPaths.forEach((path: any) => {
+  //   console.log(JSON.stringify(path))
+  // }
+  // )
+  return userProjectPaths
+}
+
 export async function getStaticPaths({ locales }: any) {
-  const paths = await getInspirationPaths();
+  const pathsInspirations = await getInspirationPaths();
+  const pathsUserProjects = await getUserProjectPaths();
+  const paths = [...pathsInspirations, ...pathsUserProjects];
+  console.log("paths: " + paths)
   return {
     paths: paths,
     fallback: true,
@@ -84,19 +139,24 @@ export async function getStaticProps(context: any) {
   if (id?.includes("projectID")) {
     projectID = (id as string).split("=")[1]
   }
+  console.log("projectID:", projectID)
   console.log("id:", id, "projectID", projectID)
   createFirebaseApp()
 
-  let docRef: any = null
+  let docRef: DocumentReference;
 
   if (projectID) {
     // project exists, get it from firestore
+    const path = projectID.includes('inspiration') ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION :
+      FIREBASE_PATH.USER_PROJECTS_COLLECTION
+    console.log("path:", path)
     docRef = doc(
       getDB(),
-      projectID.includes('inspiration') ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION :
-        FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+      path,
       projectID as string
     )
+    const docSnap: DocumentSnapshot = await getDoc(docRef)
+    console.log("docRef:", docSnap.data())
   } else {
     // project needst to be initiated
 
@@ -148,7 +208,7 @@ export async function getStaticProps(context: any) {
           value: "",
         },
       },
-      
+
     },
     segmentation: {
       ...(docSnap.data() as any).segmentation,
@@ -173,7 +233,7 @@ export async function getStaticProps(context: any) {
       mode: 'bg',
       loc,
     }, // will be passed to the page component as props
-    revalidate: 60,
+    revalidate: 1,
   }
 }
 

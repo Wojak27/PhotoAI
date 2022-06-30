@@ -82,7 +82,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
     <div
       className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
       style={{
-        margin: `${borderSize !== -1 && (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped )? canvasUnit * canvasMargin : 0}px`,
+        margin: `${borderSize !== -1 && (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped) ? canvasUnit * canvasMargin : 0}px`,
       }}
       ref={containerRef}
     >
@@ -119,16 +119,15 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
       )}
       {fileDropped && !isPrint && isShowingLoading && (
         <div className={`${styles.loading} ${isLoading && styles.active}`}>
+          {""}
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
-            {isLoading ? (
+            {isLoading && (
               <>
                 <FaMagic size={20} style={{ color: 'white' }} /> Performing
                 magic
               </>
-            ) : (
-              <>Done!</>
             )}
           </span>
         </div>
@@ -163,12 +162,12 @@ const DropArea: FC<DropAreaProps> = ({
   onDragEnter,
   onInputChange,
 }) => {
-  const editorState:EditorStateType = useSelector((state:any)=>state.editor.editorState)
+  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
   return (
     <div
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
       style={{
-        backgroundColor: editorState?.FIREBASE_STATE?.thumbnail && dragEnter ? "rgba(0,0,0,0.3)": "rgba(0,0,0,0.5)"
+        backgroundColor: editorState?.FIREBASE_STATE?.thumbnail && dragEnter ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.5)"
       }}
       onDrop={onImageDrop}
       onDragOver={(e: any) => e.preventDefault()}

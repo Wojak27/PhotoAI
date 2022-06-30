@@ -297,6 +297,7 @@ export const saveUserStateToFirebase = async (
     axios
       .post(url, formData, headers)
       .then((res) => {
+        console.log("saveUserStateToFirebase", res)
         resolve(res)
       })
       .catch((err) => {
@@ -408,10 +409,9 @@ export const saveImageToFirebaseStorage = (
         data: res.data.resurl as string,
         value: true,
       })
-      setIsLoading(false)
     })
     .catch((e: any) => {
-      setIsLoading(false)
+      console.log("Error uploading image", e)
     })
 }
 
@@ -435,19 +435,28 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
   await saveImageToFirebaseStorage('style', 'none', e)
+  const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   if (getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
     && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === ""
     && getState().editor.editorState.FIREBASE_STATE.style.selected !== "color"
   ) {
     console.log("Run style")
-    await getServerSideContent("style", getState().editor.editorState.FIREBASE_STATE.style.selected)
+    promises.push(getServerSideContent("style", getState().editor.editorState.FIREBASE_STATE.style.selected))
   }
   if (getState().editor.editorState.FIREBASE_STATE.segmentation.selected !== "none"
     && getState().editor.editorState.FIREBASE_STATE.segmentation.options[getState().editor.editorState.FIREBASE_STATE.segmentation.selected].value === ""
   ) {
     console.log("Run style")
-    await getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected)
+    promises.push(getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected))
   }
+
+  Promise.all(promises).then((values: any) => {
+    console.log("Promises done ", values)
+    setIsLoading(false)
+  }).catch((e: any) => {
+    console.log("Error", e)
+    setIsLoading(false)
+  })
 }
 
 export const getServerSideContent = async (
@@ -472,12 +481,10 @@ export const getServerSideContent = async (
     if (modelName === 'none') {
       return resolve()
     }
-    setIsLoading(true)
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
       editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== ''
     ) {
-      setIsLoading(false)
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
     }
 
@@ -540,12 +547,10 @@ export const getServerSideContent = async (
             payload: response.data.resurl as string,
           })
         }
-        setIsLoading(false)
         resolve('ok!')
       })
       .catch((e: any) => {
         notifyProcessingError()
-        setIsLoading(false)
         return reject('Something went wrong')
       })
   })
@@ -626,7 +631,7 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
     await getServerSideContent(key, indexc)
   }
-  saveUserStateToFirebase(
+  await saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
     session
@@ -784,19 +789,28 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
   }
 }
 
-const addToCart = async (email?: string) => {
+export const addToCart = async (email?: string) => {
+  console.log("addToCart")
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
+  await saveUserStateToFirebase(
+    editorState.projectID,
+    editorState.FIREBASE_STATE,
+    false
+  )
+  const dispatch = store.dispatch
+  dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
   const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
-  const { cartID } = getState().cart.cartID
+  const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
   const id = editorState.projectID
-  if (!cartID || (cartID && cartCount === 0)) {
+  console.log("cartID", cartID, !cartID || (cartID && cartCount === 0))
+  if (cartID) {
+    addItemToCart(cartID, id, thumbnailURL)
+  } else {
     let obj: any = {}
     obj[id] = id
     createCart(obj)
-  } else {
-    addItemToCart(cartID, id, thumbnailURL)
   }
   if (email) {
     let formData = new FormData()

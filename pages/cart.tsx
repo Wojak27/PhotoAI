@@ -41,7 +41,7 @@ const Cart: NextPage = () => {
     router.push(`${
       // router.locale ? "/"+ router.locale : 
       ""
-    }${ROUTER_PATH.SAVED_CREATOR}/projectID=${editorID}`)
+      }${ROUTER_PATH.SAVED_CREATOR}/projectID=${editorID}`)
   }
 
   const handleDeleteItem = () => {
@@ -109,9 +109,9 @@ const Cart: NextPage = () => {
             pagination={
               cartCount > paginationLimit
                 ? {
-                    onChange: (page: any) => {},
-                    pageSize: paginationLimit,
-                  }
+                  onChange: (page: any) => { },
+                  pageSize: paginationLimit,
+                }
                 : false
             }
             dataSource={Object.keys(cartItems)}
