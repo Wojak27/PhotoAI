@@ -3,14 +3,15 @@
 
 $padding: 20px;
 
-.error{
+.error {
   background-color: rgba(255, 0, 0, 0.827);
   width: 100%;
-  height:30px;
+  height: 30px;
   display: grid;
   place-content: center;
   color: white;
 }
+
 .navbarContainer {
   display: flex;
   justify-content: space-between;
@@ -23,6 +24,7 @@ $padding: 20px;
   color: rgb(130, 143, 154);
   position: relative;
 }
+
 /* if backdrop support: very transparent and blurred */
 @supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
   .navbarContainer {
@@ -38,15 +40,19 @@ $padding: 20px;
   position: absolute;
   display: flex;
   gap: 0.5em;
-  padding-left: $padding;
+  // padding-left: $padding;
 }
 
 .navText {
   color: $color-primary;
   cursor: pointer;
+  font-weight: 600;
+  font-size: 18px;
+
   &:hover {
     color: $color-primary-hover;
   }
+
   &.active {
     color: $color-primary-active;
     text-decoration: underline;
@@ -59,9 +65,11 @@ $padding: 20px;
   display: flex;
   flex-direction: column;
   font-size: large;
+
   &:hover {
     color: $color-primary-hover;
   }
+
   &.active {
     color: $color-primary-active;
     text-decoration: underline;
@@ -75,7 +83,17 @@ $padding: 20px;
   right: 0;
   margin-left: auto;
   margin-right: auto;
-  width: 100px; /* Need a specific value to work */
+  width: 100px;
+  transform: translateX(-50px);
+  /* Need a specific value to work */
+}
+
+@media screen and (max-width: 768px) {
+  .navbarMiddle {
+    transform: translateX(0);
+    justify-content: center;
+  }
+
 }
 
 .navbarRight {
@@ -99,7 +117,8 @@ $padding: 20px;
     height: auto;
   }
 }
-.footerContainer > table > tbody > tr > td {
+
+.footerContainer>table>tbody>tr>td {
   padding: 0;
   margin: 0;
 }
@@ -126,6 +145,7 @@ h2.h2 {
     box-shadow: none !important;
   }
 }
+
 .footerLeft {
   display: flex;
   flex-direction: row;
@@ -144,7 +164,8 @@ h2.h2 {
   font-size: 30px;
   color: white;
 }
-.footerLeft > h1 {
+
+.footerLeft>h1 {
   color: #e5e5e5;
   font-size: 50px;
   padding: 0;
@@ -203,6 +224,7 @@ input.search {
   cursor: pointer;
   height: auto;
 }
+
 .searchContainer {
   display: flex;
   flex-direction: row;
@@ -219,6 +241,7 @@ input.search {
   flex: 0 1 auto;
   cursor: pointer;
 }
+
 .cartCount {
   background-color: rgb(100, 100, 100);
   width: 20px;

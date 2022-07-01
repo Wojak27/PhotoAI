@@ -3,6 +3,7 @@ import Head from 'next/head'
 import { FC } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
+import ReactCompareImage from 'react-compare-image';
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
@@ -328,14 +329,7 @@ const MissionTexts: FC<{}> = () => {
         </span>
       </div>
       <div className={styles.missionItem}>
-        <img
-          src={
-            '/pic2.png'
-          }
-          object-fit="cover"
-          className={styles.gridImg}
-          alt="darter"
-        />
+        <ReactCompareImage leftImage="compare2.jpg" rightImage="compare1.jpg" />
       </div>
       <div className={styles.missionItem}>
         <img

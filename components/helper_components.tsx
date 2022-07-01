@@ -45,12 +45,12 @@ export const CheckboxHorizontal: FC<{
   )
 }
 
-export const MaxWidth1500px: FC<{ children?: any; props?: any , color?:string}> = ({
+export const MaxWidth1500px: FC<{ children?: any; props?: any, color?: string }> = ({
   children,
   props,
 }) => {
   return (
-    <div style={{ width: "100%", backgroundColor: props?.color ? props.color : "white", display:"inherit", justifyContent:"center" }}>
+    <div style={{ width: "100%", backgroundColor: props?.color ? props.color : "white", display: "inherit", justifyContent: "center" }}>
       <div className={styles.maxWidth1500px} {...props}>
         {children}
       </div>
@@ -58,16 +58,17 @@ export const MaxWidth1500px: FC<{ children?: any; props?: any , color?:string}> 
   )
 }
 
-export const MaxWidth1000px: FC<{ children?: any; props?: any, color?:string }> = ({
+export const MaxWidth1000px: FC<{ children?: any; props?: any, color?: string, style?: any }> = ({
   children,
   props,
-  color
+  color,
+  style
 }) => {
   return (
-    <div style={{width:"100%", display:"inherit",zIndex:color ? "1" : "0", justifyContent:"center", backgroundColor: color ? color: "", backgroundSize:"cover", backdropFilter:"blur(10px)"}}>
-    <div className={styles.maxWidth1500px} {...props} style={{ width: "1000px" }}>
-      {children}
-    </div>
+    <div style={{ width: "100%", display: "flex", zIndex: color ? "1" : "0", justifyContent: "center", backgroundColor: color ? color : "white", backgroundSize: "cover", backdropFilter: "blur(10px)", }}>
+      <div className={styles.maxWidth1500px} {...props} style={{ width: "1000px" }}>
+        {children}
+      </div>
 
     </div>
   )

@@ -24,6 +24,7 @@
     "react": "17.0.0",
     "react-bootstrap": "^2.3.0",
     "react-color": "^2.19.3",
+    "react-compare-image": "^3.1.0",
     "react-cookie": "^4.1.1",
     "react-cropper": "^2.1.8",
     "react-dom": "17.0.0",

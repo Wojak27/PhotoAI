@@ -125,39 +125,42 @@ const Cart: NextPage = () => {
                 </Button>
               </div>
             }
-            renderItem={(item) => (
-              <ListItem
-                key={item}
-                extra={
-                  <img
-                    width={272}
-                    alt="logo"
-                    src={
-                      'https://images.unsplash.com/photo-1651648814980-55936f67f9f7?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1171&q=80'
-                    }
-                  />
-                }
-                title={item}
-                actions={[
-                  <Button
-                    onClick={() => goToEdit(item)}
-                    type={'primary'}
-                    key={1}
-                  >
-                    <FaEdit /> &nbsp; Edit
-                  </Button>,
-                  <Button
-                    onClick={() => deleteItemModal(item)}
-                    type={'danger'}
-                    key={2}
-                  >
-                    <FaTrashAlt /> &nbsp; Delete
-                  </Button>,
-                ]}
-              >
-                {item}
-              </ListItem>
-            )}
+            renderItem={(item: any) => {
+              console.log("item", item)
+              return (
+                <ListItem
+                  key={item}
+                  extra={
+                    <img
+                      width={272}
+                      alt="logo"
+                      src={
+                        'https://images.unsplash.com/photo-1651648814980-55936f67f9f7?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1171&q=80'
+                      }
+                    />
+                  }
+                  title={item}
+                  actions={[
+                    <Button
+                      onClick={() => goToEdit(item)}
+                      type={'primary'}
+                      key={1}
+                    >
+                      <FaEdit /> &nbsp; Edit
+                    </Button>,
+                    <Button
+                      onClick={() => deleteItemModal(item)}
+                      type={'danger'}
+                      key={2}
+                    >
+                      <FaTrashAlt /> &nbsp; Delete
+                    </Button>,
+                  ]}
+                >
+                  {item}
+                </ListItem>)
+            }
+            }
           />
         )}
         <Modal

@@ -12,6 +12,7 @@ import { ROUTER_PATH } from '@constants/routes'
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
+import { MaxWidth1000px } from '@components/helper_components'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -51,50 +52,58 @@ export default function Navbar() {
   }
 
   return (
-    <div style={{ position: 'fixed', zIndex: '100', width: '100vw' }}>
-      <div className={style.navbarContainer}>
-        <div className={style.navbarLeft}>
-          {isDesktop && (
-            <span className={`${'flex-row'} ${style.navText}`}>
-              {MENU_ITEMS.map((item: MenuItem, index: number) => {
-                return (
-                  <span
-                    key={index}
-                    className={`${'flex-row'} ${style.navText} ${
-                      router.pathname === item.route ? style.active : ''
-                    }`}
-                    onClick={() => router.push(item.route)}
-                  >
-                    {item.name}
-                  </span>
-                )
-              })}
-            </span>
-          )}
-          {!isDesktop && (
-            <AiOutlineMenu onClick={showDrawer} style={{ cursor: 'pointer' }} />
-          )}
-        </div>
-        <div
-          className={style.navbarMiddle}
-          style={{
-            cursor: 'pointer',
-            display: 'flex',
-            gap: '20px',
-            alignContent: 'center',
-          }}
-          onClick={() => router.push(ROUTER_PATH.HOME)}
-        >
-          <img src="/Artsifai_logo.svg" height={45} width={60} />
-          {isDesktop && <span  style={{fontFamily:"SendFlowers", color:"black"}}>Artsifai</span>}
-        </div>
-        <div className={style.navbarRight}>
-          <Cart
-            itemCount={cartCount ? cartCount : 0}
-            onClick={() => router.push(ROUTER_PATH.CART)}
-          />
+    <div style={{ position: 'fixed', zIndex: '100', width: '100vw', backgroundColor: "white" }}>
+
+      <div style={{
+        paddingLeft: router.pathname.includes("edit") ? '20px' : '0',
+        paddingRight: router.pathname.includes("edit") ? '20px' : '0',
+        maxWidth: router.pathname.includes("edit") ? '100%' : "1000px",
+        margin: '0 auto',
+      }}>
+        <div className={style.navbarContainer}>
+          <div className={style.navbarLeft}>
+            {isDesktop && (
+              <span className={`${'flex-row'} ${style.navText}`}>
+                {MENU_ITEMS.map((item: MenuItem, index: number) => {
+                  return (
+                    <span
+                      key={index}
+                      className={`${'flex-row'} ${style.navText} ${router.pathname === item.route ? style.active : ''
+                        }`}
+                      onClick={() => router.push(item.route)}
+                    >
+                      {item.name}
+                    </span>
+                  )
+                })}
+              </span>
+            )}
+            {!isDesktop && (
+              <AiOutlineMenu onClick={showDrawer} style={{ cursor: 'pointer', paddingLeft: "10px", fontSize: "40px" }} />
+            )}
+          </div>
+          <div
+            className={style.navbarMiddle}
+            style={{
+              cursor: 'pointer',
+              display: 'flex',
+              gap: '20px',
+              alignContent: 'center',
+            }}
+            onClick={() => router.push(ROUTER_PATH.HOME)}
+          >
+            <img src="/Artsifai_logo.svg" height={45} width={60} />
+            <span style={{ fontFamily: "SendFlowers", color: "black" }}>Artsifai</span>
+          </div>
+          <div className={style.navbarRight}>
+            <Cart
+              itemCount={cartCount ? cartCount : 0}
+              onClick={() => router.push(ROUTER_PATH.CART)}
+            />
+          </div>
         </div>
       </div>
+
       <Drawer
         placement="left"
         onClose={onClose}
@@ -115,9 +124,8 @@ export default function Navbar() {
           return (
             <span key={index}>
               <span
-                className={`${style.navTextColumn} ${
-                  router.pathname === item.route ? style.active : ''
-                }`}
+                className={`${style.navTextColumn} ${router.pathname === item.route ? style.active : ''
+                  }`}
                 onClick={() => onDrawerListClick(item.route)}
               >
                 {item.name}
@@ -127,12 +135,14 @@ export default function Navbar() {
           )
         })}
       </Drawer>
-      {true && (
-        <div className={style.error}>
-          <b>!!! Website under construction !!!</b>
-        </div>
-      )}
-    </div>
+      {
+        true && (
+          <div className={style.error}>
+            <b>!!! Website under construction !!!</b>
+          </div>
+        )
+      }
+    </div >
   )
 }
 
