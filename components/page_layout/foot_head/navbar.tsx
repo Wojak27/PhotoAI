@@ -37,10 +37,6 @@ export default function Navbar() {
       route: ROUTER_PATH.GALLERY,
     },
     {
-      name: 'Creator',
-      route: ROUTER_PATH.CREATOR,
-    },
-    {
       name: 'About',
       route: ROUTER_PATH.ABOUT,
     },
