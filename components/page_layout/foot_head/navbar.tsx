@@ -55,6 +55,7 @@ export default function Navbar() {
         paddingRight: router.pathname.includes("edit") ? '20px' : '0',
         maxWidth: router.pathname.includes("edit") ? '100%' : "1000px",
         margin: '0 auto',
+        transition: "all 0.2s ease-in-out 0s",
       }}>
         <div className={style.navbarContainer}>
           <div className={style.navbarLeft}>

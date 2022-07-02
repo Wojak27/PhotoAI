@@ -29,7 +29,8 @@
   align-items: center;
   justify-content: flex-start;
   font-family: $fancy-font;
-  width: 100%;
+  width: 1000px;
+  max-width: 100%;
 }
 
 .headerText {
@@ -117,6 +118,7 @@
   .imageContainer {
     padding: 5px !important;
   }
+
   .sectionHeader {
     justify-content: center;
   }

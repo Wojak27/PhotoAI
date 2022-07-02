@@ -312,6 +312,7 @@ const Canvas: FC<{}> = ({ }) => {
                 zIndex: 10,
                 textAlign: 'center',
                 color: borderSize === -1 ? 'white' : 'black',
+                background: borderSize === -1 ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
               }}
             >
               {
