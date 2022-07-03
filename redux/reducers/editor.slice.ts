@@ -12,7 +12,7 @@ import {
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import axios from 'axios'
+import axios from '@functions/axios'
 import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import {
   handleImageDrop,
@@ -452,9 +452,9 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   }
   axios
     .post(url, formData, headers)
-    .then((res) => {
+    .then((res:any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
-    .catch((err) => {
+    .catch((err:any) => {
     })
 }

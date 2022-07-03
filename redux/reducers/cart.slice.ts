@@ -1,5 +1,5 @@
 import { ACTIONS_CART, CartStateType } from '../types'
-import axios from 'axios'
+import axios from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
 

@@ -9,7 +9,7 @@ import {
   FirebaseEditorStateType,
   SessionType,
 } from '@redux/types'
-import axios from 'axios'
+import axios from '@functions/axios'
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'

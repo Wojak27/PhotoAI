@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios from '@functions/axios';
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 
 export function isTouchDevice() {

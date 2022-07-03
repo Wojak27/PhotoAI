@@ -137,8 +137,7 @@ function getCloudFunctions() {
 
 const getFirebaseToken = (): Promise<any> => {
   // @ts-ignore
-  return auth.currentUser
-    .getIdToken()
+  return auth?.currentUser?.getIdToken()
     .then((token: any) => {
       return {
         headers: { Authorization: `Bearer ${token}` },

@@ -1,7 +1,7 @@
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import store from '@redux/store'
-import axios from 'axios'
+import axios from '@functions/axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
 
 const initialState: InspirationsType = {
@@ -174,7 +174,7 @@ export const deleteStyle = async (styleId: string) => {
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId, headers).then(() => {
       resolve("Style deleted")
     })
-      .catch((error) => {
+      .catch((error:any) => {
         reject(error)
       })
   })
@@ -187,7 +187,7 @@ export const saveStyleName = async (styleId: string, styleName: string) => {
     await axios.put(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }, headers).then(() => {
       resolve("Style name updated")
     })
-      .catch((error) => {
+      .catch((error:any) => {
         reject(error)
       })
   })
@@ -200,7 +200,7 @@ export const deleteFinalInspiration = async (finalInspirationId: string) => {
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId, headers).then(() => {
       resolve("Final inspiration deleted")
     })
-      .catch((error) => {
+      .catch((error:any) => {
         reject(error)
       })
   })
