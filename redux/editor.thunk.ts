@@ -313,9 +313,8 @@ export const getOrigImageFromID = async () => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
-  const response = await fetch(
-    editorState.FIREBASE_STATE['style'].options['none']?.value
-  )
+  const response = await axios.get(
+    editorState.FIREBASE_STATE['style'].options['none']?.value)
   // here image is url/location of image
   const blob = await response.blob()
   const file = new File([blob], 'image.jpg', { type: blob.type })
@@ -378,6 +377,7 @@ export const saveImageToFirebaseStorage = (
   option: string,
   file: any
 ) => {
+  console.log("saveImageToFirebaseStorage", key, option, file)
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -388,15 +388,9 @@ export const saveImageToFirebaseStorage = (
   formData.append('projectID', editorState.projectID)
   formData.append('params', JSON.stringify({ mode: mode }))
   return axios
-    .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        Accept: '*/*',
-        Connection: 'keep-alive',
-      },
-    })
+    .post(BACKEND_PATH.UPLOAD_IMAGE, formData)
     .then((res: any) => {
-
+      console.log("Image uploaded")
       setFirebaseState(key, {
         option1: option,
         data: res.data.resurl as string,
@@ -442,7 +436,7 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
     console.log("Run style")
     promises.push(getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected))
   }
-
+  console.log("Dropping image")
   Promise.all(promises).then((values: any) => {
     console.log("Promises done ", values)
     setIsLoading(false)
