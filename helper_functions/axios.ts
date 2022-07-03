@@ -3,11 +3,12 @@ import { getAuth, signInAnonymously } from "firebase/auth";
 import { default as ax } from 'axios';
 
 const axios: any = {
-    get: async (url: string) => {
+    get: async (url: string, _headers?:any) => {
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
+            console.log("headers", headers);
             if (headers) {
-                return ax.get(url, { headers });
+                return ax.get(url, headers);
             }
             else {
                 // Create firebase anonymous user
@@ -16,9 +17,9 @@ const axios: any = {
                     .then(async () => {
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        resolve(ax.get(url, { headers }));
+                        resolve(ax.get(url, headers));
                     })
-                    .catch((error) => {
+                    .catch((error:any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
@@ -29,11 +30,11 @@ const axios: any = {
         })
         return promise;
     },
-    post: async (url: string, data: any) => {
+    post: async (url: string, data: any, _headers?:any) => {
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
             if (headers) {
-                return ax.post(url, data, { headers });
+                return ax.post(url, data, headers);
             }
             else {
                 // Create firebase anonymous user
@@ -42,9 +43,9 @@ const axios: any = {
                     .then(async () => {
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        resolve(ax.post(url, data, { headers }));
+                        resolve(ax.post(url, data, headers));
                     })
-                    .catch((error) => {
+                    .catch((error:any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
@@ -55,11 +56,11 @@ const axios: any = {
         })
         return promise;
     },
-    delete: async (url: string) => {
+    delete: async (url: string, _headers?:any) => {
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
             if (headers) {
-                return ax.delete(url, { headers });
+                return ax.delete(url, headers);
             }
             else {
                 // Create firebase anonymous user
@@ -68,9 +69,9 @@ const axios: any = {
                     .then(async () => {
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        resolve(ax.delete(url, { headers }));
+                        resolve(ax.delete(url, headers));
                     })
-                    .catch((error) => {
+                    .catch((error:any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);

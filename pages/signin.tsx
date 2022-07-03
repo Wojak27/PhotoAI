@@ -6,6 +6,8 @@ import { useSignInWithGoogle } from 'react-firebase-hooks/auth'
 // styles
 import style from '@styles/SignIn.module.scss'
 import { FC } from 'react'
+import { Button } from '@components/artsifai_design'
+import { IoLogInOutline } from 'react-icons/io5'
 
 const Signin: FC = () => {
   const router = useRouter()
@@ -42,7 +44,7 @@ const Signin: FC = () => {
 
   return (
     <div className={style.container}>
-      <button onClick={login}>Log in</button>
+      <Button type='primary' onClick={login}> Click to log in &nbsp;  <IoLogInOutline size={20} /></Button>
     </div>
   )
 }

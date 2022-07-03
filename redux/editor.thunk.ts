@@ -286,21 +286,14 @@ export const saveUserStateToFirebase = async (
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-    if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-      const token = await getFirebaseToken()
-      token.headers = {
-        ...token.headers,
-        'Content-Type': 'multipart/form-data',
-      }
-      headers = token
-    }
+
     axios
       .post(url, formData, headers)
-      .then((res) => {
+      .then((res:any) => {
         console.log("saveUserStateToFirebase", res)
         resolve(res)
       })
-      .catch((err) => {
+      .catch((err:any) => {
         reject(err)
       })
   })
@@ -518,15 +511,10 @@ export const getServerSideContent = async (
 
     response = axios
       .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Accept: '*/*',
-          Connection: 'keep-alive',
-        },
         cancelToken: source.token,
         timeout: 300 * 1000,
       })
-      .then(async (response) => {
+      .then(async (response:any) => {
         await loadImage(response.data.resurl)
         setFirebaseState(key, {
           option1: modelName,
@@ -723,15 +711,13 @@ export const showInspirationModal = async (
   const editorState: EditorStateType = getState().editor.editorState
   modalHooks.onShowModal()
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
-  const headers = await getFirebaseToken()
   axios
     .get(
       ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
       '/' +
       editorState.projectID +
       '?aspectRatio=' +
-      canvasAspectRatio,
-      headers
+      canvasAspectRatio
     )
     .then((res: any) => {
       setFirebaseState('thumbnail', { data: res.data.resurl })
@@ -760,8 +746,7 @@ export const createProjectId = async () => {
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
     })
   } else {
-    const headers = await getFirebaseToken()
-    axios.get(url, headers).then((res: any) => {
+    axios.get(url).then((res: any) => {
       const id = res.data.id
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
     })

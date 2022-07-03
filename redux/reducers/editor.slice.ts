@@ -434,24 +434,13 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   router: any
 ) => {
   const getState: Function = store.getState
-  const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
-  const mode: EditorMode = getState().editor.pageState.mode
   const formData = new FormData()
   formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
   const url =
     ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
-  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
-  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-    const token = await getFirebaseToken()
-    token.headers = {
-      ...token.headers,
-      'Content-Type': 'multipart/form-data',
-    }
-    headers = token
-  }
   axios
-    .post(url, formData, headers)
+    .post(url, formData)
     .then((res:any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
