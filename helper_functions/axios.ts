@@ -2,6 +2,7 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { default as ax } from 'axios';
 
+
 const axios: any = {
     get: async (url: string, _headers?:any) => {
         const promise = new Promise(async (resolve: any, reject: any) => {

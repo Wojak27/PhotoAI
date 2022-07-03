@@ -16,6 +16,7 @@ import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { EditorMode, EditorStateType } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
+import { create } from 'domain'
 
 export const onImageDragActivated = (
   canvasRef: any,
@@ -379,16 +380,20 @@ export const saveImageToFirebaseStorage = (
 ) => {
   console.log("saveImageToFirebaseStorage", key, option, file)
   const getState: Function = store.getState
-  const dispatch = store.dispatch
   const editorState = getState().editor.editorState
   const mode = getState().editor.pageState.mode
-  const session = getState().editor.pageState.session
   const formData = new FormData()
   formData.append('image', file, file.name)
   formData.append('projectID', editorState.projectID)
   formData.append('params', JSON.stringify({ mode: mode }))
   return axios
-    .post(BACKEND_PATH.UPLOAD_IMAGE, formData)
+    .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Accept: '*/*',
+        Connection: 'keep-alive',
+      },
+    })
     .then((res: any) => {
       console.log("Image uploaded")
       setFirebaseState(key, {
@@ -422,6 +427,7 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
   await saveImageToFirebaseStorage('style', 'none', e)
+  console.log("Create promises")
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   if (getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
     && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === ""
