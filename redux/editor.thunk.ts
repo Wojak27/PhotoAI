@@ -290,11 +290,11 @@ export const saveUserStateToFirebase = async (
 
     axios
       .post(url, formData, headers)
-      .then((res:any) => {
+      .then((res: any) => {
         console.log("saveUserStateToFirebase", res)
         resolve(res)
       })
-      .catch((err:any) => {
+      .catch((err: any) => {
         reject(err)
       })
   })
@@ -388,11 +388,8 @@ export const saveImageToFirebaseStorage = (
   formData.append('params', JSON.stringify({ mode: mode }))
   return axios
     .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        Accept: '*/*',
-        Connection: 'keep-alive',
-      },
+      'Content-Type': 'multipart/form-data',
+      Accept: '*/*',
     })
     .then((res: any) => {
       console.log("Image uploaded")
@@ -514,7 +511,7 @@ export const getServerSideContent = async (
         cancelToken: source.token,
         timeout: 300 * 1000,
       })
-      .then(async (response:any) => {
+      .then(async (response: any) => {
         await loadImage(response.data.resurl)
         setFirebaseState(key, {
           option1: modelName,
