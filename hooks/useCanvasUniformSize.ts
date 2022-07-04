@@ -7,6 +7,8 @@ export type CanvasUnits = {
   canvasHeight: number
   canvasUnit: number
   canvasAspectRatio: number
+  canvasPhysicalWidth: number
+  canvasPhysicalHeight: number
 }
 
 export default function useCanvasUniformSize(
@@ -23,6 +25,20 @@ export default function useCanvasUniformSize(
     ].value ||
     firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
       .value ||
+    1
+  let origWidth =
+    editorState?.FIREBASE_STATE?.dropdown?.options[
+      editorState?.FIREBASE_STATE?.dropdown?.selected
+    ].width ||
+    firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
+      .width ||
+    1
+  let origHeight =
+    editorState?.FIREBASE_STATE?.dropdown?.options[
+      editorState?.FIREBASE_STATE?.dropdown?.selected
+    ].height ||
+    firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
+      .height ||
     1
   const isRotated =
     editorState?.FIREBASE_STATE?.imagePos?.options?.rotate ||
@@ -142,5 +158,7 @@ export default function useCanvasUniformSize(
         ? (canvasWidth as number) / 100
         : (canvasHeight as number) / 100,
     canvasAspectRatio: canvasAspectRatio,
+    canvasPhysicalWidth: isRotated ? origHeight : origWidth,
+    canvasPhysicalHeight: !isRotated ? origHeight : origWidth,
   }
 }

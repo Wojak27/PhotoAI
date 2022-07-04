@@ -48,7 +48,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-  const { canvasWidth, canvasHeight }: CanvasUnits = useCanvasUniformSize(
+  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(
     editorState,
     editorPrintSettings
   )
@@ -200,6 +200,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                   position: 'relative',
                 }}
               >
+                <span className={styles.canvasSizeText}>
+                  {`${canvasPhysicalWidth} x ${canvasPhysicalHeight} cm`}
+                </span>
                 <div
                   ref={canvasButtonsRef}
                   className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
