@@ -27,12 +27,14 @@ const axios: AxiosType = {
                         // Signed in..
                         const headers = await getFirebaseToken();
                         const h = { headers: { ...headers.headers, ..._headers } };
+                        auth.signOut()
                         resolve(ax.get(url, h));
                     })
                     .catch((error: any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
+                        auth.signOut()
                         reject(error);
                     });
             }
@@ -58,12 +60,14 @@ const axios: AxiosType = {
                         // Signed in..
                         const headers = await getFirebaseToken();
                         const h = { headers: { ...headers.headers, ..._headers } };
+                        auth.signOut()
                         resolve(ax.post(url, data, h));
                     })
                     .catch((error: any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
+                        auth.signOut()
                         reject(error);
                     });
             }
@@ -86,12 +90,14 @@ const axios: AxiosType = {
                         // Signed in..
                         const headers = await getFirebaseToken();
                         const h = { headers: { ...headers.headers, ..._headers } };
+                        auth.signOut()
                         resolve(ax.delete(url, h));
                     })
                     .catch((error: any) => {
                         const errorCode = error.code;
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
+                        auth.signOut()
                         reject(error);
                     });
             }

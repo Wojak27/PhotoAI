@@ -170,7 +170,7 @@ export const deleteStyle = async (styleId: string) => {
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId).then(() => {
       resolve("Style deleted")
     })
-      .catch((error:any) => {
+      .catch((error: any) => {
         reject(error)
       })
   })
@@ -179,10 +179,10 @@ export const deleteStyle = async (styleId: string) => {
 
 export const saveStyleName = async (styleId: string, styleName: string) => {
   const promise = new Promise(async (resolve, reject) => {
-    await axios.put(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }).then(() => {
+    await axios.post(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }).then(() => {
       resolve("Style name updated")
     })
-      .catch((error:any) => {
+      .catch((error: any) => {
         reject(error)
       })
   })
@@ -194,7 +194,7 @@ export const deleteFinalInspiration = async (finalInspirationId: string) => {
     await axios.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId).then(() => {
       resolve("Final inspiration deleted")
     })
-      .catch((error:any) => {
+      .catch((error: any) => {
         reject(error)
       })
   })

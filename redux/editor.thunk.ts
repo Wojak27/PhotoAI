@@ -536,6 +536,7 @@ export const getServerSideContent = async (
       })
       .catch((e: any) => {
         notifyProcessingError()
+        setIsLoading(false)
         return reject('Something went wrong')
       })
   })
