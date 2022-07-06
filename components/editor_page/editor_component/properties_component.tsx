@@ -180,6 +180,10 @@ const PropertiesMobileComponent: React.FC<{
 const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useDispatch()
   const mode = useSelector((state: any) => state.editor.pageState.mode)
+  const addToCartModal = (func: Function) => {
+    onShowInspirationPreviewModal(true)
+    return func
+  }
   const showEmailSignupModal = () =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
@@ -192,8 +196,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
     (state: any) => state.editor.editorState.hooks.modalHooks
   )
   const router = useRouter()
-  const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
+  const onShowInspirationPreviewModal: GenericPropsFunctionType = async (isUser: any) => {
+    showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks, isUser)
   }
   const thumbnailURL = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
@@ -203,7 +207,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
   }, [thumbnailURL])
   const session = useSelector((state: any) => state.editor.pageState.session)
   const propertiesCallbacks = {
-    addToCart: addToCart,
+    addToCart: () => addToCartModal(addToCart),
     saveForLater: showEmailSignupModal,
     seeInspirationPreview:
       mode === EDITOR_MODES.INSPIRATION_CREATOR && session

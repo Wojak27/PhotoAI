@@ -701,7 +701,8 @@ export const deleteCurrentProject = async (callback?: any) => {
 
 export const showInspirationModal = async (
   canvasAspectRatio: number,
-  modalHooks: ModalProviderType
+  modalHooks: ModalProviderType,
+  isUser?: boolean
 ) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
@@ -709,9 +710,10 @@ export const showInspirationModal = async (
   const editorState: EditorStateType = getState().editor.editorState
   modalHooks.onShowModal()
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
+  const basePath = isUser ? BACKEND_PATH.GET_INSPIRATION_THUMBNAIL : ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL
   axios
     .get(
-      ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+      basePath +
       '/' +
       editorState.projectID +
       '?aspectRatio=' +

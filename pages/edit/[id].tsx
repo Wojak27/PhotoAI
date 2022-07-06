@@ -205,7 +205,8 @@ export async function getStaticProps(context: any) {
         ...(docSnap.data() as any).style?.options,
         [(docSnap.data() as any).style?.selected]: {
           ...(docSnap.data() as any).style?.options[(docSnap.data() as any).style?.selected],
-          value: "",
+          value: (docSnap.data() as any).style?.selected === "color"
+            ? (docSnap.data() as any).style?.options[(docSnap.data() as any).style?.selected]?.value : "",
         },
       },
 
@@ -221,7 +222,19 @@ export async function getStaticProps(context: any) {
 
       }
 
-    }
+    },
+    background: {
+      ...(docSnap.data() as any).drop,
+      options: {
+        ...(docSnap.data() as any).background?.options,
+        [(docSnap.data() as any).background?.selected]: {
+          ...(docSnap.data() as any).background?.options.svgurl,
+          value: "",
+          active: (docSnap.data() as any).background?.options.svgurl?.active
+        },
+      },
+
+    },
 
   }
 
