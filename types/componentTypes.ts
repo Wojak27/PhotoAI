@@ -63,7 +63,7 @@ export type EditorStateType = {
   hooks: {
     modalHooks: ModalHooksType | undefined
   }
-  thumbnail?:string
+  thumbnail?: string
 }
 
 export type ImageCallbacks = {
@@ -98,7 +98,7 @@ export type EditorProps = {
   mode: EditorMode
   messages: any
   inspirationCreator: boolean | undefined
-  isInspiration?:boolean
+  isInspiration?: boolean
 }
 
 export type PropertiesCallbacksType = {
@@ -119,4 +119,5 @@ export type EditorMode = 'bg' | 'text' | 'inspiration_creator'
 export type FooterCallbacksType = {
   onSave: GenericFunctionType
   onSaveAndClose: GenericFunctionType
+  onGetScreenshot: GenericFunctionType
 }

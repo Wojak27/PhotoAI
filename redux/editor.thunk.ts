@@ -17,6 +17,7 @@ import { EditorMode, EditorStateType } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { create } from 'domain'
+import fileDownload from 'js-file-download'
 
 export const onImageDragActivated = (
   canvasRef: any,
@@ -597,6 +598,18 @@ export const createInspirationModal = (
           onCreateFinalInspiration()
           router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
         },
+        onGetScreenshot: async () => {
+          const pdfURL: any = await axios.get(ADMIN_BACKEND_PATH.GET_INSPIRATION_PDF + "/" + editorState.projectID)
+
+          if (pdfURL.data) {
+            try {
+              console.log("PDF URL", pdfURL, pdfURL.data.resurl)
+              fileDownload(pdfURL.data.resurl, "inspiration.pdf")
+            } catch (e) {
+              console.log(e)
+            }
+          }
+        }
       }
     )
   }

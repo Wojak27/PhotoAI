@@ -102,15 +102,19 @@ const InspirationInstructionModal = (
       </div>
     </div>
   )
+
   onSetModalFooter(
-    <div>
+    <>
+      <Button type="primary" onClick={() => footerCallbacks.onGetScreenshot()}>
+        Make PDF
+      </Button>
       <Button type="primary" onClick={() => footerCallbacks.onSave()}>
         Save and exit
       </Button>
       <Button type="primary" onClick={() => footerCallbacks.onSaveAndClose()}>
         Save and continue
       </Button>
-    </div>
+    </>
   )
 }
 

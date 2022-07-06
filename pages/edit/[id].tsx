@@ -227,11 +227,11 @@ export async function getStaticProps(context: any) {
       ...(docSnap.data() as any).background,
       options: {
         ...(docSnap.data() as any).background?.options,
-        [(docSnap.data() as any).background?.selected]: {
+        svgurl: (docSnap.data() as any).background?.svgurl ? {
           ...(docSnap.data() as any).background?.options.svgurl,
           value: "",
           active: (docSnap.data() as any).background?.options.svgurl?.active
-        },
+        } : {},
       },
 
     },
