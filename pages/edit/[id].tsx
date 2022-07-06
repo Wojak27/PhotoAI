@@ -224,7 +224,7 @@ export async function getStaticProps(context: any) {
 
     },
     background: {
-      ...(docSnap.data() as any).drop,
+      ...(docSnap.data() as any).background,
       options: {
         ...(docSnap.data() as any).background?.options,
         [(docSnap.data() as any).background?.selected]: {
