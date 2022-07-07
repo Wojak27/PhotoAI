@@ -24,14 +24,27 @@ const GalleryItemComponent: FC<{
           style={{
             objectFit: 'contain',
             width: 'auto',
-            maxHeight:"400px",
+            maxHeight: "400px",
             maxWidth: '100%'
-            
+
           }}
           loading="lazy"
         />
       </div>
-      <span className={style.priceContainer}>{item.price}</span>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '10px'
+      }}>
+        <span style={{
+          fontSize: '2rem',
+          fontFamily: 'Redressed',
+        }}
+        >{item.name}</span>
+        <span className={style.priceContainer}>{item.price}&nbsp;kr</span>
+
+      </div>
       <div className={style.active}>
         <Button
           type={buttonType ? buttonType : 'primary'}

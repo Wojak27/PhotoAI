@@ -182,6 +182,33 @@ export const PresentationGallery: React.FC<{
   thirdRow,
   fourthRow,
 }) => {
+    const artNames = [
+      'Elated Anger',
+      'Monstrous Compassion',
+      'Passage',
+      'Carefree Brother',
+      'Leadership of Wonder',
+      'Signs of Childhood',
+      'Carefree Brother',
+      "Clouds",
+      "Picayune Shadows",
+      "Entrance",
+      "Love",
+      "Despair of Flame",
+      "Ecstatic Flower",
+      "Discovery of Grace",
+      "Servant of Disaster",
+      "Overdue Audience",
+      "Eminent Secret",
+      "Divide of Dedication",
+      "Mistake of Earth",
+      "Thundering Winter",
+      "Relief",
+      "Dramatic Luck",
+      "Chains",
+      "Shame of Time",
+      "Smile of Language",
+    ]
     const isDesktop = useMediaQuery('(min-width: 768px)')
     const router = useRouter()
     const editFinalInspiration = (item: any) => {
@@ -208,27 +235,31 @@ export const PresentationGallery: React.FC<{
         </div>
         <div className={styles.galleryRow}>
           <div className="col-xs-4 col-md-3">
-            {firstRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
-            ))}
+            {firstRow.map((item: any, index: any) => {
+              item.name = artNames.pop()
+              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+            })}
           </div>
           <div className="col-xs-4 col-md-3">
-            {secondRow.map((item: any, index: any) => (
-              <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
-            ))}
+            {secondRow.map((item: any, index: any) => {
+              item.name = artNames.pop()
+              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+            })}
           </div>
           {
             isDesktop &&
             <div className="col-xs-4 col-md-3">
-              {thirdRow.map((item: any, index: any) => (
-                <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
-              ))}
+              {thirdRow.map((item: any, index: any) => {
+                item.name = artNames.pop()
+                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+              })}
             </div>}
           {isDesktop && (
             <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
-              {fourthRow.map((item: any, index: any) => (
-                <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
-              ))}
+              {fourthRow.map((item: any, index: any) => {
+                item.name = artNames.pop()
+                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+              })}
             </div>
           )}
         </div>
