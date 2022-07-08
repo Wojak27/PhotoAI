@@ -198,31 +198,36 @@ export async function getStaticProps(context: any) {
   const loc = messages.data()
 
   const editorSettings: any = {
-    ...docSnap.data() as any,
+    ...docSnap.data(),
     style: {
-      ...(docSnap.data() as any).style,
+      ...docSnap.data().style,
       options: {
-        ...(docSnap.data() as any).style?.options,
-        [(docSnap.data() as any).style?.selected]: {
-          ...(docSnap.data() as any).style?.options[(docSnap.data() as any).style?.selected],
+        ...docSnap.data().style.options,
+        [docSnap.data().style.selected]: {
+          ...docSnap.data().style.options[docSnap.data().style.selected],
           value: "",
         },
       },
 
     },
-    segmentation: {
-      ...(docSnap.data() as any).segmentation,
+
+
+  }
+
+  if (editorSettings.segmentation) {
+    editorSettings.background = {
+      ...editorSettings.background,
       options: {
-        ...(docSnap.data() as any).segmentation?.options,
-        [(docSnap.data() as any).segmentation?.selected]: {
-          ...(docSnap.data() as any).segmentation?.options[(docSnap.data() as any).segmentation?.selected],
+        ...editorSettings.background.options,
+        deeplab: {
+          ...docSnap.data().segmentation.options.deeplab,
           value: "",
         }
 
       }
 
     }
-
+    delete editorSettings.segmentation
   }
 
   return {
