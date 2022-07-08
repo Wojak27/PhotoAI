@@ -4,6 +4,8 @@ import {
   Col,
   Row,
 } from 'antd'
+import { useDispatch } from 'react-redux'
+import { ACTIONS_EDITOR } from '@redux/types'
 
 
 type DrawerSizeType = '100vw' | '700px' | '300px'
@@ -34,6 +36,7 @@ function DrawerProvider({
   )
 
   const [showDrawer, setShowDrawer] = useState(false)
+  const dispatch = useDispatch()
 
   const onShowDrawer = () => {
     setShowDrawer(true)
@@ -41,6 +44,7 @@ function DrawerProvider({
 
   const onHideDrawer = () => {
     setShowDrawer(false)
+    dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
   }
 
   const onSetDrawerContent = (content: React.ReactNode) => {

@@ -81,6 +81,7 @@ const initialState: EditorReducerStateType = {
     showInspirationPreviewModal: false,
     isPrint: false,
     session: undefined,
+    isDrawerOpen: false,
   },
   editorPrintSettings: null,
 }
@@ -107,7 +108,14 @@ export default function editorReducer(state = initialState, action: any) {
           ORIGINAL_FIREBASE_STATE: action.payload.firebaseState,
         },
       }
-
+    case ACTIONS_EDITOR.SET_DRAWER_OPEN:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          isDrawerOpen: action.payload,
+        },
+      }
     case ACTIONS_EDITOR.SET_WINDOW_RATIO:
       return {
         ...state,

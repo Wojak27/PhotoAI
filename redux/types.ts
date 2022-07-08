@@ -51,6 +51,7 @@ export const ACTIONS_EDITOR = {
   SET_PROJECT_THUMBNAIL: 'EDITOR/SET_PROJECT_THUMBNAIL',
   DELETE_THUMBNAIL: 'EDITOR/DELETE_THUMBNAIL',
   SHOW_EMAIL_MODAL: 'EDITOR/SHOW_EMAIL_MODAL',
+  SET_DRAWER_OPEN: 'EDITOR/SET_DRAWER_OPEN',
   SHOW_INSPIRATION_PREVIEW_MODAL: 'EDITOR/SHOW_INSPIRATION_PREVIEW_MODAL',
   SET_IS_DESKTOP: 'EDITOR/SET_IS_DESKTOP',
   SET_SESSION: 'EDITOR/SET_SESSION',
@@ -86,6 +87,7 @@ export type EditorPageStateType = {
   showInspirationPreviewModal: boolean
   isPrint: boolean
   session: SessionType
+  isDrawerOpen: boolean
 }
 
 export type EditorReducerStateType = {

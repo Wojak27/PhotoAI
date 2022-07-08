@@ -23,7 +23,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
-import { deleteCurrentProject, onUnsplashedSearch } from '@redux/editor.thunk'
+import { deleteCurrentProject, onUnsplashedSearch, selectionOnClicked, setFirebaseState } from '@redux/editor.thunk'
 import { useRouter } from 'next/router'
 import { useModalHooks } from '@providers/modal_provider'
 import { SLIDER_COLOR } from '@constants/projectConstants'
@@ -42,6 +42,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   print,
 }) => {
   const dispatch = useDispatch()
+  const isDrawerOpen = useSelector((state: any) => state?.editor?.pageState?.isDrawerOpen)
   const canvasCallbacks = useSelector(
     (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
   )
@@ -99,9 +100,19 @@ const EditorComponent: React.FC<EditorProps> = ({
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
 
+  useEffect(() => {
+    console.log('isDrawerOpen', isDrawerOpen)
+    if (isDrawerOpen) {
+      onShowDrawer()
+    } else {
+      onHideDrawer()
+    }
+
+  }, [isDrawerOpen])
+
   const [searchImages, setSeachImages] = useState<any[]>([])
 
-  const testDrawer = async () => {
+  const backgroundSelectDrawer = async () => {
     console.log("testDrawer")
     onSetDrawerTitle(
       <h5 style={{
@@ -142,10 +153,16 @@ const EditorComponent: React.FC<EditorProps> = ({
           {searchImages.map((e: any) => {
             return (
 
-              <div style={{
-                height: "150px",
-                maxWidth: "150px",
-              }}>
+              <div className={styles.backgroundGalleryContainer}
+                onClick={() => {
+                  setFirebaseState("background", {
+                    option1: "background1",
+                    data: e.urls.regular,
+                    value: true,
+                  })
+                  selectionOnClicked("background", "background1")
+                }}
+              >
                 <img src={e.urls.thumb} style={{
                   height: "100%",
                   width: "100%",
@@ -178,8 +195,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   }, [print])
 
   useEffect(() => {
-    testDrawer()
-    onShowDrawer()
+    backgroundSelectDrawer()
     console.log("#search", searchImages)
   }, [searchImages])
 

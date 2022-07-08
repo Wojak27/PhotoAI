@@ -22,7 +22,7 @@ import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { generateEditorProperties } from '../../helper_components'
 import {
   showInspirationModal,
-  dropBackgroundOnChange,
+  dropOnChange,
   onDropdownSelectionChange,
   saveUserStateToFirebase,
   selectionOnClicked,
@@ -48,7 +48,7 @@ const PropertiesComponent: FC<{}> = () => {
   const items = generateEditorProperties(
     editorState.FIREBASE_STATE,
     selectionOnClicked,
-    dropBackgroundOnChange,
+    dropOnChange,
     setFirebaseState,
     onDropdownSelectionChange,
     session,

@@ -367,11 +367,21 @@ export const onCanvasRotate = () => {
   )
 }
 
-export const dropBackgroundOnChange = (key: any, indexc: any, e: any) => {
+export const dropOnChange = (key: any, indexc: any, e?: any) => {
+  console.log("ondrop change", key, indexc)
+  
   if (e) {
     const file = e
     saveImageToFirebaseStorage(key, indexc, file)
+    return
   }
+  const dispatch = store.dispatch
+  dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: true })
+}
+
+export const onCloseDrawer = () => {
+  const dispatch = store.dispatch
+  dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
 }
 
 export const saveImageToFirebaseStorage = (

@@ -270,17 +270,7 @@ export function generateEditorProperties(
             <>
               {Object.entries(value.options).map((child: any, indexc: any) => {
                 return (
-                  child[0] === 'none' ? (
-                    <ImageHolder
-                      imageUrl={'https://picsum.photos/100/100'}
-                      onClick={() => {
-                        selectionOnClicked(key, child[0])
-                      }}
-                      key={`${indexc}`}
-                      selected={firebaseState[key].selected === child[0]}
-                      title={child[0]}
-                    />
-                  ) : child[0] === "original" ? (
+                  child[0] === "original" ? (
                     <ImageHolder
                       imageUrl={'https://picsum.photos/100/100'}
                       onClick={() => {
@@ -305,9 +295,9 @@ export function generateEditorProperties(
                         <label htmlFor='active'> &nbsp; show_border</label>
                       </>
                       :
-                      child[0] === 'color' ?
+                      child[0] === 'color'?
                         <ColorPicker
-                          color={child[1].value}
+                          color={child[1].value || '#ffffff'}
                           onChange={(color: any) => {
                             selectionOnClicked(key, "color")
                             setFirebaseState("background", {
@@ -320,15 +310,16 @@ export function generateEditorProperties(
 
                           }}
                         /> :
-                        <FileUploader
+                        <ImageHolder
+                          imageUrl={child[1].value}
+                          onClick={() => {
+                            dropOnChange(key, child[0])
+                            // selectionOnClicked(key, child[0])
+                          }
+                          }
                           key={`${indexc}`}
-                          multiple={false}
-                          handleChange={(e: any) => {
-                            dropOnChange(key, child[0], e)
-                            selectionOnClicked(key, child[0])
-                          }}
-                          name="file"
-                          types={['JPEG', 'JPG', 'PNG', 'GIF']}
+                          selected={firebaseState[key].selected === child[0]}
+                          title={child[0]}
                         />
                   )
                 )

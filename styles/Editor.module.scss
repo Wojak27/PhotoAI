@@ -841,3 +841,42 @@ div.textsContainer {
   opacity: 1;
   border: rgb(219, 206, 231) dashed 2px;
 }
+
+.backgroundGalleryContainer {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 150px;
+  max-width: 150px;
+  background-color: rgb(200, 200, 200);
+  color: rgb(116, 116, 116);
+  overflow: hidden;
+}
+
+.backgroundGalleryContainer:hover::before {
+  content: '';
+  position: absolute;
+  display: grid;
+  width: 150px;
+  height: 150px;
+  color: #e7d8d8;
+  place-items: center;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 10000;
+  cursor: pointer;
+}
+
+.backgroundGalleryContainer:hover::after {
+  content: 'Apply';
+  position: absolute;
+  display: grid;
+  color: #e7d8d8;
+  padding: 10px;
+  border-radius: 10px;
+  place-items: center;
+  background-color: rgb(0, 140, 255);
+  z-index: 10000;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: "Arial";
+}
