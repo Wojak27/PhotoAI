@@ -90,35 +90,35 @@ export const ImageHolder: FC<{
   children?: any,
   imageUrl?: string
   color?: any
+  showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
-}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback }) => {
+}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker }) => {
   const firebaseState = useSelector((state: any) => state.editor.editorSettings?.FIREBASE_STATE)
   return (
     <div style={{
       display: "flex", flexDirection: "column",
     }}>
+
+      <div className={styles.imageSelectHolder}>
+        <div
+          className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
+            }`}
+          style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
+          onClick={onClick}
+        >
+          {selected && (
+            <AiOutlineCheck
+              color={'white'}
+              style={{ zIndex: '1000', height: '40%', width: '40%' }}
+            />
+          )}
+        </div>
+        <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+          {title && <span>{title}</span>}
+        </span>
+      </div>
       {
-        (!color || color && !selected) &&
-        <div className={styles.imageSelectHolder}>
-          <div
-            className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
-              }`}
-            style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
-            onClick={onClick}
-          >
-            {selected && (
-              <AiOutlineCheck
-                color={'white'}
-                style={{ zIndex: '1000', height: '40%', width: '40%' }}
-              />
-            )}
-          </div>
-          <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-            {title && <span>{title}</span>}
-          </span>
-        </div>}
-      {
-        color && selected &&
+        color && selected && showColorPicker !== false &&
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
           {title && <span>{title}</span>}
           <ColorPicker
@@ -173,94 +173,149 @@ export function generateEditorProperties(
         children: (
           <ItemHolderVertical>
             {
-              firebaseState[key]?.options?.color && chosenEditor.type === "inspiration" &&
-              firebaseState[key]?.options?.color?.required
-              || firebaseState[key]?.options?.color && chosenEditor.type !== "inspiration" &&
-              <div style={{
-                display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
-                width: "100%"
-              }}>
-                <ImageHolder
-                  color={firebaseState[key]?.options?.color?.value}
-                  onClick={() => {
-                    selectionOnClicked(key, "color")
-                  }}
-                  selected={firebaseState[key].selected === "color"}
-                  computed={false}
-                  title={"color"}
-                >
-                  {isInspirationCreatorAndAdmin && (
-                    <span>
-                      <br />
-                      <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, "color", firebaseState[key]?.options?.color.required) }} defaultChecked={firebaseState[key]?.options?.color.required} />
-                      <label htmlFor='required'> &nbsp; required</label>
-                    </span>
-                  )}
-                </ImageHolder>
-              </div>
+              <>
+                <div style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  justifyContent: "space-evenly",
+                  width: "100%",
+                }}>
 
-            }
-            {value.checkbox && (
-              <CheckboxHorizontal
-                defaultValue={value.checkbox.value}
-                text={value.checkbox.text}
-                onChange={(e: any) => {
-                  setFirebaseState(key, {
-                    data: !value.checkbox.value,
-                    checkbox: true,
-                  })
-                }}
-              />
-            )}
-            <FlexRow>
-              {Object.entries(value.options).map((child: any, indexc: any) => {
-                if (chosenEditor.type === "inspiration" && !child[1].required && child[0] !== "none") {
-                  tot_not_required++;
-                  if (tot_not_required === tot_len || tot_len === 1) {
-                    requiredSectionChanged(key, false)
-                    return;
-                  }
-                  return
 
-                }
-                if (child[0] === 'none') {
-                  tot_not_required++;
-                }
-                if (tot_not_required === tot_len || tot_len === 1) {
-                  requiredSectionChanged(key, false)
-                  return;
-                }
-                if (child[0] === 'color') {
-                  return
-                }
-                return (
-                  // <div key={`${indexc}`} className={styles.listSubItem}>
-                  //   {child}
-                  // </div>
                   <ImageHolder
-                    imageUrl={child[1].image}
+                    imageUrl={firebaseState[key].options[firebaseState[key].selected]?.image}
                     onClick={() => {
-                      selectionOnClicked(key, child[0])
-                    }}
-                    key={`${indexc}`}
-                    selected={firebaseState[key].selected === child[0]}
-                    computed={
-                      (key === 'style' || key === 'segmentation') &&
-                      firebaseState[key].options[child[0]]?.value && firebaseState[key].options[child[0]]?.value !== ''
+                      selectionOnClicked(key, "none")
                     }
-                    title={child[1].styleName ? child[1].styleName : child[0]}
-                  >
-                    {isInspirationCreatorAndAdmin && child[0] !== "none" && child[0] !== "color" && (
-                      <span>
-                        <br />
-                        <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
-                        <label htmlFor='required'> &nbsp; required</label>
-                      </span>
+                    }
+                    selected={firebaseState[key].selected !== "color"}
+                    computed={false}
+                    title={firebaseState[key].options[firebaseState[key].selected].styleName ? firebaseState[key].options[firebaseState[key].selected].styleName : "none"}
+                  />
+                  <>
+                    {
+                      firebaseState[key]?.options?.color && chosenEditor.type === "inspiration" &&
+                      firebaseState[key]?.options?.color?.required
+                      || firebaseState[key]?.options?.color && chosenEditor.type !== "inspiration" &&
+                      <div style={{
+                        display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
+                      }}>
+                        <ImageHolder
+                          color={firebaseState[key]?.options?.color?.value}
+                          onClick={() => {
+                            selectionOnClicked(key, "color")
+                          }}
+                          showColorPicker={false}
+                          selected={firebaseState[key].selected === "color"}
+                          computed={false}
+                          title={"color"}
+                        >
+                          {isInspirationCreatorAndAdmin && (
+                            <span>
+                              <br />
+                              <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, "color", firebaseState[key]?.options?.color.required) }} defaultChecked={firebaseState[key]?.options?.color.required} />
+                              <label htmlFor='required'> &nbsp; required</label>
+                            </span>
+                          )}
+                        </ImageHolder>
+                      </div>
+
+                    }
+                  </>
+                </div>
+                {
+                  firebaseState[key].selected !== "color" &&
+                  <div style={{
+                    display: "flex",
+                    flexDirection: "column",
+                  }}>
+                    {value.checkbox && (
+                      <CheckboxHorizontal
+                        defaultValue={value.checkbox.value}
+                        text={value.checkbox.text}
+                        onChange={(e: any) => {
+                          setFirebaseState(key, {
+                            data: !value.checkbox.value,
+                            checkbox: true,
+                          })
+                        }}
+                      />
                     )}
-                  </ImageHolder>
-                )
-              })}
-            </FlexRow>
+                    <FlexRow>
+                      {Object.entries(value.options).map((child: any, indexc: any) => {
+                        if (chosenEditor.type === "inspiration" && !child[1].required && child[0] !== "none") {
+                          tot_not_required++;
+                          if (tot_not_required === tot_len || tot_len === 1) {
+                            requiredSectionChanged(key, false)
+                            return;
+                          }
+                          return
+
+                        }
+                        if (child[0] === 'none') {
+                          tot_not_required++;
+                        }
+                        if (tot_not_required === tot_len || tot_len === 1) {
+                          requiredSectionChanged(key, false)
+                          return;
+                        }
+                        if (child[0] === 'color') {
+                          return
+                        }
+                        return (
+                          // <div key={`${indexc}`} className={styles.listSubItem}>
+                          //   {child}
+                          // </div>
+                          <ImageHolder
+                            imageUrl={child[1].image}
+                            onClick={() => {
+                              selectionOnClicked(key, child[0])
+                            }}
+                            key={`${indexc}`}
+                            selected={firebaseState[key].selected === child[0]}
+                            computed={
+                              (key === 'style' || key === 'segmentation') &&
+                              firebaseState[key].options[child[0]]?.value && firebaseState[key].options[child[0]]?.value !== ''
+                            }
+                            title={child[1].styleName ? child[1].styleName : child[0]}
+                          >
+                            {isInspirationCreatorAndAdmin && child[0] !== "none" && child[0] !== "color" && (
+                              <span>
+                                <br />
+                                <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
+                                <label htmlFor='required'> &nbsp; required</label>
+                              </span>
+                            )}
+                          </ImageHolder>
+                        )
+                      })}
+                    </FlexRow>
+                  </div>
+                }
+                {
+                  firebaseState[key].selected === "color" &&
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+                    <ColorPicker
+                      color={
+                        firebaseState[key].options[firebaseState[key].selected].value
+                      }
+                      onChange={
+                        (color: any) => {
+                          setFirebaseState("style", {
+                            option1: "color",
+                            data: color.hex,
+                            value: true,
+                          })
+                        }}
+                      onClose={(color: string) => {
+
+                      }}
+                    />
+                  </div>
+                }
+              </>
+            }
+
           </ItemHolderVertical>
         ),
       }
@@ -324,6 +379,7 @@ export function generateEditorProperties(
                           onClick={() => {
                             selectionOnClicked(key, child[0])
                           }}
+                          showColorPicker={false}
                           selected={firebaseState[key].selected === child[0]}
                           title={child[0]}
                         /> :
@@ -331,7 +387,7 @@ export function generateEditorProperties(
                           <ImageHolder
                             imageUrl={child[1].image}
                             onClick={() => {
-                              if(child[1].active){
+                              if (child[1].active) {
                                 return
                               }
                               selectionOnClicked("background", child[0])
@@ -363,6 +419,24 @@ export function generateEditorProperties(
                   )
                 )
               })}
+            {
+              firebaseState[key].selected === "color" &&
+              <ColorPicker
+                color={
+                  firebaseState[key].options[firebaseState[key].selected].value
+                }
+                onChange={
+                  (color: any) => {
+                    setFirebaseState("background", {
+                      option1: "color",
+                      data: color.hex,
+                      value: true,
+                    })
+                  }}
+                onClose={(color: string) => {
+                }}
+              />
+            }
           </ItemHolderVertical>
         ),
       }
