@@ -95,9 +95,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       none: '',
     }
 
-    firebaseEditorSettings.segmentation.options = {
+    firebaseEditorSettings.background.options = {
+      ...firebaseEditorSettings.background.options,
       ...segmentation,
-      none: '',
     }
   }
 

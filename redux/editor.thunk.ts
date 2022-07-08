@@ -444,8 +444,7 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
     console.log("Run style")
     promises.push(getServerSideContent("style", getState().editor.editorState.FIREBASE_STATE.style.selected))
   }
-  if (getState().editor.editorState.FIREBASE_STATE.segmentation.selected !== "none"
-    && getState().editor.editorState.FIREBASE_STATE.segmentation.options[getState().editor.editorState.FIREBASE_STATE.segmentation.selected].value === ""
+  if (getState().editor.editorState.FIREBASE_STATE.background.options?.deeplab?.active === false
   ) {
     console.log("Run style")
     promises.push(getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected))
@@ -497,7 +496,7 @@ export const getServerSideContent = async (
     )
     formData.append('projectID', editorState.projectID)
     let params: any = {}
-    if (key === 'segmentation') {
+    if (key === 'background') {
       params = {
         segmentation: modelName,
       }
@@ -625,7 +624,7 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   const session: SessionType = getState().editor.pageState.session
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
-  if (key === 'segmentation' || (key === 'style' && indexc !== "color" && indexc !== "none")) {
+  if ((key === 'background' && indexc === "deeplab") || (key === 'style' && indexc !== "color" && indexc !== "none")) {
     await getServerSideContent(key, indexc)
   }
   await saveUserStateToFirebase(

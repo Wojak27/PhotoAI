@@ -425,8 +425,9 @@ $menu-component-min-height: 40px;
 
 .editorItemContentVertical {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-around;
   gap: 10px;
   padding-top: 10px;
   padding-bottom: 10px;

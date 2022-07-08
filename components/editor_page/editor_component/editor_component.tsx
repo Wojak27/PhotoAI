@@ -161,6 +161,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     value: true,
                   })
                   selectionOnClicked("background", "background1")
+                  onHideDrawer()
                 }}
               >
                 <img src={e.urls.thumb} style={{

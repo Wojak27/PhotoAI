@@ -90,7 +90,8 @@ export const ImageHolder: FC<{
   children?: any,
   imageUrl?: string
   color?: any
-}> = ({ imageUrl, onClick, selected, title, computed, children, color }) => {
+  onChangeColorCallback?: (color: any) => void
+}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback }) => {
   const firebaseState = useSelector((state: any) => state.editor.editorSettings?.FIREBASE_STATE)
   return (
     <div style={{
@@ -122,13 +123,16 @@ export const ImageHolder: FC<{
           {title && <span>{title}</span>}
           <ColorPicker
             color={color}
-            onChange={(color: any) => {
-              setFirebaseState("style", {
-                option1: "color",
-                data: color.hex,
-                value: true,
-              })
-            }}
+            onChange={
+              onChangeColorCallback ?
+                onChangeColorCallback :
+                (color: any) => {
+                  setFirebaseState("style", {
+                    option1: "color",
+                    data: color.hex,
+                    value: true,
+                  })
+                }}
             onClose={(color: string) => {
 
             }}
@@ -266,9 +270,14 @@ export function generateEditorProperties(
         icon: value.icon,
         order: value.order,
         children: (
-          <ItemHolderHorizontal>
-            <>
-              {Object.entries(value.options).map((child: any, indexc: any) => {
+          <ItemHolderVertical>
+
+            {Object.entries(value.options)
+              .sort((a: any, b: any) =>
+                (b[0] === "color") ? -1 :
+                  (b[0] === "original") ? 1 :
+                    0)
+              .map((child: any, indexc: any) => {
                 return (
                   child[0] === "original" ? (
                     <ImageHolder
@@ -283,22 +292,28 @@ export function generateEditorProperties(
                   ) : (
                     child[0] === "svgurl" ?
                       <>
-                        <input type="checkbox" title='active' id="reqired" onChange={(e: any) => {
-                          setFirebaseState("background", {
-                            option1: "svgurl",
-                            data: {
-                              ...child[1],
-                              active: !child[1].active
-                            },
-                          })
-                        }} defaultChecked={child[1].active} />
-                        <label htmlFor='active'> &nbsp; show_border</label>
+                        <ImageHolder
+                          imageUrl=''
+                          onClick={() => {
+                            setFirebaseState("background", {
+                              option1: "svgurl",
+                              data: {
+                                ...child[1],
+                                active: !child[1].active
+                              },
+                            })
+                          }
+                          }
+                          key={`${indexc}`}
+                          selected={child[1]?.active ? true : false}
+                          title={"border"}
+                        />
                       </>
                       :
-                      child[0] === 'color'?
-                        <ColorPicker
+                      child[0] === 'color' ?
+                        <ImageHolder
                           color={child[1].value || '#ffffff'}
-                          onChange={(color: any) => {
+                          onChangeColorCallback={(color: any) => {
                             selectionOnClicked(key, "color")
                             setFirebaseState("background", {
                               option1: "color",
@@ -306,26 +321,49 @@ export function generateEditorProperties(
                               value: true,
                             })
                           }}
-                          onClose={(color: string) => {
-
-                          }}
-                        /> :
-                        <ImageHolder
-                          imageUrl={child[1].value}
                           onClick={() => {
-                            dropOnChange(key, child[0])
-                            // selectionOnClicked(key, child[0])
-                          }
-                          }
-                          key={`${indexc}`}
+                            selectionOnClicked(key, child[0])
+                          }}
                           selected={firebaseState[key].selected === child[0]}
                           title={child[0]}
-                        />
+                        /> :
+                        child[0] === "deeplab" ?
+                          <ImageHolder
+                            imageUrl={child[1].image}
+                            onClick={() => {
+                              if(child[1].active){
+                                return
+                              }
+                              selectionOnClicked("background", child[0])
+                              setFirebaseState("background", {
+                                option1: child[0],
+                                data: {
+                                  ...child[1],
+                                  active: child[1].active === false ? true : false
+                                },
+                              })
+                            }}
+                            key={`${indexc}`}
+                            selected={child[1].active ? true : false}
+                            title={"Background Removal"}
+                          />
+                          :
+                          child[0] !== "none" &&
+                          <ImageHolder
+                            imageUrl={child[1].value}
+                            onClick={() => {
+                              dropOnChange(key, child[0])
+                              // selectionOnClicked(key, child[0])
+                            }
+                            }
+                            key={`${indexc}`}
+                            selected={firebaseState[key].selected === child[0]}
+                            title={child[0]}
+                          />
                   )
                 )
               })}
-            </>
-          </ItemHolderHorizontal>
+          </ItemHolderVertical>
         ),
       }
     } else if (value.type === 'texts') {

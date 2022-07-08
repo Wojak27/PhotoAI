@@ -390,10 +390,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
     .adjustments?.options?.saturate?.value
   const segmenationMask = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).segmentation?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).segmentation
-      .selected
-  ]?.value
+  ).background?.options["deeplab"]?.value
   const selectedStyleURL = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).style?.options[(!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected]
