@@ -10,6 +10,7 @@ import {
   SessionType,
 } from '@redux/types'
 import axios from '@functions/axios'
+import ax from "axios"
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
@@ -697,6 +698,15 @@ export const deleteCurrentProject = async (callback?: any) => {
       })
   })
   return promise
+}
+
+export const onUnsplashedSearch = async (search: string): Promise<any> => {
+  const textFormated = search.trim().replace(" ", '+')
+  if (textFormated) {
+    return await ax.get("/unsplash_images/" + textFormated)
+  }
+  return Promise.resolve()
+
 }
 
 export const showInspirationModal = async (

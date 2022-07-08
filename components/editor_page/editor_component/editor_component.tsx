@@ -23,10 +23,14 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
-import { deleteCurrentProject } from '@redux/editor.thunk'
+import { deleteCurrentProject, onUnsplashedSearch } from '@redux/editor.thunk'
 import { useRouter } from 'next/router'
 import { useModalHooks } from '@providers/modal_provider'
 import { SLIDER_COLOR } from '@constants/projectConstants'
+import { useDrawerHooks } from '@providers/right_drawer_provider'
+import { Button } from '@components/artsifai_design/buttons'
+import InputSearch from '@components/artsifai_design/text_input'
+import { GalleryItemComponent } from '@components/artsifai_design'
 
 interface EditorProps {
   print?: boolean
@@ -65,6 +69,15 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const router = useRouter()
 
+  const {
+    onHideDrawer,
+    onShowDrawer,
+    onSetDrawerContent,
+    onSetDrawerExtra,
+    onSetDrawerSize,
+    onSetDrawerTitle,
+  } = useDrawerHooks()
+
   const sliderContainerStyle = {
     display: 'inline-block',
     height: isDesktop ? 250 : 'auto',
@@ -86,6 +99,69 @@ const EditorComponent: React.FC<EditorProps> = ({
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
 
+  const [searchImages, setSeachImages] = useState<any[]>([])
+
+  const testDrawer = async () => {
+    console.log("testDrawer")
+    onSetDrawerTitle(
+      <h5 style={{
+        width: "100%",
+        textAlign: "center",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center"
+      }}>Search a background</h5>
+    )
+    onSetDrawerContent(
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-start",
+        alignItems: "center",
+      }}>
+        <InputSearch
+          searchCallback={async (value: string) => {
+            const images: any = await onUnsplashedSearch(value)
+            console.log(images)
+            setSeachImages(images?.data?.results ? images.data.results : [])
+          }
+          }
+          value=""
+        />
+        <div style={{
+          marginTop: "20px",
+          display: "flex",
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          alignItems: "center",
+          width: "100%",
+          gap: "10px",
+        }}
+        >
+          {searchImages.map((e: any) => {
+            return (
+
+              <div style={{
+                height: "150px",
+                maxWidth: "150px",
+              }}>
+                <img src={e.urls.thumb} style={{
+                  height: "100%",
+                  width: "100%",
+                  objectFit: "cover",
+                }} />
+              </div>
+            )
+          }
+          )}
+        </div>
+
+      </div>
+    )
+    onSetDrawerSize('700px')
+  }
+
   useEffect(() => {
     if (width && height && !print) {
       dispatch({
@@ -100,6 +176,12 @@ const EditorComponent: React.FC<EditorProps> = ({
       dispatch({ type: ACTIONS_EDITOR.SET_IS_PRINT, payload: print })
     }
   }, [print])
+
+  useEffect(() => {
+    testDrawer()
+    onShowDrawer()
+    console.log("#search", searchImages)
+  }, [searchImages])
 
   useEffect(() => {
     if (editorPrintSettings) {
@@ -304,6 +386,13 @@ const EditorComponent: React.FC<EditorProps> = ({
         }
       </div>
     </div>
+  )
+}
+
+const BackgroundPickerDrawer = ({ }) => {
+  return (
+    <>
+    </>
   )
 }
 

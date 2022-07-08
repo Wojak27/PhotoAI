@@ -37,7 +37,7 @@ const nextConfig = {
       // an optional http field can also be used to test
       // locale domains locally with http instead of https
       http: true,
-    },{
+    }, {
       domain: 'artsifai.de',
       defaultLocale: 'de',
       // an optional http field can also be used to test
@@ -60,14 +60,37 @@ const nextConfig = {
         // THis is needed for the requests to the API to work
         source: '/image/:path*',
         destination:
-          'https://storage.googleapis.com/'+ process.env.NEXT_PUBLIC_USER_FILES_BUCKET_NAME + '/:path*',
+          'https://storage.googleapis.com/' + process.env.NEXT_PUBLIC_USER_FILES_BUCKET_NAME + '/:path*',
       },
       {
         source: '/backend/:path*',
         destination: process.env.FIREBASE_BACKEND_URL + '/:path*',
       },
+      {
+        source: '/unsplash_images/:text',
+
+        destination: 'https://api.unsplash.com/search/photos?query=:text&page=1&per_page=30&client_id=' + process.env.NEXT_PUBLIC_UNSPLASH_API_KEY,
+        // destination: 'https://api.pexels.com/v1/search?query=:text&page=1&per_page=10',
+      }
     ]
   },
+  // async headers() {
+  //   return [
+  //     {
+  //       source: '/unsplash_images/:text',
+  //       headers: [
+  //         {
+  //           key: 'Authorization: YOUR_API_KEY',
+  //           value: process.env.NEXT_PUBLIC_PEXEL_API_KEY,
+  //         },
+  //         {
+  //           key: 'x-another-custom-header',
+  //           value: 'my other custom header value',
+  //         },
+  //       ],
+  //     }
+  //   ]
+  // },
   images: {
     domains: [
       'www.google.com',
@@ -76,6 +99,7 @@ const nextConfig = {
       'www.pixabay.com',
       'storage.googleapis.com',
       'firestore.googleapis.com',
+      'api.unsplash.com'
     ],
   },
 }

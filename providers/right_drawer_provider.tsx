@@ -12,7 +12,7 @@ type DrawerProviderType = {
   onHideDrawer: () => void
   onShowDrawer: () => void
   onSetDrawerContent: (drawerContent: React.ReactNode) => void
-  onSetDrawerTitle: (drawerTitle: string) => void
+  onSetDrawerTitle: (drawerTitle: React.ReactNode) => void
   onSetDrawerExtra: (drawerExtra: React.ReactNode) => void
   onSetDrawerSize: (drawerSize: DrawerSizeType) => void
 }
@@ -47,7 +47,7 @@ function DrawerProvider({
     setDrawerContent(content)
   }
 
-  const onSetDrawerTitle = (title: string) => {
+  const onSetDrawerTitle = (title: React.ReactNode) => {
     setDrawerTitle(title)
   }
 
@@ -76,13 +76,16 @@ function DrawerProvider({
         width={drawerSize}
         onClose={onHideDrawer}
         visible={showDrawer}
+        maskStyle={{
+          backgroundColor: 'rgba(0,0,0,0.15)',
+        }}
         bodyStyle={{ paddingBottom: 80 }}
         extra={
-            <Row>
-                <Col span={12}>
-                    {drawerExtra}
-                </Col>
-            </Row>
+          <Row>
+            <Col span={12}>
+              {drawerExtra}
+            </Col>
+          </Row>
         }
       >
         {drawerContent}
