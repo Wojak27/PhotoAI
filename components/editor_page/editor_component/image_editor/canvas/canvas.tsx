@@ -353,48 +353,25 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
-
+    const s = !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   const fontSize =
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).ranges
-      ?.options?.textSize?.value / 10
-  const color = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .colors?.options?.background?.color
-  const textColor = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).colors?.options?.text?.color
-  const valueScale = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).imagePos?.options?.scale?.value
-  const rotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .position?.options?.rotate?.value
-  const contrast = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.contrast?.value
-  const blur = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.blur?.value
-  const grayscale = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).adjustments?.options?.grayscale?.value
-  const hueRotate = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).adjustments?.options?.hueRotate?.value
-  const invert = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.invert?.value
-  const sepia = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.sepia?.value
-  const opacity = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.opacity?.value
-  const brightness = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).adjustments?.options?.brightness?.value
-  const saturate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
-    .adjustments?.options?.saturate?.value
-  const segmenationMask = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).background?.options["deeplab"]?.value
-  const selectedStyleURL = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).style?.options[(!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected]
-  const selectedStyle = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style?.selected
+    s.ranges?.options.textSize.value / 10
+  const color = s.colors?.options.background.color
+  const textColor = s.colors?.options.text.color
+  const valueScale = s.imagePos?.options.scale.value
+  const rotate = s.position?.options.rotate.value
+  const contrast = s.adjustments?.options.contrast.value
+  const blur = s.adjustments?.options.blur.value
+  const grayscale = s.adjustments?.options.grayscale.value
+  const hueRotate = s.adjustments?.options.hueRotate.value
+  const invert = s.adjustments?.options.invert.value
+  const sepia = s.adjustments?.options.sepia.value
+  const opacity = s.adjustments?.options.opacity.value
+  const brightness = s.adjustments?.options.brightness.value
+  const saturate = s.adjustments?.options.saturate.value
+  const segmenationMask = s.background?.options.deeplab.value
+  const selectedStyleURL = s.style?.options[s.style.selected]
+  const selectedStyle = s.style?.selected
 
   return (
     <div

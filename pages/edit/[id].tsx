@@ -228,6 +228,7 @@ export async function getStaticProps(context: any) {
 
     }
     delete editorSettings.segmentation
+    delete editorSettings.background.options.deeplab.svgurl
   }
 
   return {
