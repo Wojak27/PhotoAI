@@ -38,8 +38,8 @@ const GalleryItemComponent: FC<{
         gap: '10px'
       }}>
         <span style={{
-          fontSize: '2rem',
-          fontFamily: 'Redressed',
+          fontSize: '1.5rem',
+          fontFamily: 'Arima',
         }}
         >{item.name}</span>
         <span className={style.priceContainer}>{item.price}&nbsp;kr</span>

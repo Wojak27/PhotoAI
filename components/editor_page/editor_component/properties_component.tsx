@@ -342,7 +342,8 @@ const ListItem: React.FC<{
         >
           <BsChevronRight size={13} className={isOpen ? styles.rotate90 : ''} />
           <span style={{
-            fontWeight:"600"
+            fontWeight:"600",
+            fontFamily:"AlbertSans"
           }}>
             {icon && getIcon(icon, { size: 15 })} {title}
           </span>

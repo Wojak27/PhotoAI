@@ -6,7 +6,9 @@ body {
   margin: 0;
   font-family: $regular-font;
 }
-
+h2{
+  font-weight: 800;
+}
 
 *,
 *::before,
@@ -45,9 +47,21 @@ canvas {
 
 @font-face {
   font-family: SendFlowers;
-  src: url(../fonts/SendFlowers-Regular.ttf);
+  // src: url(../fonts/SendFlowers-Regular.ttf);
+  src: url(../fonts/Cookie-Regular.ttf);
 }
 
+@font-face {
+  font-family: Arima;
+  // src: url(../fonts/SendFlowers-Regular.ttf);
+  src: url(../fonts/Arima-VariableFont_wght.ttf);
+}
+
+@font-face {
+  font-family: AlbertSans;
+  // src: url(../fonts/SendFlowers-Regular.ttf);
+  src: url(../fonts/AlbertSans-VariableFont_wght.ttf);
+}
 
 
 * {

@@ -597,7 +597,11 @@ export function generateEditorProperties(
                         <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
                           {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
                             return (
-                              <Button type="secondary-small" onClick={() => {
+                              <Button type="secondary-small" 
+                              style={{
+                                fontFamily:"AlbertSans"
+                              }}
+                              onClick={() => {
                                 setFirebaseState(key, {
                                   option1: keyv,
                                   data: button.value,
