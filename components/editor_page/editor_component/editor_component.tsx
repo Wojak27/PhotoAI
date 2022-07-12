@@ -4,7 +4,7 @@ import {
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
 import ImageEditor from './image_editor/image_editor'
-import { Slider } from 'antd'
+import { Slider, Tag } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
@@ -150,6 +150,31 @@ const EditorComponent: React.FC<EditorProps> = ({
           gap: "10px",
         }}
         >
+          <div style={{
+            display: "flex",
+            gap: "10px",
+          }} >
+            <Tag color="magenta" style={{
+              fontSize: "20px",
+              padding: "7px",
+            }}>Magenta</Tag>
+            <Tag color="yellow" style={{
+              fontSize: "20px",
+              padding: "7px",
+            }}>Yellow</Tag>
+            <Tag color="green" style={{
+              fontSize: "20px",
+              padding: "7px",
+            }}>Green</Tag>
+            <Tag color="blue" style={{
+              fontSize: "20px",
+              padding: "7px",
+            }}>Blue</Tag>
+            <Tag color="red" style={{
+              fontSize: "20px",
+              padding: "7px",
+            }}>Red</Tag>
+          </div>
           {searchImages.map((e: any) => {
             return (
 

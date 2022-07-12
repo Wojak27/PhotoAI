@@ -1,7 +1,8 @@
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
+import MyLoader from '@components/content_loaders/image_loader'
 
 const GalleryItemComponent: FC<{
   item: any
@@ -10,6 +11,7 @@ const GalleryItemComponent: FC<{
   inEditorCallback?: Function
   buttonType?: ButtonType
 }> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType }) => {
+  const [isLoading, setIsLoading] = useState<boolean>(true)
   return (
     <div className={style.galleryItemContainer}>
       <div
@@ -19,17 +21,21 @@ const GalleryItemComponent: FC<{
           inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
         }
       >
-        <img
-          src={item.src}
-          style={{
-            objectFit: 'contain',
-            width: 'auto',
-            maxHeight: "400px",
-            maxWidth: '100%'
+        {
+          <img
+            src={item.src}
+            style={{
+              objectFit: 'contain',
+              width: 'auto',
+              maxHeight: "400px",
+              maxWidth: '100%'
 
-          }}
-          loading="lazy"
-        />
+            }}
+            placeholder={"https://via.placeholder.com/350x150"}
+            onLoad={() => setIsLoading(false)}
+            loading="lazy"
+          />
+        }
       </div>
       <div style={{
         display: 'flex',

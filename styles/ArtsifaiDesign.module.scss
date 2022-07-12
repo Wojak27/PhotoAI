@@ -23,6 +23,7 @@
   textPrimaryColor: $text-primary-color;
   textSecondaryColor: $text-secondary-color;
 }
+
 @media screen and (max-width: 768px) {
   .listItem {
     display: flex;
@@ -40,17 +41,20 @@
   background-color: rgb(250, 250, 250);
   padding: 10px;
   box-shadow: 0px 4px 7px -3px rgba(0, 0, 0, 0.3);
+
   .extra {
     display: grid;
     place-items: center;
     border-radius: $border-radius;
   }
+
   .meta {
     margin-left: 20px;
     display: flex;
     flex-direction: column;
     height: 100%;
     justify-content: space-between;
+
     .actionHolder {
       display: flex;
       flex-direction: row;
@@ -79,12 +83,15 @@
   display: grid;
   place-items: center;
   width: auto;
-  height: 100%;
+  object-fit: contain;
+  max-height: 400px;
+  max-width: 100%;
   overflow: hidden;
   max-width: min(100%, 200vw);
   box-shadow: 0px 1px 7px 0px rgba(53, 5, 5, 0.5);
   transition: linear 0.2s;
   cursor: pointer;
+
   &::before {
     position: absolute;
     content: attr(data-text);
@@ -99,9 +106,11 @@
     font-family: $fancy-font;
     z-index: 1;
   }
+
   &:hover::before {
     opacity: 1;
   }
+
   &::after {
     position: absolute;
     background-color: #0000005d;
@@ -116,14 +125,17 @@
     opacity: 0;
     transition: linear 0.3s;
   }
+
   &:hover::after {
     opacity: 1;
   }
+
   &:hover {
     transform: translateY(-10px);
     box-shadow: 0px 15px 30px 10px rgba(53, 5, 5, 0.301);
   }
 }
+
 .active {
   display: none;
 }
@@ -133,14 +145,17 @@
     &::before {
       content: none;
     }
+
     &::after {
       content: none;
     }
+
     &:hover {
       transform: none;
       box-shadow: none;
     }
   }
+
   .active {
     display: block;
   }
@@ -151,14 +166,17 @@
     &::before {
       content: none !important;
     }
+
     &::after {
       content: none !important;
     }
+
     &:hover {
       transform: none !important;
       box-shadow: none !important;
     }
   }
+
   .active {
     display: block;
   }
@@ -180,7 +198,8 @@
   box-shadow: none;
   font-family: $regular-font;
   font-weight: 400;
-  margin:2px;
+  margin: 2px;
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0px 1px 5px 2px rgba(0, 0, 0, 0.3);
@@ -190,31 +209,32 @@
 
 
 .placeholder {
- margin: 0 auto;
- width: 500px;
- height: 500px;
- background-color: #eee;
- z-index: 1000;
+  margin: 0 auto;
+  width: 500px;
+  height: 500px;
+  background-color: #eee;
+  z-index: 1000;
 }
 
-@keyframes placeHolderShimmer{
-    0%{
-        background-position: -468px 0
-    }
-    100%{
-        background-position: 468px 0
-    }
+@keyframes placeHolderShimmer {
+  0% {
+    background-position: -468px 0
+  }
+
+  100% {
+    background-position: 468px 0
+  }
 }
 
 .animatedBackground {
-    animation-duration: 1.25s;
-    animation-fill-mode: forwards;
-    animation-iteration-count: infinite;
-    animation-name: placeHolderShimmer;
-    animation-timing-function: linear;
-    background: darkgray;
-    background: linear-gradient(to right, #eeeeee 10%, #dddddd 18%, #eeeeee 33%);
-    background-size: 800px 104px;
-    height: 100px;
-    position: relative;
+  animation-duration: 1.25s;
+  animation-fill-mode: forwards;
+  animation-iteration-count: infinite;
+  animation-name: placeHolderShimmer;
+  animation-timing-function: linear;
+  background: darkgray;
+  background: linear-gradient(to right, #eeeeee 10%, #dddddd 18%, #eeeeee 33%);
+  background-size: 800px 104px;
+  height: 100px;
+  position: relative;
 }
