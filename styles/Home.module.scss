@@ -148,6 +148,7 @@
   place-items: center;
   padding: 0px;
   position: relative;
+  font-family: $fancy-font;
   background-color: rgba(255, 255, 255, 0);
   flex: 0 1 auto;
   cursor: pointer;
@@ -414,6 +415,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  font-family: $regular-font;
   &.brown {
     background-color: #F4F3EE;
     padding: 50px;

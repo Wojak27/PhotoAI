@@ -167,7 +167,7 @@ export function generateEditorProperties(
       let tot_not_required = 0
       const tot_len = Object.keys(value.options).length
       obj = {
-        title: key,
+        title: "Foreground",
         icon: value.icon,
         order: value.order,
         children: (
@@ -321,7 +321,7 @@ export function generateEditorProperties(
       }
     } else if (value.type === 'drop') {
       obj = {
-        title: key,
+        title: "Background",
         icon: value.icon,
         order: value.order,
         children: (
@@ -444,7 +444,7 @@ export function generateEditorProperties(
       let tot_not_required = 0
       let tot_len = Object.keys(value.options).length
       obj = {
-        title: key,
+        title: "Text",
         icon: value.icon,
         order: value.order,
         children: (
@@ -537,7 +537,7 @@ export function generateEditorProperties(
       }
     } else if (value.type === 'dropdown') {
       obj = {
-        title: key,
+        title: "Canvas size",
         icon: value.icon,
         order: value.order,
         children: (
@@ -574,7 +574,7 @@ export function generateEditorProperties(
       const tot_len = Object.keys(value.options).length
       let tot_not_required = 0
       obj = {
-        title: key,
+        title: key === "position" ? "Border" : "Adjustments",
         icon: value.icon,
         order: value.order,
         children: (
@@ -597,7 +597,11 @@ export function generateEditorProperties(
                         <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
                           {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
                             return (
-                              <Button type="secondary-small" onClick={() => {
+                              <Button type="secondary-small" 
+                              style={{
+                                fontFamily:"AlbertSans"
+                              }}
+                              onClick={() => {
                                 setFirebaseState(key, {
                                   option1: keyv,
                                   data: button.value,

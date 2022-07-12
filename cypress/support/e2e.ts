@@ -14,6 +14,8 @@
 // ***********************************************************
 
 // Import commands.js using ES2015 syntax:
+import 'cypress-file-upload';
+import 'cypress-pipe';
 import './commands'
 
 // Alternatively you can use CommonJS syntax:

@@ -1,5 +1,5 @@
 import React, { FC, useState } from 'react'
-import style from '@styles/ArtsifaiDesign.module.scss'
+import styles from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
 
 export const Button: FC<{
@@ -14,6 +14,7 @@ export const Button: FC<{
   paddingVertical?: number
   style?: any
   active?: boolean
+  id?: string
 }> = ({
   children,
   onClick,
@@ -23,53 +24,57 @@ export const Button: FC<{
   borderRadius,
   paddingHorizontal = 20,
   active = false,
+  style,
+  id,
   ...props
 }) => {
     const [mouseOver, setMouseOver] = useState(false)
     const getButtonBackgroundColor = (type: ButtonType) => {
       switch (type) {
         case 'primary':
-          return mouseOver ? style.colorPrimaryHover : style.colorPrimary
+          return mouseOver ? styles.colorPrimaryHover : styles.colorPrimary
         case 'secondary':
-          return mouseOver ? style.colorSecondaryHover : style.colorSecondary
+          return mouseOver ? styles.colorSecondaryHover : styles.colorSecondary
         case 'danger':
-          return mouseOver ? style.colorDangerHover : style.colorDanger
+          return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'success':
-          return mouseOver ? style.colorSuccessHover : style.colorSuccess
+          return mouseOver ? styles.colorSuccessHover : styles.colorSuccess
         case 'warning':
-          return mouseOver ? style.colorWarningHover : style.colorWarning
+          return mouseOver ? styles.colorWarningHover : styles.colorWarning
         case 'info':
-          return mouseOver ? style.colorInfoHover : style.colorInfo
+          return mouseOver ? styles.colorInfoHover : styles.colorInfo
         case 'light':
-          return mouseOver ? style.colorLightHover : style.colorLight
+          return mouseOver ? styles.colorLightHover : styles.colorLight
         case 'danger-light':
           return 'transparent'
         case 'secondary-small':
-          return mouseOver ? style.colorSecondaryHover : active ? style.colorSecondaryActive : style.colorSecondary
+          return mouseOver ? styles.colorSecondaryHover : active ? styles.colorSecondaryActive : styles.colorSecondary
         default:
-          return style.colorPrimary
+          return styles.colorPrimary
       }
     }
 
     const getButtonTextColor = (type: ButtonType) => {
       switch (type) {
         case 'secondary':
-          return style.textSecondaryColor
+          return styles.textSecondaryColor
         case 'secondary-small':
-          return style.textSecondaryColor
+          return styles.textSecondaryColor
         case 'light':
-          return style.colorTitle
+          return styles.colorTitle
         case 'danger-light':
-          return style.textPrimaryColor
+          return styles.textPrimaryColor
         default:
-          return style.textPrimaryColor
+          return styles.textPrimaryColor
       }
     }
 
     return (
       <div
-        className={`${style.button}`}
+        className={`${styles.button}`}
         disabled={props.disabled}
+        id={id}
+        tabIndex={0}
         style={{
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),

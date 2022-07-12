@@ -94,6 +94,7 @@ const Cart: NextPage = () => {
             <span className={style.emptyText}>
               Din kundvagn är tom{' '}
               <Button
+                id="empty-cart-button"
                 type="light"
                 onClick={() => router.push(ROUTER_PATH.HOME)}
               >

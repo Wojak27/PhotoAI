@@ -35,7 +35,7 @@ const axios: AxiosType = {
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
                         auth.signOut()
-                        reject(error);
+                        resolve(error);
                     });
             }
 
@@ -68,7 +68,7 @@ const axios: AxiosType = {
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
                         auth.signOut()
-                        reject(error);
+                        resolve(error);
                     });
             }
 
@@ -98,7 +98,7 @@ const axios: AxiosType = {
                         const errorMessage = error.message;
                         console.log(`Error: ${errorCode} - ${errorMessage}`);
                         auth.signOut()
-                        reject(error);
+                        resolve(error);
                     });
             }
 

@@ -74,22 +74,10 @@ const EditorComponent: React.FC<EditorProps> = ({
     onHideDrawer,
     onShowDrawer,
     onSetDrawerContent,
-    onSetDrawerExtra,
     onSetDrawerSize,
     onSetDrawerTitle,
   } = useDrawerHooks()
-
-  const sliderContainerStyle = {
-    display: 'inline-block',
-    height: isDesktop ? 250 : 'auto',
-    width: isDesktop ? 'auto' : 100,
-    marginBottom: isDesktop ? '20px' : 'auto',
-    marginTop: isDesktop ? '10px' : 'auto',
-    marginRight: isDesktop ? 'auto' : '20px',
-  }
-
-  const hasResized =
-    editorState?.FIREBASE_STATE?.imagePos?.options?.scale?.value !== 1
+  
   const hasMoved =
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left != '0px' ||
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != '0px'
@@ -233,6 +221,7 @@ const EditorComponent: React.FC<EditorProps> = ({
       })
     }
   }, [editorPrintSettings])
+
   const onImageResize = useCallback(
     (isIncrement: boolean) => {
       let value = editorState.FIREBASE_STATE.imagePos.options.scale.value
@@ -261,8 +250,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     onSetModalContent,
     onSetModalFooter,
     onSetModalTitle,
-    onSetModalSize,
-    onSetBackdrop,
   }: ModalHooksType = useModalHooks()
 
   const onCreateDeleteProject = useCallback(() => {

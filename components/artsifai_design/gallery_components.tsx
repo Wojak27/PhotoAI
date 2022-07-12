@@ -3,6 +3,7 @@ import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
 import MyLoader from '@components/content_loaders/image_loader'
+import { setIsLoading } from '@redux/editor.thunk'
 
 const GalleryItemComponent: FC<{
   item: any
@@ -10,13 +11,14 @@ const GalleryItemComponent: FC<{
   inEditorText?: string
   inEditorCallback?: Function
   buttonType?: ButtonType
-}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType }) => {
-  const [isLoading, setIsLoading] = useState<boolean>(true)
+  dataTestid?: string
+}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType, dataTestid }) => {
   return (
     <div className={style.galleryItemContainer}>
       <div
         className={style.imageContainer}
         data-text={inEditorText ? inEditorText : 'Make your own'}
+        data-testid={dataTestid}
         onClick={() =>
           inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
         }
@@ -44,8 +46,8 @@ const GalleryItemComponent: FC<{
         gap: '10px'
       }}>
         <span style={{
-          fontSize: '2rem',
-          fontFamily: 'Redressed',
+          fontSize: '1.5rem',
+          fontFamily: 'Arima',
         }}
         >{item.name}</span>
         <span className={style.priceContainer}>{item.price}&nbsp;kr</span>
