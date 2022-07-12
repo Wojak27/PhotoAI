@@ -107,6 +107,7 @@ const Midsection: React.FC<{}> = () => {
             backgroundColor: 'rgba(255,255,255,0.7)',
             padding: '20px',
             backdropFilter: 'blur(7px)',
+            zIndex: '10',
             // borderRadius: '7px',
             // filter: "blur(4px)"
             // border: "10px solid rgba(100,0,0,1)",
@@ -116,6 +117,7 @@ const Midsection: React.FC<{}> = () => {
           <Button
             type="primary"
             onClick={() => router.push(ROUTER_PATH.GALLERY)}
+            id={"explore-inspirations-btn"}
           >
             Explore Inspirations
           </Button>
@@ -237,13 +239,17 @@ export const PresentationGallery: React.FC<{
           <div className="col-xs-4 col-md-3">
             {firstRow.map((item: any, index: any) => {
               item.name = artNames.pop()
-              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                dataTestid="index_page_gallery_item"
+              />
             })}
           </div>
           <div className="col-xs-4 col-md-3">
             {secondRow.map((item: any, index: any) => {
               item.name = artNames.pop()
-              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                dataTestid="index_page_gallery_item"
+              />
             })}
           </div>
           {
@@ -251,14 +257,18 @@ export const PresentationGallery: React.FC<{
             <div className="col-xs-4 col-md-3">
               {thirdRow.map((item: any, index: any) => {
                 item.name = artNames.pop()
-                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                  dataTestid="index_page_gallery_item"
+                />
               })}
             </div>}
           {isDesktop && (
             <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
               {fourthRow.map((item: any, index: any) => {
                 item.name = artNames.pop()
-                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration} />
+                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                  dataTestid="index_page_gallery_item"
+                />
               })}
             </div>
           )}
@@ -279,6 +289,7 @@ export const PresentationGallery: React.FC<{
             round={true}
             borderRadius={isDesktop ? 7 : undefined}
             size={25}
+            id={"go-to-gallery-btn"}
           >
             Go to Gallery
           </Button>

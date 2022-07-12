@@ -14,6 +14,7 @@ export const Button: FC<{
   paddingVertical?: number
   style?: any
   active?: boolean
+  id?: string
 }> = ({
   children,
   onClick,
@@ -24,6 +25,7 @@ export const Button: FC<{
   paddingHorizontal = 20,
   active = false,
   style,
+  id,
   ...props
 }) => {
     const [mouseOver, setMouseOver] = useState(false)
@@ -71,6 +73,8 @@ export const Button: FC<{
       <div
         className={`${styles.button}`}
         disabled={props.disabled}
+        id={id}
+        tabIndex={0}
         style={{
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),

@@ -118,7 +118,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
         </div>
       )}
       {fileDropped && !isPrint && isShowingLoading && (
-        <div className={`${styles.loading} ${isLoading && styles.active}`}>
+        <div id="canvas-loader-container" className={`${styles.loading} ${isLoading && styles.active}`}>
           {""}
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
@@ -179,6 +179,8 @@ const DropArea: FC<DropAreaProps> = ({
         type="file"
         className={styles.imageDropInput}
         onChange={onInputChange}
+        accept="image/*"
+        id="image-drop"
       />
       <span
         style={{

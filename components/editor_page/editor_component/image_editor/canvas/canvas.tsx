@@ -377,6 +377,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
     <div
       className={cssText.contentBg}
       ref={imageContainerRef}
+      id="image-canvas"
       style={{
         fontSize: `${fontSize * canvasUnit}px`,
         backgroundColor: selectedStyle === "color" ? selectedStyleURL : color,

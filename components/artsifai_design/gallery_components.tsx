@@ -9,12 +9,14 @@ const GalleryItemComponent: FC<{
   inEditorText?: string
   inEditorCallback?: Function
   buttonType?: ButtonType
-}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType }) => {
+  dataTestid?: string
+}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType, dataTestid }) => {
   return (
     <div className={style.galleryItemContainer}>
       <div
         className={style.imageContainer}
         data-text={inEditorText ? inEditorText : 'Make your own'}
+        data-testid={dataTestid}
         onClick={() =>
           inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
         }

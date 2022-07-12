@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot } from 'firebase/firestore'
+import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot } from 'firebase/firestore'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -197,22 +197,55 @@ export async function getStaticProps(context: any) {
 
   const loc = messages.data()
 
+  let styleRef: any = null
+
+  styleRef = collection(
+    getDB(),
+    FIREBASE_PATH.STYLES_ALL_COLLECTION
+  )
+
+  if (!styleRef) {
+    return {
+      notFound: true,
+    }
+  }
+  let styles: any = {}
+  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+  let segmentation: any = {}
+  for (const style of styleSnap.docs) {
+    const data = style.data() as any
+    if (data.styleID === "deeplab") {
+      segmentation["deeplab"] = data
+    } else {
+      styles[data.styleID] = data
+    }
+  }
+
   const editorSettings: any = {
     ...docSnap.data(),
     style: {
       ...docSnap.data().style,
       options: {
-        ...docSnap.data().style.options,
-        [docSnap.data().style.selected]: {
-          ...docSnap.data().style.options[docSnap.data().style.selected],
-          value: "",
-        },
+        ...styles,
+        color: docSnap.data().style.options.color,
+        none: '',
       },
 
     },
+    background: {
+      ...docSnap.data().background,
+      options: {
+        ...docSnap.data().background.options,
+        deeplab: {
+          ...docSnap.data().segmentation.options.deeplab,
+          value: "",
+        },
+        svgurl: {}
 
-
+      }
+    },
   }
+
 
   if (editorSettings.segmentation) {
     editorSettings.background = {
@@ -220,15 +253,16 @@ export async function getStaticProps(context: any) {
       options: {
         ...editorSettings.background.options,
         deeplab: {
-          ...docSnap.data().segmentation.options.deeplab,
+          ...editorSettings.segmentation.options.deeplab,
           value: "",
-        }
+        },
+        svgurl: {}
 
       }
 
     }
     delete editorSettings.segmentation
-    delete editorSettings.background.options.deeplab.svgurl
+    delete editorSettings.background.options.svgurl
   }
 
   return {

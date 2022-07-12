@@ -68,6 +68,13 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
   )
 }
 
+// expose store when run in Cypress
+// @ts-ignore
+if (typeof window !== 'undefined' && window.Cypress) {
+  // @ts-ignore
+  window.store = store
+}
+
 function Auth({ children }: { children: any }) {
   // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
   const router = useRouter()

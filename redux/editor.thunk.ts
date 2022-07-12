@@ -369,7 +369,7 @@ export const onCanvasRotate = () => {
 
 export const dropOnChange = (key: any, indexc: any, e?: any) => {
   console.log("ondrop change", key, indexc)
-  
+
   if (e) {
     const file = e
     saveImageToFirebaseStorage(key, indexc, file)
@@ -384,18 +384,18 @@ export const onCloseDrawer = () => {
   dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
 }
 
-export const saveImageToFirebaseStorage = (
+export const saveImageToFirebaseStorage = async (
   key: string,
   option: string,
   file: any
 ) => {
   console.log("saveImageToFirebaseStorage", key, option, file)
   const getState: Function = store.getState
-  const editorState = getState().editor.editorState
   const mode = getState().editor.pageState.mode
   const formData = new FormData()
+  const id: string = await createProjectId()
   formData.append('image', file, file.name)
-  formData.append('projectID', editorState.projectID)
+  formData.append('projectID', id)
   formData.append('params', JSON.stringify({ mode: mode }))
   return axios
     .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
@@ -438,7 +438,7 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
   console.log("Create promises")
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   if (getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
-    && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === ""
+    && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === undefined
     && getState().editor.editorState.FIREBASE_STATE.style.selected !== "color"
   ) {
     console.log("Run style")
@@ -450,13 +450,13 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
     promises.push(getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected))
   }
   console.log("Dropping image")
-  Promise.all(promises).then((values: any) => {
-    console.log("Promises done ", values)
+  try {
+    await Promise.all(promises)
     setIsLoading(false)
-  }).catch((e: any) => {
+  } catch (e: any) {
     console.log("Error", e)
     setIsLoading(false)
-  })
+  }
 }
 
 export const getServerSideContent = async (
@@ -748,26 +748,31 @@ export const showInspirationModal = async (
 
 // const id = uuidv1() + '_' + router.query.id
 // create id for the new project
-export const createProjectId = async () => {
-  const getState: Function = store.getState
-  const dispatch = store.dispatch
-  const mode: EditorMode = getState().editor.pageState.mode
-  const url =
-    EDITOR_MODES.EDITOR === mode
-      ? BACKEND_PATH.CREATE_PROJECT_ID
-      : ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+export const createProjectId = async (): Promise<string> => {
+  const promise: Promise<string> = new Promise((resolve: any, reject: any) => {
+    const getState: Function = store.getState
+    const dispatch = store.dispatch
+    const mode: EditorMode = getState().editor.pageState.mode
+    const url =
+      EDITOR_MODES.EDITOR === mode
+        ? BACKEND_PATH.CREATE_PROJECT_ID
+        : ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
 
-  if (EDITOR_MODES.EDITOR === mode) {
-    axios.get(url).then((res: any) => {
-      const id = res.data.id
-      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
-    })
-  } else {
-    axios.get(url).then((res: any) => {
-      const id = res.data.id
-      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
-    })
-  }
+    if (EDITOR_MODES.EDITOR === mode) {
+      axios.get(url).then((res: any) => {
+        const id = res.data.id
+        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+        resolve(id)
+      })
+    } else {
+      axios.get(url).then((res: any) => {
+        const id = res.data.id
+        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+        resolve(id)
+      })
+    }
+  })
+  return promise
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {

@@ -109,25 +109,28 @@ export default function EditorPage({
 
 
   useEffect(() => {
-    console.log("Init editor settings: ", fromCookie, firebaseInitialState)
-    initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
-    console.log("flom cookie:"+fromCookie, "isInspiration:",isInspiration)
-    if (fromCookie && (!isInspiration && session)) {
-      getOrigImageFromID()
-      return
+
+    const init = async () => {
+      console.log("Init editor settings: ", fromCookie, firebaseInitialState)
+      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
+      console.log("from cookie:" + fromCookie, "isInspiration:", isInspiration)
+      if (fromCookie && (isInspiration && session)) {
+        getOrigImageFromID()
+        return
+      }
+
+      dispatch({
+        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+        payload: mode,
+      })
+      dispatch({
+        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+        payload: {
+          saved: false
+        },
+      })
     }
-    
-    dispatch({
-      type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-      payload: mode,
-    })
-    dispatch({
-      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-      payload: {
-        saved: false
-      },
-    })
-    createProjectId()
+    init()
   }, [])
 
   if (!editorState.FIREBASE_STATE) {

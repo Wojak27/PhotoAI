@@ -79,8 +79,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       }
     }
     let styles: any = {}
-    let segmentation: any = {}
     const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+    let segmentation: any = {}
     for (const style of styleSnap.docs) {
       const data = style.data() as any
       if (data.styleID === "deeplab") {
