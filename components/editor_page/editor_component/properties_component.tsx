@@ -179,11 +179,17 @@ const PropertiesMobileComponent: React.FC<{
               {item.icon && getIcon(item.icon, { size: 20 })}
               <span
                 className={`${styles.tabLine} ${index === current && styles.active
-                  }`}
-              />
+                }`}
+                />
             </div>
           ))}
         </div>
+        <span style={{
+          fontWeight: "bold",
+          fontSize: "15px",
+        }}>
+        {items[current]?.title}
+        </span>
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div className={`${isDesktop ? styles.listContainer : styles.tabContentItem}`}>
             {items[current]?.children}
@@ -287,12 +293,12 @@ const AddToCartButton: FC<{
 }> = ({ saveForLaterCallback, addToCart }) => {
   return (
     <>
-      <a href="#" onClick={() => {
+      {/* <a href="#" onClick={() => {
         saveForLaterCallback();
       }}>
         {' '}
         Save for later{' '}
-      </a>
+      </a> */}
       <div className={styles.listFooter} onClick={() => addToCart()}>
         <span className={styles.priceCont}>
           <BsFillCartPlusFill size={20} />
