@@ -12,6 +12,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { changeTextActive, requiredChanged, requiredSectionChanged } from '@redux/editor.thunk'
 import { useSelector } from 'react-redux'
 import { setFirebaseState } from '@redux/editor.thunk'
+import Image from 'next/image'
 
 const { Option } = Select
 
@@ -103,13 +104,22 @@ export const ImageHolder: FC<{
         <div
           className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
             }`}
-          style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
+            style={{
+              cursor: "pointer",
+            }}
+          // style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
           onClick={onClick}
         >
+          <Image src={imageUrl? imageUrl :"/b.jpg"} height={200} width={200} style={{
+            boxShadow:"0px 0px 10px rgba(0,0,0,0.5) inset",
+          }} />
           {selected && (
             <AiOutlineCheck
               color={'white'}
-              style={{ zIndex: '1000', height: '40%', width: '40%' }}
+              style={{ zIndex: '1000', 
+              height: '40%', width: '40%',
+              position: 'absolute',
+             }}
             />
           )}
         </div>
