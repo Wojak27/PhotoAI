@@ -437,6 +437,7 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
   await saveImageToFirebaseStorage('style', 'none', e)
   console.log("Create promises")
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+  // TODO: Run inference on all of the styles
   if (getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
     && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === undefined
     && getState().editor.editorState.FIREBASE_STATE.style.selected !== "color"

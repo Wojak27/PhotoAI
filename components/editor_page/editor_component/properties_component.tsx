@@ -1,13 +1,14 @@
 import { useState, FC, useEffect } from 'react'
-import { BsFillCartPlusFill, BsChevronRight, BsBack } from 'react-icons/bs'
+import { BsFillCartPlusFill, BsChevronRight, BsBack, BsFillGearFill } from 'react-icons/bs'
 import {
   FaAdjust,
   FaBorderAll,
   FaPaintBrush,
   FaCat,
   FaMagic,
+  FaInfo,
 } from 'react-icons/fa'
-import { AiFillQuestionCircle } from 'react-icons/ai'
+import { AiFillQuestionCircle, AiFillSave } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
 import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
 
@@ -60,20 +61,11 @@ const PropertiesComponent: FC<{}> = () => {
   )
   return (
     <>
-      {isDesktop && (
-        <PropertiesDesktopComponent
-          defaultOpen={defaultOpen}
-          items={items}
-          show={show}
-        />
-      )}
-      {!isDesktop && (
-        <PropertiesMobileComponent
-          defaultOpen={defaultOpen}
-          items={items}
-          show={show}
-        />
-      )}
+      <PropertiesMobileComponent
+        defaultOpen={defaultOpen}
+        items={items}
+        show={show}
+      />
     </>
   )
 }
@@ -110,7 +102,7 @@ const ListHeader: FC<{}> = () => {
   const dispatch = useDispatch()
   return (
     <div className={`${styles.listHeaderContainer} `}>
-      <div
+      {/* <div
         className={`${styles.listHeader}  ${isInspirationCreator && styles.isInspirationCreator
           }`}
       >
@@ -118,20 +110,42 @@ const ListHeader: FC<{}> = () => {
           Customize your
           {isInspirationCreator ? ' INSPIRATION' : ' style'}
         </h1>
-        {/* <p>Change illustration, labels and appearance</p> */}
         <p>ID: {projectID} </p>
-      </div>
-      <div>
+      </div> 
+      */}
+      <div style={{
+        display: 'flex',
+        justifyContent: "flex-end",
+      }}>
         <div className={styles.headerTabsContainer}>
-          <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
+          {/* <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "inspiration" })}>
             Inspiration
             <span className={`${styles.border} ${chosenEditor === "inspiration" ? styles.active : ""}`}></span>
+          </div> */}
+          <div className={`${styles.headerTabs} `}
+            style={{
+              paddingLeft: "15px",
+              paddingRight: "15px",
+              width: "auto",
+              backgroundColor:"white",
+              border: "1px solid blue",
+              color:"grey",
+            }}
+            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+            <AiFillSave size={20} />
+            &nbsp; Save
+            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
+          </div>
+          <div className={`${styles.headerTabs} `}
+            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+            <FaInfo size={20} />
+            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
           </div>
           <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
-            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "pro" })}>
-            All options
-            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
+            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+            <BsFillGearFill size={20} />
+            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
           </div>
         </div>
       </div>
@@ -145,34 +159,39 @@ const PropertiesMobileComponent: React.FC<{
   show: boolean
 }> = ({ defaultOpen, items, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
+  const isDesktop = useSelector(
+    (state: any) => state.editor.pageState.isDesktop
+  )
 
   return (
     <div
-      className={`${styles.mobilePropertiesContainer} ${show && styles.active}`}
+      className={`${isDesktop ? styles.propertiesContainer : styles.mobilePropertiesContainer} ${show && styles.active}`}
     >
-      <div className={styles.tabContainer}>
-        {items.map((item, index) => (
-          <div
-            key={index}
-            className={`${styles.tab} ${index === current && styles.tabActive}`}
-            onClick={() => setCurrent(index)}
-          >
-            {!item.icon && item.title}
-            {item.icon && getIcon(item.icon, { size: 20 })}
-            <span
-              className={`${styles.tabLine} ${index === current && styles.active
-                }`}
-            />
-          </div>
-        ))}
-      </div>
-      <div className={styles.tabContent}>
-        <div className={`${styles.tabContentItem}`}>
-          {items[current]?.children}
+      <div className={styles.listContainer}>
+        <div className={`${styles.tabContainer}`}>
+          {items.map((item, index) => (
+            <div
+              key={index}
+              className={`${styles.tab} ${index === current && styles.tabActive}`}
+              onClick={() => setCurrent(index)}
+            >
+              {!item.icon && item.title}
+              {item.icon && getIcon(item.icon, { size: 20 })}
+              <span
+                className={`${styles.tabLine} ${index === current && styles.active
+                  }`}
+              />
+            </div>
+          ))}
         </div>
+        <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
+          <div className={`${isDesktop ? styles.listContainer : styles.tabContentItem}`}>
+            {items[current]?.children}
+          </div>
+        </div>
+        <ListHeader />
+        <ListFooter />
       </div>
-      <ListHeader />
-      <ListFooter />
     </div>
   )
 }
@@ -342,8 +361,8 @@ const ListItem: React.FC<{
         >
           <BsChevronRight size={13} className={isOpen ? styles.rotate90 : ''} />
           <span style={{
-            fontWeight:"600",
-            fontFamily:"AlbertSans"
+            fontWeight: "600",
+            fontFamily: "AlbertSans"
           }}>
             {icon && getIcon(icon, { size: 15 })} {title}
           </span>

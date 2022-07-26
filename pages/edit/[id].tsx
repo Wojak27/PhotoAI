@@ -237,7 +237,7 @@ export async function getStaticProps(context: any) {
       options: {
         ...docSnap.data().background.options,
         deeplab: {
-          ...docSnap.data().segmentation.options.deeplab,
+          ...docSnap.data().segmentation?.options?.deeplab,
           value: "",
         },
         svgurl: {}
@@ -253,7 +253,7 @@ export async function getStaticProps(context: any) {
       options: {
         ...editorSettings.background.options,
         deeplab: {
-          ...editorSettings.segmentation.options.deeplab,
+          ...editorSettings.segmentation?.options?.deeplab,
           value: "",
         },
         svgurl: {}

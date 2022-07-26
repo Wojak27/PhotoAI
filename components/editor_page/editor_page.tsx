@@ -66,7 +66,7 @@ export default function EditorPage({
   const canvasProperties = useCanvasUniformSize(editorState)
   const modalHooks: ModalHooksType = useModalHooks()
   const [imageDropped, setImageDropped] = useState<boolean>(false)
-  useWarningOnExit(imageDropped && !isProjectSaved, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
+  // useWarningOnExit(imageDropped && !isProjectSaved, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
   useEffect(() => {
     if (isImageDropped) {
       setImageDropped(true)
