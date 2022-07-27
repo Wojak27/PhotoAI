@@ -110,7 +110,7 @@ export const ImageHolder: FC<{
           // style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
           onClick={onClick}
         >
-          <Image src={imageUrl? imageUrl :"/b.jpg"} height={200} width={200} style={{
+          <Image src={imageUrl? imageUrl :"/b.jpg"} height={200} width={200} quality={1} placeholder="blur" blurDataURL={imageUrl} priority={true} style={{
             boxShadow:"0px 0px 10px rgba(0,0,0,0.5) inset",
           }} />
           {selected && (

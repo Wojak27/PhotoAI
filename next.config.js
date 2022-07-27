@@ -99,7 +99,9 @@ const nextConfig = {
       'www.pixabay.com',
       'storage.googleapis.com',
       'firestore.googleapis.com',
-      'api.unsplash.com'
+      'api.unsplash.com',
+      'images.unsplash.com',
+      'picsum.photos'
     ],
   },
 }
