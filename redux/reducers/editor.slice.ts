@@ -243,6 +243,14 @@ export default function editorReducer(state = initialState, action: any) {
           FIREBASE_STATE: { ...action.payload, last_modified: Date.now() },
         },
       }
+    case ACTIONS_EDITOR.MERGE_FIREBASE_STATES:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          FIREBASE_STATE: { ...action.payload, last_modified: Date.now() },
+        },
+      }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:
       return {
         ...state,
@@ -449,9 +457,9 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
     ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
   axios
     .post(url, formData)
-    .then((res:any) => {
+    .then((res: any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
-    .catch((err:any) => {
+    .catch((err: any) => {
     })
 }

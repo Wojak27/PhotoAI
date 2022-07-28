@@ -4,6 +4,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { addItemToCart, createCart } from '@redux/reducers/cart.slice'
+import _ from 'lodash'
 import {
   ACTIONS_EDITOR,
   FirebaseEditorStateType,
@@ -430,26 +431,25 @@ export const onEndDrawing = () => { }
 
 export const onDraw = (e: any) => { }
 
-export const handleImageDrop = (e: File) => async (dispatch: any) => {
+export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
   setIsLoading(true)
-  dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: e })
-  await saveImageToFirebaseStorage('style', 'none', e)
+  dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
+  await saveImageToFirebaseStorage('style', 'none', imageFile)
   console.log("Create promises")
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
-  if (getState().editor.editorState.FIREBASE_STATE.style.selected !== "none"
-    && getState().editor.editorState.FIREBASE_STATE.style.options[getState().editor.editorState.FIREBASE_STATE.style.selected].value === undefined
-    && getState().editor.editorState.FIREBASE_STATE.style.selected !== "color"
-  ) {
-    console.log("Run style")
-    promises.push(getServerSideContent("style", getState().editor.editorState.FIREBASE_STATE.style.selected))
-  }
-  if (getState().editor.editorState.FIREBASE_STATE.background.options?.deeplab?.active === false
-  ) {
-    console.log("Run style")
-    promises.push(getServerSideContent("segmentation", getState().editor.editorState.FIREBASE_STATE.segmentation.selected))
-  }
+  const availStyles = getState().editor.editorState.FIREBASE_STATE.style
+  console.log("Run style")
+  Object.keys(availStyles.options).forEach((key: string) => {
+    if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
+      promises.push(getServerSideContent("style", key))
+    }
+  })
+  promises.push(getServerSideContent("style", availStyles.selected))
+
+  promises.push(getServerSideContent("background", "deeplab"))
+
   console.log("Dropping image")
   try {
     await Promise.all(promises)
@@ -458,6 +458,21 @@ export const handleImageDrop = (e: File) => async (dispatch: any) => {
     console.log("Error", e)
     setIsLoading(false)
   }
+}
+
+
+export const handleInspirationChange = (prevState: any, inspirationState: any) => async (dispatch: any) => {
+
+  const getState = store.getState
+  setIsLoading(true)
+  const s = { ...prevState }
+  console.log("Before changed, next state", s, "inspirationState", inspirationState, "prevState", prevState, "FIREBASE:", getState().editor.editorState.FIREBASE_STATE)
+  _.merge(s, inspirationState);
+  s.background.options.deeplab.value = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab.value
+  s.background.options.deeplab.active = inspirationState.background.options.deeplab.active ? true : false
+  console.log("Inspiration changed, next state", s, "inspirationState", inspirationState, "prevState", prevState, "FIREBASE:", getState().editor.editorState.FIREBASE_STATE)
+  dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
+  setIsLoading(false)
 }
 
 export const getServerSideContent = async (

@@ -104,22 +104,23 @@ export const ImageHolder: FC<{
         <div
           className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
             }`}
-            style={{
-              cursor: "pointer",
-            }}
+          style={{
+            cursor: "pointer",
+          }}
           // style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
           onClick={onClick}
         >
-          <Image src={imageUrl? imageUrl :"/b.jpg"} height={200} width={200} quality={1} placeholder="blur" blurDataURL={imageUrl} priority={true} style={{
-            boxShadow:"0px 0px 10px rgba(0,0,0,0.5) inset",
+          <Image src={imageUrl ? imageUrl : "/b.jpg"} height={200} width={200} quality={1} priority={true} style={{
+            boxShadow: "0px 0px 10px rgba(0,0,0,0.5) inset",
           }} />
           {selected && (
             <AiOutlineCheck
               color={'white'}
-              style={{ zIndex: '1000', 
-              height: '40%', width: '40%',
-              position: 'absolute',
-             }}
+              style={{
+                zIndex: '1000',
+                height: '40%', width: '40%',
+                position: 'absolute',
+              }}
             />
           )}
         </div>
@@ -607,17 +608,17 @@ export function generateEditorProperties(
                         <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
                           {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
                             return (
-                              <Button type="secondary-small" 
-                              style={{
-                                fontFamily:"AlbertSans"
-                              }}
-                              onClick={() => {
-                                setFirebaseState(key, {
-                                  option1: keyv,
-                                  data: button.value,
-                                  value: true,
-                                })
-                              }}
+                              <Button type="secondary-small"
+                                style={{
+                                  fontFamily: "AlbertSans"
+                                }}
+                                onClick={() => {
+                                  setFirebaseState(key, {
+                                    option1: keyv,
+                                    data: button.value,
+                                    value: true,
+                                  })
+                                }}
                                 active={firebaseState[key]['options'][keyv].value === button.value}
                               >
                                 {button.text}

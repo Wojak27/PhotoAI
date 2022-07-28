@@ -5,6 +5,7 @@ import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
+import _ from 'lodash'
 
 // Local imports
 import PropertiesComponent from './editor_component/properties_component'
@@ -30,6 +31,7 @@ import {
   getOrigImageFromID,
   onSubmit,
   deleteCurrentProject,
+  handleInspirationChange,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
@@ -107,7 +109,6 @@ export default function EditorPage({
     setShowEmailModal(true)
   }
 
-
   useEffect(() => {
 
     const init = async () => {
@@ -130,7 +131,13 @@ export default function EditorPage({
         },
       })
     }
-    init()
+    if (!editorState.projectID.includes("_bg")) {
+      init()
+    } else {
+
+      dispatch(handleInspirationChange(editorState.FIREBASE_STATE, firebaseInitialState))
+      // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
+    }
   }, [])
 
   if (!editorState.FIREBASE_STATE) {
