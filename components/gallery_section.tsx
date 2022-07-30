@@ -103,10 +103,9 @@ export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
     const router = useRouter()
 
     const editFinalInspiration = (item: any) => {
-        console.log("Going to edit inspiration:", item.data.inspirationID)
         router.push(
             // (router.locale?"/"+router.locale : "")+
-             ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
+            ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
     }
 
     return (
@@ -159,7 +158,7 @@ export const PresentationGallery: React.FC<{
                 inEditorText="Add to gallery"
                 inEditorCallback={session && pathIncludesAdmin() === true ?
                     (event: any) => addInspirationToColumnHelper(event, subGalleryID) :
-                    ()=>console.log("You need to be an admin to add inspirations to the gallery")}
+                    () => console.log("You need to be an admin to add inspirations to the gallery")}
                 deleteCallback={() => { }}
             />
         )

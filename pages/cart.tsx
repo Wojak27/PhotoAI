@@ -127,7 +127,6 @@ const Cart: NextPage = () => {
               </div>
             }
             renderItem={(item: any) => {
-              console.log("item", item)
               return (
                 <ListItem
                   key={item}

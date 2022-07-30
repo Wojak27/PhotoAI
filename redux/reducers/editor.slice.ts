@@ -109,6 +109,7 @@ export default function editorReducer(state = initialState, action: any) {
         },
       }
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
+      console.log("SET_DRAWER_OPEN", state.editorState.FIREBASE_STATE)
       return {
         ...state,
         pageState: {

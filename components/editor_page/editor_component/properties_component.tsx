@@ -38,10 +38,6 @@ import { useModalHooks } from '@providers/modal_provider'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
-  const isDesktop = useSelector(
-    (state: any) => state.editor.pageState.isDesktop
-  )
-  const colorModal: ModalHooksType = useModalHooks()
   const editorState: any = useSelector((state: any) => state.editor.editorState)
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
@@ -128,9 +124,9 @@ const ListHeader: FC<{}> = () => {
               paddingLeft: "15px",
               paddingRight: "15px",
               width: "auto",
-              backgroundColor:"white",
+              backgroundColor: "white",
               border: "1px solid blue",
-              color:"grey",
+              color: "grey",
             }}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
             <AiFillSave size={20} />
@@ -179,8 +175,8 @@ const PropertiesMobileComponent: React.FC<{
               {item.icon && getIcon(item.icon, { size: 20 })}
               <span
                 className={`${styles.tabLine} ${index === current && styles.active
-                }`}
-                />
+                  }`}
+              />
             </div>
           ))}
         </div>
@@ -188,7 +184,7 @@ const PropertiesMobileComponent: React.FC<{
           fontWeight: "bold",
           fontSize: "15px",
         }}>
-        {items[current]?.title}
+          {items[current]?.title}
         </span>
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div className={`${isDesktop ? styles.listContainer : styles.tabContentItem}`}>

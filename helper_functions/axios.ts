@@ -12,11 +12,11 @@ export type AxiosType = {
 
 const axios: AxiosType = {
     get: async (url: string, _headers?: any) => {
+        console.log("get", url, _headers);
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
-            console.log("headers.headers", headers);
             if (headers) {
-                const h = { headers: { ...headers.headers, ..._headers } };
+                const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                 resolve(ax.get(url, h));
             }
             else {
@@ -26,7 +26,7 @@ const axios: AxiosType = {
                     .then(async () => {
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, ..._headers } };
+                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                         auth.signOut()
                         resolve(ax.get(url, h));
                     })
@@ -48,7 +48,7 @@ const axios: AxiosType = {
             const headers = await getFirebaseToken();
             if (headers) {
                 console.log("has headers");
-                const h = { headers: { ...headers.headers, ..._headers } };
+                const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                 resolve(ax.post(url, data, h));
             }
             else {
@@ -56,10 +56,9 @@ const axios: AxiosType = {
                 const auth = getAuth();
                 signInAnonymously(auth)
                     .then(async () => {
-                        console.log("go anonymous");
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, ..._headers } };
+                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                         auth.signOut()
                         resolve(ax.post(url, data, h));
                     })
@@ -79,7 +78,7 @@ const axios: AxiosType = {
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
             if (headers) {
-                const h = { headers: { ...headers.headers, ..._headers } };
+                const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                 resolve(ax.delete(url, h));
             }
             else {
@@ -89,7 +88,7 @@ const axios: AxiosType = {
                     .then(async () => {
                         // Signed in..
                         const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, ..._headers } };
+                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                         auth.signOut()
                         resolve(ax.delete(url, h));
                     })

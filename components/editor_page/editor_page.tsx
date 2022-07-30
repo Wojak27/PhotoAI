@@ -57,8 +57,6 @@ export default function EditorPage({
   } = useForm()
 
   const editorState = useSelector((state: any) => state.editor.editorState)
-  const isImageDropped: boolean = useSelector((state: any) => state.editor.editorState.canvasState.imageDropped || true)
-  const isProjectSaved: boolean = useSelector((state: any) => state.editor.pageState.saved)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -67,17 +65,6 @@ export default function EditorPage({
   const session = useSession()
   const canvasProperties = useCanvasUniformSize(editorState)
   const modalHooks: ModalHooksType = useModalHooks()
-  const [imageDropped, setImageDropped] = useState<boolean>(false)
-  // useWarningOnExit(imageDropped && !isProjectSaved, "Do you want to leave? Changes might be lost.", deleteCurrentProject)
-  useEffect(() => {
-    if (isImageDropped) {
-      setImageDropped(true)
-    }
-  }, [isImageDropped])
-
-  useEffect(() => {
-    dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
-  }, [session])
 
   useEffect(() => {
     dispatch({
@@ -112,9 +99,7 @@ export default function EditorPage({
   useEffect(() => {
 
     const init = async () => {
-      console.log("Init editor settings: ", fromCookie, firebaseInitialState)
       initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
-      console.log("from cookie:" + fromCookie, "isInspiration:", isInspiration)
       if (fromCookie && (isInspiration && session)) {
         getOrigImageFromID()
         return
@@ -134,7 +119,6 @@ export default function EditorPage({
     if (!editorState.projectID.includes("_bg")) {
       init()
     } else {
-
       dispatch(handleInspirationChange(editorState.FIREBASE_STATE, firebaseInitialState))
       // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
     }

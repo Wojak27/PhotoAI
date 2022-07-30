@@ -380,11 +380,6 @@ export const dropOnChange = (key: any, indexc: any, e?: any) => {
   dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: true })
 }
 
-export const onCloseDrawer = () => {
-  const dispatch = store.dispatch
-  dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
-}
-
 export const saveImageToFirebaseStorage = async (
   key: string,
   option: string,

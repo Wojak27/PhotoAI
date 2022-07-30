@@ -399,6 +399,13 @@ export function generateEditorProperties(
                             imageUrl={child[1].image}
                             onClick={() => {
                               if (child[1].active) {
+                                setFirebaseState("background", {
+                                  option1: child[0],
+                                  data: {
+                                    ...child[1],
+                                    active: false
+                                  },
+                                })
                                 return
                               }
                               selectionOnClicked("background", child[0])

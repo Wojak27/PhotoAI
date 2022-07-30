@@ -44,7 +44,7 @@ function DrawerProvider({
 
   const onHideDrawer = () => {
     setShowDrawer(false)
-    dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
+    // dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
   }
 
   const onSetDrawerContent = (content: React.ReactNode) => {

@@ -61,7 +61,6 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
   useEffect(() => {
     if (isLoading) {
-      console.log("is loading true")
       setIsShowingLoading(true)
     } else {
       setTimeout(() => {

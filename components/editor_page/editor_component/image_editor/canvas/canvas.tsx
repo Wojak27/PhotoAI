@@ -146,7 +146,6 @@ const Canvas: FC<{}> = ({ }) => {
   const [isImageLoaded, setIsImageLoaded] = useState<boolean>(false)
 
   const onImgLoad = (onLoad?: boolean): void => {
-    console.log("onImgLoad")
     if (imageRef) {
 
       // get image aspect ratio
@@ -155,21 +154,16 @@ const Canvas: FC<{}> = ({ }) => {
       const imgWidth = img.naturalWidth
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
-      console.log("imgAspectRatio", imgAspectRatio)
       if (imgAspectRatio > 1 && canvasAspectRatio < 1 && onLoad && !isImageLoaded && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
-        console.log("Image loaded")
         canvasCallbacks.onCanvasRotate()
         setIsImageLoaded(true)
       }
-      console.log("imgAspectRatio", imgAspectRatio, "canvasAspectRatio", canvasAspectRatio)
       const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
       const imgContainerHeight: number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
       const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
       const containerAspectRatio = imgContainerWidth / imgContainerHeight
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
-      console.log("Scale", scale, img)
       if (typeof (scale) === "number") {
-        console.log("Adjusted")
         canvasCallbacks.onImageResize(scale)
         // setIsLoading(false)
       }
@@ -182,13 +176,7 @@ const Canvas: FC<{}> = ({ }) => {
 
 
   useEffect(() => {
-    console.log('isBackgroundOriginalImageSelected', isBackgroundOriginalImageSelected, 'isBackgroundColorSelected', isBackgroundColorSelected)
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
-
-  useEffect(() => {
-    console.log("Value scale", valueScale)
-  }
-    , [valueScale])
 
   return (
     <span
@@ -353,7 +341,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
-    const s = !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  const s = !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   const fontSize =
     s.ranges?.options.textSize.value / 10
   const color = s.colors?.options.background.color
@@ -370,6 +358,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   const brightness = s.adjustments?.options.brightness.value
   const saturate = s.adjustments?.options.saturate.value
   const segmenationMask = s.background?.options.deeplab.value
+  const maskActive = s.background?.options.deeplab.active
   const selectedStyleURL = s.style?.options[s.style.selected]
   const selectedStyle = s.style?.selected
 

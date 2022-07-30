@@ -9,11 +9,14 @@ import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
+import { useSelector } from 'react-redux'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
+  const editorState = useSelector((state: any) => state.editor.editorState)
+  console.log('editorState', editorState.FIREBASE_STATE, "firebase initial state", props.editorSettings)
   return (
     <div style={{ paddingTop: '80px' }}>
       <EditorPage {...props} />
@@ -62,11 +65,6 @@ const getInspirationPaths = async () => {
 
   })
 
-  // console.log("inspiration Paths: ")
-  // inspirationPaths.forEach((path: any) => {
-  //   console.log(JSON.stringify(path))
-  // }
-  // )
   return inspirationPaths
 }
 
@@ -111,11 +109,6 @@ const getUserProjectPaths = async () => {
 
   })
 
-  // console.log("user project Paths: ")
-  // userProjectPaths.forEach((path: any) => {
-  //   console.log(JSON.stringify(path))
-  // }
-  // )
   return userProjectPaths
 }
 
@@ -123,7 +116,6 @@ export async function getStaticPaths({ locales }: any) {
   const pathsInspirations = await getInspirationPaths();
   const pathsUserProjects = await getUserProjectPaths();
   const paths = [...pathsInspirations, ...pathsUserProjects];
-  console.log("paths: " + paths)
   return {
     paths: paths,
     fallback: true,
@@ -132,15 +124,11 @@ export async function getStaticPaths({ locales }: any) {
 
 export async function getStaticProps(context: any) {
   const { locale } = context
-  console.log("context:", context)
   const id = context.params.id
-  console.log("ID:", id)
   let projectID = "";
   if (id?.includes("projectID")) {
     projectID = (id as string).split("=")[1]
   }
-  console.log("projectID:", projectID)
-  console.log("id:", id, "projectID", projectID)
   createFirebaseApp()
 
   let docRef: DocumentReference;
@@ -149,14 +137,12 @@ export async function getStaticProps(context: any) {
     // project exists, get it from firestore
     const path = projectID.includes('inspiration') ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION :
       FIREBASE_PATH.USER_PROJECTS_COLLECTION
-    console.log("path:", path)
     docRef = doc(
       getDB(),
       path,
       projectID as string
     )
     const docSnap: DocumentSnapshot = await getDoc(docRef)
-    console.log("docRef:", docSnap.data())
   } else {
     // project needst to be initiated
 
@@ -237,7 +223,7 @@ export async function getStaticProps(context: any) {
       options: {
         ...docSnap.data().background.options,
         deeplab: {
-          ...docSnap.data().segmentation?.options?.deeplab,
+          ...docSnap.data().background?.options?.deeplab,
           value: "",
         },
         svgurl: {}
@@ -264,6 +250,10 @@ export async function getStaticProps(context: any) {
     delete editorSettings.segmentation
     delete editorSettings.background.options.svgurl
   }
+
+  delete editorSettings.background.options.deeplab.value;
+  delete editorSettings.style.options.none;
+
 
   return {
     props: {

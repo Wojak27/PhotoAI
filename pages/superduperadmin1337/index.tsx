@@ -31,11 +31,6 @@ function Index(): JSX.Element {
 
   // const session = getSession()
   const getFToken = useFirebaseToken()
-  const getToken = async () => {
-    // console.log('Session: ', session)
-    console.log('token:', await getFToken())
-  }
-
   const getHelloWorld = async () => {
     const headers: any = await getFToken()
     console.log('token:', headers)
@@ -80,9 +75,6 @@ function Index(): JSX.Element {
   return (
     <Protected>
       This page is only accessible to authenticated users.{' '}
-      <Button type="primary" onClick={() => getToken()}>
-        Get token
-      </Button>
       <Button type="primary" onClick={() => getHelloWorld()}>
         Say hi to firebase auth
       </Button>
@@ -99,19 +91,19 @@ function Index(): JSX.Element {
         Buttons test
       </span>
       <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
-        <Button type="primary" onClick={() => {}}>
+        <Button type="primary" onClick={() => { }}>
           Primary
         </Button>
-        <Button type="secondary" onClick={() => {}}>
+        <Button type="secondary" onClick={() => { }}>
           Secondary
         </Button>
-        <Button type="success" onClick={() => {}}>
+        <Button type="success" onClick={() => { }}>
           Success
         </Button>
-        <Button type="warning" onClick={() => {}}>
+        <Button type="warning" onClick={() => { }}>
           Warning
         </Button>
-        <Button type="danger" onClick={() => {}}>
+        <Button type="danger" onClick={() => { }}>
           Danger
         </Button>
       </div>

@@ -42,7 +42,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   print,
 }) => {
   const dispatch = useDispatch()
-  const isDrawerOpen = useSelector((state: any) => state?.editor?.pageState?.isDrawerOpen)
+  const isDrawerOpen = useSelector((state: any) => state.editor.pageState.isDrawerOpen)
   const canvasCallbacks = useSelector(
     (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
   )
@@ -77,7 +77,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     onSetDrawerSize,
     onSetDrawerTitle,
   } = useDrawerHooks()
-  
+
   const hasMoved =
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left != '0px' ||
     editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != '0px'
@@ -89,7 +89,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   })
 
   useEffect(() => {
-    console.log('isDrawerOpen', isDrawerOpen)
     if (isDrawerOpen) {
       onShowDrawer()
     } else {
@@ -101,7 +100,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   const [searchImages, setSeachImages] = useState<any[]>([])
 
   const backgroundSelectDrawer = async () => {
-    console.log("testDrawer")
     onSetDrawerTitle(
       <h5 style={{
         width: "100%",
@@ -121,7 +119,6 @@ const EditorComponent: React.FC<EditorProps> = ({
         <InputSearch
           searchCallback={async (value: string) => {
             const images: any = await onUnsplashedSearch(value)
-            console.log(images)
             setSeachImages(images?.data?.results ? images.data.results : [])
           }
           }
@@ -210,7 +207,6 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   useEffect(() => {
     backgroundSelectDrawer()
-    console.log("#search", searchImages)
   }, [searchImages])
 
   useEffect(() => {
