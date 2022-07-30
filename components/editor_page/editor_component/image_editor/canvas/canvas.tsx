@@ -385,7 +385,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
 
         filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
         maskImage:
-          (segmenationMask && segmenationMask !== 'none')
+          (segmenationMask && maskActive)
             ? ` 
               ${segmenationMask &&
             segmenationMask !== 'none' &&
@@ -395,7 +395,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
-          (segmenationMask && segmenationMask !== 'none')
+          (segmenationMask && maskActive)
             ? ` 
               ${segmenationMask &&
             segmenationMask !== 'none' &&
@@ -403,15 +403,15 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
             }`
             : 'none',
         maskSize:
-          segmenationMask && segmenationMask !== 'none'
+          segmenationMask
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          segmenationMask && segmenationMask !== 'none' ? 'contain' : 'none',
+          segmenationMask ? 'contain' : 'none',
         maskClip:
-          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
+          segmenationMask ? 'margin-box' : 'none',
         WebkitMaskClip:
-          segmenationMask && segmenationMask !== 'none' ? 'margin-box' : 'none',
+          segmenationMask ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',

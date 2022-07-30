@@ -94,7 +94,7 @@ export const ImageHolder: FC<{
   showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
 }> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker }) => {
-  const firebaseState = useSelector((state: any) => state.editor.editorSettings?.FIREBASE_STATE)
+  console.log("color", color, "selected", selected)
   return (
     <div style={{
       display: "flex", flexDirection: "column",
@@ -106,8 +106,8 @@ export const ImageHolder: FC<{
             }`}
           style={{
             cursor: "pointer",
+            backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}`
           }}
-          // style={{ backgroundImage: `${imageUrl ? "url(" + imageUrl + ")" : "undefined"}`, backgroundColor: `${color ? color : !imageUrl ? "#ffffff" : "undefined"}` }}
           onClick={onClick}
         >
           <Image src={imageUrl ? imageUrl : "/b.jpg"} height={200} width={200} quality={1} priority={true} style={{
@@ -212,7 +212,7 @@ export function generateEditorProperties(
                         display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
                       }}>
                         <ImageHolder
-                          color={firebaseState[key]?.options?.color?.value}
+                          color={firebaseState["style"]?.options?.color?.value}
                           onClick={() => {
                             selectionOnClicked(key, "color")
                           }}
@@ -398,17 +398,9 @@ export function generateEditorProperties(
                           <ImageHolder
                             imageUrl={child[1].image}
                             onClick={() => {
-                              if (child[1].active) {
-                                setFirebaseState("background", {
-                                  option1: child[0],
-                                  data: {
-                                    ...child[1],
-                                    active: false
-                                  },
-                                })
-                                return
+                              if (child[1].value === "") {
+                                selectionOnClicked("background", child[0])
                               }
-                              selectionOnClicked("background", child[0])
                               setFirebaseState("background", {
                                 option1: child[0],
                                 data: {
