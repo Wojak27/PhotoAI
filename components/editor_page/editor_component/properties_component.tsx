@@ -245,7 +245,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         <AddToCartButton
           addToCart={propertiesCallbacks.addToCart!}
           saveForLaterCallback={() => {
-            saveUserStateToFirebase(projectID, firebaseState, session).then(() => {
+            saveUserStateToFirebase(projectID, firebaseState).then(() => {
               propertiesCallbacks.saveForLater!();
             })
           }}
@@ -256,7 +256,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         mode === EDITOR_MODES.INSPIRATION_CREATOR && session && (
           <CreateInspirationButton
             seePreview={() => {
-              saveUserStateToFirebase(projectID, firebaseState, session).then(() => {
+              saveUserStateToFirebase(projectID, firebaseState).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
               })
             }}

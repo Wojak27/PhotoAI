@@ -21,6 +21,8 @@ import firestore, {
 import { initializeApp, getApps } from 'firebase/app'
 import { getAnalytics } from 'firebase/analytics'
 import { useRouter } from 'next/router'
+import { useDispatch } from 'react-redux'
+import { ACTIONS_EDITOR } from '@redux/types'
 
 export const clientCredentials = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -64,6 +66,12 @@ const AuthContext = createContext({} as AuthType)
 const AuthProvider = ({ children }: { children: any }) => {
   const router = useRouter()
   const [session, setSession] = useState<User | null | undefined>(undefined)
+
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
+  }, [session])
 
   const createFirebaseApp = () => {
     if (getApps().length <= 0) {

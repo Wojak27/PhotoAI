@@ -2,11 +2,13 @@ import Protected from '@admin-components/protected'
 import { Button } from '@components/artsifai_design'
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { helloWorld } from '@functions/functions'
-import { useFirebaseToken } from '@providers/auth_provider'
+import { useFirebaseToken, useSession } from '@providers/auth_provider'
 import axios from 'axios'
 import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { useEffect } from 'react'
+import { ACTIONS_EDITOR } from '@redux/types'
+import { useDispatch } from 'react-redux'
 // import { getSession } from 'next-auth/react'
 
 function Index(): JSX.Element {
@@ -29,13 +31,14 @@ function Index(): JSX.Element {
     onSetDrawerTitle,
   } = useDrawerHooks()
 
-  // const session = getSession()
   const getFToken = useFirebaseToken()
   const getHelloWorld = async () => {
     const headers: any = await getFToken()
     console.log('token:', headers)
     axios.get(ADMIN_BACKEND_PATH.HELLO_WORLD, headers)
   }
+  const dispatch = useDispatch()
+
 
   const testModal = () => {
     onSetModalTitle('Modal Title')

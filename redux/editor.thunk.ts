@@ -189,7 +189,6 @@ const updateImagePosition = (left: string, top: string) => {
   saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
-    session
   )
 }
 
@@ -267,8 +266,7 @@ export const setFirebaseState = (
   if (props.sync) {
     saveUserStateToFirebase(
       editorState.projectID,
-      editorState.FIREBASE_STATE,
-      session
+      editorState.FIREBASE_STATE
     )
   }
 }
@@ -276,8 +274,9 @@ export const setFirebaseState = (
 export const saveUserStateToFirebase = async (
   id: any,
   state: any,
-  session: any
 ) => {
+  const getState: Function = store.getState
+  const session: SessionType = getState().editor.pageState.session
   const promise = new Promise(async (resolve, reject) => {
     const getState: Function = store.getState
     const mode = getState().editor.pageState.mode
@@ -338,7 +337,6 @@ export const onImageResize = (value: number | boolean, save?: boolean) => {
     saveUserStateToFirebase(
       editorState.projectID,
       editorState.FIREBASE_STATE,
-      session
     )
   }
 }
@@ -364,7 +362,6 @@ export const onCanvasRotate = () => {
   saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
-    session
   )
 }
 
@@ -641,7 +638,6 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   await saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
-    session
   )
   setIsLoading(false)
 }
@@ -694,7 +690,6 @@ export const onSubmit = (data: any) => {
       saveUserStateToFirebase(
         editorState.projectID,
         editorState.FIREBASE_STATE,
-        session
       )
       addToCart(data.email)
     })
@@ -752,7 +747,6 @@ export const showInspirationModal = async (
       saveUserStateToFirebase(
         editorState.projectID,
         editorState.FIREBASE_STATE,
-        session
       )
     })
 }
@@ -814,7 +808,6 @@ export const addToCart = async (email?: string) => {
   await saveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
-    false
   )
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
