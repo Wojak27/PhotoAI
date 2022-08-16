@@ -201,7 +201,7 @@ export function generateEditorProperties(
                     }
                     selected={firebaseState[key].selected !== "color"}
                     computed={false}
-                    title={firebaseState[key].options[firebaseState[key].selected].styleName ? firebaseState[key].options[firebaseState[key].selected].styleName : "none"}
+                    title={firebaseState[key].options[firebaseState[key].selected]?.styleName ? firebaseState[key].options[firebaseState[key].selected].styleName : "none"}
                   />
                   <>
                     {

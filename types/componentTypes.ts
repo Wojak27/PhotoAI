@@ -57,24 +57,24 @@ export type EditorStateType = {
   canvasState: CanvasStateType
   drawingState: DrawingStateType
   callbacks: {
-    canvasCALLBACKS: ImageCallbacks
     imagePainterCALLBACKS: ImagePainterCallbacks
   }
+  computationalPromises: any
   hooks: {
     modalHooks: ModalHooksType | undefined
   }
-  thumbnail?:string
+  thumbnail?: string
 }
 
 export type ImageCallbacks = {
   onCanvasRotate: () => void
-  onImageSelected: (e: File) => void
+  handleImageDrop: (e: File) => void
   onImageDragActivated: (
     canvasRef: any,
     imageContainerRef: any,
     reset?: any
   ) => void
-  onImageResize: (value: number | boolean) => void
+  onImageResize: (value: number | boolean, save?: boolean) => void
   onResetPosition: (canvasRef: any, imageContainerRef: any) => void
 }
 
@@ -98,7 +98,7 @@ export type EditorProps = {
   mode: EditorMode
   messages: any
   inspirationCreator: boolean | undefined
-  isInspiration?:boolean
+  isInspiration?: boolean
 }
 
 export type PropertiesCallbacksType = {

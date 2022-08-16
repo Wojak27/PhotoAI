@@ -14,13 +14,6 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import axios from '@functions/axios'
 import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
-import {
-  handleImageDrop,
-  onImageDragActivated,
-  onImageResize,
-  onCanvasRotate,
-  onResetPosition,
-} from '@redux/editor.thunk'
 import store from '@redux/store'
 
 const initialState: EditorReducerStateType = {
@@ -34,7 +27,7 @@ const initialState: EditorReducerStateType = {
         pro: 1,
       }
     },
-
+    computationalPromises: {},
     projectID: '',
     canvasState: {
       isLoading: true,
@@ -58,13 +51,6 @@ const initialState: EditorReducerStateType = {
     FIREBASE_STATE: null,
     ORIGINAL_FIREBASE_STATE: null,
     callbacks: {
-      canvasCALLBACKS: {
-        onCanvasRotate: onCanvasRotate,
-        onImageSelected: handleImageDrop,
-        onImageDragActivated: onImageDragActivated,
-        onImageResize: onImageResize,
-        onResetPosition: onResetPosition,
-      },
       imagePainterCALLBACKS: {
         onActivateDrawing: () => { },
         onDraw: () => { },
@@ -146,6 +132,17 @@ export default function editorReducer(state = initialState, action: any) {
           },
         },
       }
+    case ACTIONS_EDITOR.UPDATE_PROMISE_STATE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          computationalPromises: {
+            ...state.editorState.computationalPromises,
+            [action.payload.key]: action.payload.value,
+          },
+        },
+      }
     case ACTIONS_EDITOR.SET_IS_DESKTOP:
       return {
         ...state,
@@ -203,15 +200,7 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.DELETE_IMAGE_FILE:
       return {
         ...state,
-        editorState: {
-          ...state.editorState,
-          canvasState: {
-            ...state.editorState.canvasState,
-            imageDropped: false,
-          },
-          imageFile: '',
-          originalImageFile: '',
-        },
+        ...initialState
       }
     case ACTIONS_EDITOR.SET_SESSION:
       return {

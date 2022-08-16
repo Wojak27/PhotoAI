@@ -14,7 +14,7 @@ import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css';
 // Local imports
 import Layout from '@components/page_layout/page_layout'
-import store from '@redux/store'
+import store, { persistor } from '@redux/store'
 
 // Styles
 import 'antd/dist/antd.css' // or 'antd/dist/antd.less'
@@ -23,6 +23,7 @@ import '@styles/globals.scss'
 import '@styles/fonts.scss'
 import { useEffect } from 'react'
 import { ACTIONS_EDITOR } from '@redux/types'
+import { PersistGate } from 'redux-persist/integration/react'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
@@ -44,26 +45,28 @@ type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
     <Provider store={store}>
-      <AuthProvider>
-        <ModalProvider>
-          <DrawerProvider>
-            <NextIntlProvider messages={pageProps.messages}>
-              <CookiesProvider>
-                <NextNProgress />
-                {Component.auth ? (
-                  <Auth>
-                    <Component {...pageProps} />
-                  </Auth>
-                ) : (
-                  <Layout>
-                    <Component {...pageProps} />
-                  </Layout>
-                )}
-              </CookiesProvider>
-            </NextIntlProvider>
-          </DrawerProvider>
-        </ModalProvider>
-      </AuthProvider>
+      <PersistGate loading={null} persistor={persistor}>
+        <AuthProvider>
+          <ModalProvider>
+            <DrawerProvider>
+              <NextIntlProvider messages={pageProps.messages}>
+                <CookiesProvider>
+                  <NextNProgress />
+                  {Component.auth ? (
+                    <Auth>
+                      <Component {...pageProps} />
+                    </Auth>
+                  ) : (
+                    <Layout>
+                      <Component {...pageProps} />
+                    </Layout>
+                  )}
+                </CookiesProvider>
+              </NextIntlProvider>
+            </DrawerProvider>
+          </ModalProvider>
+        </AuthProvider>
+      </PersistGate>
     </Provider>
   )
 }

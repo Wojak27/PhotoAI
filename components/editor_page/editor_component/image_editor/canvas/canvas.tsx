@@ -19,6 +19,7 @@ import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
+import { canvasCallbacks } from '@redux/editor.thunk';
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -74,10 +75,6 @@ const Canvas: FC<{}> = ({ }) => {
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background
       ?.selected
   ]
-
-  const canvasCallbacks: ImageCallbacks = useSelector(
-    (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
-  )
 
   const isBackgroundOriginalImageSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "original"
   const isBackgroundColorSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "color"
@@ -154,16 +151,23 @@ const Canvas: FC<{}> = ({ }) => {
       const imgWidth = img.naturalWidth
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
-      if (imgAspectRatio > 1 && canvasAspectRatio < 1 && onLoad && !isImageLoaded && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
-        canvasCallbacks.onCanvasRotate()
-        setIsImageLoaded(true)
+      console.log("OnImgLoad", imgAspectRatio, canvasAspectRatio) //OnImgLoad 0.75 1.3333333333333333
+      if (onLoad && !isImageLoaded) {
+        if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
+          console.log("Rotate to horizontal")
+          canvasCallbacks.onCanvasRotate()
+          setIsImageLoaded(true)
+        } else if (imgAspectRatio < 1 && canvasAspectRatio > 1 && editorState.FIREBASE_STATE.imagePos.options.rotate) {
+          console.log("Rotate to vertical")
+          canvasCallbacks.onCanvasRotate()
+        }
       }
       const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
       const imgContainerHeight: number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
       const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
       const containerAspectRatio = imgContainerWidth / imgContainerHeight
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
-      if (typeof (scale) === "number") {
+      if (typeof (scale) === "number" && canvasCallbacks?.onImageResize) {
         canvasCallbacks.onImageResize(scale)
         // setIsLoading(false)
       }

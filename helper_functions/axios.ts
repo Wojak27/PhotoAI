@@ -21,22 +21,23 @@ const axios: AxiosType = {
             }
             else {
                 // Create firebase anonymous user
-                const auth = getAuth();
-                signInAnonymously(auth)
-                    .then(async () => {
-                        // Signed in..
-                        const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
-                        auth.signOut()
-                        resolve(ax.get(url, h));
-                    })
-                    .catch((error: any) => {
-                        const errorCode = error.code;
-                        const errorMessage = error.message;
-                        console.log(`Error: ${errorCode} - ${errorMessage}`);
-                        auth.signOut()
-                        resolve(error);
-                    });
+                // const auth = getAuth();
+                // signInAnonymously(auth)
+                // .then(async () => {
+                // Signed in..
+                try {
+                    // const headers = await getFirebaseToken();
+                    const h = { headers: { ..._headers, timeout: 300 } };
+                    // auth.signOut()
+                    resolve(ax.get(url, h));
+                }
+                catch (error: any) {
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    console.log(`Error: ${errorCode} - ${errorMessage}`);
+                    // auth.signOut()
+                    resolve(error);
+                }
             }
 
         })
@@ -53,22 +54,22 @@ const axios: AxiosType = {
             }
             else {
                 // Create firebase anonymous user
-                const auth = getAuth();
-                signInAnonymously(auth)
-                    .then(async () => {
-                        // Signed in..
-                        const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
-                        auth.signOut()
-                        resolve(ax.post(url, data, h));
-                    })
-                    .catch((error: any) => {
-                        const errorCode = error.code;
-                        const errorMessage = error.message;
-                        console.log(`Error: ${errorCode} - ${errorMessage}`);
-                        auth.signOut()
-                        resolve(error);
-                    });
+                // const auth = getAuth();
+                // signInAnonymously(auth)
+                try {
+                    // Signed in..
+                    // const headers = await getFirebaseToken();
+                    const h = { headers: { ..._headers, timeout: 300 } };
+                    // auth.signOut()
+                    resolve(ax.post(url, data, h));
+                }
+                catch (error: any) {
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    console.log(`Error: ${errorCode} - ${errorMessage}`);
+                    // auth.signOut()
+                    resolve(error);
+                }
             }
 
         })
@@ -83,22 +84,21 @@ const axios: AxiosType = {
             }
             else {
                 // Create firebase anonymous user
-                const auth = getAuth();
-                signInAnonymously(auth)
-                    .then(async () => {
-                        // Signed in..
-                        const headers = await getFirebaseToken();
-                        const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
-                        auth.signOut()
-                        resolve(ax.delete(url, h));
-                    })
-                    .catch((error: any) => {
-                        const errorCode = error.code;
-                        const errorMessage = error.message;
-                        console.log(`Error: ${errorCode} - ${errorMessage}`);
-                        auth.signOut()
-                        resolve(error);
-                    });
+                // const auth = getAuth();
+                // signInAnonymously(auth)
+                try {
+                    // Signed in..
+                    // const headers = await getFirebaseToken();
+                    const h = { headers: { ..._headers, timeout: 300 } };
+                    // auth.signOut()
+                    resolve(ax.delete(url, h));
+                } catch (error: any) {
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    console.log(`Error: ${errorCode} - ${errorMessage}`);
+                    // auth.signOut()
+                    resolve(error);
+                }
             }
 
         })

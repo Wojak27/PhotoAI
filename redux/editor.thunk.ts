@@ -15,12 +15,12 @@ import ax from "axios"
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
-import { EditorMode, EditorStateType } from '@/types/componentTypes'
+import { EditorMode, EditorStateType, ImageCallbacks } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { create } from 'domain'
 
-export const onImageDragActivated = (
+const onImageDragActivated = (
   canvasRef: any,
   imageContainerRef: any,
   reset?: any
@@ -323,7 +323,7 @@ export const getOrigImageFromID = async () => {
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
 }
 
-export const onImageResize = (value: number | boolean, save?: boolean) => {
+const onImageResize = (value: number | boolean, save?: boolean) => {
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -341,16 +341,16 @@ export const onImageResize = (value: number | boolean, save?: boolean) => {
   }
 }
 
-export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
+const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
   onImageDragActivated(canvasRef, imageContainerRef, true)
   onImageResize(1, true)
 }
 
-export const onCanvasRotate = () => {
+const onCanvasRotate = () => {
+  console.log("onCanvasRotate func")
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const editorState = getState().editor.editorState
-  const session = getState().editor.pageState.session
+  const editorState: EditorStateType = getState().editor.editorState
   setFirebaseState('imagePos', {
     option1: 'rotate',
     data: !editorState.FIREBASE_STATE.imagePos.options.rotate,
@@ -359,10 +359,6 @@ export const onCanvasRotate = () => {
     type: ACTIONS_EDITOR.SET_IMAGE_ROTATE,
     payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
   })
-  saveUserStateToFirebase(
-    editorState.projectID,
-    editorState.FIREBASE_STATE,
-  )
 }
 
 export const dropOnChange = (key: any, indexc: any, e?: any) => {
@@ -425,6 +421,7 @@ export const onDraw = (e: any) => { }
 
 export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
+  const startTime = performance.now()
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
   await saveImageToFirebaseStorage('style', 'none', imageFile)
@@ -433,21 +430,27 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   // TODO: Run inference on all of the styles
   const availStyles = getState().editor.editorState.FIREBASE_STATE.style
   console.log("Run style")
+  promises.push(getServerSideContent("style", availStyles.selected))
+  promises.push(getServerSideContent("background", "deeplab"))
   Object.keys(availStyles.options).forEach((key: string) => {
     if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
       promises.push(getServerSideContent("style", key))
     }
   })
-  promises.push(getServerSideContent("style", availStyles.selected))
 
-  promises.push(getServerSideContent("background", "deeplab"))
 
   console.log("Dropping image")
   try {
-    await Promise.all(promises)
+    await Promise.all(promises).then((res: any) => {
+      console.log("Promise: ", res)
+
+    })
     setIsLoading(false)
+    const endTime = performance.now()
+    console.log(`Executing took ${(endTime - startTime) / 1000} seconds`)
   } catch (e: any) {
-    console.log("Error", e)
+    const endTime = performance.now()
+    console.log(`Executing failed in ${(endTime - startTime) / 1000} seconds`)
     setIsLoading(false)
   }
 }
@@ -550,11 +553,25 @@ export const getServerSideContent = async (
             payload: response.data.resurl as string,
           })
         }
-        resolve('ok!')
+        dispatch({
+          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
+          payload: {
+            key: modelName,
+            value: true,
+          }
+        })
+        resolve()
       })
       .catch((e: any) => {
         notifyProcessingError()
         setIsLoading(false)
+        dispatch({
+          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
+          payload: {
+            key: modelName,
+            value: false,
+          }
+        })
         return reject('Something went wrong')
       })
   })
@@ -576,7 +593,7 @@ export const notifyProcessingError = () =>
     autoClose: 5000,
     hideProgressBar: false,
     closeOnClick: true,
-    pauseOnHover: true,
+    pauseOnHover: false,
     draggable: true,
     progress: undefined,
   })
@@ -698,7 +715,9 @@ export const onSubmit = (data: any) => {
 export const deleteCurrentProject = async (callback?: any) => {
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
+    const dispatch = store.dispatch
     const editorState: EditorStateType = getState().editor.editorState
+    dispatch({ type: ACTIONS_EDITOR.DELETE_IMAGE_FILE })
     axios
       .delete(
         BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
@@ -828,4 +847,13 @@ export const addToCart = async (email?: string) => {
     formData.append('email', email)
     await axios.post(BACKEND_PATH.SET_REMINDER, formData)
   }
+}
+
+
+export const canvasCallbacks: ImageCallbacks = {
+  onCanvasRotate,
+  handleImageDrop,
+  onImageDragActivated,
+  onImageResize,
+  onResetPosition,
 }

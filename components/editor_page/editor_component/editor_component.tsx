@@ -18,12 +18,12 @@ import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
 import { RiCloseCircleLine } from 'react-icons/ri'
 import { BiRotateLeft } from 'react-icons/bi'
-import { ACTIONS_EDITOR, ModalHooksType, SessionType } from '@redux/types'
+import { ACTIONS_EDITOR, EditorReducerStateType, ModalHooksType, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
-import { deleteCurrentProject, onUnsplashedSearch, selectionOnClicked, setFirebaseState } from '@redux/editor.thunk'
+import { canvasCallbacks, deleteCurrentProject, onUnsplashedSearch, selectionOnClicked, setFirebaseState } from '@redux/editor.thunk'
 import { useRouter } from 'next/router'
 import { useModalHooks } from '@providers/modal_provider'
 import { SLIDER_COLOR } from '@constants/projectConstants'
@@ -43,9 +43,6 @@ const EditorComponent: React.FC<EditorProps> = ({
 }) => {
   const dispatch = useDispatch()
   const isDrawerOpen = useSelector((state: any) => state.editor.pageState.isDrawerOpen)
-  const canvasCallbacks = useSelector(
-    (state: any) => state.editor.editorState.callbacks.canvasCALLBACKS
-  )
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
@@ -315,15 +312,13 @@ const EditorComponent: React.FC<EditorProps> = ({
                   className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
                     }`}
                 >
-                  {session && (
-                    <CanvasButton
-                      onClick={onCreateDeleteProject}
-                      size={40}
-                      isDesktop={isDesktop}
-                    >
-                      <BsFillTrashFill size={23} color={'rgb(255,100,100)'} />
-                    </CanvasButton>
-                  )}
+                  <CanvasButton
+                    onClick={onCreateDeleteProject}
+                    size={40}
+                    isDesktop={isDesktop}
+                  >
+                    <BsFillTrashFill size={23} color={'rgb(255,100,100)'} />
+                  </CanvasButton>
                   <div className={styles.popupButtonsRowSubContainer}>
                     {canvasCallbacks && (
                       <CanvasButton
@@ -422,7 +417,7 @@ const BackgroundPickerDrawer = ({ }) => {
 }
 
 const CanvasButton: React.FC<{
-  onClick: Function
+  onClick: () => void,
   backgroundColor?: string
   expand?: boolean
   size: number
@@ -431,7 +426,7 @@ const CanvasButton: React.FC<{
 }> = ({ onClick, backgroundColor, expand, size, isDesktop, children }) => {
   return (
     <div
-      onClick={() => onClick()}
+      onClick={onClick}
       style={{
         height: isDesktop ? (expand ? 'auto' : `${size}px`) : `${size}px`,
         width: isDesktop ? `${size}px` : expand ? 'auto' : `${size}px`,
