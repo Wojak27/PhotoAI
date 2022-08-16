@@ -325,7 +325,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         isDesktop={isDesktop}
                         size={40}
                         backgroundColor={
-                          hasRotated ? 'rgb(0, 149, 255)' : 'white'
+                          hasRotated ? '#023047' : 'white'
                         }
                         onClick={canvasCallbacks.onCanvasRotate}
                       >
