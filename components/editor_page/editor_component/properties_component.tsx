@@ -30,6 +30,7 @@ import {
   setFirebaseState,
   createInspirationModal,
   addToCart,
+  showAddToCartModal,
 } from '@redux/editor.thunk'
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
@@ -216,16 +217,21 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
   }
+
+  const onShowAddToCartModal: GenericPropsFunctionType = async () => {
+    showAddToCartModal()
+  }
+
   const thumbnailURL = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
   )
   useEffect(() => {
     createInspirationModal(router, modalHooks)
   }, [thumbnailURL])
+
   const session = useSelector((state: any) => state.editor.pageState.session)
+
   const propertiesCallbacks = {
-    addToCart: addToCart,
-    saveForLater: showEmailSignupModal,
     seeInspirationPreview:
       mode === EDITOR_MODES.INSPIRATION_CREATOR && session
         ? onShowInspirationPreviewModal
@@ -243,10 +249,10 @@ const ListFooter: React.FC<{}> = ({ }) => {
     <>
       {mode === EDITOR_MODES.EDITOR && (
         <AddToCartButton
-          addToCart={propertiesCallbacks.addToCart!}
+          addToCart={onShowAddToCartModal}
           saveForLaterCallback={() => {
             saveUserStateToFirebase(projectID, firebaseState).then(() => {
-              propertiesCallbacks.saveForLater!();
+              showEmailSignupModal();
             })
           }}
         />
@@ -295,7 +301,7 @@ const AddToCartButton: FC<{
         {' '}
         Save for later{' '}
       </a> */}
-      <div className={styles.listFooter} onClick={() => addToCart()}>
+      <div className={styles.listFooter} onClick={addToCart}>
         <span className={styles.priceCont}>
           <BsFillCartPlusFill size={20} />
           <span className={styles.cartPrice}>49€</span>

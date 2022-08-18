@@ -15,62 +15,8 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import axios from '@functions/axios'
 import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import store from '@redux/store'
+import initialState from './editor_initial'
 
-const initialState: EditorReducerStateType = {
-  editorState: {
-    imageFile: undefined,
-    originalImageFile: undefined,
-    chosenEditor: {
-      type: 'inspiration',
-      currentRow: {
-        inspiration: 1,
-        pro: 1,
-      }
-    },
-    computationalPromises: {},
-    projectID: '',
-    canvasState: {
-      isLoading: true,
-      imageDropped: false,
-      windowRatio: 1,
-      isMoving: false,
-      isMovingActive: false,
-      isResizing: false,
-      canvasProperties: undefined,
-    },
-    drawingState: {
-      isDrawingActive: false,
-      isDrawing: false,
-      lineWidth: 50,
-      lineColor: '#ffffff',
-      lineOpacity: 1,
-    },
-    hooks: {
-      modalHooks: undefined,
-    },
-    FIREBASE_STATE: null,
-    ORIGINAL_FIREBASE_STATE: null,
-    callbacks: {
-      imagePainterCALLBACKS: {
-        onActivateDrawing: () => { },
-        onDraw: () => { },
-        onEndDrawing: () => { },
-        onStartDrawing: () => { },
-      },
-    },
-  },
-  pageState: {
-    mode: 'bg',
-    saved: false,
-    isDesktop: true,
-    showEmailModal: false,
-    showInspirationPreviewModal: false,
-    isPrint: false,
-    session: undefined,
-    isDrawerOpen: false,
-  },
-  editorPrintSettings: null,
-}
 
 export default function editorReducer(state = initialState, action: any) {
   switch (action.type) {
@@ -149,6 +95,14 @@ export default function editorReducer(state = initialState, action: any) {
         pageState: {
           ...state.pageState,
           isDesktop: action.payload,
+        },
+      }
+    case ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          showAddToCartModal: action.payload,
         },
       }
     case ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR:

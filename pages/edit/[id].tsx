@@ -4,22 +4,98 @@ import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSna
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { EditorProps } from '@/types/componentTypes'
+import { EditorProps, EditorStateType } from '@/types/componentTypes'
 import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { Modal } from 'antd'
+import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/types'
+import style from '@styles/Editor.module.scss'
+import { useEffect, useState } from 'react'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
+  const projectThumbnail: string = useSelector((state: any) => state.editor.pageState.projectThumbnail)
+  const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style.options.none.value)
+  const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnailURL)
+
+  const dispatch = useDispatch()
   console.log('editorState', editorState.FIREBASE_STATE, "firebase initial state", props.editorSettings)
+  const [showOriginal, setShowOriginal] = useState(false)
+
+  useEffect(() => {
+    if (!thumbnail) {
+
+    }
+  }, [showAddToCartModal])
   return (
     <div style={{ paddingTop: '80px' }}>
       <EditorPage {...props} />
+      <Modal visible={showAddToCartModal} closable={false} onOk={
+        () => {
+          dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
+        }
+      }
+        onCancel={
+          () => {
+            dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
+          }
+        }
+      >
+        <div className={style.addToCartModal}>
+          <div className={style.modalHeader}>
+            <h4>Add to cart 🛒</h4>
+          </div>
+          <div className={style.modalBody}>
+            <div className={style.modalTabs}>
+              <div className={`${style.Tab} ${!showOriginal ? style.active : ""}`}
+                onClick={() => {
+                  setShowOriginal(true)
+                }}
+              >
+                Your picture
+                <div className={`${style.indicator} ${!showOriginal ? style.active : ""}`}></div>
+              </div>
+              <div className={`${style.Tab} ${showOriginal ? style.active : ""}`}
+                onClick={() => {
+                  setShowOriginal(false)
+                }} >
+                Your art
+                <div className={`${style.indicator} ${showOriginal ? style.active : ""}`}></div>
+              </div>
+            </div>
+            <div className={style.modalBodyImage}>
+              <div
+                className={`${style.modalBodyImageContainer} ${!showOriginal ? style.inactive : ""}`}
+                style={{
+                  backgroundColor: 'red',
+                  height: "400px",
+                  width: "300px",
+                }}>
+                <img src={originalImage} alt="project thumbnail"
+                  height={400} width={400} style={{ objectFit: "contain" }} />
+              </div>
+              <div className={`${style.modalBodyImageContainer} ${showOriginal ? style.inactive : ""}`} style={{
+                backgroundColor: 'blue',
+                height: "400px",
+                width: "300px",
+                zIndex: showOriginal ? "10" : 0,
+              }}></div>
+            </div>
+            <div className={style.modalBodyText}>
+              <p>
+                Add this project to your cart to purchase it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

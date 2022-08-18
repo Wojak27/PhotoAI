@@ -770,6 +770,11 @@ export const showInspirationModal = async (
     })
 }
 
+export const showAddToCartModal = async () => {
+  const dispatch = store.dispatch
+  dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: true })
+}
+
 // const id = uuidv1() + '_' + router.query.id
 // create id for the new project
 export const createProjectId = async (): Promise<string> => {

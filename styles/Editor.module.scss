@@ -134,6 +134,115 @@ $menu-component-min-height: 40px;
 
 }
 
+.addToCartModal {
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  max-width: 900px;
+  justify-content: flex-start;
+  // background-color: rgb(255, 255, 255);
+  font-size: 14px;
+
+  .modalHeader {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    flex: 0 0;
+    margin: 0;
+    height: 50px;
+    width: 100%;
+    background-color: rgb(255, 255, 255);
+    font-size: 14px;
+    border-bottom: 1px solid lightgray;
+    margin-bottom: 10px;
+  }
+
+  .modalBody {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    align-content: center;
+    flex: 1 1;
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    background-color: rgb(255, 255, 255);
+    font-size: 14px;
+    color: white;
+
+    .modalTabs {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      align-content: center;
+      margin-bottom: 10px;
+
+      .Tab {
+        color: black;
+        font-size: x-large;
+        text-align: center;
+        flex: 1;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+
+        &.active {
+          background-color: rgb(246, 242, 242);
+        }
+
+        .indicator {
+          content: "";
+          width: 50px;
+          border-radius: 4px;
+          height: 3px;
+          background-color: rgb(55, 71, 86);
+          position: absolute;
+          bottom: -20;
+          left: -10;
+          margin-top: 10px;
+          display: block;
+          transition: all ease-in-out 0.2s;
+
+          &.active {
+            background-color: rgb(17, 41, 63);
+            width: 0;
+          }
+        }
+      }
+    }
+
+    .modalBodyImage {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+
+      .modalBodyImageContainer {
+        display: block;
+        display: flex;
+
+        &.inactive {
+          display: none;
+          background-color: grey;
+        }
+      }
+    }
+  }
+
+
+}
+
 .tab {
   display: flex;
   flex-direction: column;

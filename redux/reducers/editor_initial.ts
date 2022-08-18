@@ -1,0 +1,59 @@
+import { EditorReducerStateType } from "@redux/types";
+
+const initialState: EditorReducerStateType = {
+    editorState: {
+        imageFile: undefined,
+        originalImageFile: undefined,
+        projectID: '',
+        chosenEditor: {
+            type: 'inspiration',
+            currentRow: {
+                inspiration: 1,
+                pro: 1,
+            }
+        },
+        computationalPromises: {},
+        canvasState: {
+            isLoading: true,
+            imageDropped: false,
+            windowRatio: 1,
+            isMoving: false,
+            isMovingActive: false,
+            isResizing: false,
+            canvasProperties: undefined,
+        },
+        drawingState: {
+            isDrawingActive: false,
+            isDrawing: false,
+            lineWidth: 50,
+            lineColor: '#ffffff',
+            lineOpacity: 1,
+        },
+        hooks: {
+            modalHooks: undefined,
+        },
+        FIREBASE_STATE: null,
+        ORIGINAL_FIREBASE_STATE: null,
+        callbacks: {
+            imagePainterCALLBACKS: {
+                onActivateDrawing: () => { },
+                onDraw: () => { },
+                onEndDrawing: () => { },
+                onStartDrawing: () => { },
+            },
+        },
+    },
+    pageState: {
+        mode: 'bg',
+        saved: false,
+        isDesktop: true,
+        showEmailModal: false,
+        showInspirationPreviewModal: false,
+        isPrint: false,
+        session: undefined,
+        isDrawerOpen: false,
+        showAddToCartModal: false,
+    },
+    editorPrintSettings: null,
+}
+export default initialState;

@@ -65,6 +65,7 @@ export const ACTIONS_EDITOR = {
   SET_PROJECT_SAVED: 'EDITOR/SET_PROJECT_SAVED',
   MERGE_FIREBASE_STATES: 'EDITOR/MERGE_FIREBASE_STATES',
   UPDATE_PROMISE_STATE: 'EDITOR/UPDATE_PROMISE_STATE',
+  SHOW_ADD_TO_CART_MODAL: 'EDITOR/SHOW_ADD_TO_CART_MODAL',
 }
 
 export type CartStateType = {
@@ -90,6 +91,7 @@ export type EditorPageStateType = {
   isPrint: boolean
   session: SessionType
   isDrawerOpen: boolean
+  showAddToCartModal: boolean
 }
 
 export type EditorReducerStateType = {
