@@ -694,21 +694,27 @@ export const requiredSectionChanged = async (section: string, value: boolean) =>
 }
 
 
-export const onSubmit = (data: any) => {
+export const onSubmit = async (data?: any) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const session: SessionType = getState().editor.pageState.session
   const editorState: EditorStateType = getState().editor.editorState
+  await saveUserStateToFirebase(
+    editorState.projectID,
+    editorState.FIREBASE_STATE,
+  )
   dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
   axios
-    .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + editorState.projectID)
+    .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + "/" + editorState.projectID)
     .then((res: any) => {
       setFirebaseState('thumbnail', { data: res.data.resurl })
       saveUserStateToFirebase(
         editorState.projectID,
         editorState.FIREBASE_STATE,
       )
-      addToCart(data.email)
+      if (data) {
+        addToCart(data.email)
+      }
     })
 }
 

@@ -10,10 +10,13 @@ import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useDispatch, useSelector } from 'react-redux'
-import { Modal } from 'antd'
+import { Modal, Spin } from 'antd'
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/types'
 import style from '@styles/Editor.module.scss'
 import { useEffect, useState } from 'react'
+import { addToCart, onSubmit } from '@redux/editor.thunk'
+import { Spinner } from 'react-bootstrap'
+import { Button } from '@components/artsifai_design'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -21,17 +24,16 @@ import { useEffect, useState } from 'react'
 const Editor: NextPage<EditorProps> = (props) => {
   const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
   const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
-  const projectThumbnail: string = useSelector((state: any) => state.editor.pageState.projectThumbnail)
   const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style.options.none.value)
-  const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnailURL)
+  const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail)
 
   const dispatch = useDispatch()
   console.log('editorState', editorState.FIREBASE_STATE, "firebase initial state", props.editorSettings)
   const [showOriginal, setShowOriginal] = useState(false)
 
   useEffect(() => {
-    if (!thumbnail) {
-
+    if (showAddToCartModal === true) {
+      onSubmit()
     }
   }, [showAddToCartModal])
   return (
@@ -46,6 +48,24 @@ const Editor: NextPage<EditorProps> = (props) => {
           () => {
             dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
           }
+        }
+
+        footer={
+          <div className={style.addToCartModalFooter}>
+            <Button type="secondary" onClick={
+              () => {
+                dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
+              }}>
+              Cancel
+            </Button>
+            <Button type="primary" onClick={
+              () => {
+                addToCart()
+                dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
+              }}>
+              Add to cart
+            </Button>
+          </div>
         }
       >
         <div className={style.addToCartModal}>
@@ -74,7 +94,6 @@ const Editor: NextPage<EditorProps> = (props) => {
               <div
                 className={`${style.modalBodyImageContainer} ${!showOriginal ? style.inactive : ""}`}
                 style={{
-                  backgroundColor: 'red',
                   height: "400px",
                   width: "300px",
                 }}>
@@ -82,11 +101,27 @@ const Editor: NextPage<EditorProps> = (props) => {
                   height={400} width={400} style={{ objectFit: "contain" }} />
               </div>
               <div className={`${style.modalBodyImageContainer} ${showOriginal ? style.inactive : ""}`} style={{
-                backgroundColor: 'blue',
                 height: "400px",
                 width: "300px",
                 zIndex: showOriginal ? "10" : 0,
-              }}></div>
+              }}>
+                {
+                  thumbnail &&
+                  <img src={thumbnail} alt="project thumbnail"
+                    height={400} width={400} style={{ objectFit: "contain" }} />
+                }
+                {
+                  !thumbnail &&
+                  <div style={{ position: "relative", width: "400px", height: "400px" }}>
+                    <img src={originalImage} alt="project thumbnail"
+                      height={400} width={400} style={{ objectFit: "contain" }} />
+                    <div className={style.overlay}>
+                      <Spinner animation="border" variant="primary" />
+                    </div>
+                  </div>
+                }
+
+              </div>
             </div>
             <div className={style.modalBodyText}>
               <p>

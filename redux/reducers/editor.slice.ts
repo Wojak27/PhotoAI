@@ -345,6 +345,13 @@ export default function editorReducer(state = initialState, action: any) {
           ...state.pageState,
           showEmailModal: action.payload,
         },
+        editorState: {
+          ...state.editorState,
+          FIREBASE_STATE: {
+            ...state.editorState.FIREBASE_STATE,
+            thumbnail: '',
+          },
+        },
       }
     case ACTIONS_EDITOR.SHOW_INSPIRATION_PREVIEW_MODAL:
       return {
