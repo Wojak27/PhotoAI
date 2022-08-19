@@ -9,11 +9,7 @@ import cartReducer from './cart.slice'
 const rootPersistConfig = {
   key: 'root',
   storage: storage,
-}
-
-const cartPersistConfig = {
-  key: 'cart',
-  storage: storage,
+  blacklist: ['cart']
 }
 
 const inspirationsPersistConfig = {
@@ -28,7 +24,7 @@ const editorPersistConfig = {
 
 const rootReducer = combineReducers({
   // Define a top-level state field named `todos`, handled by `todosReducer`
-  cart: persistReducer(cartPersistConfig, cartReducer),
+  cart: cartReducer,
   inspirations: persistReducer(inspirationsPersistConfig, inspirationsReducer),
   editor: persistReducer(editorPersistConfig, editorReducer),
 })

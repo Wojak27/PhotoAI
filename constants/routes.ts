@@ -53,6 +53,7 @@ export const BACKEND_PATH = {
   CREATE_ORDER: BACKEND_BASE_PATH + '/create_order',
   DELETE_USER_PROJECT_FROM_FIRESTORE: BACKEND_BASE_PATH + "/delete_project",
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
+  GET_CART_PROJECT_THUMBNAIL: BACKEND_BASE_PATH + '/get_cart_project_thumbnail',
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

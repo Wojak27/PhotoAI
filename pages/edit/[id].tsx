@@ -24,7 +24,7 @@ import { Button } from '@components/artsifai_design'
 const Editor: NextPage<EditorProps> = (props) => {
   const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
   const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
-  const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style.options.none.value)
+  const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style?.options?.none?.value)
   const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail)
 
   const dispatch = useDispatch()

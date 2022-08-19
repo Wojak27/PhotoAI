@@ -116,7 +116,7 @@ export default function EditorPage({
         },
       })
     }
-    if (!editorState.projectID.includes("_bg")) {
+    if (!(editorState?.projectID && editorState.projectID.includes("_bg"))) {
       init()
     } else {
       dispatch(handleInspirationChange(editorState.FIREBASE_STATE, firebaseInitialState))

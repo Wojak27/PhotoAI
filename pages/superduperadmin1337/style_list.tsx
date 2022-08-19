@@ -457,10 +457,6 @@ function style_list() {
 
     temp = generateEditorProperties(
       temp,
-      () => { },
-      () => { },
-      () => { },
-      () => { },
       null,
       {
         type: 'pro',

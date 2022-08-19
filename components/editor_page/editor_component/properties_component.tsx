@@ -39,16 +39,10 @@ import { useModalHooks } from '@providers/modal_provider'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
-  const editorState: any = useSelector((state: any) => state.editor.editorState)
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
   const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
   const items = generateEditorProperties(
-    editorState.FIREBASE_STATE,
-    selectionOnClicked,
-    dropOnChange,
-    setFirebaseState,
-    onDropdownSelectionChange,
     session,
     chosenEditor,
     pageType,

@@ -2,11 +2,18 @@ import { ACTIONS_CART, CartStateType } from '../types'
 import axios from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
+import { CartItemType } from 'pages/cart'
 
 const initialState: CartStateType = { count: 0, items: {}, cartID: '' }
 
+type CartType = {
+  count: number,
+  items: CartItemType[],
+  cartID: string
+}
+
 export default function cartReducer(
-  state = { count: 0, items: {}, cartID: '' },
+  state: CartType = { count: 0, items: [], cartID: '' },
   action: any
 ) {
   switch (action.type) {
@@ -15,7 +22,6 @@ export default function cartReducer(
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
-        thumbnailURL: action.thumbnailURL,
       }
     case ACTIONS_CART.REMOVE_ITEM:
       return {
@@ -61,22 +67,36 @@ export const fetchCartItems = async (cartID?: string) => {
     }
   }
   if (Object.keys(response.data.items).length === 0) {
+
     dispatch({
       type: ACTIONS_CART.LOAD_CART,
       payload: { items: response.data.items, cartID: null },
     })
     return
   }
+  let cartItems: any = {}
+  for (const key in response.data.items) {
+    try {
+      const thumbnail = await axios.get(BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL + "/" + key)
+      cartItems[key] = {
+        description: key,
+        title: "Description",
+        image: thumbnail.data.thumbnail,
+      }
+    } catch (e) {
+      console.log(e)
+    }
+  }
+
   dispatch({
     type: ACTIONS_CART.LOAD_CART,
-    payload: { items: response.data.items, cartID: cartID },
+    payload: { items: Object.values(cartItems), cartID: cartID, count: cartItems.length },
   })
 }
 
 export const addItemToCart = async (
   cartID: string,
   item: any,
-  thumbnailURL: any
 ) => {
   // TODO: save the cart state in the cookie
   const dispatch = store.dispatch
@@ -89,7 +109,7 @@ export const addItemToCart = async (
     const resItems = response.data.items
     dispatch({
       type: ACTIONS_CART.ADD_ITEM,
-      payload: { ...resItems, thumbnailURL },
+      payload: { ...resItems },
     })
   }
 }

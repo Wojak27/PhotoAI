@@ -3,7 +3,7 @@ import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import { addItemToCart, createCart } from '@redux/reducers/cart.slice'
+import { addItemToCart, createCart, fetchCartItems } from '@redux/reducers/cart.slice'
 import _ from 'lodash'
 import {
   ACTIONS_EDITOR,
@@ -841,13 +841,12 @@ export const addToCart = async (email?: string) => {
   )
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
-  const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
   const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
   const id = editorState.projectID
   console.log("cartID", cartID, !cartID || (cartID && cartCount === 0))
   if (cartID) {
-    addItemToCart(cartID, id, thumbnailURL)
+    addItemToCart(cartID, id)
   } else {
     let obj: any = {}
     obj[id] = id
@@ -858,6 +857,7 @@ export const addToCart = async (email?: string) => {
     formData.append('email', email)
     await axios.post(BACKEND_PATH.SET_REMINDER, formData)
   }
+  fetchCartItems()
 }
 
 

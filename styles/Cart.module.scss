@@ -1,40 +1,217 @@
 @import "artsifai_design_variables";
 @import "fonts.scss";
 
-.header{
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+
+.container {
     width: 100%;
-    padding: 50px 0px;
-    .title{
-        font-size: xx-large;
-        font-weight: 600;
-        color: $color-title;
-    }
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
 }
 
-.footer{
+.emptyCart {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: $color-primary;
+    height: 90vh;
+    display: grid;
+    place-items: center;
+}
+
+.cartContainer {
+    width: 700px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.image {
+    width: fit-content;
+    padding: 20px;
+    background-image: url("/background5.png");
+    background-blend-mode: multiply;
+    background-color: rgb(214, 214, 214);
+    box-shadow: 5px 0px 15px rgba(0, 0, 0, 0.1), inset 0px 0px 15px rgba(0, 0, 0, 0.6);
+    border-radius: 5px;
+}
+
+.itemContainer {
+    box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.15);
+}
+
+.item {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    border-radius: 5px;
+    /* background: url("/background5.png"); */
+    background-color: rgb(248, 248, 248);
+    flex-direction: row;
+}
+
+.content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-left: 30px;
+    margin-right: 20px;
+    padding-bottom: 20px;
+}
+
+.description {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.imageSizeContainer {
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
-    padding: 50px 0px;
-    font-family: $regular-font 30px !important;
-    font-weight: 200;
-    .price{
-        font-size: large;
-    }
+    gap: 10px;
 }
 
-.empty{
-    height: 80vh;
+.imageSizeColumn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: flex-start;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.btn {
+    padding: 10px 30px;
+    font-weight: 800;
+    border-radius: 3px;
+    width: 100%;
+    text-align: center;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.btnInfo {
+    background-color: rgb(49, 49, 159);
+    color: white;
+}
+
+.btnSuccess {
+    background-color: rgb(49, 159, 78);
+    color: white;
+}
+
+.btnSuccess:hover {
+    background-color: rgb(11, 132, 43);
+    color: white;
+}
+
+.btnDefault {
+    background-color: rgb(110, 176, 44);
+    color: white;
+}
+
+.btnDefault:hover {
+    background-color: rgb(11, 132, 43);
+    color: white;
+}
+
+.widthFitContent {
+    width: fit-content;
+}
+
+.btnInfo:hover {
+    background-color: #0040ff;
+    color: white;
+    cursor: pointer;
+}
+
+.btnDanger {
+    background-color: #FFFFFF;
+    color: #dc8ba5;
+}
+
+.btnDanger:hover {
+    background-color: #ff0000;
+    color: white;
+    cursor: pointer;
+}
+
+.flex1 {
+    flex: 1;
+}
+
+.flex2 {
+    flex: 2;
+}
+
+.itemFooter {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    font-weight: 600;
+}
+
+
+.flexRight {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+}
+
+.adderContainer {
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.adderBtn {
+    background-color: rgb(255, 255, 255);
     display: grid;
     place-items: center;
-    .emptyText{
-        font-size: large;
-        font-weight: 600;
-        color: $color-title;
-    }
+    color: grey;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 11px;
+    padding: 10px;
+    border: 1px solid lightgrey;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.adderBtn:hover {
+    background-color: rgb(225, 225, 225);
+}
+
+.center {
+    align-items: center !important;
 }

@@ -6,7 +6,7 @@ import styles from '../styles/Home.module.css'
 import { BsPlusLg, BsTrashFill } from 'react-icons/bs'
 import { BiMinus } from 'react-icons/bi'
 import { FaRegEdit } from "react-icons/fa"
-import {MdNavigateNext} from "react-icons/md"
+import { MdNavigateNext } from "react-icons/md"
 
 const Home: NextPage = () => {
 
@@ -14,7 +14,7 @@ const Home: NextPage = () => {
     <div className={styles.container}>
       <div className={styles.cartContainer}>
         <div className={styles.flexRight} style={{
-                        marginBottom: "40px",
+          marginBottom: "40px",
         }}>
           <div className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}>
             <h3 style={{
@@ -22,7 +22,7 @@ const Home: NextPage = () => {
               display: "flex",
               alignItems: "center",
             }}>
-              Go to checkout &nbsp;<MdNavigateNext size={30}/>
+              Go to checkout &nbsp;<MdNavigateNext size={30} />
             </h3>
           </div>
         </div>
@@ -30,7 +30,7 @@ const Home: NextPage = () => {
           <h2>Din varukorg</h2>
           <h3>Totalt: 150$</h3>
         </div>
-        
+
         {
           items.map((item: any, index: number) => {
             return (
@@ -77,7 +77,7 @@ const Home: NextPage = () => {
           })
         }
         <div className={styles.flexRight} style={{
-                        marginTop: "40px",
+          marginTop: "40px",
         }}>
           <div className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}>
             <h3 style={{
@@ -85,7 +85,7 @@ const Home: NextPage = () => {
               display: "flex",
               alignItems: "center",
             }}>
-              Go to checkout &nbsp;<MdNavigateNext size={30}/>
+              Go to checkout &nbsp;<MdNavigateNext size={30} />
             </h3>
           </div>
         </div>
