@@ -24,7 +24,7 @@ import { BsFillTrashFill } from 'react-icons/bs'
 import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
 import { FiEdit } from 'react-icons/fi'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
-import { generateEditorProperties } from '@components/helper_components'
+import { EditorProperitesList } from '@components/helper_components'
 
 const { Step } = Steps;
 const defaultSrc =
@@ -455,7 +455,7 @@ function style_list() {
       }
     }
 
-    temp = generateEditorProperties(
+    temp = EditorProperitesList(
       temp,
       null,
       {

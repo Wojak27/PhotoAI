@@ -122,10 +122,10 @@ export const removeItemFromCart = async (itemId: any) => {
   const formData = new FormData()
   formData.append('itemId', itemId)
   const response = await axios.delete(
-    `/backend/delete_cart_item/${getState().cart.cartID}`,
+    BACKEND_PATH.DELETE_CART + "/" + getState().cart.cartID,
     { data: formData }
   )
-  dispatch({ type: ACTIONS_CART.REMOVE_ITEM, payload: response.data.items })
+  dispatch({ type: ACTIONS_CART.CLEAR_CART })
 }
 
 export const clearCart = async () => {

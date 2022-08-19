@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { AiOutlineCheck } from 'react-icons/ai'
 import { FileUploader } from 'react-drag-drop-files'
 import { Slider, Select } from 'antd'
@@ -155,7 +155,7 @@ export const ImageHolder: FC<{
   )
 }
 
-export function generateEditorProperties(
+export function EditorProperitesList(
   session: any,
   chosenEditor: ChosenEditorType,
   pageType: EditorMode,
@@ -335,7 +335,6 @@ export function generateEditorProperties(
         children: (
           <BackgroundMenu
             key={key}
-            firebaseState={editorFirebaseState}
             value={value}
           />
         ),
@@ -441,7 +440,7 @@ export function generateEditorProperties(
         icon: value.icon,
         order: value.order,
         children: (
-          <SizePickerMenu key={key} editorFirebaseState={editorFirebaseState} />
+          <SizePickerMenu key={key} />
         ),
       }
     } else if (value.type === 'ranges') {
@@ -452,8 +451,7 @@ export function generateEditorProperties(
         icon: value.icon,
         order: value.order,
         children: (
-          <AdjustmentsMenu key={key}
-            firebaseState={editorFirebaseState}
+          <AdjustmentsMenu
             tot_not_required={tot_not_required}
             value={value}
             chosenEditor={chosenEditor}
@@ -469,7 +467,11 @@ export function generateEditorProperties(
   return items
 }
 
-const BackgroundMenu: React.FC<{ key: string, firebaseState: any, value: any }> = ({ key, firebaseState, value }) => {
+const BackgroundMenu: React.FC<{ value: any }> = ({ value }) => {
+  const key = "drop"
+  const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  if (!firebaseState) return null
+
   return (
     <ItemHolderVertical>
 
@@ -487,7 +489,7 @@ const BackgroundMenu: React.FC<{ key: string, firebaseState: any, value: any }> 
                   selectionOnClicked(key, child[0])
                 }}
                 key={`${indexc}`}
-                selected={firebaseState[key].selected === child[0]}
+                selected={firebaseState[key]?.selected === child[0]}
                 title={child[0]}
               />
             ) : (
@@ -526,7 +528,7 @@ const BackgroundMenu: React.FC<{ key: string, firebaseState: any, value: any }> 
                       selectionOnClicked(key, child[0])
                     }}
                     showColorPicker={false}
-                    selected={firebaseState[key].selected === child[0]}
+                    selected={firebaseState[key]?.selected === child[0]}
                     title={child[0]}
                   /> :
                   child[0] === "deeplab" ?
@@ -558,17 +560,17 @@ const BackgroundMenu: React.FC<{ key: string, firebaseState: any, value: any }> 
                       }
                       }
                       key={`${indexc}`}
-                      selected={firebaseState[key].selected === child[0]}
+                      selected={firebaseState[key]?.selected === child[0]}
                       title={child[0]}
                     />
             )
           )
         })}
       {
-        firebaseState[key].selected === "color" &&
+        firebaseState[key]?.selected === "color" &&
         <ColorPicker
           color={
-            firebaseState[key].options[firebaseState[key].selected].value
+            firebaseState[key]?.options[firebaseState[key]?.selected].value
           }
           onChange={
             (color: any) => {
@@ -587,7 +589,10 @@ const BackgroundMenu: React.FC<{ key: string, firebaseState: any, value: any }> 
 }
 
 
-const SizePickerMenu: FC<{ key: string, editorFirebaseState: any }> = ({ key, editorFirebaseState }) => {
+const SizePickerMenu: FC<{}> = ({ }) => {
+  const key = "dropdown"
+  const editorFirebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  console.log("editorFirebaseState", editorFirebaseState)
   return (
     <ItemHolderVertical>
       <>
@@ -621,15 +626,15 @@ const SizePickerMenu: FC<{ key: string, editorFirebaseState: any }> = ({ key, ed
 }
 
 const AdjustmentsMenu: FC<{
-  key: string,
   value: any,
-  firebaseState: any,
   chosenEditor: any,
   isInspirationCreatorAndAdmin: boolean
   tot_not_required: number,
   tot_len: number,
 }> =
-  ({ key, firebaseState, isInspirationCreatorAndAdmin, value, chosenEditor, tot_not_required, tot_len }) => {
+  ({ isInspirationCreatorAndAdmin, value, chosenEditor, tot_not_required, tot_len }) => {
+    const key = "ranges"
+    const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
     return (
       <ItemHolderVertical>
         <>

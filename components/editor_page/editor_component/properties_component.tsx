@@ -20,7 +20,7 @@ import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
-import { generateEditorProperties } from '../../helper_components'
+import { EditorProperitesList } from '../../helper_components'
 import {
   showInspirationModal,
   dropOnChange,
@@ -42,7 +42,7 @@ const PropertiesComponent: FC<{}> = () => {
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
   const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
-  const items = generateEditorProperties(
+  const items = EditorProperitesList(
     session,
     chosenEditor,
     pageType,
