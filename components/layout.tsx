@@ -46,6 +46,7 @@ export function Slider({ min, max, step, defaultValue, onChange }: SliderProps) 
                 height: "30px",
                 width: "30px",
                 transform: "translate(-7px, -7px)",
+                boxShadow: "inset 1px 0px 6px 1px gray",
             }}
             min={min}
             max={max}

@@ -173,6 +173,10 @@ const Cart: NextPage = () => {
 
 const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartItemType> = ({ title, description, image, deleteItemModal, item, index }) => {
   console.log(index, title, description, image)
+
+  const router = useRouter()
+  const editorStateProjectID = useSelector((state: any) => state.editor.editorState.projectID)
+
   return (
     <div key={index} className={styles.item}>
       <div className={styles.image}>
@@ -209,7 +213,7 @@ const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartIt
         </div>
         <div className={styles.buttons}>
           <Button type="danger" onClick={() => deleteItemModal(item)}><BsTrashFill /> Delete</Button>
-          <Button type="primary" onClick={() => { }} style={{
+          <Button type="primary" onClick={() => router.push("edit/projectID=" + editorStateProjectID)} style={{
             width: "100%",
           }}><FaRegEdit /> Edit</Button>
         </div>

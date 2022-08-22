@@ -56,6 +56,22 @@
     flex-direction: row;
 }
 
+@media screen and (max-width: 768px) {
+    .item {
+        flex-direction: column;
+    }
+
+    .content {
+        margin-top: 20px;
+        margin-left: 0px !important;
+    }
+
+    .container {
+        padding: 10px;
+
+    }
+}
+
 .content {
     width: 100%;
     display: flex;

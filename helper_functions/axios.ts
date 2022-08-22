@@ -2,6 +2,10 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { default as ax } from 'axios';
 
+import axiosRetry from 'axios-retry';
+
+axiosRetry(ax, { retries: 5 });
+
 
 export type AxiosType = {
     get: (url: string, _headers?: any) => Promise<any>

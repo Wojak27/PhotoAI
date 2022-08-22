@@ -358,7 +358,7 @@ const TextMenu: FC<{}> = () => {
                     <ColorPicker color={valuev.color} onChange={handleChooseColor} onClose={handleCloseColorPicker} show={true} />
                   </Div>
 
-                  {(typeof (valuev.is_active) === "boolean" || typeof (valuev.required) === "boolean") &&
+                  {true &&
                     <input type="checkbox" title='active' onChange={(e: any) => {
 
                       if (valuev.is_active) {
@@ -368,13 +368,7 @@ const TextMenu: FC<{}> = () => {
                       }
                     }} checked={valuev.is_active === true ? valuev.is_active : valuev.required} />}
                 </div>
-                <ColorPicker color={valuev.color} onChange={(color: any) => {
-                  setFirebaseState(key, {
-                    option1: keyv,
-                    data: color.hex,
-                    value: 'color',
-                  })
-                }} onClose={undefined} show={false} />
+
                 {/* <span>
                   <input type="checkbox" title='required' id="reqired" onChange={(e: any) => {  }} defaultChecked={valuev.required} />
                   <label htmlFor='required'> &nbsp; Active</label>
