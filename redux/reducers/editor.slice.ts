@@ -67,6 +67,15 @@ export default function editorReducer(state = initialState, action: any) {
           imageFile: action.payload,
         },
       }
+    case ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          displayColorPicker: action.payload,
+        },
+      }
+
     case ACTIONS_EDITOR.SET_CANVAS_PROPERTIES:
       return {
         ...state,

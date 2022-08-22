@@ -5,8 +5,9 @@ const initialState: EditorReducerStateType = {
         imageFile: undefined,
         originalImageFile: undefined,
         projectID: '',
+        displayColorPicker: false,
         chosenEditor: {
-            type: 'inspiration',
+            type: 'pro',
             currentRow: {
                 inspiration: 1,
                 pro: 1,
@@ -17,8 +18,8 @@ const initialState: EditorReducerStateType = {
             isLoading: true,
             imageDropped: false,
             windowRatio: 1,
-            isMoving: false,
-            isMovingActive: false,
+            isMoving: true,
+            isMovingActive: true,
             isResizing: false,
             canvasProperties: undefined,
         },

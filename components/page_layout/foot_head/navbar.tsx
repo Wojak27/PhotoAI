@@ -139,13 +139,13 @@ export default function Navbar() {
           )
         })}
       </Drawer>
-      {
-        true && (
-          <div className={style.error}>
-            <b>!!! Website under construction !!!</b>
-          </div>
-        )
-      }
+      {/* {
+        // true && (
+        //   <div className={style.error}>
+        //     <b>!!! Website under construction !!!</b>
+        //   </div>
+        // )
+      } */}
     </div >
   )
 }

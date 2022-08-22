@@ -684,20 +684,13 @@ export const changeTextActive = (key: string, value: any, currentBool: boolean) 
 }
 
 export const requiredSectionChanged = async (section: string, value: boolean) => {
-  // if (typeof (props.require) === "boolean") {
-  //   temp[key1] = {
-  //     ...temp[key1],
-  //     required: props.require,
-  //   }
-  // }
   setFirebaseState(section, { require: value })
 }
 
 
-export const onSubmit = async (data?: any) => {
+export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const session: SessionType = getState().editor.pageState.session
   const editorState: EditorStateType = getState().editor.editorState
   await saveUserStateToFirebase(
     editorState.projectID,
@@ -705,7 +698,8 @@ export const onSubmit = async (data?: any) => {
   )
   dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
   axios
-    .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + "/" + editorState.projectID)
+    .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + "/" + editorState.projectID + '?aspectRatio=' +
+      canvasAspectRatio)
     .then((res: any) => {
       setFirebaseState('thumbnail', { data: res.data.resurl })
       saveUserStateToFirebase(

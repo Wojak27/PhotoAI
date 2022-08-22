@@ -1,0 +1,55 @@
+import React from 'react'
+import { Slider as S } from 'antd'
+import css_consts from '@styles/ArtsifaiDesign.module.scss'
+
+export type DefaultComponentType = {
+    children: React.ReactNode
+    show?: boolean
+    className?: string
+    style?: any
+}
+
+export default function Div({ show, className, style, children }: DefaultComponentType) {
+    return (
+        <>
+            {
+                show && (
+                    <div className={className || ""} style={{ ...style }}>
+                        {children}
+                    </div>
+                )
+            }
+        </>
+    )
+}
+
+
+export type SliderProps = {
+    min: number
+    max: number
+    step: number
+    defaultValue?: number
+    onChange: (value: number) => void
+    style?: any
+}
+
+export function Slider({ min, max, step, defaultValue, onChange }: SliderProps) {
+    return (
+        <S
+            defaultValue={defaultValue}
+            onChange={(e: any) => onChange(e)}
+            trackStyle={{
+                backgroundColor: css_consts.colorPrimary
+            }}
+            handleStyle={{
+                borderColor: "black",
+                height: "30px",
+                width: "30px",
+                transform: "translate(-7px, -7px)",
+            }}
+            min={min}
+            max={max}
+            step={step}
+        />
+    )
+}

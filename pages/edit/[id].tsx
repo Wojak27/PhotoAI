@@ -17,6 +17,10 @@ import { useEffect, useState } from 'react'
 import { addToCart, onSubmit } from '@redux/editor.thunk'
 import { Spinner } from 'react-bootstrap'
 import { Button } from '@components/artsifai_design'
+import { FaAngleLeft, FaAngleRight } from 'react-icons/fa'
+import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import Div from '@components/layout'
+import { AddToCartIcon } from '@components/editor_page/editor_component/properties_component'
 
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -27,13 +31,14 @@ const Editor: NextPage<EditorProps> = (props) => {
   const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style?.options?.none?.value)
   const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail)
 
+  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth, canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(editorState)
   const dispatch = useDispatch()
   console.log('editorState', editorState.FIREBASE_STATE, "firebase initial state", props.editorSettings)
   const [showOriginal, setShowOriginal] = useState(false)
 
   useEffect(() => {
     if (showAddToCartModal === true) {
-      onSubmit()
+      onSubmit(canvasAspectRatio)
     }
   }, [showAddToCartModal])
   return (
@@ -64,6 +69,8 @@ const Editor: NextPage<EditorProps> = (props) => {
                 dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: false })
               }}>
               Add to cart
+              &nbsp;
+              <AddToCartIcon />
             </Button>
           </div>
         }
@@ -92,23 +99,34 @@ const Editor: NextPage<EditorProps> = (props) => {
             </div>
             <div className={style.modalBodyImage}>
               <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                }}
+              >
+
+                <FaAngleLeft size={40} color={"black"} />
+              </div>
+              <div
                 className={`${style.modalBodyImageContainer} ${!showOriginal ? style.inactive : ""}`}
                 style={{
                   height: "400px",
                   width: "300px",
                 }}>
-                <img src={originalImage} alt="project thumbnail"
+                <img src={originalImage} alt="original thumbnail"
                   height={400} width={400} style={{ objectFit: "contain" }} />
               </div>
-              <div className={`${style.modalBodyImageContainer} ${showOriginal ? style.inactive : ""}`} style={{
+              <Div show={!showOriginal} className={`${style.modalBodyImageContainer} ${showOriginal ? style.inactive : ""}`} style={{
                 height: "400px",
-                width: "300px",
-                zIndex: showOriginal ? "10" : 0,
+                width: "400px",
+                display: "grid",
+                placeItems: "center",
+                // border: "12px solid linear-gradient(180deg, rgba(2,0,36,1) 0%, rgba(70,0,0,1) 67%, rgba(0,0,0,1) 67%, rgba(128,0,0,1) 100%);",
               }}>
                 {
                   thumbnail &&
                   <img src={thumbnail} alt="project thumbnail"
-                    height={400} width={400} style={{ objectFit: "contain" }} />
+                    height={canvasAspectRatio < 1 ? 400 : 300} width={canvasAspectRatio < 1 ? 300 : 400} style={{ objectFit: "contain", verticalAlign: "middle", textAlign: "center" }} />
                 }
                 {
                   !thumbnail &&
@@ -121,6 +139,15 @@ const Editor: NextPage<EditorProps> = (props) => {
                   </div>
                 }
 
+              </Div>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                }}
+              >
+
+                <FaAngleRight size={40} color={"black"} />
               </div>
             </div>
             <div className={style.modalBodyText}>
@@ -130,8 +157,8 @@ const Editor: NextPage<EditorProps> = (props) => {
             </div>
           </div>
         </div>
-      </Modal>
-    </div>
+      </Modal >
+    </div >
   )
 }
 

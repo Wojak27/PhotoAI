@@ -13,6 +13,13 @@ import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { useSession } from '@providers/auth_provider'
 
 // React Icons
+import { MdOutlineCropRotate } from 'react-icons/md'
+import { BiTrash } from 'react-icons/bi'
+import { RiArrowGoBackLine } from 'react-icons/ri'
+import { TbArrowBackUp } from 'react-icons/tb'
+import { GrFormClose } from 'react-icons/gr'
+import { MdClose } from 'react-icons/md'
+import { GrClose } from 'react-icons/gr'
 import { BsFillTrashFill } from 'react-icons/bs'
 import { GiResize } from 'react-icons/gi'
 import { BsArrowsMove } from 'react-icons/bs'
@@ -23,6 +30,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 import { BsPlusLg } from 'react-icons/bs'
 import { HiMinus } from 'react-icons/hi'
+import { FiMinus, FiPlus } from 'react-icons/fi'
 import { canvasCallbacks, deleteCurrentProject, onUnsplashedSearch, selectionOnClicked, setFirebaseState } from '@redux/editor.thunk'
 import { useRouter } from 'next/router'
 import { useModalHooks } from '@providers/modal_provider'
@@ -50,7 +58,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(
+  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth, canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(
     editorState,
     editorPrintSettings
   )
@@ -280,9 +288,15 @@ const EditorComponent: React.FC<EditorProps> = ({
         boxSizing: isDesktop ? 'border-box' : 'content-box',
         flex: isDesktop ? '0 1 auto' : '1 1',
         paddingBottom: isDesktop ? '0px' : `60px`,
+        margin: isDesktop && !print ? '150px' : `auto`,
+        width: isDesktop ? !print ? canvasHeight * (1 / 0.75) : canvasWidth : '100%',
+        backgroundColor: "transparent"
       }}
     >
-      <div className={`${styles.canvasContainer}`}>
+      <div className={`${styles.canvasContainer}`}
+        style={{
+        }}
+      >
         <div
           className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
             } ${isLoading && styles.frameLoading}`}
@@ -295,8 +309,8 @@ const EditorComponent: React.FC<EditorProps> = ({
           !print && (
             <div
               id="canvasButtons"
-              className={styles.canvas}
-              style={{ ...canvasStyle, position: 'absolute', zIndex: '0' }}
+              className={`${styles.canvas} ${styles.canvasShadow}`}
+              style={{ ...canvasStyle, position: 'absolute', zIndex: '0', backgroundColor: "white" }}
             >
               <div
                 style={{
@@ -317,7 +331,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     size={40}
                     isDesktop={isDesktop}
                   >
-                    <BsFillTrashFill size={23} color={'rgb(255,100,100)'} />
+                    <BiTrash size={23} color={'rgb(255,100,100)'} />
                   </CanvasButton>
                   <div className={styles.popupButtonsRowSubContainer}>
                     {canvasCallbacks && (
@@ -329,7 +343,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         }
                         onClick={canvasCallbacks.onCanvasRotate}
                       >
-                        <BiRotateLeft
+                        <MdOutlineCropRotate
                           size={20}
                           color={hasRotated ? 'white' : 'black'}
                         />
@@ -343,7 +357,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           onClick={() => onImageResize(true)}
                           size={40}
                         >
-                          <BsPlusLg size={20} />
+                          <FiPlus size={30} />
                         </CanvasButton>
 
                         <CanvasButton
@@ -351,16 +365,16 @@ const EditorComponent: React.FC<EditorProps> = ({
                           onClick={() => onImageResize(false)}
                           size={40}
                         >
-                          <HiMinus size={20} />
+                          <FiMinus size={30} />
                         </CanvasButton>
                       </>
                     )}
                     {canvasCallbacks &&
-                      hasMoved && (
+                      (
                         <CanvasButton
                           isDesktop={isDesktop}
-                          size={35}
-                          backgroundColor={'red'}
+                          size={40}
+                          backgroundColor={'#023047'}
                           onClick={() => {
                             if (isPointerMouse) {
                               canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef, true)
@@ -372,10 +386,10 @@ const EditorComponent: React.FC<EditorProps> = ({
                             )
                           }}
                         >
-                          <RiCloseCircleLine size={20} color={'white'} />
+                          <TbArrowBackUp size={20} color={hasMoved ? "white" : "white"} />
                         </CanvasButton>
                       )}
-                    {canvasCallbacks && (
+                    {/* {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
                         onClick={() => {
@@ -397,7 +411,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           }
                         />
                       </CanvasButton>
-                    )}
+                    )} */}
                   </div>
                 </div>
               </div>

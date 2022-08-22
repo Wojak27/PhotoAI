@@ -90,20 +90,11 @@ const Cart: NextPage = () => {
       {
         cartItems?.length &&
         <>
-          <div className={styles.cartContainer}>
-            <div className={styles.flexRight} style={{
-              marginBottom: "40px",
-            }}>
-              <div className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}>
-                <h5 style={{
-                  color: "white",
-                  display: "flex",
-                  alignItems: "center",
-                }}>
-                  Go to checkout &nbsp;<MdNavigateNext size={30} />
-                </h5>
-              </div>
-            </div>
+          <div className={styles.cartContainer}
+            style={{
+              marginTop: "150px"
+            }}
+          >
             <div style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
               <h2>Din varukorg</h2>
               <h3>Totalt: 150$</h3>
@@ -119,15 +110,16 @@ const Cart: NextPage = () => {
             }
             <div className={styles.flexRight} style={{
               marginTop: "40px",
+              marginBottom: "100px",
             }}>
               <div className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}>
-                <h3 style={{
+                <h5 style={{
                   color: "white",
                   display: "flex",
                   alignItems: "center",
                 }}>
                   Go to checkout &nbsp;<MdNavigateNext size={30} />
-                </h3>
+                </h5>
               </div>
             </div>
           </div>
@@ -216,8 +208,10 @@ const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartIt
           </div>
         </div>
         <div className={styles.buttons}>
-          <div onClick={() => deleteItemModal(item)} className={`${styles.btnDanger}  ${styles.btn}`}><BsTrashFill /> Delete</div>
-          <div onClick={() => { }} className={`${styles.btnInfo} ${styles.btn}`}><FaRegEdit /> Edit</div>
+          <Button type="danger" onClick={() => deleteItemModal(item)}><BsTrashFill /> Delete</Button>
+          <Button type="primary" onClick={() => { }} style={{
+            width: "100%",
+          }}><FaRegEdit /> Edit</Button>
         </div>
       </div>
     </div>

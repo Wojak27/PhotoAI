@@ -96,6 +96,8 @@ export default function EditorPage({
     setShowEmailModal(true)
   }
 
+  const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
+
   useEffect(() => {
 
     const init = async () => {
@@ -197,7 +199,7 @@ export default function EditorPage({
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(() => onSubmit(canvasAspectRatio))}>
               <div style={{ display: 'flex' }}>
                 <input
                   placeholder="Enter email"

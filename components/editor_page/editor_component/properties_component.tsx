@@ -1,5 +1,5 @@
 import { useState, FC, useEffect } from 'react'
-import { BsFillCartPlusFill, BsChevronRight, BsBack, BsFillGearFill } from 'react-icons/bs'
+import { BsFillCartPlusFill, BsChevronRight, BsBack, BsFillGearFill, BsBag } from 'react-icons/bs'
 import {
   FaAdjust,
   FaBorderAll,
@@ -8,15 +8,16 @@ import {
   FaMagic,
   FaInfo,
 } from 'react-icons/fa'
-import { AiFillQuestionCircle, AiFillSave } from 'react-icons/ai'
+import { AiFillQuestionCircle, AiFillSave, AiOutlineSave } from 'react-icons/ai'
 import { TiArrowRightThick } from 'react-icons/ti'
-import { MdTextFields, MdPhotoSizeSelectLarge } from 'react-icons/md'
+import { MdTextFields, MdPhotoSizeSelectLarge, MdOutlineAddShoppingCart } from 'react-icons/md'
 
 // Local imports
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
+import { AiOutlinePlusCircle, AiOutlineMinusCircle } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
@@ -36,6 +37,8 @@ import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/
 import { useRouter } from 'next/router'
 import initColorModal from '@components/modals/color_picker_modal'
 import { useModalHooks } from '@providers/modal_provider'
+import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import { FiPlus } from 'react-icons/fi'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -108,37 +111,41 @@ const ListHeader: FC<{}> = () => {
         display: 'flex',
         justifyContent: "flex-end",
       }}>
-        <div className={styles.headerTabsContainer}>
-          {/* <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
+        {/* <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "inspiration" })}>
             Inspiration
             <span className={`${styles.border} ${chosenEditor === "inspiration" ? styles.active : ""}`}></span>
           </div> */}
-          <div className={`${styles.headerTabs} `}
-            style={{
-              paddingLeft: "15px",
-              paddingRight: "15px",
-              width: "auto",
-              backgroundColor: "white",
-              border: "1px solid blue",
-              color: "grey",
-            }}
-            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
-            <AiFillSave size={20} />
-            &nbsp; Save
-            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
-          </div>
-          <div className={`${styles.headerTabs} `}
+        <div className={`${styles.headerTabs} `}
+          style={{
+            paddingLeft: "15px",
+            paddingRight: "15px",
+            width: "100%",
+            fontSize: "20px",
+            marginRight: "15px",
+            // backgroundColor: "white",
+            // border: "1px solid blue",
+            color: "grey",
+            display: "flex",
+            justifyContent: "center",
+          }}
+          onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+          Save
+          &nbsp;
+          <AiOutlineSave size={30} />
+          {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
+        </div>
+
+        {/* <div className={`${styles.headerTabs} `}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
             <FaInfo size={20} />
-            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
-          </div>
-          <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
+            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
+          </div> */}
+        {/* <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
             onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
             <BsFillGearFill size={20} />
-            {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
-          </div>
-        </div>
+            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
+          </div> */}
       </div>
     </div>
   )
@@ -154,32 +161,88 @@ const PropertiesMobileComponent: React.FC<{
     (state: any) => state.editor.pageState.isDesktop
   )
 
+  const editorState = useSelector((state: any) => state.editor.editorState)
+
+  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(editorState)
+  const chosenEditor = useSelector(
+    (state: any) => state.editor.editorState.chosenEditor.type
+  )
+
+  const dispatch = useDispatch()
+  console.log(canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth)
+
   return (
     <div
       className={`${isDesktop ? styles.propertiesContainer : styles.mobilePropertiesContainer} ${show && styles.active}`}
+      style={{
+        height: canvasHeight,
+      }}
     >
       <div className={styles.listContainer}>
-        <div className={`${styles.tabContainer}`}>
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className={`${styles.tab} ${index === current && styles.tabActive}`}
-              onClick={() => setCurrent(index)}
-            >
-              {!item.icon && item.title}
-              {item.icon && getIcon(item.icon, { size: 20 })}
-              <span
-                className={`${styles.tabLine} ${index === current && styles.active
-                  }`}
-              />
-            </div>
-          ))}
+
+
+        {/* <div
+          style={
+            {
+              fontSize: "18px",
+              cursor: "pointer",
+              width: "100%",
+            }
+          }
+          onClick={
+            () => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })
+          }
+        >
+          {
+            chosenEditor === "pro" ?
+              <AiOutlineMinusCircle size={20} />
+              :
+              <AiOutlinePlusCircle size={20} />
+          }
+          &nbsp;
+          {
+            chosenEditor === "pro" ? "Less options" : "More options"
+          }
+
+        </div> */}
+
+        <div className={`${styles.tabContainer}`}
+          style={{
+            justifyContent: "space-between"
+          }}
+        >
+          {
+            items.length === 1 &&
+            <></>
+          }
+          {
+            items.length > 1 &&
+            items.map((item, index) => (
+              <div
+                key={index}
+                className={`${styles.tab} ${index === current && styles.tabActive}`}
+                onClick={() => setCurrent(index)}
+              >
+                {!item.icon && item.title}
+                {item.icon && getIcon(item.icon, { size: index === current ? 24 : 18 })}
+                <span
+                  className={`${styles.tabLine} ${index === current && styles.active
+                    }`}
+                  style={{
+                    marginTop: "5px"
+                  }}
+                />
+              </div>
+            ))}
         </div>
         <span style={{
           fontWeight: "bold",
           fontSize: "15px",
         }}>
-          {items[current]?.title}
+
+          {
+            items.length > 1 &&
+            items[current]?.title}
         </span>
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div className={`${isDesktop ? styles.listContainer : styles.tabContentItem}`}>
@@ -287,25 +350,65 @@ const AddToCartButton: FC<{
   saveForLaterCallback: any
   addToCart: any
 }> = ({ saveForLaterCallback, addToCart }) => {
+  const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
   return (
-    <>
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        padding: isDesktop ? "0px" : "10px",
+      }}
+    >
       {/* <a href="#" onClick={() => {
         saveForLaterCallback();
       }}>
         {' '}
         Save for later{' '}
       </a> */}
-      <div className={styles.listFooter} onClick={addToCart}>
-        <span className={styles.priceCont}>
-          <BsFillCartPlusFill size={20} />
-          <span className={styles.cartPrice}>49€</span>
-        </span>
-        <span className={styles.addToCart}>
+      <div className={styles.listFooter} onClick={addToCart}
+        style={{
+          boxSizing: "border-box",
+        }}
+      >
+        <div className={styles.priceCont}>
+          {/* <div style={{
+            height: "100%",
+            display: "grid",
+
+          }}>
+            <BsFillCartPlusFill size={20} />
+          </div> */}
+          <div className={styles.cartPrice}>€ &nbsp;49</div>
+        </div>
+        <div className={styles.addToCart}>
           Add to cart
-          <TiArrowRightThick size={20} />
-        </span>
+          <AddToCartIcon />
+        </div>
       </div>
-    </>
+    </div>
+  )
+}
+
+export const AddToCartIcon: FC<{ size?: number }> = ({ size }) => {
+  return (
+    <div style={{
+      position: "relative",
+      height: "30px",
+      width: "30px",
+    }}>
+      <BsBag size={size || 30} style={{
+        position: "absolute",
+        top: "0",
+        left: "0",
+      }} />
+      <FiPlus size={20}
+        style={{
+          position: "absolute",
+          top: "9px",
+          left: "5px",
+        }}
+      />
+    </div>
   )
 }
 

@@ -5,7 +5,7 @@
   colorPrimary: $color-primary;
   colorPrimaryActive: $color-primary-active;
   colorPrimaryHover: $color-primary-hover;
-  colorSecondary: $color-secondary;
+  colorSecondary: $artsifai-light-grey;
   colorSecondaryActive: $color-secondary-active;
   colorSecondaryHover: $color-secondary-hover;
   colorDanger: $color-danger;
@@ -20,8 +20,8 @@
   colorLightHover: $color-light-hover;
   borderRadius: $border-radius;
   buttonRadius: $button-radius;
-  textPrimaryColor: $text-primary-color;
-  textSecondaryColor: $text-secondary-color;
+  textPrimaryColor: $color-light-hover;
+  textSecondaryColor: $color-secondary-hover;
 }
 
 @media screen and (max-width: 768px) {

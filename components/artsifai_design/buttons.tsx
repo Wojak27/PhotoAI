@@ -34,7 +34,7 @@ export const Button: FC<{
         case 'primary':
           return mouseOver ? styles.colorPrimaryHover : styles.colorPrimary
         case 'secondary':
-          return mouseOver ? styles.colorSecondaryHover : styles.colorSecondary
+          return styles.colorLight
         case 'danger':
           return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'success':
@@ -48,7 +48,7 @@ export const Button: FC<{
         case 'danger-light':
           return 'transparent'
         case 'secondary-small':
-          return mouseOver ? styles.colorSecondaryHover : active ? styles.colorSecondaryActive : styles.colorSecondary
+          return mouseOver ? styles.colorSecondaryHover : active ? styles.colorPrimary : styles.colorSecondary
         default:
           return styles.colorPrimary
       }
@@ -63,6 +63,8 @@ export const Button: FC<{
         case 'light':
           return styles.colorTitle
         case 'danger-light':
+          return styles.textPrimaryColor
+        case 'secondary-small':
           return styles.textPrimaryColor
         default:
           return styles.textPrimaryColor

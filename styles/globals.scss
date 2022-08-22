@@ -1,4 +1,5 @@
 @import "fonts.scss";
+@import 'artsifai_design_variables.scss';
 
 html,
 body {
@@ -6,7 +7,8 @@ body {
   margin: 0;
   font-family: $regular-font;
 }
-h2{
+
+h2 {
   font-weight: 800;
 }
 
@@ -28,6 +30,10 @@ canvas {
 @font-face {
   font-family: Redressed;
   src: url(../fonts/Redressed-Regular.ttf);
+}
+
+.ant-select {
+  font-size: 17px !important;
 }
 
 @font-face {
@@ -255,8 +261,25 @@ li {
   color: green;
 }
 
-.ant-tabs{
+.ant-tabs {
   width: 100%;
+}
+
+.ant-select-selector {
+  padding: 0px !important;
+}
+
+.ant-select {
+  border-radius: 7px !important;
+  border: 1px solid rgb(200, 200, 200) !important;
+  background-color: rgb(245, 245, 245) !important;
+  height: 42px !important;
+  font-size: 18px !important;
+  padding: 5px;
+}
+
+.ant-select:active {
+  border: outset 2px solid $color-primary  !important;
 }
 
 @import '../node_modules/bootstrap/scss/bootstrap';

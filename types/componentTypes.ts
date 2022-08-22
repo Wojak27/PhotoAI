@@ -51,6 +51,7 @@ export type EditorStateType = {
   projectID: string
   chosenEditor: ChosenEditorType
   imageFile: File | undefined
+  displayColorPicker: boolean | string
   originalImageFile: File | undefined
   FIREBASE_STATE: FirebaseEditorStateType
   ORIGINAL_FIREBASE_STATE: FirebaseEditorStateType
