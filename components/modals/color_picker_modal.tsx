@@ -13,6 +13,8 @@ const initColorModal = (props: ModalHooksType, onClose: any) => {
             onClose={(color: string) => {
 
             }}
+            show={true}
+
 
         />
     )

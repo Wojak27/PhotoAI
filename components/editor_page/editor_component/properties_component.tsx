@@ -38,7 +38,7 @@ import { useRouter } from 'next/router'
 import initColorModal from '@components/modals/color_picker_modal'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
-import { FiPlus } from 'react-icons/fi'
+import { FiPlus, FiShare2 } from 'react-icons/fi'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -116,6 +116,25 @@ const ListHeader: FC<{}> = () => {
             Inspiration
             <span className={`${styles.border} ${chosenEditor === "inspiration" ? styles.active : ""}`}></span>
           </div> */}
+        <div className={`${styles.headerTabs} `}
+          style={{
+            paddingLeft: "15px",
+            paddingRight: "15px",
+            width: "100%",
+            fontSize: "20px",
+            marginRight: "15px",
+            // backgroundColor: "white",
+            // border: "1px solid blue",
+            color: "grey",
+            display: "flex",
+            justifyContent: "center",
+          }}
+          onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+          Share
+          &nbsp;
+          <FiShare2 size={25} />
+          {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
+        </div>
         <div className={`${styles.headerTabs} `}
           style={{
             paddingLeft: "15px",

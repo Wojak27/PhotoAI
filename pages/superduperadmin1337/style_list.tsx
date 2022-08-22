@@ -456,7 +456,6 @@ function style_list() {
     }
 
     temp = EditorProperitesList(
-      temp,
       null,
       {
         type: 'pro',
