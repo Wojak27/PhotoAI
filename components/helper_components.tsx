@@ -1,7 +1,7 @@
 import { FC, useEffect, useState } from 'react'
 import { AiOutlineCheck } from 'react-icons/ai'
 import { FileUploader } from 'react-drag-drop-files'
-import { Select } from 'antd'
+import { Select, Spin } from 'antd'
 import { ColorPicker } from './ColorPicker'
 
 // Styles
@@ -118,7 +118,6 @@ const ForegroundMenu: FC<{}> = () => {
           }
           }
           selected={value.selected !== "color"}
-          computed={false}
           title={value.options[value.selected]?.styleName ? value.options[value.selected].styleName : "none"}
         />
         <>
@@ -132,7 +131,6 @@ const ForegroundMenu: FC<{}> = () => {
               }}
               showColorPicker={false}
               selected={value.selected === "color"}
-              computed={false}
               title={"color"}
             >
               {/* <span>
@@ -783,7 +781,8 @@ export const ImageHolder: FC<{
 
       <div className={styles.imageSelectHolder}>
         <div
-          className={`${styles.prefImageHolder} ${selected && styles.active} ${computed && styles.computed
+          className={`${styles.prefImageHolder} ${selected && styles.active} ${!computed && styles.notcomputed
+            } ${computed && styles.computed
             }`}
           style={{
             cursor: "pointer",
@@ -806,6 +805,9 @@ export const ImageHolder: FC<{
                 position: 'absolute',
               }}
             />
+          )}
+          {typeof computed !== "undefined" && computed === false && !color && (
+            <Spin />
           )}
         </div>
         <span className={`${styles.titleHolder} ${selected && styles.active}`}>

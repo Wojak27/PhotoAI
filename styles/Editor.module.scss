@@ -665,6 +665,10 @@ $menu-component-min-height: 40px;
   border-color: rgb(135, 173, 243);
 }
 
+.prefImageHolder.notcomputed {
+  border-color: "black";
+}
+
 div.imageSelectHolder {
   display: flex;
   flex-direction: column;

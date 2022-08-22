@@ -428,17 +428,14 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   console.log("Create promises")
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
-  const availStyles = getState().editor.editorState.FIREBASE_STATE.style
-  const deeplabMask = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab
+  let availStyles = getState().editor.editorState.FIREBASE_STATE.style
+  let deeplabMask = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab
   console.log("Run style")
-  getServerSideContent("style", availStyles.selected).then((res: any) => {
-    console.log("deeplabMask.value", deeplabMask.value)
-    setIsLoading(false)
-  })
-  getServerSideContent("background", "deeplab").then((res: any) => {
-    console.log("availStyles.options[availStyles.selected]?.value", availStyles.options[availStyles.selected]?.value)
-    setIsLoading(false)
-  })
+  promises.push(getServerSideContent("style", availStyles.selected))
+  promises.push(getServerSideContent("background", "deeplab"))
+  await Promise.all(promises)
+  setIsLoading(false)
+
   Object.keys(availStyles.options).forEach((key: string) => {
     if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
       getServerSideContent("style", key)
