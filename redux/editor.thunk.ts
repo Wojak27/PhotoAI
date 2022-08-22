@@ -429,30 +429,33 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles = getState().editor.editorState.FIREBASE_STATE.style
+  const deeplabMask = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab
   console.log("Run style")
-  promises.push(getServerSideContent("style", availStyles.selected))
-  promises.push(getServerSideContent("background", "deeplab"))
+  getServerSideContent("style", availStyles.selected).then((res: any) => {
+    console.log("deeplabMask.value", deeplabMask.value)
+    setIsLoading(false)
+  })
+  getServerSideContent("background", "deeplab").then((res: any) => {
+    console.log("availStyles.options[availStyles.selected]?.value", availStyles.options[availStyles.selected]?.value)
+    setIsLoading(false)
+  })
   Object.keys(availStyles.options).forEach((key: string) => {
     if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
-      promises.push(getServerSideContent("style", key))
+      getServerSideContent("style", key)
     }
   })
 
 
   console.log("Dropping image")
-  try {
-    await Promise.all(promises).then((res: any) => {
-      console.log("Promise: ", res)
-
-    })
-    setIsLoading(false)
-    const endTime = performance.now()
-    console.log(`Executing took ${(endTime - startTime) / 1000} seconds`)
-  } catch (e: any) {
-    const endTime = performance.now()
-    console.log(`Executing failed in ${(endTime - startTime) / 1000} seconds`)
-    setIsLoading(false)
-  }
+  // try {
+  //   setIsLoading(false)
+  //   const endTime = performance.now()
+  //   console.log(`Executing took ${(endTime - startTime) / 1000} seconds`)
+  // } catch (e: any) {
+  //   const endTime = performance.now()
+  //   console.log(`Executing failed in ${(endTime - startTime) / 1000} seconds`)
+  //   setIsLoading(false)
+  // }
 }
 
 
