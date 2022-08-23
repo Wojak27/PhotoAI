@@ -426,7 +426,7 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
   await saveImageToFirebaseStorage('style', 'none', imageFile)
   console.log("Create promises")
-  const promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+  let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   let availStyles = getState().editor.editorState.FIREBASE_STATE.style
   let deeplabMask = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab
@@ -435,12 +435,20 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   promises.push(getServerSideContent("background", "deeplab"))
   await Promise.all(promises)
   setIsLoading(false)
-
-  Object.keys(availStyles.options).forEach((key: string) => {
-    if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
-      getServerSideContent("style", key)
-    }
-  })
+  setTimeout(()=>{
+    promises = [Promise.resolve(0)]
+    Object.keys(availStyles.options).forEach((key: string) => {
+      if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
+        promises.push(getServerSideContent("style", key))
+        if(promises.length === 6){
+          Promise.all(promises).then(()=>{
+            promises = [Promise.resolve(0)]
+          })
+        }
+      }
+    })
+    Promise.all(promises)
+  },500)
 
 
   console.log("Dropping image")

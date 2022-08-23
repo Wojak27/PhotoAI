@@ -165,13 +165,17 @@ const ForegroundMenu: FC<{}> = () => {
               if (child[0] === 'color') {
                 return
               }
+              const inactive = !child[1].value
               return (
                 // <div key={`${indexc}`} className={styles.listSubItem}>
                 //   {child}
                 // </div>
                 <ImageHolder
-                  imageUrl={child[1].value || child[1].image}
+                  imageUrl={child[1].value ? child[1].value : child[1].image}
                   onClick={() => {
+                    if(inactive){
+                      return
+                    }
                     selectionOnClicked(key, child[0])
                   }}
                   key={`${indexc}`}
@@ -181,6 +185,7 @@ const ForegroundMenu: FC<{}> = () => {
                     value.options[child[0]]?.value && value.options[child[0]]?.value !== ''
                   }
                   title={child[1].styleName ? child[1].styleName : child[0]}
+                  isLoading={child[0]!=="none" && !child[1].value}
                 >
                   {/* {child[0] !== "none" && child[0] !== "color" && (
                     <span>
@@ -772,7 +777,8 @@ export const ImageHolder: FC<{
   color?: any
   showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
-}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker }) => {
+  isLoading?:boolean
+}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker,isLoading }) => {
   console.log("color", color, "selected", selected)
   return (
     <div style={{
@@ -781,7 +787,7 @@ export const ImageHolder: FC<{
 
       <div className={styles.imageSelectHolder}>
         <div
-          className={`${styles.prefImageHolder} ${selected && styles.active} ${!computed && styles.notcomputed
+          className={`${styles.prefImageHolder} ${(selected || isLoading) && styles.active} ${!computed && styles.notcomputed
             } ${computed && styles.computed
             }`}
           style={{
@@ -806,7 +812,7 @@ export const ImageHolder: FC<{
               }}
             />
           )}
-          {typeof computed !== "undefined" && computed === false && !color && (
+          {isLoading && (
             <Spin />
           )}
         </div>
