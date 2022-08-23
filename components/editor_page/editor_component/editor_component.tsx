@@ -299,7 +299,7 @@ const EditorComponent: React.FC<EditorProps> = ({
       >
         <div
           className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
-            } ${isLoading && styles.frameLoading}`}
+            }`}
           style={canvasStyle}
         >
           <ImageEditor editorPrintSettings={editorPrintSettings} />
