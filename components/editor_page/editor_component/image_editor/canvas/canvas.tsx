@@ -57,6 +57,9 @@ const Canvas: FC<{}> = ({ }) => {
   const sentenceText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).texts?.options?.overlay?.text
+  const sentenceTextColor = (
+    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  ).texts?.options?.overlay?.color
   const sentenceTextIsActive = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   ).texts?.options?.overlay?.is_active
@@ -216,8 +219,8 @@ const Canvas: FC<{}> = ({ }) => {
                 border: `${(borderSize !== -1 && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
                 overflow: 'hidden',
                 borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
-                width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasHeight / 2 + "px" : "100%"}`,
-                height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasHeight / 2 + "px" : "100%"}`,
+                width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
+                height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
                 backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
                 backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
                 backgroundSize: 'cover',
@@ -279,13 +282,13 @@ const Canvas: FC<{}> = ({ }) => {
                       width: "100%",
                       height: "100%",
                       backgroundColor: foregroundColor,
-                      color: "white",
+                      color: sentenceTextColor,
+                      fontFamily: fontFamily,
                       zIndex: 11,
                       display: selectedStyle === "color" ? "block" : "none",
                       position: "absolute",
                       top: 0,
                       left: 0,
-
                     }}
                   >
                     {sentenceTextIsActive && sentenceText.repeat(

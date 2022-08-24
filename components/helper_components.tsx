@@ -123,7 +123,8 @@ const ForegroundMenu: FC<{}> = () => {
   const value = editorFirebaseState[key]
   const rotate = editorFirebaseState.position.options.rotate
   const valuev = editorFirebaseState.texts.options.overlay
-  const keyv = "Text overlay"
+  const keyv = "overlay"
+  const keyvTitle = "Text overlay"
   const dispatch = useDispatch()
 
   const handleCloseColorPicker: any = () => {
@@ -268,12 +269,13 @@ const ForegroundMenu: FC<{}> = () => {
 
           }}
         />
-        <div className={styles.textsContainer}
+        <Div className={styles.textsContainer}
           style={{
             fontFamily: value.value
           }}
+          show={value.selected === "color"}
         >
-          <span>{keyv}</span>
+          <span>{keyvTitle}</span>
           <div style={{
             display: "flex",
             width: "100%",
@@ -287,12 +289,12 @@ const ForegroundMenu: FC<{}> = () => {
                 ? styles.textShort
                 : styles.textLong
                 }`}
-              disabled={typeof valuev.is_active === "boolean" ? valuev.is_active : valuev.required}
+              disabled={!valuev.is_active}
               type="text"
               style={{ width: "100%", fontFamily: value.options?.fontfamily?.options[value.options?.fontfamily?.selected].value }}
               value={valuev.text}
               onChange={(e: any) => {
-                setFirebaseState(key, {
+                setFirebaseState("texts", {
                   option1: keyv,
                   data: e.target.value,
                   value: 'text',
@@ -322,7 +324,7 @@ const ForegroundMenu: FC<{}> = () => {
                       /* @ts-ignore */}
               <div style={cover} onClick={handleCloseColorPicker} />
               <ColorPicker color={valuev.color} onChange={(e: any) => {
-                setFirebaseState(key, {
+                setFirebaseState("texts", {
                   option1: keyv,
                   data: e.hex,
                   value: 'color',
@@ -333,19 +335,15 @@ const ForegroundMenu: FC<{}> = () => {
             {true &&
               <input type="checkbox" title='active' onChange={(e: any) => {
 
-                if (valuev.is_active) {
-                  changeTextActive(key, keyv, valuev.is_active)
-                } else {
-                  requiredChanged(key, keyv, valuev.required)
-                }
-              }} checked={valuev.is_active === true ? valuev.is_active : valuev.required} />}
+                changeTextActive("texts", keyv, valuev.is_active)
+              }} checked={valuev.is_active} />}
           </div>
 
           {/* <span>
                   <input type="checkbox" title='required' id="reqired" onChange={(e: any) => {  }} defaultChecked={valuev.required} />
                   <label htmlFor='required'> &nbsp; Active</label>
                 </span> */}
-        </div>
+        </Div>
       </div>
     </ItemHolderVertical>
   )
@@ -452,7 +450,7 @@ const TextMenu: FC<{}> = () => {
                       ? styles.textShort
                       : styles.textLong
                       }`}
-                    disabled={typeof valuev.is_active === "boolean" ? valuev.is_active : valuev.required}
+                    disabled={typeof valuev.is_active === "boolean" ? !valuev.is_active : !valuev.required}
                     type="text"
                     style={{ width: "100%", fontFamily: value.options.fontfamily.options[value.options.fontfamily.selected].value }}
                     value={valuev.text}
@@ -525,6 +523,21 @@ const BackgroundMenu: React.FC<{}> = () => {
   const value = firebaseState[key]
   if (!value) return null
 
+  const getName = (key: string) => {
+    switch (key) {
+      case "deeplab":
+        return "Remove background"
+      case "original":
+        return "Original Background"
+      case "color":
+        return "Color Background"
+      case "background1":
+        return "Image Background"
+      case "svgurl":
+        return "Foreground Border"
+    }
+  }
+
   return (
     <ItemHolderVertical>
 
@@ -537,13 +550,13 @@ const BackgroundMenu: React.FC<{}> = () => {
           return (
             child[0] === "original" ? (
               <ImageHolder
-                imageUrl={'https://picsum.photos/100/100'}
+                imageUrl={firebaseState.style.options.none.value}
                 onClick={() => {
                   selectionOnClicked(key, child[0])
                 }}
                 key={`${indexc}`}
                 selected={firebaseState[key]?.selected === child[0]}
-                title={child[0]}
+                title={getName(child[0])}
               />
             ) : (
               child[0] === "svgurl" ?
@@ -562,7 +575,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                     }
                     key={`${indexc}`}
                     selected={child[1]?.active ? true : false}
-                    title={"border"}
+                    title={getName(child[0])}
                   />
                 </>
                 :
@@ -582,7 +595,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                     }}
                     showColorPicker={false}
                     selected={firebaseState[key]?.selected === child[0]}
-                    title={child[0]}
+                    title={getName(child[0])}
                   /> :
                   child[0] === "deeplab" ?
                     <ImageHolder
@@ -601,7 +614,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                       }}
                       key={`${indexc}`}
                       selected={child[1].active ? true : false}
-                      title={"Background Removal"}
+                      title={getName(child[0])}
                     />
                     :
                     child[0] !== "none" &&
@@ -614,7 +627,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                       }
                       key={`${indexc}`}
                       selected={firebaseState[key]?.selected === child[0]}
-                      title={child[0]}
+                      title={getName(child[0])}
                     />
             )
           )
