@@ -127,7 +127,19 @@ export default function EditorPage({
   }, [])
 
   if (!editorState.FIREBASE_STATE) {
-    return <div>Loading...</div>
+    return <div style={{ 
+      width: "100vw", 
+      height: "100vh", 
+      position: "fixed",
+      display:"flex",
+      transition:"all 0.2s ease-out",
+      justifyContent:"center",
+      alignItems:"center"
+     }}>
+      <span>
+         Loading...
+        </span>
+     </div>
   }
 
   return (

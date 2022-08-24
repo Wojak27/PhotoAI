@@ -123,10 +123,9 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
             {isLoading && (
-              <>
-                <FaMagic size={20} style={{ color: 'white' }} /> Performing
-                magic
-              </>
+              <div style={{transform:"rotate(90deg)"}}>
+               <img src="/loading.svg" style={{height:"100%", width:"100%"}} />
+              </div>
             )}
           </span>
         </div>
