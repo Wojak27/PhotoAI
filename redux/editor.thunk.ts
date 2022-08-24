@@ -14,7 +14,7 @@ import axios from '@functions/axios'
 import ax from "axios"
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
-import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
+import { initEditorSettings, onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { EditorMode, EditorStateType, ImageCallbacks } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
@@ -716,8 +716,50 @@ export const deleteCurrentProject = async (callback?: any) => {
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
-    const editorState: EditorStateType = getState().editor.editorState
+    const editorState: EditorStateType = { ...getState().editor.editorState }
     dispatch({ type: ACTIONS_EDITOR.DELETE_IMAGE_FILE })
+    const docSnap = editorState.FIREBASE_STATE
+    const editorSettings: any = {
+      ...docSnap,
+      style: {
+        ...docSnap.style,
+        options: {
+          ...docSnap.style.options,
+          color: docSnap.style.options.color,
+          none: '',
+        },
+
+      },
+      background: {
+        ...docSnap.background,
+        options: {
+          ...docSnap.background.options,
+          deeplab: {
+            ...docSnap.background?.options?.deeplab,
+            value: "",
+          },
+          svgurl: {}
+
+        }
+      },
+    }
+
+    delete editorSettings.background.options.deeplab.value;
+    delete editorSettings.style.options.none;
+    const init = async () => {
+      initEditorSettings(editorState.inspirationID, editorSettings, editorState.hooks.modalHooks as ModalProviderType)
+      dispatch({
+        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+        payload: "bg",
+      })
+      dispatch({
+        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+        payload: {
+          saved: false
+        },
+      })
+    }
+    init()
     axios
       .delete(
         BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
@@ -843,7 +885,9 @@ export const addToCart = async (email?: string) => {
     addItemToCart(cartID, id)
   } else {
     let obj: any = {}
-    obj[id] = id
+    if (typeof id === 'string') {
+      obj[id] = id
+    }
     createCart(obj)
   }
   if (email) {

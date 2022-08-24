@@ -40,7 +40,7 @@ const Canvas: FC<{}> = ({ }) => {
   const { canvasRef, imageRef, imageContainerRef } = useRefs()
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
 
-  const { canvasUnit, canvasAspectRatio } = useCanvasUniformSize(editorState, editorPrintSettings)
+  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(editorState, editorPrintSettings)
 
 
   const DEFAULT_FONT_SIZE = 1
@@ -196,99 +196,110 @@ const Canvas: FC<{}> = ({ }) => {
       {pageState.mode === EDITOR_MODES.EDITOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ||
         EDITOR_MODES.INSPIRATION_CREATOR ? (
-        <div className={cssText.container}
+        <div
+          className={cssText.container}
           style={{
-            display: borderSize === -1 ? 'block' : 'flex'
           }}
         >
-          <div
-            className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
-              } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
-              }`}
+          <div className={cssText.container}
             style={{
-              border: `${borderSize !== -1 ? borderSize * canvasUnit : 0}px solid ${'black'}`,
-              overflow: 'hidden',
-              backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
-              backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
-              backgroundSize: 'cover',
-              backgroundPosition: "center center",
+              display: borderSize === -1 ? 'block' : 'flex',
+              justifyContent: "center",
+              flex: "18"
             }}
           >
-            {
-              selectedBackgroundRemoval &&
-              <div
-                className={cssText.contentBg}
-                style={{
-                  fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundSize: 'contain',
-                  backgroundPosition: "center center",
-                  color: textColor,
-                  cursor: editorState.canvasState.isMovingActive
-                    ? editorState.canvasState.isMoving
-                      ? 'grabbing'
-                      : 'grab'
-                    : 'default',
-                  touchAction: 'none',
-                  left: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
-                    .imagePos.options.position.left,
-                  top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
-                    .imagePos.options.position.top,
-                  transform: `scale(${valueScale}) rotate(${rotate}deg)`,
-                }}>
-                {svgOutline && svgActive &&
-                  <svg
-                    data-src={svgOutline}
-                    width="100%"
-                    height="100%"
-                  >
-                  </svg>}
-              </div>
-            }
-            <CanvasLayer>
-              <div style={{
-                position: "relative", width: "100%", height: "100%",
-
-              }}>
-                <img
-                  src={getImageforID()}
-                  alt="image canvas"
-                  className={cssText.img}
-                  onLoad={() => onImgLoad(true)}
-                  ref={imageRef}
-                  style={{
-                    display: selectedStyle === "color" ? "none" : "block",
-                  }}
-                />
+            <div
+              className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
+                } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
+                }`}
+              style={{
+                border: `${(borderSize !== -1 && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
+                overflow: 'hidden',
+                borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
+                width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasHeight / 2 + "px" : "100%"}`,
+                height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasHeight / 2 + "px" : "100%"}`,
+                backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
+                backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
+                backgroundSize: 'cover',
+                backgroundPosition: "center center",
+              }}
+            >
+              {
+                selectedBackgroundRemoval &&
                 <div
-                  className={cssText.content}
+                  className={cssText.contentBg}
                   style={{
                     fontSize: `${fontSize * canvasUnit}px`,
-                    width: "100%",
-                    height: "100%",
-                    backgroundColor: foregroundColor,
-                    color: "white",
-                    zIndex: 11,
-                    display: selectedStyle === "color" ? "block" : "none",
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-
-                  }}
-                >
-                  {sentenceTextIsActive && sentenceText.repeat(
-                    sentenceText.length !== 0
-                      ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
-                        sentenceText.length) *
-                      repeatTimes
-                      : 1
-                  )}
+                    backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
+                    backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: 'contain',
+                    backgroundPosition: "center center",
+                    color: textColor,
+                    cursor: editorState.canvasState.isMovingActive
+                      ? editorState.canvasState.isMoving
+                        ? 'grabbing'
+                        : 'grab'
+                      : 'default',
+                    touchAction: 'none',
+                    left: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                      .imagePos.options.position.left,
+                    top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                      .imagePos.options.position.top,
+                    transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+                  }}>
+                  {svgOutline && svgActive &&
+                    <svg
+                      data-src={svgOutline}
+                      width="100%"
+                      height="100%"
+                    >
+                    </svg>}
                 </div>
-              </div>
-            </CanvasLayer>
+              }
+              <CanvasLayer>
+                <div style={{
+                  position: "relative", width: "100%", height: "100%",
 
+                }}>
+                  <img
+                    src={getImageforID()}
+                    alt="image canvas"
+                    className={cssText.img}
+                    onLoad={() => onImgLoad(true)}
+                    ref={imageRef}
+                    style={{
+                      display: selectedStyle === "color" ? "none" : "block",
+                    }}
+                  />
+                  <div
+                    className={cssText.content}
+                    style={{
+                      fontSize: `${fontSize * canvasUnit}px`,
+                      width: "100%",
+                      height: "100%",
+                      backgroundColor: foregroundColor,
+                      color: "white",
+                      zIndex: 11,
+                      display: selectedStyle === "color" ? "block" : "none",
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+
+                    }}
+                  >
+                    {sentenceTextIsActive && sentenceText.repeat(
+                      sentenceText.length !== 0
+                        ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
+                          sentenceText.length) *
+                        repeatTimes
+                        : 1
+                    )}
+                  </div>
+                </div>
+              </CanvasLayer>
+
+            </div>
           </div>
           {
             (titleText.required || descriptionText.required) &&
@@ -302,6 +313,7 @@ const Canvas: FC<{}> = ({ }) => {
                 left: "0px",
                 right: "0px",
                 zIndex: 10,
+                flex: "2",
                 textAlign: 'center',
                 color: borderSize === -1 ? 'white' : 'black',
                 background: borderSize === -1 ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"

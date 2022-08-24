@@ -102,9 +102,29 @@ const ForegroundMenu: FC<{}> = () => {
   const editorFirebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const key = "style"
   const value = editorFirebaseState[key]
+  const rotate = editorFirebaseState.position.options.rotate
   if (!value) return null
   return (
     <ItemHolderVertical>
+      <div className={styles.textsContainer}>
+        <span>Rotate image</span>
+        <Slider
+          defaultValue={rotate.value}
+          onChange={(e: any) => {
+            setFirebaseState("position", {
+              option1: "rotate",
+              data: e,
+              value: true,
+            })
+          }}
+          min={rotate.min}
+          max={rotate.max}
+          step={rotate.step}
+        />
+      </div>
+      <div className={styles.textsContainer}>
+        <span>Pick style</span>
+      </div>
       <div style={{
         display: "flex",
         flexDirection: "row",
@@ -558,7 +578,7 @@ const PositionMenu: FC<{}> =
     const getRowName = function (row_id: string) {
       switch (row_id) {
         case "borderSize":
-          return "Border Size"
+          return "Border"
         case "rotate":
           return "Image rotation"
       }
@@ -568,11 +588,14 @@ const PositionMenu: FC<{}> =
         <>
           {Object.entries(value.options).map(
             ([keyv, valuev]: any, indexc: number) => {
+              if (keyv !== "borderSize") {
+                return
+              }
               return (
                 <div className={styles.textsContainer} key={indexc}>
                   <span>{getRowName(keyv)}</span>
                   {value.options[keyv]["buttons"] ?
-                    <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", width: "100%", flexWrap: "wrap", justifyContent: "space-between" }}>
                       {Object.values(value.options[keyv].buttons).sort((a: any, b: any) => a.value - b.value).map((button: any, buttonIndex: number) => {
                         return (
                           <Button type="secondary-small"

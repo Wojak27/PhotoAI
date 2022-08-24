@@ -266,7 +266,6 @@ const EditorComponent: React.FC<EditorProps> = ({
           onClick={() => {
             deleteCurrentProject()
             onHideModal()
-            router.reload()
           }}
         >
           Delete

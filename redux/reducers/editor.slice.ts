@@ -17,7 +17,6 @@ import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
 import store from '@redux/store'
 import initialState from './editor_initial'
 
-
 export default function editorReducer(state = initialState, action: any) {
   switch (action.type) {
     case ACTIONS_EDITOR.INIT_EDITOR:
@@ -25,6 +24,9 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
+          inspirationID: action.payload.fromCookie
+            ? action.payload.fromCookie
+            : false,
           canvasState: {
             ...state.editorState.canvasState,
             imageDropped: action.payload.fromCookie && !action.payload.isInspiration ? true : false,
