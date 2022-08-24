@@ -4,8 +4,9 @@ import {
   Col,
   Row,
 } from 'antd'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { ACTIONS_EDITOR } from '@redux/types'
+import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 
 
 type DrawerSizeType = '100vw' | '700px' | '300px'
@@ -31,8 +32,10 @@ function DrawerProvider({
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>()
   const [drawerExtra, setDrawerExtra] = useState<React.ReactNode>()
   const [drawerTitle, setDrawerTitle] = useState<React.ReactNode>()
+  const editorState = useSelector((state: any) => state.editor.editorState)
+  const isDesktop = useIsEditorDesktop(editorState)
   const [drawerSize, setDrawerSize] = useState<DrawerSizeType>(
-    defaultSize ? defaultSize : '300px'
+    isDesktop ? "100vw" : (defaultSize ? defaultSize : '300px')
   )
 
   const [showDrawer, setShowDrawer] = useState(false)
