@@ -321,11 +321,11 @@ const Canvas: FC<{}> = ({ }) => {
             >
               {
                 titleText.required &&
-                <h1 style={{ color: borderSize === -1 ? "white" : "black", fontFamily: fontFamily, }}>{titleText.text}</h1>
+                <h1 style={{ fontFamily: fontFamily, color: `${titleText.color}` }}>{titleText.text}</h1>
               }
               {
                 descriptionText.required &&
-                <span style={{ fontFamily: fontFamily }}>{descriptionText?.text}</span>
+                <span style={{ fontFamily: fontFamily, color: `${descriptionText.color}` }}>{descriptionText?.text}</span>
               }
             </div>}
         </div>
