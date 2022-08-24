@@ -67,7 +67,6 @@ function Index(): JSX.Element {
         Close
       </Button>
     )
-    onSetDrawerSize('700px')
   }
 
   useEffect(() => {

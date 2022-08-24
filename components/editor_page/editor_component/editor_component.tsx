@@ -192,7 +192,6 @@ const EditorComponent: React.FC<EditorProps> = ({
 
       </div>
     )
-    onSetDrawerSize('700px')
   }
 
   useEffect(() => {
