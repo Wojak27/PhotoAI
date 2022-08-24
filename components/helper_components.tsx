@@ -228,7 +228,7 @@ const ForegroundMenu: FC<{}> = () => {
                 <ImageHolder
                   imageUrl={child[1].value ? child[1].value : child[1].image}
                   onClick={() => {
-                    if(inactive){
+                    if (inactive) {
                       return
                     }
                     selectionOnClicked(key, child[0])
@@ -240,7 +240,7 @@ const ForegroundMenu: FC<{}> = () => {
                     value.options[child[0]]?.value && value.options[child[0]]?.value !== ''
                   }
                   title={child[1].styleName ? child[1].styleName : child[0]}
-                  isLoading={child[0]!=="none" && !child[1].value}
+                  isLoading={child[0] !== "none" && !child[1].value}
                 >
                   {/* {child[0] !== "none" && child[0] !== "color" && (
                     <span>
@@ -537,7 +537,7 @@ const BackgroundMenu: React.FC<{}> = () => {
       case "color":
         return "Color Background"
       case "background1":
-        return "Image Background"
+        return "Search image"
       case "svgurl":
         return "Foreground Border"
     }
@@ -567,7 +567,7 @@ const BackgroundMenu: React.FC<{}> = () => {
               child[0] === "svgurl" ?
                 <>
                   <ImageHolder
-                    imageUrl=''
+                    imageUrl={"/svg_mask_background.jpg"}
                     onClick={() => {
                       setFirebaseState("background", {
                         option1: "svgurl",
@@ -932,8 +932,8 @@ export const ImageHolder: FC<{
   color?: any
   showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
-  isLoading?:boolean
-}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker,isLoading }) => {
+  isLoading?: boolean
+}> = ({ imageUrl, onClick, selected, title, computed, children, color, onChangeColorCallback, showColorPicker, isLoading }) => {
   console.log("color", color, "selected", selected)
   return (
     <div style={{

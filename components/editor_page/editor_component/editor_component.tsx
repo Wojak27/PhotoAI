@@ -62,7 +62,9 @@ const EditorComponent: React.FC<EditorProps> = ({
     editorState,
     editorPrintSettings
   )
-  const isDesktop = useIsEditorDesktop(editorState, print)
+  const isDesktop = useSelector(
+    (state: any) => state.editor.pageState.isDesktop
+  )
   const session: SessionType = useSession()
 
   const { width, height } = useWindowSize()
@@ -72,8 +74,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     width: canvasWidth,
     zIndex: '1',
   }
-
-  const router = useRouter()
 
   const {
     onHideDrawer,
@@ -192,6 +192,7 @@ const EditorComponent: React.FC<EditorProps> = ({
 
       </div>
     )
+    onSetDrawerSize(isDesktop ? "700px" : "100vw")
   }
 
   useEffect(() => {
@@ -211,7 +212,7 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   useEffect(() => {
     backgroundSelectDrawer()
-  }, [searchImages])
+  }, [searchImages, width, height])
 
   useEffect(() => {
     if (editorPrintSettings) {

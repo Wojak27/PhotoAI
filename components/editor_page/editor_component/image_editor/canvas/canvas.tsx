@@ -225,6 +225,11 @@ const Canvas: FC<{}> = ({ }) => {
                 backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
                 backgroundSize: 'cover',
                 backgroundPosition: "center center",
+                maskImage: `url(/star-svgrepo-com.svg)`,
+                // WebkitMaskImage: `url(/star-svgrepo-com.svg)`,
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                WebkitMaskPosition: "center center"
               }}
             >
               {
