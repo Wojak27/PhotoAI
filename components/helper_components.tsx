@@ -671,9 +671,9 @@ const SizePickerMenu: FC<{}> = ({ }) => {
 
   const editFinalInspiration = (item: any) => {
     console.log("Going to edit inspiration:", item.data.inspirationID)
-    router.push(
-      // (router.locale ? "/"+router.locale : "") +
-      ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
+    router.push(ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID).then(() => {
+      router.reload()
+    })
   }
   const inspirationRow = useSelector((state: any) => state.editor.editorState.inspirationsRow)
 
