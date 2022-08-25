@@ -8,7 +8,7 @@ import { GridLoader } from "react-spinners"
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { Button } from './artsifai_design'
+import { Button, GalleryItemComponent } from './artsifai_design'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { changeTextActive, dropOnChange, onDropdownSelectionChange, requiredChanged, requiredSectionChanged, selectionOnClicked } from '@redux/editor.thunk'
@@ -18,6 +18,8 @@ import Image from 'next/image'
 import css_consts from '@styles/ArtsifaiDesign.module.scss'
 import Div, { Slider } from './layout'
 import { ACTIONS_EDITOR } from '@redux/types'
+import { useRouter } from 'next/router'
+import { ROUTER_PATH } from '@constants/routes'
 
 const { Option } = Select
 
@@ -664,6 +666,17 @@ const SizePickerMenu: FC<{}> = ({ }) => {
   const key = "dropdown"
   const editorFirebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   console.log("editorFirebaseState", editorFirebaseState)
+
+  const router = useRouter()
+
+  const editFinalInspiration = (item: any) => {
+    console.log("Going to edit inspiration:", item.data.inspirationID)
+    router.push(
+      // (router.locale ? "/"+router.locale : "") +
+      ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
+  }
+  const inspirationRow = useSelector((state: any) => state.editor.editorState.inspirationsRow)
+
   return (
     <ItemHolderVertical>
       <>
@@ -701,6 +714,42 @@ const SizePickerMenu: FC<{}> = ({ }) => {
               }
             )}
           </Select>
+          <span
+            style={{
+              marginBottom: "10px",
+              marginTop: "10px"
+            }}
+          >
+            Other inspirations:
+          </span>
+          <Div
+            style={{
+              flex: "1",
+              width: "100%",
+              paddingTop: "15px",
+              display: "inline",
+              overflowX: "auto",
+              overflowY: "hidden",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {
+              inspirationRow &&
+              Object.values(inspirationRow).map((item: any, index: number) => {
+                console.log("Item:", item)
+                return (
+                  <div style={{
+                    display: "inline-block",
+                    marginRight: "20px"
+                  }}>
+                    <GalleryItemComponent item={item} maxSize={200} key={1} inEditorCallback={editFinalInspiration}
+                      dataTestid="index_page_gallery_item"
+                    />
+                  </div>
+                )
+              })
+            }
+          </Div>
         </div>
       </>
     </ItemHolderVertical>

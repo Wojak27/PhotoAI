@@ -4,7 +4,7 @@ import { default as ax } from 'axios';
 
 import axiosRetry from 'axios-retry';
 
-axiosRetry(ax, { retries: 5, shouldResetTimeout: true });
+axiosRetry(ax, { retries: 10, shouldResetTimeout: true });
 
 
 export type AxiosType = {

@@ -13,7 +13,7 @@ export default function Div({ show, className, style, children }: DefaultCompone
     return (
         <>
             {
-                show && (
+                show !== false && (
                     <div className={className || ""} style={{ ...style }}>
                         {children}
                     </div>

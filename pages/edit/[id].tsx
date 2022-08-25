@@ -1,6 +1,6 @@
-import { NextPage } from 'next'
+import { GetStaticPropsContext, NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot } from 'firebase/firestore'
+import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData } from 'firebase/firestore'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -392,12 +392,41 @@ export async function getStaticProps(context: any) {
   delete editorSettings.background.options.deeplab.value;
   delete editorSettings.style.options.none;
 
+  // Prepare the inspirations for show in the editor
+  createFirebaseApp()
+  const firstRow: DocumentReference<DocumentData> = doc(
+    getDB(),
+    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
+  )
+  const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
+  const rows = [firstRowSnap]
+  const firstRowData: any = []
+  rows.forEach((row: DocumentSnapshot, index: any) => {
+    if (row.exists()) {
+      row.data().inspirations.forEach((inspiration: any) => {
+        const data = inspiration
+        if (data) {
+          if (index === 0) {
+            firstRowData.push({
+              src: data.thumbnail,
+              price: '59',
+              buttonText: 'My button',
+              id: data.id,
+              data: data,
+            })
+          }
+        }
+      })
+    }
+  }
+  )
 
   return {
     props: {
       editorSettings: editorSettings,
       fromCookie: projectID ? projectID : false,
       isInspiration: projectID.includes("inspiration"),
+      inspirationsRow: firstRowData,
       mode: 'bg',
       loc,
     }, // will be passed to the page component as props

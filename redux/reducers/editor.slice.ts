@@ -31,6 +31,7 @@ export default function editorReducer(state = initialState, action: any) {
             ...state.editorState.canvasState,
             imageDropped: action.payload.fromCookie && !action.payload.isInspiration ? true : false,
           },
+          inspirationsRow: action.payload.inspirationsRow,
           hooks: {
             ...state.editorState.hooks,
             modalHooks: action.payload.modalHooks,
@@ -394,7 +395,8 @@ export default function editorReducer(state = initialState, action: any) {
 export const initEditorSettings = (
   fromCookie: string | boolean,
   firebaseState: FirebaseEditorStateType,
-  modalHooks: ModalHooksType
+  modalHooks: ModalHooksType,
+  inspirationsRow: any[],
 ) => {
   const dispatch = store.dispatch
   dispatch({
@@ -404,6 +406,7 @@ export const initEditorSettings = (
       isInspiration: fromCookie ? (fromCookie as string).includes("inspiration") : false,
       firebaseState: firebaseState,
       modalHooks: modalHooks,
+      inspirationsRow: inspirationsRow
     },
   })
 }

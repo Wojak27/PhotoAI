@@ -435,20 +435,20 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   promises.push(getServerSideContent("background", "deeplab"))
   await Promise.all(promises)
   setIsLoading(false)
-  setTimeout(()=>{
+  setTimeout(() => {
     promises = [Promise.resolve(0)]
     Object.keys(availStyles.options).forEach((key: string) => {
       if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
         promises.push(getServerSideContent("style", key))
-        if(promises.length === 6){
-          Promise.all(promises).then(()=>{
+        if (promises.length === 6) {
+          Promise.all(promises).then(() => {
             promises = [Promise.resolve(0)]
           })
         }
       }
     })
     Promise.all(promises)
-  },500)
+  }, 500)
 
 
   console.log("Dropping image")
@@ -755,7 +755,7 @@ export const deleteCurrentProject = async (callback?: any) => {
     delete editorSettings.background.options.deeplab.value;
     delete editorSettings.style.options.none;
     const init = async () => {
-      initEditorSettings(editorState.inspirationID, editorSettings, editorState.hooks.modalHooks as ModalProviderType)
+      initEditorSettings(editorState.inspirationID, editorSettings, editorState.hooks.modalHooks as ModalProviderType, [])
       dispatch({
         type: ACTIONS_EDITOR.SET_EDITOR_MODE,
         payload: "bg",

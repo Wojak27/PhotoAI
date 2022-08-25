@@ -4,6 +4,7 @@ import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
 import MyLoader from '@components/content_loaders/image_loader'
 import { setIsLoading } from '@redux/editor.thunk'
+import { min } from 'lodash'
 
 const GalleryItemComponent: FC<{
   item: any
@@ -29,8 +30,9 @@ const GalleryItemComponent: FC<{
             style={{
               objectFit: 'contain',
               width: 'auto',
-              maxHeight: "400px",
-              maxWidth: '100%'
+              maxHeight: `min(${maxSize + "px" || "0px"},400px)`,
+              height: "100%",
+              maxWidth: `auto`,
 
             }}
             placeholder={"https://via.placeholder.com/350x150"}

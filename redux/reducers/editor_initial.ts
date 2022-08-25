@@ -5,6 +5,7 @@ const initialState: EditorReducerStateType = {
         imageFile: undefined,
         originalImageFile: undefined,
         projectID: '',
+        inspirationsRow: [],
         inspirationID: '',
         displayColorPicker: false,
         chosenEditor: {

@@ -47,6 +47,7 @@ export default function EditorPage({
   fromCookie,
   messages,
   isInspiration,
+  inspirationsRow,
   mode,
 }: EditorProps) {
   const {
@@ -101,7 +102,7 @@ export default function EditorPage({
   useEffect(() => {
 
     const init = async () => {
-      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
+      initEditorSettings(fromCookie, firebaseInitialState, modalHooks, inspirationsRow)
       if (fromCookie && (isInspiration && session)) {
         getOrigImageFromID()
         return
@@ -127,19 +128,19 @@ export default function EditorPage({
   }, [])
 
   if (!editorState.FIREBASE_STATE) {
-    return <div style={{ 
-      width: "100vw", 
-      height: "100vh", 
+    return <div style={{
+      width: "100vw",
+      height: "100vh",
       position: "fixed",
-      display:"flex",
-      transition:"all 0.2s ease-out",
-      justifyContent:"center",
-      alignItems:"center"
-     }}>
+      display: "flex",
+      transition: "all 0.2s ease-out",
+      justifyContent: "center",
+      alignItems: "center"
+    }}>
       <span>
-         Loading...
-        </span>
-     </div>
+        Loading...
+      </span>
+    </div>
   }
 
   return (
