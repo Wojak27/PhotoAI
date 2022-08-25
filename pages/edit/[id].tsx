@@ -1,6 +1,6 @@
 import { GetStaticPropsContext, NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData } from 'firebase/firestore'
+import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData, CollectionReference, where, limit } from 'firebase/firestore'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -394,39 +394,33 @@ export async function getStaticProps(context: any) {
 
   // Prepare the inspirations for show in the editor
   createFirebaseApp()
-  const firstRow: DocumentReference<DocumentData> = doc(
-    getDB(),
-    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
-  )
-  const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
-  const rows = [firstRowSnap]
-  const firstRowData: any = []
-  rows.forEach((row: DocumentSnapshot, index: any) => {
-    if (row.exists()) {
-      row.data().inspirations.forEach((inspiration: any) => {
-        const data = inspiration
-        if (data) {
-          if (index === 0) {
-            firstRowData.push({
-              src: data.thumbnail,
-              price: '59',
-              buttonText: 'My button',
-              id: data.id,
-              data: data,
-            })
-          }
-        }
-      })
-    }
+  const getInspirations = async () => {
+    const row: any = []
+    var random = Math.floor((Math.random() * 10));
+    const q = query(
+      collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION), limit(5)
+    )
+    const querySnapshot = await getDocs(q)
+    querySnapshot.forEach((doc) => {
+      // doc.data() is never undefined for query doc snapshots
+      row.push({
+        src: doc.data().thumbnail,
+        price: '59',
+        buttonText: 'Mybutton',
+        data: { ...doc.data(), inspirationID: doc.id },
+      },
+      )
+    })
+    return row
   }
-  )
+  const inspirationsRow = await getInspirations()
 
   return {
     props: {
       editorSettings: editorSettings,
       fromCookie: projectID ? projectID : false,
       isInspiration: projectID.includes("inspiration"),
-      inspirationsRow: firstRowData,
+      inspirationsRow: inspirationsRow,
       mode: 'bg',
       loc,
     }, // will be passed to the page component as props

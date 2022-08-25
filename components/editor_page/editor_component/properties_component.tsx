@@ -84,9 +84,8 @@ const PropertiesDesktopComponent: React.FC<{
 
 const ListHeader: FC<{}> = () => {
   const mode = useSelector((state: any) => state.editor.pageState.mode)
-  const projectID = useSelector(
-    (state: any) => state.editor.editorState.projectID
-  )
+  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
+  const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const chosenEditor = useSelector(
     (state: any) => state.editor.editorState.chosenEditor.type
   )
@@ -94,6 +93,12 @@ const ListHeader: FC<{}> = () => {
   const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   const dispatch = useDispatch()
+
+  const showEmailSignupModal = () =>
+    dispatch({
+      type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
+      payload: true,
+    })
   return (
     <div className={`${styles.listHeaderContainer} `}>
       {/* <div
@@ -148,7 +153,9 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+          onClick={() => saveUserStateToFirebase(projectID, firebaseState).then(() => {
+            showEmailSignupModal();
+          })}>
           Save
           &nbsp;
           <AiOutlineSave size={30} />

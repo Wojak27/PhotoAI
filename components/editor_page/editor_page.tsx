@@ -98,6 +98,7 @@ export default function EditorPage({
   }
 
   const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
+  const router = useRouter()
 
   useEffect(() => {
 
@@ -125,7 +126,7 @@ export default function EditorPage({
       dispatch(handleInspirationChange(editorState.FIREBASE_STATE, firebaseInitialState))
       // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
     }
-  }, [])
+  }, [router])
 
   if (!editorState.FIREBASE_STATE) {
     return <div style={{

@@ -1,5 +1,5 @@
 import { GetServerSidePropsContext } from 'next'
-import { collection, doc, getDoc, getDocs, QuerySnapshot } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, QuerySnapshot } from 'firebase/firestore'
 // import { useSession } from 'next-auth/react'
 
 // Local imports
@@ -25,6 +25,7 @@ function all_inspirations(props: EditorProps) {
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { id, projectID, locale } = context.query
   createFirebaseApp()
+
 
   let docRef: any = null
   console.log("Contextr query: " + context.query)
