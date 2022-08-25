@@ -3,6 +3,8 @@ import { AiOutlineCheck } from 'react-icons/ai'
 import { FileUploader } from 'react-drag-drop-files'
 import { Select, Spin } from 'antd'
 import { ColorPicker } from './ColorPicker'
+import Loader from 'react-loaders'
+import { GridLoader } from "react-spinners"
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -942,7 +944,7 @@ export const ImageHolder: FC<{
 
       <div className={styles.imageSelectHolder}>
         <div
-          className={`${styles.prefImageHolder} ${(selected || isLoading) && styles.active} ${!computed && styles.notcomputed
+          className={`${styles.prefImageHolder} ${(selected || isLoading || true) && styles.active} ${!computed && styles.notcomputed
             } ${computed && styles.computed
             }`}
           style={{
@@ -968,8 +970,9 @@ export const ImageHolder: FC<{
             />
           )}
           {isLoading && (
-            <Spin />
+            < GridLoader color={"#ffffff"} />
           )}
+
         </div>
         <span className={`${styles.titleHolder} ${selected && styles.active}`}>
           {title && <span>{title}</span>}
