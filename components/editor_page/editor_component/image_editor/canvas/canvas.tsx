@@ -216,7 +216,7 @@ const Canvas: FC<{}> = ({ }) => {
                 } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
                 }`}
               style={{
-                border: `${(borderSize !== -1 && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
+                border: `${(borderSize !== -1 && borderSize !== 5 && borderSize !== 10 && borderSize !== 12) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
                 overflow: 'hidden',
                 borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
                 width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
@@ -225,11 +225,12 @@ const Canvas: FC<{}> = ({ }) => {
                 backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
                 backgroundSize: 'cover',
                 backgroundPosition: "center center",
-                maskImage: `url(/star-svgrepo-com.svg)`,
-                // WebkitMaskImage: `url(/star-svgrepo-com.svg)`,
+                maskImage: borderSize === 10 ? `url(/star-svgrepo-com.svg)` : borderSize === 12 ? `url(/heart-svgrepo-com.svg)` : "none",
+                WebkitMaskImage: borderSize === 10 ? `url(/star-svgrepo-com.svg)` : borderSize === 12 ? `url(/heart-svgrepo-com.svg)` : "none",
                 maskRepeat: "no-repeat",
                 WebkitMaskRepeat: "no-repeat",
-                WebkitMaskPosition: "center center"
+                WebkitMaskPosition: "center center",
+                maskPosition: "center center"
               }}
             >
               {
