@@ -81,7 +81,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
     <div
       className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
       style={{
-        margin: `${borderSize !== -1 && (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped) ? canvasUnit * canvasMargin : 0}px`,
+        margin: `${(borderSize !== -1 && borderSize !== 12 && borderSize !== 10) && (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped) ? canvasUnit * canvasMargin : 0}px`,
       }}
       ref={containerRef}
     >
@@ -123,8 +123,8 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
             {isLoading && (
-              <div style={{transform:"rotate(90deg)"}}>
-               <img src="/loading.svg" style={{height:"100%", width:"100%"}} />
+              <div style={{ transform: "rotate(90deg)" }}>
+                <img src="/loading.svg" style={{ height: "100%", width: "100%" }} />
               </div>
             )}
           </span>

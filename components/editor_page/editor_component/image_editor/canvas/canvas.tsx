@@ -185,6 +185,17 @@ const Canvas: FC<{}> = ({ }) => {
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
+  const noBorder = (borderSize: number) => {
+    switch (borderSize) {
+      case -1:
+      case 12:
+      case 10:
+        return true
+      default:
+        return false
+    }
+  }
+
   return (
     <span
       style={{
@@ -206,7 +217,7 @@ const Canvas: FC<{}> = ({ }) => {
         >
           <div className={cssText.container}
             style={{
-              display: borderSize === -1 ? 'block' : 'flex',
+              display: noBorder(borderSize) ? 'block' : 'flex',
               justifyContent: "center",
               flex: "18"
             }}
@@ -216,7 +227,7 @@ const Canvas: FC<{}> = ({ }) => {
                 } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
                 }`}
               style={{
-                border: `${(borderSize !== -1 && borderSize !== 5 && borderSize !== 10 && borderSize !== 12) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
+                border: `${(!noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
                 overflow: 'hidden',
                 borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
                 width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
@@ -225,12 +236,13 @@ const Canvas: FC<{}> = ({ }) => {
                 backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
                 backgroundSize: 'cover',
                 backgroundPosition: "center center",
-                maskImage: borderSize === 10 ? `url(/star-svgrepo-com.svg)` : borderSize === 12 ? `url(/heart-svgrepo-com.svg)` : "none",
-                WebkitMaskImage: borderSize === 10 ? `url(/star-svgrepo-com.svg)` : borderSize === 12 ? `url(/heart-svgrepo-com.svg)` : "none",
+                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
+                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
                 maskRepeat: "no-repeat",
                 WebkitMaskRepeat: "no-repeat",
-                WebkitMaskPosition: "center center",
-                maskPosition: "center center"
+                WebkitMaskSize: "100%",
+                WebkitMaskPosition: "center",
+                maskPosition: "center"
               }}
             >
               {
@@ -316,16 +328,15 @@ const Canvas: FC<{}> = ({ }) => {
               className={cssText.buttomTextContainer}
               style={{
                 fontSize: `${1.2 * canvasUnit}px`,
-                display: borderSize === -1 ? 'block' : 'flex',
-                position: borderSize === -1 ? 'absolute' : 'relative',
-                bottom: borderSize === -1 ? '50px' : '0',
+                display: noBorder(borderSize) ? 'block' : 'flex',
+                position: noBorder(borderSize) ? 'absolute' : 'relative',
+                bottom: noBorder(borderSize) ? '50px' : '0',
                 left: "0px",
                 right: "0px",
                 zIndex: 10,
                 flex: "2",
                 textAlign: 'center',
-                color: borderSize === -1 ? 'white' : 'black',
-                background: borderSize === -1 ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
+                background: noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
               }}
             >
               {

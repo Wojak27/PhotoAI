@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg5"
+   inkscape:export-filename="bitmap.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <ellipse
+       style="fill:#000000;fill-opacity:0.207495;stroke-width:0.221185"
+       id="path111"
+       cx="105.68537"
+       cy="178.45311"
+       rx="110.43221"
+       ry="120.63932" />
+    <ellipse
+       style="fill:#000000;fill-opacity:0.207495;stroke-width:0.250624"
+       id="path111-3"
+       cx="102.88092"
+       cy="168.81763"
+       rx="121.98683"
+       ry="140.21861" />
+    <ellipse
+       style="fill:#000000;fill-opacity:0.390838;stroke-width:0.30099"
+       id="path351"
+       cx="99.581184"
+       cy="109.35873"
+       rx="151.15652"
+       ry="108.94611" />
+    <ellipse
+       style="fill:#000000;fill-opacity:0.390838;stroke-width:0.266469"
+       id="path351-3"
+       cx="106.81783"
+       cy="109.50334"
+       rx="115.33395"
+       ry="111.91055" />
+    <ellipse
+       style="fill:#000000;fill-opacity:0.390838;stroke-width:0.267234"
+       id="path351-6"
+       cx="86.752495"
+       cy="106.80428"
+       rx="119.15335"
+       ry="108.94611" />
+    <ellipse
+       style="fill:#000000;fill-opacity:0.390838;stroke-width:0.293942"
+       id="path351-7"
+       cx="107.60446"
+       cy="168.76511"
+       rx="107.75209"
+       ry="145.75792" />
+    <ellipse
+       style="fill:#000000;fill-opacity:1;stroke-width:0.291907"
+       id="path351-5"
+       cx="105.07693"
+       cy="148.70695"
+       rx="104.18478"
+       ry="148.66875" />
+  </g>
+</svg>
