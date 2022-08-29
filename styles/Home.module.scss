@@ -526,14 +526,3 @@
   height: 100%;
 }
 
-$gdpr-modal-height: 100px;
-
-.gdprModal {
-  position: fixed;
-  bottom: -$gdpr-modal-height;
-  height: $gdpr-modal-height;
-  background-color: $artsifai-light-grey;
-  .active {
-    bottom: 0;
-  }
-}
