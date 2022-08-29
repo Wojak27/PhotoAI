@@ -48,7 +48,7 @@ export default function Navbar() {
   }
 
   return (
-    <div style={{ position: 'fixed', zIndex: '100', width: '100vw', backgroundColor: "white" }}>
+    <div style={{ position: 'fixed', zIndex: '100', width: '100vw', backgroundColor: "white", borderBottom: "1px solid #e5e5e5" }}>
 
       <div style={{
         paddingLeft: router.pathname.includes("edit") ? '20px' : '0',
@@ -139,13 +139,13 @@ export default function Navbar() {
           )
         })}
       </Drawer>
-      {/* {
-        // true && (
-        //   <div className={style.error}>
-        //     <b>!!! Website under construction !!!</b>
-        //   </div>
-        // )
-      } */}
+      {
+        process.env.NEXT_PUBLIC_ENV !== "DEV" && (
+          <div className={style.error}>
+            <b>!!! Website under construction !!!</b>
+          </div>
+        )
+      }
     </div >
   )
 }

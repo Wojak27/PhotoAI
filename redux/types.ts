@@ -7,6 +7,11 @@ import { BackdropType, ModalSizeType } from '@providers/modal_provider'
 import { User } from 'firebase/auth'
 import React from 'react'
 
+export const ACTIONS_GDPR = {
+  SET_ACCEPT:"SET_ACCEPT",
+  SET_DENY:"SET_DENY"
+}
+
 export const ACTIONS_CART = {
   ADD_ITEM: 'CART/ADD_ITEM',
   REMOVE_ITEM: 'CART/REMOVE_ITEM',

@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { FC } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
-import ReactCompareImage from 'react-compare-image';
+import ReactCompareImage from 'react-compare-image'
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
@@ -13,11 +13,21 @@ import { MaxWidth1000px, MaxWidth1500px } from '@components/helper_components'
 
 // Styles
 import styles from '@styles/Home.module.scss'
+import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { doc, DocumentData, DocumentReference, DocumentSnapshot, getDoc } from 'firebase/firestore'
-import { RiPlantLine } from "react-icons/ri"
-import { FiTruck } from "react-icons/fi"
-import { BsGlobe } from "react-icons/bs"
+import {
+  doc,
+  DocumentData,
+  DocumentReference,
+  DocumentSnapshot,
+  getDoc,
+} from 'firebase/firestore'
+import { RiPlantLine } from 'react-icons/ri'
+import { FiTruck } from 'react-icons/fi'
+import { BsGlobe } from 'react-icons/bs'
+import editorStyles from '@styles/Editor.module.scss'
+import Div from '@components/layout'
+import { GalleryRow } from '@components/artsifai_design/gallery_components'
 
 export type LandingPageProps = {
   firstRow: any
@@ -55,7 +65,9 @@ const Creation: NextPage<LandingPageProps> = (props) => {
             color={'white'}
           />
         </MaxWidth1000px>
-        <PresentationGallery {...props} />
+        <MaxWidth1000px>
+          <PresentationGallery {...props} />
+        </MaxWidth1000px>
         <MaxWidth1000px>
           <MissionTexts />
         </MaxWidth1000px>
@@ -87,14 +99,15 @@ const Midsection: React.FC<{}> = () => {
           top: 'auto',
           bottom: isDesktop ? '100px' : '-50px',
           zIndex: '10',
-          width: "100vw",
+          width: '100vw',
           height: 'auto',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
           placeItems: 'center',
-          left: "50%",
-          transform: "translateX(-50%)",
+          left: '50%',
+          transform: 'translateX(-50%)',
         }}
+        className={styles.headerContainerItem}
       >
         <div
           style={{
@@ -117,7 +130,7 @@ const Midsection: React.FC<{}> = () => {
           <Button
             type="primary"
             onClick={() => router.push(ROUTER_PATH.GALLERY)}
-            id={"explore-inspirations-btn"}
+            id={'explore-inspirations-btn'}
           >
             Explore Inspirations
           </Button>
@@ -139,10 +152,11 @@ const Midsection: React.FC<{}> = () => {
           paddingTop: '0px',
           overflow: 'hidden',
         }}
+        className={styles.headerContainerItem}
       >
         <SliderElementContainer
           imageURL={
-            '/proper_background.png'
+            isDesktop ? '/proper_background.png' : '/landing_mobile.jpg'
           }
         />
       </div>
@@ -174,129 +188,92 @@ const TextSection: React.FC<{
 }
 
 export const PresentationGallery: React.FC<{
-  firstRow: any,
-  secondRow: any,
-  thirdRow: any,
-  fourthRow: any,
-}> = ({
-  firstRow,
-  secondRow,
-  thirdRow,
-  fourthRow,
-}) => {
-    const artNames = [
-      'Elated Anger',
-      'Monstrous Compassion',
-      'Passage',
-      'Carefree Brother',
-      'Leadership of Wonder',
-      'Signs of Childhood',
-      'Carefree Brother',
-      "Clouds",
-      "Picayune Shadows",
-      "Entrance",
-      "Love",
-      "Despair of Flame",
-      "Ecstatic Flower",
-      "Discovery of Grace",
-      "Servant of Disaster",
-      "Overdue Audience",
-      "Eminent Secret",
-      "Divide of Dedication",
-      "Mistake of Earth",
-      "Thundering Winter",
-      "Relief",
-      "Dramatic Luck",
-      "Chains",
-      "Shame of Time",
-      "Smile of Language",
-    ]
-    const isDesktop = useMediaQuery('(min-width: 768px)')
-    const router = useRouter()
-    const editFinalInspiration = (item: any) => {
-      console.log("Going to edit inspiration:", item.data.inspirationID)
-      router.push(
-        // (router.locale ? "/"+router.locale : "") +
-        ROUTER_PATH.SAVED_CREATOR + "/projectID=" + item.data.inspirationID)
-    }
+  firstRow: any
+  secondRow: any
+  thirdRow: any
+  fourthRow: any
+}> = ({ firstRow, secondRow, thirdRow, fourthRow }) => {
+  const isDesktop = useMediaQuery('(min-width: 769px)')
+  const router = useRouter()
+  const editFinalInspiration = (item: any) => {
+    console.log('Going to edit inspiration:', item.data.inspirationID)
+    router.push(
+      // (router.locale ? "/"+router.locale : "") +
+      ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID
+    )
+  }
 
-    return (
+  return (
+    <div
+      className={styles.galleryContainer}
+      style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
+    >
       <div
-        className={styles.galleryContainer}
-        style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
-
+        style={{
+          height: '300px',
+          fontSize: '3rem',
+        }}
+        className={styles.headerGallery}
       >
-        <div
-          style={{
-            height: '300px',
-            fontSize: '3rem',
-          }}
-          className={styles.headerGallery}
-        >
-          Explore our inspirations
-        </div>
-        <div className={styles.galleryRow}>
-          <div className="col-xs-4 col-md-3">
-            {firstRow.map((item: any, index: any) => {
-              item.name = artNames.pop()
-              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
-                dataTestid="index_page_gallery_item"
-              />
-            })}
-          </div>
-          <div className="col-xs-4 col-md-3">
-            {secondRow.map((item: any, index: any) => {
-              item.name = artNames.pop()
-              return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
-                dataTestid="index_page_gallery_item"
-              />
-            })}
-          </div>
-          {
+        Explore our inspirations
+      </div>
+
+      <GalleryRow
+        items={firstRow}
+        editFinalInspirationCallback={editFinalInspiration}
+      />
+      <GalleryRow
+        items={secondRow}
+        editFinalInspirationCallback={editFinalInspiration}
+      />
+      {/* {
             isDesktop &&
-            <div className="col-xs-4 col-md-3">
+            <div className={`col-xs-4 col-md-3 ${styles.galleryColumn} `}>
               {thirdRow.map((item: any, index: any) => {
                 item.name = artNames.pop()
-                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                return <GalleryItemComponent
+                maxSize={!isDesktop ? 200: 300}
+                item={item} key={index} inEditorCallback={editFinalInspiration}
                   dataTestid="index_page_gallery_item"
                 />
               })}
             </div>}
           {isDesktop && (
-            <div className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'}`}>
+            <div className={`col-xs-4 col-md-3 ${styles.galleryColumn} ${true && 'hidden-xs hidden-sm'}`}>
               {fourthRow.map((item: any, index: any) => {
                 item.name = artNames.pop()
-                return <GalleryItemComponent item={item} key={index} inEditorCallback={editFinalInspiration}
+                return <GalleryItemComponent
+                maxSize={!isDesktop ? 200: 300}
+                 item={item} key={index} inEditorCallback={editFinalInspiration}
                   dataTestid="index_page_gallery_item"
                 />
               })}
             </div>
-          )}
-        </div>
-        <div
-          style={{
-            width: '100vw',
-            display: 'grid',
-            placeItems: 'center',
-            paddingBottom: '10vh',
-            paddingTop: '1vh',
-          }}
+          )} */}
+      <div
+        style={{
+          width: '100vw',
+          display: 'grid',
+          placeItems: 'center',
+          paddingBottom: '10vh',
+          paddingTop: '1vh',
+        }}
+      >
+        <Button
+          type="primary"
+          onClick={() => router.push(ROUTER_PATH.GALLERY)}
+          paddingHorizontal={35}
+          round={true}
+          borderRadius={isDesktop ? 7 : undefined}
+          size={25}
+          id={'go-to-gallery-btn'}
         >
-          <Button
-            type="primary"
-            onClick={() => router.push(ROUTER_PATH.GALLERY)}
-            paddingHorizontal={35}
-            round={true}
-            borderRadius={isDesktop ? 7 : undefined}
-            size={25}
-            id={"go-to-gallery-btn"}
-          >
-            Go to Gallery
-          </Button>
-        </div>
+          Go to Gallery
+        </Button>
       </div>
-    )
-  }
+    </div>
+  )
+}
 
 const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
   imageURL,
@@ -326,7 +303,6 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
         width={'100vw'}
         height={'75vh'}
         layout="responsive"
-        objectPosition="0% 50%"
         priority={true}
         className={styles.slideImage}
       ></Image>
@@ -335,117 +311,136 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
 }
 
 const MissionTexts: FC<{}> = () => {
+  const isDesktop = useMediaQuery('(min-width: 769px)')
   return (
     <div className={styles.missionContainer}>
       <div className={styles.missionItem}>
         <img
-          src={
-            '/pic1.png'
-          }
+          src={'/pic1.png'}
           object-fit="cover"
           className={styles.gridImg}
           alt="darter"
         />
       </div>
-      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        <h2>
-          Our Story
-        </h2>
+      <Div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
+        <h2>Our Story</h2>
         <br />
         <br />
         <span>
-          We love to turn photos of special moments into art – as gifts for loved ones and to cherish them in our own home. We built Artsifai to give everyone an easy tool to create truly personal wall art from your photos – for yourself or as a thoughtful gift to someone special.
+          We love to turn photos of special moments into art – as gifts for
+          loved ones and to cherish them in our own home. We built Artsifai to
+          give everyone an easy tool to create truly personal wall art from your
+          photos – for yourself or as a thoughtful gift to someone special.
         </span>
-      </div>
-      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        <h2>
-          How it works
-        </h2>
+      </Div>
+      <Div
+        show={isDesktop}
+        className={`${styles.missionItem} ${styles.brown} ${styles.text}`}
+      >
+        <h2>How it works</h2>
         <br />
         <br />
         <span>
-          Our tool uses the power of AI to create unique art pieces from your photos in your favorite style and let’s you print them with the click of a button.
-
-          The best memories are often captured in imperfect snapshots – but don’t worry, our tool is here to help you make the absolute best of them.
-
+          Our tool uses the power of AI to create unique art pieces from your
+          photos in your favorite style and let’s you print them with the click
+          of a button. The best memories are often captured in imperfect
+          snapshots – but don’t worry, our tool is here to help you make the
+          absolute best of them.
         </span>
-      </div>
+      </Div>
       <div className={styles.missionItem}>
         <ReactCompareImage leftImage="compare2.jpg" rightImage="compare1.jpg" />
       </div>
+      <Div
+        show={!isDesktop}
+        className={`${styles.missionItem} ${styles.brown} ${styles.text}`}
+      >
+        <h2>How it works</h2>
+        <br />
+        <br />
+        <span>
+          Our tool uses the power of AI to create unique art pieces from your
+          photos in your favorite style and let’s you print them with the click
+          of a button. The best memories are often captured in imperfect
+          snapshots – but don’t worry, our tool is here to help you make the
+          absolute best of them.
+        </span>
+      </Div>
       <div className={styles.missionItem}>
         <img
-          src={
-            '/pic3.png'
-          }
+          src={'/pic3.png'}
           object-fit="cover"
           className={styles.gridImg}
           alt="darter"
         />
       </div>
       <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        <h2>
-          Sustainability
-        </h2>
+        <h2>Sustainability</h2>
         <br />
         <br />
         <span>
-          Our mission is to bring joy and connect people through truly personal art. We strongly believe this joy should be shared with everyone, which is why 10% of every sale go directly to [social project].
-
-          We work hard to minimize the footprint of our products as much as possible and offset the remainder through conservation projects of the highest possible certification quality.
-
-          Read more on our sustainability page.
-
+          Our mission is to bring joy and connect people through truly personal
+          art. We strongly believe this joy should be shared with everyone,
+          which is why 10% of every sale go directly to [social project]. We
+          work hard to minimize the footprint of our products as much as
+          possible and offset the remainder through conservation projects of the
+          highest possible certification quality. Read more on our
+          sustainability page.
         </span>
       </div>
       <div
         className={`${styles.missionItem} ${styles.blue} ${styles.text} ${styles.wide}`}
-        style={{ placeContent: "center", width: "100%" }}
+        style={{ placeContent: 'center', width: '100%' }}
       >
-        <div style={{
-          display: "flex",
-          justifyContent: "space-evenly",
-          gap: "120px",
-          width: "100%",
-          flexWrap: "wrap"
-        }}>
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: 'center',
-            gap: "35px"
-          }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-evenly',
+            gap: '120px',
+            width: '100%',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '35px',
+            }}
+          >
             <RiPlantLine size={50} />
-            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Fully climate compensated production and shipping, read more here
             </i>
           </div>
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: 'center',
-            gap: "35px"
-          }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '35px',
+            }}
+          >
             <FiTruck size={50} />
-            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Always free shipping
-
             </i>
           </div>
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: 'center',
-            gap: "35px"
-          }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '35px',
+            }}
+          >
             <BsGlobe size={50} />
-            <i style={{ maxWidth: "200px", textAlign: "center" }}>
+            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Designed in Sweden, printed by one of our partners closes to you
             </i>
           </div>
-
         </div>
-
       </div>
     </div>
   )
@@ -522,8 +517,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
         }
       })
     }
-  }
-  )
+  })
 
   return {
     props: {

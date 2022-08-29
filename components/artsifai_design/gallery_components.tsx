@@ -1,10 +1,11 @@
-import { FC, useState } from 'react'
+import { FC, useRef, useState } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
 import MyLoader from '@components/content_loaders/image_loader'
 import { setIsLoading } from '@redux/editor.thunk'
-import { min } from 'lodash'
+import aiStyle from '@styles/ArtsifaiDesign.module.scss'
+import styles from '@styles/Home.module.scss'
 
 const GalleryItemComponent: FC<{
   item: any
@@ -13,7 +14,14 @@ const GalleryItemComponent: FC<{
   inEditorCallback?: Function
   buttonType?: ButtonType
   dataTestid?: string
-}> = ({ item, maxSize, inEditorText, inEditorCallback, buttonType, dataTestid }) => {
+}> = ({
+  item,
+  maxSize,
+  inEditorText,
+  inEditorCallback,
+  buttonType,
+  dataTestid,
+}) => {
   return (
     <div className={style.galleryItemContainer}>
       <div
@@ -30,44 +38,121 @@ const GalleryItemComponent: FC<{
             style={{
               objectFit: 'contain',
               width: 'auto',
-              maxHeight: `min(${maxSize + "px" || "0px"},400px)`,
-              height: "100%",
+              maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+              height: '100%',
               maxWidth: `auto`,
-
             }}
-            placeholder={"https://via.placeholder.com/350x150"}
+            placeholder={'https://via.placeholder.com/350x150'}
             onLoad={() => setIsLoading(false)}
             loading="lazy"
           />
         }
       </div>
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '10px'
-      }}>
-        <span style={{
-          fontSize: '1.5rem',
-          fontFamily: 'Arima',
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'start',
+          width: '100%',
         }}
-        >{item.name}</span>
-        <span className={style.priceContainer}>{item.price}&nbsp;kr</span>
-
-      </div>
-      <div className={style.active}>
-        <Button
-          type={buttonType ? buttonType : 'primary'}
-          onClick={() =>
-            inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
-          }
-          round={true}
-          size={10}
+      >
+        <span
+          style={{
+            fontSize: '1.5rem',
+            fontFamily: 'Arima',
+          }}
         >
-          {'Make own'}
-        </Button>
+          {item.name}
+        </span>
+        <span className={style.priceContainer}>From {item.price}&nbsp;kr</span>
       </div>
     </div>
   )
 }
+
+import React from 'react'
+import Div from '@components/layout'
+import useMediaQuery from '@hooks/mediaquery'
+
+const artNames = [
+  'Elated Anger',
+  'Monstrous Compassion',
+  'Passage',
+  'Carefree Brother',
+  'Leadership of Wonder',
+  'Signs of Childhood',
+  'Carefree Brother',
+  'Clouds',
+  'Picayune Shadows',
+  'Entrance',
+  'Love',
+  'Despair of Flame',
+  'Ecstatic Flower',
+  'Discovery of Grace',
+  'Servant of Disaster',
+  'Overdue Audience',
+  'Eminent Secret',
+  'Divide of Dedication',
+  'Mistake of Earth',
+  'Thundering Winter',
+  'Relief',
+  'Dramatic Luck',
+  'Chains',
+  'Shame of Time',
+  'Smile of Language',
+]
+export function GalleryRow({
+  items,
+  editFinalInspirationCallback,
+}: {
+  items: any
+  editFinalInspirationCallback: any
+}) {
+  const [showShadows, setShowShadows] = useState<boolean>(false)
+  const componentRef: any = useRef(null)
+  const handleMouseExit = () => {
+    setShowShadows(false)
+    componentRef.current.scrollTo(0, 0)
+  }
+  const isDesktop = useMediaQuery('(min-width: 769px)')
+  return (
+    <div
+      style={{
+        overflowX: 'auto',
+      }}
+      className={`${styles.horizontalScrollContainer}`}
+    >
+      <div
+        style={{
+          overflowX: 'auto',
+          maxWidth: '100%',
+        }}
+        className={`${styles.galleryRow}`}
+      >
+        <Div className={aiStyle.shadowLeft} show={showShadows}></Div>
+        <div
+          className={`col-xs-4 col-md-3 ${styles.galleryColumn} `}
+          ref={componentRef}
+          onMouseEnter={() => setShowShadows(true)}
+          onMouseLeave={handleMouseExit}
+        >
+          {items.map((item: any, index: any) => {
+            item.name = artNames.pop()
+            return (
+              <GalleryItemComponent
+                maxSize={!isDesktop ? 250 : 300}
+                item={item}
+                key={index}
+                inEditorCallback={editFinalInspirationCallback}
+                dataTestid="index_page_gallery_item"
+              />
+            )
+          })}
+        </div>
+        <Div className={aiStyle.shadowRight}></Div>
+      </div>
+    </div>
+  )
+}
+
 export { GalleryItemComponent }

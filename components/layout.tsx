@@ -3,10 +3,10 @@ import { Slider as S } from 'antd'
 import css_consts from '@styles/ArtsifaiDesign.module.scss'
 
 export type DefaultComponentType = {
-    children: React.ReactNode
-    show?: boolean
-    className?: string
-    style?: any
+  children?: React.ReactNode
+  show?: boolean
+  className?: string
+  style?: any
 }
 
 export default function Div({ show, className, style, children }: DefaultComponentType) {

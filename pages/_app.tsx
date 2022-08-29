@@ -11,7 +11,7 @@ import ModalProvider from '@providers/modal_provider'
 import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
-import 'react-edit-text/dist/index.css';
+import 'react-edit-text/dist/index.css'
 // Local imports
 import Layout from '@components/page_layout/page_layout'
 import store, { persistor } from '@redux/store'
@@ -24,6 +24,7 @@ import '@styles/fonts.scss'
 import { useEffect } from 'react'
 import { ACTIONS_EDITOR } from '@redux/types'
 import { PersistGate } from 'redux-persist/integration/react'
+import GDPRProvider from '@providers/gdpr_provider'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
@@ -33,39 +34,41 @@ type ComponentType = NextComponentType<NextPageContext, any, {}> & {
 type AppPropsType<
   R extends NextRouter = NextRouter,
   P = {}
-  > = AppInitialProps & {
-    Component: ComponentType
-    router: R
-    __N_SSG?: boolean
-    __N_SSP?: boolean
-    __N_RSC?: boolean
-  }
+> = AppInitialProps & {
+  Component: ComponentType
+  router: R
+  __N_SSG?: boolean
+  __N_SSP?: boolean
+  __N_RSC?: boolean
+}
 type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <AuthProvider>
-          <ModalProvider>
-            <DrawerProvider>
-              <NextIntlProvider messages={pageProps.messages}>
-                <CookiesProvider>
-                  <NextNProgress />
-                  {Component.auth ? (
-                    <Auth>
-                      <Component {...pageProps} />
-                    </Auth>
-                  ) : (
-                    <Layout>
-                      <Component {...pageProps} />
-                    </Layout>
-                  )}
-                </CookiesProvider>
-              </NextIntlProvider>
-            </DrawerProvider>
-          </ModalProvider>
-        </AuthProvider>
+        <GDPRProvider>
+          <AuthProvider>
+            <ModalProvider>
+              <DrawerProvider>
+                <NextIntlProvider messages={pageProps.messages}>
+                  <CookiesProvider>
+                    <NextNProgress />
+                    {Component.auth ? (
+                      <Auth>
+                        <Component {...pageProps} />
+                      </Auth>
+                    ) : (
+                      <Layout>
+                        <Component {...pageProps} />
+                      </Layout>
+                    )}
+                  </CookiesProvider>
+                </NextIntlProvider>
+              </DrawerProvider>
+            </ModalProvider>
+          </AuthProvider>
+        </GDPRProvider>
       </PersistGate>
     </Provider>
   )
@@ -87,7 +90,6 @@ function Auth({ children }: { children: any }) {
   if (!user) {
     return <div>Redirecting to signin</div>
   }
-
 
   return children
 }

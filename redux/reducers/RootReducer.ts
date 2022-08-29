@@ -5,6 +5,7 @@ import storage from 'redux-persist/lib/storage';
 import { persistReducer } from 'redux-persist';
 
 import cartReducer from './cart.slice'
+import gdprReducer from './GDPR.slice';
 
 const rootPersistConfig = {
   key: 'root',
@@ -22,11 +23,17 @@ const editorPersistConfig = {
   storage: storage,
 }
 
+const gdprPersistConfig = {
+  key: 'gdpr',
+  storage: storage,
+}
+
 const rootReducer = combineReducers({
   // Define a top-level state field named `todos`, handled by `todosReducer`
   cart: cartReducer,
   inspirations: persistReducer(inspirationsPersistConfig, inspirationsReducer),
   editor: persistReducer(editorPersistConfig, editorReducer),
+  gdpr: persistReducer(gdprPersistConfig, gdprReducer)
 })
 
 export default persistReducer(rootPersistConfig, rootReducer)

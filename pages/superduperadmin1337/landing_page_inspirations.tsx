@@ -452,7 +452,8 @@ export const LandingPageGallery: React.FC<{
     return (
       <>
         <div className={styles.galleryRow}>
-          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
+          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}
+          >
             {firstCol.map((item: React.ReactNode, index) => item)}
           </div>
           <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
