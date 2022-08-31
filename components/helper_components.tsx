@@ -713,43 +713,6 @@ const SizePickerMenu: FC<{}> = ({ }) => {
               }
             )}
           </Select>
-          <span
-            style={{
-              marginBottom: "10px",
-              marginTop: "10px"
-            }}
-          >
-            Other inspirations:
-          </span>
-          <Div
-            style={{
-              flex: "1",
-              width: "100%",
-              paddingTop: "15px",
-              display: "inline",
-              overflowX: "auto",
-              overflowY: "hidden",
-              whiteSpace: "nowrap",
-            }}
-            className={styles.inspirationSuggestionsContainer}
-          >
-            {
-              inspirationRow &&
-              Object.values(inspirationRow).map((item: any, index: number) => {
-                console.log("Item:", item)
-                return (
-                  <div style={{
-                    display: "inline-block",
-                    marginRight: "20px"
-                  }}>
-                    <GalleryItemComponent item={item} maxSize={200} key={1} inEditorCallback={editFinalInspiration}
-                      dataTestid="index_page_gallery_item"
-                    />
-                  </div>
-                )
-              })
-            }
-          </Div>
         </div>
       </>
     </ItemHolderVertical>

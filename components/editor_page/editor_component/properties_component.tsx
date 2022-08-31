@@ -190,11 +190,7 @@ const PropertiesMobileComponent: React.FC<{
   const editorState = useSelector((state: any) => state.editor.editorState)
 
   const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(editorState)
-  const chosenEditor = useSelector(
-    (state: any) => state.editor.editorState.chosenEditor.type
-  )
 
-  const dispatch = useDispatch()
   console.log(canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth)
 
   return (
@@ -205,33 +201,6 @@ const PropertiesMobileComponent: React.FC<{
       }}
     >
       <div className={styles.listContainer}>
-
-
-        {/* <div
-          style={
-            {
-              fontSize: "18px",
-              cursor: "pointer",
-              width: "100%",
-            }
-          }
-          onClick={
-            () => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })
-          }
-        >
-          {
-            chosenEditor === "pro" ?
-              <AiOutlineMinusCircle size={20} />
-              :
-              <AiOutlinePlusCircle size={20} />
-          }
-          &nbsp;
-          {
-            chosenEditor === "pro" ? "Less options" : "More options"
-          }
-
-        </div> */}
-
         <div className={`${styles.tabContainer}`}
           style={{
             justifyContent: "space-between"
@@ -265,7 +234,6 @@ const PropertiesMobileComponent: React.FC<{
           fontWeight: "bold",
           fontSize: "15px",
         }}>
-
           {
             items.length > 1 &&
             items[current]?.title}

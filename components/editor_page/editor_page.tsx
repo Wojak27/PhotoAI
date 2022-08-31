@@ -47,7 +47,6 @@ export default function EditorPage({
   fromCookie,
   messages,
   isInspiration,
-  inspirationsRow,
   mode,
 }: EditorProps) {
   const {
@@ -103,7 +102,7 @@ export default function EditorPage({
   useEffect(() => {
 
     const init = async () => {
-      initEditorSettings(fromCookie, firebaseInitialState, modalHooks, inspirationsRow)
+      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
       if (fromCookie && (isInspiration && session)) {
         getOrigImageFromID()
         return

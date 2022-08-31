@@ -364,7 +364,10 @@ export async function getStaticProps(context: any) {
           ...docSnap.data().background?.options?.deeplab,
           value: "",
         },
-        svgurl: {}
+        svgurl: {
+          ...docSnap.data().background?.options?.svgurl,
+          value: null
+        }
 
       }
     },
@@ -392,35 +395,11 @@ export async function getStaticProps(context: any) {
   delete editorSettings.background.options.deeplab.value;
   delete editorSettings.style.options.none;
 
-  // Prepare the inspirations for show in the editor
-  createFirebaseApp()
-  const getInspirations = async () => {
-    const row: any = []
-    var random = Math.floor((Math.random() * 10));
-    const q = query(
-      collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION), limit(5)
-    )
-    const querySnapshot = await getDocs(q)
-    querySnapshot.forEach((doc) => {
-      // doc.data() is never undefined for query doc snapshots
-      row.push({
-        src: doc.data().thumbnail,
-        price: '59',
-        buttonText: 'Mybutton',
-        data: { ...doc.data(), inspirationID: doc.id },
-      },
-      )
-    })
-    return row
-  }
-  const inspirationsRow = await getInspirations()
-
   return {
     props: {
       editorSettings: editorSettings,
       fromCookie: projectID ? projectID : false,
       isInspiration: projectID.includes("inspiration"),
-      inspirationsRow: inspirationsRow,
       mode: 'bg',
       loc,
     }, // will be passed to the page component as props

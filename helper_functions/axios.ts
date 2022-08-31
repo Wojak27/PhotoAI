@@ -1,10 +1,19 @@
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
-import { getAuth, signInAnonymously } from "firebase/auth";
+// import { getAuth, signInAnonymously } from "firebase/auth"
 import { default as ax } from 'axios';
 
 import axiosRetry from 'axios-retry';
 
-axiosRetry(ax, { retries: 10, shouldResetTimeout: true });
+axiosRetry(ax, {
+    retries: 10, retryDelay: (retryCount) => {
+        console.log(`retry attempt: ${retryCount}`);
+        return retryCount * 2000; // time interval between retries
+    },
+    retryCondition: (error: any) => {
+        // if retry condition is not specified, by default idempotent requests are retried
+        return true;
+    },
+});
 
 
 export type AxiosType = {

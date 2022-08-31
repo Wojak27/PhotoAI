@@ -51,7 +51,6 @@ export type EditorStateType = {
   projectID: string | boolean
   inspirationID: string | boolean
   chosenEditor: ChosenEditorType
-  inspirationsRow: any[]
   imageFile: File | undefined
   displayColorPicker: boolean | string
   originalImageFile: File | undefined
@@ -101,7 +100,6 @@ export type EditorProps = {
   mode: EditorMode
   messages: any
   inspirationCreator: boolean | undefined
-  inspirationsRow: any[]
   isInspiration?: boolean
 }
 
