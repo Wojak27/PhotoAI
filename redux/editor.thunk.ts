@@ -755,7 +755,7 @@ export const deleteCurrentProject = async (callback?: any) => {
     delete editorSettings.background.options.deeplab.value;
     delete editorSettings.style.options.none;
     const init = async () => {
-      initEditorSettings(editorState.inspirationID, editorSettings, editorState.hooks.modalHooks as ModalProviderType, [])
+      initEditorSettings(editorState.inspirationID, editorSettings, editorState.hooks.modalHooks as ModalProviderType)
       dispatch({
         type: ACTIONS_EDITOR.SET_EDITOR_MODE,
         payload: "bg",
