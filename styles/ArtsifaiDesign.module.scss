@@ -264,7 +264,8 @@
   height: 100px;
   position: relative;
 }
-$gdpr-container-width: 700px;
+
+$gdpr-container-width: 100%;
 $gdpr-container-height: 120px;
 $gdpr-container-height-mobile: 150px;
 
@@ -273,44 +274,50 @@ $gdpr-container-height-mobile: 150px;
   height: $gdpr-container-height;
   background-color: $artsifai-primary-color;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  flex-direction: row;
+  align-items: center;
   max-width: 100%;
   position: fixed;
   padding: 10px;
-  bottom: calc( -10px - $gdpr-container-height);
+  padding-left: 50px;
+  padding-right: 50px;
+  bottom: -$gdpr-container-height;
   z-index: 1000;
   left: calc(50% - $gdpr-container-width/2);
-  border-radius: 10px;
   transition: bottom 0.2s linear;
+  font-size: 12px !important;
 
   .gdprText {
     color: white;
-    display: inline;
+    display: flex;
     height: 100%;
-    font-size: 20px;
-    text-align: center;
+    font-size: 16px;
+    align-items: center;
+    flex: 1;
   }
 
   .gdprButtons {
     flex: 1;
     display: flex;
-    flex-direction: row;
+    flex-direction: row-reverse;
+    gap: 40px;
     width: 100%;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
+    font-size: 16px;
   }
 
   &.active {
-    bottom: 20px;
+    bottom: 0px;
   }
 }
 
-@media screen and (max-width:768px){
- .gdprContainer{
-  left: 10px;
-  right: 10px;
-  height: $gdpr-container-height-mobile;
-  width: auto;
-  bottom:  calc( -10px - $gdpr-container-height-mobile);
- } 
+@media screen and (max-width:768px) {
+  .gdprContainer {
+    flex-direction: column;
+    height: $gdpr-container-height-mobile;
+    width: auto;
+    bottom: calc(-10px - $gdpr-container-height-mobile);
+  }
 }

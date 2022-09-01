@@ -8,6 +8,7 @@ export const Button: FC<{
   type?: ButtonType
   round?: boolean
   size?: number
+  fontSize?: number
   disabled?: boolean
   borderRadius?: number
   paddingHorizontal?: number
@@ -24,6 +25,7 @@ export const Button: FC<{
   borderRadius,
   paddingHorizontal = 20,
   active = false,
+  fontSize,
   style,
   id,
   ...props
@@ -81,7 +83,7 @@ export const Button: FC<{
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),
           borderRadius: round ? (borderRadius ? borderRadius : size) + "px" : '3px',
-          fontSize: `${type.split("-")[1] === "small" ? 18 : 22}px`,
+          fontSize: `${fontSize ? fontSize : type.split("-")[1] === "small" ? 18 : 22}px`,
           paddingLeft: `${paddingHorizontal}px`,
           paddingRight: `${paddingHorizontal}px`,
           paddingTop: `${type.split("-")[1] === "small" ? 0 : 7}px`,

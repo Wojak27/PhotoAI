@@ -7,7 +7,7 @@ import { Button } from '@components/artsifai_design'
 import Link from 'next/link'
 
 const GDPRProvider = ({ children }: { children: any }) => {
-  const hasAccepted = useSelector((state: any) => state.gdpr.accepted)
+  const hasAccepted = useSelector((state: any) => state.gdpr.accept)
   const [showModal, setShowModal] = useState<boolean>(false)
 
   const onAccept = () => {
@@ -20,11 +20,11 @@ const GDPRProvider = ({ children }: { children: any }) => {
   }
 
   useEffect(() => {
-    if (!hasAccepted) {
-      setTimeout(() => {
-        setShowModal(true)
-      }, 3000)
-    }
+    if (!!hasAccepted) return
+    setTimeout(() => {
+      setShowModal(true)
+    }, 3000)
+
   }, [hasAccepted])
 
   return (
@@ -43,15 +43,16 @@ const GDPRComponent: FC<{
   return (
     <div className={`${styles.gdprContainer} ${show ? styles.active : ''}`}>
       <span className={`${styles.gdprText}`}>
-        Please accept our coockies policy. Read more &nbsp;
-        <Link href={'/gdpr_policy'}>here</Link>
+        This site uses cookies to improve the user experience. By your continued use of this site you accept such use.
+
       </span>
       <div className={`${styles.gdprButtons}`}>
-        <Button type="primary" onClick={onDeny}>
-          Deny
-        </Button>
-        <Button type="light" onClick={onAccept}>
-          Accept
+        <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>Learn more</a>
+        <Button type="light" onClick={onAccept} fontSize={16} style={{
+          padding: "13px 22px",
+          fontWeight: "800",
+        }}>
+          Okay
         </Button>
       </div>
     </div>

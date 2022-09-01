@@ -679,6 +679,17 @@ const SizePickerMenu: FC<{}> = ({ }) => {
   return (
     <ItemHolderVertical>
       <>
+        <Div style={{
+          width: "100%",
+          marginBottom: "10px",
+          border: "1px solid #ccc",
+        }}>
+          <klarna-placement
+            data-key="credit-promotion-badge"
+            data-locale="en-SE"
+            data-purchase-amount="4000"
+          ></klarna-placement>
+        </Div>
         <div className={styles.textsContainer}>
           {/* <span>{key}</span> */}
           <span
@@ -919,7 +930,7 @@ export const MaxWidth1000px: FC<{ children?: any; props?: any, color?: string, s
   style
 }) => {
   return (
-    <div style={{ width: "100%", display: "flex", zIndex: color ? "1" : "0", justifyContent: "center", backgroundColor: color ? color : "white", backgroundSize: "cover", backdropFilter: "blur(10px)", }}>
+    <div style={{ width: "100%", display: "flex", zIndex: color ? "1" : "0", justifyContent: "center", backgroundColor: color ? color : "inherit", backgroundSize: "cover", backdropFilter: "blur(10px)", }}>
       <div className={styles.maxWidth1500px} {...props} style={{ width: "1000px" }}>
         {children}
       </div>

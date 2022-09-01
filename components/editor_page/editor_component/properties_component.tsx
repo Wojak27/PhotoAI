@@ -39,6 +39,7 @@ import initColorModal from '@components/modals/color_picker_modal'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
 import { FiPlus, FiShare2 } from 'react-icons/fi'
+import Div from '@components/layout'
 
 const PropertiesComponent: FC<{}> = () => {
   const [defaultOpen, setDefaultOpen] = useState<number>(0)
@@ -173,6 +174,7 @@ const ListHeader: FC<{}> = () => {
             <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
           </div> */}
       </div>
+
     </div>
   )
 }
@@ -243,6 +245,7 @@ const PropertiesMobileComponent: React.FC<{
             {items[current]?.children}
           </div>
         </div>
+
         <ListHeader />
         <ListFooter />
       </div>
@@ -364,19 +367,19 @@ const AddToCartButton: FC<{
           boxSizing: "border-box",
         }}
       >
-        <div className={styles.priceCont}>
-          {/* <div style={{
+        {/* <div className={styles.priceCont}>
+          <div style={{
             height: "100%",
             display: "grid",
 
           }}>
             <BsFillCartPlusFill size={20} />
-          </div> */}
+          </div>
           <div className={styles.cartPrice}>€ &nbsp;49</div>
-        </div>
+        </div> */}
         <div className={styles.addToCart}>
-          Add to cart
           <AddToCartIcon />
+          Save to cart
         </div>
       </div>
     </div>
@@ -395,13 +398,13 @@ export const AddToCartIcon: FC<{ size?: number }> = ({ size }) => {
         top: "0",
         left: "0",
       }} />
-      <FiPlus size={20}
+      {/* <FiPlus size={20}
         style={{
           position: "absolute",
           top: "9px",
           left: "5px",
         }}
-      />
+      /> */}
     </div>
   )
 }

@@ -49,7 +49,11 @@ export default function Navbar() {
 
   return (
     <div style={{ position: 'fixed', zIndex: '100', width: '100vw', backgroundColor: "white", borderBottom: "1px solid #e5e5e5" }}>
-
+      <klarna-placement
+        data-key="top-strip-promotion-auto-size"
+        data-locale="en-IE"
+        data-theme="dark"
+      ></klarna-placement>
       <div style={{
         paddingLeft: router.pathname.includes("edit") ? '20px' : '0',
         paddingRight: router.pathname.includes("edit") ? '20px' : '0',

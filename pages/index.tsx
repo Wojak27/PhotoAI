@@ -44,7 +44,6 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         <meta name="description" content="Your photos, your art" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-
       <main
         style={{
           paddingTop: '80px',

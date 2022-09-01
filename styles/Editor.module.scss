@@ -509,20 +509,17 @@ $menu-component-min-height: 40px;
 
 .listFooter {
   width: 100%;
-  height: 80px;
   vertical-align: middle;
-  background-color: $artsifai-dark-blue-complementary;
+  background-color: black;
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding: 20px 30px;
-  color: hsla(0, 0%, 100%, 0.75);
+  padding: 15px;
+  color: white;
   font-size: 14px;
   // font-family: $regular-font;
   cursor: pointer;
-  border-radius: 15px;
-
 }
 
 .listFooter:hover {

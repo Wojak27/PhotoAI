@@ -38,6 +38,7 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
           <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
         </noscript>
       </Head>
+
       {!router.pathname.includes('print') && <Navbar />}
       <main>{children}</main>
       {!router.pathname.includes('print') && <Footer />}

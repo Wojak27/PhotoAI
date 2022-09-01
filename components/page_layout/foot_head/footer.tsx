@@ -4,6 +4,34 @@ import style from '@styles/NavFoot.module.scss'
 export default function Footer() {
   return (
     <div className={style.footerContainer}>
+      <div style={{
+        backgroundColor: "white",
+        width: "100%",
+        display: "grid",
+        placeItems: "center",
+      }}>
+        <span style={{
+          width: "100%",
+          padding: "0 20px",
+          maxWidth: "1000px",
+          margin: "50px",
+          height: "1px",
+          borderTop: "1px solid #ccc"
+        }}>
+
+        </span>
+        <div style={{
+          border: "1px solid #dedad7",
+          width: "auto",
+          padding: "10px 30px",
+          margin: "50px"
+        }}>
+          <klarna-placement
+            data-key="footer-promotion-auto-size"
+            data-locale="en-SE"
+          ></klarna-placement>
+        </div>
+      </div>
       <div className={style.headerFooter}>
         <div className={style.footerLeft}>
           <img

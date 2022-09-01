@@ -25,6 +25,23 @@ $padding: 20px;
   position: relative;
 }
 
+.klarnaHeaderContainer {
+  text-align: center;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 25px;
+  background-color: #17120f;
+  border-style: solid;
+  border-color: #17120f;
+  border-radius: 0px;
+  border-width: 0px;
+  padding-left: 14px;
+  padding-right: 14px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
 /* if backdrop support: very transparent and blurred */
 @supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
   .navbarContainer {
@@ -130,7 +147,8 @@ h2.h2 {
 
 .footer {
   height: 100%;
-  width: 90vw;
+  width: 100%;
+  max-width: 1000px;
   padding: 5vw 0;
   flex: 1 1;
 }
@@ -142,6 +160,7 @@ h2.h2 {
     align-items: flex-start;
     justify-content: center;
     gap: 20px;
+    padding: 20px;
     box-shadow: none !important;
   }
 }
@@ -156,10 +175,11 @@ h2.h2 {
 }
 
 .headerFooter {
-  width: 90vw;
+  width: 100%;
+  max-width: 1000px;
   flex: 1 1;
-  padding: 0 5vw;
-  margin-top: 10em;
+  margin-top: 5em;
+  padding: 20px;
   font-family: $fancy-font;
   font-size: 30px;
   color: white;
