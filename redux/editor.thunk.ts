@@ -429,7 +429,6 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   let availStyles = getState().editor.editorState.FIREBASE_STATE.style
-  let deeplabMask = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab
   console.log("Run style")
   promises.push(getServerSideContent("style", availStyles.selected))
   promises.push(getServerSideContent("background", "deeplab"))
@@ -654,7 +653,6 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
   const getState: Function = store.getState
   // make a request to the backend to get the model inference
   const editorState = getState().editor.editorState
-  const session: SessionType = getState().editor.pageState.session
   setIsLoading(true)
   setFirebaseState(key, { data: indexc, selected: true })
   if ((key === 'background' && indexc === "deeplab") || (key === 'style' && indexc !== "color" && indexc !== "none")) {

@@ -3,6 +3,7 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import store from '@redux/store'
 import axios from '@functions/axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
+import { toast } from 'react-toastify'
 
 const initialState: InspirationsType = {
   currentLandingColumn: 'firstCol',

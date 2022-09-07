@@ -46,10 +46,12 @@ const PropertiesComponent: FC<{}> = () => {
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
   const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
+  const editorFirebaseState: any = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const items = EditorProperitesList(
     session,
     chosenEditor,
     pageType,
+    editorFirebaseState
   )
   const show = useSelector(
     (state: any) => state.editor.editorState.canvasState.imageDropped

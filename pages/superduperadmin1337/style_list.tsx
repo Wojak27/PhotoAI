@@ -2,7 +2,7 @@ import Protected from '@admin-components/protected'
 import { ADMIN_BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
 import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
-import { Button, Steps, } from 'antd'
+import { Button, Modal, Steps, } from 'antd'
 import Cropper from "react-cropper";
 import "cropperjs/dist/cropper.css";
 import {
@@ -25,12 +25,15 @@ import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.s
 import { FiEdit } from 'react-icons/fi'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
 import { EditorProperitesList } from '@components/helper_components'
+import { useSelector } from 'react-redux'
+import { Button as ArtButton } from "@artsifai/buttons"
+import { toast } from 'react-toastify'
 
 const { Step } = Steps;
 const defaultSrc =
   "https://raw.githubusercontent.com/roadmanfong/react-cropper/master/example/img/child.jpg";
 function style_list() {
-  const [styleList, setStyleList] = useState<any[]>([])
+  const [styleList, setStyleList] = useState<StyleObjectType[]>([])
   const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthHooksType = useFirestoreHooks()
   const [image, setImage] = useState(defaultSrc);
   const [cropData, setCropData] = useState("#");
@@ -48,6 +51,11 @@ function style_list() {
 
   useEffect((): void => {
     getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
+      styles = styles.map((object: any) => {
+        const imageURL: string = object.image
+        delete object.image
+        return { ...object, styleImage: imageURL }
+      })
       setStyleList(styles)
     })
   }, [])
@@ -358,8 +366,30 @@ function style_list() {
     }
   };
 
-  const onDeleteStyle = (id: string) => {
-    deleteStyle(id)
+  const onDeleteStyle = async (styleObject: StyleObjectType) => {
+    setEditingStyleObject(null)
+    try {
+      await deleteStyle(styleObject.styleID)
+      toast('Style ' + styleObject.styleID + " deleted", {
+        position: 'top-center',
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: false,
+        draggable: false,
+        progress: undefined,
+      })
+    } catch (e: any) {
+      toast('Something went wrong, try again', {
+        position: 'top-center',
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: false,
+        draggable: false,
+        progress: undefined,
+      })
+    }
   }
 
   const showNameEditModal = (id: string, name: string) => {
@@ -420,6 +450,8 @@ function style_list() {
   const firestoreHooks: AuthHooksType = useFirestoreHooks()
   const [items, setItems] = useState<any[]>([])
   const [currentRow, setCurrentRow] = useState<number>(0)
+  const editorFirebaseState: any = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+
   const getItems = async (): Promise<any> => {
     const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(FIREBASE_PATH.STYLES_ALL_COLLECTION)
     let styles: any = {}
@@ -461,27 +493,34 @@ function style_list() {
         type: 'pro',
         currentRow: { inspiration: currentRow, pro: currentRow }
       },
-      "inspiration_creator"
+      "inspiration_creator",
+      editorFirebaseState
     )
     setItems(temp)
   }
   useEffect((): void => {
     getItems()
   }, [currentRow])
+
+  const [editingStyleObject, setEditingStyleObject] = useState<(StyleObjectType | null)>()
+
+  const onShowDeleteStyleModal = (styleObject: StyleObjectType) => {
+    setEditingStyleObject(styleObject)
+  }
   return (
     <Protected>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", width: "100%", }}>
         <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "row", gap: "20px", justifyContent: "center", overflow: "auto", position: "relative" }}>
           {
             styleList.length > 0 &&
-            styleList.map((style: any) => {
+            styleList.map((style: StyleObjectType) => {
               return (
                 <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", border: "5px solid lightgrey", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
-                  <img src={style.image} height={200} width={200} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
+                  <img src={style.styleImage} height={200} width={200} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
                   <span>STYLE NAME: {style.styleName}</span>
                   <span>STYLE ID: {style.styleID}</span>
                   <div style={{ display: "flex", gap: "10px" }}>
-                    <Button type="default" onClick={() => onDeleteStyle(styleID)}>
+                    <Button type="default" onClick={() => onShowDeleteStyleModal(style)}>
                       <BsFillTrashFill size={15} color="black" /> Delete style
                     </Button>
                     <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
@@ -508,6 +547,36 @@ function style_list() {
           }} items={items} currentRow={currentRow} />
         </div>
       </div>
+
+      <Modal visible={!!editingStyleObject}
+        footer={
+          <div style={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "flex-end"
+          }}>
+            <ArtButton type="secondary"
+              onClick={() => { setEditingStyleObject(null) }}
+            >
+              Cancel
+            </ArtButton>
+            <ArtButton type="danger"
+              onClick={() => { onDeleteStyle(editingStyleObject!) }}
+            >
+              Delete
+            </ArtButton>
+          </div>
+        }
+      >
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
+          <img src={editingStyleObject?.styleImage} height={400} width={400} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
+          <span>STYLE NAME: {editingStyleObject?.styleName}</span>
+          <span>STYLE ID: {editingStyleObject?.styleID}</span>
+          <div style={{ display: "flex", gap: "10px" }}>
+          </div>
+          Do you want to delete this style?
+        </div>
+      </Modal>
     </Protected>
   )
 }
@@ -515,3 +584,12 @@ function style_list() {
 style_list.auth = true
 
 export default style_list
+
+
+type StyleObjectType = {
+  styleID: string,
+  styleName: string,
+  styleImage: string,
+  stylePrice: number,
+  currency?: string,
+}

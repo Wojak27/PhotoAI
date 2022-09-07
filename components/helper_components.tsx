@@ -11,7 +11,7 @@ import styles from '@styles/Editor.module.scss'
 import { Button, GalleryItemComponent } from './artsifai_design'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { changeTextActive, dropOnChange, onDropdownSelectionChange, requiredChanged, requiredSectionChanged, selectionOnClicked } from '@redux/editor.thunk'
+import { changeTextActive, dropOnChange, onDropdownSelectionChange, requiredChanged, requiredSectionChanged, selectionOnClicked, setIsLoading } from '@redux/editor.thunk'
 import { useDispatch, useSelector } from 'react-redux'
 import { setFirebaseState } from '@redux/editor.thunk'
 import Image from 'next/image'
@@ -28,8 +28,8 @@ export function EditorProperitesList(
   session: any,
   chosenEditor: ChosenEditorType,
   pageType: EditorMode,
+  editorFirebaseState: any
 ) {
-  const editorFirebaseState: any = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   let items: any = []
   const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
@@ -226,13 +226,12 @@ const ForegroundMenu: FC<{}> = () => {
               }
               const inactive = !child[1].value
               return (
-                // <div key={`${indexc}`} className={styles.listSubItem}>
-                //   {child}
-                // </div>
                 <ImageHolder
                   imageUrl={child[1].value ? child[1].value : child[1].image}
                   onClick={() => {
                     if (inactive) {
+                      setIsLoading(child[0] !== "none" && !child[1].value)
+                      setFirebaseState(key, { data: child[0], selected: true })
                       return
                     }
                     selectionOnClicked(key, child[0])
@@ -246,14 +245,6 @@ const ForegroundMenu: FC<{}> = () => {
                   title={child[1].styleName ? child[1].styleName : child[0]}
                   isLoading={child[0] !== "none" && !child[1].value}
                 >
-                  {/* {child[0] !== "none" && child[0] !== "color" && (
-                    <span>
-                      <br />
-                      <input type="checkbox" title='required' id="reqired"
-                        onChange={(e: any) => { requiredChanged(key, child[0], child[1].required) }} defaultChecked={child[1].required} />
-                      <label htmlFor='required'> &nbsp; required</label>
-                    </span>
-                  )} */}
                 </ImageHolder>
               )
             })}
@@ -559,7 +550,7 @@ const BackgroundMenu: React.FC<{}> = () => {
           return (
             child[0] === "original" ? (
               <ImageHolder
-                imageUrl={firebaseState.style.options.none.value}
+                imageUrl={firebaseState?.style?.options?.none?.value}
                 onClick={() => {
                   selectionOnClicked(key, child[0])
                 }}
