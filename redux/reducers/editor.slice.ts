@@ -1,12 +1,11 @@
 import {
   ACTIONS_EDITOR,
-  EditorReducerStateType,
-  FirebaseEditorStateType,
   ModalHooksType,
 } from '@redux/types'
 import {
   EditorMode,
   EditorStateRefsType,
+  FirebaseStateType,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
@@ -393,7 +392,7 @@ export default function editorReducer(state = initialState, action: any) {
 // Thunk function
 export const initEditorSettings = (
   fromCookie: string | boolean,
-  firebaseState: FirebaseEditorStateType,
+  firebaseState: FirebaseStateType,
   modalHooks: ModalHooksType,
 ) => {
   const dispatch = store.dispatch

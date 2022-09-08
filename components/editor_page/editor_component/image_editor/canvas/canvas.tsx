@@ -155,6 +155,8 @@ const Canvas: FC<{}> = ({ }) => {
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
       console.log("OnImgLoad", imgAspectRatio, canvasAspectRatio) //OnImgLoad 0.75 1.3333333333333333
+      if (!editorState.FIREBASE_STATE) return
+      if (!editorState.FIREBASE_STATE.imagePos) return
       if (onLoad && !isImageLoaded) {
         if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
           console.log("Rotate to horizontal")

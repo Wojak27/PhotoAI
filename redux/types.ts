@@ -1,6 +1,7 @@
 import {
   EditorMode,
   EditorStateType,
+  FirebaseStateType,
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { BackdropType, ModalSizeType } from '@providers/modal_provider'
@@ -8,8 +9,8 @@ import { User } from 'firebase/auth'
 import React from 'react'
 
 export const ACTIONS_GDPR = {
-  SET_ACCEPT:"SET_ACCEPT",
-  SET_DENY:"SET_DENY"
+  SET_ACCEPT: "SET_ACCEPT",
+  SET_DENY: "SET_DENY"
 }
 
 export const ACTIONS_CART = {
@@ -86,8 +87,6 @@ export type InspirationsType = {
   finalGallery: any,
 }
 
-export type FirebaseEditorStateType = any
-
 export type EditorPageStateType = {
   mode: EditorMode
   saved: boolean
@@ -103,7 +102,7 @@ export type EditorPageStateType = {
 export type EditorReducerStateType = {
   editorState: EditorStateType
   pageState: EditorPageStateType
-  editorPrintSettings: FirebaseEditorStateType
+  editorPrintSettings: FirebaseStateType | null
 }
 
 export type SessionType = User | null | undefined

@@ -4,7 +4,7 @@ import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSna
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { EditorProps, EditorStateType } from '@/types/componentTypes'
+import { EditorProps, EditorStateType, FirebaseStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE, FIREBASE_STYLE_TYPE, FIREBASE_SVG_TYPE } from '@/types/componentTypes'
 import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -27,6 +27,12 @@ import { AddToCartIcon } from '@components/editor_page/editor_component/properti
 
 const Editor: NextPage<EditorProps> = (props) => {
   const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const firebaseState: FirebaseStateType | null = editorState.FIREBASE_STATE;
+  if (!firebaseState) return (
+    <div>Loading</div>
+  )
+  const firebaseStylesState: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState.style;
+  if (!firebaseStylesState) return <>Loading</>
   const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
   const originalImage: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.style?.options?.none?.value)
   const thumbnail: string = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail)
@@ -333,7 +339,9 @@ export async function getStaticProps(context: any) {
       notFound: true,
     }
   }
-  let styles: any = {}
+  const styles: {
+    [key: string]: FIREBASE_STYLE_TYPE
+  } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
@@ -345,19 +353,19 @@ export async function getStaticProps(context: any) {
     }
   }
 
-  const editorSettings: any = {
-    ...docSnap.data(),
+  const editorSettings: FirebaseStateType = {
+    ...docSnap.data() as FirebaseStateType,
     style: {
       ...docSnap.data().style,
       options: {
         ...styles,
-        color: docSnap.data().style.options.color,
+        color: docSnap.data().style.options.color as FIREBASE_FOREGROUND_COLOR_TYPE,
         none: '',
       },
 
     },
     background: {
-      ...docSnap.data().background,
+      ...docSnap.data().background as FIREBASE_BACKGROUND_TYPE,
       options: {
         ...docSnap.data().background.options,
         deeplab: {
@@ -365,7 +373,7 @@ export async function getStaticProps(context: any) {
           value: "",
         },
         svgurl: {
-          ...docSnap.data().background?.options?.svgurl,
+          ...docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE,
           value: null
         }
 
@@ -373,27 +381,28 @@ export async function getStaticProps(context: any) {
     },
   }
 
+  // compatibility for the previous version
+  // @ts-ignore
+  // if (editorSettings.segmentation) {
+  //   editorSettings.background = {
+  //     ...editorSettings.background,
+  //     options: {
+  //       ...editorSettings.background.options,
+  //       deeplab: {
+  //         ...editorSettings.segmentation?.options?.deeplab,
+  //         value: "",
+  //       },
+  //       svgurl: {}
 
-  if (editorSettings.segmentation) {
-    editorSettings.background = {
-      ...editorSettings.background,
-      options: {
-        ...editorSettings.background.options,
-        deeplab: {
-          ...editorSettings.segmentation?.options?.deeplab,
-          value: "",
-        },
-        svgurl: {}
+  //     }
 
-      }
-
-    }
-    delete editorSettings.segmentation
-    delete editorSettings.background.options.svgurl
-  }
+  //   }
+  //   delete editorSettings.segmentation
+  //   delete editorSettings.background.options.svgurl
+  // }
 
   delete editorSettings.background.options.deeplab.value;
-  delete editorSettings.style.options.none;
+  delete editorSettings.style!.options.none;
 
   return {
     props: {

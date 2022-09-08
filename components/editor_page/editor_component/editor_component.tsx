@@ -225,6 +225,8 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const onImageResize = useCallback(
     (isIncrement: boolean) => {
+      if (!editorState.FIREBASE_STATE) return
+      if (!editorState.FIREBASE_STATE.imagePos) return
       let value = editorState.FIREBASE_STATE.imagePos.options.scale.value
       const stepSize = editorState.FIREBASE_STATE.imagePos.options.scale.step
       if (

@@ -7,7 +7,6 @@ import { addItemToCart, createCart, fetchCartItems } from '@redux/reducers/cart.
 import _ from 'lodash'
 import {
   ACTIONS_EDITOR,
-  FirebaseEditorStateType,
   SessionType,
 } from '@redux/types'
 import axios from '@functions/axios'
@@ -15,7 +14,7 @@ import ax from "axios"
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
 import { initEditorSettings, onCreateFinalInspiration } from '@redux/reducers/editor.slice'
-import { EditorMode, EditorStateType, ImageCallbacks } from '@/types/componentTypes'
+import { EditorMode, EditorStateType, FirebaseStateType, FIREBASE_FOREGROUND_TYPE, FIREBASE_STYLE_TYPE, ImageCallbacks } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { create } from 'domain'
@@ -53,13 +52,15 @@ export const dragElement = (
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  const firebaseState: FirebaseEditorStateType =
+  const firebaseState: FirebaseStateType =
     getState().editor.editorState.FIREBASE_STATE
+  if (!firebaseState) return
   const onTouchStartEvent = (e: any) => {
     e.preventDefault()
     e.stopImmediatePropagation()
     dragMouseDown(e)
   }
+  if (!elmnt) return
   if (cancel) {
     elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
@@ -106,6 +107,7 @@ export const dragElement = (
 
     // If two pointers are down, check for pinch gestures
     if (evCache.length == 2) {
+      if (!firebaseState.imagePos) return
       // Calculate the distance between the two pointers
       const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
       const bOld = evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
@@ -119,15 +121,15 @@ export const dragElement = (
         (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
         (firebaseState.imagePos?.options?.scale?.value || 1)
       if (
-        editorState.FIREBASE_STATE.imagePos.options.scale.min <= newScale &&
-        newScale <= editorState.FIREBASE_STATE.imagePos.options.scale.max
+        firebaseState.imagePos.options.scale.min <= newScale &&
+        newScale <= firebaseState.imagePos.options.scale.max
       ) {
         onImageResize(newScale)
       } else {
         newScale =
-          editorState.FIREBASE_STATE.imagePos.options.scale.min > newScale
-            ? editorState.FIREBASE_STATE.imagePos.options.scale.min
-            : editorState.FIREBASE_STATE.imagePos.options.scale.max
+          firebaseState.imagePos.options.scale.min > newScale
+            ? firebaseState.imagePos.options.scale.min
+            : firebaseState.imagePos.options.scale.max
       }
     } else {
       elementDrag(ev)
@@ -353,11 +355,11 @@ const onCanvasRotate = () => {
   const editorState: EditorStateType = getState().editor.editorState
   setFirebaseState('imagePos', {
     option1: 'rotate',
-    data: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+    data: !editorState.FIREBASE_STATE?.imagePos?.options.rotate,
   })
   dispatch({
     type: ACTIONS_EDITOR.SET_IMAGE_ROTATE,
-    payload: !editorState.FIREBASE_STATE.imagePos.options.rotate,
+    payload: !editorState.FIREBASE_STATE?.imagePos?.options.rotate,
   })
 }
 
@@ -428,12 +430,12 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
   console.log("Create promises")
   let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
-  let availStyles = getState().editor.editorState.FIREBASE_STATE.style
+  const availStyles: FIREBASE_FOREGROUND_TYPE | undefined = getState().editor.editorState.FIREBASE_STATE?.style
+  if (!availStyles) return
   console.log("Run style")
   promises.push(getServerSideContent("style", availStyles.selected))
   promises.push(getServerSideContent("background", "deeplab"))
   await Promise.all(promises)
-  setIsLoading(false)
   setTimeout(() => {
     promises = [Promise.resolve(0)]
     Object.keys(availStyles.options).forEach((key: string) => {
@@ -463,18 +465,28 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
 }
 
 
-export const handleInspirationChange = (prevState: any, inspirationState: any) => async (dispatch: any) => {
+export const handleInspirationChange = (prevState: FirebaseStateType, inspirationState: FirebaseStateType) => async (dispatch: any) => {
 
   const getState = store.getState
-  setIsLoading(true)
+  const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
+  if (!oldFirebaseState) return
+  // setIsLoading(true)
   const s = { ...prevState }
   console.log("Before changed, next state", s, "inspirationState", inspirationState, "prevState", prevState, "FIREBASE:", getState().editor.editorState.FIREBASE_STATE)
   _.merge(s, inspirationState);
-  s.background.options.deeplab.value = getState().editor.editorState.FIREBASE_STATE.background.options.deeplab.value
-  s.background.options.deeplab.active = inspirationState.background.options.deeplab.active ? true : false
+  if (!s.background || !oldFirebaseState.background) return
+  s.background.options.deeplab.value = oldFirebaseState.background.options.deeplab.value
+  s.background.options.svgurl.value = oldFirebaseState.background.options.svgurl.value
+  s.background.options.deeplab.active = inspirationState.background!.options.deeplab.active ? true : false
   console.log("Inspiration changed, next state", s, "inspirationState", inspirationState, "prevState", prevState, "FIREBASE:", getState().editor.editorState.FIREBASE_STATE)
   dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
-  setIsLoading(false)
+  // const firebaseForeground = s.style;
+  // const firebaseBackground = s.background;
+  // if ((firebaseForeground.selected === "color" || (firebaseForeground.options[firebaseForeground.selected].value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
+  //   && (!firebaseBackground.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length > 0))
+  // ) {
+  //   setIsLoading(false)
+  // }
 }
 
 export const getServerSideContent = async (
@@ -647,7 +659,6 @@ export const createInspirationModal = (
 export const selectionOnClicked = async (key: any, indexc: any) => {
   if (indexc === 'color') {
     setFirebaseState(key, { data: indexc, selected: true })
-    setIsLoading(false)
     return
   }
   const getState: Function = store.getState
@@ -662,7 +673,6 @@ export const selectionOnClicked = async (key: any, indexc: any) => {
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
-  setIsLoading(false)
 }
 
 export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
@@ -725,13 +735,14 @@ export const deleteCurrentProject = async (callback?: any) => {
     const editorState: EditorStateType = { ...getState().editor.editorState }
     dispatch({ type: ACTIONS_EDITOR.DELETE_IMAGE_FILE })
     const docSnap = editorState.FIREBASE_STATE
+    if (!docSnap) return
     const editorSettings: any = {
       ...docSnap,
       style: {
         ...docSnap.style,
         options: {
-          ...docSnap.style.options,
-          color: docSnap.style.options.color,
+          ...docSnap.style?.options,
+          color: docSnap.style?.options.color,
           none: '',
         },
 
@@ -739,7 +750,7 @@ export const deleteCurrentProject = async (callback?: any) => {
       background: {
         ...docSnap.background,
         options: {
-          ...docSnap.background.options,
+          ...docSnap.background!.options,
           deeplab: {
             ...docSnap.background?.options?.deeplab,
             value: "",

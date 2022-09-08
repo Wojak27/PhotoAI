@@ -13,6 +13,9 @@ import EditorComponent from './editor_component/editor_component'
 import {
   EditorMode,
   EditorProps,
+  EditorStateType,
+  FIREBASE_BACKGROUND_TYPE,
+  FIREBASE_FOREGROUND_TYPE,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
@@ -32,6 +35,7 @@ import {
   onSubmit,
   deleteCurrentProject,
   handleInspirationChange,
+  setIsLoading,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
@@ -56,7 +60,26 @@ export default function EditorPage({
     reset,
   } = useForm()
 
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const firebaseState = editorState.FIREBASE_STATE
+  if (!firebaseState) {
+    return <div style={{
+      width: "100vw",
+      height: "100vh",
+      position: "fixed",
+      display: "flex",
+      transition: "all 0.2s ease-out",
+      justifyContent: "center",
+      alignItems: "center"
+    }}>
+      <span>
+        Loading...
+      </span>
+    </div>
+  }
+  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState.style
+  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined = firebaseState.background
+  if (!firebaseForeground || !firebaseBackground) return (<>Loading</>)
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -87,14 +110,22 @@ export default function EditorPage({
   const { imageContainerRef, canvasRef } = useRefs()
   useEffect(() => {
     // Remove on drag listener
-    if (editorState?.isMovingActive === false) {
+    if (editorState?.canvasState?.isMovingActive === false) {
       dragElement(canvasRef, imageContainerRef, true)
     }
-  }, [editorState.isMovingActive])
+  }, [editorState?.canvasState?.isMovingActive])
 
-  const showEmailSignupModal: GenericPropsFunctionType = () => {
-    setShowEmailModal(true)
-  }
+  useEffect(() => {
+
+    setIsLoading(true)
+
+    if ((firebaseForeground.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
+      && (!firebaseBackground.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length !== 0))
+    ) {
+      setIsLoading(false)
+    }
+
+  }, [firebaseForeground.selected, firebaseBackground?.options?.deeplab?.value])
 
   const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
   const router = useRouter()
@@ -119,29 +150,15 @@ export default function EditorPage({
         },
       })
     }
-    if (!(editorState?.projectID && editorState.projectID.includes("_bg"))) {
+    if (!(editorState?.projectID && (editorState.projectID as string).includes("_bg"))) {
       init()
     } else {
-      dispatch(handleInspirationChange(editorState.FIREBASE_STATE, firebaseInitialState))
+      dispatch(handleInspirationChange(firebaseState, firebaseInitialState))
       // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
     }
   }, [router])
 
-  if (!editorState.FIREBASE_STATE) {
-    return <div style={{
-      width: "100vw",
-      height: "100vh",
-      position: "fixed",
-      display: "flex",
-      transition: "all 0.2s ease-out",
-      justifyContent: "center",
-      alignItems: "center"
-    }}>
-      <span>
-        Loading...
-      </span>
-    </div>
-  }
+
 
   return (
     <RefProvider>
