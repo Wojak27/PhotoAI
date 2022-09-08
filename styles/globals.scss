@@ -293,7 +293,7 @@ main {
   border-radius: 10px;
   margin-top: 30px;
   margin-bottom: 30px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 *::-webkit-scrollbar {
@@ -303,7 +303,7 @@ main {
   padding-top: 30px;
   padding-bottom: 30px;
   padding-right: 10px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 *::-webkit-scrollbar-thumb {
@@ -311,7 +311,7 @@ main {
   // --webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, .3);
   background-color: $artsifai-light-grey;
   margin-right: 10px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 @import '../node_modules/bootstrap/scss/bootstrap';

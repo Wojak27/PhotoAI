@@ -125,13 +125,13 @@ export type FooterCallbacksType = {
 
 export type FirebaseStateType = {
   last_modified?: number,
-  dropdown: FIREBASE_SIZE_MENU_TYPE | undefined
-  imagePos: FIREBASE_IMAGE_POSITION_TYPE | undefined
-  background: FIREBASE_BACKGROUND_TYPE | undefined
-  position: FIREBASE_POSITION_TYPE | undefined
-  style: FIREBASE_FOREGROUND_TYPE | undefined
-  texts: FIREBASE_TEXT_TYPE | undefined
-  adjustments: FIREBASE_ADJUSTMENTS_TYPE | undefined
+  dropdown?: FIREBASE_SIZE_MENU_TYPE | undefined
+  imagePos?: FIREBASE_IMAGE_POSITION_TYPE | undefined
+  background?: FIREBASE_BACKGROUND_TYPE | undefined
+  position?: FIREBASE_POSITION_TYPE | undefined
+  style?: FIREBASE_FOREGROUND_TYPE | undefined
+  texts?: FIREBASE_TEXT_TYPE | undefined
+  adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
   thumbnail?: string
 }
 

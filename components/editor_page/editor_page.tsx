@@ -102,6 +102,7 @@ export default function EditorPage({
 
   useEffect(() => {
     document.addEventListener('keydown', escFunction, false)
+    setIsLoading(true)
 
     return () => {
       document.removeEventListener('keydown', escFunction, false)
@@ -117,7 +118,6 @@ export default function EditorPage({
 
   useEffect(() => {
 
-    setIsLoading(true)
 
     if ((firebaseForeground.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
       && (!firebaseBackground.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length !== 0))

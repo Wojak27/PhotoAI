@@ -55,6 +55,7 @@
   .headerContainer::after {
     content: none;
   }
+
   .headerContainer {
     //margin-top: -100px;
     padding-top: 0px;
@@ -63,6 +64,7 @@
     flex-direction: column-reverse !important;
     justify-content: flex-start !important;
   }
+
   .headerContainerItem {
     position: relative !important;
     left: auto !important;
@@ -242,6 +244,7 @@
   .galleryContainer {
     padding: 10px !important;
   }
+
   .headerGallery {
     height: auto;
     text-align: center;
@@ -272,6 +275,7 @@
   overflow-y: hidden !important;
   margin-right: 20px;
 }
+
 .horizontalScrollContainer {
   width: auto;
   max-width: 1000px;
@@ -286,6 +290,7 @@
     overflow: auto;
     width: 100vw;
   }
+
   .horizontalScrollContainer {
     width: 100vw;
   }
@@ -307,8 +312,8 @@
   overflow-y: hidden;
   padding-left: 20px !important;
   padding-right: 20px !important;
-  transition: all 0.5s;
-  scroll-behavior: smooth;
+  // transition: all 0.5s;
+  // scroll-behavior: smooth;
 }
 
 // .galleryColumn:hover, .galleryColumn:active, .galleryColumn:focus {
@@ -321,7 +326,7 @@
   background-color: transparent;
   margin-top: 30px;
   margin-bottom: 30px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 .galleryColumn::-webkit-scrollbar {
@@ -331,7 +336,7 @@
   padding-top: 30px;
   padding-bottom: 30px;
   padding-right: 10px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 .galleryColumn::-webkit-scrollbar-thumb {
@@ -339,7 +344,7 @@
   // --webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, .3);
   background-color: transparent;
   margin-right: 10px;
-  transition: all 0.5s;
+  // transition: all 0.5s;
 }
 
 .galleryColumn:hover::-webkit-scrollbar-thumb {
@@ -347,8 +352,7 @@
 }
 
 @media screen and (max-width: 768px) {
-  .galleryColumn {
-  }
+  .galleryColumn {}
 }
 
 .itemGalleryItemText {
@@ -358,12 +362,10 @@
   width: 100%;
   height: 50%;
   background: rgb(0, 0, 0);
-  background: linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.6) 46%,
-    rgba(0, 0, 0, 0) 100%
-  );
+  background: linear-gradient(0deg,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.6) 46%,
+      rgba(0, 0, 0, 0) 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -480,10 +482,12 @@
     margin: 0 auto;
     grid-template-rows: minmax(auto, 1fr);
   }
+
   .missionItem {
     grid-column: span 1 !important;
     aspect-ratio: auto !important;
     place-items: center;
+
     &.wide {
       padding-top: 100px;
       padding-bottom: 100px;
@@ -500,6 +504,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+
   &.brown {
     background-color: #f4f3ee;
     padding: 50px;
@@ -525,4 +530,3 @@
   width: 100%;
   height: 100%;
 }
-
