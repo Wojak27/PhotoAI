@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from '@components/artsifai_design'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 
 const GDPRProvider = ({ children }: { children: any }) => {
   const hasAccepted = useSelector((state: any) => state.gdpr.accept)
@@ -19,8 +20,11 @@ const GDPRProvider = ({ children }: { children: any }) => {
     setDenyGDPR()
   }
 
+  const router = useRouter()
+
   useEffect(() => {
     if (!!hasAccepted) return
+    if (router.pathname.includes("print")) return
     setTimeout(() => {
       setShowModal(true)
     }, 3000)
