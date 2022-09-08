@@ -355,12 +355,13 @@ export default function editorReducer(state = initialState, action: any) {
           ...state.pageState,
           showEmailModal: action.payload,
         },
-        editorState: {
-          ...state.editorState,
-          FIREBASE_STATE: {
-            ...state.editorState.FIREBASE_STATE,
-            thumbnail: '',
-          },
+      }
+    case ACTIONS_EDITOR.SHOW_SHARE_MODAL:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          showShareModal: action.payload,
         },
       }
     case ACTIONS_EDITOR.SHOW_INSPIRATION_PREVIEW_MODAL:
@@ -395,6 +396,7 @@ export const initEditorSettings = (
   firebaseState: FirebaseStateType,
   modalHooks: ModalHooksType,
 ) => {
+  console.log("Init editor settings")
   const dispatch = store.dispatch
   dispatch({
     type: ACTIONS_EDITOR.INIT_EDITOR,

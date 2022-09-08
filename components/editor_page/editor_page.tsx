@@ -62,24 +62,8 @@ export default function EditorPage({
 
   const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
   const firebaseState = editorState.FIREBASE_STATE
-  if (!firebaseState) {
-    return <div style={{
-      width: "100vw",
-      height: "100vh",
-      position: "fixed",
-      display: "flex",
-      transition: "all 0.2s ease-out",
-      justifyContent: "center",
-      alignItems: "center"
-    }}>
-      <span>
-        Loading...
-      </span>
-    </div>
-  }
-  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState.style
-  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined = firebaseState.background
-  if (!firebaseForeground || !firebaseBackground) return (<>Loading</>)
+  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState?.style
+  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined = firebaseState?.background
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -88,6 +72,36 @@ export default function EditorPage({
   const session = useSession()
   const canvasProperties = useCanvasUniformSize(editorState)
   const modalHooks: ModalHooksType = useModalHooks()
+  const router = useRouter()
+
+  useEffect(() => {
+
+    const init = async () => {
+      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
+      if (fromCookie && (isInspiration && session) || fromCookie && (editorState.projectID as string).includes("_bg")) {
+        getOrigImageFromID()
+        return
+      }
+
+      dispatch({
+        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+        payload: mode,
+      })
+      dispatch({
+        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+        payload: {
+          saved: false
+        },
+      })
+    }
+    if (!(editorState?.projectID && (editorState.projectID as string).includes("_bg"))) {
+      init()
+    } else {
+      if (!firebaseState) return
+      dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
+      // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
+    }
+  }, [router])
 
   useEffect(() => {
     dispatch({
@@ -117,46 +131,17 @@ export default function EditorPage({
   }, [editorState?.canvasState?.isMovingActive])
 
   useEffect(() => {
-
-
-    if ((firebaseForeground.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
-      && (!firebaseBackground.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length !== 0))
+    if ((firebaseForeground?.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
+      && (!firebaseBackground?.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length !== 0))
     ) {
       setIsLoading(false)
     }
 
-  }, [firebaseForeground.selected, firebaseBackground?.options?.deeplab?.value])
+  }, [firebaseForeground?.selected, firebaseBackground?.options?.deeplab?.value])
 
   const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
-  const router = useRouter()
 
-  useEffect(() => {
 
-    const init = async () => {
-      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
-      if (fromCookie && (isInspiration && session)) {
-        getOrigImageFromID()
-        return
-      }
-
-      dispatch({
-        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-        payload: mode,
-      })
-      dispatch({
-        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-        payload: {
-          saved: false
-        },
-      })
-    }
-    if (!(editorState?.projectID && (editorState.projectID as string).includes("_bg"))) {
-      init()
-    } else {
-      dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
-      // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
-    }
-  }, [router])
 
 
 

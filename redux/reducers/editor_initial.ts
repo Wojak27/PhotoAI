@@ -50,6 +50,7 @@ const initialState: EditorReducerStateType = {
         saved: false,
         isDesktop: true,
         showEmailModal: false,
+        showShareModal: false,
         showInspirationPreviewModal: false,
         isPrint: false,
         session: undefined,

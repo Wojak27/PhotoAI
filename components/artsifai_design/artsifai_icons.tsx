@@ -3,9 +3,9 @@ import { AiOutlineMenu } from 'react-icons/ai'
 import { VscSignOut } from 'react-icons/vsc'
 import { BiSearchAlt, BiTrash } from 'react-icons/bi'
 import { MdOutlineCropRotate } from 'react-icons/md'
-import { TbArrowBackUp } from 'react-icons/tb'
+import { TbArrowBackUp, TbBell, TbBellRinging } from 'react-icons/tb'
 import { FiMinus, FiPlus } from 'react-icons/fi'
-import { BsBack, BsBag } from 'react-icons/bs'
+import { BsBack, BsBag, BsClipboard, BsClipboardCheck, BsCloudArrowDownFill } from 'react-icons/bs'
 import { BsGlobe } from 'react-icons/bs'
 import { FiTruck } from 'react-icons/fi'
 import { RiPlantLine } from 'react-icons/ri'
@@ -53,5 +53,10 @@ export {
     FiTruck as ArtTruckIcon,
     RiPlantLine as ArtPlantIcon,
     IoLogInOutline as ArtLoginIcon,
-    IoReloadOutline as ArtReloadIcon
+    IoReloadOutline as ArtReloadIcon,
+    TbBellRinging as ArtBellRingingIcon,
+    TbBell as ArtBellIcon,
+    BsCloudArrowDownFill as ArtCloudArrowDownIcon,
+    BsClipboard as ArtClipboardIcon,
+    BsClipboardCheck as ArtClipboardCheckIcon
 }

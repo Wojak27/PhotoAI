@@ -9,10 +9,10 @@ import Canvas from './canvas/canvas'
 // Styles
 import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
-import cssText from '@styles/TheBird.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { onHandleImageDrop } from '@redux/editor.thunk'
+import { ArtCloudArrowDownIcon } from "@artsifai/artsifai_icons"
 
 interface ImageProps {
   editorPrintSettings: any
@@ -187,7 +187,7 @@ const DropArea: FC<DropAreaProps> = ({
         }}
       >
         {/* @ts-ignore */}
-        <BsCloudArrowDownFill
+        <ArtCloudArrowDownIcon
           style={{ fontSize: '4em', color: 'rgb(250,250,250)' }}
         />
         {dragEnter ? (

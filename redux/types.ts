@@ -73,6 +73,7 @@ export const ACTIONS_EDITOR = {
   UPDATE_PROMISE_STATE: 'EDITOR/UPDATE_PROMISE_STATE',
   SHOW_ADD_TO_CART_MODAL: 'EDITOR/SHOW_ADD_TO_CART_MODAL',
   SET_DISPLAY_COLOR_PICKER: 'EDITOR/SET_DISPLAY_COLOR_PICKER',
+  SHOW_SHARE_MODAL: "EDITOR/SHOW_SHARE_MODAL"
 }
 
 export type CartStateType = {
@@ -92,6 +93,7 @@ export type EditorPageStateType = {
   saved: boolean
   isDesktop: boolean
   showEmailModal: boolean
+  showShareModal: boolean
   showInspirationPreviewModal: boolean
   isPrint: boolean
   session: SessionType

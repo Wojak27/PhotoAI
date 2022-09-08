@@ -19,7 +19,7 @@ import {
   onSetLocalFirebaseState,
   onCreateInspirationModal,
   onAddToCart,
-  onShowAddToCartModal,
+  onShowAddToCartModal as showAddToCartModal,
 } from '@redux/editor.thunk'
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
@@ -83,7 +83,7 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
+          onClick={() => dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })}>
           Share
           &nbsp;
           <ArtShareIcon size={25} />
@@ -117,6 +117,7 @@ const AdaptivePropertiesComponent: React.FC<{
   items: Array<any>
   show: boolean
 }> = ({ defaultOpen, items, show }) => {
+  if (!items) return <></>
   const [current, setCurrent] = useState<number>(defaultOpen)
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
@@ -206,7 +207,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
   }
 
   const onShowAddToCartModal: GenericPropsFunctionType = async () => {
-    onShowAddToCartModal()
+    showAddToCartModal()
   }
 
   const thumbnailURL = useSelector(

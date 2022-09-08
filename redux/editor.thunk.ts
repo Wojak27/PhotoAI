@@ -1,7 +1,7 @@
 import InspirationInstructionModal from '@components/modals/instruction_modal'
 import { ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { addItemToCart, createCart, fetchCartItems } from '@redux/reducers/cart.slice'
 import _ from 'lodash'
 import {
@@ -674,13 +674,11 @@ export const onRequiredSectionChanged = async (section: string, value: boolean) 
 
 export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const getState: Function = store.getState
-  const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
   await onSaveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
-  dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
   axios
     .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + "/" + editorState.projectID + '?aspectRatio=' +
       canvasAspectRatio)
@@ -800,6 +798,11 @@ export const onShowInspirationModal = async (
 export const onShowAddToCartModal = async () => {
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: true })
+}
+
+export const onShowEmailReminderModal = async () => {
+  const dispatch = store.dispatch
+  dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
 }
 
 export const onCreateProjectId = async (): Promise<string> => {

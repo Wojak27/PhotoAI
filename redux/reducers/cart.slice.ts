@@ -121,10 +121,6 @@ export const removeItemFromCart = async (itemId: any) => {
   const dispatch = store.dispatch
   const formData = new FormData()
   formData.append('itemId', itemId)
-  const response = await axios.delete(
-    BACKEND_PATH.DELETE_CART + "/" + getState().cart.cartID,
-    { data: formData }
-  )
   dispatch({ type: ACTIONS_CART.CLEAR_CART })
 }
 
@@ -133,9 +129,6 @@ export const clearCart = async () => {
   // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  await axios.delete('/backend/delete_cart', {
-    data: { items: getState().cart },
-  })
   dispatch({ type: ACTIONS_CART.CLEAR_CART })
 }
 

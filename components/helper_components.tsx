@@ -29,7 +29,7 @@ export function EditorProperitesList(
   editorFirebaseState: any
 ) {
   let items: any = []
-  const isInspirationCreatorAndAdmin = pageType === EDITOR_MODES.INSPIRATION_CREATOR && !!session
+  if (!editorFirebaseState) return
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
     if (key === 'last_modified') continue
     if (key === 'thumbnail') continue

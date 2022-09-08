@@ -8,26 +8,23 @@ import { EditorProps, EditorStateType, FirebaseStateType, FIREBASE_BACKGROUND_TY
 import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { AddToCartModal, EmailReminderModal } from 'modals/userEditorModals'
+import { AddToCartModal, EmailReminderModal, ShareModal } from '@components/modals/userEditorModals'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
   const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
-  const firebaseState: FirebaseStateType | null = editorState.FIREBASE_STATE;
-  if (!firebaseState) return (
-    <div>Loading</div>
-  )
-  const firebaseStylesState: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState.style;
-  if (!firebaseStylesState) return <>Loading</>
+
   const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
-  const showEmailReminderModal: boolean = useSelector((state: any) => state.editor.pageState.showEmailReminderModal)
+  const showEmailModal: boolean = useSelector((state: any) => state.editor.pageState.showEmailModal)
+  const showShareModal: boolean = useSelector((state: any) => state.editor.pageState.showShareModal)
 
   return (
     <div style={{ paddingTop: '80px' }}>
       <EditorPage {...props} />
       <AddToCartModal showAddToCartModal={showAddToCartModal} editorState={editorState} />
-      <EmailReminderModal showEmailReminderModal={showEmailReminderModal} />
+      <EmailReminderModal showEmailReminderModal={showEmailModal} />
+      <ShareModal showShareModal={showShareModal} />
     </div >
   )
 }
