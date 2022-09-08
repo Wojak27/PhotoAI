@@ -1,0 +1,20 @@
+# Models should be stored somwhere else
+*.pb
+*.pt
+
+test_output/*
+*.png
+modelapi/__pycache__/
+models/*
+__pycache__/
+*.log
+firebase_backend/*.log
+*.jpg
+*.jpeg
+firebase_backend/my-local-*
+firebase_backend/firebase-export*
+
+node_modules/
+package-lock.json
+firebase_backend/package-lock.json
+firebase_backend/node_modules/

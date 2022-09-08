@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: basic-ingress
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: "web-static-ip"
+    networking.gke.io/managed-certificates: managed-cert
+    kubernetes.io/ingress.class: "gce"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "120"
+spec:
+  defaultBackend:
+    service:
+      name: photo-ai-backend-c-external
+      port:
+        number: 5000
+  rules:
+  - host: artsifai.com
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: photo-ai-backend-c-external
+            port:
+              number: 5000
+  - host: artsifai.se
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: photo-ai-backend-c-external
+            port:
+              number: 5000

@@ -1,0 +1,35 @@
+# This Deployment manifest defines:
+# - single-replica deployment of the container image, with label "app: python-hello-world"
+# - Pod exposes port 8080
+# - specify PORT environment variable to the container process
+# Syntax reference https://kubernetes.io/docs/concepts/configuration/overview/
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photo-ai-backend-c
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: photo-ai-backend-c
+  template:
+    metadata:
+      labels:
+        app: photo-ai-backend-c
+    spec:
+      containers:
+      - name: server
+        image: europe-west4-docker.pkg.dev/artsifai-prod/artsifai-prod-images/photo_ai_backend:v0.3.1
+        # resources:
+        #   limits:
+        #     memory: 2048Mi
+        #     cpu: 200m
+        ports:
+        - containerPort: 5000
+        env:
+        - name: PORT
+          value: "5000"
+        readinessProbe:
+          tcpSocket:
+            port: 5000
+          initialDelaySeconds: 5

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+   name: ai-triton-gpu
+   labels:
+     app: ai-triton-gpu
+spec:
+   replicas: 1
+   selector:
+     matchLabels:
+       app: ai-triton-gpu
+   template:
+     metadata:
+       labels:
+         app: ai-triton-gpu
+     spec:
+       containers:
+         - name: ai-triton-gpu
+           ports:
+           - containerPort: 8000
+             name: http-triton
+           - containerPort: 8001
+             name: grpc-triton
+           - containerPort: 8002
+             name: metrics-triton
+           image: "nvcr.io/nvidia/tritonserver:22.03-py3"
+          #  resources:
+            #  limits:
+            #    memory: 2048Mi
+            #    cpu: 1000m
+           resources:
+            limits:
+              nvidia.com/gpu: 1 # requesting 1 GPU
+           command: ["/bin/sh"]
+           args: ["-c","/opt/tritonserver/bin/tritonserver --exit-timeout-secs=120  --model-repository=gs://artsifai-triton-models  --grpc-keepalive-timeout 60000 --allow-gpu-metrics=false --strict-model-config=false --log-error=true --log-verbose=5  --backend-config=tensorflow,version=2 --backend-config=pytorch,PYTORCH_NO_CUDA_MEMORY_CACHING=1 --backend-config=pytorch,PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:5 --backend-config=pytorch,CUDA_LAUNCH_BLOCKING=1 --backend-config=pytorch,torch.backends.cuda.cufft_plan_cache.max_size=10"]
+
+            #--model-repository=gs://artsifai-prod-models 

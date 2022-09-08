@@ -1,0 +1,142 @@
+const cors = require("cors")({ origin: true });
+const express = require("express");
+const app = express();
+const { v4: uuidv4 } = require("uuid");
+import { validateFirebaseIdToken } from "./helper_functions/expressMiddleware";
+import {
+  ADMIN_BACKEND_PATHS,
+  BACKEND_PATH,
+} from "./constants/routes_backend";
+import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail } from "./REST/email_api";
+import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
+import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestGoToCheckout, RestSetEmailReminder, RestCreatePDFFromID, RestGetCartUserProjectThumbnail } from "./REST/cart_api";
+import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
+import { RestAddTranslation } from "./REST/translation_api";
+
+// For cors
+app.use(cors);
+app.use(validateFirebaseIdToken);
+const logPath = async (req: any, res: any, next: any) => {
+  console.info("Requested path: ", req.path);
+  next();
+};
+app.use(logPath);
+// For parsing json
+app.use(express.json());
+
+//test functionm
+app.get(BACKEND_PATH.HELLO_WORLD, (req: any, res: any) => {
+  res.send("Hello from Firebase!");
+});
+
+//test functionm
+app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
+  res.send("Hello from Firebase! You've been authenticated!");
+});
+// ************************************************** EDITOR - USER **************************************************
+
+app.post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, RestUploadImage);
+
+// Delete project and its files given id
+app.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID', RestDeleteProjectFromID);
+
+app.post(`${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`, RestUpdateProject);
+app.post(`${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`, RestCloneProjectFromID);
+
+
+// DEPRECATED
+app.get(BACKEND_PATH.CREATE_PROJECT_ID, async (req: any, res: any) => { const projectID = uuidv4(); res.status(200).send({ id: projectID + "_bg" }); });
+
+app.get(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
+app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
+
+
+// Create style
+app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, RestCreateStyle);
+
+// Update style
+app.post(`${ADMIN_BACKEND_PATHS.UPDATE_STYLE_NAME}/:id`, RestUpdateStyle);
+
+// delete style
+app.delete(`${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`, RestDeleteStyle);
+// app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);
+
+
+
+// *********************************************************** EDITOR - ADMIN PANEL ***********************************************************
+
+// Create temporary inspiration
+app.get(ADMIN_BACKEND_PATHS.CREATE_INSPIRATION_ID, RestCreateTemporaryInspiration);
+
+// Create final inspiration
+app.post(`${ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION}/:projectID`, RestCreateFinalInspiration);
+
+app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
+
+// Update inspiration
+app.post(`${ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION}/:projectID`, RestUpdateInspiration);
+
+// Delete project and its files given id
+app.delete(ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/:projectID', RestDeleteFinalInspiration);
+
+app.post(ADMIN_BACKEND_PATHS.EDIT_FINAL_INSPIRATION + '/:projectID', RestEditFinalInspiration)
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_FROM_EXISTING_INSPIRATION + '/:projectID', RestSaveFromExistingInspiration)
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID', RestSaveEditedFinalInspiration)
+
+// ****************************************** CART ******************************************
+
+// add to cart
+app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, RestAddItemToCart);
+
+// create cart and add items
+app.post(BACKEND_PATH.CREATE_CART, RestCreateCartAndAddItems);
+
+//delete cart
+app.delete(`${BACKEND_PATH.DELETE_CART}/:uid`, RestDeleteCart);
+
+// delete item from cart
+app.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/:uid`, RestDeleteItemFromCart);
+
+// Get items from cart
+app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, RestGetItemsFromCart);
+
+app.post(`${BACKEND_PATH.CHECKOUT}/:uid`, RestGoToCheckout);
+
+app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjectThumbnail);
+
+app.post(BACKEND_PATH.SET_REMINDER, RestSetEmailReminder);
+
+// ******************************************** ORDER ********************************************
+
+// create order
+app.post(BACKEND_PATH.CREATE_ORDER, RestCreateOrder);
+app.post(`${BACKEND_PATH.CREATE_PDF}/:editorSettingsID`, RestCreatePDFFromID)
+
+
+// ******************************************** ADMIN PANEL ********************************************
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT, RestSaveLandingPageDraft);
+
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC, RestSaveLandingPagePublic);
+
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_PAGE_DRAFT, RestSaveGalleryPageDraft)
+
+app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_PAGE_PUBLIC, RestSaveGalleryPagePublic)
+
+app.post(ADMIN_BACKEND_PATHS.ADD_TRANSLATION, RestAddTranslation)
+
+
+app.post(ADMIN_BACKEND_PATHS.SEND_EMAIL, RestSendEmail);
+app.get(ADMIN_BACKEND_PATHS.GET_EMAILS + '/:page', RestGetAllEmail)
+
+app.delete(ADMIN_BACKEND_PATHS.DELETE_EMAIL + '/:id', RestDeleteEmail)
+app.post(ADMIN_BACKEND_PATHS.RESEND_EMAIL + '/:id', RestResendEmail)
+
+
+
+export default app;
+

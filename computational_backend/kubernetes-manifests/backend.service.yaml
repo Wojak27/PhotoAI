@@ -1,0 +1,19 @@
+# This Service manifest defines:
+# - a load balancer for pods matching label "app: photo_ai_backend_c"
+# - exposing the application to the public Internet (type:LoadBalancer)
+# - routes port 5000 of the load balancer to the port 5000 of the Pods.
+# Syntax reference https://kubernetes.io/docs/concepts/configuration/overview/
+apiVersion: v1
+kind: Service
+metadata:
+  name: photo-ai-backend-c-external
+  namespace: default
+spec:
+  # type: LoadBalancer # Exposes the service to the internet
+  type: NodePort # When you create a Service of type NodePort with this command, GKE makes your Service available on a randomly selected high port number (e.g. 32640) on all the nodes in your cluster. https://cloud.google.com/kubernetes-engine/docs/tutorials/http-balancer#:~:text=(Optional)%20Configuring%20a%20static%20IP%20address,-When%20you%20expose&text=By%20default%2C%20GKE%20allocates%20ephemeral,a%20static%20external%20IP%20address.
+  selector:
+    app: photo-ai-backend-c
+  ports:
+  - port: 5000
+    protocol: TCP
+    targetPort: 5000

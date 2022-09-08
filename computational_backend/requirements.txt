@@ -1,0 +1,23 @@
+numpy==1.22.2
+grpcio==1.44.0
+imageio
+moviepy
+Flask==2.0.3
+opencv-python==4.5.5.64
+opencv-contrib-python
+requests[security]
+ptvsd==4.3.2 # Required for debugging.
+cryptography
+scikit-image==0.19.2
+pyOpenSSL
+tritonclient[all]
+google-cloud-firestore==2.3.4
+python-dotenv==0.19.2
+google-cloud-datastore
+gapic-google-cloud-datastore-v1
+google-cloud-ndb
+firebase-admin
+gunicorn
+flask-cors
+Pillow >= 9.0
+jwt==1.3.1

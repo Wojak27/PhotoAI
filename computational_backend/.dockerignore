@@ -1,0 +1,9 @@
+firebase_backend/
+*.jpg
+*.png
+*.jpeg
+*.PNG
+*.JPG
+*.JPEG
+**/__pycache__/**
+*.pyc

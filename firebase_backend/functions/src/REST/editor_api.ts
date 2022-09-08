@@ -1,0 +1,322 @@
+import { FIREBASE_STORAGE, FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
+import { cloneEditorSettings, createNewProject, saveAsFinalInspiration, updateFinalInspiration, updateFirebaseProject } from "../helper_functions/editorSettings";
+const admin = require("firebase-admin");
+const formidable = require("formidable-serverless");
+const { v4: uuidv4 } = require("uuid");
+import { Firestore } from "@google-cloud/firestore";
+import { deleteProjectFromID } from "../helper_functions/projects";
+import { renderScreenshotFromID, renderPDFFromID } from "../helper_functions/inspirationCreation";
+import { copyDocumentToCollection, deleteDocumentFromCollection } from "../misc/firebase_db";
+import StorageManagerHelper from "../misc/firebase_storage";
+
+export const RestUploadImage = (req: any, res: any) => {
+  console.log("Upload image");
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    const file = files.image;
+    if (err || !file) {
+      res.status(500).send(err);
+      return;
+    }
+    console.log("projectID: " + fields.projectID);
+    const projectID = fields.projectID;
+    if (err || !projectID) {
+      res.status(500).send(err);
+      return;
+    }
+    const db = admin.firestore();
+    console.log("projectID.split: ", projectID.split("_")[0]);
+    let id = "";
+    if (projectID.split("_")[1] === "bg") {
+      console.log("Creating user project");
+      const res: any = await createNewProject(projectID, db);
+      id = res.id;
+      console.log("Project created for id: ", id);
+    } else {
+      const res: any = await createNewProject(projectID, db, true)
+      id = res.id;
+      console.log("Project created for id: ", id);
+    }
+    const output = file.path;
+    const filename = uuidv4();
+    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+    const params = JSON.parse(fields.params)
+    console.log("mode", params.mode)
+    let destination = params.mode === "bg" ? FIREBASE_STORAGE.USER_PROJECTS : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+    destination += "/"
+
+    const options = {
+      destination:
+        destination + projectID + "/" + filename,
+      contentType: "image/jpeg", //file.path
+      public: true,
+    };
+    console.log("Uploading file to bucket");
+    //upload image
+    let up = await bucket
+      .upload(output, options)
+      .catch((error: any) => res.status(500).send(error));
+    await bucket.file(destination + projectID + "/" + filename).setMetadata({
+      temporaryHold: false,
+    });
+    // console.log(up[0].metadata.selfLink); //get link
+    await res.status(200).send({ resurl: up[0].metadata.mediaLink });
+  });
+}
+
+
+export const RestDeleteProjectFromID = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  console.log("Params:", req.params)
+  console.log("Delete project");
+  const form = new formidable.IncomingForm();
+  const db: Firestore = admin.firestore();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    console.log("ProjectId:", projectID)
+    if (err || !projectID) {
+      res.status(500).send(err);
+      return;
+    }
+    deleteProjectFromID(projectID, db)
+      .then(() => {
+        res.status(200).send("Project deleted");
+      })
+      .catch((error: any) => res.status(500).send(error));
+  });
+}
+
+
+export const RestCloneProjectFromID = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  const isAdminInspiration = projectID.includes("_inspiration") ? true : false;
+  const isValid = projectID.includes("_bg") ? true : projectID.includes("_inspiration") ? true : false;
+  if (!projectID || !isValid) {
+    res.status(500).send("Project id is not valid or not provided valid: " + isValid + " projectID exists: " + !!projectID);
+  }
+  try {
+    const clonedProjectID: string = await cloneEditorSettings(isAdminInspiration ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION : FIRESTORE_COLLECTION.USER_PROJECTS, projectID, isAdminInspiration ? "_inspiration" : "_bg")
+    res.status(200).send({ clonedProjectID: clonedProjectID });
+  } catch (err: any) {
+    res.status(500).send(err);
+  }
+}
+
+export const RestUpdateProject = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  const db = admin.firestore();
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    updateFirebaseProject(projectID, fields, db)
+      .then((response: any) => {
+        res.status(200).send(response);
+      })
+      .catch((error: any) => res.status(500).send(error));
+  });
+}
+
+export const RestGetUserProjectThumbnail = async (req: any, res: any) => {
+  const editorSettingsID = req.params.uid;
+  console.log("Get inspiration thumbnail", editorSettingsID);
+  const response = await renderScreenshotFromID(editorSettingsID);
+  if (response) {
+    // returns {resurl: "url"}
+    res.status(200).send(response);
+  }
+  res.status(500).send("Error creating a thumbnail");
+}
+
+export const RestGetUserProjectPDF = async (req: any, res: any) => {
+  const editorSettingsID = req.params.uid;
+  console.log("Get inspiration PDF", editorSettingsID);
+  const response = await renderPDFFromID(editorSettingsID, true);
+  if (response) {
+    // returns {resurl: "url"}
+    res.status(200).send(response);
+  }
+  res.status(500).send("Error creating a thumbnail");
+}
+
+export const RestCreateTemporaryInspiration = async (req: any, res: any) => {
+  console.log("create inspiration");
+  const projectID = uuidv4();
+  res.status(200).send({ id: projectID + "_inspiration" });
+
+}
+
+export const RestCreateFinalInspiration = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  const db = admin.firestore();
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    saveAsFinalInspiration(projectID, fields, db)
+      .then((response: any) => {
+        res.status(200).send(response);
+      })
+      .catch((error: any) => res.status(500).send(error));
+  });
+}
+
+export const RestGetUserInspirationThumbnail = async (req: any, res: any) => {
+  req.isUser = true;
+  RestGetInspirationThumbnail(req, res);
+}
+
+export const RestGetInspirationThumbnail = async (req: any, res: any) => {
+  const editorSettingsID = req.params.uid;
+  const aspectRatio = parseFloat(req.query.aspectRatio) || 1;
+  console.log("Get query params", req.query, aspectRatio);
+  console.log("Get inspiration thumbnail", editorSettingsID);
+  const isAdminInspiration = req.isUser ? false : true;
+  const response = await renderScreenshotFromID(
+    editorSettingsID,
+    isAdminInspiration,
+    aspectRatio
+  );
+  console.log("Get inspiration thumbnail response", response);
+  if (response) {
+    // returns {resurl: "url"}
+    res.status(200).send(response);
+  }
+  res.status(500).send("Error creating a thumbnail");
+}
+
+export const RestUpdateInspiration = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  const db = admin.firestore();
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    updateFirebaseProject(projectID, fields, db, true)
+      .then((response: any) => {
+        res.status(200).send(response);
+      })
+      .catch((error: any) => res.status(500).send(error));
+  });
+}
+
+export const RestDeleteFinalInspiration = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  console.log("Params:", req.params)
+  console.log("Delete project");
+  const db: Firestore = admin.firestore();
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    console.log("ProjectId:", projectID)
+    if (err || !projectID) {
+      res.status(500).send(err);
+      return;
+    }
+    deleteProjectFromID(projectID, db, true)
+      .then(() => {
+        res.status(200).send("Project deleted");
+      })
+      .catch((error: any) => res.status(500).send(error));
+  });
+}
+
+export const RestCreateStyle = async (req: any, res: any) => {
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    const file = files.image;
+    if (err || !file) {
+      res.status(500).send(err);
+      return;
+    }
+    const styleID = fields.styleID
+    const styleName = fields.styleName
+    if (err || !styleID || !styleName) {
+      res.status(500).send(err);
+      return;
+    }
+
+    const output = file.path;
+    const filename = uuidv4();
+    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+    let destination = FIREBASE_STORAGE.ADMIN_STYLES
+    destination += "/"
+
+    const options = {
+      destination:
+        destination + styleID + "/" + filename,
+      contentType: "image/jpeg", //file.path
+      public: true,
+    };
+    console.log("Uploading file to bucket:", destination);
+    //upload image
+    let up = await bucket
+      .upload(output, options)
+      .catch((error: any) => res.status(500).send(error));
+    await bucket.file(destination + styleID + "/" + filename).setMetadata({
+      temporaryHold: false,
+    });
+    const db = admin.firestore();
+    await db
+      .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+      .doc(styleID)
+      .set({ styleID: styleID, styleName: styleName, image: up[0].metadata.mediaLink })
+    res.status(200).send({ resurl: up[0].metadata.mediaLink });
+  });
+}
+
+export const RestUpdateStyle = async (req: any, res: any) => {
+  return res.status(200).send({
+    message: "update style",
+  });
+}
+export const RestDeleteStyle = async (req: any, res: any) => {
+
+  const styleID: string = req.params.id;
+  const db = admin.firestore();
+  await deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION, styleID, db)
+  return res.status(200).send({
+    message: "delete style",
+  });
+}
+
+export const RestEditFinalInspiration = async (req: any, res: any) => {
+
+  const projectID = req.params.projectID;
+  const db = admin.firestore();
+  // Copy inspiration from final inpsiration table to tmp table
+  // Use the same id as the original
+  // No data needed, just the projectID
+  await copyDocumentToCollection(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION, FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION, projectID, db)
+  return res.status(200).send({
+    message: "Copy collection",
+  });
+
+}
+
+export const RestSaveFromExistingInspiration = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  // Create a new projectID and copy the files from existing inspiration to the new folder
+  // Create a name for the new final inspiration
+  const newProjectID = uuidv4();
+  // Save the current parameters as a new inspiration without influencing the one you started with. Use formiddable
+  const db: Firestore = admin.firestore();
+  const storageManager = new StorageManagerHelper()
+  storageManager.copyFilesInFolder(FIREBASE_STORAGE.ADMIN_INSPIRATIONS + `/${projectID}`, FIREBASE_STORAGE.ADMIN_INSPIRATIONS + `/${newProjectID}`)
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    // Replace the projectID with the new one in the project settings
+    // Since editor settings is a string before parsing to JSON this should work
+    const newProjectSettings = JSON.parse(fields.editorSettings.replace(projectID, newProjectID));
+
+    const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+    await db.doc(url + "/" + newProjectID).set(newProjectSettings)
+
+    return res.status(200).send({ id: newProjectID });
+  });
+  // Use the parameters send with the request
+}
+
+export const RestSaveEditedFinalInspiration = async (req: any, res: any) => {
+  const projectID = req.params.projectID;
+  const db: Firestore = admin.firestore();
+  // Save the edited final inspiration to the same table as the original one
+  // Delete the data from the original table
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    await updateFinalInspiration(projectID, fields, db)
+    res.status(200).send({ id: projectID })
+  })
+}

@@ -1,0 +1,330 @@
+from xmlrpc.client import Boolean
+from flask import Flask, jsonify, Response, request
+from util.util import *
+from util.config import *
+import numpy as np
+from functools import partial
+import cv2
+import os
+import modelapi.AIM_triton_call as aim
+import modelapi.FST_triton_call as fst
+import modelapi.Deeplab_triton_call as deeplab
+from datetime import datetime
+import uuid
+import json
+import logging
+from flask_cors import CORS,cross_origin
+from firebase_admin import credentials, firestore, initialize_app, storage
+from PIL import Image
+from image_upscaling import use_upscaling_x4, use_upscaling_x8, Model
+from util.helper_functions import HelperFunctions
+from modelapi.FST_triton_call import resize_img
+from util.consts import *
+from flask import send_file
+from util.middleware import middleware
+logging.getLogger('flask_cors').level = logging.DEBUG
+# from google.cloud.firestore_v1.gapic import firestore_client
+# from google.cloud.firestore_v1.gapic.transports import firestore_grpc_transport
+from util.constants import *
+
+
+try:
+    is_debug = os.environ['DEBUG']
+except:
+    is_debug = False
+
+try:
+    URL = os.environ['URL']
+except:
+    URL = False
+
+print("Is debug: ", is_debug)
+
+logging.info("#################################### Is debug #################################### {}".format(is_debug))
+cred = credentials.Certificate(firebase_credentials_file_path)
+initialize_app(cred, {
+    'storageBucket': storageBucketName,
+})
+db = firestore.client()
+bucket = storage.bucket()
+
+
+app = Flask(__name__)
+
+# calling our middleware
+# app.wsgi_app = middleware(app.wsgi_app, app)
+
+logging.basicConfig(level=logging.INFO)
+
+# To enable logging for flask-cors,
+logging.getLogger('flask_cors').level = logging.DEBUG
+
+# CORS(app, resources={r".*": {"origins": "*"}})
+CORS(app)
+
+# url = "ai-triton:8001" # for kubernetes testing
+url = "localhost:8001"
+if is_debug:
+    url = "localhost:8001" # for local testing
+
+if URL:
+    url = URL
+
+styleList = [
+    "candy", 
+    "deeplab",
+    "ben_giles",
+    "color_spiral",
+    "color_spiral2", 
+    "feathers", 
+    "color_splash",
+    "blue1",
+    "flower1",
+    "abstract1",
+    'food1',
+    'kidensky',
+    'la_muse',
+    "mosaic_100", 
+    "rain_princess",
+    "scream", 
+    "sketch3", 
+    "style12_1",
+    "style12_jpg",
+    'style12',
+    'style11',
+    'style1',
+    'spiral',
+    "style12jpg",
+    "style1_1",
+    "style5",
+    "style8_noborder",
+    ]
+MAX_IMAGE_SIZE = 1536 #px
+
+@app.route('/', methods=['GET'])
+def hello():
+    return 'Hello World!'
+
+def get_image_from_string(file):
+    logging.info("iMAGE type: {}".format(type(file)))
+    npimg = np.frombuffer(file, np.uint8)
+    image = cv2.imdecode(npimg,cv2.IMREAD_COLOR)
+    return image
+
+def segmentateImage(image, params):
+    app.logger.info("Segmentate image")
+    rotated = False
+    # check if image is vertical and rotate if needed
+    if(params.get("segmentation") == 'aim' or params.get("style") == 'aim_v2'):
+        if (image.shape[0] > image.shape[1]):
+            image = cv2.transpose(image)
+            rotated = True
+        seg = aim.run_inference(image, newURL=url,mode="HYBRID")
+    elif(params.get("segmentation") == "deeplab" or params.get("style") == "deeplab"):
+        app.logger.info("DEEPLAB")
+        # Deeplab
+        seg = deeplab.run_inference(image, url=url, app=app)
+        # Max value in 2d array
+        app.logger.info("Final max: {} min: {}".format(np.max(seg), np.min(seg)))
+    elif(params.get("segmentation") == "per"):
+        # person segmentation
+        logging.info("Not implemented")
+    elif(params.get("segmentation") == "all"):
+        # all segmentation
+        logging.info("Not implemented")
+    else:
+        return None
+    # if image has been rotated, rotate back
+    if (rotated):
+        seg = cv2.transpose(seg)
+    return seg
+
+
+def styleImage(image, params):
+    if(params.get("style") in styleList):
+        return fst.run_inference(image, url=url, model_name = params.get("style"), max_size=MAX_IMAGE_SIZE)
+    else:
+        return None
+
+
+def process_image(image, params):
+    app.logger.info("Process image")
+    mask = None
+    style = None
+    if (params.get("segmentation")):
+        mask = segmentateImage(image, params)
+    elif (params.get("style")):
+        style = styleImage(image, params)
+    app.logger.info("mask {} style {}".format(type(mask), type(style)))
+    return [mask, style]
+
+@app.route('/create_style_thumbnail', methods=['POST'])
+def create_style_thumbnail():
+    if(request.files.get('image') is None):
+        return "No image file specified", 400
+    image = get_image_from_string(request.files.get('image').read())
+    app.logger.info("Image shape: {}".format(image.shape), type(image))
+    params = {
+        "style": request.form.get("style"),
+        "width": 400,
+        "height": 400,
+    }
+    app.logger.info("Params: {}".format(params))
+    if (params.get("style")):
+        if (params.get("style") == "deeplab"):
+            style = segmentateImage(image, params)
+        else:
+            style = styleImage(image, params)
+        if (style is not None):
+            if request.form.get("style") == "deeplab":
+                style = style*255
+                style = style.astype('float32')
+            app.logger.info("Style shape: {}".format(style.shape))
+            style = cv2.resize(style, (params.get("width"), params.get("height")))
+            style = cv2.fastNlMeansDenoisingColored(np.array(style, dtype=np.uint8),None,10,10,7,31) # remove noise
+            image = cv2.resize(image, (params.get("width"), params.get("height")))
+            HelperFunctions().convert_to_original_colors(image.copy(), style.copy(), app)
+            filename = str(uuid.uuid4()) + ".jpg"
+            cv2.imwrite(filename, style)
+            app.logger.info("Saved style image to {}".format(filename))
+            return send_file(filename, mimetype='image/gif')
+        else:
+            return Response(None, mimetype='image/jpeg')
+    else:
+        return Response(None, mimetype='image/jpeg')
+
+
+@app.route("/predict", methods=['GET','POST'])
+def perform_inference():
+    logging.info("#################################### Inference ####################################")
+    if(request.files.get('image') is None):
+        return "No image file specified", 400
+    try:
+        data = request.form
+        app.logger.info("Received request with params: {}".format(data))
+    except:
+        return "Invalid request", 400
+    
+    if data is None:
+        return "No json data specified", 400
+    if(data.get('params') is None):
+        return "No parameters specified", 400
+    if(data.get('projectID') is None):
+        return "No projectID specified", 400
+    if(data.get('img_name')):
+        # Create a function to see if we have segmentation and style images
+        # in local storage and if no, check firestorage and if there is nothing, run the inference
+        # and save the result to local storage
+        img_name = data.get('img_name')
+    else:
+        img_name = str(uuid.uuid1())
+    projectID = data.get('projectID')
+    params = data.get('params')
+    params = json.loads(params)
+    image = get_image_from_string(request.files.get('image').read())
+    mode = params.get("mode")
+    app.logger.info("Image shape: {}".format(image.shape))
+    app.logger.info("Image mode: {}".format(mode))
+    app.logger.info("Params: {}".format(params))
+    [seg_mask, styled] = process_image(image, params)
+    # save images localy
+    if(seg_mask is not None):
+        vectorPath = None
+        seg_path = "{}_seg_{}.png".format(img_name, params.get("segmentation"))
+        seg_path_full = "nothumb_{}_seg_{}.png".format(img_name, params.get("segmentation"))
+        # cv2.imwrite(seg_path, seg_mask, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+        # Save the image with the alpha mask
+        if is_debug:
+            app.logger.info("Max value mask: {}, Min value mask: {}".format(np.amax(seg_mask), np.amin(seg_mask)))
+            app.logger.info("Shape: {}".format(seg_mask.shape))
+        if params.get("segmentation") == "deeplab":
+            seg_mask_full, vectorPath = deeplab.post_process(seg_mask, app=app)
+            app.logger.info("MAX value mask full: {}, Min value mask full: {}".format(np.amax(seg_mask_full), np.amin(seg_mask_full)))
+            seg_mask = resize_img(seg_mask_full, 700)
+        app.logger.info("Saving segmentation mask to {}".format(seg_mask.shape))
+        img_save = Image.fromarray(seg_mask.astype(np.uint8))
+        mask = Image.fromarray(seg_mask.astype(np.uint8))
+        img_save.putalpha(mask)
+        img_save.save(seg_path)
+        resurl = HelperFunctions().upload_file_to_firestorage(seg_path, bucket,projectID=projectID, app=app, mode=mode)
+        if(vectorPath):
+            svgurl = HelperFunctions().upload_file_to_firestorage(vectorPath, bucket,projectID=projectID, app=app, mode=mode)
+        res = {
+            "resurl": resurl,
+        }
+        if(svgurl):
+            res["svgurl"] = svgurl
+        res = jsonify(res)
+        @res.call_on_close
+        def on_close():
+            if(seg_mask_full):
+                img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
+                mask = Image.fromarray(seg_mask_full.astype(np.uint8))
+                img_save.putalpha(mask)
+                img_save.save(seg_path_full)
+                HelperFunctions().upload_file_to_firestorage(seg_mask_full, bucket, projectID, app, mode=mode)
+                os.remove(seg_path_full)
+                os.remove(seg_path)
+        return res
+    elif(styled is not None):
+        app.logger.info("Styled shape: {}".format(styled.shape))
+        styled_path = "nothumb_{}_styled_{}.png".format(img_name, params.get("style")) # What is sent to print
+        styled_path_crypt = HelperFunctions().encryptValue(styled_path)+".png"
+        styled_path_thumb = "thumb_{}_styled_{}.png".format(img_name, params.get("style")) # What user sees in the browser
+        app.logger.info("Image before path: {}".format(image.shape))
+        app.logger.info("Stylized before path: {}".format(styled.shape))
+        styled_orig = HelperFunctions().convert_to_original_colors(image.copy(), styled.copy(), app)
+        if(type(styled_orig) == Boolean):
+            return "Could not convert to original colors", 400
+        
+        # styled_upscale_x4 = use_upscaling_x4(styled, Model.ESPCN)
+        # styled_thumb = resize_img(styled_upscale_x4, 700)
+        
+        styled_thumb = resize_img(styled, 700)
+        if(type(styled_orig) != Boolean):
+            # Test a different method of upscaling
+            # If we have original colors, save the styled image
+            styled_path_orig = "nothumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What is sent to print
+            styled_path_orig_crypt = HelperFunctions().encryptValue(styled_path_orig)
+            styled_path_orig_thumb = "thumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What user sees in the browser
+            # styled_orig_upscale_x4 = use_upscaling_x4(styled_orig, Model.ESPCN)
+            # styled_orig_thumb = resize_img(styled_orig_upscale_x4, 700)
+            # cv2.imwrite(styled_path_orig, styled_orig_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            cv2.imwrite(styled_path_orig, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            styled_orig_thumb = resize_img(styled_orig, 700)
+            cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            resurl_orig = HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)
+
+        # cv2.imwrite(styled_path, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        cv2.imwrite(styled_path, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        cv2.imwrite(styled_path_thumb, styled_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        app.logger.info("Image saved {}".format(styled_path))
+        resurl = HelperFunctions().upload_file_to_firestorage(styled_path_thumb, bucket, projectID, app, mode=mode)
+        app.logger.info("Image saved {}".format(styled_orig_thumb))
+        if params.get("original_colors") and type(styled_orig) != Boolean:
+            resurl = resurl_orig
+        else:
+            resurl = resurl
+        res = jsonify({
+            "resurl": resurl,
+        })
+        @res.call_on_close
+        def on_close():
+            HelperFunctions().upload_file_to_firestorage(styled_path, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
+            HelperFunctions().upload_file_to_firestorage(styled_path_orig, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
+            os.remove(styled_path) 
+            os.remove(styled_path_orig) 
+            os.remove(styled_path_thumb) 
+            os.remove(styled_path_orig_thumb) 
+
+        app.logger.info("Image {} uploaded to firestorage".format(styled_path))
+        app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))
+        # return the urls and 200 status code
+        return res
+    else:
+        return "Something went wrong", 500
+
+if __name__=="__main__":
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=is_debug, host='0.0.0.0', port=port)
