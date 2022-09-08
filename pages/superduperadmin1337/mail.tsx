@@ -1,4 +1,5 @@
 import Protected from "@components/admin/protected"
+import { ArtPlusIcon, ArtReloadIcon, ArtTrashIcon } from "@components/artsifai_design/artsifai_icons"
 import { ADMIN_BACKEND_PATH } from "@constants/routes"
 import { getFirebaseToken } from "@lib/firebase/firebaseConfig"
 import { useModalHooks } from "@providers/modal_provider"
@@ -9,9 +10,6 @@ import { FilterValue, SorterResult } from "antd/lib/table/interface"
 import axios from "axios"
 import { Params } from "next/dist/server/router"
 import { FC, useEffect, useState } from "react"
-import { TiPlusOutline } from "react-icons/ti"
-import { IoReloadOutline } from "react-icons/io5"
-import { BsFillTrashFill } from 'react-icons/bs'
 
 function Mail() {
 
@@ -70,8 +68,8 @@ function Mail() {
             key: 'action',
             render: (_: any, record: any) => (
                 <Space size="middle">
-                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }} onClick={() => onDeleteEmailModal(record)}><BsFillTrashFill color={"white"} size={20} /> &nbsp; Delete</Button>
-                    <Button color="blue" type="dashed" style={{ borderColor: "blue" }} onClick={() => onResendEmailModal(record)}><IoReloadOutline color={"blue"} size={20} />&nbsp; Resend</Button>
+                    <Button color="red" type="primary" style={{ backgroundColor: "red", borderColor: "red" }} onClick={() => onDeleteEmailModal(record)}><ArtTrashIcon color={"white"} size={20} /> &nbsp; Delete</Button>
+                    <Button color="blue" type="dashed" style={{ borderColor: "blue" }} onClick={() => onResendEmailModal(record)}><ArtReloadIcon color={"blue"} size={20} />&nbsp; Resend</Button>
                 </Space>
             ),
         },
@@ -266,7 +264,7 @@ function Mail() {
     return (
         <Protected>
             <Table columns={columns} dataSource={emailData} loading={loading} pagination={pagination} onChange={handleTableChange} />
-            <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal} />
+            <Button type="primary" icon={<ArtPlusIcon />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowNewEmailModal} />
         </Protected>
     )
 }

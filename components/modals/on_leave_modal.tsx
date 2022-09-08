@@ -3,7 +3,7 @@ import { useModalHooks } from '@providers/modal_provider'
 import { Spinner } from 'react-bootstrap'
 import { FooterCallbacksType } from '@/types/componentTypes'
 import { ModalHooksType } from '@redux/types'
-import { deleteCurrentProject } from '@redux/editor.thunk'
+import { onDeleteCurrentProject } from '@redux/editor.thunk'
 
 const showLeaveModal = (
   modalHooks: ModalHooksType,
@@ -30,7 +30,7 @@ const showLeaveModal = (
       <Button
         type="primary"
         onClick={() => {
-          deleteCurrentProject()
+          onDeleteCurrentProject()
           router.push(goToPath)
         }}
       >

@@ -1,8 +1,7 @@
 import { NextPage } from 'next'
 import { FC, useEffect, useState } from 'react'
-import { List } from 'antd'
 import { useSelector, useDispatch } from 'react-redux'
-import { FaTrashAlt, FaEdit, FaAngleRight, FaRegEdit } from 'react-icons/fa'
+
 import { useRouter } from 'next/router'
 import { Modal } from 'antd'
 import Image from "next/image";
@@ -14,11 +13,9 @@ import { removeItemFromCart, placeOrder, fetchCartItems } from '@redux/reducers/
 // Styles
 import styles from '@styles/Cart.module.scss'
 import { ROUTER_PATH } from '@constants/routes'
-import { MdNavigateNext } from 'react-icons/md'
-import { BiMinus } from 'react-icons/bi'
-import { BsPlusLg, BsTrashFill } from 'react-icons/bs'
 import Link from 'next/link'
 import { FlexRow } from '@components/helper_components'
+import { ArtAngleRightIcon, ArtEditIcon, ArtMinusIcon, ArtNavigateNextIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
 
 const Cart: NextPage = () => {
   const cartItems = useSelector((state: any) => state.cart.items)
@@ -118,7 +115,7 @@ const Cart: NextPage = () => {
                   display: "flex",
                   alignItems: "center",
                 }}>
-                  Go to checkout &nbsp;<MdNavigateNext size={30} />
+                  Go to checkout &nbsp;<ArtNavigateNextIcon size={30} />
                 </h5>
               </div>
             </div>
@@ -136,7 +133,7 @@ const Cart: NextPage = () => {
                   Close
                 </Button>
                 <Button onClick={handleDeleteItem} type="danger">
-                  <FaTrashAlt /> Delete
+                  <ArtTrashIcon /> Delete
                 </Button>
               </FlexRow>
             }
@@ -157,7 +154,7 @@ const Cart: NextPage = () => {
           <h3>
             <Link href={ROUTER_PATH.HOME}>
               <a>
-                <FaAngleRight />
+                <ArtAngleRightIcon />
                 &nbsp;
                 <span>Back to home</span>
               </a>
@@ -212,10 +209,10 @@ const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartIt
           </div>
         </div>
         <div className={styles.buttons}>
-          <Button type="danger" onClick={() => deleteItemModal(item)}><BsTrashFill /> Delete</Button>
+          <Button type="danger" onClick={() => deleteItemModal(item)}><ArtTrashIcon /> Delete</Button>
           <Button type="primary" onClick={() => router.push("edit/projectID=" + editorStateProjectID)} style={{
             width: "100%",
-          }}><FaRegEdit /> Edit</Button>
+          }}><ArtEditIcon /> Edit</Button>
         </div>
       </div>
     </div>
@@ -227,11 +224,11 @@ const Adder: FC<{ onUpdate?: () => void }> = ({ onUpdate }) => {
   return (
     <span className={styles.adderContainer}>
       <span className={styles.adderBtn}>
-        <BiMinus />
+        <ArtMinusIcon />
       </span>
       0
       <span className={styles.adderBtn}>
-        <BsPlusLg />
+        <ArtPlusIcon />
       </span>
     </span>
   )

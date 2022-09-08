@@ -16,18 +16,16 @@ import {
 import Search from 'antd/lib/input/Search'
 import { useEffect, useState } from 'react'
 import { FileUploader } from 'react-drag-drop-files'
-import { TiPlusOutline } from 'react-icons/ti'
 import axios from 'axios'
-import { getImageFromURL } from '@redux/editor.thunk'
+import { onGetOriginalImageFromURL } from '@redux/editor.thunk'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import { BsFillTrashFill } from 'react-icons/bs'
 import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
-import { FiEdit } from 'react-icons/fi'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
 import { EditorProperitesList } from '@components/helper_components'
 import { useSelector } from 'react-redux'
 import { Button as ArtButton } from "@artsifai/buttons"
 import { toast } from 'react-toastify'
+import { ArtEditIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
 
 const { Step } = Steps;
 const defaultSrc =
@@ -89,7 +87,7 @@ function style_list() {
     setIsLoading(true)
     setStyleID(style)
     const formData = new FormData()
-    const thumbnailImage = await getImageFromURL(cropData)
+    const thumbnailImage = await onGetOriginalImageFromURL(cropData)
     formData.append('image', thumbnailImage, thumbnailImage.name)
     formData.append('style', style)
     fetch(ADMIN_BACKEND_PATH.CREATE_STYLE_THUMBNAIL, {
@@ -521,10 +519,10 @@ function style_list() {
                   <span>STYLE ID: {style.styleID}</span>
                   <div style={{ display: "flex", gap: "10px" }}>
                     <Button type="default" onClick={() => onShowDeleteStyleModal(style)}>
-                      <BsFillTrashFill size={15} color="black" /> Delete style
+                      <ArtTrashIcon size={15} color="black" /> Delete style
                     </Button>
                     <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
-                      <FiEdit size={15} color="black" /> Rename
+                      <ArtEditIcon size={15} color="black" /> Rename
                     </Button>
                   </div>
                 </div>
@@ -536,7 +534,7 @@ function style_list() {
 
           }
 
-          <Button type="primary" icon={<TiPlusOutline />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowModal} />
+          <Button type="primary" icon={<ArtPlusIcon />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowModal} />
         </div>
         <div style={{ maxWidth: "400px", minWidth: "350px", height: "auto" }}>
 

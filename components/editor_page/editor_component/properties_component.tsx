@@ -1,48 +1,33 @@
 import { useState, FC, useEffect } from 'react'
-import { BsFillCartPlusFill, BsChevronRight, BsBack, BsFillGearFill, BsBag } from 'react-icons/bs'
-import {
-  FaAdjust,
-  FaBorderAll,
-  FaPaintBrush,
-  FaCat,
-  FaMagic,
-  FaInfo,
-} from 'react-icons/fa'
-import { AiFillQuestionCircle, AiFillSave, AiOutlineSave } from 'react-icons/ai'
-import { TiArrowRightThick } from 'react-icons/ti'
-import { MdTextFields, MdPhotoSizeSelectLarge, MdOutlineAddShoppingCart } from 'react-icons/md'
+
 
 // Local imports
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { AiOutlinePlusCircle, AiOutlineMinusCircle } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { EditorProperitesList } from '../../helper_components'
 import {
-  showInspirationModal,
-  dropOnChange,
+  onShowInspirationModal,
+  onDropdownChange,
   onDropdownSelectionChange,
-  saveUserStateToFirebase,
-  selectionOnClicked,
-  setFirebaseState,
-  createInspirationModal,
-  addToCart,
-  showAddToCartModal,
+  onSaveUserStateToFirebase,
+  onSelectionBoxClicked,
+  onSetLocalFirebaseState,
+  onCreateInspirationModal,
+  onAddToCart,
+  onShowAddToCartModal,
 } from '@redux/editor.thunk'
 import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
 import { useRouter } from 'next/router'
-import initColorModal from '@components/modals/color_picker_modal'
-import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
-import { FiPlus, FiShare2 } from 'react-icons/fi'
-import Div from '@components/layout'
+import { ArtAdjustIcon, ArtAngleRightIcon, ArtBackIcon, ArtBagIcon, ArtBorderIcon, ArtCatIcon, ArtMagicIcon, ArtPaintBrushIcon, ArtPhotoSizeSelectIcon, ArtQuestionIcon, ArtSaveIcon, ArtShareIcon, ArtTextIcon } from '@components/artsifai_design/artsifai_icons'
 
 const PropertiesComponent: FC<{}> = () => {
-  const [defaultOpen, setDefaultOpen] = useState<number>(0)
+  const defaultOpen: number = 0
   const session: any = useSelector((state: any) => state.editor.pageState.session)
   const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
   const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
@@ -58,7 +43,7 @@ const PropertiesComponent: FC<{}> = () => {
   )
   return (
     <>
-      <PropertiesMobileComponent
+      <AdaptivePropertiesComponent
         defaultOpen={defaultOpen}
         items={items}
         show={show}
@@ -67,33 +52,12 @@ const PropertiesComponent: FC<{}> = () => {
   )
 }
 
-const PropertiesDesktopComponent: React.FC<{
-  defaultOpen: number
-  items: Array<any>
-  show: boolean
-}> = ({ defaultOpen, items, show }) => {
-
-
-  return (
-    <div className={`${styles.propertiesContainer} ${show && styles.active}`}>
-      <div className={styles.listContainer}>
-        <ListHeader />
-        <ListBody items={items} />
-        <ListFooter />
-      </div>
-    </div>
-  )
-}
-
 const ListHeader: FC<{}> = () => {
-  const mode = useSelector((state: any) => state.editor.pageState.mode)
   const projectID = useSelector((state: any) => state.editor.editorState.projectID)
   const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const chosenEditor = useSelector(
     (state: any) => state.editor.editorState.chosenEditor.type
   )
-  const session = useSelector((state: any) => state.editor.pageState.session)
-  const isInspirationCreator = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   const dispatch = useDispatch()
 
@@ -104,26 +68,10 @@ const ListHeader: FC<{}> = () => {
     })
   return (
     <div className={`${styles.listHeaderContainer} `}>
-      {/* <div
-        className={`${styles.listHeader}  ${isInspirationCreator && styles.isInspirationCreator
-          }`}
-      >
-        <h1>
-          Customize your
-          {isInspirationCreator ? ' INSPIRATION' : ' style'}
-        </h1>
-        <p>ID: {projectID} </p>
-      </div> 
-      */}
       <div style={{
         display: 'flex',
         justifyContent: "flex-end",
       }}>
-        {/* <div className={`${styles.headerTabs} ${chosenEditor === "inspiration" ? styles.active : ""}`}
-            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: "inspiration" })}>
-            Inspiration
-            <span className={`${styles.border} ${chosenEditor === "inspiration" ? styles.active : ""}`}></span>
-          </div> */}
         <div className={`${styles.headerTabs} `}
           style={{
             paddingLeft: "15px",
@@ -131,8 +79,6 @@ const ListHeader: FC<{}> = () => {
             width: "100%",
             fontSize: "20px",
             marginRight: "15px",
-            // backgroundColor: "white",
-            // border: "1px solid blue",
             color: "grey",
             display: "flex",
             justifyContent: "center",
@@ -140,8 +86,7 @@ const ListHeader: FC<{}> = () => {
           onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
           Share
           &nbsp;
-          <FiShare2 size={25} />
-          {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
+          <ArtShareIcon size={25} />
         </div>
         <div className={`${styles.headerTabs} `}
           style={{
@@ -150,38 +95,24 @@ const ListHeader: FC<{}> = () => {
             width: "100%",
             fontSize: "20px",
             marginRight: "15px",
-            // backgroundColor: "white",
-            // border: "1px solid blue",
             color: "grey",
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => saveUserStateToFirebase(projectID, firebaseState).then(() => {
+          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
             showEmailSignupModal();
           })}>
           Save
           &nbsp;
-          <AiOutlineSave size={30} />
-          {/* <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span> */}
+          <ArtSaveIcon size={30} />
         </div>
-
-        {/* <div className={`${styles.headerTabs} `}
-            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
-            <FaInfo size={20} />
-            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
-          </div> */}
-        {/* <div className={`${styles.headerTabs} ${chosenEditor === "pro" ? styles.active : ""}`}
-            onClick={() => dispatch({ type: ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR, payload: chosenEditor === "pro" ? "inspiration" : "pro" })}>
-            <BsFillGearFill size={20} />
-            <span className={`${styles.border} ${chosenEditor === "pro" ? styles.active : ""}`}></span>
-          </div> */}
       </div>
 
     </div>
   )
 }
 
-const PropertiesMobileComponent: React.FC<{
+const AdaptivePropertiesComponent: React.FC<{
   defaultOpen: number
   items: Array<any>
   show: boolean
@@ -271,18 +202,18 @@ const ListFooter: React.FC<{}> = ({ }) => {
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    showInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
+    onShowInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
   }
 
   const onShowAddToCartModal: GenericPropsFunctionType = async () => {
-    showAddToCartModal()
+    onShowAddToCartModal()
   }
 
   const thumbnailURL = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
   )
   useEffect(() => {
-    createInspirationModal(router, modalHooks)
+    onCreateInspirationModal(router, modalHooks)
   }, [thumbnailURL])
 
   const session = useSelector((state: any) => state.editor.pageState.session)
@@ -307,7 +238,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         <AddToCartButton
           addToCart={onShowAddToCartModal}
           saveForLaterCallback={() => {
-            saveUserStateToFirebase(projectID, firebaseState).then(() => {
+            onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
               showEmailSignupModal();
             })
           }}
@@ -318,7 +249,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         mode === EDITOR_MODES.INSPIRATION_CREATOR && session && (
           <CreateInspirationButton
             seePreview={() => {
-              saveUserStateToFirebase(projectID, firebaseState).then(() => {
+              onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
               })
             }}
@@ -395,7 +326,7 @@ export const AddToCartIcon: FC<{ size?: number }> = ({ size }) => {
       height: "30px",
       width: "30px",
     }}>
-      <BsBag size={size || 30} style={{
+      <ArtBagIcon size={size || 30} style={{
         position: "absolute",
         top: "0",
         left: "0",
@@ -463,7 +394,7 @@ const ListItem: React.FC<{
         <span
           className={`${styles.listItemContent}  ${isOpen && styles.active} `}
         >
-          <BsChevronRight size={13} className={isOpen ? styles.rotate90 : ''} />
+          <ArtAngleRightIcon size={13} className={isOpen ? styles.rotate90 : ''} />
           <span style={{
             fontWeight: "600",
             fontFamily: "AlbertSans"
@@ -482,23 +413,23 @@ const ListItem: React.FC<{
 const getIcon = (name: string, properties: any) => {
   switch (name) {
     case 'FaAdjust':
-      return <FaAdjust {...properties} />
+      return <ArtAdjustIcon {...properties} />
     case 'FaPaintBrush':
-      return <FaPaintBrush {...properties} />
+      return <ArtPaintBrushIcon {...properties} />
     case 'FaBorderAll':
-      return <FaBorderAll {...properties} />
+      return <ArtBorderIcon {...properties} />
     case 'BsBack':
-      return <BsBack {...properties} />
+      return <ArtBackIcon {...properties} />
     case 'FaCat':
-      return <FaCat {...properties} />
+      return <ArtCatIcon {...properties} />
     case 'MdTextFields':
-      return <MdTextFields {...properties} />
+      return <ArtTextIcon {...properties} />
     case 'MdPhotoSizeSelectLarge':
-      return <MdPhotoSizeSelectLarge {...properties} />
+      return <ArtPhotoSizeSelectIcon {...properties} />
     case 'FaMagic':
-      return <FaMagic {...properties} />
+      return <ArtMagicIcon {...properties} />
     default:
-      return <AiFillQuestionCircle {...properties} />
+      return <ArtQuestionIcon {...properties} />
   }
 }
 

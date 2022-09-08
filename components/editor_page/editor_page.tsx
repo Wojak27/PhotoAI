@@ -27,14 +27,14 @@ import { ADMIN_BASE_PATH } from '@constants/admin'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import {
-  createProjectId,
-  showInspirationModal,
-  dragElement,
+  onCreateProjectId,
+  onShowInspirationModal,
+  onDragElement,
   escFunction,
   getOrigImageFromID,
   onSubmit,
-  deleteCurrentProject,
-  handleInspirationChange,
+  onDeleteCurrentProject,
+  onHandleInspirationChange,
   setIsLoading,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
@@ -112,7 +112,7 @@ export default function EditorPage({
   useEffect(() => {
     // Remove on drag listener
     if (editorState?.canvasState?.isMovingActive === false) {
-      dragElement(canvasRef, imageContainerRef, true)
+      onDragElement(canvasRef, imageContainerRef, true)
     }
   }, [editorState?.canvasState?.isMovingActive])
 
@@ -153,7 +153,7 @@ export default function EditorPage({
     if (!(editorState?.projectID && (editorState.projectID as string).includes("_bg"))) {
       init()
     } else {
-      dispatch(handleInspirationChange(firebaseState, firebaseInitialState))
+      dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
       // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
     }
   }, [router])

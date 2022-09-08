@@ -1,9 +1,6 @@
-import { FC, useEffect, useState } from 'react'
-import { AiOutlineCheck } from 'react-icons/ai'
-import { FileUploader } from 'react-drag-drop-files'
-import { Select, Spin } from 'antd'
+import { FC } from 'react'
+import { Select } from 'antd'
 import { ColorPicker } from './ColorPicker'
-import Loader from 'react-loaders'
 import { GridLoader } from "react-spinners"
 
 // Styles
@@ -11,15 +8,16 @@ import styles from '@styles/Editor.module.scss'
 import { Button, GalleryItemComponent } from './artsifai_design'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { changeTextActive, dropOnChange, onDropdownSelectionChange, requiredChanged, requiredSectionChanged, selectionOnClicked, setIsLoading } from '@redux/editor.thunk'
+import { onChangeTextActive, onDropdownChange, onDropdownSelectionChange, onRequiredChanged, onRequiredSectionChanged, onSelectionBoxClicked, setIsLoading } from '@redux/editor.thunk'
 import { useDispatch, useSelector } from 'react-redux'
-import { setFirebaseState } from '@redux/editor.thunk'
+import { onSetLocalFirebaseState } from '@redux/editor.thunk'
 import Image from 'next/image'
 import css_consts from '@styles/ArtsifaiDesign.module.scss'
 import Div, { Slider } from './layout'
 import { ACTIONS_EDITOR } from '@redux/types'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
+import { ArtOutlineCheckIcon } from './artsifai_design/artsifai_icons'
 
 const { Option } = Select
 
@@ -150,7 +148,7 @@ const ForegroundMenu: FC<{}> = () => {
         <Slider
           defaultValue={rotate.value}
           onChange={(e: any) => {
-            setFirebaseState("position", {
+            onSetLocalFirebaseState("position", {
               option1: "rotate",
               data: e,
               value: true,
@@ -173,7 +171,7 @@ const ForegroundMenu: FC<{}> = () => {
         <ImageHolder
           imageUrl={value.options[value.selected]?.image}
           onClick={() => {
-            selectionOnClicked(key, "none")
+            onSelectionBoxClicked(key, "none")
           }
           }
           selected={value.selected !== "color"}
@@ -186,7 +184,7 @@ const ForegroundMenu: FC<{}> = () => {
             <ImageHolder
               color={value.options?.color?.value}
               onClick={() => {
-                selectionOnClicked(key, "color")
+                onSelectionBoxClicked(key, "color")
               }}
               showColorPicker={false}
               selected={value.selected === "color"}
@@ -212,7 +210,7 @@ const ForegroundMenu: FC<{}> = () => {
               defaultValue={value.checkbox.value}
               text={value.checkbox.text}
               onChange={(e: any) => {
-                setFirebaseState(key, {
+                onSetLocalFirebaseState(key, {
                   data: !value.checkbox.value,
                   checkbox: true,
                 })
@@ -231,10 +229,10 @@ const ForegroundMenu: FC<{}> = () => {
                   onClick={() => {
                     if (inactive) {
                       setIsLoading(child[0] !== "none" && !child[1].value)
-                      setFirebaseState(key, { data: child[0], selected: true })
+                      onSetLocalFirebaseState(key, { data: child[0], selected: true })
                       return
                     }
-                    selectionOnClicked(key, child[0])
+                    onSelectionBoxClicked(key, child[0])
                   }}
                   key={`${indexc}`}
                   selected={value.selected === child[0]}
@@ -258,7 +256,7 @@ const ForegroundMenu: FC<{}> = () => {
           }
           onChange={
             (color: any) => {
-              setFirebaseState("style", {
+              onSetLocalFirebaseState("style", {
                 option1: "color",
                 data: color.hex,
                 value: true,
@@ -294,7 +292,7 @@ const ForegroundMenu: FC<{}> = () => {
               style={{ width: "100%", fontFamily: value.options?.fontfamily?.options[value.options?.fontfamily?.selected].value }}
               value={valuev.text}
               onChange={(e: any) => {
-                setFirebaseState("texts", {
+                onSetLocalFirebaseState("texts", {
                   option1: keyv,
                   data: e.target.value,
                   value: 'text',
@@ -324,7 +322,7 @@ const ForegroundMenu: FC<{}> = () => {
                       /* @ts-ignore */}
               <div style={cover} onClick={handleCloseColorPicker} />
               <ColorPicker color={valuev.color} onChange={(e: any) => {
-                setFirebaseState("texts", {
+                onSetLocalFirebaseState("texts", {
                   option1: keyv,
                   data: e.hex,
                   value: 'color',
@@ -335,7 +333,7 @@ const ForegroundMenu: FC<{}> = () => {
             {true &&
               <input type="checkbox" title='active' onChange={(e: any) => {
 
-                changeTextActive("texts", keyv, valuev.is_active)
+                onChangeTextActive("texts", keyv, valuev.is_active)
               }} checked={valuev.is_active} />}
           </div>
 
@@ -455,7 +453,7 @@ const TextMenu: FC<{}> = () => {
                     style={{ width: "100%", fontFamily: value.options.fontfamily.options[value.options.fontfamily.selected].value }}
                     value={valuev.text}
                     onChange={(e: any) => {
-                      setFirebaseState(key, {
+                      onSetLocalFirebaseState(key, {
                         option1: keyv,
                         data: e.target.value,
                         value: 'text',
@@ -485,7 +483,7 @@ const TextMenu: FC<{}> = () => {
                       /* @ts-ignore */}
                     <div style={cover} onClick={handleCloseColorPicker} />
                     <ColorPicker color={valuev.color} onChange={(e: any) => {
-                      setFirebaseState(key, {
+                      onSetLocalFirebaseState(key, {
                         option1: keyv,
                         data: e.hex,
                         value: 'color',
@@ -497,9 +495,9 @@ const TextMenu: FC<{}> = () => {
                     <input type="checkbox" title='active' onChange={(e: any) => {
 
                       if (valuev.is_active) {
-                        changeTextActive(key, keyv, valuev.is_active)
+                        onChangeTextActive(key, keyv, valuev.is_active)
                       } else {
-                        requiredChanged(key, keyv, valuev.required)
+                        onRequiredChanged(key, keyv, valuev.required)
                       }
                     }} checked={valuev.is_active === true ? valuev.is_active : valuev.required} />}
                 </div>
@@ -552,7 +550,7 @@ const BackgroundMenu: React.FC<{}> = () => {
               <ImageHolder
                 imageUrl={firebaseState?.style?.options?.none?.value}
                 onClick={() => {
-                  selectionOnClicked(key, child[0])
+                  onSelectionBoxClicked(key, child[0])
                 }}
                 key={`${indexc}`}
                 selected={firebaseState[key]?.selected === child[0]}
@@ -564,7 +562,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                   <ImageHolder
                     imageUrl={"/svg_mask_background.jpg"}
                     onClick={() => {
-                      setFirebaseState("background", {
+                      onSetLocalFirebaseState("background", {
                         option1: "svgurl",
                         data: {
                           ...child[1],
@@ -583,15 +581,15 @@ const BackgroundMenu: React.FC<{}> = () => {
                   <ImageHolder
                     color={child[1].value || '#ffffff'}
                     onChangeColorCallback={(color: any) => {
-                      selectionOnClicked(key, "color")
-                      setFirebaseState("background", {
+                      onSelectionBoxClicked(key, "color")
+                      onSetLocalFirebaseState("background", {
                         option1: "color",
                         data: color.hex,
                         value: true,
                       })
                     }}
                     onClick={() => {
-                      selectionOnClicked(key, child[0])
+                      onSelectionBoxClicked(key, child[0])
                     }}
                     showColorPicker={false}
                     selected={firebaseState[key]?.selected === child[0]}
@@ -602,9 +600,9 @@ const BackgroundMenu: React.FC<{}> = () => {
                       imageUrl={child[1].image}
                       onClick={() => {
                         if (child[1].value === "") {
-                          selectionOnClicked("background", child[0])
+                          onSelectionBoxClicked("background", child[0])
                         }
-                        setFirebaseState("background", {
+                        onSetLocalFirebaseState("background", {
                           option1: child[0],
                           data: {
                             ...child[1],
@@ -621,7 +619,7 @@ const BackgroundMenu: React.FC<{}> = () => {
                     <ImageHolder
                       imageUrl={child[1].value}
                       onClick={() => {
-                        dropOnChange(key, child[0])
+                        onDropdownChange(key, child[0])
                         // selectionOnClicked(key, child[0])
                       }
                       }
@@ -639,7 +637,7 @@ const BackgroundMenu: React.FC<{}> = () => {
         }
         onChange={
           (color: any) => {
-            setFirebaseState("background", {
+            onSetLocalFirebaseState("background", {
               option1: "color",
               data: color.hex,
               value: true,
@@ -758,7 +756,7 @@ const PositionMenu: FC<{}> =
                               border: `1px solid #023047`,
                             }}
                             onClick={() => {
-                              setFirebaseState(key, {
+                              onSetLocalFirebaseState(key, {
                                 option1: keyv,
                                 data: button.value,
                                 value: true,
@@ -776,7 +774,7 @@ const PositionMenu: FC<{}> =
                     <Slider
                       defaultValue={valuev.value}
                       onChange={(e: any) => {
-                        setFirebaseState(key, {
+                        onSetLocalFirebaseState(key, {
                           option1: keyv,
                           data: e,
                           value: true,
@@ -825,7 +823,7 @@ const AdjustmentsMenu: FC<{}> =
                               fontFamily: "AlbertSans"
                             }}
                             onClick={() => {
-                              setFirebaseState(key, {
+                              onSetLocalFirebaseState(key, {
                                 option1: keyv,
                                 data: button.value,
                                 value: true,
@@ -843,7 +841,7 @@ const AdjustmentsMenu: FC<{}> =
                     <Slider
                       defaultValue={valuev.value}
                       onChange={(e: any) => {
-                        setFirebaseState(key, {
+                        onSetLocalFirebaseState(key, {
                           option1: keyv,
                           data: e,
                           value: true,
@@ -974,7 +972,7 @@ export const ImageHolder: FC<{
             objectFit={"cover"}
           />
           {selected && (
-            <AiOutlineCheck
+            <ArtOutlineCheckIcon
               color={'white'}
               style={{
                 zIndex: '1000',
@@ -1000,7 +998,7 @@ export const ImageHolder: FC<{
             onChangeColorCallback ?
               onChangeColorCallback :
               (color: any) => {
-                setFirebaseState("style", {
+                onSetLocalFirebaseState("style", {
                   option1: "color",
                   data: color.hex,
                   value: true,

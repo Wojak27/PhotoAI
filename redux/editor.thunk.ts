@@ -1,8 +1,7 @@
 import InspirationInstructionModal from '@components/modals/instruction_modal'
-import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
+import { ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
-import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { addItemToCart, createCart, fetchCartItems } from '@redux/reducers/cart.slice'
 import _ from 'lodash'
 import {
@@ -17,7 +16,6 @@ import { initEditorSettings, onCreateFinalInspiration } from '@redux/reducers/ed
 import { EditorMode, EditorStateType, FirebaseStateType, FIREBASE_FOREGROUND_TYPE, FIREBASE_STYLE_TYPE, ImageCallbacks } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
-import { create } from 'domain'
 
 const onImageDragActivated = (
   canvasRef: any,
@@ -33,18 +31,18 @@ const onImageDragActivated = (
     if (reset) {
       updateImagePosition('0px', '0px')
       dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
-      dragElement(canvasRef.current, imageContainerRef, true)
+      onDragElement(canvasRef.current, imageContainerRef, true)
       return
     }
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
-    dragElement(canvasRef.current, imageContainerRef, true)
+    onDragElement(canvasRef.current, imageContainerRef, true)
   } else {
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
-    dragElement(canvasRef.current, imageContainerRef)
+    onDragElement(canvasRef.current, imageContainerRef)
   }
 }
 
-export const dragElement = (
+export const onDragElement = (
   elmnt: any,
   imageContainerRef: any,
   cancel?: boolean
@@ -182,19 +180,19 @@ const updateImagePosition = (left: string, top: string) => {
   const getState: Function = store.getState
   const editorState = getState().editor.editorState
   const session = getState().editor.pageState.session
-  setFirebaseState('imagePos', { option1: 'position', data: top, value: 'top' })
-  setFirebaseState('imagePos', {
+  onSetLocalFirebaseState('imagePos', { option1: 'position', data: top, value: 'top' })
+  onSetLocalFirebaseState('imagePos', {
     option1: 'position',
     data: left,
     value: 'left',
   })
-  saveUserStateToFirebase(
+  onSaveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
 }
 
-export const setFirebaseState = (
+export const onSetLocalFirebaseState = (
   key1: string,
   props: {
     key2?: string
@@ -212,7 +210,6 @@ export const setFirebaseState = (
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
-  const session: SessionType = getState().editor.pageState.session
   let temp = Object.assign({}, editorState.FIREBASE_STATE)
   if (typeof (props.require) === "boolean") {
     temp[key1] = {
@@ -266,14 +263,14 @@ export const setFirebaseState = (
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
   if (props.sync) {
-    saveUserStateToFirebase(
+    onSaveUserStateToFirebase(
       editorState.projectID,
       editorState.FIREBASE_STATE
     )
   }
 }
 
-export const saveUserStateToFirebase = async (
+export const onSaveUserStateToFirebase = async (
   id: any,
   state: any,
 ) => {
@@ -304,7 +301,7 @@ export const saveUserStateToFirebase = async (
   return promise
 }
 
-export const getImageFromURL = async (url: string) => {
+export const onGetOriginalImageFromURL = async (url: string) => {
   const response = await fetch(url)
   // here image is url/location of image
   const blob = await response.blob()
@@ -334,9 +331,9 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
     return
   }
-  setFirebaseState('imagePos', { option1: 'scale', data: value, value: true })
+  onSetLocalFirebaseState('imagePos', { option1: 'scale', data: value, value: true })
   if (save) {
-    saveUserStateToFirebase(
+    onSaveUserStateToFirebase(
       editorState.projectID,
       editorState.FIREBASE_STATE,
     )
@@ -353,7 +350,7 @@ const onCanvasRotate = () => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  setFirebaseState('imagePos', {
+  onSetLocalFirebaseState('imagePos', {
     option1: 'rotate',
     data: !editorState.FIREBASE_STATE?.imagePos?.options.rotate,
   })
@@ -363,19 +360,19 @@ const onCanvasRotate = () => {
   })
 }
 
-export const dropOnChange = (key: any, indexc: any, e?: any) => {
+export const onDropdownChange = (key: any, indexc: any, e?: any) => {
   console.log("ondrop change", key, indexc)
 
   if (e) {
     const file = e
-    saveImageToFirebaseStorage(key, indexc, file)
+    onSaveImageToFirebaseStorage(key, indexc, file)
     return
   }
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: true })
 }
 
-export const saveImageToFirebaseStorage = async (
+export const onSaveImageToFirebaseStorage = async (
   key: string,
   option: string,
   file: any
@@ -384,7 +381,7 @@ export const saveImageToFirebaseStorage = async (
   const getState: Function = store.getState
   const mode = getState().editor.pageState.mode
   const formData = new FormData()
-  const id: string = await createProjectId()
+  const id: string = await onCreateProjectId()
   formData.append('image', file, file.name)
   formData.append('projectID', id)
   formData.append('params', JSON.stringify({ mode: mode }))
@@ -395,7 +392,7 @@ export const saveImageToFirebaseStorage = async (
     })
     .then((res: any) => {
       console.log("Image uploaded")
-      setFirebaseState(key, {
+      onSetLocalFirebaseState(key, {
         option1: option,
         data: res.data.resurl as string,
         value: true,
@@ -421,26 +418,26 @@ export const onEndDrawing = () => { }
 
 export const onDraw = (e: any) => { }
 
-export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
+export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
   const startTime = performance.now()
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
-  await saveImageToFirebaseStorage('style', 'none', imageFile)
+  await onSaveImageToFirebaseStorage('style', 'none', imageFile)
   console.log("Create promises")
   let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: FIREBASE_FOREGROUND_TYPE | undefined = getState().editor.editorState.FIREBASE_STATE?.style
   if (!availStyles) return
   console.log("Run style")
-  promises.push(getServerSideContent("style", availStyles.selected))
-  promises.push(getServerSideContent("background", "deeplab"))
+  promises.push(onGetServerSideContent("style", availStyles.selected))
+  promises.push(onGetServerSideContent("background", "deeplab"))
   await Promise.all(promises)
   setTimeout(() => {
     promises = [Promise.resolve(0)]
     Object.keys(availStyles.options).forEach((key: string) => {
       if (key !== "none" && key !== "color" && key !== availStyles.selected && key !== "bg") {
-        promises.push(getServerSideContent("style", key))
+        promises.push(onGetServerSideContent("style", key))
         if (promises.length === 6) {
           Promise.all(promises).then(() => {
             promises = [Promise.resolve(0)]
@@ -450,22 +447,10 @@ export const handleImageDrop = (imageFile: File) => async (dispatch: any) => {
     })
     Promise.all(promises)
   }, 500)
-
-
-  console.log("Dropping image")
-  // try {
-  //   setIsLoading(false)
-  //   const endTime = performance.now()
-  //   console.log(`Executing took ${(endTime - startTime) / 1000} seconds`)
-  // } catch (e: any) {
-  //   const endTime = performance.now()
-  //   console.log(`Executing failed in ${(endTime - startTime) / 1000} seconds`)
-  //   setIsLoading(false)
-  // }
 }
 
 
-export const handleInspirationChange = (prevState: FirebaseStateType, inspirationState: FirebaseStateType) => async (dispatch: any) => {
+export const onHandleInspirationChange = (prevState: FirebaseStateType, inspirationState: FirebaseStateType) => async (dispatch: any) => {
 
   const getState = store.getState
   const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
@@ -480,16 +465,9 @@ export const handleInspirationChange = (prevState: FirebaseStateType, inspiratio
   s.background.options.deeplab.active = inspirationState.background!.options.deeplab.active ? true : false
   console.log("Inspiration changed, next state", s, "inspirationState", inspirationState, "prevState", prevState, "FIREBASE:", getState().editor.editorState.FIREBASE_STATE)
   dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
-  // const firebaseForeground = s.style;
-  // const firebaseBackground = s.background;
-  // if ((firebaseForeground.selected === "color" || (firebaseForeground.options[firebaseForeground.selected].value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
-  //   && (!firebaseBackground.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length > 0))
-  // ) {
-  //   setIsLoading(false)
-  // }
 }
 
-export const getServerSideContent = async (
+export const onGetServerSideContent = async (
   key: string,
   modelName: string
 ): Promise<any> => {
@@ -553,13 +531,13 @@ export const getServerSideContent = async (
       })
       .then(async (response: any) => {
         await loadImage(response.data.resurl)
-        setFirebaseState(key, {
+        onSetLocalFirebaseState(key, {
           option1: modelName,
           data: response.data.resurl as string,
           value: true
         })
         if (response.data.svgurl) {
-          setFirebaseState("background", {
+          onSetLocalFirebaseState("background", {
             option1: "svgurl",
             data: response.data.svgurl as string,
             value: true
@@ -617,7 +595,7 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
-export const createInspirationModal = (
+export const onCreateInspirationModal = (
   router: any,
   modalHooks: ModalProviderType
 ) => {
@@ -656,51 +634,41 @@ export const createInspirationModal = (
   }
 }
 
-export const selectionOnClicked = async (key: any, indexc: any) => {
+export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   if (indexc === 'color') {
-    setFirebaseState(key, { data: indexc, selected: true })
+    onSetLocalFirebaseState(key, { data: indexc, selected: true })
     return
   }
   const getState: Function = store.getState
   // make a request to the backend to get the model inference
   const editorState = getState().editor.editorState
   setIsLoading(true)
-  setFirebaseState(key, { data: indexc, selected: true })
+  onSetLocalFirebaseState(key, { data: indexc, selected: true })
   if ((key === 'background' && indexc === "deeplab") || (key === 'style' && indexc !== "color" && indexc !== "none")) {
-    await getServerSideContent(key, indexc)
+    await onGetServerSideContent(key, indexc)
   }
-  await saveUserStateToFirebase(
+  await onSaveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
 }
 
-export const requiredChanged = async (key: string, value: any, currentBool: boolean) => {
-  // temp[key1].options[props.key2][props.value] = props.data
-  setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
-  // temp[key1] = {
-  //     ...temp[key1],
-  //     required: props.require,
-  //   }
-  setFirebaseState(key, { require: true })
+export const onRequiredChanged = async (key: string, value: any, currentBool: boolean) => {
+  onSetLocalFirebaseState(key, { data: !currentBool, value: "required", option1: value })
+  onSetLocalFirebaseState(key, { require: true })
 }
 
 export const onShowSVGChanged = async (key: string, value: any, currentBool: boolean) => {
-  // temp[key1].options[props.key2][props.value] = props.data
-  setFirebaseState(key, { data: !currentBool, value: "required", option1: value })
-  // temp[key1] = {
-  //     ...temp[key1],
-  //     required: props.require,
-  //   }
-  setFirebaseState(key, { require: true })
+  onSetLocalFirebaseState(key, { data: !currentBool, value: "required", option1: value })
+  onSetLocalFirebaseState(key, { require: true })
 }
 
-export const changeTextActive = (key: string, value: any, currentBool: boolean) => {
-  setFirebaseState(key, { data: !currentBool, value: "is_active", option1: value })
+export const onChangeTextActive = (key: string, value: any, currentBool: boolean) => {
+  onSetLocalFirebaseState(key, { data: !currentBool, value: "is_active", option1: value })
 }
 
-export const requiredSectionChanged = async (section: string, value: boolean) => {
-  setFirebaseState(section, { require: value })
+export const onRequiredSectionChanged = async (section: string, value: boolean) => {
+  onSetLocalFirebaseState(section, { require: value })
 }
 
 
@@ -708,7 +676,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  await saveUserStateToFirebase(
+  await onSaveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
@@ -717,18 +685,18 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
     .get(BACKEND_PATH.GET_INSPIRATION_THUMBNAIL + "/" + editorState.projectID + '?aspectRatio=' +
       canvasAspectRatio)
     .then((res: any) => {
-      setFirebaseState('thumbnail', { data: res.data.resurl })
-      saveUserStateToFirebase(
+      onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
+      onSaveUserStateToFirebase(
         editorState.projectID,
         editorState.FIREBASE_STATE,
       )
       if (data) {
-        addToCart(data.email)
+        onAddToCart(data.email)
       }
     })
 }
 
-export const deleteCurrentProject = async (callback?: any) => {
+export const onDeleteCurrentProject = async (callback?: any) => {
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
@@ -802,7 +770,7 @@ export const onUnsplashedSearch = async (search: string): Promise<any> => {
 
 }
 
-export const showInspirationModal = async (
+export const onShowInspirationModal = async (
   canvasAspectRatio: number,
   modalHooks: ModalProviderType
 ) => {
@@ -821,22 +789,20 @@ export const showInspirationModal = async (
       canvasAspectRatio
     )
     .then((res: any) => {
-      setFirebaseState('thumbnail', { data: res.data.resurl })
-      saveUserStateToFirebase(
+      onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
+      onSaveUserStateToFirebase(
         editorState.projectID,
         editorState.FIREBASE_STATE,
       )
     })
 }
 
-export const showAddToCartModal = async () => {
+export const onShowAddToCartModal = async () => {
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: true })
 }
 
-// const id = uuidv1() + '_' + router.query.id
-// create id for the new project
-export const createProjectId = async (): Promise<string> => {
+export const onCreateProjectId = async (): Promise<string> => {
   const promise: Promise<string> = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
@@ -878,17 +844,17 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
     //   }
 
     // }
-    setFirebaseState(key, { data: indexc, selected: true, option1: "fontfamily", option2: true })
+    onSetLocalFirebaseState(key, { data: indexc, selected: true, option1: "fontfamily", option2: true })
   } else {
-    setFirebaseState(key, { data: indexc, selected: true })
+    onSetLocalFirebaseState(key, { data: indexc, selected: true })
   }
 }
 
-export const addToCart = async (email?: string) => {
+export const onAddToCart = async (email?: string) => {
   console.log("addToCart")
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
-  await saveUserStateToFirebase(
+  await onSaveUserStateToFirebase(
     editorState.projectID,
     editorState.FIREBASE_STATE,
   )
@@ -918,7 +884,7 @@ export const addToCart = async (email?: string) => {
 
 export const canvasCallbacks: ImageCallbacks = {
   onCanvasRotate,
-  handleImageDrop,
+  handleImageDrop: onHandleImageDrop,
   onImageDragActivated,
   onImageResize,
   onResetPosition,

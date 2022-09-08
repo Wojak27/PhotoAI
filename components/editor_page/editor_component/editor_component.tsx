@@ -9,36 +9,18 @@ import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
-import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { useSession } from '@providers/auth_provider'
 
 // React Icons
-import { MdOutlineCropRotate } from 'react-icons/md'
-import { BiTrash } from 'react-icons/bi'
-import { RiArrowGoBackLine } from 'react-icons/ri'
-import { TbArrowBackUp } from 'react-icons/tb'
-import { GrFormClose } from 'react-icons/gr'
-import { MdClose } from 'react-icons/md'
-import { GrClose } from 'react-icons/gr'
-import { BsFillTrashFill } from 'react-icons/bs'
-import { GiResize } from 'react-icons/gi'
-import { BsArrowsMove } from 'react-icons/bs'
-import { RiCloseCircleLine } from 'react-icons/ri'
-import { BiRotateLeft } from 'react-icons/bi'
+
 import { ACTIONS_EDITOR, EditorReducerStateType, ModalHooksType, SessionType } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
-import { BsPlusLg } from 'react-icons/bs'
-import { HiMinus } from 'react-icons/hi'
-import { FiMinus, FiPlus } from 'react-icons/fi'
-import { canvasCallbacks, deleteCurrentProject, onUnsplashedSearch, selectionOnClicked, setFirebaseState } from '@redux/editor.thunk'
-import { useRouter } from 'next/router'
+import { canvasCallbacks, onDeleteCurrentProject, onUnsplashedSearch, onSelectionBoxClicked, onSetLocalFirebaseState } from '@redux/editor.thunk'
 import { useModalHooks } from '@providers/modal_provider'
-import { SLIDER_COLOR } from '@constants/projectConstants'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
-import { Button } from '@components/artsifai_design/buttons'
 import InputSearch from '@components/artsifai_design/text_input'
-import { GalleryItemComponent } from '@components/artsifai_design'
+import { ArtArrorBackIcon, ArtCropRotateIcon, ArtMinusIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
 
 interface EditorProps {
   print?: boolean
@@ -170,12 +152,12 @@ const EditorComponent: React.FC<EditorProps> = ({
 
               <div className={styles.backgroundGalleryContainer}
                 onClick={() => {
-                  setFirebaseState("background", {
+                  onSetLocalFirebaseState("background", {
                     option1: "background1",
                     data: e.urls.regular,
                     value: true,
                   })
-                  selectionOnClicked("background", "background1")
+                  onSelectionBoxClicked("background", "background1")
                   onHideDrawer()
                 }}
               >
@@ -267,7 +249,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         <button
           className="btn btn-danger"
           onClick={() => {
-            deleteCurrentProject()
+            onDeleteCurrentProject()
             onHideModal()
           }}
         >
@@ -332,7 +314,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                     size={40}
                     isDesktop={isDesktop}
                   >
-                    <BiTrash size={23} color={'rgb(255,100,100)'} />
+                    <ArtTrashIcon size={23} color={'rgb(255,100,100)'} />
                   </CanvasButton>
                   <div className={styles.popupButtonsRowSubContainer}>
                     {canvasCallbacks && (
@@ -344,7 +326,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         }
                         onClick={canvasCallbacks.onCanvasRotate}
                       >
-                        <MdOutlineCropRotate
+                        <ArtCropRotateIcon
                           size={20}
                           color={hasRotated ? 'white' : 'black'}
                         />
@@ -358,7 +340,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           onClick={() => onImageResize(true)}
                           size={40}
                         >
-                          <FiPlus size={30} />
+                          <ArtPlusIcon size={30} />
                         </CanvasButton>
 
                         <CanvasButton
@@ -366,7 +348,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                           onClick={() => onImageResize(false)}
                           size={40}
                         >
-                          <FiMinus size={30} />
+                          <ArtMinusIcon size={30} />
                         </CanvasButton>
                       </>
                     )}
@@ -387,7 +369,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                             )
                           }}
                         >
-                          <TbArrowBackUp size={20} color={hasMoved ? "white" : "white"} />
+                          <ArtArrorBackIcon size={20} color={hasMoved ? "white" : "white"} />
                         </CanvasButton>
                       )}
                     {/* {canvasCallbacks && (

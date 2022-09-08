@@ -7,11 +7,9 @@ import { MaxWidth1000px } from '@components/helper_components'
 // Styles
 import style from '@styles/About.module.scss'
 import Image from 'next/image'
-import { BsGlobe } from 'react-icons/bs'
-import { FiTruck } from 'react-icons/fi'
-import { RiPlantLine } from 'react-icons/ri'
 import { Button } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
+import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from '@components/artsifai_design/artsifai_icons'
 
 const About: NextPage = () => {
   const router = useRouter()
@@ -155,7 +153,7 @@ const About: NextPage = () => {
               flexDirection: "column",
               justifyContent: "center",
               alignItems: "center",
-              height:"300px"
+              height: "300px"
 
             }}>
               <Button
@@ -178,7 +176,7 @@ const About: NextPage = () => {
                 alignItems: 'center',
                 gap: "35px"
               }}>
-                <RiPlantLine size={50} />
+                <ArtPlantIcon size={50} />
                 <i style={{ maxWidth: "200px", textAlign: "center" }}>
                   Fully climate compensated production and shipping, read more here
                 </i>
@@ -189,7 +187,7 @@ const About: NextPage = () => {
                 alignItems: 'center',
                 gap: "35px"
               }}>
-                <FiTruck size={50} />
+                <ArtTruckIcon size={50} />
                 <i style={{ maxWidth: "200px", textAlign: "center" }}>
                   Always free shipping
 
@@ -201,7 +199,7 @@ const About: NextPage = () => {
                 alignItems: 'center',
                 gap: "35px"
               }}>
-                <BsGlobe size={50} />
+                <ArtGlobeIcon size={50} />
                 <i style={{ maxWidth: "200px", textAlign: "center" }}>
                   Designed in Sweden, printed by one of our partners closes to you
                 </i>

@@ -27,12 +27,12 @@ import {
 import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
-import { AiOutlinePlus } from 'react-icons/ai'
 import { useDispatch, useSelector } from 'react-redux'
 import { ACTIONS_INSPIRATIONS, ModalHooksType } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd';
+import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons'
 
 const { TabPane } = Tabs;
 
@@ -344,7 +344,7 @@ function LandingPageInspirations() {
         maxSize={200}
         inEditorText="Add to landing"
         inEditorCallback={addInspirationToColumn}
-        deleteCallback={()=>{}}
+        deleteCallback={() => { }}
       />
     )
     onSetDrawerSize('100vw')
@@ -403,7 +403,7 @@ export const PresentationGallery: React.FC<{
     return (
       <div
         className={styles.galleryContainer}
-        style={{ paddingRight: '5vw', paddingLeft: '5vw', width:"100%" }}
+        style={{ paddingRight: '5vw', paddingLeft: '5vw', width: "100%" }}
       >
         {
           !isPublic &&
@@ -487,7 +487,7 @@ export const LandingPageGallery: React.FC<{
 const AddMoreButton: FC<{ onClick: Function }> = ({ onClick }) => {
   return (
     <Button onClick={onClick} type="success">
-      Add another &nbsp; <AiOutlinePlus size={20} />
+      Add another &nbsp; <ArtPlusIcon size={20} />
     </Button>
   )
 }

@@ -22,12 +22,9 @@ import {
   DocumentSnapshot,
   getDoc,
 } from 'firebase/firestore'
-import { RiPlantLine } from 'react-icons/ri'
-import { FiTruck } from 'react-icons/fi'
-import { BsGlobe } from 'react-icons/bs'
-import editorStyles from '@styles/Editor.module.scss'
 import Div from '@components/layout'
 import { GalleryRow } from '@components/artsifai_design/gallery_components'
+import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from '@components/artsifai_design/artsifai_icons'
 
 export type LandingPageProps = {
   firstRow: any
@@ -408,7 +405,7 @@ const MissionTexts: FC<{}> = () => {
               gap: '35px',
             }}
           >
-            <RiPlantLine size={50} />
+            <ArtPlantIcon size={50} />
             <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Fully climate compensated production and shipping, read more here
             </i>
@@ -421,7 +418,7 @@ const MissionTexts: FC<{}> = () => {
               gap: '35px',
             }}
           >
-            <FiTruck size={50} />
+            <ArtTruckIcon size={50} />
             <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Always free shipping
             </i>
@@ -434,7 +431,7 @@ const MissionTexts: FC<{}> = () => {
               gap: '35px',
             }}
           >
-            <BsGlobe size={50} />
+            <ArtGlobeIcon size={50} />
             <i style={{ maxWidth: '200px', textAlign: 'center' }}>
               Designed in Sweden, printed by one of our partners closes to you
             </i>

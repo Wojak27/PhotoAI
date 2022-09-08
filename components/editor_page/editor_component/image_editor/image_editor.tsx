@@ -1,13 +1,10 @@
 import { FC, useEffect, useRef, useState } from 'react'
-import { BsCloudArrowDownFill } from 'react-icons/bs'
 import { ToastContainer } from 'react-toastify'
 
 // Local components
 import { ACTIONS_EDITOR } from '@redux/types'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import { FaMagic } from 'react-icons/fa'
 import Canvas from './canvas/canvas'
-import { GoCloudUpload } from 'react-icons/go'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
@@ -15,7 +12,7 @@ import styles from '@styles/Editor.module.scss'
 import cssText from '@styles/TheBird.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
-import { handleImageDrop } from '@redux/editor.thunk'
+import { onHandleImageDrop } from '@redux/editor.thunk'
 
 interface ImageProps {
   editorPrintSettings: any
@@ -39,7 +36,7 @@ const ImageEditor: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    dispatch(handleImageDrop(file))
+    dispatch(onHandleImageDrop(file))
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image

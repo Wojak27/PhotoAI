@@ -1,7 +1,6 @@
 import { useSignIn, useSignOut, useSession } from '@providers/auth_provider'
 import { useRouter } from 'next/router'
 import React, { FC, useState } from 'react'
-import { AiOutlineMenu } from 'react-icons/ai'
 import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
 
@@ -13,8 +12,8 @@ import { MenuItem } from '@/types/componentTypes'
 import style1 from '@styles/NavFoot.module.scss'
 import styles from './header.module.css'
 import style from '@styles/Admin.module.scss'
-import { VscSignOut } from 'react-icons/vsc'
 import { Button } from '@components/artsifai_design'
+import { ArtOutlineMenuIcon, ArtSignOutIcon } from '@components/artsifai_design/artsifai_icons'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -50,7 +49,7 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
     {
       name: 'Landing page inspirations',
       route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
-    },{
+    }, {
       name: 'Emails',
       route: ADMIN_PATHS.EMAIL,
     },
@@ -74,7 +73,7 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
         <span className={`nojs-show ${!user ? styles.loading : styles.loaded}`}>
           {user && (
             <div style={{ position: 'relative' }}>
-              <AiOutlineMenu
+              <ArtOutlineMenuIcon
                 onClick={showDrawer}
                 style={{ cursor: 'pointer', float: 'left' }}
                 size={30}
@@ -94,7 +93,7 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
                 style={{ float: 'right' }}
               >
                 Sign out &nbsp;
-                <VscSignOut size={20} />
+                <ArtSignOutIcon size={20} />
               </Button>
               {drawerButton}
             </div>

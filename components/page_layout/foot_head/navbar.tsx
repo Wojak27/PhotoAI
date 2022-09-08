@@ -1,6 +1,4 @@
 import { FC, useState } from 'react'
-import { BsBag } from 'react-icons/bs'
-import { AiOutlineMenu } from 'react-icons/ai'
 import { useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
 import { Drawer } from 'antd'
@@ -13,6 +11,7 @@ import { ROUTER_PATH } from '@constants/routes'
 // Styles
 import style from '@styles/NavFoot.module.scss'
 import { MaxWidth1000px } from '@components/helper_components'
+import { ArtBagIcon, ArtOutlineMenuIcon } from '@components/artsifai_design/artsifai_icons'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -80,7 +79,7 @@ export default function Navbar() {
               </span>
             )}
             {!isDesktop && (
-              <AiOutlineMenu onClick={showDrawer} style={{ cursor: 'pointer', paddingLeft: "10px", fontSize: "40px" }} />
+              <ArtOutlineMenuIcon onClick={showDrawer} style={{ cursor: 'pointer', paddingLeft: "10px", fontSize: "40px" }} />
             )}
           </div>
           <div
@@ -160,7 +159,7 @@ const Cart: FC<{ itemCount: number; onClick: Function }> = ({
 }) => {
   return (
     <div className={style.cartContainer} onClick={() => onClick()}>
-      <BsBag />
+      <ArtBagIcon />
       {itemCount > 0 && (
         <span className={style.cartCount}>
           <b>{itemCount}</b>
