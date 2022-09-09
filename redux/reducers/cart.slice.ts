@@ -6,7 +6,7 @@ import { CartItemType } from 'pages/cart'
 
 
 export default function cartReducer(
-  state: CartStateType = { count: 0, items: {}, cartID: '' },
+  state: CartStateType = { count: 0, items: [], cartID: '' },
   action: any
 ) {
   switch (action.type) {
@@ -66,28 +66,21 @@ export const fetchCartItems = async (cartID?: string) => {
   const dispatch = store.dispatch
   const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
   if (response.data === false) {
-    response.data = {
-      items: {},
-    }
-  }
-  if (Object.keys(response.data.items).length === 0) {
-    dispatch({
-      type: ACTIONS_CART.LOAD_CART,
-      payload: { items: response.data.items, cartID: cartID },
-    })
     return
   }
-  let cartItems: any = {}
+
+  let cartItems: CartItemType[] = []
   for (const key in response.data.items) {
     try {
       const thumbnail = await axios.get(
         BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL + '/' + key
       )
-      cartItems[key] = {
+      const newCartItem = {
         description: key,
         title: 'Description',
         image: thumbnail.data.thumbnail,
       }
+      cartItems = [...cartItems, newCartItem]
     } catch (e) {
       console.log(e)
     }

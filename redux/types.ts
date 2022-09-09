@@ -58,6 +58,7 @@ export const ACTIONS_EDITOR = {
   SET_CTXREF: 'EDITOR/SET_CTXREF',
   INACTIVATE_ALL_CANVAS_BUTTONS: 'EDITOR/INACTIVATE_ALL_CANVAS_BUTTONS',
   SET_PROJECT_THUMBNAIL: 'EDITOR/SET_PROJECT_THUMBNAIL',
+  SET_INSPIRATION_THUMBNAIL: 'EDITOR/SET_INSPIRATION_THUMBNAIL',
   DELETE_THUMBNAIL: 'EDITOR/DELETE_THUMBNAIL',
   SHOW_EMAIL_MODAL: 'EDITOR/SHOW_EMAIL_MODAL',
   SET_DRAWER_OPEN: 'EDITOR/SET_DRAWER_OPEN',
@@ -82,7 +83,7 @@ export const ACTIONS_EDITOR = {
 
 export type CartStateType = {
   count: number
-  items: { [key: string]: CartItemType }
+  items: CartItemType[]
   cartID: string
 }
 
@@ -107,18 +108,18 @@ export type EditorPageStateType = {
 
 
 export type FramesType = {
-    id: string
-    order: number
-    name: string
-    price: number
-    svgURL: string
-    color: string
-    type?:string
-  }
+  id: string
+  order: number
+  name: string
+  price: number
+  svgURL: string
+  color: string
+  type?: string
+}
 
 export type OrderSettingsType = {
-  chosenFrame:FramesType | null
-} 
+  chosenFrame: FramesType | null
+}
 
 export type EditorReducerStateType = {
   editorState: EditorStateType

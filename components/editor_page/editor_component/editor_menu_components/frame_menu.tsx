@@ -104,7 +104,7 @@ const frameTypes: FrameTypesType[] = [
     frames: framesOtherArray,
   },
 ]
-const FrameMenu: FC<{}> = ({}) => {
+const FrameMenu: FC<{}> = ({ }) => {
   const key = 'dropdown'
   const editorFirebaseState = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE
@@ -117,7 +117,7 @@ const FrameMenu: FC<{}> = ({}) => {
     console.log('Going to edit inspiration:', item.data.inspirationID)
     router
       .push(ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID)
-      .then(() => {})
+      .then(() => { })
   }
   const inspirationRow = useSelector(
     (state: any) => state.editor.editorState.inspirationsRow
@@ -207,7 +207,7 @@ const FrameMenu: FC<{}> = ({}) => {
               marginBottom: '10px',
             }}
           >
-            Choose a border
+            Add a frame
           </div>
           <div
             style={{

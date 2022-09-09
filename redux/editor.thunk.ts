@@ -82,7 +82,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => {}
+    elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -423,15 +423,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => {}
+export const onActivateDrawing = () => { }
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => {}
+export const onStartDrawing = (e: any) => { }
 
 // Function for ending the drawing
-export const onEndDrawing = () => {}
+export const onEndDrawing = () => { }
 
-export const onDraw = (e: any) => {}
+export const onDraw = (e: any) => { }
 
 export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
@@ -472,44 +472,35 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
 
 export const onHandleInspirationChange =
   (prevState: FirebaseStateType, inspirationState: FirebaseStateType) =>
-  async (dispatch: any) => {
-    const getState = store.getState
-    const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
-    if (!oldFirebaseState) return
-    // setIsLoading(true)
-    const s = { ...prevState }
-    console.log(
-      'Before changed, next state',
-      s,
-      'inspirationState',
-      inspirationState,
-      'prevState',
-      prevState,
-      'FIREBASE:',
-      getState().editor.editorState.FIREBASE_STATE
-    )
-    _.merge(s, inspirationState)
-    if (!s.background || !oldFirebaseState.background) return
-    s.background.options.deeplab.value =
-      oldFirebaseState.background.options.deeplab.value
-    s.background.options.svgurl.value =
-      oldFirebaseState.background.options.svgurl.value
-    s.background.options.deeplab.active = inspirationState.background!.options
-      .deeplab.active
-      ? true
-      : false
-    console.log(
-      'Inspiration changed, next state',
-      s,
-      'inspirationState',
-      inspirationState,
-      'prevState',
-      prevState,
-      'FIREBASE:',
-      getState().editor.editorState.FIREBASE_STATE
-    )
-    dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
-  }
+    async (dispatch: any) => {
+      const getState = store.getState
+      const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
+      if (!oldFirebaseState) return
+      // setIsLoading(true)
+      const s = { ...prevState }
+      console.log(
+        'Before changed, next state',
+        s,
+        'inspirationState',
+        inspirationState,
+        'prevState',
+        prevState,
+        'FIREBASE:',
+        getState().editor.editorState.FIREBASE_STATE
+      )
+      _.merge(s, inspirationState)
+      if (!s.background || !oldFirebaseState.background) return
+      s.background.options.deeplab.value =
+        oldFirebaseState.background.options.deeplab.value
+      s.background.options.svgurl.value =
+        oldFirebaseState.background.options.svgurl.value
+      s.background.options.deeplab.active = inspirationState.background!.options
+        .deeplab.active
+        ? true
+        : false
+      dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
+      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
+    }
 
 export const onGetServerSideContent = async (
   key: string,
@@ -765,17 +756,16 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   axios
     .get(
       BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-        '/' +
-        editorState.projectID +
-        '?aspectRatio=' +
-        canvasAspectRatio
+      '/' +
+      editorState.projectID +
+      '?aspectRatio=' +
+      canvasAspectRatio
     )
     .then((res: any) => {
       console.log('cart items:', cart)
       if (
         Object.values(cart.items)?.length === 1 &&
-        cart.items[editorState.projectID as string]?.description ===
-          editorState.projectID
+        (cart.items[0]?.description === editorState.projectID)
       ) {
         dispatch({
           type: ACTIONS_CART.SET_CART_ITEM_THUMBNAIL,
@@ -850,8 +840,8 @@ export const onDeleteCurrentProject = async (callback?: any) => {
     axios
       .delete(
         BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
-          '/' +
-          editorState.projectID
+        '/' +
+        editorState.projectID
       )
       .then(() => {
         resolve(callback ? callback() : 'ok!')
@@ -884,10 +874,10 @@ export const onShowInspirationModal = async (
   axios
     .get(
       ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-        '/' +
-        editorState.projectID +
-        '?aspectRatio=' +
-        canvasAspectRatio
+      '/' +
+      editorState.projectID +
+      '?aspectRatio=' +
+      canvasAspectRatio
     )
     .then((res: any) => {
       onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })

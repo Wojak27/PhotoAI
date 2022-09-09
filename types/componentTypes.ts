@@ -66,6 +66,7 @@ export type EditorStateType = {
     modalHooks: ModalHooksType | undefined
   }
   thumbnail?: string
+  inspirationThumbnail: string | null
 }
 
 export type ImageCallbacks = {
@@ -133,6 +134,7 @@ export type FirebaseStateType = {
   texts?: FIREBASE_TEXT_TYPE | undefined
   adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
   thumbnail?: string
+  inspirationThumbnail?: string
 }
 
 export type FIREBASE_SIZE_MENU_TYPE = {

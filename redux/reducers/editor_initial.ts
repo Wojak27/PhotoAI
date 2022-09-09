@@ -4,6 +4,7 @@ const initialState: EditorReducerStateType = {
     editorState: {
         imageFile: undefined,
         originalImageFile: undefined,
+        inspirationThumbnail: null,
         projectID: '',
         inspirationID: '',
         displayColorPicker: false,
@@ -57,7 +58,7 @@ const initialState: EditorReducerStateType = {
         isDrawerOpen: false,
         showAddToCartModal: false,
     },
-    orderSettings:{
+    orderSettings: {
         chosenFrame: null
     },
     editorPrintSettings: null,
