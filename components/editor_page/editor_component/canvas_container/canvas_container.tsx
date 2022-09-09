@@ -1,5 +1,6 @@
 import { FC, useEffect, useRef, useState } from 'react'
 import { ToastContainer } from 'react-toastify'
+import { TextLoop } from 'react-text-loop-next'
 
 // Local components
 import { ACTIONS_EDITOR } from '@redux/types'
@@ -138,7 +139,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
-            {isLoading && (
+            {true && (
               <div style={{ transform: 'rotate(90deg)' }}>
                 <img
                   src="/loading.svg"
@@ -147,6 +148,29 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
               </div>
             )}
           </span>
+          <div
+            style={{
+              width: '70%',
+              fontSize: '20px',
+              position: 'absolute', 
+              bottom: '20%',
+            }}
+          >
+            <TextLoop
+              interval={2400}
+              adjustingSpeed={0}
+              fade={true}
+              springConfig={{
+                stiffness: 170,
+                damping: 30,
+              }}
+            >
+              <span>Creating your art</span>
+              <span>Preparing image</span>
+              <span>Just this time</span>
+              <span>It won't be long</span>
+            </TextLoop>
+          </div>
         </div>
       )}
       {!isPrint && (

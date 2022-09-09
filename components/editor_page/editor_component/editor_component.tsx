@@ -493,12 +493,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   )
 }
 
-const BackgroundPickerDrawer = ({ }) => {
-  return (
-    <>
-    </>
-  )
-}
 
 const CanvasButton: React.FC<{
   onClick: () => void,

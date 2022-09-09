@@ -41,10 +41,12 @@ const Cart: NextPage = () => {
   }
 
   const goToEdit = (editorID: string) => {
-    router.push(`${
-      // router.locale ? "/"+ router.locale : 
-      ""
-      }${ROUTER_PATH.SAVED_CREATOR}/projectID=${editorID}`)
+    router.push(
+      `${
+        // router.locale ? "/"+ router.locale :
+        ''
+      }${ROUTER_PATH.SAVED_CREATOR}/projectID=${editorID}`
+    )
   }
 
   const handleDeleteItem = () => {
@@ -74,48 +76,62 @@ const Cart: NextPage = () => {
   }, [cartCount])
 
   useEffect(() => {
-    console.log(Object.values(cartItems))
-
-  }, []);
-
-  useEffect(() => {
     console.log(cartItems)
   }, [cartItems])
 
   return (
     <div className={styles.container}>
-      {
-        cartItems?.length &&
+      {cartItems?.length && (
         <>
-          <div className={styles.cartContainer}
+          <div
+            className={styles.cartContainer}
             style={{
-              marginTop: "150px"
+              marginTop: '150px',
             }}
           >
-            <div style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
+            <div
+              style={{
+                display: 'flex',
+                width: '100%',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '30px',
+              }}
+            >
               <h2>Din varukorg</h2>
               <h3>Totalt: 150$</h3>
             </div>
 
-            {
-              cartItems?.length &&
+            {cartItems?.length &&
               cartItems.map((item: any, index: number) => {
                 return (
-                  <ItemHolder {...item} index={index} deleteItemModal={() => deleteItemModal(item.description)} item={item} />
+                  <ItemHolder
+                    {...item}
+                    index={index}
+                    deleteItemModal={() => deleteItemModal(item.description)}
+                    item={item}
+                  />
                 )
-              })
-            }
-            <div className={styles.flexRight} style={{
-              marginTop: "40px",
-              marginBottom: "100px",
-            }}>
-              <div className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}>
-                <h5 style={{
-                  color: "white",
-                  display: "flex",
-                  alignItems: "center",
-                }}>
-                  Go to checkout &nbsp;<ArtNavigateNextIcon size={30} />
+              })}
+            <div
+              className={styles.flexRight}
+              style={{
+                marginTop: '40px',
+                marginBottom: '100px',
+              }}
+            >
+              <div
+                className={`${styles.btn} ${styles.btnDefault} ${styles.widthFitContent}`}
+              >
+                <h5
+                  style={{
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  Go to checkout &nbsp;
+                  <ArtNavigateNextIcon size={30} />
                 </h5>
               </div>
             </div>
@@ -123,9 +139,7 @@ const Cart: NextPage = () => {
           <Modal
             visible={showModal}
             aria-labelledby="contained-modal-title-vcenter"
-            title={
-              "Delete item"
-            }
+            title={'Delete item'}
             onCancel={handleCancel}
             footer={
               <FlexRow>
@@ -146,9 +160,8 @@ const Cart: NextPage = () => {
             </p>
           </Modal>
         </>
-      }
-      {
-        !cartItems?.length &&
+      )}
+      {!cartItems?.length && (
         <div className={styles.emptyCart}>
           <h2>Your cart is empty</h2>
           <h3>
@@ -161,47 +174,69 @@ const Cart: NextPage = () => {
             </Link>
           </h3>
         </div>
-      }
-    </div >
+      )}
+    </div>
   )
 }
 
-
-
-const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartItemType> = ({ title, description, image, deleteItemModal, item, index }) => {
+const ItemHolder: FC<
+  { index: number; deleteItemModal: any; item: any } & CartItemType
+> = ({ title, description, image, deleteItemModal, item, index }) => {
   console.log(index, title, description, image)
 
   const router = useRouter()
-  const editorStateProjectID = useSelector((state: any) => state.editor.editorState.projectID)
+  const editorStateProjectID = useSelector(
+    (state: any) => state.editor.editorState.projectID
+  )
 
   return (
     <div key={index} className={styles.item}>
       <div className={styles.image}>
-        <Image src={image} objectFit={"contain"} alt={title} width={500} height={500} />
+        {image ? (
+          <Image
+            src={image}
+            objectFit={'contain'}
+            alt={title}
+            width={500}
+            height={500}
+          />
+        ) : (
+          <Image
+            src={'/loading.svg'}
+            objectFit={'contain'}
+            alt={title}
+            width={500}
+            height={500}
+          />
+        )}
       </div>
       <div className={styles.content}>
         <h4>{title}</h4>
         <div className={styles.description}>
-          <span>
-            {description}
-          </span>
-          <div className={styles.imageSizeContainer} style={{
-            marginBottom: "20px",
-          }}>
-            <div className={`${styles.imageSizeColumn} ${styles.flex2}`}  >
+          <span>{description}</span>
+          <div
+            className={styles.imageSizeContainer}
+            style={{
+              marginBottom: '20px',
+            }}
+          >
+            <div className={`${styles.imageSizeColumn} ${styles.flex2}`}>
               <span>50x70 cm: </span>
               <span>70x100 cm: </span>
               <span>40x60 cm: </span>
             </div>
-            <div className={`${styles.imageSizeColumn} ${styles.center} ${styles.flex1}`}>
+            <div
+              className={`${styles.imageSizeColumn} ${styles.center} ${styles.flex1}`}
+            >
               <Adder />
               <Adder />
               <Adder />
             </div>
-            <div className={`${styles.imageSizeColumn} ${styles.center} ${styles.flex2}`}
+            <div
+              className={`${styles.imageSizeColumn} ${styles.center} ${styles.flex2}`}
               style={{
-                borderLeft: "1px solid rgba(120,120,120,0.25)",
-                alignItems: "flex-start"
+                borderLeft: '1px solid rgba(120,120,120,0.25)',
+                alignItems: 'flex-start',
               }}
             >
               <h3>150$</h3>
@@ -209,16 +244,25 @@ const ItemHolder: FC<{ index: number, deleteItemModal: any, item: any } & CartIt
           </div>
         </div>
         <div className={styles.buttons}>
-          <Button type="danger" onClick={() => deleteItemModal(item)}><ArtTrashIcon /> Delete</Button>
-          <Button type="primary" onClick={() => router.push("edit/projectID=" + editorStateProjectID)} style={{
-            width: "100%",
-          }}><ArtEditIcon /> Edit</Button>
+          <Button type="danger" onClick={() => deleteItemModal(item)}>
+            <ArtTrashIcon /> Delete
+          </Button>
+          <Button
+            type="primary"
+            onClick={() =>
+              router.push('edit/projectID=' + editorStateProjectID)
+            }
+            style={{
+              width: '100%',
+            }}
+          >
+            <ArtEditIcon /> Edit
+          </Button>
         </div>
       </div>
     </div>
   )
 }
-
 
 const Adder: FC<{ onUpdate?: () => void }> = ({ onUpdate }) => {
   return (
@@ -235,32 +279,9 @@ const Adder: FC<{ onUpdate?: () => void }> = ({ onUpdate }) => {
 }
 
 export type CartItemType = {
-  title: string,
-  description: string,
+  title: string
+  description: string
   image: string
 }
-
-const items: CartItemType[] = [
-  {
-    title: "Tilte 1",
-    description: "Reference: 023490432_bg",
-    image: "/1.jpg"
-  },
-  {
-    title: "Tilte 2",
-    description: "Reference: 023490432_bg",
-    image: "/2.jpg"
-  },
-  {
-    title: "Tilte 3",
-    description: "Reference: 023490432_bg",
-    image: "/3.jpg"
-  },
-  {
-    title: "Tilte 4",
-    description: "Reference: 023490432_bg",
-    image: "/4.jpg"
-  },
-]
 
 export default Cart
