@@ -38,9 +38,11 @@ export default function editorReducer(state = initialState, action: any) {
             ? action.payload.fromCookie
             : false,
           FIREBASE_STATE: action.payload.firebaseState,
-          ORIGINAL_FIREBASE_STATE: action.payload.firebaseState,
+          ORIGINAL_FIREBASE_STATE: action.payload.inpirationFirebaseState,
         },
       }
+    case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
+      return { ...initialState }
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
       console.log("SET_DRAWER_OPEN", state.editorState.FIREBASE_STATE)
       return {
@@ -58,7 +60,7 @@ export default function editorReducer(state = initialState, action: any) {
     case ACTIONS_EDITOR.SET_CHOSEN_FRAME:
       return {
         ...state,
-        orderSettings: { ...state.orderSettings,chosenFrame:action.payload},
+        orderSettings: { ...state.orderSettings, chosenFrame: action.payload },
       }
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
       return {
@@ -207,7 +209,8 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...action.payload, last_modified: Date.now() },
+          FIREBASE_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
+          ORIGINAL_FIREBASE_STATE: action.payload.originalInspirationState
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:
@@ -399,6 +402,7 @@ export default function editorReducer(state = initialState, action: any) {
 export const initEditorSettings = (
   fromCookie: string | boolean,
   firebaseState: FirebaseStateType,
+  inpirationFirebaseState: FirebaseStateType,
   modalHooks: ModalHooksType,
 ) => {
   console.log("Init editor settings")
@@ -408,6 +412,7 @@ export const initEditorSettings = (
     payload: {
       fromCookie: fromCookie,
       isInspiration: fromCookie ? (fromCookie as string).includes("inspiration") : false,
+      inpirationFirebaseState: inpirationFirebaseState,
       firebaseState: firebaseState,
       modalHooks: modalHooks,
     },

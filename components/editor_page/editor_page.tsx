@@ -77,7 +77,7 @@ export default function EditorPage({
   useEffect(() => {
 
     const init = async () => {
-      initEditorSettings(fromCookie, firebaseInitialState, modalHooks)
+      initEditorSettings(fromCookie, firebaseInitialState, firebaseInitialState, modalHooks)
       if (fromCookie && (isInspiration && session) || fromCookie && (editorState.projectID as string).includes("_bg")) {
         getOrigImageFromID()
         return
@@ -131,8 +131,12 @@ export default function EditorPage({
   }, [editorState?.canvasState?.isMovingActive])
 
   useEffect(() => {
+    console.log("firebaseForeground: ", firebaseForeground, " firebaseBackground: ", firebaseBackground)
+    console.log("SetLoadingFalse: ", (firebaseForeground?.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
+      && (!firebaseBackground?.options.deeplab.active || firebaseBackground.options.deeplab.value))
+
     if ((firebaseForeground?.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
-      && (!firebaseBackground?.options.deeplab.active || (firebaseBackground.options.deeplab.value && firebaseBackground.options.deeplab.value.length !== 0))
+      && (!firebaseBackground?.options.deeplab.active || firebaseBackground.options.deeplab.value)
     ) {
       setIsLoading(false)
     }

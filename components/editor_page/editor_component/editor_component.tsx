@@ -4,7 +4,7 @@ import {
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
 import CanvasContainer from './canvas_container/canvas_container'
-import { Slider, Tag } from 'antd'
+import { Modal, Slider, Tag } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
@@ -286,47 +286,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     },
     [editorState.FIREBASE_STATE]
   )
-
-  const {
-    onHideModal,
-    onShowModal,
-    onSetModalContent,
-    onSetModalFooter,
-    onSetModalTitle,
-  }: ModalHooksType = useModalHooks()
-
-  const onCreateDeleteProject = useCallback(() => {
-    onSetModalTitle('Delete Project')
-    onSetModalContent(
-      <div>
-        <p>Are you sure you want to delete this project?</p>
-      </div>
-    )
-    onSetModalFooter(
-      <div>
-        <button
-          className="btn btn-danger"
-          onClick={() => {
-            onDeleteCurrentProject()
-            onHideModal()
-          }}
-        >
-          Delete
-        </button>
-        <button className="btn btn-secondary" onClick={onHideModal}>
-          Cancel
-        </button>
-      </div>
-    )
-    onShowModal()
-  }, [
-    onHideModal,
-    onShowModal,
-    onSetModalContent,
-    onSetModalFooter,
-    onSetModalTitle,
-  ])
-
+  const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
   const chosenFrame: FramesType | null = useSelector(
     (state: RootReducerType) => state.editor.orderSettings?.chosenFrame
   )
@@ -350,16 +310,14 @@ const EditorComponent: React.FC<EditorProps> = ({
     >
       <div className={`${styles.canvasContainer}`} style={{}}>
         <div
-          className={`${styles.canvas} ${print && styles.print} ${
-            (editorState.canvasState.imageDropped || print) && styles.active
-          }`}
+          className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
+            }`}
           style={{
             ...canvasStyle,
-            border: `${
-              chosenFrame && !print && chosenFrame.id !== 'none'
-                ? canvasUnit * 2
-                : 0
-            }px solid ${chosenFrame?.color || 'white'}`,
+            border: `${chosenFrame && !print && chosenFrame.id !== 'none'
+              ? canvasUnit * 2
+              : 0
+              }px solid ${chosenFrame?.color || 'white'}`,
           }}
         >
           <CanvasContainer editorPrintSettings={editorPrintSettings} />
@@ -388,12 +346,11 @@ const EditorComponent: React.FC<EditorProps> = ({
                 </span>
                 <div
                   ref={canvasButtonsRef}
-                  className={`${styles.popupButtonsRow} ${
-                    editorState.canvasState.imageDropped && styles.active
-                  }`}
+                  className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
+                    }`}
                 >
                   <CanvasButton
-                    onClick={onCreateDeleteProject}
+                    onClick={() => setShowDeleteModal(true)}
                     size={40}
                     isDesktop={isDesktop}
                   >
@@ -489,6 +446,33 @@ const EditorComponent: React.FC<EditorProps> = ({
           )
         }
       </div>
+
+      <Modal visible={showDeleteModal}
+        title={
+          'Delete Project'
+        }
+        footer={
+          <div>
+            <button
+              className="btn btn-danger"
+              onClick={() => {
+                console.log("On delete project")
+                onDeleteCurrentProject()
+                setShowDeleteModal(false)
+              }}
+            >
+              Delete
+            </button>
+            <button className="btn btn-secondary" onClick={() => setShowDeleteModal(false)}>
+              Cancel
+            </button>
+          </div>
+        }
+      >
+        <div>
+          <p>Are you sure you want to delete this project?</p>
+        </div>
+      </Modal>
     </div>
   )
 }

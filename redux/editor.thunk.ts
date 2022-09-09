@@ -498,7 +498,12 @@ export const onHandleInspirationChange =
         .deeplab.active
         ? true
         : false
-      dispatch({ type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: s })
+      dispatch({
+        type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: {
+          mergedProjectState: s,
+          originalFirabaseState: inspirationState
+        }
+      })
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
     }
 
@@ -787,63 +792,43 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
 }
 
 export const onDeleteCurrentProject = async (callback?: any) => {
+  console.log("Delete project")
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState: EditorStateType = { ...getState().editor.editorState }
-    dispatch({ type: ACTIONS_EDITOR.DELETE_IMAGE_FILE })
-    const docSnap = editorState.FIREBASE_STATE
-    if (!docSnap) return
-    const editorSettings: any = {
-      ...docSnap,
-      style: {
-        ...docSnap.style,
-        options: {
-          ...docSnap.style?.options,
-          color: docSnap.style?.options.color,
-          none: '',
-        },
-      },
-      background: {
-        ...docSnap.background,
-        options: {
-          ...docSnap.background!.options,
-          deeplab: {
-            ...docSnap.background?.options?.deeplab,
-            value: '',
-          },
-          svgurl: {},
-        },
-      },
-    }
-
-    delete editorSettings.background.options.deeplab.value
-    delete editorSettings.style.options.none
+    const inspirationID: string = editorState.inspirationID as string
+    const inspirationState = editorState.ORIGINAL_FIREBASE_STATE
+    console.log("inspirationState: ", inspirationState)
+    if (!inspirationState) { resolve(); return }
+    const inspirationFirebaseState: FirebaseStateType = editorState.ORIGINAL_FIREBASE_STATE!
     const init = async () => {
       initEditorSettings(
-        editorState.inspirationID,
-        editorSettings,
+        inspirationID,
+        inspirationState,
+        inspirationFirebaseState,
         editorState.hooks.modalHooks as ModalProviderType
       )
-      dispatch({
-        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-        payload: 'bg',
-      })
-      dispatch({
-        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-        payload: {
-          saved: false,
-        },
-      })
     }
-    init()
     axios
       .delete(
         BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
         '/' +
         editorState.projectID
       )
-      .then(() => {
+      .then(async () => {
+        dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
+        await init()
+        dispatch({
+          type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+          payload: "bg",
+        })
+        dispatch({
+          type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+          payload: {
+            saved: false
+          },
+        })
         resolve(callback ? callback() : 'ok!')
       })
       .catch((e: any) => {

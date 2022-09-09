@@ -87,7 +87,7 @@
   "exclude": [
     "node_modules",
     "cypress",
-    "_firebase_backend",
+    "_backend",
     "_computational_backend"
   ]
 }
