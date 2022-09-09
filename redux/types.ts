@@ -73,7 +73,8 @@ export const ACTIONS_EDITOR = {
   UPDATE_PROMISE_STATE: 'EDITOR/UPDATE_PROMISE_STATE',
   SHOW_ADD_TO_CART_MODAL: 'EDITOR/SHOW_ADD_TO_CART_MODAL',
   SET_DISPLAY_COLOR_PICKER: 'EDITOR/SET_DISPLAY_COLOR_PICKER',
-  SHOW_SHARE_MODAL: "EDITOR/SHOW_SHARE_MODAL"
+  SHOW_SHARE_MODAL: "EDITOR/SHOW_SHARE_MODAL",
+  SET_CHOSEN_FRAME: "EDITOR/SET_CHOSEN_FRAME",
 }
 
 export type CartStateType = {
@@ -101,10 +102,26 @@ export type EditorPageStateType = {
   showAddToCartModal: boolean
 }
 
+
+export type FramesType = {
+    id: string
+    order: number
+    name: string
+    price: number
+    svgURL: string
+    color: string
+    type?:string
+  }
+
+export type OrderSettingsType = {
+  chosenFrame:FramesType | null
+} 
+
 export type EditorReducerStateType = {
   editorState: EditorStateType
   pageState: EditorPageStateType
   editorPrintSettings: FirebaseStateType | null
+  orderSettings: OrderSettingsType
 }
 
 export type SessionType = User | null | undefined

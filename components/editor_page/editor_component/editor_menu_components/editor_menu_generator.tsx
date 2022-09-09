@@ -1,0 +1,281 @@
+import { FC, ReactNode } from 'react'
+import { Select } from 'antd'
+import { ColorPicker } from '@components/ColorPicker'
+import { GridLoader } from 'react-spinners'
+
+// Styles
+import styles from '@styles/Editor.module.scss'
+import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
+import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import Image from 'next/image'
+import { ArtOutlineCheckIcon } from '../../../artsifai_design/artsifai_icons'
+import ForegroundMenu from './foreground_menu'
+import TextMenu from './text_menu'
+import BackgroundMenu from './background_menu'
+import FrameMenu from './frame_menu'
+import AdjustmentsMenu from './adjustments_menu'
+import BorderMenu from './border_menu'
+
+const { Option } = Select
+
+export function EditorMenuGenerator(
+  session: any,
+  chosenEditor: ChosenEditorType,
+  pageType: EditorMode,
+  editorFirebaseState: any
+) {
+  let items: any = []
+  if (!editorFirebaseState) return
+  for (const [key, value] of Object.entries(editorFirebaseState) as any) {
+    if (key === 'last_modified') continue
+    if (key === 'thumbnail') continue
+    let obj = {}
+    if (value?.type === 'position' || value?.type === 'metadata') {
+      continue
+    } else if (key === 'style') {
+      obj = {
+        title: 'Foreground',
+        icon: value.icon,
+        order: value.order,
+        children: <ForegroundMenu />,
+      }
+    } else if (key === 'background') {
+      obj = {
+        title: 'Background',
+        icon: value.icon,
+        order: value.order,
+        children: <BackgroundMenu />,
+      }
+    } else if (key === 'texts') {
+      obj = {
+        title: 'Text',
+        icon: value.icon,
+        order: value.order,
+        children: <TextMenu />,
+      }
+    } else if (key === 'dropdown') {
+      obj = {
+        title: 'Canvas size',
+        icon: value.icon,
+        order: value.order,
+        children: <FrameMenu key={key} />,
+      }
+    } else if (key === 'position') {
+      obj = {
+        title: 'Border',
+        icon: value.icon,
+        order: value.order,
+        children: <BorderMenu />,
+      }
+    } else if (key === 'adjustments') {
+      obj = {
+        title: 'Adjustments',
+        icon: value.icon,
+        order: value.order,
+        children: <AdjustmentsMenu />,
+      }
+    }
+    if (!obj) continue
+    items.push(obj)
+  }
+  items.sort((a: any, b: any) => (a.order > b.order ? 1 : -1))
+  return items
+}
+
+export const FlexRow: FC<{ children?: any; props?: any; show?: boolean }> = ({
+  children,
+  props,
+  show,
+}) => {
+  return (
+    <>
+      {show !== false ? (
+        <div className={styles.flexRow} {...props}>
+          {children}
+        </div>
+      ) : (
+        ''
+      )}
+    </>
+  )
+}
+
+export const CheckboxHorizontal: FC<{
+  defaultValue: boolean
+  text: string
+  props?: any
+  onChange: (event: any) => void
+}> = ({ defaultValue, text, props, onChange }) => {
+  return (
+    <div className={styles.checkboxHorizontal} {...props}>
+      <input
+        type="checkbox"
+        defaultChecked={defaultValue}
+        id={text.split(' ').join('-')}
+        onChange={onChange}
+      />
+      <label htmlFor={text.split(' ').join('-')}>{text}</label>
+    </div>
+  )
+}
+
+export const MaxWidth1500px: FC<{
+  children?: any
+  props?: any
+  color?: string
+}> = ({ children, props }) => {
+  return (
+    <div
+      style={{
+        width: '100%',
+        backgroundColor: props?.color ? props.color : 'white',
+        display: 'inherit',
+        justifyContent: 'center',
+      }}
+    >
+      <div className={styles.maxWidth1500px} {...props}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export const MaxWidth1000px: FC<{
+  children?: any
+  props?: any
+  color?: string
+  style?: any
+}> = ({ children, props, color, style }) => {
+  return (
+    <div
+      style={{
+        width: '100%',
+        display: 'flex',
+        zIndex: color ? '1' : '0',
+        justifyContent: 'center',
+        backgroundColor: color ? color : 'inherit',
+        backgroundSize: 'cover',
+        backdropFilter: 'blur(10px)',
+      }}
+    >
+      <div
+        className={styles.maxWidth1500px}
+        {...props}
+        style={{ width: '1000px' }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
+  return <div className={styles.editorItemContentHorizontal}>{children}</div>
+}
+
+export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
+  return <div className={styles.editorItemContentVertical}>{children}</div>
+}
+
+export const ImageHolder: FC<{
+  onClick: () => void
+  selected: boolean
+  title?: ReactNode
+  computed?: boolean
+  children?: any
+  imageUrl?: string
+  color?: any
+  showColorPicker?: boolean
+  onChangeColorCallback?: (color: any) => void
+  isLoading?: boolean
+}> = ({
+  imageUrl,
+  onClick,
+  selected,
+  title,
+  computed,
+  children,
+  color,
+  onChangeColorCallback,
+  showColorPicker,
+  isLoading,
+}) => {
+  console.log('color', color, 'selected', selected)
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div className={styles.imageSelectHolder}>
+        <div
+          className={`${styles.prefImageHolder} ${
+            (selected || isLoading || true) && styles.active
+          } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
+          style={{
+            cursor: 'pointer',
+            backgroundColor: `${
+              color ? color : !imageUrl ? '#ffffff' : 'undefined'
+            }`,
+          }}
+          onClick={onClick}
+        >
+          <Image
+            src={imageUrl ? imageUrl : '/b.jpg'}
+            height={200}
+            width={200}
+            quality={1}
+            priority={true}
+            style={{
+              boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
+            }}
+            layout={'fill'}
+            objectFit={'cover'}
+          />
+          {selected && (
+            <ArtOutlineCheckIcon
+              color={'white'}
+              style={{
+                zIndex: '1000',
+                height: '40%',
+                width: '40%',
+                position: 'absolute',
+              }}
+            />
+          )}
+          {isLoading && <GridLoader color={'#ffffff'} />}
+        </div>
+        <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+          {title && <div>{title}</div>}
+        </span>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
+        <ColorPicker
+          color={color}
+          show={color && selected && showColorPicker !== false}
+          onChange={
+            onChangeColorCallback
+              ? onChangeColorCallback
+              : (color: any) => {
+                  onSetLocalFirebaseState('style', {
+                    option1: 'color',
+                    data: color.hex,
+                    value: true,
+                  })
+                }
+          }
+          onClose={(color: string) => {}}
+        />
+      </div>
+      {children}
+    </div>
+  )
+}

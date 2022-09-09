@@ -3,7 +3,7 @@ import {
   EditorStateType,
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
-import ImageEditor from './image_editor/image_editor'
+import CanvasContainer from './canvas_container/canvas_container'
 import { Slider, Tag } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
@@ -13,14 +13,33 @@ import { useSession } from '@providers/auth_provider'
 
 // React Icons
 
-import { ACTIONS_EDITOR, EditorReducerStateType, ModalHooksType, SessionType } from '@redux/types'
+import {
+  ACTIONS_EDITOR,
+  EditorReducerStateType,
+  FramesType,
+  ModalHooksType,
+  SessionType,
+} from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
-import { canvasCallbacks, onDeleteCurrentProject, onUnsplashedSearch, onSelectionBoxClicked, onSetLocalFirebaseState } from '@redux/editor.thunk'
+import {
+  canvasCallbacks,
+  onDeleteCurrentProject,
+  onUnsplashedSearch,
+  onSelectionBoxClicked,
+  onSetLocalFirebaseState,
+} from '@redux/editor.thunk'
 import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import InputSearch from '@components/artsifai_design/text_input'
-import { ArtArrorBackIcon, ArtCropRotateIcon, ArtMinusIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
+import {
+  ArtArrorBackIcon,
+  ArtCropRotateIcon,
+  ArtMinusIcon,
+  ArtPlusIcon,
+  ArtTrashIcon,
+} from '@components/artsifai_design/artsifai_icons'
+import { RootReducerType } from '@redux/reducers/RootReducer'
 
 interface EditorProps {
   print?: boolean
@@ -32,7 +51,9 @@ const EditorComponent: React.FC<EditorProps> = ({
   print,
 }) => {
   const dispatch = useDispatch()
-  const isDrawerOpen = useSelector((state: any) => state.editor.pageState.isDrawerOpen)
+  const isDrawerOpen = useSelector(
+    (state: any) => state.editor.pageState.isDrawerOpen
+  )
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
@@ -40,10 +61,14 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isLoading = useSelector(
     (state: any) => state.editor.pageState.isLoading
   )
-  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth, canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(
-    editorState,
-    editorPrintSettings
-  )
+  const {
+    canvasWidth,
+    canvasHeight,
+    canvasPhysicalHeight,
+    canvasPhysicalWidth,
+    canvasAspectRatio,
+    canvasUnit,
+  }: CanvasUnits = useCanvasUniformSize(editorState, editorPrintSettings)
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
@@ -81,100 +106,133 @@ const EditorComponent: React.FC<EditorProps> = ({
     } else {
       onHideDrawer()
     }
-
   }, [isDrawerOpen])
 
   const [searchImages, setSeachImages] = useState<any[]>([])
 
   const backgroundSelectDrawer = async () => {
     onSetDrawerTitle(
-      <h5 style={{
-        width: "100%",
-        textAlign: "center",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center"
-      }}>Search a background</h5>
+      <h5
+        style={{
+          width: '100%',
+          textAlign: 'center',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        Search a background
+      </h5>
     )
     onSetDrawerContent(
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "flex-start",
-        alignItems: "center",
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          alignItems: 'center',
+        }}
+      >
         <InputSearch
           searchCallback={async (value: string) => {
             const images: any = await onUnsplashedSearch(value)
             setSeachImages(images?.data?.results ? images.data.results : [])
-          }
-          }
+          }}
           value=""
         />
-        <div style={{
-          marginTop: "20px",
-          display: "flex",
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          width: "100%",
-          gap: "10px",
-        }}
+        <div
+          style={{
+            marginTop: '20px',
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+            gap: '10px',
+          }}
         >
-          <div style={{
-            display: "flex",
-            gap: "10px",
-          }} >
-            <Tag color="magenta" style={{
-              fontSize: "20px",
-              padding: "7px",
-            }}>Magenta</Tag>
-            <Tag color="yellow" style={{
-              fontSize: "20px",
-              padding: "7px",
-            }}>Yellow</Tag>
-            <Tag color="green" style={{
-              fontSize: "20px",
-              padding: "7px",
-            }}>Green</Tag>
-            <Tag color="blue" style={{
-              fontSize: "20px",
-              padding: "7px",
-            }}>Blue</Tag>
-            <Tag color="red" style={{
-              fontSize: "20px",
-              padding: "7px",
-            }}>Red</Tag>
+          <div
+            style={{
+              display: 'flex',
+              gap: '10px',
+            }}
+          >
+            <Tag
+              color="magenta"
+              style={{
+                fontSize: '20px',
+                padding: '7px',
+              }}
+            >
+              Magenta
+            </Tag>
+            <Tag
+              color="yellow"
+              style={{
+                fontSize: '20px',
+                padding: '7px',
+              }}
+            >
+              Yellow
+            </Tag>
+            <Tag
+              color="green"
+              style={{
+                fontSize: '20px',
+                padding: '7px',
+              }}
+            >
+              Green
+            </Tag>
+            <Tag
+              color="blue"
+              style={{
+                fontSize: '20px',
+                padding: '7px',
+              }}
+            >
+              Blue
+            </Tag>
+            <Tag
+              color="red"
+              style={{
+                fontSize: '20px',
+                padding: '7px',
+              }}
+            >
+              Red
+            </Tag>
           </div>
           {searchImages.map((e: any) => {
             return (
-
-              <div className={styles.backgroundGalleryContainer}
+              <div
+                className={styles.backgroundGalleryContainer}
                 onClick={() => {
-                  onSetLocalFirebaseState("background", {
-                    option1: "background1",
+                  onSetLocalFirebaseState('background', {
+                    option1: 'background1',
                     data: e.urls.regular,
                     value: true,
                   })
-                  onSelectionBoxClicked("background", "background1")
+                  onSelectionBoxClicked('background', 'background1')
                   onHideDrawer()
                 }}
               >
-                <img src={e.urls.thumb} style={{
-                  height: "100%",
-                  width: "100%",
-                  objectFit: "cover",
-                }} />
+                <img
+                  src={e.urls.thumb}
+                  style={{
+                    height: '100%',
+                    width: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
               </div>
             )
-          }
-          )}
+          })}
         </div>
-
       </div>
     )
-    onSetDrawerSize(isDesktop ? "700px" : "100vw")
+    onSetDrawerSize(isDesktop ? '700px' : '100vw')
   }
 
   useEffect(() => {
@@ -213,13 +271,13 @@ const EditorComponent: React.FC<EditorProps> = ({
       const stepSize = editorState.FIREBASE_STATE.imagePos.options.scale.step
       if (
         !isIncrement &&
-        (value - stepSize < editorState.FIREBASE_STATE.imagePos.options.scale.min)
+        value - stepSize < editorState.FIREBASE_STATE.imagePos.options.scale.min
       ) {
         return
       }
       if (
         isIncrement &&
-        (value + stepSize > editorState.FIREBASE_STATE.imagePos.options.scale.max)
+        value + stepSize > editorState.FIREBASE_STATE.imagePos.options.scale.max
       ) {
         return
       }
@@ -238,7 +296,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   }: ModalHooksType = useModalHooks()
 
   const onCreateDeleteProject = useCallback(() => {
-    onSetModalTitle("Delete Project")
+    onSetModalTitle('Delete Project')
     onSetModalContent(
       <div>
         <p>Are you sure you want to delete this project?</p>
@@ -261,7 +319,17 @@ const EditorComponent: React.FC<EditorProps> = ({
       </div>
     )
     onShowModal()
-  }, [onHideModal, onShowModal, onSetModalContent, onSetModalFooter, onSetModalTitle])
+  }, [
+    onHideModal,
+    onShowModal,
+    onSetModalContent,
+    onSetModalFooter,
+    onSetModalTitle,
+  ])
+
+  const chosenFrame: FramesType | null = useSelector(
+    (state: RootReducerType) => state.editor.orderSettings?.chosenFrame
+  )
 
   return (
     <div
@@ -272,20 +340,29 @@ const EditorComponent: React.FC<EditorProps> = ({
         flex: isDesktop ? '0 1 auto' : '1 1',
         paddingBottom: isDesktop ? '0px' : `60px`,
         margin: isDesktop && !print ? '150px' : `auto`,
-        width: isDesktop ? !print ? canvasHeight * (1 / 0.75) : canvasWidth : '100%',
-        backgroundColor: "transparent"
+        width: isDesktop
+          ? !print
+            ? canvasHeight * (1 / 0.75)
+            : canvasWidth
+          : '100%',
+        backgroundColor: 'transparent',
       }}
     >
-      <div className={`${styles.canvasContainer}`}
-        style={{
-        }}
-      >
+      <div className={`${styles.canvasContainer}`} style={{}}>
         <div
-          className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
-            }`}
-          style={canvasStyle}
+          className={`${styles.canvas} ${print && styles.print} ${
+            (editorState.canvasState.imageDropped || print) && styles.active
+          }`}
+          style={{
+            ...canvasStyle,
+            border: `${
+              chosenFrame && !print && chosenFrame.id !== 'none'
+                ? canvasUnit * 2
+                : 0
+            }px solid ${chosenFrame?.color || 'white'}`,
+          }}
         >
-          <ImageEditor editorPrintSettings={editorPrintSettings} />
+          <CanvasContainer editorPrintSettings={editorPrintSettings} />
         </div>
         {
           // Only in editor mode
@@ -293,7 +370,12 @@ const EditorComponent: React.FC<EditorProps> = ({
             <div
               id="canvasButtons"
               className={`${styles.canvas} ${styles.canvasShadow}`}
-              style={{ ...canvasStyle, position: 'absolute', zIndex: '0', backgroundColor: "white" }}
+              style={{
+                ...canvasStyle,
+                position: 'absolute',
+                zIndex: '0',
+                backgroundColor: 'white',
+              }}
             >
               <div
                 style={{
@@ -306,8 +388,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                 </span>
                 <div
                   ref={canvasButtonsRef}
-                  className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
-                    }`}
+                  className={`${styles.popupButtonsRow} ${
+                    editorState.canvasState.imageDropped && styles.active
+                  }`}
                 >
                   <CanvasButton
                     onClick={onCreateDeleteProject}
@@ -321,9 +404,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       <CanvasButton
                         isDesktop={isDesktop}
                         size={40}
-                        backgroundColor={
-                          hasRotated ? '#023047' : 'white'
-                        }
+                        backgroundColor={hasRotated ? '#023047' : 'white'}
                         onClick={canvasCallbacks.onCanvasRotate}
                       >
                         <ArtCropRotateIcon
@@ -352,26 +433,32 @@ const EditorComponent: React.FC<EditorProps> = ({
                         </CanvasButton>
                       </>
                     )}
-                    {canvasCallbacks &&
-                      (
-                        <CanvasButton
-                          isDesktop={isDesktop}
-                          size={40}
-                          backgroundColor={'#023047'}
-                          onClick={() => {
-                            if (isPointerMouse) {
-                              canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef, true)
-                              return
-                            }
-                            canvasCallbacks.onResetPosition(
+                    {canvasCallbacks && (
+                      <CanvasButton
+                        isDesktop={isDesktop}
+                        size={40}
+                        backgroundColor={'#023047'}
+                        onClick={() => {
+                          if (isPointerMouse) {
+                            canvasCallbacks.onImageDragActivated(
                               canvasRef,
-                              imageContainerRef
+                              imageContainerRef,
+                              true
                             )
-                          }}
-                        >
-                          <ArtArrorBackIcon size={20} color={hasMoved ? "white" : "white"} />
-                        </CanvasButton>
-                      )}
+                            return
+                          }
+                          canvasCallbacks.onResetPosition(
+                            canvasRef,
+                            imageContainerRef
+                          )
+                        }}
+                      >
+                        <ArtArrorBackIcon
+                          size={20}
+                          color={hasMoved ? 'white' : 'white'}
+                        />
+                      </CanvasButton>
+                    )}
                     {/* {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}

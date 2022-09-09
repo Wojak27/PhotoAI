@@ -10,7 +10,6 @@ import { ROUTER_PATH } from '@constants/routes'
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
-import { MaxWidth1000px } from '@components/helper_components'
 import { ArtBagIcon, ArtOutlineMenuIcon } from '@components/artsifai_design/artsifai_icons'
 
 export default function Navbar() {

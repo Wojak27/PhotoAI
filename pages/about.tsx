@@ -2,7 +2,7 @@ import { NextPage } from 'next'
 import styles from '@styles/Home.module.scss'
 
 // Local imports
-import { MaxWidth1000px } from '@components/helper_components'
+import { MaxWidth1000px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import style from '@styles/About.module.scss'

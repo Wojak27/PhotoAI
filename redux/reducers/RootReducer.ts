@@ -5,7 +5,9 @@ import storage from 'redux-persist/lib/storage';
 import { persistReducer } from 'redux-persist';
 
 import cartReducer from './cart.slice'
-import gdprReducer from './GDPR.slice';
+import gdprReducer, { GDPRType } from './GDPR.slice';
+import { CartStateType, EditorPageStateType, EditorReducerStateType, InspirationsType } from '@redux/types';
+import { EditorStateType } from '@/types/componentTypes';
 
 const rootPersistConfig = {
   key: 'root',
@@ -37,3 +39,12 @@ const rootReducer = combineReducers({
 })
 
 export default persistReducer(rootPersistConfig, rootReducer)
+
+
+export type RootReducerType = {
+    // Define a top-level state field named `todos`, handled by `todosReducer`
+  cart: CartStateType,
+  inspirations: InspirationsType,
+  editor: EditorReducerStateType,
+  gdpr: GDPRType
+}

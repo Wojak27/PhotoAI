@@ -14,7 +14,7 @@ import { removeItemFromCart, placeOrder, fetchCartItems } from '@redux/reducers/
 import styles from '@styles/Cart.module.scss'
 import { ROUTER_PATH } from '@constants/routes'
 import Link from 'next/link'
-import { FlexRow } from '@components/helper_components'
+import { FlexRow } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { ArtAngleRightIcon, ArtEditIcon, ArtMinusIcon, ArtNavigateNextIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
 
 const Cart: NextPage = () => {

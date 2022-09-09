@@ -9,7 +9,10 @@ import ReactCompareImage from 'react-compare-image'
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
-import { MaxWidth1000px, MaxWidth1500px } from '@components/helper_components'
+import {
+  MaxWidth1000px,
+  MaxWidth1500px,
+} from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import styles from '@styles/Home.module.scss'

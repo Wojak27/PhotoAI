@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="200"
+   height="200"
+   viewBox="0 0 52.916667 52.916666"
+   version="1.1"
+   id="svg5"
+   inkscape:export-filename="frame_wood_black.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       style="fill:#ffebb0;fill-opacity:1;stroke-width:0.264583"
+       d="M 19.25003,54.764799 V 19.995826 L 42.484844,-3.2389884 H 57.87105 L 29.376023,25.256039 v 32.14946 z"
+       id="path996" />
+    <path
+       style="fill:#fdffce;fill-opacity:1;stroke-width:0.264583"
+       d="M 19.350947,54.861144 V 20.15476 L 40.537726,-1.0320177 H 37.13611 L 16.937221,19.166871 V 54.92057 Z"
+       id="path998" />
+    <path
+       style="fill:#fafae2;fill-opacity:1;stroke-width:0.264583"
+       d="M 28.673565,54.531672 V 23.908702 L 56.252347,-3.6700798 V 57.134397 Z"
+       id="path3322" />
+  </g>
+</svg>

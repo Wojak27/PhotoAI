@@ -1,0 +1,301 @@
+import Div, { Slider } from '@components/layout'
+import {
+  onChangeTextActive,
+  onSelectionBoxClicked,
+  onSetLocalFirebaseState,
+  setIsLoading,
+} from '@redux/editor.thunk'
+import { ACTIONS_EDITOR } from '@redux/types'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  CheckboxHorizontal,
+  FlexRow,
+  ImageHolder,
+  ItemHolderVertical,
+} from './editor_menu_generator'
+import styles from '@styles/Editor.module.scss'
+import { FC } from 'react'
+import { ColorPicker } from '@components/ColorPicker'
+
+const popover = {
+  position: 'absolute',
+  zIndex: '2',
+  backgroundColor: '#f0f0f0',
+  marginRight: '10px',
+  boxShadow: '0px 10px 20px 10px rgba(0, 0, 0, 0.3)',
+  borderRadius: '8px',
+  padding: '15px 10px',
+  maxWidth: '360px',
+}
+const cover = {
+  position: 'fixed',
+  top: '0px',
+  right: '0px',
+  bottom: '0px',
+  left: '0px',
+}
+
+const ForegroundMenu: FC<{}> = () => {
+  const editorFirebaseState = useSelector(
+    (state: any) => state.editor.editorState.FIREBASE_STATE
+  )
+  const key = 'style'
+  const value = editorFirebaseState[key]
+  const rotate = editorFirebaseState.position.options.rotate
+  const valuev = editorFirebaseState.texts.options.overlay
+  const keyv = 'overlay'
+  const keyvTitle = 'Text overlay'
+  const dispatch = useDispatch()
+
+  const handleCloseColorPicker: any = () => {
+    dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
+  }
+
+  const displayColorPicker: string = useSelector(
+    (state: any) => state.editor.editorState.displayColorPicker
+  )
+
+  const handleShowColorPicker = (picker_id: string) => {
+    console.log('handle show picker : ', picker_id)
+    dispatch({
+      type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER,
+      payload: picker_id,
+    })
+  }
+  if (!value) return null
+  return (
+    <ItemHolderVertical>
+      <div className={styles.textsContainer}>
+        <span>Rotate image</span>
+        <Slider
+          defaultValue={rotate.value}
+          onChange={(e: any) => {
+            onSetLocalFirebaseState('position', {
+              option1: 'rotate',
+              data: e,
+              value: true,
+            })
+          }}
+          min={rotate.min}
+          max={rotate.max}
+          step={rotate.step}
+        />
+      </div>
+      <div className={styles.textsContainer}>
+        <span>Pick style</span>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-evenly',
+          width: '100%',
+        }}
+      >
+        <ImageHolder
+          imageUrl={value.options[value.selected]?.image}
+          onClick={() => {
+            onSelectionBoxClicked(key, 'none')
+          }}
+          selected={value.selected !== 'color'}
+          title={
+            value.options[value.selected]?.styleName
+              ? value.options[value.selected].styleName
+              : 'none'
+          }
+        />
+        <>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '10px',
+            }}
+          >
+            <ImageHolder
+              color={value.options?.color?.value}
+              onClick={() => {
+                onSelectionBoxClicked(key, 'color')
+              }}
+              showColorPicker={false}
+              selected={value.selected === 'color'}
+              title={'color'}
+            >
+              {/* <span>
+                    <br />
+                    <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, "color", value.options?.color.required) }} defaultChecked={editorFirebaseState[key]?.options?.color.required} />
+                    <label htmlFor='required'> &nbsp; required</label>
+                  </span> */}
+            </ImageHolder>
+          </div>
+        </>
+      </div>
+      {value.selected !== 'color' && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {value.checkbox && (
+            <CheckboxHorizontal
+              defaultValue={value.checkbox.value}
+              text={value.checkbox.text}
+              onChange={(e: any) => {
+                onSetLocalFirebaseState(key, {
+                  data: !value.checkbox.value,
+                  checkbox: true,
+                })
+              }}
+            />
+          )}
+          <FlexRow>
+            {Object.entries(value.options).map((child: any, indexc: any) => {
+              if (child[0] === 'color') {
+                return
+              }
+              const inactive = !child[1].value
+              return (
+                <ImageHolder
+                  imageUrl={child[1].value ? child[1].value : child[1].image}
+                  onClick={() => {
+                    if (inactive) {
+                      setIsLoading(child[0] !== 'none' && !child[1].value)
+                      onSetLocalFirebaseState(key, {
+                        data: child[0],
+                        selected: true,
+                      })
+                      return
+                    }
+                    onSelectionBoxClicked(key, child[0])
+                  }}
+                  key={`${indexc}`}
+                  selected={value.selected === child[0]}
+                  computed={
+                    (key === 'style' || key === 'segmentation') &&
+                    value.options[child[0]]?.value &&
+                    value.options[child[0]]?.value !== ''
+                  }
+                  title={child[1].styleName ? child[1].styleName : child[0]}
+                  isLoading={child[0] !== 'none' && !child[1].value}
+                ></ImageHolder>
+              )
+            })}
+          </FlexRow>
+        </div>
+      )}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
+        <ColorPicker
+          color={value.options[value.selected].value}
+          onChange={(color: any) => {
+            onSetLocalFirebaseState('style', {
+              option1: 'color',
+              data: color.hex,
+              value: true,
+            })
+          }}
+          show={value.selected === 'color'}
+          onClose={(color: string) => {}}
+        />
+        <Div
+          className={styles.textsContainer}
+          style={{
+            fontFamily: value.value,
+          }}
+          show={value.selected === 'color'}
+        >
+          <span>{keyvTitle}</span>
+          <div
+            style={{
+              display: 'flex',
+              width: '100%',
+              alignItems: 'center',
+              gap: '1px',
+            }}
+          >
+            <input
+              className={`${
+                valuev.type === 'short' ? styles.textShort : styles.textLong
+              }`}
+              disabled={!valuev.is_active}
+              type="text"
+              style={{
+                width: '100%',
+                fontFamily:
+                  value.options?.fontfamily?.options[
+                    value.options?.fontfamily?.selected
+                  ].value,
+              }}
+              value={valuev.text}
+              onChange={(e: any) => {
+                onSetLocalFirebaseState('texts', {
+                  option1: keyv,
+                  data: e.target.value,
+                  value: 'text',
+                })
+              }}
+            />
+            <div
+              style={{
+                width: '50px',
+                height: '42px',
+                borderRadius: '8px',
+                border: '1px solid transparent',
+                padding: '0px',
+                margin: '0px',
+                transform: 'translateX(-20px)',
+                zIndex: '0',
+                background: `${valuev.color || 'black'}`,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                handleShowColorPicker(keyv)
+              }}
+            />
+            <Div style={popover} show={displayColorPicker === keyv}>
+              {/* @ts-ignore */}
+              <div style={cover} onClick={handleCloseColorPicker} />
+              <ColorPicker
+                color={valuev.color}
+                onChange={(e: any) => {
+                  onSetLocalFirebaseState('texts', {
+                    option1: keyv,
+                    data: e.hex,
+                    value: 'color',
+                  })
+                }}
+                onClose={handleCloseColorPicker}
+                show={true}
+              />
+            </Div>
+
+            {true && (
+              <input
+                type="checkbox"
+                title="active"
+                onChange={(e: any) => {
+                  onChangeTextActive('texts', keyv, valuev.is_active)
+                }}
+                checked={valuev.is_active}
+              />
+            )}
+          </div>
+
+          {/* <span>
+                  <input type="checkbox" title='required' id="reqired" onChange={(e: any) => {  }} defaultChecked={valuev.required} />
+                  <label htmlFor='required'> &nbsp; Active</label>
+                </span> */}
+        </Div>
+      </div>
+    </ItemHolderVertical>
+  )
+}
+export default ForegroundMenu

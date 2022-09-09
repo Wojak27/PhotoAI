@@ -57,6 +57,9 @@ const initialState: EditorReducerStateType = {
         isDrawerOpen: false,
         showAddToCartModal: false,
     },
+    orderSettings:{
+        chosenFrame: null
+    },
     editorPrintSettings: null,
 }
 export default initialState;

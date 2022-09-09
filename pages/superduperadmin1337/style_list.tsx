@@ -21,21 +21,26 @@ import { onGetOriginalImageFromURL } from '@redux/editor.thunk'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
-import { EditorProperitesList } from '@components/helper_components'
+import { EditorMenuGenerator } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { useSelector } from 'react-redux'
-import { Button as ArtButton } from "@artsifai/buttons"
+import { Button as ArtButton } from '@artsifai/buttons'
 import { toast } from 'react-toastify'
-import { ArtEditIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
+import {
+  ArtEditIcon,
+  ArtPlusIcon,
+  ArtTrashIcon,
+} from '@components/artsifai_design/artsifai_icons'
 
-const { Step } = Steps;
+const { Step } = Steps
 const defaultSrc =
-  "https://raw.githubusercontent.com/roadmanfong/react-cropper/master/example/img/child.jpg";
+  'https://raw.githubusercontent.com/roadmanfong/react-cropper/master/example/img/child.jpg'
 function style_list() {
   const [styleList, setStyleList] = useState<StyleObjectType[]>([])
-  const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthHooksType = useFirestoreHooks()
-  const [image, setImage] = useState(defaultSrc);
-  const [cropData, setCropData] = useState("#");
-  const [cropper, setCropper] = useState<any>();
+  const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthHooksType =
+    useFirestoreHooks()
+  const [image, setImage] = useState(defaultSrc)
+  const [cropData, setCropData] = useState('#')
+  const [cropper, setCropper] = useState<any>()
 
   const {
     onHideModal,
@@ -48,41 +53,43 @@ function style_list() {
   } = useModalHooks()
 
   useEffect((): void => {
-    getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
-      styles = styles.map((object: any) => {
-        const imageURL: string = object.image
-        delete object.image
-        return { ...object, styleImage: imageURL }
-      })
-      setStyleList(styles)
-    })
+    getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then(
+      (styles: any) => {
+        styles = styles.map((object: any) => {
+          const imageURL: string = object.image
+          delete object.image
+          return { ...object, styleImage: imageURL }
+        })
+        setStyleList(styles)
+      }
+    )
   }, [])
   const [droppedImage, setDroppedImage] = useState<any>(null)
   const [styledImage, setStyledImage] = useState<any>(null)
   const [activeStep, setActiveStep] = useState<number>(0)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isError, setIsError] = useState<string | boolean>(false)
-  const [styleID, setStyleID] = useState<string>("")
-  const [styleName, setStyleName] = useState<string>("")
+  const [styleID, setStyleID] = useState<string>('')
+  const [styleName, setStyleName] = useState<string>('')
 
   const getCropData = () => {
-    if (typeof cropper !== "undefined") {
-      setCropData(cropper.getCroppedCanvas().toDataURL());
+    if (typeof cropper !== 'undefined') {
+      setCropData(cropper.getCroppedCanvas().toDataURL())
     }
-  };
+  }
 
   const [overwrite, setOverwrite] = useState<boolean>(false)
 
   const handleCreateStyleThumbnail = async (style: string): Promise<void> => {
     setIsError(false)
     const styleIDs = styleList.map(function (item: any) {
-      return item['styleID'];
-    });
+      return item['styleID']
+    })
     const styleID = styleIDs.find(function (item: any) {
-      return item === style;
-    });
+      return item === style
+    })
     if (styleID) {
-      setIsError("Style ID already exists, continue to overwrite")
+      setIsError('Style ID already exists, continue to overwrite')
     }
     setIsLoading(true)
     setStyleID(style)
@@ -92,9 +99,11 @@ function style_list() {
     formData.append('style', style)
     fetch(ADMIN_BACKEND_PATH.CREATE_STYLE_THUMBNAIL, {
       method: 'POST',
-      body: formData
+      body: formData,
     })
-      .then((res: any) => { return res.blob() })
+      .then((res: any) => {
+        return res.blob()
+      })
       .then((blob: Blob) => {
         if (blob.size === 0) {
           setIsLoading(false)
@@ -107,27 +116,41 @@ function style_list() {
           setIsError(false)
         }
         setIsLoading(false)
-      }
-      ).catch((err) => {
+      })
+      .catch((err) => {
         setIsError('Style does not exist!')
         setIsLoading(false)
       })
   }
 
-
   const getSteps = (): any => {
     return [
       {
         title: 'Upload Image',
-        icon: activeStep === 0 ? <CloudUploadOutlined /> : <CheckCircleOutlined />,
+        icon:
+          activeStep === 0 ? <CloudUploadOutlined /> : <CheckCircleOutlined />,
         description: 'Upload an image to be styled',
         status: activeStep === 0 ? 'process' : 'finish',
       },
       {
         title: 'Test Style',
-        icon: activeStep >= 1 ? isLoading && activeStep === 1 ? <LoadingOutlined /> : <FireOutlined /> : <CheckCircleOutlined />,
+        icon:
+          activeStep >= 1 ? (
+            isLoading && activeStep === 1 ? (
+              <LoadingOutlined />
+            ) : (
+              <FireOutlined />
+            )
+          ) : (
+            <CheckCircleOutlined />
+          ),
         description: 'Style the image',
-        status: activeStep >= 1 ? isLoading && activeStep === 1 ? 'process' : 'finish' : 'wait',
+        status:
+          activeStep >= 1
+            ? isLoading && activeStep === 1
+              ? 'process'
+              : 'finish'
+            : 'wait',
       },
       {
         title: 'Name style',
@@ -138,11 +161,11 @@ function style_list() {
       {
         title: 'Publish',
         icon: <SmileOutlined />,
-        description: "",
+        description: '',
         status: activeStep === 3 ? 'finish' : 'wait',
-      }
-    ];
-  };
+      },
+    ]
+  }
 
   const saveStyleToFirebase = async (styleName: string): Promise<void> => {
     setIsLoading(true)
@@ -156,18 +179,20 @@ function style_list() {
     axios.post(ADMIN_BACKEND_PATH.CREATE_STYLE, formData, headers).then(() => {
       setIsLoading(false)
       setIsError(false)
-      setStyleID("")
+      setStyleID('')
       setImage(defaultSrc)
       setDroppedImage(null)
       setStyledImage(null)
-      setCropData("#")
-      setStyleName("")
-      getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then((styles: any) => {
-        setStyleList(styles)
-      }).catch((err: any) => {
-        setIsError(true)
-        setIsLoading(false)
-      })
+      setCropData('#')
+      setStyleName('')
+      getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION)
+        .then((styles: any) => {
+          setStyleList(styles)
+        })
+        .catch((err: any) => {
+          setIsError(true)
+          setIsLoading(false)
+        })
     })
   }
 
@@ -175,100 +200,117 @@ function style_list() {
     switch (step) {
       case 1:
         return (
-          <div style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center"
-          }}>
-            <img src={cropData} alt="test" style={{ maxWidth: "400px", maxHeight: "400px" }} />
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img
+              src={cropData}
+              alt="test"
+              style={{ maxWidth: '400px', maxHeight: '400px' }}
+            />
           </div>
         )
       case 2:
         return (
-          <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-evenly" }}>
-            <img src={cropData} alt="test" style={{ maxWidth: "400px", maxHeight: "400px" }} />
-            <img src={URL.createObjectURL(styledImage)} alt="test" style={{ maxWidth: "400px", maxHeight: "400px" }} />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-evenly',
+            }}
+          >
+            <img
+              src={cropData}
+              alt="test"
+              style={{ maxWidth: '400px', maxHeight: '400px' }}
+            />
+            <img
+              src={URL.createObjectURL(styledImage)}
+              alt="test"
+              style={{ maxWidth: '400px', maxHeight: '400px' }}
+            />
           </div>
         )
       case 3:
         return (
           <div>
-            {
-              isLoading && <LoadingOutlined />
-            }
-            {
-              !isLoading &&
+            {isLoading && <LoadingOutlined />}
+            {!isLoading && (
               <>
                 <h1>Style created!</h1>
                 <p>You can now view the style in the styles page</p>
               </>
-            }
+            )}
           </div>
         )
       default:
         return (
           <>
-            {
-              !droppedImage ?
-                <>
-                  <h4>Drop the suggested style thumbnail here</h4>
-                  <FileUploader
-                    multiple={false}
-                    handleChange={(file: any) => {
-                      setImage(URL.createObjectURL(file))
-                      setDroppedImage(file)
+            {!droppedImage ? (
+              <>
+                <h4>Drop the suggested style thumbnail here</h4>
+                <FileUploader
+                  multiple={false}
+                  handleChange={(file: any) => {
+                    setImage(URL.createObjectURL(file))
+                    setDroppedImage(file)
+                  }}
+                  name="file"
+                  types={['JPEG', 'PNG', 'GIF', 'JPG']}
+                />
+              </>
+            ) : (
+              <div>
+                <div style={{ width: '100%' }}>
+                  <Cropper
+                    style={{ height: 400, width: '100%' }}
+                    zoomTo={0.5}
+                    aspectRatio={1}
+                    preview=".img-preview"
+                    src={image}
+                    viewMode={1}
+                    minCropBoxHeight={10}
+                    minCropBoxWidth={10}
+                    background={false}
+                    responsive={true}
+                    zoomable={true}
+                    autoCropArea={1}
+                    checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
+                    onInitialized={(instance) => {
+                      setCropper(instance)
                     }}
-                    name="file"
-                    types={['JPEG', 'PNG', 'GIF', 'JPG']}
+                    guides={true}
                   />
-                </>
-                :
+                </div>
                 <div>
-                  <div style={{ width: "100%" }}>
-                    <Cropper
-                      style={{ height: 400, width: "100%" }}
-                      zoomTo={0.5}
-                      aspectRatio={1}
-                      preview=".img-preview"
-                      src={image}
-                      viewMode={1}
-                      minCropBoxHeight={10}
-                      minCropBoxWidth={10}
-                      background={false}
-                      responsive={true}
-                      zoomable={true}
-                      autoCropArea={1}
-                      checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
-                      onInitialized={(instance) => {
-                        setCropper(instance);
-                      }}
-                      guides={true}
+                  <div className="box" style={{ width: '50%', float: 'right' }}>
+                    <h4>Preview</h4>
+                    <div
+                      className="img-preview"
+                      style={{ width: '100%', float: 'left', height: '300px' }}
                     />
                   </div>
-                  <div>
-                    <div className="box" style={{ width: "50%", float: "right" }}>
-                      <h4>Preview</h4>
-                      <div
-                        className="img-preview"
-                        style={{ width: "100%", float: "left", height: "300px" }}
-                      />
-                    </div>
-                    <div
-                      className="box"
-                      style={{ width: "50%", float: "right", height: "300px" }}
-                    >
-                      <h4>
-                        Crop
-                      </h4>
-                      <img style={{ width: "300px", height: "300px" }} src={cropData} alt="cropped" />
-                    </div>
+                  <div
+                    className="box"
+                    style={{ width: '50%', float: 'right', height: '300px' }}
+                  >
+                    <h4>Crop</h4>
+                    <img
+                      style={{ width: '300px', height: '300px' }}
+                      src={cropData}
+                      alt="cropped"
+                    />
                   </div>
-                  <br style={{ clear: "both" }} />
                 </div>
-
-            }
+                <br style={{ clear: 'both' }} />
+              </div>
+            )}
           </>
         )
     }
@@ -279,10 +321,11 @@ function style_list() {
       case 0:
         return (
           <>
-            {droppedImage &&
-              <button style={{ float: "right" }} onClick={getCropData}>
+            {droppedImage && (
+              <button style={{ float: 'right' }} onClick={getCropData}>
                 Crop Image
-              </button>}
+              </button>
+            )}
             <Button
               type="primary"
               onClick={() => {
@@ -295,13 +338,20 @@ function style_list() {
         )
       case 1:
         return (
-          <div style={{ display: "flex" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              <Search placeholder="Write style id" onSearch={(value: string) => handleCreateStyleThumbnail(value)} loading={isLoading} enterButton="Find style" />
-              {isError && <span className='error'>{isError}</span>}
+          <div style={{ display: 'flex' }}>
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
+            >
+              <Search
+                placeholder="Write style id"
+                onSearch={(value: string) => handleCreateStyleThumbnail(value)}
+                loading={isLoading}
+                enterButton="Find style"
+              />
+              {isError && <span className="error">{isError}</span>}
               {styledImage && <span className="success">Style found!</span>}
             </div>
-            {styledImage &&
+            {styledImage && (
               <Button
                 type="primary"
                 onClick={() => {
@@ -309,15 +359,20 @@ function style_list() {
                 }}
               >
                 Next
-              </Button>}
+              </Button>
+            )}
           </div>
         )
       case 2:
         return (
-          <div style={{ display: "flex" }}>
-            <Search placeholder="Write style name" onSearch={(value: string) => setStyleName(value)} loading={isLoading} enterButton="Set Name" />
-            {
-              styleName &&
+          <div style={{ display: 'flex' }}>
+            <Search
+              placeholder="Write style name"
+              onSearch={(value: string) => setStyleName(value)}
+              loading={isLoading}
+              enterButton="Set Name"
+            />
+            {styleName && (
               <Button
                 type="primary"
                 onClick={() => {
@@ -326,7 +381,7 @@ function style_list() {
               >
                 Publish
               </Button>
-            }
+            )}
           </div>
         )
       default:
@@ -343,8 +398,7 @@ function style_list() {
         )
     }
   }
-  useEffect(() => {
-  }, [styleList])
+  useEffect(() => {}, [styleList])
 
   const handleNext = (nextStep: number): void => {
     switch (nextStep) {
@@ -362,13 +416,13 @@ function style_list() {
         setActiveStep(nextStep)
         break
     }
-  };
+  }
 
   const onDeleteStyle = async (styleObject: StyleObjectType) => {
     setEditingStyleObject(null)
     try {
       await deleteStyle(styleObject.styleID)
-      toast('Style ' + styleObject.styleID + " deleted", {
+      toast('Style ' + styleObject.styleID + ' deleted', {
         position: 'top-center',
         autoClose: 5000,
         hideProgressBar: false,
@@ -391,10 +445,15 @@ function style_list() {
   }
 
   const showNameEditModal = (id: string, name: string) => {
-    onSetModalTitle("Edit Style Name")
+    onSetModalTitle('Edit Style Name')
     onSetModalContent(
       <div>
-        <Search placeholder="Write style name" onSearch={(value: string) => setStyleName(value)} loading={isLoading} enterButton="Set Name" />
+        <Search
+          placeholder="Write style name"
+          onSearch={(value: string) => setStyleName(value)}
+          loading={isLoading}
+          enterButton="Set Name"
+        />
         <Button
           type="primary"
           onClick={() => {
@@ -406,92 +465,91 @@ function style_list() {
         </Button>
       </div>
     )
-    onSetModalFooter("")
+    onSetModalFooter('')
     onShowModal()
   }
-
 
   const onEditStyle = (id: string, name: string) => {
     showNameEditModal(id, name)
   }
 
-
   useEffect((): void => {
-    onSetModalTitle(
-      droppedImage ? 'Test style' : 'Create Style'
-    )
+    onSetModalTitle(droppedImage ? 'Test style' : 'Create Style')
     onSetModalSize('lg')
     onSetBackdrop(true)
     onSetModalContent(
       <div>
-        {
-          getStepContent(activeStep)
-        }
+        {getStepContent(activeStep)}
         <Steps>
-          {
-            getSteps().map((step: any, index: number) => {
-              return <Step status={step.status} title={step.title} icon={step.icon} />
-            }
+          {getSteps().map((step: any, index: number) => {
+            return (
+              <Step status={step.status} title={step.title} icon={step.icon} />
             )
-          }
+          })}
         </Steps>
       </div>
     )
-    onSetModalFooter(
-      <>
-        {
-          getStepFooter(activeStep)
-        }
-      </>
-    )
-  }, [droppedImage, styledImage, activeStep, isLoading, isError, cropData, image, cropper, styleName])
+    onSetModalFooter(<>{getStepFooter(activeStep)}</>)
+  }, [
+    droppedImage,
+    styledImage,
+    activeStep,
+    isLoading,
+    isError,
+    cropData,
+    image,
+    cropper,
+    styleName,
+  ])
   const firestoreHooks: AuthHooksType = useFirestoreHooks()
   const [items, setItems] = useState<any[]>([])
   const [currentRow, setCurrentRow] = useState<number>(0)
-  const editorFirebaseState: any = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  const editorFirebaseState: any = useSelector(
+    (state: any) => state.editor.editorState.FIREBASE_STATE
+  )
 
   const getItems = async (): Promise<any> => {
-    const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(FIREBASE_PATH.STYLES_ALL_COLLECTION)
+    const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(
+      FIREBASE_PATH.STYLES_ALL_COLLECTION
+    )
     let styles: any = {}
     let segmentation: any = {}
     itemsList.forEach((item: any) => {
-      if (item.styleID === "deeplab") {
+      if (item.styleID === 'deeplab') {
         segmentation = {
-          deeplab: item
+          deeplab: item,
         }
-      }
-      else {
+      } else {
         styles[item.styleID] = item
       }
-    }
-    )
+    })
 
     let temp: any = {
       style: {
-        selected: "none",
-        type: "selection",
+        selected: 'none',
+        type: 'selection',
         options: {
           ...styles,
-          "none": ""
-        }
+          none: '',
+        },
       },
       segmentation: {
-        selected: "none",
-        type: "selection",
+        selected: 'none',
+        type: 'selection',
         options: {
-          "none": "",
+          none: '',
           ...segmentation,
-        }
-      }
+        },
+      },
     }
 
-    temp = EditorProperitesList(
+    temp = EditorMenuGenerator(
       null,
       {
         type: 'pro',
-        currentRow: { inspiration: currentRow, pro: currentRow }
+        currentRow: { inspiration: currentRow, pro: currentRow },
       },
-      "inspiration_creator",
+      'inspiration_creator',
       editorFirebaseState
     )
     setItems(temp)
@@ -500,78 +558,159 @@ function style_list() {
     getItems()
   }, [currentRow])
 
-  const [editingStyleObject, setEditingStyleObject] = useState<(StyleObjectType | null)>()
+  const [editingStyleObject, setEditingStyleObject] =
+    useState<StyleObjectType | null>()
 
   const onShowDeleteStyleModal = (styleObject: StyleObjectType) => {
     setEditingStyleObject(styleObject)
   }
   return (
     <Protected>
-      <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", width: "100%", }}>
-        <div style={{ display: "flex", flexWrap: "wrap", flexDirection: "row", gap: "20px", justifyContent: "center", overflow: "auto", position: "relative" }}>
-          {
-            styleList.length > 0 &&
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          width: '100%',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            flexDirection: 'row',
+            gap: '20px',
+            justifyContent: 'center',
+            overflow: 'auto',
+            position: 'relative',
+          }}
+        >
+          {styleList.length > 0 &&
             styleList.map((style: StyleObjectType) => {
               return (
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", border: "5px solid lightgrey", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
-                  <img src={style.styleImage} height={200} width={200} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    padding: '10px',
+                    alignItems: 'center',
+                    border: '5px solid lightgrey',
+                    width: 'fit-content',
+                    height: 'auto',
+                    borderRadius: '10%',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <img
+                    src={style.styleImage}
+                    height={200}
+                    width={200}
+                    style={{
+                      borderRadius: '50%',
+                      overflow: 'hidden',
+                      border: '2px solid black',
+                    }}
+                  />
                   <span>STYLE NAME: {style.styleName}</span>
                   <span>STYLE ID: {style.styleID}</span>
-                  <div style={{ display: "flex", gap: "10px" }}>
-                    <Button type="default" onClick={() => onShowDeleteStyleModal(style)}>
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <Button
+                      type="default"
+                      onClick={() => onShowDeleteStyleModal(style)}
+                    >
                       <ArtTrashIcon size={15} color="black" /> Delete style
                     </Button>
-                    <Button type="default" onClick={() => onEditStyle(styleID, styleName)}>
+                    <Button
+                      type="default"
+                      onClick={() => onEditStyle(styleID, styleName)}
+                    >
                       <ArtEditIcon size={15} color="black" /> Rename
                     </Button>
                   </div>
                 </div>
               )
             })}
-          {
-            styleList.length === 0 &&
-            <div>No Styles yet</div>
+          {styleList.length === 0 && <div>No Styles yet</div>}
 
-          }
-
-          <Button type="primary" icon={<ArtPlusIcon />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={onShowModal} />
+          <Button
+            type="primary"
+            icon={<ArtPlusIcon />}
+            size={'large'}
+            shape="circle"
+            style={{ position: 'fixed', right: '50px', bottom: '50px' }}
+            onClick={onShowModal}
+          />
         </div>
-        <div style={{ maxWidth: "400px", minWidth: "350px", height: "auto" }}>
-
-          <ListBody callbackClick={(index: number) => {
-            if (currentRow !== index) {
-              setCurrentRow(index)
-            }
-          }} items={items} currentRow={currentRow} />
+        <div style={{ maxWidth: '400px', minWidth: '350px', height: 'auto' }}>
+          <ListBody
+            callbackClick={(index: number) => {
+              if (currentRow !== index) {
+                setCurrentRow(index)
+              }
+            }}
+            items={items}
+            currentRow={currentRow}
+          />
         </div>
       </div>
 
-      <Modal visible={!!editingStyleObject}
+      <Modal
+        visible={!!editingStyleObject}
         footer={
-          <div style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "flex-end"
-          }}>
-            <ArtButton type="secondary"
-              onClick={() => { setEditingStyleObject(null) }}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <ArtButton
+              type="secondary"
+              onClick={() => {
+                setEditingStyleObject(null)
+              }}
             >
               Cancel
             </ArtButton>
-            <ArtButton type="danger"
-              onClick={() => { onDeleteStyle(editingStyleObject!) }}
+            <ArtButton
+              type="danger"
+              onClick={() => {
+                onDeleteStyle(editingStyleObject!)
+              }}
             >
               Delete
             </ArtButton>
           </div>
         }
       >
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "10px", alignItems: "center", width: "fit-content", height: "auto", borderRadius: "10%", overflow: "hidden" }}>
-          <img src={editingStyleObject?.styleImage} height={400} width={400} style={{ borderRadius: "50%", overflow: "hidden", border: "2px solid black" }} />
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            padding: '10px',
+            alignItems: 'center',
+            width: 'fit-content',
+            height: 'auto',
+            borderRadius: '10%',
+            overflow: 'hidden',
+          }}
+        >
+          <img
+            src={editingStyleObject?.styleImage}
+            height={400}
+            width={400}
+            style={{
+              borderRadius: '50%',
+              overflow: 'hidden',
+              border: '2px solid black',
+            }}
+          />
           <span>STYLE NAME: {editingStyleObject?.styleName}</span>
           <span>STYLE ID: {editingStyleObject?.styleID}</span>
-          <div style={{ display: "flex", gap: "10px" }}>
-          </div>
+          <div style={{ display: 'flex', gap: '10px' }}></div>
           Do you want to delete this style?
         </div>
       </Modal>

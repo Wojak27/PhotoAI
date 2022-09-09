@@ -82,12 +82,17 @@ export const Button: FC<{
         style={{
           backgroundColor: getButtonBackgroundColor(type),
           color: getButtonTextColor(type),
-          borderRadius: round ? (borderRadius ? borderRadius : size) + "px" : '3px',
-          fontSize: `${fontSize ? fontSize : type.split("-")[1] === "small" ? 18 : 22}px`,
+          borderRadius: round
+            ? (borderRadius ? borderRadius : size) + 'px'
+            : '3px',
+          fontSize: `${
+            fontSize ? fontSize : type.split('-')[1] === 'small' ? 18 : 22
+          }px`,
           paddingLeft: `${paddingHorizontal}px`,
           paddingRight: `${paddingHorizontal}px`,
-          paddingTop: `${type.split("-")[1] === "small" ? 0 : 7}px`,
-          paddingBottom: `${type.split("-")[1] === "small" ? 0 : 7}px`,
+          paddingTop: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
+          paddingBottom: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
+          cursor: 'pointer',
           ...style,
         }}
         onMouseOver={() => {

@@ -55,6 +55,11 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: { ...state.editorState, windowRatio: action.payload },
       }
+    case ACTIONS_EDITOR.SET_CHOSEN_FRAME:
+      return {
+        ...state,
+        orderSettings: { ...state.orderSettings,chosenFrame:action.payload},
+      }
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
       return {
         ...state,

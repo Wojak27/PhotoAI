@@ -3,7 +3,7 @@ import axios from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
 
-type GDPRType = {
+export type GDPRType = {
     accepted: boolean | undefined
 }
 

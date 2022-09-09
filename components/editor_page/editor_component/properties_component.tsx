@@ -9,7 +9,7 @@ import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
-import { EditorProperitesList } from '../../helper_components'
+import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   onShowInspirationModal,
   onDropdownChange,
@@ -21,18 +21,44 @@ import {
   onAddToCart,
   onShowAddToCartModal as showAddToCartModal,
 } from '@redux/editor.thunk'
-import { ChosenEditorType, EditorMode, GenericPropsFunctionType } from '@/types/componentTypes'
+import {
+  ChosenEditorType,
+  EditorMode,
+  GenericPropsFunctionType,
+} from '@/types/componentTypes'
 import { useRouter } from 'next/router'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
-import { ArtAdjustIcon, ArtAngleRightIcon, ArtBackIcon, ArtBagIcon, ArtBorderIcon, ArtCatIcon, ArtMagicIcon, ArtPaintBrushIcon, ArtPhotoSizeSelectIcon, ArtQuestionIcon, ArtSaveIcon, ArtShareIcon, ArtTextIcon } from '@components/artsifai_design/artsifai_icons'
+import {
+  ArtAdjustIcon,
+  ArtAngleRightIcon,
+  ArtBackIcon,
+  ArtBagIcon,
+  ArtBorderIcon,
+  ArtCatIcon,
+  ArtMagicIcon,
+  ArtPaintBrushIcon,
+  ArtPhotoSizeSelectIcon,
+  ArtQuestionIcon,
+  ArtSaveIcon,
+  ArtShareIcon,
+  ArtTextIcon,
+} from '@components/artsifai_design/artsifai_icons'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
-  const session: any = useSelector((state: any) => state.editor.pageState.session)
-  const chosenEditor: ChosenEditorType = useSelector((state: any) => state.editor.editorState.chosenEditor)
-  const pageType: EditorMode = useSelector((state: any) => state.editor.pageState.mode)
-  const editorFirebaseState: any = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
-  const items = EditorProperitesList(
+  const session: any = useSelector(
+    (state: any) => state.editor.pageState.session
+  )
+  const chosenEditor: ChosenEditorType = useSelector(
+    (state: any) => state.editor.editorState.chosenEditor
+  )
+  const pageType: EditorMode = useSelector(
+    (state: any) => state.editor.pageState.mode
+  )
+  const editorFirebaseState: any = useSelector(
+    (state: any) => state.editor.editorState.FIREBASE_STATE
+  )
+  const items = EditorMenuGenerator(
     session,
     chosenEditor,
     pageType,
