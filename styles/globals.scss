@@ -314,4 +314,51 @@ main {
   // transition: all 0.5s;
 }
 
+.flex-column{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+}
+
+.supportHeader{
+  height:70vh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.row-content{
+  // background-color: $artsifai-light-grey;
+  color:white;
+  padding:10px;
+  padding-top:0px;
+  padding-bottom:0px;
+  border-top: 2px solid $artsifai-light-grey;
+}
+
+.padding-bottom-20{
+  padding-bottom: 20px;
+}
+
+li{
+  color:black
+}
+
+li.link{
+  color:darkblue;
+  text-decoration: underline;
+}
+
+
+.support-email{
+  background-color: $artsifai-light-grey;
+  height: 0px;
+  width: 100%;
+  transition: all 0.3s linear;
+  &.active{
+    height: 100%;
+  }
+}
 @import '../node_modules/bootstrap/scss/bootstrap';

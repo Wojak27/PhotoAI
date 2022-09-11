@@ -140,6 +140,36 @@ export const MaxWidth1500px: FC<{
   )
 }
 
+export const MaxWidth700px: FC<{
+  children?: any
+  props?: any
+  color?: string
+  style?: any
+}> = ({ children, props, color, style }) => {
+  return (
+    <div
+      style={{
+        width: '100%',
+        display: 'flex',
+        zIndex: color ? '1' : '0',
+        justifyContent: 'center',
+        backgroundColor: color ? color : 'inherit',
+        backgroundSize: 'cover',
+        backdropFilter: 'blur(10px)',
+      }}
+    >
+      <div
+        className={styles.maxWidth1500px}
+        {...props}
+        style={{ width: '700px' }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+
 export const MaxWidth1000px: FC<{
   children?: any
   props?: any
