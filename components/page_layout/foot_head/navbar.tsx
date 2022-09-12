@@ -10,7 +10,10 @@ import { ROUTER_PATH } from '@constants/routes'
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
-import { ArtBagIcon, ArtOutlineMenuIcon } from '@components/artsifai_design/artsifai_icons'
+import {
+  ArtBagIcon,
+  ArtOutlineMenuIcon,
+} from '@components/artsifai_design/artsifai_icons'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -46,19 +49,29 @@ export default function Navbar() {
   }
 
   return (
-    <div style={{ position: 'fixed', zIndex: '100', width: '100vw', backgroundColor: "white", borderBottom: "1px solid #e5e5e5" }}>
+    <div
+      style={{
+        // position: 'fixed',
+        zIndex: '100',
+        width: '100vw',
+        backgroundColor: 'white',
+        borderBottom: '1px solid #e5e5e5',
+      }}
+    >
       <klarna-placement
         data-key="top-strip-promotion-auto-size"
         data-locale="en-IE"
         data-theme="dark"
       ></klarna-placement>
-      <div style={{
-        paddingLeft: router.pathname.includes("edit") ? '20px' : '0',
-        paddingRight: router.pathname.includes("edit") ? '20px' : '0',
-        maxWidth: router.pathname.includes("edit") ? '100%' : "1000px",
-        margin: '0 auto',
-        transition: "all 0.2s ease-in-out 0s",
-      }}>
+      <div
+        style={{
+          paddingLeft: router.pathname.includes('edit') ? '20px' : '0',
+          paddingRight: router.pathname.includes('edit') ? '20px' : '0',
+          maxWidth: router.pathname.includes('edit') ? '100%' : '1000px',
+          margin: '0 auto',
+          transition: 'all 0.2s ease-in-out 0s',
+        }}
+      >
         <div className={style.navbarContainer}>
           <div className={style.navbarLeft}>
             {isDesktop && (
@@ -67,8 +80,9 @@ export default function Navbar() {
                   return (
                     <span
                       key={index}
-                      className={`${'flex-row'} ${style.navText} ${router.pathname === item.route ? style.active : ''
-                        }`}
+                      className={`${'flex-row'} ${style.navText} ${
+                        router.pathname === item.route ? style.active : ''
+                      }`}
                       onClick={() => router.push(item.route)}
                     >
                       {item.name}
@@ -78,7 +92,14 @@ export default function Navbar() {
               </span>
             )}
             {!isDesktop && (
-              <ArtOutlineMenuIcon onClick={showDrawer} style={{ cursor: 'pointer', paddingLeft: "10px", fontSize: "40px" }} />
+              <ArtOutlineMenuIcon
+                onClick={showDrawer}
+                style={{
+                  cursor: 'pointer',
+                  paddingLeft: '10px',
+                  fontSize: '40px',
+                }}
+              />
             )}
           </div>
           <div
@@ -91,15 +112,25 @@ export default function Navbar() {
             }}
             onClick={() => router.push(ROUTER_PATH.HOME)}
           >
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <img src="/Artsifai_logo.svg" height={45} width={60} />
             </div>
-            <span style={{ fontFamily: "SendFlowers", color: "rgb(151 151 151)", fontSize: "40px" }}>Artsifai</span>
+            <span
+              style={{
+                fontFamily: 'SendFlowers',
+                color: 'rgb(151 151 151)',
+                fontSize: '40px',
+              }}
+            >
+              Artsifai
+            </span>
           </div>
           <div className={style.navbarRight}>
             <Cart
@@ -130,8 +161,9 @@ export default function Navbar() {
           return (
             <span key={index}>
               <span
-                className={`${style.navTextColumn} ${router.pathname === item.route ? style.active : ''
-                  }`}
+                className={`${style.navTextColumn} ${
+                  router.pathname === item.route ? style.active : ''
+                }`}
                 onClick={() => onDrawerListClick(item.route)}
               >
                 {item.name}
@@ -141,14 +173,12 @@ export default function Navbar() {
           )
         })}
       </Drawer>
-      {
-        process.env.NEXT_PUBLIC_ENV !== "DEV" && (
-          <div className={style.error}>
-            <b>!!! Website under construction !!!</b>
-          </div>
-        )
-      }
-    </div >
+      {process.env.NEXT_PUBLIC_ENV !== 'DEV' && (
+        <div className={style.error}>
+          <b>!!! Website under construction !!!</b>
+        </div>
+      )}
+    </div>
   )
 }
 

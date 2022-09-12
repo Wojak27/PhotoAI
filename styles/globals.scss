@@ -361,4 +361,25 @@ li.link{
     height: 100%;
   }
 }
+
+.support-button-container{
+  width: 100%;
+  display: grid;
+  place-items: center;
+  @media screen and (max-width:700px) {
+   .button{
+    width: 100%;
+   } 
+  }
+}
+
+.row-title{
+  font-weight: 600;
+}
+
+input {
+  height:40px !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+}
 @import '../node_modules/bootstrap/scss/bootstrap';

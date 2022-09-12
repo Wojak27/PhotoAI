@@ -32,17 +32,14 @@
   position: 'absolute';
   bottom: '0';
   object-fit: cover;
-  box-shadow: 0 0 8px 8px white inset;
 }
 
 .headerContainer {
-  padding-top: 200px;
-  margin-top: -150px;
   box-sizing: content-box;
 }
 
 .headerContainer::after {
-  box-shadow: 0px 120px 100px 100px #f4f3e0 inset;
+  // box-shadow: 0px 120px 100px 100px #f4f3e0 inset;
   content: '';
   display: block;
   height: 100%;
@@ -85,12 +82,13 @@
 }
 
 .textSection {
-  height: 50vh;
+  height: 40vh;
   width: 100%;
   display: grid;
   padding: 0px 20px;
+  font-family: $fancy-font;
   place-content: center;
-  background-color: #9f9f9f;
+  background-color: $artsifai-light-grey;
   // font-family: $regular-font;
 }
 
@@ -258,7 +256,7 @@
   padding-right: 0px !important;
   justify-content: center;
   box-sizing: border-box;
-  font-family: $fancy-font;
+  // font-family: $fancy-font;
 }
 
 .galleryRow {

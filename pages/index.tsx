@@ -46,7 +46,6 @@ const Creation: NextPage<LandingPageProps> = (props) => {
       </Head>
       <main
         style={{
-          paddingTop: '80px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -55,13 +54,13 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         <MaxWidth1000px color={'#F4F3E0'}>
           <Midsection />
         </MaxWidth1000px>
-        <MaxWidth1000px>
+        <MaxWidth1000px color={'#E5E5E5'}>
           <TextSection
             text={
               'Truly customized wall art in trendy styles, find your favorites!'
             }
             backgroundColor={'blue'}
-            color={'white'}
+            color={'#000'}
           />
         </MaxWidth1000px>
         <MaxWidth1000px>
@@ -96,10 +95,10 @@ const Midsection: React.FC<{}> = () => {
         style={{
           position: 'absolute',
           top: 'auto',
-          bottom: isDesktop ? '100px' : '-50px',
+          bottom: isDesktop ? '0px' : '-50px',
           zIndex: '10',
           width: '100vw',
-          height: 'auto',
+          height: '280px',
           WebkitAlignContent: 'center',
           WebkitJustifyContent: 'center',
           placeItems: 'center',
@@ -115,10 +114,11 @@ const Midsection: React.FC<{}> = () => {
             justifyContent: 'start',
             fontSize: '30px',
             alignItems: 'center',
+            height: '70%',
             gap: '30px',
             backgroundColor: 'rgba(255,255,255,0.7)',
             padding: '20px',
-            backdropFilter: 'blur(7px)',
+            backdropFilter: 'blur(5px)',
             zIndex: '10',
             // borderRadius: '7px',
             // filter: "blur(4px)"
@@ -175,7 +175,7 @@ const TextSection: React.FC<{
       style={{
         // backgroundColor: backgroundColor ? backgroundColor : 'brown',
         color: color ? color : 'white',
-        fontSize: '2rem',
+        fontSize: '50px',
         display: 'flex',
         alignItems: 'center',
         gap: '100px',
@@ -210,11 +210,11 @@ export const PresentationGallery: React.FC<{
       <div
         style={{
           height: '300px',
-          fontSize: '3rem',
+          textAlign: 'left',
         }}
         className={styles.headerGallery}
       >
-        Explore our inspirations
+        <h3>Suggested</h3>
       </div>
 
       <GalleryRow

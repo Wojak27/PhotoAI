@@ -159,7 +159,7 @@ export const MaxWidth700px: FC<{
       }}
     >
       <div
-        className={styles.maxWidth1500px}
+        className={styles.maxWidth700px}
         {...props}
         style={{ width: '700px' }}
       >

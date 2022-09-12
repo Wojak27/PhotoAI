@@ -107,14 +107,60 @@ export type SupportTypeType =
   | 'order'
   | 'delivery'
   | 'print_quality'
+export const SupportTypesList: {
+  value: SupportTypeType
+  text: string
+}[] = [
+  {
+    value: 'suggestion',
+    text: 'Sugestion',
+  },
+  {
+    value: 'delivery',
+    text: 'Delivery',
+  },
+  {
+    value: 'print_quality',
+    text: 'Print Quality',
+  },
+  {
+    value: 'order',
+    text: 'Order',
+  },
+]
 
 export type EmailContentType = {
   userEmail: string
   emailText: string
+  userFirstName: string
   emailHeader: string
   typeOfSupport: SupportTypeType
   orderNumber?: string
 }
+
+export type SupportListType = {
+  text: string
+  supportType: SupportTypeType
+}
+
+const supportLinkList: SupportListType[] = [
+  {
+    text: 'I have a suggestion I want to give you!',
+    supportType: 'suggestion',
+  },
+  {
+    text: 'I have a problem with my order',
+    supportType: 'order',
+  },
+  {
+    text: 'I have a problem with the picture quality',
+    supportType: 'print_quality',
+  },
+  {
+    text: 'I have a problem with the delivery',
+    supportType: 'delivery',
+  },
+]
 
 export default function Support() {
   const [form] = Form.useForm<EmailContentType>()
@@ -155,26 +201,17 @@ export default function Support() {
         <Spacer height="100px" />
         <h3>Didn't find what you were looking for?</h3>
         <ul>
-          <li className="link">
-            <a onClick={() => openSupportEmail('suggestion')}>
-              I would want to send a suggestion
-            </a>
-          </li>
-          <li className="link">
-            <a onClick={() => openSupportEmail('delivery')}>
-              I have a delivery issue
-            </a>
-          </li>
-          <li className="link">
-            <a onClick={() => openSupportEmail('order')}>
-              I have a problem related to my order
-            </a>
-          </li>
-          <li className="link">
-            <a onClick={() => openSupportEmail('print_quality')}>
-              I have a problem with the print quality
-            </a>
-          </li>
+          {supportLinkList.map(
+            (link: { text: string; supportType: SupportTypeType }) => {
+              return (
+                <li className="link">
+                  <a onClick={() => openSupportEmail(link.supportType)}>
+                    {link.text}
+                  </a>
+                </li>
+              )
+            }
+          )}
         </ul>
         <Spacer height="100px" />
       </MaxWidth700px>
@@ -194,25 +231,33 @@ export default function Support() {
             autoComplete="off"
             onFinish={onFormFinished}
           >
-            <Form.Item name="issue" label="Type of errand">
-              <Select value={supportIssue} onChange={(e) => setSupportIssue(e)}>
+            <Form.Item name="typeOfSupport" label="Type of errand">
+              <Select value={supportIssue} onChange={setSupportIssue}>
+                {SupportTypesList.map((item) => {
+                  return (
+                    <Select.Option value={item.value}>
+                      {item.text}
+                    </Select.Option>
+                  )
+                })}
                 <Select.Option value="suggestion">Suggestion</Select.Option>
-                <Select.Option value="order">Order</Select.Option>
-                <Select.Option value="delivery">Delivery</Select.Option>
-                <Select.Option value="print_quality">
-                  Print Quality
-                </Select.Option>
               </Select>
             </Form.Item>
             {supportIssue !== 'suggestion' && (
-              <Form.Item name="name" label="Order number">
+              <Form.Item name="orderNumber" label="Order number">
                 <Input />
               </Form.Item>
             )}
-            <Form.Item name="name" label="Title">
+            <Form.Item name="userEmail" label="Your Email">
+              <Input type="email" status="warning" />
+            </Form.Item>
+            <Form.Item name="userFirstName" label="Your Name">
               <Input />
             </Form.Item>
-            <Form.Item name="message" label="Message">
+            <Form.Item name="emailHeader" label="Email Title">
+              <Input />
+            </Form.Item>
+            <Form.Item name="emailText" label="Message">
               <TextArea
                 placeholder="What's on your mind..."
                 style={{
@@ -220,10 +265,15 @@ export default function Support() {
                 }}
               ></TextArea>
             </Form.Item>
-            <Form.Item wrapperCol={{ offset: 10, span: 20 }}>
-              <button type="submit" className={`${styles.submitButton}`}>
-                {sendClicked ? 'Email Sent' : 'Send Email'}
-              </button>
+            <Form.Item>
+              <div className="support-button-container">
+                <button
+                  type="submit"
+                  className={`${styles.submitButton} button`}
+                >
+                  {sendClicked ? 'Email Sent' : 'Send Email'}
+                </button>
+              </div>
             </Form.Item>
           </Form>
         </MaxWidth700px>
