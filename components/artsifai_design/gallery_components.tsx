@@ -22,53 +22,53 @@ const GalleryItemComponent: FC<{
   buttonType,
   dataTestid,
 }) => {
-  return (
-    <div className={style.galleryItemContainer}>
-      <div
-        className={style.imageContainer}
-        data-text={inEditorText ? inEditorText : 'Make your own'}
-        data-testid={dataTestid}
-        onClick={() =>
-          inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
-        }
-      >
-        {
-          <img
-            src={item.src}
-            style={{
-              objectFit: 'contain',
-              width: 'auto',
-              maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-              height: '100%',
-              maxWidth: `auto`,
-            }}
-            placeholder={'https://via.placeholder.com/350x150'}
-            onLoad={() => setIsLoading(false)}
-            loading="lazy"
-          />
-        }
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'start',
-          width: '100%',
-        }}
-      >
-        <span
+    return (
+      <div className={style.galleryItemContainer}>
+        <div
+          className={style.imageContainer}
+          data-text={inEditorText ? inEditorText : 'Make your own'}
+          data-testid={dataTestid}
+          onClick={() =>
+            inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
+          }
+        >
+          {
+            <img
+              src={item.src}
+              style={{
+                objectFit: 'contain',
+                width: 'auto',
+                maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                height: '100%',
+                maxWidth: `auto`,
+              }}
+              placeholder={'https://via.placeholder.com/350x150'}
+              onLoad={() => setIsLoading(false)}
+              loading="lazy"
+            />
+          }
+        </div>
+        <div
           style={{
-            fontSize: '1.5rem',
-            fontFamily: 'Arima',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'start',
+            width: '100%',
           }}
         >
-          {item.name}
-        </span>
-        <span className={style.priceContainer}>From {item.price}&nbsp;kr</span>
+          <span
+            style={{
+              fontSize: '1.5rem',
+              fontFamily: 'Arima',
+            }}
+          >
+            {item.name}
+          </span>
+          <span className={style.priceContainer}>From {item.price}&nbsp;kr</span>
+        </div>
       </div>
-    </div>
-  )
-}
+    )
+  }
 
 import React from 'react'
 import Div from '@components/layout'
@@ -149,7 +149,7 @@ export function GalleryRow({
             )
           })}
         </div>
-        <Div className={aiStyle.shadowRight}></Div>
+        <Div className={aiStyle.shadowRight} show={showShadows}></Div>
       </div>
     </div>
   )

@@ -20,15 +20,12 @@ import {
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
-import { initEditorSettings } from '@redux/reducers/editor.slice'
 import { ROUTER_PATH } from '@constants/routes'
 import { ADMIN_BASE_PATH } from '@constants/admin'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
 import {
-  onCreateProjectId,
-  onShowInspirationModal,
   onDragElement,
   escFunction,
   getOrigImageFromID,
@@ -38,6 +35,7 @@ import {
   setIsLoading,
   EditorInitAction,
   onReturnEditorEditorAction,
+  initEditorSettings,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
@@ -133,7 +131,7 @@ export default function EditorPage({
     )
     if (downloadOriginalImage && !!projectOrInspirationID) {
       console.log("download original image from ID: ", projectOrInspirationID)
-      getOrigImageFromID(projectOrInspirationID as string)
+      await getOrigImageFromID(projectOrInspirationID as string)
       return
     }
 
@@ -160,6 +158,10 @@ export default function EditorPage({
           if (!firebaseLocalState) {
             initEditor(false)
             return
+          } else if ((editorState.projectID as string).includes("inspiration")) {
+            dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
+            initEditor(false)
+            return
           }
           dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
           return
@@ -173,6 +175,7 @@ export default function EditorPage({
       case "inspiration_init_new":
         {
           console.log("inspiration_init_new")
+          if (router.asPath.includes("inspiration_creator?projectID")) return // redirect for the updated url with the projectID
           initEditor(false)
           return
         }

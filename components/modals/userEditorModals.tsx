@@ -313,7 +313,7 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
   const handleOnCopyPressed = () => {
     navigator.clipboard.writeText(sharableLink)
     setCopyButtonPressed(true)
-    onSaveUserStateToFirebase(projectID, firebaseState)
+    onSaveUserStateToFirebase(projectID, firebaseState, false)
     setTimeout(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })
       setCopyButtonPressed(false)
@@ -361,9 +361,12 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
     >
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
-          <h4>
-            Share link <ArtShareIcon size={30} />
-          </h4>
+          <div className='flex-row' style={{ fontSize: "30px", fontWeight: "500" }}>
+            <span>
+              Share link
+            </span>
+            <ArtShareIcon size={30} />
+          </div>
         </div>
         <div className={style.modalBody}>
           <div className={style.modalBodyText}>

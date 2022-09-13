@@ -1,4 +1,4 @@
-import { useState, FC, useEffect } from 'react'
+import { useState, FC } from 'react'
 
 
 // Local imports
@@ -7,26 +7,21 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-import { onCreateFinalInspiration } from '@redux/reducers/editor.slice'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   onShowInspirationModal,
-  onDropdownChange,
-  onDropdownSelectionChange,
   onSaveUserStateToFirebase,
-  onSelectionBoxClicked,
-  onSetLocalFirebaseState,
-  onCreateInspirationModal,
-  onAddToCart,
   onShowAddToCartModal as showAddToCartModal,
+  onCreateFinalInspiration,
 } from '@redux/editor.thunk'
 import {
   ChosenEditorType,
   EditorMode,
+  FirebaseStateType,
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
-import { useRouter } from 'next/router'
+import Router, { useRouter } from 'next/router'
 import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
 import {
   ArtAdjustIcon,
@@ -43,6 +38,13 @@ import {
   ArtShareIcon,
   ArtTextIcon,
 } from '@components/artsifai_design/artsifai_icons'
+import { Modal } from 'antd'
+import { Button } from '@components/artsifai_design/buttons'
+import { ADMIN_PATHS } from '@constants/admin'
+import { Spinner } from 'react-bootstrap'
+import axios from '@functions/axios'
+import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
+import { RootReducerType } from '@redux/reducers/RootReducer'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -125,7 +127,7 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
+          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState, Router.asPath.includes("inspiration_creator")).then(() => {
             showEmailSignupModal();
           })}>
           Save
@@ -229,7 +231,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    onShowInspirationModal(canvasProperties.canvasAspectRatio, modalHooks)
+    onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
 
   const onShowAddToCartModal: GenericPropsFunctionType = async () => {
@@ -239,35 +241,74 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const thumbnailURL = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
   )
-  useEffect(() => {
-    if (thumbnailURL) {
-      onCreateInspirationModal(router, modalHooks)
+  // useEffect(() => {
+  // onCreateInspirationModal(router, modalHooks)
+  // }, [thumbnailURL])
+
+  const onSave = () => {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+      payload: { saved: true },
+    })
+    modalHooks.onHideModal()
+    onCreateFinalInspiration()
+    router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
+  }
+  const onSaveAndClose = () => {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+      payload: { saved: true },
+    })
+    modalHooks.onHideModal()
+    onCreateFinalInspiration()
+    router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
+  }
+
+  const onSaveAndClone = async () => {
+    let formData: FormData | undefined = new FormData()
+    formData.append("fromFinalInspiration", "true")
+    dispatch({
+      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+      payload: { saved: true },
+    })
+    onCreateFinalInspiration()
+    const new_inspiration: {
+      data: {
+        clonedProjectID: {
+          clonedProjectID: string
+        }
+      }
+    } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
+    console.log("new inspiration: ", new_inspiration)
+    if (new_inspiration.data) {
+      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/s?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }
-  }, [thumbnailURL])
+  }
 
   const session = useSelector((state: any) => state.editor.pageState.session)
 
   const propertiesCallbacks = {
     seeInspirationPreview:
-      mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+      mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? onShowInspirationPreviewModal
         : undefined,
     createInspiration:
-      mode === EDITOR_MODES.INSPIRATION_CREATOR && session
+      mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? onCreateFinalInspiration
         : undefined,
   }
   const projectID = useSelector((state: any) => state.editor.editorState.projectID)
-  const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  const firebaseState: FirebaseStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  const originalImage = firebaseState.style?.options.none?.value
 
-
+  const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
   return (
     <>
-      {mode === EDITOR_MODES.EDITOR && (
+      {mode !== EDITOR_MODES.INSPIRATION_CREATOR && (
         <AddToCartButton
           addToCart={onShowAddToCartModal}
           saveForLaterCallback={() => {
-            onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
+            onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
               showEmailSignupModal();
             })
           }}
@@ -275,16 +316,124 @@ const ListFooter: React.FC<{}> = ({ }) => {
       )}
       {
         // Only show the print button if the user is logged in
-        mode === EDITOR_MODES.INSPIRATION_CREATOR && session && (
+        mode === EDITOR_MODES.INSPIRATION_CREATOR && (
           <CreateInspirationButton
             seePreview={() => {
-              onSaveUserStateToFirebase(projectID, firebaseState).then(() => {
+              onSaveUserStateToFirebase(projectID, firebaseState, Router.asPath.includes("inspiration_creator")).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
+                setShowInspirationModal(true)
               })
             }}
           />
         )
       }
+      <Modal visible={showInspirationModal} title={
+        "Create Inspiration"
+      }
+        onCancel={
+          () => setShowInspirationModal(false)
+        }
+        footer={<span className='flex-row justify-end'>
+          <Button type="primary" onClick={onSave}>
+            Save and exit
+          </Button>
+          <Button type="primary" onClick={onSaveAndClose}>
+            Save and continue
+          </Button>
+          <Button type="primary" onClick={onSaveAndClone}>
+            Save and clone
+          </Button>
+        </span>}
+      >
+        <div
+          style={{
+            display: 'flex',
+            height: '500px',
+            width: '100%',
+            alignContent: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignContent: 'center',
+            }}
+          >
+            {originalImage && (
+              <img
+                src={originalImage}
+                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+              />
+            )}
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignContent: 'center',
+            }}
+          >
+            {thumbnailURL !== '' &&
+              thumbnailURL !== undefined &&
+              thumbnailURL !== null ? (
+              <img
+                src={thumbnailURL}
+                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+              />
+            ) : (
+              originalImage && (
+                <div
+                  style={{
+                    height: '100%',
+                    width: '100%',
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: '100%',
+                      width: '100%',
+                      position: 'relative',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
+                    <img
+                      src={originalImage}
+                      style={{
+                        height: '100%',
+                        width: '100%',
+                        objectFit: 'contain',
+                        position: 'absolute',
+                        top: '0',
+                        left: '0',
+                      }}
+                    />
+                    <div
+                      style={{
+                        height: '100%',
+                        width: '100%',
+                        backgroundColor: 'rgba(0,0,0,0.7)',
+                        position: 'absolute',
+                        top: '0',
+                        left: '0',
+                        display: 'grid',
+                        placeItems: 'center',
+                      }}
+                    >
+                      <Spinner animation="border" variant="primary" />
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      </Modal>
     </>
   )
 }

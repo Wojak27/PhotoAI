@@ -1,19 +1,6 @@
 import {
   ACTIONS_EDITOR,
-  ModalHooksType,
 } from '@redux/types'
-import {
-  EditorMode,
-  EditorStateRefsType,
-  FirebaseStateType,
-  GenericPropsFunctionType,
-} from '@/types/componentTypes'
-import { ADMIN_BACKEND_PATH } from '@constants/routes'
-import { EDITOR_MODES } from '@constants/projectConstants'
-import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import axios from '@functions/axios'
-import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
-import store from '@redux/store'
 import initialState from './editor_initial'
 
 export default function editorReducer(state = initialState, action: any) {
@@ -396,43 +383,4 @@ export default function editorReducer(state = initialState, action: any) {
     default:
       return state
   }
-}
-
-// Thunk function
-export const initEditorSettings = (
-  projectOrInspirationID: string | boolean,
-  firebaseState: FirebaseStateType,
-  inpirationFirebaseState: FirebaseStateType,
-  modalHooks: ModalHooksType,
-) => {
-  console.log("Init editor settings")
-  const dispatch = store.dispatch
-  dispatch({
-    type: ACTIONS_EDITOR.INIT_EDITOR,
-    payload: {
-      fromCookie: projectOrInspirationID,
-      isInspiration: projectOrInspirationID ? (projectOrInspirationID as string).includes("_inspiration") : false,
-      inpirationFirebaseState: inpirationFirebaseState,
-      firebaseState: firebaseState,
-      modalHooks: modalHooks,
-    },
-  })
-}
-
-export const onCreateFinalInspiration: GenericPropsFunctionType = async (
-  router: any
-) => {
-  const getState: Function = store.getState
-  const editorState = getState().editor.editorState
-  const formData = new FormData()
-  formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
-  const url =
-    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
-  axios
-    .post(url, formData)
-    .then((res: any) => {
-      router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-    })
-    .catch((err: any) => {
-    })
 }

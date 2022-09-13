@@ -11,6 +11,7 @@ axiosRetry(ax, {
     },
     retryCondition: (error: any) => {
         // if retry condition is not specified, by default idempotent requests are retried
+        console.log(`error: ${error}`);
         return true;
     },
 });

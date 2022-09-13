@@ -146,10 +146,11 @@ export async function getStaticProps(
   createFirebaseApp()
 
   let docRef: DocumentReference
+  const isInspiration = projectID.includes('_inspiration')
 
   if (projectID) {
     // project exists, get it from firestore
-    const path = projectID.includes('_inspiration')
+    const path = isInspiration
       ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION
       : FIREBASE_PATH.USER_PROJECTS_COLLECTION
     docRef = doc(getDB(), path, projectID as string)
@@ -217,31 +218,37 @@ export async function getStaticProps(
     }
   }
 
-  const editorSettings: FirebaseStateType = {
-    ...(docSnap.data() as FirebaseStateType),
-    style: {
-      ...docSnap.data().style,
-      options: {
-        ...styles,
-        color: docSnap.data().style.options
-          .color as FIREBASE_FOREGROUND_COLOR_TYPE,
-        none: '',
-      },
-    },
-    background: {
-      ...(docSnap.data().background as FIREBASE_BACKGROUND_TYPE),
-      options: {
-        ...docSnap.data().background.options,
-        deeplab: {
-          ...docSnap.data().background?.options?.deeplab,
-          value: '',
-        },
-        svgurl: {
-          ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
-          value: null,
+  let editorSettings: FirebaseStateType = { ...(docSnap.data() as FirebaseStateType) }
+  if (isInspiration) {
+    editorSettings = {
+      ...(docSnap.data() as FirebaseStateType),
+      style: {
+        ...docSnap.data().style,
+        options: {
+          ...styles,
+          color: docSnap.data().style.options
+            .color as FIREBASE_FOREGROUND_COLOR_TYPE,
+          none: '',
         },
       },
-    },
+      background: {
+        ...(docSnap.data().background as FIREBASE_BACKGROUND_TYPE),
+        options: {
+          ...docSnap.data().background.options,
+          deeplab: {
+            ...docSnap.data().background?.options?.deeplab,
+            value: '',
+          },
+          svgurl: {
+            ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
+            value: null,
+          },
+        },
+      },
+    }
+    // @ts-ignore
+    delete editorSettings.background!.options.deeplab.value
+    delete editorSettings.style!.options.none
   }
 
   // compatibility for the previous version
@@ -264,8 +271,7 @@ export async function getStaticProps(
   //   delete editorSettings.background.options.svgurl
   // }
 
-  delete editorSettings.background.options.deeplab.value
-  delete editorSettings.style!.options.none
+
 
   return {
     props: {

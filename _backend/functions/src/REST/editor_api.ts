@@ -88,17 +88,28 @@ export const RestDeleteProjectFromID = async (req: any, res: any) => {
 
 export const RestCloneProjectFromID = async (req: any, res: any) => {
   const projectID = req.params.projectID;
-  const isAdminInspiration = projectID.includes("_inspiration") ? true : false;
-  const isValid = projectID.includes("_bg") ? true : projectID.includes("_inspiration") ? true : false;
-  if (!projectID || !isValid) {
-    res.status(500).send("Project id is not valid or not provided valid: " + isValid + " projectID exists: " + !!projectID);
-  }
-  try {
-    const clonedProjectID: string = await cloneEditorSettings(isAdminInspiration ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION : FIRESTORE_COLLECTION.USER_PROJECTS, projectID, isAdminInspiration ? "_inspiration" : "_bg")
-    res.status(200).send({ clonedProjectID: clonedProjectID });
-  } catch (err: any) {
-    res.status(500).send(err);
-  }
+  const form = new formidable.IncomingForm();
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    const fromFinalInspiration = fields.fromFinalInspiration
+    const isInspiration = projectID.includes("_inspiration")
+    const isValid = projectID.includes("_bg") ? true : isInspiration ? true : false;
+    if (!projectID || !isValid) {
+      res.status(500).send("Project id is not valid or not provided valid: " + isValid + " projectID exists: " + !!projectID);
+    }
+    try {
+      const clonedProjectID: string = await cloneEditorSettings(
+        fromFinalInspiration ?
+          FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+          : FIRESTORE_COLLECTION.USER_PROJECTS,
+        isInspiration ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION : FIRESTORE_COLLECTION.USER_PROJECTS,
+        projectID,
+        isInspiration ? "_inspiration" : "_bg",
+      )
+      res.status(200).send({ clonedProjectID: clonedProjectID });
+    } catch (err: any) {
+      res.status(500).send(err);
+    }
+  });
 }
 
 export const RestUpdateProject = async (req: any, res: any) => {
@@ -164,13 +175,16 @@ export const RestGetUserInspirationThumbnail = async (req: any, res: any) => {
 export const RestGetInspirationThumbnail = async (req: any, res: any) => {
   const editorSettingsID = req.params.uid;
   const aspectRatio = parseFloat(req.query.aspectRatio) || 1;
+  const isFinalInspiration = (req.query.final === "true") || false;
   console.log("Get query params", req.query, aspectRatio);
   console.log("Get inspiration thumbnail", editorSettingsID);
   const isAdminInspiration = req.isUser ? false : true;
+  console.log("Query details, ", req.query)
   const response = await renderScreenshotFromID(
     editorSettingsID,
     isAdminInspiration,
-    aspectRatio
+    aspectRatio,
+    isFinalInspiration
   );
   console.log("Get inspiration thumbnail response", response);
   if (response) {
@@ -185,7 +199,10 @@ export const RestUpdateInspiration = async (req: any, res: any) => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   form.parse(req, async (err: any, fields: any, files: any) => {
-    updateFirebaseProject(projectID, fields, db, true)
+    const f = JSON.parse(fields.isFinalInspiration);
+    const isFinalInspiration = f;
+    console.log("isFinalInspiration: ", isFinalInspiration)
+    updateFirebaseProject(projectID, fields, db, true, isFinalInspiration, isFinalInspiration && { updateFinal: true })
       .then((response: any) => {
         res.status(200).send(response);
       })

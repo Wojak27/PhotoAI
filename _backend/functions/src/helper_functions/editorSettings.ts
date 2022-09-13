@@ -1,6 +1,5 @@
 const admin = require("firebase-admin");
 import {
-  FIREBASE_STORAGE,
   FIRESTORE_COLLECTION,
   USER_FILES_BUCKET_NAME,
 } from "../constants/routes_firestore";
@@ -29,28 +28,30 @@ const deleteUserEditorSettings = async (
 };
 
 const cloneEditorSettings = async (
-  collectionEditorSettings: string,
+  sourceCollectionPath: string,
+  targetCollectionPath: string,
   projectIDToClone: string,
-  postfix: "_inspiration" | '_bg'
+  postfix: "_inspiration" | '_bg',
 ): Promise<string> => {
   console.log("Clone editor settings")
   const db: Firestore = admin.firestore();
   const promise = new Promise<string>(async (resolve: any, reject: any) => {
 
     try {
-      const editorSettingsSnapshot: DocumentSnapshot = await db.collection(collectionEditorSettings).doc(projectIDToClone).get()
+      const editorSettingsSnapshot: DocumentSnapshot = await db.collection(sourceCollectionPath).doc(projectIDToClone).get()
       if (!editorSettingsSnapshot.exists) {
-        reject({ message: "Project does not exist on path: " + collectionEditorSettings + " " + projectIDToClone });
+        reject({ message: "Project does not exist on path: " + sourceCollectionPath + " " + projectIDToClone });
       }
       const editorSettings = editorSettingsSnapshot.data();
-      const clonedEditorSettings = { ...editorSettings, last_modified: Date.now()};
+      const clonedEditorSettings = { ...editorSettings, last_modified: Date.now() };
       const { v4: uuidv4 } = require("uuid");
       const clonedProjectID = uuidv4() + postfix;
-      await db.collection(collectionEditorSettings).doc(clonedProjectID).set(clonedEditorSettings)
+      await db.collection(sourceCollectionPath).doc(clonedProjectID).set(clonedEditorSettings)
       // Clone the files in the storage bucket
       const storageManager = new StorageManagerHelper();
-      const storagePath = postfix === "_bg" ? FIREBASE_STORAGE.USER_PROJECTS : FIREBASE_STORAGE.ADMIN_INSPIRATIONS;
-      await storageManager.copyFilesInFolder(storagePath + "/" + projectIDToClone, storagePath + "/" + clonedProjectID);
+      const storageSourcePath = sourceCollectionPath;
+      const storageTargetPath = targetCollectionPath;
+      await storageManager.copyFilesInFolder(storageSourcePath + "/" + projectIDToClone, storageTargetPath + "/" + clonedProjectID);
       console.log("Cloned project: ", clonedProjectID);
       resolve({ clonedProjectID: clonedProjectID });
     } catch (error: any) {
@@ -152,7 +153,7 @@ const updateFirebaseProject = async (
         if (isInspiration && isFinal) {
           const newSettings = { ...settings, last_modified: Date.now() };
           const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION;
-          if (params?.updateFinal) {
+          if (params.updateFinal) {
             db.doc(url + "/" + projectID)
               .update(newSettings)
               .then(() => {
@@ -161,6 +162,7 @@ const updateFirebaseProject = async (
               .catch((error: any) => {
                 reject(error);
               });
+            return
           }
           db.doc(url + "/" + projectID)
             .set(newSettings)

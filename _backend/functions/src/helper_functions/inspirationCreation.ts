@@ -85,7 +85,8 @@ const getBrowser = async (
 const renderScreenshotFromID = async (
   editorSettingID: string,
   isInspiration: boolean = false,
-  aspectRatio: number = 1
+  aspectRatio: number = 1,
+  isFinalInspiration?: boolean
 ): Promise<any> => {
   //TODO: FIx the window size to be equal to the canvas size
   const promise = new Promise(async (resolve, reject) => {
@@ -93,13 +94,18 @@ const renderScreenshotFromID = async (
     const browser = await getBrowser(editorSettingID, true, aspectRatio);
     console.log("New page");
     const page = await browser.newPage(); // open a page in the browser
-    let url = "https://photo-ai.vercel.app/print/";
-    // if (process.env.MODE !== "PROD") {
-    //   console.log("Using local page url")
-    //   url = "http://localhost:3000/print/";
-    // }
+    let urlInit = "https://photo-ai.vercel.app/print/";
+    if (process.env.MODE !== "PROD") {
+      console.log("Using local page url")
+      urlInit = "http://localhost:3000/print/";
+    }
     console.log("editorSettings", editorSettingID);
-    await page.goto(url + editorSettingID, {
+    let url = urlInit + editorSettingID
+    if (isFinalInspiration) {
+      url += "final"
+    }
+    console.log("Screenshot from url: " + url)
+    await page.goto(url, {
       waitUntil: "networkidle2",
       timeout: 0
     }); // visit the printable version of your page

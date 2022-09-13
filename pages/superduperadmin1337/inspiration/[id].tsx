@@ -34,24 +34,38 @@ function InspirationCreator(props: EditorProps) {
 export async function getServerSideProps(
   context: GetServerSidePropsContext
 ): Promise<{ props: EditorProps } | { notFound: boolean }> {
-  const { id, pID, locale } = context.query
+  const { id, projectID, locale } = context.query
   type ProjectIDType = string | boolean
-  const projectID = pID as ProjectIDType
+  const projectId = projectID as ProjectIDType
   createFirebaseApp()
 
   let docRef: any = null
   console.log('Contextr query: ' + context.query)
-  if (projectID) {
+  if (projectId) {
     // TODO: Fix this for inspirations
     // project exists, get it from firestore
-    console.log('Project id: ' + projectID)
+    console.log('Project id: ' + projectId)
     docRef = doc(
       getDB(),
       FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
-      projectID as string
+      projectId as string
     )
+    if (!docRef) {
+      return {
+        notFound: true
+      }
+    }
+    const docSnap = await getDoc(docRef)
+
+    if (!docSnap.exists()) {
+      docRef = doc(
+        getDB(),
+        FIREBASE_PATH.ADMIN_INSPIRATION_COLLECTION,
+        projectId as string
+      )
+    }
   } else {
-    if ((id as string) !== EDITOR_MODES.INSPIRATION_CREATOR) {
+    if (!(id as string).includes(EDITOR_MODES.INSPIRATION_CREATOR)) {
       return {
         notFound: true,
       }
@@ -78,7 +92,7 @@ export async function getServerSideProps(
   }
 
   const firebaseEditorSettings = docSnap.data() as any
-  if (!projectID) {
+  if (!projectId) {
     let styleRef: any = null
 
     styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
@@ -126,7 +140,7 @@ export async function getServerSideProps(
   return {
     props: {
       firebaseInitialState: firebaseEditorSettings,
-      projectOrInspirationID: projectID ? projectID : false,
+      projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
       messages: loc,
     }, // will be passed to the page component as props

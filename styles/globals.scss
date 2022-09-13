@@ -1,5 +1,10 @@
 @import "fonts.scss";
 @import 'artsifai_design_variables.scss';
+@import "tailwindcss/base";
+
+@import "tailwindcss/components";
+
+@import "tailwindcss/utilities";
 
 
 html,
@@ -314,7 +319,7 @@ main {
   // transition: all 0.5s;
 }
 
-.flex-column{
+.flex-column {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -322,64 +327,71 @@ main {
 
 }
 
-.supportHeader{
-  height:70vh;
+.supportHeader {
+  height: 70vh;
   width: 100%;
   display: grid;
   place-items: center;
 }
 
-.row-content{
+.row-content {
   // background-color: $artsifai-light-grey;
-  color:white;
-  padding:10px;
-  padding-top:0px;
-  padding-bottom:0px;
+  color: white;
+  padding: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
   border-top: 2px solid $artsifai-light-grey;
 }
 
-.padding-bottom-20{
+.padding-bottom-20 {
   padding-bottom: 20px;
 }
 
-li{
-  color:black
+li {
+  color: black
 }
 
-li.link{
-  color:darkblue;
+li.link {
+  color: darkblue;
   text-decoration: underline;
 }
 
 
-.support-email{
+.support-email {
   background-color: $artsifai-light-grey;
   height: 0px;
   width: 100%;
   transition: all 0.3s linear;
-  &.active{
+
+  &.active {
     height: 100%;
   }
 }
 
-.support-button-container{
+.support-button-container {
   width: 100%;
   display: grid;
   place-items: center;
+
   @media screen and (max-width:700px) {
-   .button{
-    width: 100%;
-   } 
+    .button {
+      width: 100%;
+    }
   }
 }
 
-.row-title{
+.row-title {
   font-weight: 600;
 }
 
 input {
-  height:40px !important;
+  height: 40px !important;
   border-radius: 7px !important;
   overflow: hidden !important;
 }
+
+.justify-end {
+  justify-content: flex-end;
+}
+
 @import '../node_modules/bootstrap/scss/bootstrap';

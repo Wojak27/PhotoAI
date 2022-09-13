@@ -1,4 +1,3 @@
-import InspirationInstructionModal from '@components/modals/instruction_modal'
 import { ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
@@ -16,6 +15,7 @@ import {
   ACTIONS_CART,
   ACTIONS_EDITOR,
   CartStateType,
+  ModalHooksType,
   SessionType,
 } from '@redux/types'
 import axios from '@functions/axios'
@@ -23,15 +23,12 @@ import ax from 'axios'
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
 import {
-  initEditorSettings,
-  onCreateFinalInspiration,
-} from '@redux/reducers/editor.slice'
-import {
   EditorMode,
   EditorStateType,
   FirebaseStateType,
   FIREBASE_FOREGROUND_TYPE,
   FIREBASE_STYLE_TYPE,
+  GenericPropsFunctionType,
   ImageCallbacks,
 } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
@@ -39,6 +36,7 @@ import store from '@redux/store'
 import { CartItemType } from 'pages/cart'
 import { Auth } from 'firebase-admin/lib/auth/auth'
 import { User } from 'firebase/auth'
+import Router from 'next/router'
 
 const onImageDragActivated = (
   canvasRef: any,
@@ -284,21 +282,22 @@ export const onSetLocalFirebaseState = (
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
   if (props.sync) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator") ? false : true)
   }
 }
 
-export const onSaveUserStateToFirebase = async (id: any, state: any) => {
-  const getState: Function = store.getState
-  const session: SessionType = getState().editor.pageState.session
+export const onSaveUserStateToFirebase = async (id: any, state: any, isFinal: boolean) => {
   const promise = new Promise(async (resolve, reject) => {
     const getState: Function = store.getState
     const mode = getState().editor.pageState.mode
 
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
+    if (isFinal) {
+      formData.append('isFinalInspiration', "true")
+    }
     const url =
-      session && mode === EDITOR_MODES.INSPIRATION_CREATOR
+      mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
@@ -328,14 +327,19 @@ export const getOrigImageFromID = async (projectID: string) => {
   console.log('Geto original image')
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const origImageFileResponse = await axios.get(
-    projectID
+  const editorState = getState().editor.editorState
+  console.log("before Got image file")
+  const origImageFileResponse = await fetch(
+    editorState.FIREBASE_STATE['style'].options['none']?.value
   )
+  console.log(" right after Got image file")
   // here image is url/location of image
   if (!origImageFileResponse.blob) return
+  console.log("Got image file")
   const blob = await origImageFileResponse.blob()
   const file = new File([blob], 'image.jpg', { type: blob.type })
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
+  setIsLoading(false)
 }
 
 const onImageResize = (value: number | boolean, save?: boolean) => {
@@ -353,7 +357,7 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     value: true,
   })
   if (save) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator"))
   }
 }
 
@@ -451,6 +455,45 @@ export const onDropdownChange = (key: any, indexc: any, e?: any) => {
   dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: true })
 }
 
+export const initEditorSettings = (
+  projectOrInspirationID: string | boolean,
+  firebaseState: FirebaseStateType,
+  inpirationFirebaseState: FirebaseStateType,
+  modalHooks: ModalHooksType,
+) => {
+  console.log("Init editor settings")
+  const dispatch = store.dispatch
+  dispatch({
+    type: ACTIONS_EDITOR.INIT_EDITOR,
+    payload: {
+      fromCookie: projectOrInspirationID,
+      isInspiration: projectOrInspirationID ? (projectOrInspirationID as string).includes("_inspiration") : false,
+      inpirationFirebaseState: inpirationFirebaseState,
+      firebaseState: firebaseState,
+      modalHooks: modalHooks,
+    },
+  })
+}
+
+export const onCreateFinalInspiration: GenericPropsFunctionType = async (
+  router: any
+) => {
+  const getState: Function = store.getState
+  const editorState = getState().editor.editorState
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
+  const url =
+    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
+  axios
+    .post(url, formData)
+    .then((res: any) => {
+      router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
+    })
+    .catch((err: any) => {
+    })
+}
+
+
 export const onSaveImageToFirebaseStorage = async (
   key: string,
   option: string,
@@ -475,6 +518,7 @@ export const onSaveImageToFirebaseStorage = async (
         option1: option,
         data: res.data.resurl as string,
         value: true,
+        sync: true
       })
     })
     .catch((e: any) => {
@@ -701,50 +745,6 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
-export const onCreateInspirationModal = (
-  router: any,
-  modalHooks: ModalProviderType
-) => {
-  const getState: Function = store.getState
-  const dispatch = store.dispatch
-  const mode = getState().editor.pageState.mode
-  const editorState = getState().editor.editorState
-  const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
-  if (mode === EDITOR_MODES.INSPIRATION_CREATOR) {
-    InspirationInstructionModal(
-      thumbnailURL,
-      editorState.originalImageFile
-        ? typeof editorState.originalImageFile === 'string'
-          ? editorState.originalImageFile
-          : URL.createObjectURL(editorState.originalImageFile)
-        : '',
-      modalHooks.onSetModalTitle,
-      modalHooks.onSetModalContent,
-      modalHooks.onSetModalFooter,
-      {
-        onSave: () => {
-          dispatch({
-            type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-            payload: { saved: true },
-          })
-          modalHooks.onHideModal()
-          onCreateFinalInspiration()
-          router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-        },
-        onSaveAndClose: () => {
-          dispatch({
-            type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-            payload: { saved: true },
-          })
-          modalHooks.onHideModal()
-          onCreateFinalInspiration()
-          router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-        },
-      }
-    )
-  }
-}
-
 export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   if (indexc === 'color') {
     onSetLocalFirebaseState(key, { data: indexc, selected: true })
@@ -761,10 +761,11 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   ) {
     await onGetServerSideContent(key, indexc)
   }
-  await onSaveUserStateToFirebase(
-    editorState.projectID,
-    editorState.FIREBASE_STATE
-  )
+  setIsLoading(false)
+  // await onSaveUserStateToFirebase(
+  //   editorState.projectID,
+  //   editorState.FIREBASE_STATE
+  // )
 }
 
 export const onRequiredChanged = async (
@@ -820,7 +821,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const cart: CartStateType = getState().cart
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE
+    editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
   )
 
   axios
@@ -848,7 +849,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
       onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
       onSaveUserStateToFirebase(
         editorState.projectID,
-        editorState.FIREBASE_STATE
+        editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
       )
     })
   if (data) {
@@ -858,7 +859,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
 
 export const onDeleteCurrentProject = async (callback?: any) => {
   console.log("Delete project")
-  const promise = new Promise((resolve: any, reject: any) => {
+  const promise = new Promise(async (resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState: EditorStateType = { ...getState().editor.editorState }
@@ -875,30 +876,32 @@ export const onDeleteCurrentProject = async (callback?: any) => {
         editorState.hooks.modalHooks as ModalProviderType
       )
     }
-    axios
-      .delete(
-        BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
-        '/' +
-        editorState.projectID
-      )
-      .then(async () => {
-        dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
-        await init()
-        dispatch({
-          type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-          payload: "bg",
-        })
-        dispatch({
-          type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-          payload: {
-            saved: false
-          },
-        })
-        resolve(callback ? callback() : 'ok!')
-      })
-      .catch((e: any) => {
-        reject('Something went wrong', e)
-      })
+    // axios
+    //   .delete(
+    //     BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
+    //     '/' +
+    //     editorState.projectID
+    //   )
+    //   .then(async () => {
+    //     dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
+    //     await init()
+    //     dispatch({
+    //       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+    //       payload: "bg",
+    //     })
+    //     dispatch({
+    //       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+    //       payload: {
+    //         saved: false
+    //       },
+    //     })
+    //     resolve(callback ? callback() : 'ok!')
+    //   })
+    //   .catch((e: any) => {
+    //     reject('Something went wrong', e)
+    //   })
+    await init()
+    resolve(callback ? callback() : "ok!")
   })
   return promise
 }
@@ -913,27 +916,35 @@ export const onUnsplashedSearch = async (search: string): Promise<any> => {
 
 export const onShowInspirationModal = async (
   canvasAspectRatio: number,
-  modalHooks: ModalProviderType
+  isFinalInspiration: boolean
 ) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const session: SessionType = getState().editor.pageState.session
   const editorState: EditorStateType = getState().editor.editorState
-  modalHooks.onShowModal()
+  await onSaveUserStateToFirebase(
+    editorState.projectID,
+    editorState.FIREBASE_STATE,
+    isFinalInspiration
+  )
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
+  let url = ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+    '/' +
+    editorState.projectID +
+    '?aspectRatio=' +
+    canvasAspectRatio
+  if (isFinalInspiration) {
+    url += "&final=true"
+  }
   axios
     .get(
-      ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-      '/' +
-      editorState.projectID +
-      '?aspectRatio=' +
-      canvasAspectRatio
+      url
     )
     .then((res: any) => {
       onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
       onSaveUserStateToFirebase(
         editorState.projectID,
-        editorState.FIREBASE_STATE
+        editorState.FIREBASE_STATE,
+        isFinalInspiration
       )
     })
 }
@@ -962,6 +973,14 @@ export const onCreateProjectId = async (): Promise<string> => {
     axios.get(url).then((res: any) => {
       const id = res.data.id
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+      if (isInspirationCreator) {
+        Router.push({
+          pathname: '/superduperadmin1337/inspiration/inspiration_creator',
+          query: { projectID: id }
+        },
+          undefined, { shallow: true }
+        )
+      }
       resolve(id)
     })
 
@@ -1001,7 +1020,7 @@ export const onAddToCart = async (email?: string) => {
   const editorState: EditorStateType = getState().editor.editorState
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE
+    editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
   )
   if (email) {
     let formData = new FormData()

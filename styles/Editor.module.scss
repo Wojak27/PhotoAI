@@ -157,6 +157,7 @@ $menu-component-min-height: 40px;
     font-size: 14px;
     border-bottom: 1px solid lightgray;
     margin-bottom: 10px;
+    padding-bottom: 20px !important;
   }
 
   .modalBody {
@@ -535,8 +536,8 @@ $menu-component-min-height: 40px;
   max-width: 100%;
 }
 
-@media screen  and (max-width: 700px){
-  .maxWidth700px{
+@media screen and (max-width: 700px) {
+  .maxWidth700px {
     padding-left: 10px;
     padding-right: 10px;
   }
