@@ -214,7 +214,7 @@ const updateImagePosition = (left: string, top: string) => {
     data: left,
     value: 'left',
   })
-  onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
+  // onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
 }
 
 export const onSetLocalFirebaseState = (
@@ -511,8 +511,8 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
     getState().editor.editorState.FIREBASE_STATE?.style
   if (!availStyles) return
   console.log('Run style')
-  promises.push(onGetServerSideContent('style', availStyles.selected))
-  promises.push(onGetServerSideContent('background', 'deeplab'))
+  promises.push(onGetServerSideContent('style', availStyles.selected, true))
+  promises.push(onGetServerSideContent('background', 'deeplab', true))
   await Promise.all(promises)
   setTimeout(() => {
     promises = [Promise.resolve(0)]
@@ -523,7 +523,7 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
         key !== availStyles.selected &&
         key !== 'bg'
       ) {
-        promises.push(onGetServerSideContent('style', key))
+        promises.push(onGetServerSideContent('style', key, true))
         if (promises.length === 6) {
           Promise.all(promises).then(() => {
             promises = [Promise.resolve(0)]
@@ -574,7 +574,8 @@ export const onHandleInspirationChange =
 
 export const onGetServerSideContent = async (
   key: string,
-  modelName: string
+  modelName: string,
+  recompute?: boolean
 ): Promise<any> => {
   const promise = new Promise((resolve: any, reject: any) => {
     const getState: Function = store.getState
@@ -596,7 +597,7 @@ export const onGetServerSideContent = async (
     }
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
-      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== ''
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== '' && !recompute
     ) {
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
     }
@@ -707,10 +708,9 @@ export const onCreateInspirationModal = (
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const mode = getState().editor.pageState.mode
-  const session = getState().editor.pageState.session
   const editorState = getState().editor.editorState
   const thumbnailURL = editorState.FIREBASE_STATE.thumbnail
-  if (session && mode === EDITOR_MODES.INSPIRATION_CREATOR) {
+  if (mode === EDITOR_MODES.INSPIRATION_CREATOR) {
     InspirationInstructionModal(
       thumbnailURL,
       editorState.originalImageFile

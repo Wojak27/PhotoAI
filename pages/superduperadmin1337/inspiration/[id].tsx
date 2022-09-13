@@ -11,10 +11,19 @@ import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
+import { useDispatch } from 'react-redux'
+import { useEffect } from "react"
+import { ACTIONS_EDITOR } from '@redux/types'
 
-function all_inspirations(props: EditorProps) {
+function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
   const session = useSession()
+  const dispatch = useDispatch()
+  useEffect(() => {
+    if (session) {
+      dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
+    }
+  }, [session])
   return (
     <Protected>
       <EditorPage {...props} />
@@ -124,6 +133,7 @@ export async function getServerSideProps(
   }
 }
 
-all_inspirations.auth = true
+InspirationCreator.auth = true
 
-export default all_inspirations
+export default InspirationCreator
+

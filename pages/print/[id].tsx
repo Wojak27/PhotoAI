@@ -40,7 +40,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         FIREBASE_PATH.USER_PROJECTS_COLLECTION,
         id as string
       )
-    } else if (i === EDITOR_MODES.INSPIRATION) {
+    } else if (i === EDITOR_MODES.INSPIRATION_TEMPLATE) {
       docRef = doc(
         getDB(),
         FIREBASE_PATH.ADMIN_INSPIRATION_COLLECTION,

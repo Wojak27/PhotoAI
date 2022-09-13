@@ -240,7 +240,9 @@ const ListFooter: React.FC<{}> = ({ }) => {
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
   )
   useEffect(() => {
-    onCreateInspirationModal(router, modalHooks)
+    if (thumbnailURL) {
+      onCreateInspirationModal(router, modalHooks)
+    }
   }, [thumbnailURL])
 
   const session = useSelector((state: any) => state.editor.pageState.session)
