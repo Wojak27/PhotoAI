@@ -36,6 +36,8 @@ import {
   onDeleteCurrentProject,
   onHandleInspirationChange,
   setIsLoading,
+  EditorInitAction,
+  onReturnEditorEditorAction,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
@@ -47,10 +49,9 @@ import showLeaveModal from '@components/modals/on_leave_modal'
 import { useWarningOnExit } from '@hooks/useWarningOnExit'
 
 export default function EditorPage({
-  editorSettings: firebaseInitialState,
+  firebaseInitialState,
   projectOrInspirationID,
   messages,
-  inspirationCreator,
   mode,
 }: EditorProps) {
   const {
@@ -63,11 +64,11 @@ export default function EditorPage({
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
-  const firebaseState = editorState.FIREBASE_STATE
+  const firebaseLocalState = editorState.FIREBASE_STATE
   const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
-    firebaseState?.style
+    firebaseLocalState?.style
   const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
-    firebaseState?.background
+    firebaseLocalState?.background
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -78,48 +79,114 @@ export default function EditorPage({
   const modalHooks: ModalHooksType = useModalHooks()
   const router = useRouter()
 
+  // useEffect(() => {
+  //   const init = async () => {
+  //     const inspirationOrEmptyProjectState = firebaseInitialState
+  //     initEditorSettings(
+  //       projectOrInspirationID,
+  //       firebaseInitialState,
+  //       inspirationOrEmptyProjectState,
+  //       modalHooks
+  //     )
+  //     if (
+  //       (projectOrInspirationID && inspirationCreator && session) ||
+  //       (projectOrInspirationID &&
+  //         (editorState.projectID as string).includes('_bg'))
+  //     ) {
+  //       getOrigImageFromID()
+  //       return
+  //     }
+
+  //     dispatch({
+  //       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+  //       payload: mode,
+  //     })
+  //     dispatch({
+  //       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+  //       payload: {
+  //         saved: false,
+  //       },
+  //     })
+  //   }
+
+  //   if (
+  //     !(
+  //       editorState?.projectID &&
+  //       (editorState.projectID as string).includes('_bg')
+  //     )
+  //   ) {
+  //     init()
+  //   } else {
+  //     if (!firebaseState) return
+  //     dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
+  //     // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
+  //   }
+  // }, [router])
+
+  const initEditor = async (downloadOriginalImage: boolean) => {
+    const inspirationOrEmptyProjectState = firebaseInitialState
+    initEditorSettings(
+      projectOrInspirationID,
+      firebaseInitialState,
+      inspirationOrEmptyProjectState,
+      modalHooks
+    )
+    if (downloadOriginalImage && !!projectOrInspirationID) {
+      console.log("download original image from ID: ", projectOrInspirationID)
+      getOrigImageFromID(projectOrInspirationID as string)
+      return
+    }
+
+    //   --TODO--  Don't use it
+    // dispatch({
+    //   type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
+    //   payload: {
+    //     saved: false,
+    //   },
+    // })
+  }
+
   useEffect(() => {
-    const init = async () => {
-      const inspirationOrEmptyProjectState = firebaseInitialState
-      initEditorSettings(
-        projectOrInspirationID,
-        firebaseInitialState,
-        inspirationOrEmptyProjectState,
-        modalHooks
-      )
-      if (
-        (projectOrInspirationID && inspirationCreator && session) ||
-        (projectOrInspirationID &&
-          (editorState.projectID as string).includes('_bg'))
-      ) {
-        getOrigImageFromID()
+    const action: EditorInitAction = onReturnEditorEditorAction({
+      mode: mode,
+      projectOrInspirationID: projectOrInspirationID,
+      session: session
+    })
+
+    switch (action) {
+      case "bg_inspiration_change":
+        {
+          console.log("bg_inspiration_change")
+          if (!firebaseLocalState) {
+            initEditor(false)
+            return
+          }
+          dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
+          return
+        }
+      case "bg_load":
+        {
+          console.log("bg_load")
+          initEditor(true)
+          return
+        }
+      case "inspiration_init_new":
+        {
+          console.log("inspiration_init_new")
+          initEditor(false)
+          return
+        }
+      case "inspiration_load":
+        {
+          console.log("inspiration_load")
+          initEditor(true)
+          return
+        }
+      default:
+        console.log("Do nothing: ", action)
         return
-      }
-
-      dispatch({
-        type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-        payload: mode,
-      })
-      dispatch({
-        type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-        payload: {
-          saved: false,
-        },
-      })
     }
 
-    if (
-      !(
-        editorState?.projectID &&
-        (editorState.projectID as string).includes('_bg')
-      )
-    ) {
-      init()
-    } else {
-      if (!firebaseState) return
-      dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
-      // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
-    }
   }, [router])
 
   useEffect(() => {
@@ -161,16 +228,16 @@ export default function EditorPage({
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
           firebaseForeground.options[firebaseForeground.selected].value.length >
-            0)) &&
-        (!firebaseBackground?.options.deeplab.active ||
-          firebaseBackground.options.deeplab.value)
+          0)) &&
+      (!firebaseBackground?.options.deeplab.active ||
+        firebaseBackground.options.deeplab.value)
     )
 
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
           firebaseForeground.options[firebaseForeground.selected].value.length >
-            0)) &&
+          0)) &&
       (!firebaseBackground?.options.deeplab.active ||
         firebaseBackground.options.deeplab.value)
     ) {
@@ -186,9 +253,8 @@ export default function EditorPage({
   return (
     <RefProvider>
       <div
-        className={`${styles.container} ${
-          !isDesktop ? styles.containerMobile : ''
-        }`}
+        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
+          }`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
         }}

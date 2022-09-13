@@ -99,7 +99,7 @@ export type MenuItem = {
 // inspiration ID ends with _inspiration
 
 export type EditorProps = {
-  editorSettings: any
+  firebaseInitialState: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
   messages: any
@@ -197,7 +197,9 @@ export type FIREBASE_STYLE_TYPE = {
   styleID: string,
   image: string,
   styleName: string,
-  value: string
+  value: string,
+  price?: number,
+  currency?: string
 }
 export type FIREBASE_FOREGROUND_COLOR_TYPE = {
   value: string

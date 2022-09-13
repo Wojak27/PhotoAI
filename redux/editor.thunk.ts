@@ -38,6 +38,7 @@ import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { CartItemType } from 'pages/cart'
 import { Auth } from 'firebase-admin/lib/auth/auth'
+import { User } from 'firebase/auth'
 
 const onImageDragActivated = (
   canvasRef: any,
@@ -83,7 +84,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => {}
+    elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -323,16 +324,16 @@ export const onGetOriginalImageFromURL = async (url: string) => {
   return file
 }
 
-export const getOrigImageFromID = async () => {
+export const getOrigImageFromID = async (projectID: string) => {
   console.log('Geto original image')
   const getState: Function = store.getState
   const dispatch = store.dispatch
-  const editorState = getState().editor.editorState
-  const response = await axios.get(
-    editorState.FIREBASE_STATE['style'].options['none']?.value
+  const origImageFileResponse = await axios.get(
+    projectID
   )
   // here image is url/location of image
-  const blob = await response.blob()
+  if (!origImageFileResponse.blob) return
+  const blob = await origImageFileResponse.blob()
   const file = new File([blob], 'image.jpg', { type: blob.type })
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
 }
@@ -380,38 +381,62 @@ export type EditorInitAction =
   | 'bg_inspiration_change'
   | 'bg_load'
   | 'inspiration_init_new'
-  | 'inspiration_load' | false
+  | 'inspiration_load' | {
+    error: string
+  }
 
 export const onReturnEditorEditorAction = ({
-  isInspirationCreator,
   mode,
   projectOrInspirationID,
   session,
 }: {
-  isInspirationCreator: boolean
   mode: EditorMode
   projectOrInspirationID?: string | boolean
-  session?: Auth
-}):EditorInitAction => {
-  if(!projectOrInspirationID){
-    if(mode !== "inspiration_creator") return false // no project id and is not inspiration creator (most likely 404 was already returned)
-    if(!session) return false // no project id was given and there is no session abort
+  session?: User | null
+}): EditorInitAction => {
+  console.log("Get editor init action: ", mode, projectOrInspirationID, session)
+  const dispatch = store.dispatch
+  dispatch({
+    type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+    payload: mode,
+  })
+  if (!projectOrInspirationID) {
+    if (mode !== "inspiration_creator") return {
+      error: "no projectID or inspiration_creator mode"
+    } // no project id and is not inspiration creator (most likely 404 was already returned)
+    if (!session) return {
+      error: "Session nor projectID or inspirationID found for mode inspiration_creator "
+    }  // no project id was given and there is no session abort
     return 'inspiration_init_new' // no project id, but is session, new inspiration creator editor
   }
   // projectOrInspiration id exists
   projectOrInspirationID = projectOrInspirationID as string
-  if(!projectOrInspirationID.includes("_bg") || !projectOrInspirationID.includes("_inspiration")) return false // wrong ID format, abort
-  const hasPathInspiration:boolean = projectOrInspirationID.includes("_inspiration")
-  if(hasPathInspiration){
+  if (!projectOrInspirationID.includes("_bg") && !projectOrInspirationID.includes("_inspiration")) return {
+    error: "Wrong id format for ID: " + projectOrInspirationID
+  }  // wrong ID format, abort
+  const hasPathInspiration: boolean = projectOrInspirationID.includes("inspiration")
+  if (hasPathInspiration) {
     // path includes inspiration
-    if(mode === "inspiration_template") return "bg_inspiration_change" // inspiration in path and mode inspiration_template, change inspiration
-    if(mode === "inspiration_creator") return "inspiration_load" // inspiration in path and inspiration_creator mode, load inspiration
+    if (mode === "inspiration_template") return "bg_inspiration_change" // inspiration in path and mode inspiration_template, change inspiration
+    if (mode === "inspiration_creator") {
+      if (!session) return {
+        error: "Session not found for inspiration creator mode: " + projectOrInspirationID
+      } // session not found, abort
+      return "inspiration_load" // inspiration in path and inspiration_creator mode, load inspiration
+    }
     // path includes inspiration and mode is bg (or undefined), not possible, abort
-    return false
+    return {
+      error: "wrong mode for inspirationID: " + projectOrInspirationID
+    }
   }
   // path includes bg
-  if(mode === )
-  return false 
+  if (mode === "inspiration_creator") return {
+    error: "inspiration_creator mode with _bg path"
+  } // not possible, return abort
+  if (mode === "bg") return "bg_load"
+  return {
+    error: "Could not find an option to load editor"
+  }
 }
 
 export const onDropdownChange = (key: any, indexc: any, e?: any) => {
@@ -477,6 +502,7 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const startTime = performance.now()
   setIsLoading(true)
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
+  // Needs to await because the projectID is created there
   await onSaveImageToFirebaseStorage('style', 'none', imageFile)
   console.log('Create promises')
   let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
@@ -927,24 +953,18 @@ export const onCreateProjectId = async (): Promise<string> => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const mode: EditorMode = getState().editor.pageState.mode
+    const isInspirationCreator = EDITOR_MODES.INSPIRATION_CREATOR === mode
     const url =
-      EDITOR_MODES.EDITOR === mode
-        ? BACKEND_PATH.CREATE_PROJECT_ID
-        : ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+      isInspirationCreator
+        ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+        : BACKEND_PATH.CREATE_PROJECT_ID
 
-    if (EDITOR_MODES.EDITOR === mode) {
-      axios.get(url).then((res: any) => {
-        const id = res.data.id
-        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
-        resolve(id)
-      })
-    } else {
-      axios.get(url).then((res: any) => {
-        const id = res.data.id
-        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
-        resolve(id)
-      })
-    }
+    axios.get(url).then((res: any) => {
+      const id = res.data.id
+      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+      resolve(id)
+    })
+
   })
   return promise
 }
@@ -989,7 +1009,7 @@ export const onAddToCart = async (email?: string) => {
     await axios.post(BACKEND_PATH.SET_REMINDER, formData)
   }
   const dispatch = store.dispatch
-  dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
+  // dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
   const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
   const items: CartItemType[] = getState().cart.items

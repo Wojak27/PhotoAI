@@ -269,7 +269,7 @@ export async function getStaticProps(
 
   return {
     props: {
-      editorSettings: editorSettings,
+      firebaseInitialState: editorSettings,
       projectOrInspirationID: projectID ? projectID : false,
       mode: projectID.includes('_inspiration')
         ? EDITOR_MODES.INSPIRATION_TEMPLATE

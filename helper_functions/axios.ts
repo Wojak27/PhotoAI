@@ -5,7 +5,7 @@ import { default as ax } from 'axios';
 import axiosRetry from 'axios-retry';
 
 axiosRetry(ax, {
-    retries: 10, retryDelay: (retryCount) => {
+    retries: 4, retryDelay: (retryCount) => {
         console.log(`retry attempt: ${retryCount}`);
         return retryCount * 2000; // time interval between retries
     },

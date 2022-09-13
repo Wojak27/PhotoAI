@@ -116,7 +116,7 @@ export async function getServerSideProps(
 
   return {
     props: {
-      editorSettings: firebaseEditorSettings,
+      firebaseInitialState: firebaseEditorSettings,
       projectOrInspirationID: projectID ? projectID : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
       messages: loc,

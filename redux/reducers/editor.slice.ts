@@ -400,7 +400,7 @@ export default function editorReducer(state = initialState, action: any) {
 
 // Thunk function
 export const initEditorSettings = (
-  fromCookie: string | boolean,
+  projectOrInspirationID: string | boolean,
   firebaseState: FirebaseStateType,
   inpirationFirebaseState: FirebaseStateType,
   modalHooks: ModalHooksType,
@@ -410,8 +410,8 @@ export const initEditorSettings = (
   dispatch({
     type: ACTIONS_EDITOR.INIT_EDITOR,
     payload: {
-      fromCookie: fromCookie,
-      isInspiration: fromCookie ? (fromCookie as string).includes("inspiration") : false,
+      fromCookie: projectOrInspirationID,
+      isInspiration: projectOrInspirationID ? (projectOrInspirationID as string).includes("_inspiration") : false,
       inpirationFirebaseState: inpirationFirebaseState,
       firebaseState: firebaseState,
       modalHooks: modalHooks,
