@@ -866,12 +866,13 @@ export const onDeleteCurrentProject = async (callback?: any) => {
     const inspirationID: string = editorState.inspirationID as string
     const inspirationState = editorState.ORIGINAL_FIREBASE_STATE
     console.log("inspirationState: ", inspirationState)
-    if (!inspirationState) { resolve(); return }
+    dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
+
     const inspirationFirebaseState: FirebaseStateType = editorState.ORIGINAL_FIREBASE_STATE!
     const init = async () => {
       initEditorSettings(
-        inspirationID,
-        inspirationState,
+        inspirationID.includes("inspiration") ? inspirationID : false,
+        inspirationState!,
         inspirationFirebaseState,
         editorState.hooks.modalHooks as ModalProviderType
       )
@@ -901,6 +902,11 @@ export const onDeleteCurrentProject = async (callback?: any) => {
     //     reject('Something went wrong', e)
     //   })
     await init()
+    if (!inspirationID.includes("_inspiration")) {
+      Router.push(ROUTER_PATH.HOME)
+    } else {
+      Router.reload()
+    }
     resolve(callback ? callback() : "ok!")
   })
   return promise
