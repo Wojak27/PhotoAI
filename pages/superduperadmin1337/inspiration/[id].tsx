@@ -17,22 +17,25 @@ function all_inspirations(props: EditorProps) {
   const session = useSession()
   return (
     <Protected>
-      <EditorPage {...props} inspirationCreator={true} />
+      <EditorPage {...props} />
     </Protected>
   )
 }
 
-export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const { id, projectID, locale } = context.query
+export async function getServerSideProps(
+  context: GetServerSidePropsContext
+): Promise<{ props: EditorProps } | { notFound: boolean }> {
+  const { id, pID, locale } = context.query
+  type ProjectIDType = string | boolean
+  const projectID = pID as ProjectIDType
   createFirebaseApp()
 
-
   let docRef: any = null
-  console.log("Contextr query: " + context.query)
+  console.log('Contextr query: ' + context.query)
   if (projectID) {
     // TODO: Fix this for inspirations
     // project exists, get it from firestore
-    console.log("Project id: " + projectID)
+    console.log('Project id: ' + projectID)
     docRef = doc(
       getDB(),
       FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
@@ -69,10 +72,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   if (!projectID) {
     let styleRef: any = null
 
-    styleRef = collection(
-      getDB(),
-      FIREBASE_PATH.STYLES_ALL_COLLECTION
-    )
+    styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
 
     if (!styleRef) {
       return {
@@ -84,8 +84,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     let segmentation: any = {}
     for (const style of styleSnap.docs) {
       const data = style.data() as any
-      if (data.styleID === "deeplab") {
-        segmentation["deeplab"] = data
+      if (data.styleID === 'deeplab') {
+        segmentation['deeplab'] = data
       } else {
         styles[data.styleID] = data
       }
@@ -102,7 +102,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
 
-
   // If everything is fine get the locales
   const messages = await getDoc(
     doc(getDB(), 'locales', locale ? (locale as string) : 'en')
@@ -118,9 +117,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   return {
     props: {
       editorSettings: firebaseEditorSettings,
-      fromCookie: projectID ? projectID : false,
+      projectOrInspirationID: projectID ? projectID : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
-      loc,
+      messages: loc,
     }, // will be passed to the page component as props
   }
 }

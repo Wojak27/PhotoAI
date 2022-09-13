@@ -152,8 +152,8 @@
 }
 
 .headerGallery {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   padding: 0px;
   position: relative;
   background-color: rgba(255, 255, 255, 0);
@@ -504,7 +504,7 @@
   justify-content: flex-start;
 
   &.brown {
-    background-color: #f4f3ee;
+    background-color: $artsifai-light-grey;
     padding: 50px;
   }
 
@@ -520,6 +520,7 @@
   &.wide {
     grid-column: span 2;
     aspect-ratio: 2;
+    background-color: $artsifai-light-grey;
   }
 }
 

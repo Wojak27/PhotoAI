@@ -48,9 +48,9 @@ import { useWarningOnExit } from '@hooks/useWarningOnExit'
 
 export default function EditorPage({
   editorSettings: firebaseInitialState,
-  fromCookie,
+  projectOrInspirationID,
   messages,
-  isInspiration,
+  inspirationCreator,
   mode,
 }: EditorProps) {
   const {
@@ -60,10 +60,14 @@ export default function EditorPage({
     reset,
   } = useForm()
 
-  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const editorState: EditorStateType = useSelector(
+    (state: any) => state.editor.editorState
+  )
   const firebaseState = editorState.FIREBASE_STATE
-  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined = firebaseState?.style
-  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined = firebaseState?.background
+  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
+    firebaseState?.style
+  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
+    firebaseState?.background
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -75,10 +79,19 @@ export default function EditorPage({
   const router = useRouter()
 
   useEffect(() => {
-
     const init = async () => {
-      initEditorSettings(fromCookie, firebaseInitialState, firebaseInitialState, modalHooks)
-      if (fromCookie && (isInspiration && session) || fromCookie && (editorState.projectID as string).includes("_bg")) {
+      const inspirationOrEmptyProjectState = firebaseInitialState
+      initEditorSettings(
+        projectOrInspirationID,
+        firebaseInitialState,
+        inspirationOrEmptyProjectState,
+        modalHooks
+      )
+      if (
+        (projectOrInspirationID && inspirationCreator && session) ||
+        (projectOrInspirationID &&
+          (editorState.projectID as string).includes('_bg'))
+      ) {
         getOrigImageFromID()
         return
       }
@@ -90,11 +103,17 @@ export default function EditorPage({
       dispatch({
         type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
         payload: {
-          saved: false
+          saved: false,
         },
       })
     }
-    if (!(editorState?.projectID && (editorState.projectID as string).includes("_bg"))) {
+
+    if (
+      !(
+        editorState?.projectID &&
+        (editorState.projectID as string).includes('_bg')
+      )
+    ) {
       init()
     } else {
       if (!firebaseState) return
@@ -131,28 +150,45 @@ export default function EditorPage({
   }, [editorState?.canvasState?.isMovingActive])
 
   useEffect(() => {
-    console.log("firebaseForeground: ", firebaseForeground, " firebaseBackground: ", firebaseBackground)
-    console.log("SetLoadingFalse: ", (firebaseForeground?.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
-      && (!firebaseBackground?.options.deeplab.active || firebaseBackground.options.deeplab.value))
+    console.log(
+      'firebaseForeground: ',
+      firebaseForeground,
+      ' firebaseBackground: ',
+      firebaseBackground
+    )
+    console.log(
+      'SetLoadingFalse: ',
+      (firebaseForeground?.selected === 'color' ||
+        (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
+          firebaseForeground.options[firebaseForeground.selected].value.length >
+            0)) &&
+        (!firebaseBackground?.options.deeplab.active ||
+          firebaseBackground.options.deeplab.value)
+    )
 
-    if ((firebaseForeground?.selected === "color" || (firebaseForeground?.options[firebaseForeground?.selected]?.value && firebaseForeground.options[firebaseForeground.selected].value.length > 0))
-      && (!firebaseBackground?.options.deeplab.active || firebaseBackground.options.deeplab.value)
+    if (
+      (firebaseForeground?.selected === 'color' ||
+        (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
+          firebaseForeground.options[firebaseForeground.selected].value.length >
+            0)) &&
+      (!firebaseBackground?.options.deeplab.active ||
+        firebaseBackground.options.deeplab.value)
     ) {
       setIsLoading(false)
     }
-
-  }, [firebaseForeground?.selected, firebaseBackground?.options?.deeplab?.value])
+  }, [
+    firebaseForeground?.selected,
+    firebaseBackground?.options?.deeplab?.value,
+  ])
 
   const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
-
-
-
-
 
   return (
     <RefProvider>
       <div
-        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ""}`}
+        className={`${styles.container} ${
+          !isDesktop ? styles.containerMobile : ''
+        }`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
         }}

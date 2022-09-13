@@ -13,22 +13,32 @@ import { AddToCartModal, EmailReminderModal, ShareModal } from '@components/moda
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
-  const editorState: EditorStateType = useSelector((state: any) => state.editor.editorState)
+  const editorState: EditorStateType = useSelector(
+    (state: any) => state.editor.editorState
+  )
 
-  const showAddToCartModal: boolean = useSelector((state: any) => state.editor.pageState.showAddToCartModal)
-  const showEmailModal: boolean = useSelector((state: any) => state.editor.pageState.showEmailModal)
-  const showShareModal: boolean = useSelector((state: any) => state.editor.pageState.showShareModal)
+  const showAddToCartModal: boolean = useSelector(
+    (state: any) => state.editor.pageState.showAddToCartModal
+  )
+  const showEmailModal: boolean = useSelector(
+    (state: any) => state.editor.pageState.showEmailModal
+  )
+  const showShareModal: boolean = useSelector(
+    (state: any) => state.editor.pageState.showShareModal
+  )
 
   return (
-    <div style={{ paddingTop: '80px' }}>
+    <div>
       <EditorPage {...props} />
-      <AddToCartModal showAddToCartModal={showAddToCartModal} editorState={editorState} />
+      <AddToCartModal
+        showAddToCartModal={showAddToCartModal}
+        editorState={editorState}
+      />
       <EmailReminderModal showEmailReminderModal={showEmailModal} />
       <ShareModal showShareModal={showShareModal} />
-    </div >
+    </div>
   )
 }
-
 
 const getInspirationPaths = async () => {
   const q = query(
@@ -41,43 +51,40 @@ const getInspirationPaths = async () => {
     // doc.data() is never undefined for query doc snapshots
     inspirationPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "de"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'de',
+      },
     })
     inspirationPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "se"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'se',
+      },
     })
     inspirationPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "en"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'en',
+      },
     })
     inspirationPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: ""
-      }
+        id: 'projectID=' + doc.id,
+        locale: '',
+      },
     })
     inspirationPaths.push({
       params: {
-        id: "bg"
-      }
+        id: 'bg',
+      },
     })
-
   })
 
   return inspirationPaths
 }
 
 const getUserProjectPaths = async () => {
-  const q = query(
-    collection(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION)
-  )
+  const q = query(collection(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION))
 
   const userProjectPaths: any[] = []
   const querySnapshot = await getDocs(q)
@@ -85,69 +92,67 @@ const getUserProjectPaths = async () => {
     // doc.data() is never undefined for query doc snapshots
     userProjectPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "de"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'de',
+      },
     })
     userProjectPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "se"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'se',
+      },
     })
     userProjectPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: "en"
-      }
+        id: 'projectID=' + doc.id,
+        locale: 'en',
+      },
     })
     userProjectPaths.push({
       params: {
-        id: "projectID=" + doc.id,
-        locale: ""
-      }
+        id: 'projectID=' + doc.id,
+        locale: '',
+      },
     })
     userProjectPaths.push({
       params: {
-        id: "bg"
-      }
+        id: 'bg',
+      },
     })
-
   })
 
   return userProjectPaths
 }
 
 export async function getStaticPaths({ locales }: any) {
-  const pathsInspirations = await getInspirationPaths();
-  const pathsUserProjects = await getUserProjectPaths();
-  const paths = [...pathsInspirations, ...pathsUserProjects];
+  const pathsInspirations = await getInspirationPaths()
+  const pathsUserProjects = await getUserProjectPaths()
+  const paths = [...pathsInspirations, ...pathsUserProjects]
   return {
     paths: paths,
     fallback: true,
-  };
+  }
 }
 
-export async function getStaticProps(context: any) {
+export async function getStaticProps(
+  context: any
+): Promise<{ props: EditorProps; revalidate: 1 } | { notFound: boolean }> {
   const { locale } = context
   const id = context.params.id
-  let projectID = "";
-  if (id?.includes("projectID")) {
-    projectID = (id as string).split("=")[1]
+  let projectID = ''
+  if (id?.includes('projectID')) {
+    projectID = (id as string).split('=')[1]
   }
   createFirebaseApp()
 
-  let docRef: DocumentReference;
+  let docRef: DocumentReference
 
   if (projectID) {
     // project exists, get it from firestore
-    const path = projectID.includes('inspiration') ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION :
-      FIREBASE_PATH.USER_PROJECTS_COLLECTION
-    docRef = doc(
-      getDB(),
-      path,
-      projectID as string
-    )
+    const path = projectID.includes('_inspiration')
+      ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+      : FIREBASE_PATH.USER_PROJECTS_COLLECTION
+    docRef = doc(getDB(), path, projectID as string)
     const docSnap: DocumentSnapshot = await getDoc(docRef)
   } else {
     // project needst to be initiated
@@ -191,10 +196,7 @@ export async function getStaticProps(context: any) {
 
   let styleRef: any = null
 
-  styleRef = collection(
-    getDB(),
-    FIREBASE_PATH.STYLES_ALL_COLLECTION
-  )
+  styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
 
   if (!styleRef) {
     return {
@@ -208,38 +210,37 @@ export async function getStaticProps(context: any) {
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as any
-    if (data.styleID === "deeplab") {
-      segmentation["deeplab"] = data
+    if (data.styleID === 'deeplab') {
+      segmentation['deeplab'] = data
     } else {
       styles[data.styleID] = data
     }
   }
 
   const editorSettings: FirebaseStateType = {
-    ...docSnap.data() as FirebaseStateType,
+    ...(docSnap.data() as FirebaseStateType),
     style: {
       ...docSnap.data().style,
       options: {
         ...styles,
-        color: docSnap.data().style.options.color as FIREBASE_FOREGROUND_COLOR_TYPE,
+        color: docSnap.data().style.options
+          .color as FIREBASE_FOREGROUND_COLOR_TYPE,
         none: '',
       },
-
     },
     background: {
-      ...docSnap.data().background as FIREBASE_BACKGROUND_TYPE,
+      ...(docSnap.data().background as FIREBASE_BACKGROUND_TYPE),
       options: {
         ...docSnap.data().background.options,
         deeplab: {
           ...docSnap.data().background?.options?.deeplab,
-          value: "",
+          value: '',
         },
         svgurl: {
-          ...docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE,
-          value: null
-        }
-
-      }
+          ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
+          value: null,
+        },
+      },
     },
   }
 
@@ -263,16 +264,17 @@ export async function getStaticProps(context: any) {
   //   delete editorSettings.background.options.svgurl
   // }
 
-  delete editorSettings.background.options.deeplab.value;
-  delete editorSettings.style!.options.none;
+  delete editorSettings.background.options.deeplab.value
+  delete editorSettings.style!.options.none
 
   return {
     props: {
       editorSettings: editorSettings,
-      fromCookie: projectID ? projectID : false,
-      isInspiration: projectID.includes("inspiration"),
-      mode: 'bg',
-      loc,
+      projectOrInspirationID: projectID ? projectID : false,
+      mode: projectID.includes('_inspiration')
+        ? EDITOR_MODES.INSPIRATION_TEMPLATE
+        : EDITOR_MODES.EDITOR,
+      messages: loc,
     }, // will be passed to the page component as props
     revalidate: 1,
   }

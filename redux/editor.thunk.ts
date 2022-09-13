@@ -37,6 +37,7 @@ import {
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { CartItemType } from 'pages/cart'
+import { Auth } from 'firebase-admin/lib/auth/auth'
 
 const onImageDragActivated = (
   canvasRef: any,
@@ -82,7 +83,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => { }
+    elmnt.onmousedown = () => {}
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -373,6 +374,44 @@ const onCanvasRotate = () => {
     type: ACTIONS_EDITOR.SET_IMAGE_ROTATE,
     payload: !editorState.FIREBASE_STATE?.imagePos?.options.rotate,
   })
+}
+
+export type EditorInitAction =
+  | 'bg_inspiration_change'
+  | 'bg_load'
+  | 'inspiration_init_new'
+  | 'inspiration_load' | false
+
+export const onReturnEditorEditorAction = ({
+  isInspirationCreator,
+  mode,
+  projectOrInspirationID,
+  session,
+}: {
+  isInspirationCreator: boolean
+  mode: EditorMode
+  projectOrInspirationID?: string | boolean
+  session?: Auth
+}):EditorInitAction => {
+  if(!projectOrInspirationID){
+    if(mode !== "inspiration_creator") return false // no project id and is not inspiration creator (most likely 404 was already returned)
+    if(!session) return false // no project id was given and there is no session abort
+    return 'inspiration_init_new' // no project id, but is session, new inspiration creator editor
+  }
+  // projectOrInspiration id exists
+  projectOrInspirationID = projectOrInspirationID as string
+  if(!projectOrInspirationID.includes("_bg") || !projectOrInspirationID.includes("_inspiration")) return false // wrong ID format, abort
+  const hasPathInspiration:boolean = projectOrInspirationID.includes("_inspiration")
+  if(hasPathInspiration){
+    // path includes inspiration
+    if(mode === "inspiration_template") return "bg_inspiration_change" // inspiration in path and mode inspiration_template, change inspiration
+    if(mode === "inspiration_creator") return "inspiration_load" // inspiration in path and inspiration_creator mode, load inspiration
+    // path includes inspiration and mode is bg (or undefined), not possible, abort
+    return false
+  }
+  // path includes bg
+  if(mode === )
+  return false 
 }
 
 export const onDropdownChange = (key: any, indexc: any, e?: any) => {

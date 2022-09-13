@@ -95,13 +95,14 @@ export type MenuItem = {
   submenu?: MenuItem[]
 }
 
+// userProject ID ends with _bg
+// inspiration ID ends with _inspiration
+
 export type EditorProps = {
   editorSettings: any
-  fromCookie: boolean | string
+  projectOrInspirationID: boolean | string
   mode: EditorMode
   messages: any
-  inspirationCreator: boolean | undefined
-  isInspiration?: boolean
 }
 
 export type PropertiesCallbacksType = {
@@ -117,7 +118,16 @@ export type GenericPropsFunctionType = (props?: any) => any
 
 export type GenericFunctionType = (...args: any[]) => any
 
-export type EditorMode = 'bg' | 'inspiration_creator'
+export type EditorMode = 'bg' | 'inspiration_creator' | 'inspiration_template'
+
+
+export type EDITOR_MODES_TYPE = {
+  INSPIRATION_CREATOR: 'inspiration_creator'
+  INSPIRATION_TEMPLATE: 'inspiration_template'
+  EDITOR: 'bg'
+}
+
+
 
 export type FooterCallbacksType = {
   onSave: GenericFunctionType

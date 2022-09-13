@@ -175,7 +175,8 @@ export const MaxWidth1000px: FC<{
   props?: any
   color?: string
   style?: any
-}> = ({ children, props, color, style }) => {
+  backgroundImage?: boolean
+}> = ({ children, props, color, style, backgroundImage }) => {
   return (
     <div
       style={{
@@ -184,7 +185,9 @@ export const MaxWidth1000px: FC<{
         zIndex: color ? '1' : '0',
         justifyContent: 'center',
         backgroundColor: color ? color : 'inherit',
-        backgroundSize: 'cover',
+        backgroundImage: backgroundImage ? 'url(/background_pattern.png)' : '',
+        backgroundSize: '100px',
+        backgroundBlendMode: 'lighten',
         backdropFilter: 'blur(10px)',
       }}
     >
