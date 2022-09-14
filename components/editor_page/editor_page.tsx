@@ -241,7 +241,7 @@ export default function EditorPage({
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
           firebaseForeground.options[firebaseForeground.selected].value.length >
           0)) &&
-      (!firebaseBackground?.options.deeplab.active ||
+      ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)
     ) {
       setIsLoading(false)

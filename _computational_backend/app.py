@@ -39,6 +39,8 @@ except:
     URL = False
 
 print("Is debug: ", is_debug)
+PROCESSED_THUMBNAIL_SIZE = 400
+STYLE_THUMB_SIZE = 100
 
 logging.info("#################################### Is debug #################################### {}".format(is_debug))
 cred = credentials.Certificate(firebase_credentials_file_path)
@@ -166,8 +168,8 @@ def create_style_thumbnail():
     app.logger.info("Image shape: {}".format(image.shape), type(image))
     params = {
         "style": request.form.get("style"),
-        "width": 400,
-        "height": 400,
+        "width": STYLE_THUMB_SIZE,
+        "height": STYLE_THUMB_SIZE,
     }
     app.logger.info("Params: {}".format(params))
     if (params.get("style")):
@@ -280,7 +282,7 @@ def perform_inference():
         # styled_upscale_x4 = use_upscaling_x4(styled, Model.ESPCN)
         # styled_thumb = resize_img(styled_upscale_x4, 700)
         
-        styled_thumb = resize_img(styled, 700)
+        styled_thumb = resize_img(styled, PROCESSED_THUMBNAIL_SIZE)
         if(type(styled_orig) != Boolean):
             # Test a different method of upscaling
             # If we have original colors, save the styled image
@@ -291,7 +293,7 @@ def perform_inference():
             # styled_orig_thumb = resize_img(styled_orig_upscale_x4, 700)
             # cv2.imwrite(styled_path_orig, styled_orig_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             cv2.imwrite(styled_path_orig, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
-            styled_orig_thumb = resize_img(styled_orig, 700)
+            styled_orig_thumb = resize_img(styled_orig, PROCESSED_THUMBNAIL_SIZE)
             cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             resurl_orig = HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)

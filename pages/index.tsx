@@ -51,7 +51,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-        <MaxWidth1000px  backgroundImage={true}>
+        <MaxWidth1000px backgroundImage={true}>
           <Midsection />
         </MaxWidth1000px>
         <MaxWidth1000px color={'#E5E5E5'}>
