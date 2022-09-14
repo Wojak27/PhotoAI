@@ -55,6 +55,7 @@ export const BACKEND_PATH = {
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   GET_CART_PROJECT_THUMBNAIL: BACKEND_BASE_PATH + '/get_cart_project_thumbnail',
   CLONE_PROJECT_FROM_ID: BACKEND_BASE_PATH + "/clone_project_from_id",
+  SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

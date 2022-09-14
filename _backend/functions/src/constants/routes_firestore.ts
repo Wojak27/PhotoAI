@@ -17,8 +17,9 @@ export const FIRESTORE_COLLECTION = {
   ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
   ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
   STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
-  ADMIN_EMAILS_COLLECTION: 'admin_tables/email/send_emails',
-  AMIND_EMAIL_TEMPLATES_COLLECTION: 'admin_tables/email/email_templates',
+  ADMIN_EMAILS_COLLECTION: '/admin_tables/email/send_emails',
+  AMIND_EMAIL_TEMPLATES_COLLECTION: '/admin_tables/email/email_templates',
+  USER_SAVED_REMIDER_PROJECTS: '/admin_tables/email/saved_project_reminders',
   ADMIN_TRANSLATIONS_COLLECTION: '/locales',
 };
 

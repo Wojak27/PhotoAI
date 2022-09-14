@@ -1,10 +1,13 @@
 import * as functions from "firebase-functions";
 import app from "./express_backend";
+import { saveConfirmationEmail } from "./helper_functions/send_email";
 import {
   cartCleanup,
   editorSettingsCleanup,
   userOrderPlacement,
 } from "./pubsub";
+
+
 const admin = require("firebase-admin");
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
@@ -30,4 +33,5 @@ export {
   cartCleanup,
   editorSettingsCleanup, // This one fucks up files on storage
   userOrderPlacement,
+  saveConfirmationEmail
 };

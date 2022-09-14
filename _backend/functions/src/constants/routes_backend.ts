@@ -38,6 +38,7 @@ export const BACKEND_PATH = {
   GET_INSPIRATION_THUMBNAIL: "/get_inspiration_thumbnail",
   CREATE_CART: "/create_cart",
   GET_CART_ITEMS: "/get_cart_items",
+  SEND_TEST_EMAIL: '/send_test_email',
   ADD_TO_CART: "/add_to_cart",
   DELETE_CART_ITEM: "/delete_cart_item",
   DELETE_CART: "/delete_cart",

@@ -2,6 +2,7 @@ const formidable = require("formidable-serverless");
 const admin = require("firebase-admin");
 import { Firestore } from "@google-cloud/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
+import { sendTestEmail } from "../helper_functions/send_email";
 import { deleteDocumentFromCollection, getDocumentsFromCollection, setDocumentInCollection } from "../misc/firebase_db";
 const { v4: uuidv4 } = require("uuid");
 
@@ -27,6 +28,10 @@ export const RestSendEmail = async (req: any, res: any) => {
         return res.status(200).send({ status: "ok" })
 
     });
+}
+
+export const RestSendTestEmail = async (req: any, res: any) => {
+    return sendTestEmail(req, res)
 }
 export const RestGetAllEmail = async (req: any, res: any) => {
     const db: Firestore = admin.firestore();

@@ -8,7 +8,7 @@ import ReactCompareImage from 'react-compare-image'
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
-import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
+import { BACKEND_PATH, FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1000px,
   MaxWidth1500px,
@@ -28,6 +28,7 @@ import {
 import Div from '@components/layout'
 import { GalleryRow } from '@components/artsifai_design/gallery_components'
 import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from '@components/artsifai_design/artsifai_icons'
+import axios from 'axios'
 
 export type LandingPageProps = {
   firstRow: any
@@ -51,6 +52,10 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
+
+        <Button type='primary' onClick={() => {
+          axios.get(BACKEND_PATH.SEND_TEST_EMAIL)
+        }}>Send mail</Button>
         <MaxWidth1000px backgroundImage={true}>
           <Midsection />
         </MaxWidth1000px>

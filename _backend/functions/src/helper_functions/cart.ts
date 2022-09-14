@@ -9,6 +9,7 @@ import {
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import { deleteProjectFromID } from "./projects";
+import { sendReminderEmailToAddress } from "./send_email";
 
 
 const deleteCarts = async (collectionCart: string, collectionEditorSettings: string, CUT_OFF_TIME_DELETE: number): Promise<any> => {
@@ -34,7 +35,7 @@ const sendReminderCart = async (collection: string, CUT_OFF_TIME_REMINDER: numbe
         console.log(`Document found at path: ${doc.ref.path}`);
         // Delete the document.
         if (doc.data().userEmail && !doc.data().reminded) {
-            await sendEmailToAddress(
+            await sendReminderEmailToAddress(
                 doc.data().userEmail,
                 "Your cart is about to expire",
                 "Your cart is about to expire"
@@ -60,10 +61,7 @@ const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Promise<Qu
     return snapshot;
 }
 
-const sendEmailToAddress = async (address: string, subject: string, body: string): Promise<any> => {
-    console.log("Sending email to:", address);
-    return Promise.resolve();
-};
+
 
 export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEditorSettings: string): Promise<any> => {
     console.log("Deleting items: ", doc);

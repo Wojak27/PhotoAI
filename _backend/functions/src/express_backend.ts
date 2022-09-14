@@ -7,7 +7,7 @@ import {
   ADMIN_BACKEND_PATHS,
   BACKEND_PATH,
 } from "./constants/routes_backend";
-import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail } from "./REST/email_api";
+import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
 import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestGoToCheckout, RestSetEmailReminder, RestCreatePDFFromID, RestGetCartUserProjectThumbnail } from "./REST/cart_api";
 import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
@@ -131,6 +131,7 @@ app.post(ADMIN_BACKEND_PATHS.ADD_TRANSLATION, RestAddTranslation)
 
 
 app.post(ADMIN_BACKEND_PATHS.SEND_EMAIL, RestSendEmail);
+app.get(BACKEND_PATH.SEND_TEST_EMAIL, RestSendTestEmail);
 app.get(ADMIN_BACKEND_PATHS.GET_EMAILS + '/:page', RestGetAllEmail)
 
 app.delete(ADMIN_BACKEND_PATHS.DELETE_EMAIL + '/:id', RestDeleteEmail)
