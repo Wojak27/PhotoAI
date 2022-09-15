@@ -154,28 +154,6 @@ export const RestGetCartUserProjectThumbnail = async (req: any, res: any) => {
 
   return res.status(200).send({ thumbnail: items });
 }
-
-export const RestSetEmailReminder = async (req: any, res: any) => {
-  var form = new formidable.IncomingForm();
-
-  form.parse(req, async (err: any, fields: any, files: any) => {
-    const userEmail = fields.email;
-    console.log("setReminder", userEmail);
-    admin
-      .firestore()
-      .inspiration("mail")
-      .add({
-        to: userEmail,
-        message: {
-          subject: "You saved your project!",
-          html: "You will be reminded a week from now",
-        },
-      });
-  });
-
-  return res.status(200).send(true);
-}
-
 export const RestCreateOrder = async (req: any, res: any) => {
   console.log("create order");
   // TODO: write this function so that it creates images after the order is created

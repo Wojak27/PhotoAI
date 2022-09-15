@@ -9,9 +9,10 @@ import {
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
-import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestGoToCheckout, RestSetEmailReminder, RestCreatePDFFromID, RestGetCartUserProjectThumbnail } from "./REST/cart_api";
+import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestGoToCheckout, RestCreatePDFFromID, RestGetCartUserProjectThumbnail } from "./REST/cart_api";
 import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
 import { RestAddTranslation } from "./REST/translation_api";
+import { RestSaveUserProjectAndSetReminder } from "./helper_functions/send_email";
 
 // For cors
 app.use(cors);
@@ -106,7 +107,7 @@ app.post(`${BACKEND_PATH.CHECKOUT}/:uid`, RestGoToCheckout);
 
 app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjectThumbnail);
 
-app.post(BACKEND_PATH.SET_REMINDER, RestSetEmailReminder);
+app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
 // ******************************************** ORDER ********************************************
 

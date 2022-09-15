@@ -175,7 +175,7 @@ export const RestGetUserInspirationThumbnail = async (req: any, res: any) => {
 export const RestGetInspirationThumbnail = async (req: any, res: any) => {
   const editorSettingsID = req.params.uid;
   const aspectRatio = parseFloat(req.query.aspectRatio) || 1;
-  const isFinalInspiration = (req.query.final === "true") || false;
+  // const isFinalInspiration = (req.query.final === "true") || false;
   console.log("Get query params", req.query, aspectRatio);
   console.log("Get inspiration thumbnail", editorSettingsID);
   const isAdminInspiration = req.isUser ? false : true;
@@ -184,7 +184,7 @@ export const RestGetInspirationThumbnail = async (req: any, res: any) => {
     editorSettingsID,
     isAdminInspiration,
     aspectRatio,
-    isFinalInspiration
+    false
   );
   console.log("Get inspiration thumbnail response", response);
   if (response) {

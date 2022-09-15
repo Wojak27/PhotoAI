@@ -1,12 +1,16 @@
 import * as functions from "firebase-functions";
+const formidable = require("formidable-serverless");
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-// const admin = require("firebase-admin");
-// import {
-//     Firestore,
-// } from "@google-cloud/firestore";
+const admin = require("firebase-admin");
+import {
+    Firestore,
+} from "@google-cloud/firestore";
 
 // Sendgrid Config
 import * as sgMail from "@sendgrid/mail";
+import { getDocumentFromCollection, setDocumentInCollection } from "../misc/firebase_db";
+import { FirebaseStateType } from "../constants/types";
+import { renderScreenshotFromID } from "./inspirationCreation";
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";
@@ -22,8 +26,36 @@ export const sendReminderEmailToAddress = async (email: string, subject: string,
     return Promise.resolve();
 };
 
-export const sendSaveConfirmationEmail = async (email: string, projectURL: string, projectThumbnail: string) => {
-    return Promise.resolve()
+export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
+    const db: Firestore = admin.firestore();
+    // Read the email. document
+    const form = new formidable.IncomingForm();
+    form.parse(req, async (err: any, fields: any, files: any) => {
+        console.log("fields:", fields)
+        const recipient = fields.authorEmail;
+        const aspectRatio = parseInt(fields.aspectRatio) || 1;
+        const projectID = fields.projectID;
+        const projectObject: FirebaseStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS, projectID, db) as FirebaseStateType;
+        let thumbnail = projectObject.thumbnail;
+        if (!thumbnail) {
+            const response = await renderScreenshotFromID(
+                projectID,
+                false,
+                aspectRatio,
+                false
+            );
+            thumbnail = response.resurl
+        }
+
+        await setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
+            authorEmail: recipient,
+            project_thumbnail: thumbnail,
+            link: "https://www.artsifai.com/edit/s?projectID=" + projectID
+        }, db)
+        return res.status(200).send({ status: "ok" })
+
+    });
+
 }
 
 export const saveConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS + "/{id}").onCreate(async (change, context) => {
@@ -36,14 +68,31 @@ export const saveConfirmationEmail = functions.region("europe-west3").firestore.
     // const email = reminderSnap.data() || {};
 
     console.log("Email: ", email);
-    const msg: sgMail.MailDataRequired = {
-        to: email.authorEmail,
-        from: "info@artsifai.com",
-        subject: "Artsifai: Project Saved",
-        templateId: TEMPLATE_ID,
-        dynamicTemplateData: {
-            project_thumbnail: email.project_thumbnail,
-            project_link: email.link
+
+    const msg = {
+        "personalizations": [
+            {
+                "to": [
+                    {
+                        "email": email.authorEmail
+                    },
+                ],
+            }
+        ],
+        "from": {
+            "email": 'info@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "replyTo": {
+            "email": 'karol.wojtulewicz@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "subject": "Artsifai: Project Saved",
+        "templateId": TEMPLATE_ID,
+        // @ts-ignore
+        "dynamic_template_data": {
+            "project_thumbnail": email.project_thumbnail,
+            "project_link": email.link
         }
     }
 
@@ -57,17 +106,32 @@ export const saveConfirmationEmail = functions.region("europe-west3").firestore.
 
 })
 
-export const sendTestEmail = async (req: any, res: any) => {
-    sgMail.setApiKey(API_KEY)
 
-    const msg: sgMail.MailDataRequired = {
-        to: "wojaczek27@gmail.com",
-        from: "info@artsifai.com",
-        subject: "Artsifai: Project Saved",
-        templateId: TEMPLATE_ID,
-        dynamicTemplateData: {
-            project_thumbnail: "https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Finspirations%2F39e4bffc-e81b-49b0-aff1-755a6849d19a_bg%2Fthumb_39e4bffc-e81b-49b0-aff1-755a6849d19a_bg.jpg?generation=1663177203328874&alt=media",
-            project_link: "https://www.artsifai.com/edit/projectID=39e4bffc-e81b-49b0-aff1-755a6849d19a_bg"
+export const sendTestEmail = async (req: any, res: any) => {
+    const msg = {
+        "personalizations": [
+            {
+                "to": [
+                    {
+                        "email": 'basketballmylove@hotmail.com'
+                    },
+                ],
+            }
+        ],
+        "from": {
+            "email": 'info@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "replyTo": {
+            "email": 'karol.wojtulewicz@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "subject": "Artsifai: Project Saved",
+        "templateId": TEMPLATE_ID,
+        // @ts-ignore
+        "dynamic_template_data": {
+            "project_thumbnail": "https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Finspirations%2F39e4bffc-e81b-49b0-aff1-755a6849d19a_bg%2Fthumb_39e4bffc-e81b-49b0-aff1-755a6849d19a_bg.jpg?generation=1663177203328874&alt=media",
+            "project_link": "https://www.artsifai.com/edit/projectID=39e4bffc-e81b-49b0-aff1-755a6849d19a_bg"
         }
     }
     // const msg = {
@@ -80,8 +144,8 @@ export const sendTestEmail = async (req: any, res: any) => {
     //ES6
     sgMail
         .send(msg)
-        .then(() => {
-            console.log("success")
+        .then((result: any) => {
+            console.log("success", result)
             return res.status(200).send("")
         }, error => {
             console.error(error);
