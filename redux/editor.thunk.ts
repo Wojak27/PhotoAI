@@ -1057,6 +1057,7 @@ export const onAddToCart = async (email?: string) => {
     const cID: string = await createCart(obj)
     addItemToCart(cID, id)
     fetchCartItems(cID)
+    return;
   }
 
   fetchCartItems(cartID)

@@ -16,6 +16,7 @@ import {
 import { ACTIONS_EDITOR, FramesType } from '@redux/types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { Button } from '@components/artsifai_design/buttons'
+import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
 
 const { Option } = Select
 
@@ -144,7 +145,7 @@ const FrameMenu: FC<{}> = ({ }) => {
   return (
     <ItemHolderVertical>
       <>
-        <Div
+        {/* <Div
           style={{
             width: '100%',
             marginBottom: '10px',
@@ -155,8 +156,29 @@ const FrameMenu: FC<{}> = ({ }) => {
             data-key="credit-promotion-badge"
             data-locale="en-SE"
             data-purchase-amount="4000"
-          ></klarna-placement>
-        </Div>
+          ></klarna-placement> 
+      </Div> */}
+        <div
+          className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
+          style={{
+            width: "100%",
+            backgroundColor: "#023047",
+            color: "white"
+          }}
+        >
+          <div
+            className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+            style={{
+              height: "50px",
+              width: "100%",
+              backgroundColor: "#023047",
+              color: "white"
+            }}
+          >
+            <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+            Drop YOUR image here!
+          </div>
+        </div>
         <div className={styles.textsContainer}>
           {/* <span>{key}</span> */}
           <span
@@ -196,7 +218,6 @@ const FrameMenu: FC<{}> = ({ }) => {
               )}
           </Select>
         </div>
-        <br />
         <Div
           style={{
             width: '100%',
@@ -247,8 +268,10 @@ const FrameMenu: FC<{}> = ({ }) => {
             })}
           </div>
           <br />
-          {frameTypes.map((frameType: FrameTypesType) => {
-            if (frameType.id === 'none') return
+          {frameTypes.map((frameType: FrameTypesType, i: number) => {
+            if (frameType.id === 'none') {
+              frameType.frames = frameTypes[1].frames
+            }
             if (!frameType.frames) return
             return (
               <FlexRow
@@ -283,7 +306,7 @@ const FrameMenu: FC<{}> = ({ }) => {
           })}
         </Div>
       </>
-    </ItemHolderVertical>
+    </ItemHolderVertical >
   )
 }
 

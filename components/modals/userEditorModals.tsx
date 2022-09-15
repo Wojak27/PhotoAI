@@ -28,6 +28,9 @@ import {
   ArtShareIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { SubmitHandler, useForm } from 'react-hook-form'
+import { RootReducerType } from '@redux/reducers/RootReducer'
+import axios from '@functions/axios'
+import { BACKEND_PATH } from '@constants/routes'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -201,6 +204,10 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
 }) => {
   const dispatch = useDispatch()
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
+  const editorState: EditorStateType = useSelector((state: RootReducerType) => state.editor.editorState)
+  const projectID: string = editorState.projectID as string
+  const aspectRatio: number = editorState.canvasState.canvasProperties?.canvasAspectRatio || 1
+  const [isLoading, setLoading] = useState<boolean>(false)
 
   const {
     register,
@@ -208,12 +215,27 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     formState: { errors },
   } = useForm<FormValues>()
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
+    setLoading(true)
     console.log(data)
     onAddToCart(data.email)
-    setCopyButtonPressed(true)
-    setTimeout(() => {
-      dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
-    }, 1000)
+    const formData = new FormData()
+    formData.append("authorEmail", data.email)
+    formData.append("aspectRatio", aspectRatio.toString())
+    formData.append("projectID", projectID)
+    axios.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
+      setCopyButtonPressed(true)
+      setTimeout(() => {
+        setCopyButtonPressed(false)
+        dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
+      }, 1000)
+      setLoading(false)
+    }).catch((error: any) => {
+      console.log("Error setting a reminder:", error)
+      setLoading(false)
+      setTimeout(() => {
+        dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
+      }, 1000)
+    })
   }
 
   return (
@@ -247,7 +269,14 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
             {copyButtonPressed ? (
               <ArtBellRingingIcon size={25} />
             ) : (
-              <ArtBellIcon size={25} />
+              isLoading ?
+                <div style={{ transform: 'rotate(90deg)' }}>
+                  <img
+                    src="/loading.svg"
+                    style={{ height: '20px', width: '20px' }}
+                  />
+                </div> :
+                <ArtBellIcon size={25} />
             )}
           </button>
           {/* <Button type="primary" onClick={

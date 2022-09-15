@@ -50,7 +50,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
         await setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
             authorEmail: recipient,
             project_thumbnail: thumbnail,
-            link: "https://www.artsifai.com/edit/s?projectID=" + projectID
+            link: "https://www.artsifai.com/edit/projectID=" + projectID
         }, db)
         return res.status(200).send({ status: "ok" })
 

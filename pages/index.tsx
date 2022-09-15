@@ -53,9 +53,9 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         }}
       >
 
-        <Button type='primary' onClick={() => {
+        {/* <Button type='primary' onClick={() => {
           axios.get(BACKEND_PATH.SEND_TEST_EMAIL)
-        }}>Send mail</Button>
+        }}>Send mail</Button> */}
         <MaxWidth1000px backgroundImage={true}>
           <Midsection />
         </MaxWidth1000px>

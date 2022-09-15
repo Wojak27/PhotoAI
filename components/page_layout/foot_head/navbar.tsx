@@ -80,9 +80,8 @@ export default function Navbar() {
                   return (
                     <span
                       key={index}
-                      className={`${'flex-row'} ${style.navText} ${
-                        router.pathname === item.route ? style.active : ''
-                      }`}
+                      className={`${'flex-row'} ${style.navText} ${router.pathname === item.route ? style.active : ''
+                        }`}
                       onClick={() => router.push(item.route)}
                     >
                       {item.name}
@@ -120,7 +119,7 @@ export default function Navbar() {
                 justifyContent: 'center',
               }}
             >
-              <img src="/Artsifai_logo.svg" height={45} width={60} />
+              <img src="/Artsifai_logo.svg" width={60} />
             </div>
             <span
               style={{
@@ -161,9 +160,8 @@ export default function Navbar() {
           return (
             <span key={index}>
               <span
-                className={`${style.navTextColumn} ${
-                  router.pathname === item.route ? style.active : ''
-                }`}
+                className={`${style.navTextColumn} ${router.pathname === item.route ? style.active : ''
+                  }`}
                 onClick={() => onDrawerListClick(item.route)}
               >
                 {item.name}
