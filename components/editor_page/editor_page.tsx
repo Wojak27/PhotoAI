@@ -17,6 +17,7 @@ import {
   FIREBASE_BACKGROUND_TYPE,
   FIREBASE_FOREGROUND_TYPE,
   GenericPropsFunctionType,
+  ModalHooksType,
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
@@ -37,7 +38,7 @@ import {
   onReturnEditorEditorAction,
   initEditorSettings,
 } from '@redux/editor.thunk'
-import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
+import { ACTIONS_EDITOR } from '@redux/types'
 import { useSession } from '@providers/auth_provider'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'

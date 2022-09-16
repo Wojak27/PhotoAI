@@ -140,12 +140,20 @@ export const RestCloneProjectFromID = async (req: any, res: any) => {
     }
     try {
       const clonedProjectID: string = await cloneEditorSettings(
-        fromFinalInspiration ?
-          FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+        fromFinalInspiration
+          ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
           : FIRESTORE_COLLECTION.USER_PROJECTS,
-        isInspiration ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION : FIRESTORE_COLLECTION.USER_PROJECTS,
+        isInspiration
+          ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+          : FIRESTORE_COLLECTION.USER_PROJECTS,
+        fromFinalInspiration
+          ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+          : FIREBASE_STORAGE.USER_PROJECTS,
+        isInspiration
+          ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+          : FIREBASE_STORAGE.USER_PROJECTS,
         projectID,
-        isInspiration ? "_inspiration" : "_bg",
+        isInspiration ? '_inspiration' : '_bg'
       )
       res.status(200).send({ clonedProjectID: clonedProjectID });
     } catch (err: any) {

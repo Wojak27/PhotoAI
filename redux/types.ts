@@ -4,10 +4,8 @@ import {
   FirebaseStateType,
   GenericFunctionType,
 } from '@/types/componentTypes'
-import { BackdropType, ModalSizeType } from '@providers/modal_provider'
 import { User } from 'firebase/auth'
 import { CartItemType } from 'pages/cart'
-import React from 'react'
 
 export const ACTIONS_GDPR = {
   SET_ACCEPT: 'SET_ACCEPT',
@@ -79,7 +77,7 @@ export const ACTIONS_EDITOR = {
   SET_DISPLAY_COLOR_PICKER: 'EDITOR/SET_DISPLAY_COLOR_PICKER',
   SHOW_SHARE_MODAL: 'EDITOR/SHOW_SHARE_MODAL',
   SET_CHOSEN_FRAME: 'EDITOR/SET_CHOSEN_FRAME',
-  CLEAR_EDITOR_STATE: "EDITOR/CLEAR_EDITOR_STATE"
+  CLEAR_EDITOR_STATE: 'EDITOR/CLEAR_EDITOR_STATE',
 }
 
 export type CartStateType = {
@@ -89,9 +87,9 @@ export type CartStateType = {
 }
 
 export type InspirationsType = {
-  currentLandingColumn: 'firstCol',
-  templateGallery: any,
-  finalGallery: any,
+  currentLandingColumn: 'firstCol'
+  templateGallery: any
+  finalGallery: any
 }
 
 export type EditorPageStateType = {
@@ -106,7 +104,6 @@ export type EditorPageStateType = {
   isDrawerOpen: boolean
   showAddToCartModal: boolean
 }
-
 
 export type FramesType = {
   id: string
@@ -130,13 +127,3 @@ export type EditorReducerStateType = {
 }
 
 export type SessionType = User | null | undefined
-
-export type ModalHooksType = {
-  onHideModal: GenericFunctionType
-  onShowModal: GenericFunctionType
-  onSetModalContent: (content: React.ReactNode) => void
-  onSetModalFooter: (content: React.ReactNode) => void
-  onSetModalTitle: (title: string) => void
-  onSetModalSize: (modalSize: ModalSizeType) => void
-  onSetBackdrop: (backdrop: BackdropType) => void
-}

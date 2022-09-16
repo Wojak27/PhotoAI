@@ -1,9 +1,10 @@
-import { ModalHooksType } from '@redux/types'
+import {
+  BackdropType,
+  ModalHooksType,
+  ModalSizeType,
+} from '@/types/componentTypes'
 import React, { createContext, useContext, useState } from 'react'
 import { Modal } from 'react-bootstrap'
-
-export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
-export type BackdropType = boolean | 'static'
 
 export type ModalProviderType = {
   onHideModal: () => void

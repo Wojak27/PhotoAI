@@ -1,7 +1,6 @@
 const cors = require("cors")({ origin: true });
 const express = require("express");
-const app = express();
-const { v4: uuidv4 } = require("uuid");
+const app = express()
 import { validateFirebaseIdToken } from "./helper_functions/expressMiddleware";
 import {
   ADMIN_BACKEND_PATHS,

@@ -15,7 +15,6 @@ import {
   ACTIONS_CART,
   ACTIONS_EDITOR,
   CartStateType,
-  ModalHooksType,
   SessionType,
 } from '@redux/types'
 import axios from '@functions/axios'
@@ -30,6 +29,7 @@ import {
   FIREBASE_STYLE_TYPE,
   GenericPropsFunctionType,
   ImageCallbacks,
+  ModalHooksType,
 } from '@/types/componentTypes'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
