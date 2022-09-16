@@ -9,6 +9,16 @@ import { renderScreenshotFromID, renderPDFFromID } from "../helper_functions/ins
 import { copyDocumentToCollection, deleteDocumentFromCollection } from "../misc/firebase_db";
 import StorageManagerHelper from "../misc/firebase_storage";
 
+export const createUserProjectID = () => {
+  const projectID = uuidv4();
+  return projectID;
+}
+
+export const RestCreateUserProjectID = async (req: any, res: any) => {
+  const projectID = createUserProjectID();
+  res.status(200).send({ id: projectID + "_bg" });
+}
+
 export const RestUploadImage = (req: any, res: any) => {
   console.log("Upload image");
   const form = new formidable.IncomingForm();
@@ -64,6 +74,38 @@ export const RestUploadImage = (req: any, res: any) => {
   });
 }
 
+export const RestCreateUserProjectFromInspiration = async (req: any, res: any) => {
+  const inspirationID = req.params.inspirationID;
+  console.log("Params:", req.params)
+  console.log("Delete project");
+  const db: Firestore = admin.firestore();
+
+  //clone the inspiration file and images to a new location
+
+  try {
+    const clonedProjectID: string = await cloneEditorSettings(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION,
+      FIRESTORE_COLLECTION.USER_PROJECTS,
+      FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
+      FIREBASE_STORAGE.USER_PROJECTS,
+      inspirationID,
+      "_bg",
+    )
+
+    // update the settings in the cloned project
+    const form = new formidable.IncomingForm();
+    form.parse(req, async (err: any, fields: any, files: any) => {
+      updateFirebaseProject(clonedProjectID, fields, db)
+        .then((response: any) => {
+          res.status(200).send(response);
+        })
+        .catch((error: any) => res.status(500).send(error));
+    });
+    res.status(200).send({ clonedProjectID: clonedProjectID });
+  } catch (err: any) {
+    res.status(500).send(err);
+  }
+
+}
 
 export const RestDeleteProjectFromID = async (req: any, res: any) => {
   const projectID = req.params.projectID;

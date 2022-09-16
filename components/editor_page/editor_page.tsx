@@ -121,7 +121,7 @@ export default function EditorPage({
   //   }
   // }, [router])
 
-  const initEditor = async (downloadOriginalImage: boolean) => {
+  const initEditor = async ({ downloadOriginalImage }: { downloadOriginalImage: boolean }) => {
     const inspirationOrEmptyProjectState = firebaseInitialState
     initEditorSettings(
       projectOrInspirationID,
@@ -156,11 +156,11 @@ export default function EditorPage({
         {
           console.log("bg_inspiration_change")
           if (!firebaseLocalState) {
-            initEditor(false)
+            initEditor({ downloadOriginalImage: true })
             return
           } else if ((editorState.projectID as string).includes("inspiration")) {
             dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-            initEditor(false)
+            initEditor({ downloadOriginalImage: true })
             return
           }
           dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
@@ -169,20 +169,20 @@ export default function EditorPage({
       case "bg_load":
         {
           console.log("bg_load")
-          initEditor(true)
+          initEditor({ downloadOriginalImage: true })
           return
         }
       case "inspiration_init_new":
         {
           console.log("inspiration_init_new")
           if (router.asPath.includes("inspiration_creator?projectID")) return // redirect for the updated url with the projectID
-          initEditor(false)
+          initEditor({ downloadOriginalImage: false })
           return
         }
       case "inspiration_load":
         {
           console.log("inspiration_load")
-          initEditor(true)
+          initEditor({ downloadOriginalImage: true })
           return
         }
       default:

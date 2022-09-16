@@ -56,6 +56,7 @@ export const BACKEND_PATH = {
   GET_CART_PROJECT_THUMBNAIL: BACKEND_BASE_PATH + '/get_cart_project_thumbnail',
   CLONE_PROJECT_FROM_ID: BACKEND_BASE_PATH + "/clone_project_from_id",
   SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',
+  CREATE_USER_PROJECT_FROM_INSPIRATION: BACKEND_BASE_PATH + '/create_user_project_from_inspiration'
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

@@ -47,4 +47,5 @@ export const BACKEND_PATH = {
   CREATE_ORDER: "/create_order",
   CREATE_PDF: "/create_pdf",
   CLONE_PROJECT_FROM_ID: "/clone_project_from_id",
+  CREATE_USER_PROJECT_FROM_INSPIRATION: '/create_user_project_from_inspiration'
 };

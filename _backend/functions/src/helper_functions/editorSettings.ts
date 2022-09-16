@@ -30,6 +30,8 @@ const deleteUserEditorSettings = async (
 const cloneEditorSettings = async (
   sourceCollectionPath: string,
   targetCollectionPath: string,
+  storageSource: string,
+  storageTarget: string,
   projectIDToClone: string,
   postfix: "_inspiration" | '_bg',
 ): Promise<string> => {
@@ -49,8 +51,8 @@ const cloneEditorSettings = async (
       await db.collection(sourceCollectionPath).doc(clonedProjectID).set(clonedEditorSettings)
       // Clone the files in the storage bucket
       const storageManager = new StorageManagerHelper();
-      const storageSourcePath = sourceCollectionPath;
-      const storageTargetPath = targetCollectionPath;
+      const storageSourcePath = storageSource;
+      const storageTargetPath = storageTarget;
       await storageManager.copyFilesInFolder(storageSourcePath + "/" + projectIDToClone, storageTargetPath + "/" + clonedProjectID);
       console.log("Cloned project: ", clonedProjectID);
       resolve({ clonedProjectID: clonedProjectID });

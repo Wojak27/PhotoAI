@@ -8,7 +8,7 @@ import {
   BACKEND_PATH,
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
+import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
 import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestGoToCheckout, RestCreatePDFFromID, RestGetCartUserProjectThumbnail } from "./REST/cart_api";
 import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
 import { RestAddTranslation } from "./REST/translation_api";
@@ -38,6 +38,8 @@ app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
 
 app.post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, RestUploadImage);
 
+app.post(`${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`, RestCreateUserProjectFromInspiration);
+
 // Delete project and its files given id
 app.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID', RestDeleteProjectFromID);
 
@@ -46,7 +48,7 @@ app.post(`${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`, RestCloneProjectFro
 
 
 // DEPRECATED
-app.get(BACKEND_PATH.CREATE_PROJECT_ID, async (req: any, res: any) => { const projectID = uuidv4(); res.status(200).send({ id: projectID + "_bg" }); });
+app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID);
 
 app.get(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
 app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
