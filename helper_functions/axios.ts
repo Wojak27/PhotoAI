@@ -3,6 +3,7 @@ import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 import { default as ax } from 'axios';
 
 import axiosRetry from 'axios-retry';
+import { toast } from 'react-toastify';
 
 axiosRetry(ax, {
     retries: 4, retryDelay: (retryCount) => {
@@ -51,6 +52,15 @@ const axios: AxiosType = {
                     console.log(`Error: ${errorCode} - ${errorMessage}`);
                     // auth.signOut()
                     resolve(error);
+                    toast.error(`Request failed: ${errorCode}`, {
+                        position: "top-center",
+                        autoClose: 5000,
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: false,
+                        draggable: false,
+                        progress: undefined,
+                    });
                 }
             }
 

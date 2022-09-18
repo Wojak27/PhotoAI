@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  CanvasUnits,
   EditorStateType,
 } from '@/types/componentTypes'
 import styles from '@styles/Editor.module.scss'
@@ -8,7 +9,7 @@ import { Modal, Slider, Tag } from 'antd'
 import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
-import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { useSession } from '@providers/auth_provider'
 
 // React Icons
@@ -17,7 +18,6 @@ import {
   ACTIONS_EDITOR,
   EditorReducerStateType,
   FramesType,
-  ModalHooksType,
   SessionType,
 } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'

@@ -4,7 +4,8 @@ const initialState: EditorReducerStateType = {
     editorState: {
         imageFile: undefined,
         originalImageFile: undefined,
-        inspirationThumbnail: null,
+        inspirationThumbnail: "",
+        thumbnail: "",
         projectID: '',
         inspirationID: '',
         displayColorPicker: false,

@@ -7,7 +7,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { deleteProjectFromID } from './projects'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { FirebaseStateType } from '../../../../types/componentTypes'
+import { FirebaseStateType } from '../constants/types'
 
 const deleteUserEditorSettings = async (
   collectionEditorSettings: string,
@@ -56,6 +56,7 @@ const cloneEditorSettings = async (
       if (!editorSettingsSnapshot.data()) {
         reject('No data found given project ID')
       }
+
       const editorSettings: FirebaseStateType =
         editorSettingsSnapshot.data() as FirebaseStateType
       const clonedEditorSettings: FirebaseStateType = {
@@ -65,46 +66,63 @@ const cloneEditorSettings = async (
       // Create a new project ID
       const { v4: uuidv4 } = require('uuid')
       const clonedProjectID = uuidv4() + postfix
-      // adjust paths for style models
-      Object.keys(clonedEditorSettings.style?.options!).map((key: any) => {
-        if (key === 'none' || key === 'color') return
-        console.log('Key, entry', key)
-        clonedEditorSettings.style?.options[key].value.replace(
-          projectIDToClone,
-          clonedProjectID
-        )
-        if (projectIDToClone.includes('_inspiration') && postfix === '_bg') {
-          clonedEditorSettings.style?.options[key].value.replace(
-            'adminFiles',
-            'userFiles'
-          )
-          clonedEditorSettings.style?.options[key].value.replace(
-            'inspirations',
-            'userProjects'
-          )
+
+
+      // Clone the files in the storage bucket
+      const storageManager = new StorageManagerHelper()
+      const copyResponse = await storageManager.copyFilesInFolder(
+        storageSourcePath + '/' + projectIDToClone,
+        storageTargetPath + '/' + clonedProjectID
+      )
+
+      const a = copyResponse[0]
+      a[0].publicUrl
+
+      console.log("copy response 2", a[0].publicUrl())
+
+      const getPublicURL = async (styleID: string) => {
+
+        for (let a = 0; a < copyResponse.length; a++) {
+          const copy = copyResponse[a];
+          const file = copy[0];
+          console.log("File name: ", file.name)
+          if (styleID === "styleNone") {
+            if (clonedEditorSettings.style!.options["none"].value.includes(file.name.split("/").slice(-1).pop() as string)) {
+              const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+              return url
+            }
+            continue
+          }
+          if (copy[0].publicUrl().includes(styleID)) {
+            const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+            return url
+          }
         }
-      })
-      // adjust paths for the segmentation model
-      clonedEditorSettings.background?.options.deeplab.value.replace(
-        projectIDToClone,
-        clonedProjectID
-      )
-      // @ts-ignore
-      clonedEditorSettings.background?.options.svgurl.value.replace(
-        projectIDToClone,
-        clonedProjectID
-      )
-      if (projectIDToClone.includes('_inspiration') && postfix === '_bg') {
-        clonedEditorSettings.background?.options.deeplab.value.replace(
-          'adminFiles',
-          'userFiles'
-        )
-        // @ts-ignore
-        clonedEditorSettings.background?.options.svgurl?.value.replace(
-          'inspirations',
-          'userProjects'
-        )
+        return ""
       }
+
+      // adjust url paths for style models
+      await Promise.all(Object.keys(clonedEditorSettings.style?.options!).map(async (key: any) => {
+        if (key === 'color' || key === "none") return
+        console.log("replacing: ", clonedEditorSettings.style?.options[key].value, " ", projectIDToClone, clonedProjectID)
+        console.log('Key, entry', key)
+        if (!clonedEditorSettings.style) return
+        clonedEditorSettings.style.options[key].value = await getPublicURL(key!)
+        console.log("Replaced: ", clonedEditorSettings.style.options[key].value)
+      }))
+      console.log("Replacing deeplab")
+      clonedEditorSettings.background!.options["deeplab"].value = await getPublicURL("deeplab")
+
+      console.log("Replacing none")
+      clonedEditorSettings.style!.options["none"].value = await getPublicURL("styleNone")
+
+
+      console.log("Replacing svg")
+      clonedEditorSettings.background!.options["svgurl"].value = await getPublicURL("test.svg")
+
+      console.log("Replacing thumbnail")
+      clonedEditorSettings.thumbnail = await getPublicURL(clonedProjectID + ".jpg")
+
 
       // Save the project in new location
       await db
@@ -113,15 +131,9 @@ const cloneEditorSettings = async (
         .set(clonedEditorSettings)
       // change all url addesses
 
-      // Clone the files in the storage bucket
-      const storageManager = new StorageManagerHelper()
-      await storageManager.copyFilesInFolder(
-        storageSourcePath + '/' + projectIDToClone,
-        storageTargetPath + '/' + clonedProjectID
-      )
 
       console.log('Cloned project: ', clonedProjectID)
-      resolve({ clonedProjectID: clonedProjectID })
+      resolve({ clonedProjectID: clonedProjectID, editorSettings: clonedEditorSettings })
     } catch (error: any) {
       console.log('Error cloning project', error)
       reject({ message: 'Error cloning project', error: JSON.stringify(error) })
@@ -168,8 +180,8 @@ const createNewProject = async (
     await db
       .doc(
         FIRESTORE_COLLECTION.DEFAULT_EDITOR_SETTINGS_COLLECTION +
-          '/' +
-          FIRESTORE_COLLECTION.DEFAULT_EDITOR_DOCUMENT
+        '/' +
+        FIRESTORE_COLLECTION.DEFAULT_EDITOR_DOCUMENT
       )
       .get()
       .then(async (snapshot: DocumentSnapshot) => {
@@ -209,7 +221,9 @@ const updateFirebaseProject = async (
 ) => {
   const promise = new Promise((resolve, reject) => {
     const url = isInspiration
-      ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+      ? isFinal
+        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+        : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
       : FIRESTORE_COLLECTION.USER_PROJECTS
     console.log(
       'updateFirebaseProject: ',
@@ -248,8 +262,8 @@ const updateFirebaseProject = async (
             })
           db.doc(
             FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION +
-              '/' +
-              projectID
+            '/' +
+            projectID
           ).delete()
           resolve({ message: 'Final inspiration saved' })
         }

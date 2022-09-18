@@ -1,36 +1,43 @@
 import { USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
 
-const { Storage } = require('@google-cloud/storage');
+import * as gcs from '@google-cloud/storage';
 
 
 class StorageManagerHelper {
-    storage: any = null;
-    bucket: any = null;
+    storage: gcs.Storage | null = null;
+    bucket: gcs.Bucket | null = null;
 
     constructor() {
-        this.storage = new Storage();
+        this.storage = new gcs.Storage();
+        if (!this.storage) return
         this.bucket = this.storage.bucket(USER_FILES_BUCKET_NAME)
     }
 
-    listFiles(prefix: string, delimiter?: string) {
-        return this.bucket.getFiles({ prefix, delimiter });
+    listFiles(prefix: string, delimiter?: string): Promise<gcs.GetFilesResponse> {
+        return this.bucket!.getFiles({ prefix, delimiter });
     }
     deleteFiles(prefix: string, delimiter: string) {
-        return this.bucket.deleteFiles({ prefix, delimiter, force: true });
+        return this.bucket!.deleteFiles({ prefix, delimiter, force: true });
     }
 
-    copyFilesInFolder(fromFolder: string, toFolder: string) {
+    async copyFilesInFolder(fromFolder: string, toFolder: string) {
         return this.listFiles(fromFolder)
-            .then(([files]: any) => {
-                let n = 0;
-                let promiseArray = files.map((file: any) => {
+            .then(([fs]: any) => {
+                let files: gcs.File[] = fs;
+
+                let promiseArray = files.map(async (file: gcs.File) => {
                     let fileName = file.name
                     let destination = fileName.replace(fromFolder, toFolder)
                     // console.log("fileName = ", fileName, ", destination = ", destination)
-                    n++;
-                    return file.copy(destination)
+                    const copyResponse = await file.copy(destination, {
+                        preconditionOpts: {
+                            ifGenerationMatch: 0,
+                        },
+                    })
+
+                    console.log("copyResponse", copyResponse);
+                    return copyResponse
                 })
-                promiseArray.push(Promise.resolve("Copied " + n + " from " + fromFolder + " to " + toFolder))
                 return Promise.all(promiseArray)
             })
     }

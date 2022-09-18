@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { FC, useState, useEffect } from 'react'
-import { EditorStateType } from '@/types/componentTypes'
+import { CanvasUnits, EditorStateType } from '@/types/componentTypes'
 import { ACTIONS_EDITOR } from '@redux/types'
 import style from '@styles/Editor.module.scss'
 import { Input, Modal } from 'antd'
@@ -14,7 +14,7 @@ import {
 } from '@redux/editor.thunk'
 import { Spinner } from 'react-bootstrap'
 import { Button } from '@components/artsifai_design'
-import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import Div from '@components/layout'
 import { AddToCartIcon } from '@components/editor_page/editor_component/properties_component'
 import {

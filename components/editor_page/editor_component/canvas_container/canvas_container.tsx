@@ -84,11 +84,11 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
       className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
       style={{
         margin: `${borderSize !== -1 &&
-            borderSize !== 12 &&
-            borderSize !== 10 &&
-            (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped)
-            ? canvasUnit * canvasMargin
-            : 0
+          borderSize !== 12 &&
+          borderSize !== 10 &&
+          (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped)
+          ? canvasUnit * canvasMargin
+          : 0
           }px`,
       }}
       ref={containerRef}
@@ -177,7 +177,8 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           position="top-center"
           autoClose={2000}
           hideProgressBar={false}
-          newestOnTop={false}
+          newestOnTop={true}
+          theme={"dark"}
           closeOnClick
           rtl={false}
           draggable

@@ -4,13 +4,14 @@ import "external-svg-loader";
 // Local imports
 import {
   CanvasStateType,
+  CanvasUnits,
   DrawingStateType,
   EditorStateRefsType,
   EditorStateType,
   ImageCallbacks,
   ImagePainterCallbacks,
 } from '@/types/componentTypes'
-import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles

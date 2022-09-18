@@ -2,9 +2,10 @@ import Protected from '@admin-components/protected'
 import { ADMIN_BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
 import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
-import { Button, Modal, Steps, } from 'antd'
+import { Button, Modal, Select, Steps, } from 'antd'
 import Cropper from "react-cropper";
 import "cropperjs/dist/cropper.css";
+import { testBearerAdmin } from "_backend/functions/src/constants/testing"
 import {
   LoadingOutlined,
   SmileOutlined,
@@ -24,12 +25,14 @@ import { ListBody } from '@components/editor_page/editor_component/properties_co
 import { EditorMenuGenerator } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { useSelector } from 'react-redux'
 import { Button as ArtButton } from '@artsifai/buttons'
-import { toast } from 'react-toastify'
+import { ToastContainer, toast } from 'react-toastify';
 import {
   ArtEditIcon,
   ArtPlusIcon,
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
+import { EditText } from 'react-edit-text'
+const { Option } = Select;
 
 const { Step } = Steps
 const defaultSrc =
@@ -78,8 +81,6 @@ function style_list() {
     }
   }
 
-  const [overwrite, setOverwrite] = useState<boolean>(false)
-
   const handleCreateStyleThumbnail = async (style: string): Promise<void> => {
     setIsError(false)
     const styleIDs = styleList.map(function (item: any) {
@@ -93,6 +94,38 @@ function style_list() {
     }
     setIsLoading(true)
     setStyleID(style)
+    const formData = new FormData()
+    const thumbnailImage = await onGetOriginalImageFromURL(cropData)
+    formData.append('image', thumbnailImage, thumbnailImage.name)
+    formData.append('style', style)
+    fetch(ADMIN_BACKEND_PATH.CREATE_STYLE_THUMBNAIL, {
+      method: 'POST',
+      body: formData,
+    })
+      .then((res: any) => {
+        return res.blob()
+      })
+      .then((blob: Blob) => {
+        if (blob.size === 0) {
+          setIsLoading(false)
+          setIsError('Style does not exist!')
+          return
+        }
+        const styleThumbnail = blob
+        setStyledImage(styleThumbnail)
+        if (!styleID) {
+          setIsError(false)
+        }
+        setIsLoading(false)
+      })
+      .catch((err) => {
+        setIsError('Style does not exist!')
+        setIsLoading(false)
+      })
+  }
+
+  const handleEditStyleThumbnail = async (style: string): Promise<void> => {
+
     const formData = new FormData()
     const thumbnailImage = await onGetOriginalImageFromURL(cropData)
     formData.append('image', thumbnailImage, thumbnailImage.name)
@@ -167,14 +200,17 @@ function style_list() {
     ]
   }
 
-  const saveStyleToFirebase = async (styleName: string): Promise<void> => {
+  const saveStyleToFirebase = async (styleObject: StyleObjectType, update?: boolean): Promise<void> => {
     setIsLoading(true)
     setIsError(false)
     const formData = new FormData()
-    const styleImage = styledImage
-    formData.append('image', styleImage, styleImage.name)
-    formData.append('styleName', styleName)
-    formData.append('styleID', styleID)
+    if (styledImage) {
+      formData.append('image', styledImage, styledImage.name)
+    }
+    formData.append('styleObject', JSON.stringify(styleObject))
+    if (update) {
+      formData.append("update", "true")
+    }
     const headers = await getFirebaseToken()
     axios.post(ADMIN_BACKEND_PATH.CREATE_STYLE, formData, headers).then(() => {
       setIsLoading(false)
@@ -398,7 +434,7 @@ function style_list() {
         )
     }
   }
-  useEffect(() => {}, [styleList])
+  useEffect(() => { }, [styleList])
 
   const handleNext = (nextStep: number): void => {
     switch (nextStep) {
@@ -410,7 +446,7 @@ function style_list() {
         break
       case 3:
         styleName && setActiveStep(nextStep)
-        saveStyleToFirebase(styleName)
+        saveStyleToFirebase({ styleName: styleName, styleID: styleID })
         break
       default:
         setActiveStep(nextStep)
@@ -468,9 +504,23 @@ function style_list() {
     onSetModalFooter('')
     onShowModal()
   }
-
   const onEditStyle = (id: string, name: string) => {
-    showNameEditModal(id, name)
+    styleList?.forEach((item: StyleObjectType) => {
+      console.log("item: ", item, " id: ", id)
+      if (item.styleID === id) {
+        setEditingStyleObject(item)
+        return
+      }
+    })
+    toast.error('Woops!', {
+      position: "top-center",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    });
   }
 
   useEffect((): void => {
@@ -561,8 +611,12 @@ function style_list() {
   const [editingStyleObject, setEditingStyleObject] =
     useState<StyleObjectType | null>()
 
-  const onShowDeleteStyleModal = (styleObject: StyleObjectType) => {
+  const onShowEditStyleModal = (styleObject: StyleObjectType) => {
     setEditingStyleObject(styleObject)
+  }
+
+  const onUpdateStyle = (styleObject: StyleObjectType) => {
+    saveStyleToFirebase(styleObject, true)
   }
   return (
     <Protected>
@@ -616,18 +670,12 @@ function style_list() {
                   <span>STYLE NAME: {style.styleName}</span>
                   <span>STYLE ID: {style.styleID}</span>
                   <div style={{ display: 'flex', gap: '10px' }}>
-                    <Button
-                      type="default"
-                      onClick={() => onShowDeleteStyleModal(style)}
+                    <ArtButton
+                      type='secondary'
+                      onClick={() => onShowEditStyleModal(style)}
                     >
-                      <ArtTrashIcon size={15} color="black" /> Delete style
-                    </Button>
-                    <Button
-                      type="default"
-                      onClick={() => onEditStyle(styleID, styleName)}
-                    >
-                      <ArtEditIcon size={15} color="black" /> Rename
-                    </Button>
+                      <ArtEditIcon size={15} color="black" /> Edit
+                    </ArtButton>
                   </div>
                 </div>
               )
@@ -658,6 +706,7 @@ function style_list() {
 
       <Modal
         visible={!!editingStyleObject}
+        onCancel={() => setEditingStyleObject(null)}
         footer={
           <div
             style={{
@@ -681,6 +730,14 @@ function style_list() {
               }}
             >
               Delete
+            </ArtButton>
+            <ArtButton
+              type="primary"
+              onClick={() => {
+                onUpdateStyle(editingStyleObject!)
+              }}
+            >
+              Update
             </ArtButton>
           </div>
         }
@@ -708,12 +765,64 @@ function style_list() {
               border: '2px solid black',
             }}
           />
-          <span>STYLE NAME: {editingStyleObject?.styleName}</span>
           <span>STYLE ID: {editingStyleObject?.styleID}</span>
-          <div style={{ display: 'flex', gap: '10px' }}></div>
-          Do you want to delete this style?
+          {/* <span>STYLE NAME: {editingStyleObject?.styleName}</span> */}
+          <div className='flex-row w-full'>
+            <ArtButton type='primary' onClick={() => { }}>
+              Upload new image
+            </ArtButton>
+          </div>
+          <div className='flex-row w-full'>
+            <h5>
+              Style Name:
+            </h5>
+            <EditText name="styleName" type="text" value={editingStyleObject?.styleName} onChange={(text) => {
+              setEditingStyleObject((p: any) => {
+                return {
+                  ...p,
+                  styleName: text
+                }
+              })
+            }} />
+          </div>
+          <div className='flex-row w-full'>
+            <h5>
+              Price:
+            </h5>
+            <EditText name="stylePrice" type="number" value={editingStyleObject?.currencies ? editingStyleObject?.currencies[editingStyleObject.selectedCurrency || "sv/SEK"]?.toString() : "not_set"}
+              onChange={(e: any) => {
+                console.log("Price changed", e.target.value)
+                setEditingStyleObject((p: any) => {
+                  return {
+                    ...p,
+                    currencies: {
+                      ...p.currencies,
+                      [p.selectedCurrency || "sv/SEK"]: parseInt(e.target.value),
+                    }
+                  }
+                })
+              }}
+            />
+            <Select defaultValue="sv/SEK" style={{ width: 120 }} onChange={(e) => {
+              setEditingStyleObject((p: any) => {
+                return {
+                  ...p,
+                  selectedCurrency: e
+                }
+              })
+            }}>
+
+              <Option value="sv/SEK">
+                SEK
+              </Option>
+              <Option value="eu/EUR" >
+                EUR
+              </Option>
+            </Select>
+          </div>
         </div>
       </Modal>
+
     </Protected>
   )
 }
@@ -722,11 +831,16 @@ style_list.auth = true
 
 export default style_list
 
+export type CurrencyType = "sv/SEK"
 
 type StyleObjectType = {
   styleID: string,
   styleName: string,
-  styleImage: string,
-  stylePrice: number,
-  currency?: string,
+  styleImage?: string,
+  currencies?: {
+    [key: string]: {
+      price: number
+    }
+  },
+  selectedCurrency?: CurrencyType
 }

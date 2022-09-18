@@ -19,7 +19,7 @@ import {
   BsGlobe,
 } from 'react-icons/bs'
 import { RiPlantLine } from 'react-icons/ri'
-import { IoLogInOutline, IoReloadOutline } from 'react-icons/io5'
+import { IoBagAddOutline, IoLogInOutline, IoReloadOutline } from 'react-icons/io5'
 import {
   FaAdjust,
   FaBorderAll,
@@ -57,6 +57,7 @@ export {
   FaBorderAll as ArtBorderIcon,
   BsBack as ArtBackIcon,
   FaCat as ArtCatIcon,
+  IoBagAddOutline as ArtBagAddIcon,
   MdTextFields as ArtTextIcon,
   MdPhotoSizeSelectLarge as ArtPhotoSizeSelectIcon,
   FaMagic as ArtMagicIcon,

@@ -282,7 +282,7 @@ export const onSetLocalFirebaseState = (
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
   if (props.sync) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator") ? false : true)
+    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator"))
   }
 }
 
@@ -293,7 +293,8 @@ export const onSaveUserStateToFirebase = async (id: any, state: any, isFinal: bo
 
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
-    if (isFinal) {
+    if (isFinal === true) {
+      console.log("Make final inspiration")
       formData.append('isFinalInspiration', "true")
     }
     const url =
@@ -357,7 +358,7 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     value: true,
   })
   if (save) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator"))
+    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator"))
   }
 }
 
@@ -821,7 +822,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const cart: CartStateType = getState().cart
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
+    editorState.FIREBASE_STATE, false
   )
 
   axios
@@ -849,7 +850,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
       onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
       onSaveUserStateToFirebase(
         editorState.projectID,
-        editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
+        editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator")
       )
     })
   if (data) {
@@ -871,7 +872,7 @@ export const onDeleteCurrentProject = async (callback?: any) => {
     const inspirationFirebaseState: FirebaseStateType = editorState.ORIGINAL_FIREBASE_STATE!
     const init = async () => {
       initEditorSettings(
-        inspirationID.includes("inspiration") ? inspirationID : false,
+        inspirationID?.includes("inspiration") ? inspirationID : false,
         inspirationState!,
         inspirationFirebaseState,
         editorState.hooks.modalHooks as ModalProviderType
@@ -1026,7 +1027,7 @@ export const onAddToCart = async (email?: string) => {
   const editorState: EditorStateType = getState().editor.editorState
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE, Router.asPath.includes("inspiration_creator")
+    editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator")
   )
   if (email) {
     let formData = new FormData()

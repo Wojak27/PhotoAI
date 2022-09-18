@@ -7,7 +7,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_EDITOR, ModalHooksType } from '@redux/types'
+import { ACTIONS_EDITOR, } from '@redux/types'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   onShowInspirationModal,
@@ -16,17 +16,20 @@ import {
   onCreateFinalInspiration,
 } from '@redux/editor.thunk'
 import {
+  CanvasUnits,
   ChosenEditorType,
   EditorMode,
   FirebaseStateType,
   GenericPropsFunctionType,
+  ModalHooksType,
 } from '@/types/componentTypes'
 import Router, { useRouter } from 'next/router'
-import useCanvasUniformSize, { CanvasUnits } from '@hooks/useCanvasUniformSize'
+import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import {
   ArtAdjustIcon,
   ArtAngleRightIcon,
   ArtBackIcon,
+  ArtBagAddIcon,
   ArtBagIcon,
   ArtBorderIcon,
   ArtCatIcon,
@@ -127,7 +130,7 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState, Router.asPath.includes("inspiration_creator")).then(() => {
+          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
             showEmailSignupModal();
           })}>
           Save
@@ -233,7 +236,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
+    await onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
 
   const onShowAddToCartModal: GenericPropsFunctionType = async () => {
@@ -283,7 +286,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
     } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
     console.log("new inspiration: ", new_inspiration)
     if (new_inspiration.data) {
-      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/s?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
+      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }
   }
 
@@ -321,7 +324,9 @@ const ListFooter: React.FC<{}> = ({ }) => {
         mode === EDITOR_MODES.INSPIRATION_CREATOR && (
           <CreateInspirationButton
             seePreview={() => {
-              onSaveUserStateToFirebase(projectID, firebaseState, Router.asPath.includes("inspiration_creator")).then(() => {
+              const isFinal = !Router.asPath.includes("inspiration_creator")
+              console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
+              onSaveUserStateToFirebase(projectID, firebaseState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
                 setShowInspirationModal(true)
               })
@@ -605,7 +610,7 @@ const getIcon = (name: string, properties: any) => {
     case 'MdTextFields':
       return <ArtTextIcon {...properties} />
     case 'MdPhotoSizeSelectLarge':
-      return <ArtPhotoSizeSelectIcon {...properties} />
+      return <ArtBagAddIcon {...properties} size={30} />
     case 'FaMagic':
       return <ArtMagicIcon {...properties} />
     default:

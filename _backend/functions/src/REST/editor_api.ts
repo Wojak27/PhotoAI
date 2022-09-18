@@ -48,7 +48,7 @@ export const RestUploadImage = (req: any, res: any) => {
       console.log("Project created for id: ", id);
     }
     const output = file.path;
-    const filename = uuidv4();
+    const filename = uuidv4() + "_none";
     const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
     const params = JSON.parse(fields.params)
     console.log("mode", params.mode)
@@ -225,16 +225,16 @@ export const RestGetUserInspirationThumbnail = async (req: any, res: any) => {
 export const RestGetInspirationThumbnail = async (req: any, res: any) => {
   const editorSettingsID = req.params.uid;
   const aspectRatio = parseFloat(req.query.aspectRatio) || 1;
-  // const isFinalInspiration = (req.query.final === "true") || false;
+  const isFinalInspiration = (req.query.final === "true") || false;
   console.log("Get query params", req.query, aspectRatio);
   console.log("Get inspiration thumbnail", editorSettingsID);
   const isAdminInspiration = req.isUser ? false : true;
-  console.log("Query details, ", req.query)
+  console.log("Query details, ", req.query,)
   const response = await renderScreenshotFromID(
     editorSettingsID,
     isAdminInspiration,
     aspectRatio,
-    false
+    isFinalInspiration
   );
   console.log("Get inspiration thumbnail response", response);
   if (response) {
@@ -249,10 +249,10 @@ export const RestUpdateInspiration = async (req: any, res: any) => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   form.parse(req, async (err: any, fields: any, files: any) => {
-    const f = JSON.parse(fields.isFinalInspiration);
-    const isFinalInspiration = f;
+    const f = fields.isFinalInspiration ? true : false;
+    const isFinalInspiration = f ? true : false;
     console.log("isFinalInspiration: ", isFinalInspiration)
-    updateFirebaseProject(projectID, fields, db, true, isFinalInspiration, isFinalInspiration && { updateFinal: true })
+    updateFirebaseProject(projectID, fields, db, true, isFinalInspiration, isFinalInspiration ? { updateFinal: true } : undefined)
       .then((response: any) => {
         res.status(200).send(response);
       })
@@ -282,45 +282,55 @@ export const RestDeleteFinalInspiration = async (req: any, res: any) => {
 
 export const RestCreateStyle = async (req: any, res: any) => {
   const form = new formidable.IncomingForm();
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  form.parse(req, async (err: any, f: any, files: any) => {
     const file = files.image;
-    if (err || !file) {
-      res.status(500).send(err);
-      return;
-    }
-    const styleID = fields.styleID
-    const styleName = fields.styleName
+    const fields = { ...f }
+    console.log("Fields style object: ", fields)
+    console.log("Fields style object: ", JSON.parse(fields.styleObject))
+    const styleObject = JSON.parse(fields.styleObject);
+    const styleID = styleObject.styleID
+    const styleName = styleObject.styleName
+    const update = fields.update
     if (err || !styleID || !styleName) {
       res.status(500).send(err);
       return;
     }
-
-    const output = file.path;
-    const filename = uuidv4();
-    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
-    let destination = FIREBASE_STORAGE.ADMIN_STYLES
-    destination += "/"
-
-    const options = {
-      destination:
-        destination + styleID + "/" + filename,
-      contentType: "image/jpeg", //file.path
-      public: true,
-    };
-    console.log("Uploading file to bucket:", destination);
-    //upload image
-    let up = await bucket
-      .upload(output, options)
-      .catch((error: any) => res.status(500).send(error));
-    await bucket.file(destination + styleID + "/" + filename).setMetadata({
-      temporaryHold: false,
-    });
     const db = admin.firestore();
-    await db
-      .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
-      .doc(styleID)
-      .set({ styleID: styleID, styleName: styleName, image: up[0].metadata.mediaLink })
-    res.status(200).send({ resurl: up[0].metadata.mediaLink });
+    if (!update) {
+      const output = file.path;
+      const filename = uuidv4();
+      const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+      let destination = FIREBASE_STORAGE.ADMIN_STYLES
+      destination += "/"
+
+      const options = {
+        destination:
+          destination + styleID + "/" + filename,
+        contentType: "image/jpeg", //file.path
+        public: true,
+      };
+      console.log("Uploading file to bucket:", destination);
+      //upload image
+      let up = await bucket
+        .upload(output, options)
+        .catch((error: any) => res.status(500).send(error));
+      await bucket.file(destination + styleID + "/" + filename).setMetadata({
+        temporaryHold: false,
+      });
+      await db
+        .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+        .doc(styleID)
+        .set({ styleID: styleID, styleName: styleName, image: up[0].metadata.mediaLink })
+      res.status(200).send({ resurl: up[0].metadata.mediaLink });
+    }
+    if (update) {
+      await db
+        .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+        .doc(styleID)
+        .update(styleObject)
+      res.status(200).send({ message: "Project updated" });
+    }
+
   });
 }
 
