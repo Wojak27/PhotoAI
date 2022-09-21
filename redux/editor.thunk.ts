@@ -751,19 +751,22 @@ export const recalculateProjectPrice = (currency: CurrencyType = "SEK") => {
   const dispatch = store.dispatch
   const localization: LocalizationReducerType = store.getState().localization
   const size: FIREBASE_SIZE_MENU_TYPE | undefined = store.getState().editor.editorState.FIREBASE_STATE?.dropdown
-  let price = size && size.options[size.selected].price || 0
+  let price = size && size.options[size.selected]?.price || 0
   // @ts-ignore
   const selectedStyle: StyleObjectType = firebaseState.style?.options[firebaseState.style.selected]
   const bgrmStyle: BackgroundRemovalStyleType = firebaseState.background?.options.deeplab!
+  console.log("price: ", price)
   if (selectedStyle?.currencies) {
     price += selectedStyle.currencies[localization.currency]
+    console.log("price: ", price)
   }
   if (bgrmStyle.active && bgrmStyle.currencies) {
     price += bgrmStyle.currencies![currency]
+    console.log("price: ", price)
   }
   console.log("Updated price: ", price)
   if (price === 0) return
-  dispatch({ type: ACTIONS_EDITOR.UPDATE_PRICE, payload: { price: price } })
+  dispatch({ type: ACTIONS_EDITOR.UPDATE_PRICE, payload: { price: { [localization.currency]: price } } })
 
 }
 

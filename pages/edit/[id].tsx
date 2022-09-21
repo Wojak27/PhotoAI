@@ -205,6 +205,7 @@ export async function getStaticProps(
       notFound: true,
     }
   }
+  let editorSettings: FirebaseStateType = { ...(docSnap.data() as FirebaseStateType) }
   const styles: {
     [key: string]: StyleObjectType
   } = {}
@@ -215,11 +216,10 @@ export async function getStaticProps(
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = data
     } else {
-      styles[data.styleID] = data
+      styles[data.styleID] = { ...editorSettings.style?.options[data.styleID], ...data }
     }
   }
 
-  let editorSettings: FirebaseStateType = { ...(docSnap.data() as FirebaseStateType) }
   if (isInspiration) {
     editorSettings = {
       ...(docSnap.data() as FirebaseStateType),
@@ -229,7 +229,6 @@ export async function getStaticProps(
           ...styles,
           color: docSnap.data().style.options
             .color as FIREBASE_FOREGROUND_COLOR_TYPE,
-          none: '',
         },
       },
       background: {
@@ -237,42 +236,19 @@ export async function getStaticProps(
         options: {
           ...docSnap.data().background.options,
           deeplab: {
+            ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
-            value: '',
+            currencies: segmentation.deeplab.currencies,
+            value: editorSettings.background?.options.deeplab.value
           },
           svgurl: {
             ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
-            value: null,
+            value: editorSettings.background?.options.svgurl.value
           },
         },
       },
     }
-    // @ts-ignore
-    delete editorSettings.background!.options.deeplab.value
-    delete editorSettings.style!.options.none
   }
-
-  // compatibility for the previous version
-  // @ts-ignore
-  // if (editorSettings.segmentation) {
-  //   editorSettings.background = {
-  //     ...editorSettings.background,
-  //     options: {
-  //       ...editorSettings.background.options,
-  //       deeplab: {
-  //         ...editorSettings.segmentation?.options?.deeplab,
-  //         value: "",
-  //       },
-  //       svgurl: {}
-
-  //     }
-
-  //   }
-  //   delete editorSettings.segmentation
-  //   delete editorSettings.background.options.svgurl
-  // }
-
-
 
   return {
     props: {

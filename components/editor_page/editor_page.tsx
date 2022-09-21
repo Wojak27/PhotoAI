@@ -14,8 +14,6 @@ import {
   EditorMode,
   EditorProps,
   EditorStateType,
-  FIREBASE_BACKGROUND_TYPE,
-  FIREBASE_FOREGROUND_TYPE,
   GenericPropsFunctionType,
   ModalHooksType,
 } from '@/types/componentTypes'
@@ -46,6 +44,7 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
 import showLeaveModal from '@components/modals/on_leave_modal'
 import { useWarningOnExit } from '@hooks/useWarningOnExit'
+import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE } from '@backend_types'
 
 export default function EditorPage({
   firebaseInitialState,
@@ -158,16 +157,16 @@ export default function EditorPage({
           console.log("bg_inspiration_change")
           if (!firebaseLocalState) {
             console.log("No local firebase state")
-            initEditor({ downloadOriginalImage: false })
+            initEditor({ downloadOriginalImage: true })
             return
           } else if ((editorState.projectID as string).includes("inspiration")) {
             console.log("(editorState.projectID as string).includes('inspiration')")
             dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-            // initEditor({ downloadOriginalImage: true })
-            dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
+            initEditor({ downloadOriginalImage: true })
             return
           }
           console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
+          dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
           return
         }
       case "bg_load":
@@ -234,7 +233,7 @@ export default function EditorPage({
       'SetLoadingFalse: ',
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
-          firebaseForeground.options[firebaseForeground.selected].value.length >
+          firebaseForeground?.options[firebaseForeground?.selected]?.value?.length || 0 >
           0)) &&
       (!firebaseBackground?.options.deeplab.active ||
         firebaseBackground.options.deeplab.value)
@@ -243,7 +242,7 @@ export default function EditorPage({
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
-          firebaseForeground.options[firebaseForeground.selected].value.length >
+          firebaseForeground.options[firebaseForeground.selected].value?.length || 0 >
           0)) &&
       ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)

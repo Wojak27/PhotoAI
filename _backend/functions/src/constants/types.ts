@@ -8,7 +8,7 @@ export type FirebaseStateType = {
     texts?: FIREBASE_TEXT_TYPE | undefined
     adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
     thumbnail?: string
-    price?: number
+    price?: CurrenciesType
     inspirationThumbnail?: string
     inspirationName?: string
 }

@@ -103,7 +103,7 @@ const ForegroundMenu: FC<{}> = () => {
               ? value.options[value.selected].styleName
               : 'none'
           }
-          currencies={value.options[value.selected].currencies}
+          currencies={value.options[value.selected]?.currencies}
         />
         <>
           <div

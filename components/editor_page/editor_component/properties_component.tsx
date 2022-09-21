@@ -48,7 +48,7 @@ import axios from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { FirebaseStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
+import { CurrenciesType, FirebaseStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -472,6 +472,8 @@ const AddToCartButton: FC<{
   addToCart: any
 }> = ({ saveForLaterCallback, addToCart }) => {
   const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
+  const price: CurrenciesType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
+  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <div
       style={{
@@ -503,6 +505,8 @@ const AddToCartButton: FC<{
         </div> */}
         <div className={styles.addToCart}>
           <AddToCartIcon />
+          {price && price[localization.currency]} {price && localization.currency}
+          &nbsp;
           Save to cart
         </div>
       </div>
