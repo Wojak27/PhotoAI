@@ -55,6 +55,9 @@
       "@hooks/*": [
         "hooks/*"
       ],
+      "@backend_types": [
+        "_backend/functions/src/constants/types"
+      ],
       "@functions/*": [
         "helper_functions/*"
       ],

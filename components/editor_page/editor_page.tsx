@@ -157,14 +157,17 @@ export default function EditorPage({
         {
           console.log("bg_inspiration_change")
           if (!firebaseLocalState) {
-            initEditor({ downloadOriginalImage: true })
+            console.log("No local firebase state")
+            initEditor({ downloadOriginalImage: false })
             return
           } else if ((editorState.projectID as string).includes("inspiration")) {
+            console.log("(editorState.projectID as string).includes('inspiration')")
             dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-            initEditor({ downloadOriginalImage: true })
+            // initEditor({ downloadOriginalImage: true })
+            dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
             return
           }
-          dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
+          console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
           return
         }
       case "bg_load":

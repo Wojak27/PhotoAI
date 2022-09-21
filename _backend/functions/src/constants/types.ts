@@ -8,14 +8,18 @@ export type FirebaseStateType = {
     texts?: FIREBASE_TEXT_TYPE | undefined
     adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
     thumbnail?: string
+    price?: number
     inspirationThumbnail?: string
+    inspirationName?: string
 }
+
+export type CanvasSizeType = "medium" | "small" | "large"
 
 export type FIREBASE_SIZE_MENU_TYPE = {
     type: "dropdown",
     icon: "MdPhotoSizeSelectLarge",
     required: true,
-    selected: string,
+    selected: CanvasSizeType,
     order: 0,
     options: {
         medium: {
@@ -23,18 +27,21 @@ export type FIREBASE_SIZE_MENU_TYPE = {
             text: "50/70cm",
             value: 0.71428571428,
             height: 70
+            price: number
         },
         small: {
             width: 30,
             text: "30/40cm",
             value: 0.75,
-            height: 40
+            height: 40,
+            price: number
         },
         large: {
             height: 100,
             text: "70/100cm",
             value: 0.7,
-            width: 70
+            width: 70,
+            price: number
         }
     }
 }
@@ -57,14 +64,6 @@ export type FIREBASE_IMAGE_POSITION_TYPE = {
     type: "position"
 }
 
-export type FIREBASE_STYLE_TYPE = {
-    styleID: string,
-    image: string,
-    styleName: string,
-    value: string,
-    price?: number,
-    currency?: string
-}
 export type FIREBASE_FOREGROUND_COLOR_TYPE = {
     value: string
 }
@@ -72,7 +71,7 @@ export type FIREBASE_FOREGROUND_COLOR_TYPE = {
 export type FIREBASE_FOREGROUND_TYPE = {
     icon: "FaMagic",
     options: {
-        [key: "color" | "none" | string]: FIREBASE_STYLE_TYPE | FIREBASE_FOREGROUND_COLOR_TYPE
+        [key: "color" | "none" | string]: StyleObjectType | FIREBASE_FOREGROUND_COLOR_TYPE
     },
     selected: string,
     type: "selection",
@@ -136,13 +135,7 @@ export type FIREBASE_BACKGROUND_TYPE = {
         },
         original: string,
         none: string,
-        deeplab: {
-            image: string,
-            active: boolean,
-            styleID: "deeplab",
-            styleName: string,
-            value: string
-        },
+        deeplab: BackgroundRemovalStyleType,
         background1: {
             value: string
         },
@@ -247,3 +240,28 @@ export type FIREBASE_ADJUSTMENTS_TYPE = {
     },
     icon: "FaAdjust"
 }
+
+export type CurrencyType = "SEK"
+
+export type CurrenciesType = {
+    [key: CurrencyType | string]: number
+}
+
+export type StyleObjectType = {
+    styleID: string,
+    styleName: string,
+    styleImage?: string,
+    value?: string,
+    active?: boolean,
+    currencies?: CurrenciesType,
+    selectedCurrency?: CurrencyType
+}
+
+export type LocalizationType = "sv"
+
+export type LocalizationReducerType = {
+    localization: LocalizationType,
+    currency: CurrencyType
+}
+
+export type BackgroundRemovalStyleType = StyleObjectType & { active: boolean }

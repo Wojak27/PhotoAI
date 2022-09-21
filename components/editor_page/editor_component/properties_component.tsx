@@ -19,7 +19,6 @@ import {
   CanvasUnits,
   ChosenEditorType,
   EditorMode,
-  FirebaseStateType,
   GenericPropsFunctionType,
   ModalHooksType,
 } from '@/types/componentTypes'
@@ -48,6 +47,8 @@ import { Spinner } from 'react-bootstrap'
 import axios from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
+import { EditText } from 'react-edit-text'
+import { FirebaseStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -64,9 +65,6 @@ const PropertiesComponent: FC<{}> = () => {
     (state: any) => state.editor.editorState.FIREBASE_STATE
   )
   const items = EditorMenuGenerator(
-    session,
-    chosenEditor,
-    pageType,
     editorFirebaseState
   )
   const show = useSelector(
@@ -352,93 +350,97 @@ const ListFooter: React.FC<{}> = ({ }) => {
           </Button>
         </span>}
       >
-        <div
-          style={{
-            display: 'flex',
-            height: '500px',
-            width: '100%',
-            alignContent: 'center',
-          }}
-        >
+        <div className='flex-col'>
           <div
             style={{
-              width: '100%',
-              height: '100%',
               display: 'flex',
+              height: '500px',
+              width: '100%',
               alignContent: 'center',
             }}
           >
-            {originalImage && (
-              <img
-                src={originalImage}
-                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
-              />
-            )}
-          </div>
-          <div
-            style={{
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              alignContent: 'center',
-            }}
-          >
-            {thumbnailURL !== '' &&
-              thumbnailURL !== undefined &&
-              thumbnailURL !== null ? (
-              <img
-                src={thumbnailURL}
-                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
-              />
-            ) : (
-              originalImage && (
-                <div
-                  style={{
-                    height: '100%',
-                    width: '100%',
-                    display: 'grid',
-                    placeItems: 'center',
-                  }}
-                >
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignContent: 'center',
+              }}
+            >
+              {originalImage && (
+                <img
+                  src={originalImage}
+                  style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+                />
+              )}
+            </div>
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignContent: 'center',
+              }}
+            >
+              {thumbnailURL !== '' &&
+                thumbnailURL !== undefined &&
+                thumbnailURL !== null ? (
+                <img
+                  src={thumbnailURL}
+                  style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+                />
+              ) : (
+                originalImage && (
                   <div
                     style={{
                       height: '100%',
                       width: '100%',
-                      position: 'relative',
                       display: 'grid',
                       placeItems: 'center',
                     }}
                   >
-                    <img
-                      src={originalImage}
-                      style={{
-                        height: '100%',
-                        width: '100%',
-                        objectFit: 'contain',
-                        position: 'absolute',
-                        top: '0',
-                        left: '0',
-                      }}
-                    />
                     <div
                       style={{
                         height: '100%',
                         width: '100%',
-                        backgroundColor: 'rgba(0,0,0,0.7)',
-                        position: 'absolute',
-                        top: '0',
-                        left: '0',
+                        position: 'relative',
                         display: 'grid',
                         placeItems: 'center',
                       }}
                     >
-                      <Spinner animation="border" variant="primary" />
+                      <img
+                        src={originalImage}
+                        style={{
+                          height: '100%',
+                          width: '100%',
+                          objectFit: 'contain',
+                          position: 'absolute',
+                          top: '0',
+                          left: '0',
+                        }}
+                      />
+                      <div
+                        style={{
+                          height: '100%',
+                          width: '100%',
+                          backgroundColor: 'rgba(0,0,0,0.7)',
+                          position: 'absolute',
+                          top: '0',
+                          left: '0',
+                          display: 'grid',
+                          placeItems: 'center',
+                        }}
+                      >
+                        <Spinner animation="border" variant="primary" />
+                      </div>
                     </div>
                   </div>
-                </div>
-              )
-            )}
+                )
+              )}
+            </div>
           </div>
+          <span>Inspiration Name:</span>
+          <EditText value={firebaseState.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
         </div>
       </Modal>
     </>
@@ -448,6 +450,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
 const CreateInspirationButton: FC<{
   seePreview: any
 }> = ({ seePreview }) => {
+  const firebaseState: FirebaseStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <>
       <div
@@ -455,6 +459,8 @@ const CreateInspirationButton: FC<{
         onClick={seePreview}
         style={{ backgroundColor: 'blue' }}
       >
+        Price: {firebaseState?.price} {localization.currency}
+        &nbsp;
         See preview
       </div>
     </>

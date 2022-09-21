@@ -15,20 +15,28 @@ import BackgroundMenu from './background_menu'
 import FrameMenu from './frame_menu'
 import AdjustmentsMenu from './adjustments_menu'
 import BorderMenu from './border_menu'
+import { CurrenciesType, CurrencyType, LocalizationReducerType, StyleObjectType } from '@backend_types'
+import { useSelector } from 'react-redux'
+import { RootReducerType } from '@redux/reducers/RootReducer'
 
 const { Option } = Select
 
+const menuItems = [
+  "style",
+  "background",
+  "dropdown",
+  "texts",
+  "position",
+  "adjustments"
+]
+
 export function EditorMenuGenerator(
-  session: any,
-  chosenEditor: ChosenEditorType,
-  pageType: EditorMode,
   editorFirebaseState: any
 ) {
   let items: any = []
   if (!editorFirebaseState) return
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
-    if (key === 'last_modified') continue
-    if (key === 'thumbnail') continue
+    if (!menuItems.includes(key)) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
@@ -221,6 +229,7 @@ export const ImageHolder: FC<{
   showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
   isLoading?: boolean
+  currencies?: CurrenciesType
 }> = ({
   imageUrl,
   onClick,
@@ -232,83 +241,85 @@ export const ImageHolder: FC<{
   onChangeColorCallback,
   showColorPicker,
   isLoading,
+  currencies
 }) => {
-  console.log('color', color, 'selected', selected)
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <div className={styles.imageSelectHolder}>
-        <div
-          className={`${styles.prefImageHolder} ${
-            (selected || isLoading || true) && styles.active
-          } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
-          style={{
-            cursor: 'pointer',
-            backgroundColor: `${
-              color ? color : !imageUrl ? '#ffffff' : 'undefined'
-            }`,
-          }}
-          onClick={onClick}
-        >
-          <Image
-            src={imageUrl ? imageUrl : '/b.jpg'}
-            height={200}
-            width={200}
-            quality={1}
-            priority={true}
-            style={{
-              boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
-            }}
-            layout={'fill'}
-            objectFit={'cover'}
-          />
-          {selected && (
-            <ArtOutlineCheckIcon
-              color={'white'}
-              style={{
-                zIndex: '1000',
-                height: '40%',
-                width: '40%',
-                position: 'absolute',
-              }}
-            />
-          )}
-          {isLoading && <GridLoader color={'#ffffff'} />}
-        </div>
-        <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-          {title && <div>{title}</div>}
-        </span>
-      </div>
+    // console.log('color', color, 'selected', selected)
+    // console.log("Style price: ", currencies)
+    const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
+    return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          gap: '10px',
         }}
       >
-        <ColorPicker
-          color={color}
-          show={color && selected && showColorPicker !== false}
-          onChange={
-            onChangeColorCallback
-              ? onChangeColorCallback
-              : (color: any) => {
+        <div className={styles.imageSelectHolder}>
+          <div
+            className={`${styles.prefImageHolder} ${(selected || isLoading || true) && styles.active
+              } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
+            style={{
+              cursor: 'pointer',
+              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : 'undefined'
+                }`,
+            }}
+            onClick={onClick}
+          >
+            <Image
+              src={imageUrl ? imageUrl : '/b.jpg'}
+              height={200}
+              width={200}
+              quality={1}
+              priority={true}
+              style={{
+                boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
+              }}
+              layout={'fill'}
+              objectFit={'cover'}
+            />
+            {selected && (
+              <ArtOutlineCheckIcon
+                color={'white'}
+                style={{
+                  zIndex: '1000',
+                  height: '40%',
+                  width: '40%',
+                  position: 'absolute',
+                }}
+              />
+            )}
+            {isLoading && <GridLoader color={'#ffffff'} />}
+          </div>
+          <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+            {title && <div>{title}</div>}
+            {currencies && <div>+{currencies[localization.currency]}{localization.currency}</div>}
+          </span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '10px',
+          }}
+        >
+          <ColorPicker
+            color={color}
+            show={color && selected && showColorPicker !== false}
+            onChange={
+              onChangeColorCallback
+                ? onChangeColorCallback
+                : (color: any) => {
                   onSetLocalFirebaseState('style', {
                     option1: 'color',
                     data: color.hex,
                     value: true,
                   })
                 }
-          }
-          onClose={(color: string) => {}}
-        />
+            }
+            onClose={(color: string) => { }}
+          />
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
-  )
-}
+    )
+  }

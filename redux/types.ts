@@ -1,11 +1,11 @@
 import {
   EditorMode,
   EditorStateType,
-  FirebaseStateType,
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { User } from 'firebase/auth'
 import { CartItemType } from 'pages/cart'
+import { CurrencyType, FirebaseStateType } from '_backend/functions/src/constants/types'
 
 export const ACTIONS_GDPR = {
   SET_ACCEPT: 'SET_ACCEPT',
@@ -19,6 +19,13 @@ export const ACTIONS_CART = {
   LOAD_CART: 'CART/LOAD_CART',
   CREATE_CART: 'CART/CREATE_CART',
   SET_CART_ITEM_THUMBNAIL: 'CART/SET_CART_ITEM_THUMBNAIL',
+}
+
+
+
+export const ACTIONS_LOCALIZATION = {
+  SET_LANGUAGE: 'LOCALIZATION/SET_LANGUAGE',
+  SET_CURRENCY: 'LOCALIZATION/SET_CURRENCY',
 }
 
 export const ACTIONS_INSPIRATIONS = {
@@ -78,6 +85,7 @@ export const ACTIONS_EDITOR = {
   SHOW_SHARE_MODAL: 'EDITOR/SHOW_SHARE_MODAL',
   SET_CHOSEN_FRAME: 'EDITOR/SET_CHOSEN_FRAME',
   CLEAR_EDITOR_STATE: 'EDITOR/CLEAR_EDITOR_STATE',
+  UPDATE_PRICE: 'EDITOR/UPDATE_PRICE'
 }
 
 export type CartStateType = {

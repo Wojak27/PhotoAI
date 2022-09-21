@@ -13,6 +13,8 @@ import { getDB } from '@lib/firebase/firebaseConfig'
 import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
+import { GalleryItemType } from '@components/artsifai_design/gallery_components'
+import { FirebaseStateType } from '@backend_types'
 
 function all_inspirations() {
 
@@ -78,7 +80,7 @@ export const PresentationGallery: React.FC<{
   inEditorCallback?: Function
   deleteCallback: Function
 }> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback }) => {
-  const [firstRow, setFirstRow] = useState<any[]>([])
+  const [firstRow, setFirstRow] = useState<GalleryItemType[]>([])
 
   useEffect(() => {
     const getInspirations = async () => {
@@ -88,13 +90,13 @@ export const PresentationGallery: React.FC<{
       const querySnapshot = await getDocs(q)
       querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
+        const data: FirebaseStateType = doc.data()
         setFirstRow((p: any) => [
           ...p,
           {
-            src: doc.data().thumbnail,
-            price: '59',
+            src: data.thumbnail,
             buttonText: 'Mybutton',
-            data: { ...doc.data(), inspirationID: doc.id },
+            data: { ...data, inspirationID: doc.id },
           },
         ])
       })

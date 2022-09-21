@@ -24,13 +24,11 @@ import { loadImage } from '@functions/functions'
 import {
   EditorMode,
   EditorStateType,
-  FirebaseStateType,
-  FIREBASE_FOREGROUND_TYPE,
-  FIREBASE_STYLE_TYPE,
   GenericPropsFunctionType,
   ImageCallbacks,
   ModalHooksType,
 } from '@/types/componentTypes'
+import { BackgroundRemovalStyleType, CurrencyType, FirebaseStateType, FIREBASE_FOREGROUND_TYPE, FIREBASE_SIZE_MENU_TYPE, LocalizationReducerType, StyleObjectType } from "_backend/functions/src/constants/types"
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
 import { CartItemType } from 'pages/cart'
@@ -230,6 +228,7 @@ export const onSetLocalFirebaseState = (
     require?: boolean
   }
 ) => {
+  recalculateProjectPrice()
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -325,7 +324,7 @@ export const onGetOriginalImageFromURL = async (url: string) => {
 }
 
 export const getOrigImageFromID = async (projectID: string) => {
-  console.log('Geto original image')
+  console.log('Get original image ACTIONS_EDITOR.SET_IMAGE_DROPED')
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
@@ -546,6 +545,7 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
   const startTime = performance.now()
   setIsLoading(true)
+  console.log("Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED")
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
   // Needs to await because the projectID is created there
   await onSaveImageToFirebaseStorage('style', 'none', imageFile)
@@ -746,6 +746,27 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
+export const recalculateProjectPrice = (currency: CurrencyType = "SEK") => {
+  const firebaseState: FirebaseStateType = store.getState().editor.editorState.FIREBASE_STATE as FirebaseStateType
+  const dispatch = store.dispatch
+  const localization: LocalizationReducerType = store.getState().localization
+  const size: FIREBASE_SIZE_MENU_TYPE | undefined = store.getState().editor.editorState.FIREBASE_STATE?.dropdown
+  let price = size && size.options[size.selected].price || 0
+  // @ts-ignore
+  const selectedStyle: StyleObjectType = firebaseState.style?.options[firebaseState.style.selected]
+  const bgrmStyle: BackgroundRemovalStyleType = firebaseState.background?.options.deeplab!
+  if (selectedStyle?.currencies) {
+    price += selectedStyle.currencies[localization.currency]
+  }
+  if (bgrmStyle.active && bgrmStyle.currencies) {
+    price += bgrmStyle.currencies![currency]
+  }
+  console.log("Updated price: ", price)
+  if (price === 0) return
+  dispatch({ type: ACTIONS_EDITOR.UPDATE_PRICE, payload: { price: price } })
+
+}
+
 export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   if (indexc === 'color') {
     onSetLocalFirebaseState(key, { data: indexc, selected: true })
@@ -762,6 +783,7 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   ) {
     await onGetServerSideContent(key, indexc)
   }
+  recalculateProjectPrice()
   setIsLoading(false)
   // await onSaveUserStateToFirebase(
   //   editorState.projectID,

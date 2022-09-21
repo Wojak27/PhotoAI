@@ -103,6 +103,7 @@ const ForegroundMenu: FC<{}> = () => {
               ? value.options[value.selected].styleName
               : 'none'
           }
+          currencies={value.options[value.selected].currencies}
         />
         <>
           <div
@@ -159,6 +160,7 @@ const ForegroundMenu: FC<{}> = () => {
               return (
                 <ImageHolder
                   imageUrl={child[1].value ? child[1].value : child[1].image}
+                  currencies={child[1].currencies}
                   onClick={() => {
                     if (inactive) {
                       setIsLoading(child[0] !== 'none' && !child[1].value)
@@ -194,7 +196,7 @@ const ForegroundMenu: FC<{}> = () => {
         }}
       >
         <ColorPicker
-          color={value.options[value.selected].value}
+          color={value.options.color?.value || "#fff"}
           onChange={(color: any) => {
             onSetLocalFirebaseState('style', {
               option1: 'color',
@@ -203,7 +205,7 @@ const ForegroundMenu: FC<{}> = () => {
             })
           }}
           show={value.selected === 'color'}
-          onClose={(color: string) => {}}
+          onClose={(color: string) => { }}
         />
         <Div
           className={styles.textsContainer}
@@ -222,9 +224,8 @@ const ForegroundMenu: FC<{}> = () => {
             }}
           >
             <input
-              className={`${
-                valuev.type === 'short' ? styles.textShort : styles.textLong
-              }`}
+              className={`${valuev.type === 'short' ? styles.textShort : styles.textLong
+                }`}
               disabled={!valuev.is_active}
               type="text"
               style={{

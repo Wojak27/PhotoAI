@@ -32,6 +32,8 @@ import {
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
+import { LocalizationReducerType, StyleObjectType } from '_backend/functions/src/constants/types'
+import { RootReducerType } from '@redux/reducers/RootReducer'
 const { Option } = Select;
 
 const { Step } = Steps
@@ -593,15 +595,7 @@ function style_list() {
       },
     }
 
-    temp = EditorMenuGenerator(
-      null,
-      {
-        type: 'pro',
-        currentRow: { inspiration: currentRow, pro: currentRow },
-      },
-      'inspiration_creator',
-      editorFirebaseState
-    )
+    temp = EditorMenuGenerator(editorFirebaseState)
     setItems(temp)
   }
   useEffect((): void => {
@@ -618,6 +612,8 @@ function style_list() {
   const onUpdateStyle = (styleObject: StyleObjectType) => {
     saveStyleToFirebase(styleObject, true)
   }
+
+  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <Protected>
       <div
@@ -650,7 +646,7 @@ function style_list() {
                     justifyContent: 'center',
                     padding: '10px',
                     alignItems: 'center',
-                    border: '5px solid lightgrey',
+                    border: `5px solid ${style.currencies ? "lightgrey" : "red"}`,
                     width: 'fit-content',
                     height: 'auto',
                     borderRadius: '10%',
@@ -669,6 +665,8 @@ function style_list() {
                   />
                   <span>STYLE NAME: {style.styleName}</span>
                   <span>STYLE ID: {style.styleID}</span>
+                  <span>Price: {style.currencies && style.currencies[localization.currency]}{localization.currency}</span>
+
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <ArtButton
                       type='secondary'
@@ -789,7 +787,7 @@ function style_list() {
             <h5>
               Price:
             </h5>
-            <EditText name="stylePrice" type="number" value={editingStyleObject?.currencies ? editingStyleObject?.currencies[editingStyleObject.selectedCurrency || "sv/SEK"]?.toString() : "not_set"}
+            <EditText name="stylePrice" type="number" value={editingStyleObject?.currencies ? editingStyleObject?.currencies[editingStyleObject.selectedCurrency || "SEK"]?.toString() : "not_set"}
               onChange={(e: any) => {
                 console.log("Price changed", e.target.value)
                 setEditingStyleObject((p: any) => {
@@ -797,13 +795,13 @@ function style_list() {
                     ...p,
                     currencies: {
                       ...p.currencies,
-                      [p.selectedCurrency || "sv/SEK"]: parseInt(e.target.value),
+                      [p.selectedCurrency || "SEK"]: parseInt(e.target.value),
                     }
                   }
                 })
               }}
             />
-            <Select defaultValue="sv/SEK" style={{ width: 120 }} onChange={(e) => {
+            <Select defaultValue="SEK" style={{ width: 120 }} onChange={(e) => {
               setEditingStyleObject((p: any) => {
                 return {
                   ...p,
@@ -812,10 +810,10 @@ function style_list() {
               })
             }}>
 
-              <Option value="sv/SEK">
+              <Option value="SEK">
                 SEK
               </Option>
-              <Option value="eu/EUR" >
+              <Option value="EUR" >
                 EUR
               </Option>
             </Select>
@@ -831,16 +829,4 @@ style_list.auth = true
 
 export default style_list
 
-export type CurrencyType = "sv/SEK"
 
-type StyleObjectType = {
-  styleID: string,
-  styleName: string,
-  styleImage?: string,
-  currencies?: {
-    [key: string]: {
-      price: number
-    }
-  },
-  selectedCurrency?: CurrencyType
-}

@@ -14,6 +14,7 @@ import { useSession } from '@providers/auth_provider'
 import { useDispatch } from 'react-redux'
 import { useEffect } from "react"
 import { ACTIONS_EDITOR } from '@redux/types'
+import { BackgroundRemovalStyleType, FirebaseStateType, StyleObjectType } from '@backend_types'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -91,38 +92,36 @@ export async function getServerSideProps(
     }
   }
 
-  const firebaseEditorSettings = docSnap.data() as any
-  if (!projectId) {
-    let styleRef: any = null
+  const firebaseEditorSettings: FirebaseStateType = docSnap.data() as any
+  let styleRef: any = null
 
-    styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
+  styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
 
-    if (!styleRef) {
-      return {
-        notFound: true,
-      }
+  if (!styleRef) {
+    return {
+      notFound: true,
     }
-    let styles: any = {}
-    const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-    let segmentation: any = {}
-    for (const style of styleSnap.docs) {
-      const data = style.data() as any
-      if (data.styleID === 'deeplab') {
-        segmentation['deeplab'] = data
-      } else {
-        styles[data.styleID] = data
-      }
+  }
+  let styles: StyleObjectType | any = {}
+  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+  let segmentation: any = {}
+  for (const style of styleSnap.docs) {
+    const data: StyleObjectType = style.data() as StyleObjectType
+    console.log("Current doc: ", data)
+    if (data.styleID === 'deeplab') {
+      segmentation['deeplab'] = { ...data, value: firebaseEditorSettings?.background?.options.deeplab.value, active: firebaseEditorSettings?.background?.options.deeplab.active }
+    } else {
+      styles[data.styleID] = { ...data, value: firebaseEditorSettings?.style?.options[data.styleID].value }
     }
-    firebaseEditorSettings.style.options = {
-      ...styles,
-      color: firebaseEditorSettings.style.options.color,
-      none: '',
-    }
+  }
+  firebaseEditorSettings.style!.options = {
+    ...firebaseEditorSettings.style!.options,
+    ...styles,
+  }
 
-    firebaseEditorSettings.background.options = {
-      ...firebaseEditorSettings.background.options,
-      ...segmentation,
-    }
+  firebaseEditorSettings.background!.options = {
+    ...firebaseEditorSettings.background!.options,
+    ...segmentation,
   }
 
   // If everything is fine get the locales

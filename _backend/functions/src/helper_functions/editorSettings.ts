@@ -87,7 +87,7 @@ const cloneEditorSettings = async (
           const file = copy[0];
           console.log("File name: ", file.name)
           if (styleID === "styleNone") {
-            if (clonedEditorSettings.style!.options["none"].value.includes(file.name.split("/").slice(-1).pop() as string)) {
+            if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
               const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
               return url
             }

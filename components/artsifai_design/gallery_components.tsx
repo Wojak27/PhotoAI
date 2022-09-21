@@ -7,8 +7,22 @@ import { setIsLoading } from '@redux/editor.thunk'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
 
+export type GalleryItemType = {
+  src: string, buttonText: string,
+  data: {
+    inspirationID: string,
+    projectID?: string,
+    title?: string,
+    description?: string,
+    id?: number | string,
+    name: string,
+    inspirationName?: string,
+    price: number,
+  },
+}
+
 const GalleryItemComponent: FC<{
-  item: any
+  item: GalleryItemType
   maxSize?: number
   inEditorText?: string
   inEditorCallback?: Function
@@ -62,9 +76,9 @@ const GalleryItemComponent: FC<{
               fontFamily: 'Arima',
             }}
           >
-            {item.name}
+            {item.data.name || item.data.inspirationName || "No name"}
           </span>
-          <span className={style.priceContainer}>From {item.price}&nbsp;kr</span>
+          <span className={style.priceContainer}>From {item.data.price}&nbsp;kr</span>
         </div>
       </div>
     )

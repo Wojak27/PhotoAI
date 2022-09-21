@@ -11,7 +11,7 @@ const initialState: InspirationsType = {
   finalGallery: {},
 }
 
-export default function inspirationsReducer(state = initialState, action: any) {
+export default function inspirationsReducer(state = initialState, action: any): InspirationsType {
   switch (action.type) {
     case ACTIONS_INSPIRATIONS.CHANGE_COL:
       return {

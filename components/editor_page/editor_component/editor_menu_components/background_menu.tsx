@@ -98,6 +98,7 @@ const BackgroundMenu: FC<{}> = () => {
                   },
                 })
               }}
+              currencies={child[1].currencies}
               key={`${indexc}`}
               selected={child[1].active ? true : false}
               title={getName(child[0])}
@@ -113,6 +114,7 @@ const BackgroundMenu: FC<{}> = () => {
                 key={`${indexc}`}
                 selected={firebaseState[key]?.selected === child[0]}
                 title={getName(child[0])}
+                currencies={child[1]}
               />
             )
           )
@@ -127,7 +129,7 @@ const BackgroundMenu: FC<{}> = () => {
             value: true,
           })
         }}
-        onClose={(color: string) => {}}
+        onClose={(color: string) => { }}
       />
     </ItemHolderVertical>
   )

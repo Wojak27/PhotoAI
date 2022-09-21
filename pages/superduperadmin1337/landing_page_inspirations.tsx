@@ -28,11 +28,12 @@ import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_INSPIRATIONS, ModalHooksType } from '@redux/types'
+import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd';
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons'
+import { ModalHooksType } from '@/types/componentTypes'
 
 const { TabPane } = Tabs;
 
@@ -146,9 +147,7 @@ function LandingPageInspirations() {
           <GalleryItemComponent
             item={{
               src: item.src,
-              price: '59',
               buttonText: 'My button',
-              id: item.data.id,
               data: item.data,
             }}
             key={p.length}
@@ -264,9 +263,7 @@ function LandingPageInspirations() {
                 <GalleryItemComponent
                   item={{
                     src: item.thumbnail,
-                    price: '59',
                     buttonText: 'My button',
-                    id: key,
                     data: item,
                   }}
                   key={p.length}
@@ -305,9 +302,7 @@ function LandingPageInspirations() {
                 <GalleryItemComponent
                   item={{
                     src: item.thumbnail,
-                    price: '59',
                     buttonText: 'My button',
-                    id: key,
                     data: item,
                   }}
                   key={p.length}

@@ -1,12 +1,8 @@
 import React, { FC, useCallback, useEffect, useState } from 'react'
 import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
-import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
-import useMediaQuery from '@hooks/mediaquery'
-import { collection, getDocs, query } from 'firebase/firestore'
-import { getDB } from '@lib/firebase/firebaseConfig'
 import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
@@ -14,6 +10,7 @@ import { EditText } from 'react-edit-text';
 import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
 import { useDispatch, useSelector } from 'react-redux'
 import { ACTIONS_INSPIRATIONS } from '@redux/types'
+import { GalleryItemType } from './artsifai_design/gallery_components'
 
 const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const router = useRouter()
@@ -130,7 +127,7 @@ export const PresentationGallery: React.FC<{
     isPublic?: boolean
 }> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
 
-    const [row, setRow] = useState<any[]>([])
+    const [row, setRow] = useState<GalleryItemType[]>([])
     const firestore: AuthHooksType = useFirestoreHooks()
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
@@ -189,7 +186,7 @@ export const PresentationGallery: React.FC<{
     }, [galleryRedux])
 
 
-    const addInspirationToColumnHelper = (item: any, currentCol: any) => {
+    const addInspirationToColumnHelper = (item: GalleryItemType, currentCol: any) => {
         onHideDrawer()
         item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
         setData((p: any) => {
@@ -199,15 +196,13 @@ export const PresentationGallery: React.FC<{
                     <GalleryItemComponent
                         item={{
                             src: item.src,
-                            price: '59',
                             buttonText: 'My button',
-                            id: item.data.id,
                             data: item.data,
                         }}
                         key={p.length}
                         maxSize={maxSize}
                         inEditorText={'Delete from list'}
-                        inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID)}
+                        inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID || "")}
                         buttonType={'warning'}
                     />,
                     p[p.length - 1],
@@ -252,7 +247,7 @@ export const PresentationGallery: React.FC<{
                 paddingTop: '100px',
             }}
         >
-            {row.map((item: any, index) => (
+            {row.map((item: GalleryItemType, index) => (
                 <GalleryItemComponent
                     item={item}
                     key={index}
@@ -266,12 +261,13 @@ export const PresentationGallery: React.FC<{
                 <GalleryItemComponent
                     item={{
                         src: "/plusImage.png",
-                        price: ' ',
                         buttonText: 'Add new',
                         data: {
                             inspirationID: '',
                             title: '',
                             description: '',
+                            name: "Add new",
+                            price: 0,
                         },
                     }}
                     key={row.length}

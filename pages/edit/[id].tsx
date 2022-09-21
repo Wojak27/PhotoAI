@@ -4,11 +4,12 @@ import { useSelector } from 'react-redux'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { EditorProps, EditorStateType, FirebaseStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE, FIREBASE_STYLE_TYPE, FIREBASE_SVG_TYPE } from '@/types/componentTypes'
+import { EditorProps, EditorStateType } from '@/types/componentTypes'
 import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { AddToCartModal, EmailReminderModal, ShareModal } from '@components/modals/userEditorModals'
+import { FirebaseStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_SVG_TYPE, StyleObjectType } from '_backend/functions/src/constants/types'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -205,7 +206,7 @@ export async function getStaticProps(
     }
   }
   const styles: {
-    [key: string]: FIREBASE_STYLE_TYPE
+    [key: string]: StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: any = {}

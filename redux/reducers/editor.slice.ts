@@ -188,7 +188,15 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...action.payload, last_modified: Date.now() },
+          FIREBASE_STATE: { ...state.editorState.FIREBASE_STATE, ...action.payload, last_modified: Date.now() },
+        },
+      }
+    case ACTIONS_EDITOR.UPDATE_PRICE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          FIREBASE_STATE: { ...state.editorState.FIREBASE_STATE, ...action.payload, last_modified: Date.now() },
         },
       }
     case ACTIONS_EDITOR.MERGE_FIREBASE_STATES:
