@@ -21,6 +21,7 @@ import { useSelector } from 'react-redux'
 import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
 import { canvasCallbacks } from '@redux/editor.thunk';
+import { RootReducerType } from '@redux/reducers/RootReducer';
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -42,11 +43,13 @@ const Canvas: FC<{}> = ({ }) => {
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(editorState, editorPrintSettings)
-
-
+  const firebaseSettings = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+  if (!firebaseSettings) {
+    return <></>
+  }
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)?.ranges
+    firebaseSettings?.ranges
       ?.options?.textSize?.value / 10 || DEFAULT_FONT_SIZE
   const backgroundColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
     ?.background?.options?.color?.value
@@ -57,25 +60,25 @@ const Canvas: FC<{}> = ({ }) => {
   )?.colors?.options?.text?.color
   const sentenceText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.overlay?.text
+  )?.texts?.options?.overlay?.text
   const sentenceTextColor = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.overlay?.color
+  )?.texts?.options?.overlay?.color
   const sentenceTextIsActive = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.overlay?.is_active
+  )?.texts?.options?.overlay?.is_active
   const titleText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.texts?.options?.title
   const descriptionText = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).texts?.options?.description
+  )?.texts?.options?.description
   const borderSize = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
   )?.position?.options?.borderSize?.value
   const backgroundImage = (
     !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
-  ).background?.options[
+  )?.background?.options[
     (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background
       ?.selected
   ]
@@ -187,6 +190,8 @@ const Canvas: FC<{}> = ({ }) => {
 
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
+
+  const isInspirationTemplate = useSelector((state: RootReducerType) => state.editor.pageState.mode) === EDITOR_MODES.INSPIRATION_TEMPLATE
 
   const noBorder = (borderSize: number) => {
     switch (borderSize) {
@@ -355,7 +360,7 @@ const Canvas: FC<{}> = ({ }) => {
       ) : (
         <img
           src={
-            !isPrint
+            !isPrint || isInspirationTemplate
               ? editorState.imageFile
               : editorPrintSettings.style.options.none
           }

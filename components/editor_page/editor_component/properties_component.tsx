@@ -67,9 +67,10 @@ const PropertiesComponent: FC<{}> = () => {
   const items = EditorMenuGenerator(
     editorFirebaseState
   )
-  const show = useSelector(
-    (state: any) => state.editor.editorState.canvasState.imageDropped
-  )
+  // const show = useSelector(
+  //   (state: any) => state.editor.editorState.canvasState.imageDropped
+  // )
+  const show = true;
   return (
     <>
       <AdaptivePropertiesComponent

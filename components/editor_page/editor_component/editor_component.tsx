@@ -291,6 +291,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     (state: RootReducerType) => state.editor.orderSettings?.chosenFrame
   )
 
+  const isImageDropped: boolean = useSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
+
   return (
     <div
       className={`${styles.editorContainer} ${print && styles.print}`}
@@ -310,7 +312,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     >
       <div className={`${styles.canvasContainer}`} style={{}}>
         <div
-          className={`${styles.canvas} ${print && styles.print} ${(editorState.canvasState.imageDropped || print) && styles.active
+          className={`${styles.canvas} ${print && styles.print} ${(print) && styles.active
             }`}
           style={{
             ...canvasStyle,
@@ -346,16 +348,18 @@ const EditorComponent: React.FC<EditorProps> = ({
                 </span>
                 <div
                   ref={canvasButtonsRef}
-                  className={`${styles.popupButtonsRow} ${editorState.canvasState.imageDropped && styles.active
+                  className={`${styles.popupButtonsRow} ${styles.active
                     }`}
                 >
-                  <CanvasButton
-                    onClick={() => setShowDeleteModal(true)}
-                    size={40}
-                    isDesktop={isDesktop}
-                  >
-                    <ArtTrashIcon size={23} color={'rgb(255,100,100)'} />
-                  </CanvasButton>
+                  {
+                    isImageDropped &&
+                    <CanvasButton
+                      onClick={() => setShowDeleteModal(true)}
+                      size={40}
+                      isDesktop={isDesktop}
+                    >
+                      <ArtTrashIcon size={23} color={'rgb(255,100,100)'} />
+                    </CanvasButton>}
                   <div className={styles.popupButtonsRowSubContainer}>
                     {canvasCallbacks && (
                       <CanvasButton

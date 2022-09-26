@@ -6,6 +6,7 @@ import MyLoader from '@components/content_loaders/image_loader'
 import { setIsLoading } from '@redux/editor.thunk'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
+import { event } from "nextjs-google-analytics";
 
 export type GalleryItemType = {
   src: string, buttonText: string,
@@ -42,8 +43,15 @@ const GalleryItemComponent: FC<{
           className={style.imageContainer}
           data-text={inEditorText ? inEditorText : 'Make your own'}
           data-testid={dataTestid}
-          onClick={() =>
-            inEditorCallback ? inEditorCallback(item) : console.log('Make own!')
+          onClick={() => {
+            event("inspiration_clicked", {
+              category: "Engagement",
+              label: "Clicked on inspiration: " + item.data.inspirationName + "with id: " + item.data.inspirationID,
+              inspirationName: item.data.inspirationName,
+              inspirationID: item.data.inspirationID
+            });
+            inEditorCallback && inEditorCallback(item)
+          }
           }
         >
           {

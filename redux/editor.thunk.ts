@@ -15,6 +15,7 @@ import {
   ACTIONS_CART,
   ACTIONS_EDITOR,
   CartStateType,
+  EditorPageStateType,
   SessionType,
 } from '@redux/types'
 import axios from '@functions/axios'
@@ -400,10 +401,6 @@ export const onReturnEditorEditorAction = ({
 }): EditorInitAction => {
   console.log("Get editor init action: ", mode, projectOrInspirationID, session)
   const dispatch = store.dispatch
-  dispatch({
-    type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-    payload: mode,
-  })
   if (!projectOrInspirationID) {
     if (mode !== "inspiration_creator") return {
       error: "no projectID or inspiration_creator mode"
@@ -626,10 +623,11 @@ export const onGetServerSideContent = async (
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState = getState().editor.editorState
+    const pageState: EditorPageStateType = getState().editor.pageState
     const mode = getState().editor.pageState.mode
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
-    if (!editorState.originalImageFile) throw new Error('Image is not defined')
+    if (!editorState.originalImageFile && pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE) throw new Error('Image is not defined')
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,

@@ -81,7 +81,9 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
 
   return (
     <div
-      className={`${styles.canvasImage}  ${fileDropped && styles.active}`}
+      className={`${styles.canvasImage}  ${
+        // fileDropped && 
+        styles.active}`}
       style={{
         margin: `${borderSize !== -1 &&
           borderSize !== 12 &&
@@ -93,42 +95,45 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
       }}
       ref={containerRef}
     >
-      {!fileDropped && !isPrint ? (
-        <div
-          className={`${css.imageContainer}`}
-          style={{
-            backgroundColor:
-              !fileDropped && !editorState?.FIREBASE_STATE?.thumbnail
-                ? 'rgb(195, 131, 103)'
-                : 'white',
-            backgroundImage: editorState?.FIREBASE_STATE?.thumbnail
-              ? `url(${editorState?.FIREBASE_STATE?.thumbnail})`
-              : 'none',
-            backgroundPosition: 'center',
-            backgroundRepeat: ' no-repeat',
-            backgroundSize: 'cover',
-          }}
-          onMouseEnter={onDragEnter}
-          onMouseLeave={onMouseLeave}
-        >
-          <DropArea
-            dragEnter={dragEnter}
-            onImageDrop={onImageDrop}
-            onDragExit={onDragExit}
-            onDragEnter={onDragEnter}
-            onInputChange={onInputChange}
-          />
-        </div>
-      ) : (
-        <div
-          className={`${css.imageContainer}`}
-          style={{
-            backgroundColor: 'white',
-          }}
-        >
-          {containerRef.current && <Canvas />}
-        </div>
-      )}
+      {
+        // !fileDropped 
+        false
+          && !isPrint ? (
+          <div
+            className={`${css.imageContainer}`}
+            style={{
+              backgroundColor:
+                !fileDropped && !editorState?.FIREBASE_STATE?.thumbnail
+                  ? 'rgb(195, 131, 103)'
+                  : 'white',
+              backgroundImage: editorState?.FIREBASE_STATE?.thumbnail
+                ? `url(${editorState?.FIREBASE_STATE?.thumbnail})`
+                : 'none',
+              backgroundPosition: 'center',
+              backgroundRepeat: ' no-repeat',
+              backgroundSize: 'cover',
+            }}
+            onMouseEnter={onDragEnter}
+            onMouseLeave={onMouseLeave}
+          >
+            <DropArea
+              dragEnter={dragEnter}
+              onImageDrop={onImageDrop}
+              onDragExit={onDragExit}
+              onDragEnter={onDragEnter}
+              onInputChange={onInputChange}
+            />
+          </div>
+        ) : (
+          <div
+            className={`${css.imageContainer}`}
+            style={{
+              backgroundColor: 'white',
+            }}
+          >
+            {containerRef.current && <Canvas />}
+          </div>
+        )}
       {fileDropped && !isPrint && isShowingLoading && (
         <div
           id="canvas-loader-container"

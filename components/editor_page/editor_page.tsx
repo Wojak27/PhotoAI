@@ -155,17 +155,14 @@ export default function EditorPage({
       case "bg_inspiration_change":
         {
           console.log("bg_inspiration_change")
-          if (!firebaseLocalState) {
+          if (!firebaseLocalState || (editorState.projectID as string).includes("inspiration")) {
             console.log("No local firebase state")
-            initEditor({ downloadOriginalImage: true })
-            return
-          } else if ((editorState.projectID as string).includes("inspiration")) {
-            console.log("(editorState.projectID as string).includes('inspiration')")
-            dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-            initEditor({ downloadOriginalImage: true })
+            dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
+            initEditor({ downloadOriginalImage: false })
             return
           }
           console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
+          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
           dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
           return
         }
@@ -305,7 +302,9 @@ export default function EditorPage({
           <Modal.Footer>
             <Button
               type="secondary"
-              onClick={() => setShowThumbnailModal(false)}
+              onClick={() => {
+                setShowThumbnailModal(false)
+              }}
             >
               Close
             </Button>

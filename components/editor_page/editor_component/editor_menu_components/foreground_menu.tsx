@@ -1,4 +1,5 @@
 import Div, { Slider } from '@components/layout'
+import { event } from "nextjs-google-analytics";
 import {
   onChangeTextActive,
   onSelectionBoxClicked,
@@ -95,6 +96,11 @@ const ForegroundMenu: FC<{}> = () => {
         <ImageHolder
           imageUrl={value.options[value.selected]?.image}
           onClick={() => {
+            event("style_clicked", {
+              category: "Editor engagement",
+              label: "Clicked on style: " + key + " " + "original image",
+              title: key + " " + "original image"
+            });
             onSelectionBoxClicked(key, 'none')
           }}
           selected={value.selected !== 'color'}
@@ -117,6 +123,11 @@ const ForegroundMenu: FC<{}> = () => {
             <ImageHolder
               color={value.options?.color?.value}
               onClick={() => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + key + " " + "color",
+                  title: key + " " + "color"
+                });
                 onSelectionBoxClicked(key, 'color')
               }}
               showColorPicker={false}
@@ -162,6 +173,11 @@ const ForegroundMenu: FC<{}> = () => {
                   imageUrl={child[1].value ? child[1].value : child[1].image}
                   currencies={child[1].currencies}
                   onClick={() => {
+                    event("style_clicked", {
+                      category: "Editor engagement",
+                      label: "Clicked on style: " + key + " " + child[0],
+                      title: key + " " + child[0]
+                    });
                     if (inactive) {
                       setIsLoading(child[0] !== 'none' && !child[1].value)
                       onSetLocalFirebaseState(key, {

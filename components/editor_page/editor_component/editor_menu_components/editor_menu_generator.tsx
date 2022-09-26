@@ -18,6 +18,7 @@ import BorderMenu from './border_menu'
 import { CurrenciesType, CurrencyType, LocalizationReducerType, StyleObjectType } from '@backend_types'
 import { useSelector } from 'react-redux'
 import { RootReducerType } from '@redux/reducers/RootReducer'
+import { event } from "nextjs-google-analytics";
 
 const { Option } = Select
 
@@ -219,7 +220,7 @@ export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
 }
 
 export const ImageHolder: FC<{
-  onClick: () => void
+  onClick: (e: any) => void
   selected: boolean
   title?: ReactNode
   computed?: boolean

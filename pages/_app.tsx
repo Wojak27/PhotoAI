@@ -12,6 +12,7 @@ import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
+import { GoogleAnalytics } from "nextjs-google-analytics";
 // Local imports
 import Layout from '@components/page_layout/page_layout'
 import store, { persistor } from '@redux/store'
@@ -34,19 +35,20 @@ type ComponentType = NextComponentType<NextPageContext, any, {}> & {
 type AppPropsType<
   R extends NextRouter = NextRouter,
   P = {}
-  > = AppInitialProps & {
-    Component: ComponentType
-    router: R
-    __N_SSG?: boolean
-    __N_SSP?: boolean
-    __N_RSC?: boolean
-  }
+> = AppInitialProps & {
+  Component: ComponentType
+  router: R
+  __N_SSG?: boolean
+  __N_SSP?: boolean
+  __N_RSC?: boolean
+}
 type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
     (window as any).KlarnaOnsiteService.push({ eventName: 'refresh-placements' });
   }
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
@@ -63,6 +65,7 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
                       </Auth>
                     ) : (
                       <Layout>
+                        <GoogleAnalytics trackPageViews />
                         <Component {...pageProps} />
                       </Layout>
                     )}

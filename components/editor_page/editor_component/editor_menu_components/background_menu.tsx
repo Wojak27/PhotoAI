@@ -1,4 +1,5 @@
 import { FC } from 'react'
+import { event } from "nextjs-google-analytics";
 import { ColorPicker } from '@components/ColorPicker'
 
 // Styles
@@ -41,6 +42,11 @@ const BackgroundMenu: FC<{}> = () => {
             <ImageHolder
               imageUrl={firebaseState?.style?.options?.none?.value}
               onClick={() => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + key + " " + child[0],
+                  title: key + " " + child[0]
+                });
                 onSelectionBoxClicked(key, child[0])
               }}
               key={`${indexc}`}
@@ -52,6 +58,11 @@ const BackgroundMenu: FC<{}> = () => {
               <ImageHolder
                 imageUrl={'/svg_mask_background.jpg'}
                 onClick={() => {
+                  event("style_clicked", {
+                    category: "Editor engagement",
+                    label: "Clicked on style: svg_outline",
+                    title: "SVG outline"
+                  });
                   onSetLocalFirebaseState('background', {
                     option1: 'svgurl',
                     data: {
@@ -69,6 +80,7 @@ const BackgroundMenu: FC<{}> = () => {
             <ImageHolder
               color={child[1].value || '#ffffff'}
               onChangeColorCallback={(color: any) => {
+
                 onSelectionBoxClicked(key, 'color')
                 onSetLocalFirebaseState('background', {
                   option1: 'color',
@@ -77,6 +89,11 @@ const BackgroundMenu: FC<{}> = () => {
                 })
               }}
               onClick={() => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + key + " " + child[0],
+                  title: key + " " + child[0]
+                });
                 onSelectionBoxClicked(key, child[0])
               }}
               showColorPicker={false}
@@ -87,6 +104,11 @@ const BackgroundMenu: FC<{}> = () => {
             <ImageHolder
               imageUrl={child[1].image}
               onClick={() => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + "background" + " " + child[0],
+                  title: key + " " + child[0]
+                });
                 if (child[1].value === '') {
                   onSelectionBoxClicked('background', child[0])
                 }
@@ -108,6 +130,11 @@ const BackgroundMenu: FC<{}> = () => {
               <ImageHolder
                 imageUrl={child[1].value}
                 onClick={() => {
+                  event("style_clicked", {
+                    category: "Editor engagement",
+                    label: "Clicked on style: " + key + " " + child[0],
+                    title: key + " " + child[0]
+                  });
                   onDropdownChange(key, child[0])
                   // selectionOnClicked(key, child[0])
                 }}

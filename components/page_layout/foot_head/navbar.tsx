@@ -119,7 +119,7 @@ export default function Navbar() {
                 justifyContent: 'center',
               }}
             >
-              <img src="/Artsifai_logo.svg" width={60} />
+              <img src="/Artsifai_logo.svg" width={60} height={40} />
             </div>
             <span
               style={{

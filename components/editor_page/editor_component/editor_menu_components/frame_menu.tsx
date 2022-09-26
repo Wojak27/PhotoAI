@@ -1,9 +1,10 @@
-import { FC, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useState } from 'react'
+import { event } from "nextjs-google-analytics";
 import { Select } from 'antd'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { onDropdownSelectionChange } from '@redux/editor.thunk'
+import { onDropdownSelectionChange, onHandleImageDrop } from '@redux/editor.thunk'
 import { useDispatch, useSelector } from 'react-redux'
 import Div from '../../../layout'
 import { useRouter } from 'next/router'
@@ -17,6 +18,7 @@ import { ACTIONS_EDITOR, FramesType } from '@redux/types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { Button } from '@components/artsifai_design/buttons'
 import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
+import { useDropzone } from 'react-dropzone';
 
 const { Option } = Select
 
@@ -105,6 +107,8 @@ const frameTypes: FrameTypesType[] = [
     frames: framesOtherArray,
   },
 ]
+
+const fileTypes = ["JPG", "PNG", "GIF"];
 const FrameMenu: FC<{}> = ({ }) => {
   const key = 'dropdown'
   const editorFirebaseState = useSelector(
@@ -142,6 +146,44 @@ const FrameMenu: FC<{}> = ({ }) => {
     dispatch({ type: ACTIONS_EDITOR.SET_CHOSEN_FRAME, payload: selectedFrame })
   }
 
+  const inputChange = (file: any) => {
+    // What happens when user uploads an image
+    setDragEnter(false)
+    dispatch(onHandleImageDrop(file))
+  }
+  const onImageDrop = (e: any) => {
+    // What happens if user drag and drops an image
+    // Goes to inputChange
+    e.stopPropagation()
+    e.preventDefault()
+    inputChange(e.dataTransfer.files[0])
+  }
+
+  const onInputChange = (e: any) => {
+    console.log("On input change: ", e)
+    // What happens if user inputs an image through the input
+    // Goes to inputChange
+    e.stopPropagation()
+    e.preventDefault()
+    // inputChange(URL.createObjectURL(e.target.files[0]));
+    inputChange(e.target.files[0])
+  }
+
+  const imageDropped: boolean = useSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
+  const [dragEnter, setDragEnter] = useState<boolean>(false)
+
+  const onDragEnter = () => setDragEnter(true)
+  const onDragExit = () => setDragEnter(false)
+  const onMouseLeave = () => setDragEnter(false)
+
+  const onDrop = useCallback(acceptedFiles => {
+    // Do something with the files
+    console.log("On drop triggered: ", acceptedFiles)
+    onImageDrop(acceptedFiles)
+  }, [])
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
+
   return (
     <ItemHolderVertical>
       <>
@@ -158,27 +200,46 @@ const FrameMenu: FC<{}> = ({ }) => {
             data-purchase-amount="4000"
           ></klarna-placement> 
       </Div> */}
-        <div
-          className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
-          style={{
-            width: "100%",
-            backgroundColor: "#023047",
-            color: "white"
-          }}
-        >
+        {
+          !imageDropped &&
           <div
-            className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+            className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
             style={{
-              height: "50px",
               width: "100%",
               backgroundColor: "#023047",
-              color: "white"
+              color: "white",
+              opacity: dragEnter ? "0.7" : "1",
+              cursor: "pointer",
             }}
+            onDrop={onImageDrop}
+            onDragOver={onDragEnter}
+            onDragStart={onDragEnter}
+            onDragExit={onDragExit}
+            onDragLeave={onDragExit}
           >
-            <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
-            Drop YOUR image here!
-          </div>
-        </div>
+            <input {...getInputProps()} />
+            <div
+              className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+              style={{
+                height: "50px",
+                width: "100%",
+                backgroundColor: "#023047",
+                color: "white",
+                pointerEvents: "none"
+              }}
+              {...getRootProps()}
+            >
+              <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+              {
+                dragEnter ?
+                  <span>
+                    Drop Here!
+                  </span> :
+                  <span>
+                    Drop YOUR image here!
+                  </span>}
+            </div>
+          </div>}
         <div className={styles.textsContainer}>
           {/* <span>{key}</span> */}
           <span
@@ -283,7 +344,14 @@ const FrameMenu: FC<{}> = ({ }) => {
                   return (
                     <ImageHolder
                       imageUrl={frame.svgURL}
-                      onClick={() => onFrameSelected(frame, frameType.id)}
+                      onClick={() => {
+                        event("frame_clicked", {
+                          category: "Editor engagement",
+                          label: "Clicked on style: " + frame + " " + frameType.id,
+                          title: key + " " + frameType.id
+                        });
+                        onFrameSelected(frame, frameType.id)
+                      }}
                       key={`${indexc}`}
                       selected={chosenFrame?.id === frame.id}
                       computed={false}

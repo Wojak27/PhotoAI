@@ -42,6 +42,7 @@ export default function Footer() {
           <img
             src="/Artsifai_logo.svg"
             width={80}
+            height={60}
             style={{
               backgroundColor: 'white',
             }}
