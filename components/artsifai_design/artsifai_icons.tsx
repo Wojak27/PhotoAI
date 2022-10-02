@@ -19,7 +19,7 @@ import {
   BsGlobe,
 } from 'react-icons/bs'
 import { RiPlantLine } from 'react-icons/ri'
-import { IoBagAddOutline, IoLogInOutline, IoReloadOutline } from 'react-icons/io5'
+import { IoBagAddOutline, IoCloseOutline, IoLogInOutline, IoReloadOutline } from 'react-icons/io5'
 import {
   FaAdjust,
   FaBorderAll,
@@ -28,6 +28,8 @@ import {
   FaMagic,
   FaAngleRight,
   FaRegEdit,
+  FaTimes,
+  FaRegClone,
 } from 'react-icons/fa'
 import {
   MdTextFields,
@@ -72,4 +74,6 @@ export {
   BsCloudArrowDownFill as ArtCloudArrowDownIcon,
   BsClipboard as ArtClipboardIcon,
   BsClipboardCheck as ArtClipboardCheckIcon,
+  IoCloseOutline as ArtTimes,
+  FaRegClone as ArtDuplicate
 }

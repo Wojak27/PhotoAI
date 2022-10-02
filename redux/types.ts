@@ -4,7 +4,7 @@ import {
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { User } from 'firebase/auth'
-import { CartItemType } from 'pages/cart'
+import { CartItemType } from 'pages/checkout'
 import { CurrencyType, FirebaseStateType } from '_backend/functions/src/constants/types'
 
 export const ACTIONS_GDPR = {

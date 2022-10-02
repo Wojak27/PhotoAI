@@ -136,7 +136,7 @@ export function GalleryRow({
     setShowShadows(false)
     componentRef.current.scrollTo(0, 0)
   }
-  const isDesktop = useMediaQuery('(min-width: 769px)')
+  const isDesktop = useMediaQuery('(min-width: 767px)')
   return (
     <div
       style={{

@@ -43,11 +43,11 @@ describe('General functionality test', () => {
   })
 
   it('Visit cart', () => {
-    cy.visit('/cart')
+    cy.visit('/checkout')
   })
 
   it('Check if cart is empty', () => {
-    cy.visit('/cart')
+    cy.visit('/checkout')
     cy.get('#empty-cart-button').should('exist')
   })
 

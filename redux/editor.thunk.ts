@@ -32,7 +32,7 @@ import {
 import { BackgroundRemovalStyleType, CurrencyType, FirebaseStateType, FIREBASE_FOREGROUND_TYPE, FIREBASE_SIZE_MENU_TYPE, LocalizationReducerType, StyleObjectType } from "_backend/functions/src/constants/types"
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
-import { CartItemType } from 'pages/cart'
+import { CartItemType } from 'pages/checkout'
 import { Auth } from 'firebase-admin/lib/auth/auth'
 import { User } from 'firebase/auth'
 import Router from 'next/router'

@@ -197,7 +197,7 @@ export const PresentationGallery: React.FC<{
   thirdRow: any
   fourthRow: any
 }> = ({ firstRow, secondRow, thirdRow, fourthRow }) => {
-  const isDesktop = useMediaQuery('(min-width: 769px)')
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
   const editFinalInspiration = (item: any) => {
     console.log('Going to edit inspiration:', item.data.inspirationID)
@@ -316,7 +316,7 @@ const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
 }
 
 const MissionTexts: FC<{}> = () => {
-  const isDesktop = useMediaQuery('(min-width: 769px)')
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   return (
     <div className={styles.missionContainer}>
       <div className={styles.missionItem}>

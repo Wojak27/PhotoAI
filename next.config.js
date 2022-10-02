@@ -56,6 +56,10 @@ const nextConfig = {
         destination: process.env.COMPUTE_BACKEND_URL + '/:path*',
       },
       {
+        source: "/orders",
+        destination: "https://api.playground.klarna.com/checkout/v3/orders"
+      },
+      {
         source: '/localstorage/:path*',
         destination: 'http://' + 'localhost' + ':9199/:path*',
       },

@@ -5,7 +5,7 @@
   colorPrimary: $color-primary;
   colorPrimaryActive: $color-primary-active;
   colorPrimaryHover: $color-primary-hover;
-  colorSecondary: $artsifai-light-grey;
+  colorSecondary: $color-secondary;
   colorSecondaryActive: $color-secondary-active;
   colorSecondaryHover: $color-secondary-hover;
   colorDanger: $color-danger;
@@ -216,22 +216,17 @@
 }
 
 .button {
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 7px 20px;
   cursor: pointer;
-  width: fit-content;
   transition: linear 0.2s;
   box-shadow: none;
   font-family: $functional-font;
   font-weight: 400;
   margin: 2px;
 
-  &:hover {
-    // transform: translateY(-2px);
-    box-shadow: 0px 1px 5px 2px rgba(0, 0, 0, 0.3);
-  }
 }
 
 .submitButton {
@@ -343,5 +338,52 @@ $gdpr-container-height-mobile: 150px;
     height: $gdpr-container-height-mobile;
     width: auto;
     bottom: calc(-10px - $gdpr-container-height-mobile);
+  }
+}
+
+.removeItemButton {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  cursor: pointer;
+  border: 1px solid #ebe3e3;
+  display: grid;
+  place-items: center;
+  background-color: white;
+  transition: all linear 0.2s;
+
+  .removeItemTimes {
+    color: $artsifai-times-button;
+  }
+
+  &:hover {
+    background-color: lightgrey;
+  }
+}
+
+
+.adderContainer {
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  .adderBtn {
+    background-color: rgb(255, 255, 255);
+    display: grid;
+    place-items: center;
+    color: grey;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 11px;
+    padding: 7px;
+    border: 1px solid lightgrey;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+  }
+
+  .adderBtn:hover {
+    background-color: rgb(225, 225, 225);
   }
 }

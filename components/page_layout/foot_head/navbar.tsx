@@ -14,6 +14,7 @@ import {
   ArtBagIcon,
   ArtOutlineMenuIcon,
 } from '@components/artsifai_design/artsifai_icons'
+import Div from '@components/layout'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -111,16 +112,14 @@ export default function Navbar() {
             }}
             onClick={() => router.push(ROUTER_PATH.HOME)}
           >
-            <div
+            <img
+              src="/Artsifai_logo.svg"
+              width={80}
+              height={60}
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
+                backgroundColor: 'white',
               }}
-            >
-              <img src="/Artsifai_logo.svg" width={60} height={40} />
-            </div>
+            />
             <span
               style={{
                 fontFamily: 'SendFlowers',
@@ -131,12 +130,12 @@ export default function Navbar() {
               Artsifai
             </span>
           </div>
-          <div className={style.navbarRight}>
+          <Div className={style.navbarRight} show={!router.asPath.includes("checkout")}>
             <Cart
               itemCount={cartCount ? cartCount : 0}
               onClick={() => router.push(ROUTER_PATH.CART)}
             />
-          </div>
+          </Div>
         </div>
       </div>
 

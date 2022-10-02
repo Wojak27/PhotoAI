@@ -1,8 +1,25 @@
+$artsifai-light-grey: #E5E5E5;
+$artsifai-light-grey-complementary: #000;
+
+$artsifai-dark-blue: #7082A1;
+$artsifai-dark-blue-complementary: #A18F70;
+
+$artsifai-blue: #B6C2D5;
+$artsifai-blue-blue-complementary: #D5C9B6;
+
+$artsifai-primary-color: #023047;
+$artsifai-primary-color-complementary: #332802;
+
+$artsifai-separator-border: #eee2e2;
+$artsifai-times-button: #767676;
+
+$artsifai-text-color: #4C4C4C;
+
 $color-primary: #023047;
 $color-primary-hover: #599ac2;
 $color-primary-active: #457b9d;
-$color-secondary: #8ecae6;
-$color-secondary-hover: #515151;
+$color-secondary: $artsifai-light-grey-complementary;
+$color-secondary-hover: $artsifai-light-grey;
 $color-secondary-active: #794f4f;
 $color-danger: #fb8500;
 $color-danger-hover: #f44336;
@@ -22,17 +39,3 @@ $border-radius: 10px;
 $button-radius: 2px;
 
 $background-color: lightyellow;
-
-$artsifai-light-grey: #E5E5E5;
-$artsifai-light-grey-complementary: #000;
-
-$artsifai-dark-blue: #7082A1;
-$artsifai-dark-blue-complementary: #A18F70;
-
-$artsifai-blue: #B6C2D5;
-$artsifai-blue-blue-complementary: #D5C9B6;
-
-$artsifai-primary-color: #023047;
-$artsifai-primary-color-complementary: #332802;
-
-$klarna-color-black: #17120f;

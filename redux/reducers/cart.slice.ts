@@ -2,7 +2,7 @@ import { ACTIONS_CART, CartStateType } from '../types'
 import axios from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
-import { CartItemType } from 'pages/cart'
+import { CartItemType } from 'pages/checkout'
 
 
 export default function cartReducer(
@@ -77,7 +77,7 @@ export const fetchCartItems = async (cartID?: string) => {
       )
       const newCartItem = {
         description: key,
-        title: 'Description',
+        title: 'Your art',
         image: thumbnail.data.thumbnail,
       }
       cartItems = [...cartItems, newCartItem]

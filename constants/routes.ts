@@ -3,7 +3,7 @@ export const ROUTER_PATH = {
   GALLERY: '/gallery',
   CREATOR: '/edit/bg',
   ABOUT: '/about',
-  CART: '/cart',
+  CART: '/checkout',
   SAVED_CREATOR: '/edit',
   CHECKOUT: '/checkout',
   CREATE_INSPIRATION: "/superduperadmin1337/inspiration"

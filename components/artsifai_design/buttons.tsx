@@ -1,6 +1,8 @@
 import React, { FC, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
+import { ArtTimes } from './artsifai_icons'
+import Div from '@components/layout'
 
 export const Button: FC<{
   children: any
@@ -16,6 +18,7 @@ export const Button: FC<{
   style?: any
   active?: boolean
   id?: string
+  show?: boolean
 }> = ({
   children,
   onClick,
@@ -27,6 +30,7 @@ export const Button: FC<{
   active = false,
   fontSize,
   style,
+  show,
   id,
   ...props
 }) => {
@@ -36,7 +40,7 @@ export const Button: FC<{
         case 'primary':
           return mouseOver ? styles.colorPrimaryHover : styles.colorPrimary
         case 'secondary':
-          return styles.colorLight
+          return styles.colorSecondary
         case 'danger':
           return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'success':
@@ -65,7 +69,7 @@ export const Button: FC<{
         case 'light':
           return styles.colorTitle
         case 'danger-light':
-          return styles.textPrimaryColor
+          return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'secondary-small':
           return styles.textPrimaryColor
         default:
@@ -74,38 +78,59 @@ export const Button: FC<{
     }
 
     return (
-      <div
-        className={`${styles.button}`}
-        disabled={props.disabled}
-        id={id}
-        tabIndex={0}
-        style={{
-          backgroundColor: getButtonBackgroundColor(type),
-          color: getButtonTextColor(type),
-          borderRadius: round
-            ? (borderRadius ? borderRadius : size) + 'px'
-            : '3px',
-          fontSize: `${fontSize ? fontSize : type.split('-')[1] === 'small' ? 18 : 22
-            }px`,
-          paddingLeft: `${paddingHorizontal}px`,
-          paddingRight: `${paddingHorizontal}px`,
-          paddingTop: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
-          paddingBottom: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
-          cursor: 'pointer',
-          ...style,
-        }}
-        onMouseOver={() => {
-          setMouseOver(true)
-        }}
-        onMouseOut={() => {
-          setMouseOver(false)
-        }}
-        onClick={() => {
-          onClick()
-        }}
-        {...props}
-      >
-        {children}
-      </div>
+      <>
+        {
+          show !== false &&
+          <div
+            className={`${styles.button}`}
+            disabled={props.disabled}
+            id={id}
+            tabIndex={0}
+            style={{
+              backgroundColor: getButtonBackgroundColor(type),
+              color: getButtonTextColor(type),
+              borderRadius: round
+                ? (borderRadius ? borderRadius : size) + 'px'
+                : '3px',
+              fontSize: `${fontSize ? fontSize : type.split('-')[1] === 'small' ? 18 : 22
+                }px`,
+              paddingLeft: `${paddingHorizontal}px`,
+              paddingRight: `${paddingHorizontal}px`,
+              paddingTop: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
+              paddingBottom: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
+              cursor: 'pointer',
+              ...style,
+            }}
+            onMouseOver={() => {
+              setMouseOver(true)
+            }}
+            onMouseOut={() => {
+              setMouseOver(false)
+            }}
+            onClick={() => {
+              onClick()
+            }}
+            {...props}
+          >
+            {children}
+          </div>}
+      </>
     )
   }
+
+
+export const RemoveItem: FC<{ onClick?: () => void, show?: boolean, size?: number }> = ({ onClick, show, size = 20 }) => {
+
+  return (
+    <Div
+      onClick={onClick}
+      show={show}
+      className={styles.removeItemButton}
+      style={{
+        height: size + 8,
+        width: size + 8
+      }}
+    ><ArtTimes size={size} className={styles.removeItemTimes} /></Div>
+  )
+}
+
