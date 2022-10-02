@@ -490,6 +490,32 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
     })
 }
 
+export const onHandleProjectFromInpirationCreation = async (projectID: string) => {
+  let formData: FormData | undefined = new FormData()
+  const dispatch = store.dispatch
+  formData.append("fromFinalInspiration", "true")
+  formData.append("finalToUserProject", "true")
+  const new_inspiration: {
+    data: {
+      clonedProjectID: {
+        clonedProjectID: string
+      }
+    }
+  } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
+  dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID, payload: { new_projectID: new_inspiration.data.clonedProjectID.clonedProjectID } })
+  Router.push({
+    pathname: '/edit/projectID=' + new_inspiration.data.clonedProjectID.clonedProjectID,
+  },
+    undefined, { shallow: true }
+  )
+}
+
+export const isModeInspirationTemplate = () => {
+  const getState: Function = store.getState
+  const mode = getState().editor.pageState.mode
+  return mode === EDITOR_MODES.INSPIRATION_TEMPLATE
+}
+
 
 export const onSaveImageToFirebaseStorage = async (
   key: string,
@@ -627,7 +653,6 @@ export const onGetServerSideContent = async (
     const mode = getState().editor.pageState.mode
     if (!modelName) throw new Error('Model name is not defined')
     if (!key) throw new Error('Key is not defined')
-    if (!editorState.originalImageFile && pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE) throw new Error('Image is not defined')
     if (key === 'style' && modelName === 'none') {
       dispatch({
         type: ACTIONS_EDITOR.SET_IMAGE_FILE,
@@ -644,6 +669,9 @@ export const onGetServerSideContent = async (
     ) {
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
     }
+
+    // Send a request to process the image
+    if (!editorState.originalImageFile && pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE) throw new Error('Image is not defined')
 
     const formData = new FormData()
     formData.append(

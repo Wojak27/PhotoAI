@@ -44,6 +44,11 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: { ...state.editorState, windowRatio: action.payload },
       }
+    case ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID:
+      return {
+        ...state,
+        editorState: { ...state.editorState, projectID: action.payload.new_projectID },
+      }
     case ACTIONS_EDITOR.SET_CHOSEN_FRAME:
       return {
         ...state,

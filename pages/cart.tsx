@@ -40,15 +40,6 @@ const Cart: NextPage = () => {
     })
   }
 
-  const goToEdit = (editorID: string) => {
-    router.push(
-      `${
-        // router.locale ? "/"+ router.locale :
-        ''
-      }${ROUTER_PATH.SAVED_CREATOR}/projectID=${editorID}`
-    )
-  }
-
   const handleDeleteItem = () => {
     setConfirmLoading(true)
     removeItemFromCart(currentItem)

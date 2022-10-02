@@ -14,6 +14,8 @@ import {
   onSaveUserStateToFirebase,
   onShowAddToCartModal as showAddToCartModal,
   onCreateFinalInspiration,
+  isModeInspirationTemplate,
+  onHandleProjectFromInpirationCreation,
 } from '@redux/editor.thunk'
 import {
   CanvasUnits,
@@ -52,24 +54,14 @@ import { CurrenciesType, FirebaseStateType, LocalizationReducerType } from '_bac
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
-  const session: any = useSelector(
-    (state: any) => state.editor.pageState.session
-  )
-  const chosenEditor: ChosenEditorType = useSelector(
-    (state: any) => state.editor.editorState.chosenEditor
-  )
-  const pageType: EditorMode = useSelector(
-    (state: any) => state.editor.pageState.mode
-  )
+
   const editorFirebaseState: any = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE
   )
   const items = EditorMenuGenerator(
     editorFirebaseState
   )
-  // const show = useSelector(
-  //   (state: any) => state.editor.editorState.canvasState.imageDropped
-  // )
+
   const show = true;
   return (
     <>
@@ -85,9 +77,6 @@ const PropertiesComponent: FC<{}> = () => {
 const ListHeader: FC<{}> = () => {
   const projectID = useSelector((state: any) => state.editor.editorState.projectID)
   const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
-  const chosenEditor = useSelector(
-    (state: any) => state.editor.editorState.chosenEditor.type
-  )
 
   const dispatch = useDispatch()
 
@@ -96,6 +85,27 @@ const ListHeader: FC<{}> = () => {
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
       payload: true,
     })
+
+
+
+  const onHandleSave = async () => {
+    // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    if (isModeInspirationTemplate()) {
+      await onHandleProjectFromInpirationCreation(projectID)
+    }
+    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
+      showEmailSignupModal();
+    })
+  }
+  const onHandleShare = async () => {
+    // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    if (isModeInspirationTemplate()) {
+      await onHandleProjectFromInpirationCreation(projectID)
+    }
+    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
+      dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
+    })
+  }
   return (
     <div className={`${styles.listHeaderContainer} `}>
       <div style={{
@@ -113,7 +123,7 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })}>
+          onClick={onHandleShare}>
           Share
           &nbsp;
           <ArtShareIcon size={25} />
@@ -129,16 +139,14 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={() => onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
-            showEmailSignupModal();
-          })}>
+          onClick={onHandleSave}>
           Save
           &nbsp;
           <ArtSaveIcon size={30} />
         </div>
       </div>
 
-    </div>
+    </div >
   )
 }
 
@@ -245,9 +253,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const thumbnailURL = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
   )
-  // useEffect(() => {
-  // onCreateInspirationModal(router, modalHooks)
-  // }, [thumbnailURL])
 
   const onSave = () => {
     dispatch({
@@ -269,13 +274,13 @@ const ListFooter: React.FC<{}> = ({ }) => {
   }
 
   const onSaveAndClone = async () => {
-    let formData: FormData | undefined = new FormData()
-    formData.append("fromFinalInspiration", "true")
     dispatch({
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
     onCreateFinalInspiration()
+    let formData: FormData | undefined = new FormData()
+    formData.append("fromFinalInspiration", "true")
     const new_inspiration: {
       data: {
         clonedProjectID: {
@@ -283,13 +288,11 @@ const ListFooter: React.FC<{}> = ({ }) => {
         }
       }
     } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
-    console.log("new inspiration: ", new_inspiration)
     if (new_inspiration.data) {
       router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }
   }
 
-  const session = useSelector((state: any) => state.editor.pageState.session)
 
   const propertiesCallbacks = {
     seeInspirationPreview:
@@ -306,16 +309,22 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const originalImage = firebaseState.style?.options.none?.value
 
   const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
+
+  const onHandleAddToCart = async () => {
+    // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    if (isModeInspirationTemplate()) {
+      await onHandleProjectFromInpirationCreation(projectID)
+    }
+    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
+      showEmailSignupModal();
+    })
+  }
   return (
     <>
       {mode !== EDITOR_MODES.INSPIRATION_CREATOR && (
         <AddToCartButton
           addToCart={onShowAddToCartModal}
-          saveForLaterCallback={() => {
-            onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
-              showEmailSignupModal();
-            })
-          }}
+          saveForLaterCallback={onHandleAddToCart}
         />
       )}
       {

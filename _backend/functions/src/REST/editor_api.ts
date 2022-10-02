@@ -132,7 +132,8 @@ export const RestCloneProjectFromID = async (req: any, res: any) => {
   const projectID = req.params.projectID;
   const form = new formidable.IncomingForm();
   form.parse(req, async (err: any, fields: any, files: any) => {
-    const fromFinalInspiration = fields.fromFinalInspiration
+    const fromFinalInspiration = fields.fromFinalInspiration;
+    const finalToUserProject: boolean = fields.finalToUserProject || false;
     const isInspiration = projectID.includes("_inspiration")
     const isValid = projectID.includes("_bg") ? true : isInspiration ? true : false;
     if (!projectID || !isValid) {
@@ -143,17 +144,17 @@ export const RestCloneProjectFromID = async (req: any, res: any) => {
         fromFinalInspiration
           ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
           : FIRESTORE_COLLECTION.USER_PROJECTS,
-        isInspiration
+        isInspiration && !finalToUserProject
           ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
           : FIRESTORE_COLLECTION.USER_PROJECTS,
         fromFinalInspiration
           ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
           : FIREBASE_STORAGE.USER_PROJECTS,
-        isInspiration
+        isInspiration && !finalToUserProject
           ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
           : FIREBASE_STORAGE.USER_PROJECTS,
         projectID,
-        isInspiration ? '_inspiration' : '_bg'
+        isInspiration && !finalToUserProject ? '_inspiration' : '_bg'
       )
       res.status(200).send({ clonedProjectID: clonedProjectID });
     } catch (err: any) {
