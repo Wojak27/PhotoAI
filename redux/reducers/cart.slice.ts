@@ -165,3 +165,10 @@ export const createCart = async (items: any): Promise<string> => {
   })
   return promise
 }
+
+export const calculateItemsPrices = async (items: any[]): Promise<number[]> => {
+  const promise = new Promise<number[]>(async (resolve: any, reject: any) => {
+
+  })
+  return promise
+}

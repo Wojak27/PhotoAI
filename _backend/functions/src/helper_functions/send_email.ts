@@ -58,6 +58,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
 
 }
 
+
 export const saveConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS + "/{id}").onCreate(async (change, context) => {
     // const db: Firestore = admin.firestore();
     // Read the email. document

@@ -400,7 +400,6 @@ export const onReturnEditorEditorAction = ({
   session?: User | null
 }): EditorInitAction => {
   console.log("Get editor init action: ", mode, projectOrInspirationID, session)
-  const dispatch = store.dispatch
   if (!projectOrInspirationID) {
     if (mode !== "inspiration_creator") return {
       error: "no projectID or inspiration_creator mode"
@@ -772,7 +771,7 @@ export const notifyProcessingError = () =>
     progress: undefined,
   })
 
-export const recalculateProjectPrice = (currency: CurrencyType = "SEK") => {
+export const recalculateProjectPrice = () => {
   const firebaseState: FirebaseStateType = store.getState().editor.editorState.FIREBASE_STATE as FirebaseStateType
   const dispatch = store.dispatch
   const localization: LocalizationReducerType = store.getState().localization
@@ -787,7 +786,7 @@ export const recalculateProjectPrice = (currency: CurrencyType = "SEK") => {
     console.log("price: ", price)
   }
   if (bgrmStyle.active && bgrmStyle.currencies) {
-    price += bgrmStyle.currencies![currency]
+    price += bgrmStyle.currencies![localization.currency]
     console.log("price: ", price)
   }
   console.log("Updated price: ", price)

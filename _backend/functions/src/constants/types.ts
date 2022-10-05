@@ -13,6 +13,12 @@ export type FirebaseStateType = {
     inspirationName?: string
 }
 
+export type CartItemType = {
+    description: string,
+    title: string,
+    image: string
+}
+
 export type CanvasSizeType = "medium" | "small" | "large"
 
 export type FIREBASE_SIZE_MENU_TYPE = {

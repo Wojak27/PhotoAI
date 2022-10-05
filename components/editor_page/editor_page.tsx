@@ -155,7 +155,8 @@ export default function EditorPage({
       case "bg_inspiration_change":
         {
           console.log("bg_inspiration_change")
-          if (!firebaseLocalState || (editorState.projectID as string).includes("inspiration")) {
+          const hasImageFile = !!editorState.imageFile
+          if (hasImageFile || !firebaseLocalState || (editorState.projectID as string).includes("inspiration")) {
             console.log("No local firebase state")
             dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
             initEditor({ downloadOriginalImage: false })

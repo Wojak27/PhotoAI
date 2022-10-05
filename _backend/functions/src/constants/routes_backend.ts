@@ -45,6 +45,7 @@ export const BACKEND_PATH = {
   GET_CART_PROJECT_THUMBNAIL: "/get_cart_project_thumbnail",
   CHECKOUT: "/checkout",
   CREATE_ORDER: "/create_order",
+  GET_KLARNA_IFRAME: "/get_klarna_iframe",
   CREATE_PDF: "/create_pdf",
   CLONE_PROJECT_FROM_ID: "/clone_project_from_id",
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/create_user_project_from_inspiration'
