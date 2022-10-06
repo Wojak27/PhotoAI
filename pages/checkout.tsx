@@ -21,19 +21,24 @@ import { RemoveItem } from '@components/artsifai_design/buttons'
 import Adder from '@components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
 import axios from '@functions/axios'
+import { RootReducerType } from '@redux/reducers/RootReducer'
 
 const Cart: NextPage = () => {
   const cartItems = useSelector((state: any) => state.cart.items)
   const cartCount = useSelector((state: any) => state.cart.count)
+  const cartID = useSelector((state: RootReducerType) => state.cart.cartID)
+  const localizationRedux = useSelector((state: RootReducerType) => state.localization)
   const [showModal, setShowModal] = useState(false)
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [totalPrice, setTotalPrice] = useState(null)
 
   const initCart = async () => {
-    const klarna_response = await axios.get(BACKEND_PATH.GET_KLARNA_IFRAME)
+
+    const klarna_response = await axios.get(BACKEND_PATH.GET_KLARNA_IFRAME + `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${localizationRedux.purchaseCountry}`)
     var checkoutContainer = document.getElementById('my-checkout-container')
     if (!checkoutContainer) return
+    if (!klarna_response || klarna_response.data === "") return
     // @ts-ignore
     const innerHTML = klarna_response.data.iframe;
     checkoutContainer.innerHTML = innerHTML.replace(/\\"/g, "\"").replace(/\\n/g, "");

@@ -5,7 +5,7 @@
             "name": "Next.js: debug server-side",
             "type": "node-terminal",
             "request": "launch",
-            "command": "npm run dev"
+            "command": "npm run dev-all"
         },
         {
             "name": "Next.js: debug client-side",
@@ -17,13 +17,26 @@
             "name": "Next.js: debug full stack",
             "type": "node-terminal",
             "request": "launch",
-            "command": "npm run dev",
+            "command": "npm run dev-all",
+            "outFiles": [
+                "${workspaceFolder}/_backend/functions/lib/**/*.js"
+            ],
             "console": "integratedTerminal",
             "serverReadyAction": {
                 "pattern": "started server on .+, url: (https?://.+)",
                 "uriFormat": "%s",
                 "action": "debugWithChrome"
             }
+        },
+        {
+            "type": "node",
+            "request": "attach",
+            "name": "Attach",
+            "port": 9229,
+            "restart": true,
+            "skipFiles": [
+                "_backend/functions/<node_internals>/**"
+            ]
         }
     ]
 }

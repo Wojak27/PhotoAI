@@ -14,7 +14,7 @@ export type FirebaseStateType = {
 }
 
 export type CartItemType = {
-    description: string,
+    projectID: string,
     title: string,
     image: string,
     amount: number
@@ -266,10 +266,12 @@ export type StyleObjectType = {
 
 
 export type LocalizationType = 'sv'
+export type CountriesType = "SE"
 
 export type LocalizationReducerType = {
-  localization: LocalizationType
-  currency: CurrencyType
+    localization: LocalizationType
+    currency: CurrencyType
+    purchaseCountry: CountriesType
 }
 
 // type: 'physical',
@@ -284,16 +286,16 @@ export type LocalizationReducerType = {
 // total_tax_amount: 4545,
 
 export type KlarnaItemsType = {
-  type: string
-  reference: string
-  name: string
-  quantity: number
-  quantity_unit: string
-  unit_price: number
-  tax_rate: number
-  total_amount: number
-  total_discount_amount: number
-  total_tax_amount: number
+    type: string
+    reference: string
+    name: string
+    quantity: number
+    quantity_unit: string
+    unit_price: number
+    tax_rate: number
+    total_amount: number
+    total_discount_amount: number
+    total_tax_amount: number
 }
 
 

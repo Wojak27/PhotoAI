@@ -1,7 +1,7 @@
 import { ACTIONS_LOCALIZATION } from '../types'
 import { LocalizationReducerType } from '@backend_types'
 
-export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK" };
+export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", purchaseCountry: "SE" };
 
 
 export default function localizationReducer(

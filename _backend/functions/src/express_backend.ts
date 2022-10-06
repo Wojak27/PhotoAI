@@ -110,7 +110,7 @@ app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjec
 
 app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
-app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:projectID`, RestGetKlarnaIFrame)
+app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
 
 // ******************************************** ORDER ********************************************
 

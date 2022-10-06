@@ -6,8 +6,8 @@ import {
   FirebaseStateType,
   FIREBASE_SIZE_MENU_TYPE,
   KlarnaItemsType,
-  LocalizationReducerType,
-  LocalizationType,
+  // LocalizationReducerType,
+  // LocalizationType,
 } from '../constants/types'
 import {
   deleteCart,
@@ -205,8 +205,8 @@ export const RestCreateOrder = async (req: any, res: any) => {
   })
 }
 
-export const getTaxProcentage = (purchaseCountry:string)=>{
-  switch(purchaseCountry){
+export const getTaxProcentage = (purchaseCountry: string) => {
+  switch (purchaseCountry) {
     case "SE":
       return 0.25
     default:
@@ -220,19 +220,22 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
 ): Promise<[number, KlarnaItemsType[]]> => {
   const promise = new Promise<[number, KlarnaItemsType[]]>(
     async (resolve: any, reject: any) => {
+      console.log("Get prices")
       const cartState = await getCartFromID(cartID)
       if (!cartState) {
+        console.log("Cart not found")
         reject('No cart found')
       }
       let totPrice = 0
       const klarnaItemsList: KlarnaItemsType[] = []
       for (let i = 0; i < cartState.length; i++) {
         const cartItem: CartItemType = cartState[i]
-        const projectID = cartItem.description
+        const projectID = cartItem.projectID
         const firebaseState: FirebaseStateType = await getProjectFromID(
           projectID,
           true
         )
+        console.log("projectState", firebaseState)
 
         const size: FIREBASE_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
         let price = (size && size.options[size.selected]?.price) || 0
@@ -249,6 +252,8 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
         if (bgrmStyle.active && bgrmStyle.currencies) {
           price += bgrmStyle.currencies![currency]
         }
+
+        const taxProcentage = getTaxProcentage("SE")
         klarnaItemsList.push({
           name: firebaseState.inspirationName || '',
           type: 'physical',
@@ -256,14 +261,15 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
           quantity: cartItem.amount,
           quantity_unit: "pcs",
           unit_price: price,
-          tax_rate: price*0.25,
+          tax_rate: price * 0.25,
           total_amount: cartItem.amount * price,
           total_discount_amount: 0,
-          total_tax_amount: cartItem.amount * price * 
+          total_tax_amount: cartItem.amount * price * taxProcentage
         })
         totPrice += price
       }
-      resolve([totPrice, []])
+      console.log("resolve prices", totPrice)
+      resolve([totPrice, klarnaItemsList])
     }
   )
   return promise
@@ -271,13 +277,16 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
 
 // /projectID?loc=sv
 export const RestGetKlarnaIFrame = async (req: any, result: any) => {
+  console.log("Get klarna iframe")
   // Create a klarna Iframe based on the cart provided
   // TODO: Make a function for getting a price for a project
   // TODO: Make automatic price calc on project update
-  const cartID = req.params.cartID
+  const cartID = req.params.cartID;
+  const locale = req.query.locale;
+  const currency = req.query.currency;
+  const purchaseCountry = req.query.country;
 
-  const locale = req.query.locale
-  const currency = req.query.currency
+
   const [totPrice, purchasedItems] =
     await getPriceAndItemsFromCartIDAndLocalization(cartID, currency)
 
@@ -288,7 +297,7 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   }
   // TODO: Make the purchase country and currency automatic, SEK for now
   const data = JSON.stringify({
-    purchase_country: 'SE',
+    purchase_country: purchaseCountry,
     purchase_currency: currency,
     locale: locale,
     order_amount: totPrice,
@@ -315,6 +324,7 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
       'Content-Type': 'application/json;charset=UTF-8',
     },
   })
+  console.log("REs: ", res)
 
   return result.status(200).send({
     iframe: res.data.html_snippet,
@@ -343,7 +353,7 @@ export const getCartFromID = async (
       const snapshot: DocumentSnapshot = await db
         .doc(FIRESTORE_COLLECTION.USER_CART + '/' + cartID)
         .get()
-      const cartState: CartItemType[] = snapshot.data() as CartItemType[]
+      const cartState: CartItemType[] = Object.values((snapshot.data() as any).items) as CartItemType[]
       resolve(cartState)
     }
   )
