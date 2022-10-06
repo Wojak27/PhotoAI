@@ -194,6 +194,9 @@ export const RestCreateOrder = async (req: any, res: any) => {
 // /projectID?loc=sv
 export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   // Create a klarna Iframe based on the cart provided
+  // TODO: Make a "getProjectFromId" function
+  // TODO: Make a function for getting a price for a project
+  // TODO: Make automatic price calc on project update
   const cartID = req.params.cartID;
   const localization = req.query.loc_curr;
   const db = admin.firestore();

@@ -8,11 +8,11 @@ import Image from "next/image";
 
 // Local imports
 import { ListItem, Button } from '@artsifai'
-import { removeItemFromCart, placeOrder, fetchCartItems, calculateItemsPrices } from '@redux/reducers/cart.slice'
+import { removeItemFromCart } from '@redux/reducers/cart.slice'
 
 // Styles
 import styles from '@styles/Cart.module.scss'
-import { ROUTER_PATH } from '@constants/routes'
+import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import Link from 'next/link'
 import { FlexRow } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { ArtAngleRightIcon, ArtDuplicate, ArtEditIcon, ArtMinusIcon, ArtNavigateNextIcon, ArtPlusIcon, ArtTrashIcon } from '@components/artsifai_design/artsifai_icons'
@@ -20,7 +20,7 @@ import Div from '@components/layout'
 import { RemoveItem } from '@components/artsifai_design/buttons'
 import Adder from '@components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
-import axios from 'axios'
+import axios from '@functions/axios'
 
 const Cart: NextPage = () => {
   const cartItems = useSelector((state: any) => state.cart.items)
@@ -30,67 +30,29 @@ const Cart: NextPage = () => {
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [totalPrice, setTotalPrice] = useState(null)
 
-  useEffect(() => {
-    const initCart = async () => {
-      await calculateItemsPrices(cartItems)
-      const data = JSON.stringify({
-        "purchase_country": "SE",
-        "purchase_currency": "SEK",
-        "locale": "sv",
-        "order_amount": 50000,
-        "order_tax_amount": 4545,
-        "order_lines": [
-          {
-            "type": "physical",
-            "reference": "19-402-USA",
-            "name": "Red T-Shirt",
-            "quantity": 5,
-            "quantity_unit": "pcs",
-            "unit_price": 10000,
-            "tax_rate": 1000,
-            "total_amount": 50000,
-            "total_discount_amount": 0,
-            "total_tax_amount": 4545
-          }
-        ],
-        "merchant_urls": {
-          "terms": "https://www.example.com/terms.html",
-          "checkout": "https://www.example.com/checkout.html",
-          "confirmation": "https://www.example.com/confirmation.html",
-          "push": "https://www.example.com/api/push"
-        }
-      })
-      axios({
-        method: "post",
-        url: "/orders",
-        data: data,
-        auth: {
-          username: "PK52042_b380d3113f27",
-          password: "whRNqi9PGht08Zti"
-        },
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8'
-        }
-      }).then((res: any) => {
-        var checkoutContainer = document.getElementById('my-checkout-container')
-        if (!checkoutContainer) return
-
-        // @ts-ignore
-        const innerHTML = res.data.html_snippet
-        checkoutContainer.innerHTML = innerHTML.replace(/\\"/g, "\"").replace(/\\n/g, "");
-        var scriptsTags = checkoutContainer.getElementsByTagName('script')
-        for (var i = 0; i < scriptsTags.length; i++) {
-          var parentNode = scriptsTags[i].parentNode
-          if (!parentNode) return
-          var newScriptTag = document.createElement('script')
-          newScriptTag.type = 'text/javascript'
-          newScriptTag.text = scriptsTags[i].text
-          parentNode.removeChild(scriptsTags[i])
-          parentNode.appendChild(newScriptTag)
-        }
-      })
+  const initCart = async () => {
+    const klarna_response = await axios.get(BACKEND_PATH.GET_KLARNA_IFRAME)
+    var checkoutContainer = document.getElementById('my-checkout-container')
+    if (!checkoutContainer) return
+    // @ts-ignore
+    const innerHTML = klarna_response.data.iframe;
+    checkoutContainer.innerHTML = innerHTML.replace(/\\"/g, "\"").replace(/\\n/g, "");
+    var scriptsTags = checkoutContainer.getElementsByTagName('script')
+    for (var i = 0; i < scriptsTags.length; i++) {
+      var parentNode = scriptsTags[i].parentNode
+      if (!parentNode) return
+      var newScriptTag = document.createElement('script')
+      newScriptTag.type = 'text/javascript'
+      newScriptTag.text = scriptsTags[i].text
+      parentNode.removeChild(scriptsTags[i])
+      parentNode.appendChild(newScriptTag)
     }
+  }
+
+  useEffect(() => {
+    // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
+    // TODO: Fix the issues with the cart id creation
+    // TODO: Fix the state of the cart 
     initCart()
   }, [totalPrice])
 
