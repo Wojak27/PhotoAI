@@ -409,6 +409,32 @@ const updateLandingPageDraft = async (
   return promise
 }
 
+export const getProjectFromID = async (
+  projectID: string,
+  isUserProject: boolean,
+  isFinalInspiration: boolean = true
+): Promise<FirebaseStateType> => {
+  const promise = new Promise<FirebaseStateType>(
+    async (resolve: any, reject: any) => {
+      const url = isUserProject
+        ? FIRESTORE_COLLECTION.USER_PROJECTS
+        : // is not user project
+        isFinalInspiration
+        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+        : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+
+      const db = admin.firestore()
+      const snapshot: DocumentSnapshot = await db
+        .doc(url + '/' + projectID)
+        .get()
+      const firebaseState: FirebaseStateType =
+        snapshot.data() as FirebaseStateType
+      resolve(firebaseState)
+    }
+  )
+  return promise
+}
+
 export {
   deleteFilesFromStorage,
   deleteUserEditorSettings,
