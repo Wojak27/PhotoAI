@@ -16,7 +16,8 @@ export type FirebaseStateType = {
 export type CartItemType = {
     description: string,
     title: string,
-    image: string
+    image: string,
+    amount: number
 }
 
 export type CanvasSizeType = "medium" | "small" | "large"
@@ -263,11 +264,37 @@ export type StyleObjectType = {
     selectedCurrency?: CurrencyType
 }
 
-export type LocalizationType = "sv"
+
+export type LocalizationType = 'sv'
 
 export type LocalizationReducerType = {
-    localization: LocalizationType,
-    currency: CurrencyType
+  localization: LocalizationType
+  currency: CurrencyType
 }
+
+// type: 'physical',
+// reference: '19-402-USA',
+// name: 'Red T-Shirt',
+// quantity: 5,
+// quantity_unit: 'pcs',
+// unit_price: 10000,
+// tax_rate: 1000,
+// total_amount: 50000,
+// total_discount_amount: 0,
+// total_tax_amount: 4545,
+
+export type KlarnaItemsType = {
+  type: string
+  reference: string
+  name: string
+  quantity: number
+  quantity_unit: string
+  unit_price: number
+  tax_rate: number
+  total_amount: number
+  total_discount_amount: number
+  total_tax_amount: number
+}
+
 
 export type BackgroundRemovalStyleType = StyleObjectType & { active: boolean }

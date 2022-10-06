@@ -5,6 +5,9 @@ import {
   CartItemType,
   FirebaseStateType,
   FIREBASE_SIZE_MENU_TYPE,
+  KlarnaItemsType,
+  LocalizationReducerType,
+  LocalizationType,
 } from '../constants/types'
 import {
   deleteCart,
@@ -202,53 +205,83 @@ export const RestCreateOrder = async (req: any, res: any) => {
   })
 }
 
+export const getTaxProcentage = (purchaseCountry:string)=>{
+  switch(purchaseCountry){
+    case "SE":
+      return 0.25
+    default:
+      return 0.25
+  }
+}
+
+export const getPriceAndItemsFromCartIDAndLocalization = async (
+  cartID: string,
+  currency: string
+): Promise<[number, KlarnaItemsType[]]> => {
+  const promise = new Promise<[number, KlarnaItemsType[]]>(
+    async (resolve: any, reject: any) => {
+      const cartState = await getCartFromID(cartID)
+      if (!cartState) {
+        reject('No cart found')
+      }
+      let totPrice = 0
+      const klarnaItemsList: KlarnaItemsType[] = []
+      for (let i = 0; i < cartState.length; i++) {
+        const cartItem: CartItemType = cartState[i]
+        const projectID = cartItem.description
+        const firebaseState: FirebaseStateType = await getProjectFromID(
+          projectID,
+          true
+        )
+
+        const size: FIREBASE_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
+        let price = (size && size.options[size.selected]?.price) || 0
+        // @ts-ignore
+        const selectedStyle: StyleObjectType =
+          firebaseState.style?.options[firebaseState.style.selected]
+
+        const bgrmStyle: BackgroundRemovalStyleType =
+          firebaseState.background?.options.deeplab!
+
+        if (selectedStyle?.currencies) {
+          price += selectedStyle.currencies[currency]
+        }
+        if (bgrmStyle.active && bgrmStyle.currencies) {
+          price += bgrmStyle.currencies![currency]
+        }
+        klarnaItemsList.push({
+          name: firebaseState.inspirationName || '',
+          type: 'physical',
+          reference: projectID,
+          quantity: cartItem.amount,
+          quantity_unit: "pcs",
+          unit_price: price,
+          tax_rate: price*0.25,
+          total_amount: cartItem.amount * price,
+          total_discount_amount: 0,
+          total_tax_amount: cartItem.amount * price * 
+        })
+        totPrice += price
+      }
+      resolve([totPrice, []])
+    }
+  )
+  return promise
+}
+
 // /projectID?loc=sv
 export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   // Create a klarna Iframe based on the cart provided
-  // TODO: Make a "getProjectFromId" function
   // TODO: Make a function for getting a price for a project
   // TODO: Make automatic price calc on project update
   const cartID = req.params.cartID
-  const localization = req.query.loc_curr
-  // Get the cart from cartID
-  const cartState = await getCartFromID(cartID)
 
-  if (!cartState) {
-    return result.status(200).send({
-      error: 'Cart not found',
-    })
-  }
-  let price = 0
-  for (let i = 0; i < cartState.length; i++) {
-    const cart: CartItemType = cartState[i]
-    const projectID = cart.description
-    const firebaseState: FirebaseStateType = await getProjectFromID(
-      projectID,
-      true
-    )
+  const locale = req.query.locale
+  const currency = req.query.currency
+  const [totPrice, purchasedItems] =
+    await getPriceAndItemsFromCartIDAndLocalization(cartID, currency)
 
-    const size: FIREBASE_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
-    let price = (size && size.options[size.selected]?.price) || 0
-    // @ts-ignore
-    const selectedStyle: StyleObjectType =
-      firebaseState.style?.options[firebaseState.style.selected]
-
-    const bgrmStyle: BackgroundRemovalStyleType =
-      firebaseState.background?.options.deeplab!
-
-    if (selectedStyle?.currencies) {
-      price += selectedStyle.currencies[localization.currency]
-    }
-    if (bgrmStyle.active && bgrmStyle.currencies) {
-      price += bgrmStyle.currencies![localization.currency]
-    }
-    if (price === 0) {
-      return result.status(200).send({
-        error: 'price was 0',
-      })
-    }
-  }
-  if (price === 0) {
+  if (totPrice === 0) {
     return result.status(200).send({
       error: 'Price was 0',
     })
@@ -256,24 +289,11 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   // TODO: Make the purchase country and currency automatic, SEK for now
   const data = JSON.stringify({
     purchase_country: 'SE',
-    purchase_currency: 'SEK',
-    locale: 'sv',
-    order_amount: 50000,
-    order_tax_amount: 4545,
-    order_lines: [
-      {
-        type: 'physical',
-        reference: '19-402-USA',
-        name: 'Red T-Shirt',
-        quantity: 5,
-        quantity_unit: 'pcs',
-        unit_price: 10000,
-        tax_rate: 1000,
-        total_amount: 50000,
-        total_discount_amount: 0,
-        total_tax_amount: 4545,
-      },
-    ],
+    purchase_currency: currency,
+    locale: locale,
+    order_amount: totPrice,
+    order_tax_amount: 4545, // ??????
+    order_lines: purchasedItems,
     merchant_urls: {
       terms: 'https://www.example.com/terms.html',
       checkout: 'https://www.example.com/checkout.html',
@@ -286,6 +306,7 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
     url: 'https://api.playground.klarna.com/checkout/v3/orders',
     data: data,
     auth: {
+      // TODO: This should be an env variable
       username: 'PK52042_b380d3113f27',
       password: 'whRNqi9PGht08Zti',
     },
