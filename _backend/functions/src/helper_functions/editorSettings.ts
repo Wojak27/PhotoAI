@@ -7,7 +7,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { deleteProjectFromID } from './projects'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { FirebaseStateType } from '../constants/types'
+import { DB_ProjectStateType } from '../constants/types'
 
 const deleteUserEditorSettings = async (
   collectionEditorSettings: string,
@@ -57,9 +57,9 @@ const cloneEditorSettings = async (
         reject('No data found given project ID')
       }
 
-      const editorSettings: FirebaseStateType =
-        editorSettingsSnapshot.data() as FirebaseStateType
-      const clonedEditorSettings: FirebaseStateType = {
+      const editorSettings: DB_ProjectStateType =
+        editorSettingsSnapshot.data() as DB_ProjectStateType
+      const clonedEditorSettings: DB_ProjectStateType = {
         ...editorSettings,
         last_modified: Date.now(),
       }
@@ -413,22 +413,22 @@ export const getProjectFromID = async (
   projectID: string,
   isUserProject: boolean,
   isFinalInspiration: boolean = true
-): Promise<FirebaseStateType> => {
-  const promise = new Promise<FirebaseStateType>(
+): Promise<DB_ProjectStateType> => {
+  const promise = new Promise<DB_ProjectStateType>(
     async (resolve: any, reject: any) => {
       const url = isUserProject
         ? FIRESTORE_COLLECTION.USER_PROJECTS
         : // is not user project
         isFinalInspiration
-        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
-        : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+          ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+          : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
 
       const db = admin.firestore()
       const snapshot: DocumentSnapshot = await db
         .doc(url + '/' + projectID)
         .get()
-      const firebaseState: FirebaseStateType =
-        snapshot.data() as FirebaseStateType
+      const firebaseState: DB_ProjectStateType =
+        snapshot.data() as DB_ProjectStateType
       resolve(firebaseState)
     }
   )

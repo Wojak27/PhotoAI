@@ -1,12 +1,13 @@
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 // import { getAuth, signInAnonymously } from "firebase/auth"
 import { default as ax } from 'axios';
+import axios from "axios";
 
 import axiosRetry from 'axios-retry';
 import { toast } from 'react-toastify';
 
 axiosRetry(ax, {
-    retries: 4, retryDelay: (retryCount) => {
+    retries: 0, retryDelay: (retryCount) => {
         console.log(`retry attempt: ${retryCount}`);
         return retryCount * 2000; // time interval between retries
     },
@@ -25,7 +26,7 @@ export type AxiosType = {
     CancelToken: any
 }
 
-const axios: AxiosType = {
+const axios_retry: AxiosType = {
     get: async (url: string, _headers?: any) => {
         console.log("get", url, _headers);
         const promise = new Promise(async (resolve: any, reject: any) => {
@@ -131,4 +132,5 @@ const axios: AxiosType = {
     CancelToken: ax.CancelToken
 }
 
-export default axios;
+export default axios_retry;
+export { axios }

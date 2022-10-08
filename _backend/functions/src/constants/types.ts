@@ -1,4 +1,4 @@
-export type FirebaseStateType = {
+export type DB_ProjectStateType = {
     last_modified?: number,
     dropdown?: FIREBASE_SIZE_MENU_TYPE | undefined
     imagePos?: FIREBASE_IMAGE_POSITION_TYPE | undefined
@@ -13,20 +13,23 @@ export type FirebaseStateType = {
     inspirationName?: string
 }
 
-export type CartItemType = {
-    projectID: string,
+export type CartProductType = "project" | "frame"
+
+export type DB_CartItemType = {
+    product_id: string,
+    type: CartProductType,
     title: string,
     thumbnailURL: string,
     amount: number
 }
 
-export type CartObjectType = {
-    [key:string]:CartItemType
+export type DB_CartObjectType = {
+    [key: string]: DB_CartItemType
 }
 
-export type CartItemContainerType = CartItemType & {
-    currency:CurrenciesType,
-    price:number
+export type CartItemContainerType = DB_CartItemType & {
+    currency: CurrenciesType,
+    price: number
 }
 
 export type CanvasSizeType = "medium" | "small" | "large"
@@ -87,7 +90,7 @@ export type FIREBASE_FOREGROUND_COLOR_TYPE = {
 export type FIREBASE_FOREGROUND_TYPE = {
     icon: "FaMagic",
     options: {
-        [key: "color" | "none" | string]: StyleObjectType | FIREBASE_FOREGROUND_COLOR_TYPE
+        [key: "color" | "none" | string]: DB_StyleObjectType | FIREBASE_FOREGROUND_COLOR_TYPE
     },
     selected: string,
     type: "selection",
@@ -263,7 +266,7 @@ export type CurrenciesType = {
     [key: CurrencyType | string]: number
 }
 
-export type StyleObjectType = {
+export type DB_StyleObjectType = {
     styleID: string,
     styleName: string,
     styleImage?: string,
@@ -277,9 +280,9 @@ export type StyleObjectType = {
 export type LocalizationType = 'sv'
 
 export type LocalizationReducerType = {
-  localization: LocalizationType
-  currency: CurrencyType
-  purchaseCountry: "SE"
+    localization: LocalizationType
+    currency: CurrencyType
+    purchaseCountry: "SE"
 }
 
 // type: 'physical',
@@ -294,17 +297,17 @@ export type LocalizationReducerType = {
 // total_tax_amount: 4545,
 
 export type KlarnaItemsType = {
-  type: string
-  reference: string
-  name: string
-  quantity: number
-  quantity_unit: string
-  unit_price: number
-  tax_rate: number
-  total_amount: number
-  total_discount_amount: number
-  total_tax_amount: number
+    type: string
+    reference: string
+    name: string
+    quantity: number
+    quantity_unit: string
+    unit_price: number
+    tax_rate: number
+    total_amount: number
+    total_discount_amount: number
+    total_tax_amount: number
 }
 
 
-export type BackgroundRemovalStyleType = StyleObjectType & { active: boolean }
+export type BackgroundRemovalStyleType = DB_StyleObjectType & { active: boolean }

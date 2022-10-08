@@ -32,7 +32,7 @@ import {
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
-import { LocalizationReducerType, StyleObjectType } from '_backend/functions/src/constants/types'
+import { LocalizationReducerType, DB_StyleObjectType } from '_backend/functions/src/constants/types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 const { Option } = Select;
 
@@ -40,7 +40,7 @@ const { Step } = Steps
 const defaultSrc =
   'https://raw.githubusercontent.com/roadmanfong/react-cropper/master/example/img/child.jpg'
 function style_list() {
-  const [styleList, setStyleList] = useState<StyleObjectType[]>([])
+  const [styleList, setStyleList] = useState<DB_StyleObjectType[]>([])
   const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthHooksType =
     useFirestoreHooks()
   const [image, setImage] = useState(defaultSrc)
@@ -202,7 +202,7 @@ function style_list() {
     ]
   }
 
-  const saveStyleToFirebase = async (styleObject: StyleObjectType, update?: boolean): Promise<void> => {
+  const saveStyleToFirebase = async (styleObject: DB_StyleObjectType, update?: boolean): Promise<void> => {
     setIsLoading(true)
     setIsError(false)
     const formData = new FormData()
@@ -456,7 +456,7 @@ function style_list() {
     }
   }
 
-  const onDeleteStyle = async (styleObject: StyleObjectType) => {
+  const onDeleteStyle = async (styleObject: DB_StyleObjectType) => {
     setEditingStyleObject(null)
     try {
       await deleteStyle(styleObject.styleID)
@@ -507,7 +507,7 @@ function style_list() {
     onShowModal()
   }
   const onEditStyle = (id: string, name: string) => {
-    styleList?.forEach((item: StyleObjectType) => {
+    styleList?.forEach((item: DB_StyleObjectType) => {
       console.log("item: ", item, " id: ", id)
       if (item.styleID === id) {
         setEditingStyleObject(item)
@@ -603,13 +603,13 @@ function style_list() {
   }, [currentRow])
 
   const [editingStyleObject, setEditingStyleObject] =
-    useState<StyleObjectType | null>()
+    useState<DB_StyleObjectType | null>()
 
-  const onShowEditStyleModal = (styleObject: StyleObjectType) => {
+  const onShowEditStyleModal = (styleObject: DB_StyleObjectType) => {
     setEditingStyleObject(styleObject)
   }
 
-  const onUpdateStyle = (styleObject: StyleObjectType) => {
+  const onUpdateStyle = (styleObject: DB_StyleObjectType) => {
     saveStyleToFirebase(styleObject, true)
   }
 
@@ -637,7 +637,7 @@ function style_list() {
           }}
         >
           {styleList.length > 0 &&
-            styleList.map((style: StyleObjectType) => {
+            styleList.map((style: DB_StyleObjectType) => {
               return (
                 <div
                   style={{

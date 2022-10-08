@@ -9,6 +9,7 @@ import Image from 'next/image'
 // Local imports
 import { ListItem, Button } from '@artsifai'
 import {
+  getCartItems,
   getCartItemPropsFromID,
   removeItemFromCart,
 } from '@redux/reducers/cart.slice'
@@ -31,16 +32,16 @@ import Div from '@components/layout'
 import { RemoveItem } from '@components/artsifai_design/buttons'
 import Adder from '@components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
-  CartItemType,
+  DB_CartItemType,
   LocalizationReducerType,
 } from '@backend_types'
 
 const Cart: NextPage = () => {
-  const cartItems = useSelector((state: any) => state.cart.items)
+  const cartItems: DB_CartItemType[] = useSelector((state: RootReducerType) => state.cart.items)
   const cartCount = useSelector((state: any) => state.cart.count)
   const cartID = useSelector((state: RootReducerType) => state.cart.cartID)
   const localizationRedux: LocalizationReducerType = useSelector(
@@ -51,10 +52,10 @@ const Cart: NextPage = () => {
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [totalPrice, setTotalPrice] = useState(null)
 
-  const initCart = async () => {
-    const klarna_response = await axios.get(
+  const getKlarnaCheckout = async () => {
+    const klarna_response = await axios_retry.get(
       BACKEND_PATH.GET_KLARNA_IFRAME +
-        `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${localizationRedux.purchaseCountry}`
+      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${localizationRedux.purchaseCountry}`
     )
     var checkoutContainer = document.getElementById('my-checkout-container')
     if (!checkoutContainer) return
@@ -75,13 +76,18 @@ const Cart: NextPage = () => {
       parentNode.appendChild(newScriptTag)
     }
   }
+  // TODO: Will need to combine these two functions, not now though
+  useEffect(() => {
+    getCartItems()
+  }, [])
 
   useEffect(() => {
+    if (!cartItems) return
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    initCart()
-  }, [totalPrice])
+    getKlarnaCheckout()
+  }, [cartItems])
 
   const listData = []
   for (let i = 0; i < 23; i++) {
@@ -122,167 +128,176 @@ const Cart: NextPage = () => {
   }, [cartItems])
 
   return (
-    <div className={styles.container}>
-      <Div className={styles.cartContainer} show={cartItems?.length}>
-        <Div
-          show={cartItems?.length && cartItems.length !== 0}
-          className={styles.cartPageHeader}
-        >
-          <h4>Checkout</h4>
-        </Div>
+    <>
+      <Div className={styles.container} show={!!cartItems}>
+        <Div className={styles.cartContainer}>
+          <Div
+            className={styles.cartPageHeader}
+          >
+            <h4>Checkout</h4>
+          </Div>
 
-        {cartItems.length &&
-          cartItems.map((item: any, index: number) => {
-            return (
-              <ItemHolder
-                {...item}
-                index={index}
-                deleteItemModal={() => deleteItemModal(item.description)}
-                item={item}
-              />
-            )
-          })}
-      </Div>
-      <Modal
-        visible={showModal}
-        aria-labelledby="contained-modal-title-vcenter"
-        title={'Delete item'}
-        onCancel={handleCancel}
-        footer={
-          <FlexRow>
-            <Button onClick={handleCancel} type="secondary">
-              Close
-            </Button>
-            <Button onClick={handleDeleteItem} type="danger-light">
-              <ArtTrashIcon /> Delete
-            </Button>
-          </FlexRow>
-        }
-      >
-        <p>
-          Are you sure you want to delete this item? This action is not
-          reversible.
-          <br />
-          Your project will be lost forever.
-        </p>
-      </Modal>
-      <Div className={styles.cartContainer} show={!cartItems?.length}>
-        <h4>Your cart is empty</h4>
-        <span>
-          <Link href={ROUTER_PATH.HOME}>
-            <a>
+          {
+            !!cartItems &&
+            Object.values(cartItems).map((item: any, index: number) => {
+              return (
+                <ItemHolder
+                  {...item}
+                  index={index}
+                  deleteItemModal={() => deleteItemModal(item.description)}
+                  item={item}
+                />
+              )
+            })}
+        </Div>
+        <Modal
+          visible={showModal}
+          aria-labelledby="contained-modal-title-vcenter"
+          title={'Delete item'}
+          onCancel={handleCancel}
+          footer={
+            <FlexRow>
+              <Button onClick={handleCancel} type="secondary">
+                Close
+              </Button>
+              <Button onClick={handleDeleteItem} type="danger-light">
+                <ArtTrashIcon /> Delete
+              </Button>
+            </FlexRow>
+          }
+        >
+          <p>
+            Are you sure you want to delete this item? This action is not
+            reversible.
+            <br />
+            Your project will be lost forever.
+          </p>
+        </Modal>
+
+        <Div className={styles.cartTotalPriceContainer}>
+          <div className="flex flex-col">
+            <span className="text-xl">
+              <span>Total:</span>
               &nbsp;
-              <span>Back to home</span>
-            </a>
-          </Link>
-        </span>
+              <span className="font-semibold">150kr</span>
+            </span>
+          </div>
+        </Div>
+        <Div className={styles.cartTotalPriceContainer}>
+          <div id="my-checkout-container" style={{ width: '100%' }}></div>
+        </Div>
       </Div>
-      <Div className={styles.cartTotalPriceContainer} show={cartItems?.length}>
-        <div className="flex flex-col">
-          <span className="text-xl">
-            <span>Total:</span>
-            &nbsp;
-            <span className="font-semibold">150kr</span>
+      <Div className={styles.container} show={!cartItems}>
+        <div className={styles.cartContainer} style={{ height: "50vh" }}>
+          <h4>Your cart is empty</h4>
+          <span>
+            <Link href={ROUTER_PATH.HOME}>
+              <a>
+                &nbsp;
+                <span>Back to home</span>
+              </a>
+            </Link>
           </span>
         </div>
       </Div>
-      <Div className={styles.cartTotalPriceContainer} show={cartItems?.length}>
-        <div id="my-checkout-container" style={{ width: '100%' }}></div>
-      </Div>
-    </div>
+    </>
   )
 }
 
 const ItemHolder: FC<
-  { index: number; deleteItemModal: any; item: any } & CartItemContainerType
+  { index: number; deleteItemModal: any; item: any } & DB_CartItemType
 > = ({
-  projectID,
+  product_id: projectID,
   amount,
+  title,
+  type,
   deleteItemModal,
   item,
   index,
   thumbnailURL,
-  price,
-  currency,
 }) => {
-  const router = useRouter()
+    const router = useRouter()
+    console.log("Thumb:", thumbnailURL);
 
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const [itemProps, setItemProps] = useState<CartItemType | null>(null)
+    const isDesktop = useMediaQuery('(min-width: 768px)')
+    const currency = useSelector((state: RootReducerType) => state.localization.currency)
+    const price = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
 
-  return (
-    <>
-      <Div key={index} className={styles.cartItemContainer} show={!!itemProps}>
-        <div className={styles.image}>
-          <Image
-            src={thumbnailURL}
-            objectFit="contain"
-            alt={itemProps!.title}
-            height={500}
-            width={500}
-          />
-        </div>
-        <div className={styles.content}>
-          <div className={styles.contentHeader}>
-            <h4>{itemProps!.title}</h4>
-            <RemoveItem
-              onClick={() => deleteItemModal(item)}
-              show={isDesktop}
-            />
+    return (
+      <>
+        <Div key={index} className={styles.cartItemContainer}>
+          <div className={styles.image}>
+            {
+              thumbnailURL &&
+              <Image
+                src={thumbnailURL}
+                objectFit="contain"
+                alt={title}
+                height={500}
+                width={500}
+              />
+            }
           </div>
-          <div className={styles.description}>
-            <div className={styles.imageSizeContainer}>
-              <div
-                className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
-                style={{
-                  gap: '10px',
-                }}
-              >
-                <div className="flex w-full justify-center md:justify-start">
-                  <b>Size: </b>
-                  <span> &nbsp; 30 x 40 cm</span>
+          <div className={styles.content}>
+            <div className={styles.contentHeader}>
+              <h4>{title}</h4>
+              <RemoveItem
+                onClick={() => deleteItemModal(item)}
+                show={isDesktop}
+              />
+            </div>
+            <div className={styles.description}>
+              <div className={styles.imageSizeContainer}>
+                <div
+                  className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
+                  style={{
+                    gap: '10px',
+                  }}
+                >
+                  <div className="flex w-full justify-center md:justify-start">
+                    <b>Size: </b>
+                    <span> &nbsp; 30 x 40 cm</span>
+                  </div>
+                  <div className="flex w-full justify-center md:justify-start">
+                    Amount:&nbsp; <Adder />
+                  </div>
                 </div>
-                <div className="flex w-full justify-center md:justify-start">
-                  Amount:&nbsp; <Adder />
+                <div className="flex flex-col  md:w-4/12 w-full items-center">
+                  <Button
+                    type="secondary"
+                    style={{ width: '400px', maxWidth: '100%' }}
+                    onClick={() => router.push('edit/projectID=' + projectID)}
+                  >
+                    <ArtEditIcon /> &nbsp; Edit
+                  </Button>
+                  <Button
+                    type="secondary"
+                    style={{ width: '400px', maxWidth: '100%' }}
+                    onClick={() => router.push('edit/projectID=' + projectID)}
+                  >
+                    <ArtDuplicate /> &nbsp; Duplicate
+                  </Button>
+                  <Button
+                    type="danger-light"
+                    style={{ width: '400px', maxWidth: '100%' }}
+                    show={!isDesktop}
+                    onClick={() => router.push('edit/projectID=' + projectID)}
+                  >
+                    <ArtTrashIcon /> &nbsp; Remove from cart
+                  </Button>
                 </div>
-              </div>
-              <div className="flex flex-col  md:w-4/12 w-full items-center">
-                <Button
-                  type="secondary"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtEditIcon /> &nbsp; Edit
-                </Button>
-                <Button
-                  type="secondary"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtDuplicate /> &nbsp; Duplicate
-                </Button>
-                <Button
-                  type="danger-light"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  show={!isDesktop}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtTrashIcon /> &nbsp; Remove from cart
-                </Button>
-              </div>
-              <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
-                <span>
-                  {price}
-                  {currency}
-                </span>
+                <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
+                  <span>
+                    {price || "Not set"}
+                    {currency}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </Div>
-      <Div show={!itemProps}>Item loading</Div>
-    </>
-  )
-}
+        </Div>
+      </>
+    )
+  }
 
 export default Cart

@@ -46,11 +46,11 @@ import { Modal } from 'antd'
 import { Button } from '@components/artsifai_design/buttons'
 import { ADMIN_PATHS } from '@constants/admin'
 import { Spinner } from 'react-bootstrap'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { CurrenciesType, FirebaseStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
+import { CurrenciesType, DB_ProjectStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -287,7 +287,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
           clonedProjectID: string
         }
       }
-    } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
+    } = await axios_retry.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
     if (new_inspiration.data) {
       router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }
@@ -305,7 +305,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         : undefined,
   }
   const projectID = useSelector((state: any) => state.editor.editorState.projectID)
-  const firebaseState: FirebaseStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  const firebaseState: DB_ProjectStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const originalImage = firebaseState.style?.options.none?.value
 
   const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
@@ -460,7 +460,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
 const CreateInspirationButton: FC<{
   seePreview: any
 }> = ({ seePreview }) => {
-  const firebaseState: FirebaseStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const firebaseState: DB_ProjectStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
   const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <>

@@ -18,7 +18,7 @@ import {
   EditorPageStateType,
   SessionType,
 } from '@redux/types'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import ax from 'axios'
 import { toast } from 'react-toastify'
 import { loadImage } from '@functions/functions'
@@ -31,14 +31,14 @@ import {
 } from '@/types/componentTypes'
 import {
   BackgroundRemovalStyleType,
-  CartItemType,
-  CartObjectType,
+  DB_CartItemType,
+  DB_CartObjectType,
   CurrencyType,
-  FirebaseStateType,
+  DB_ProjectStateType,
   FIREBASE_FOREGROUND_TYPE,
   FIREBASE_SIZE_MENU_TYPE,
   LocalizationReducerType,
-  StyleObjectType,
+  DB_StyleObjectType,
 } from '_backend/functions/src/constants/types'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
@@ -80,7 +80,7 @@ export const onDragElement = (
   const getState: any = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  const firebaseState: FirebaseStateType =
+  const firebaseState: DB_ProjectStateType =
     getState().editor.editorState.FIREBASE_STATE
   if (!firebaseState) return
   const onTouchStartEvent = (e: any) => {
@@ -90,7 +90,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => {}
+    elmnt.onmousedown = () => { }
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -320,7 +320,7 @@ export const onSaveUserStateToFirebase = async (
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
 
-    axios
+    axios_retry
       .post(url, formData, headers)
       .then((res: any) => {
         console.log('saveUserStateToFirebase', res)
@@ -409,8 +409,8 @@ export type EditorInitAction =
   | 'inspiration_init_new'
   | 'inspiration_load'
   | {
-      error: string
-    }
+    error: string
+  }
 
 export const onReturnEditorEditorAction = ({
   mode,
@@ -487,8 +487,8 @@ export const onDropdownChange = (key: any, indexc: any, e?: any) => {
 
 export const initEditorSettings = (
   projectOrInspirationID: string | boolean,
-  firebaseState: FirebaseStateType,
-  inpirationFirebaseState: FirebaseStateType,
+  firebaseState: DB_ProjectStateType,
+  inpirationFirebaseState: DB_ProjectStateType,
   modalHooks: ModalHooksType
 ) => {
   console.log('Init editor settings')
@@ -516,12 +516,12 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
   formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
   const url =
     ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
-  axios
+  axios_retry
     .post(url, formData)
     .then((res: any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
-    .catch((err: any) => {})
+    .catch((err: any) => { })
 }
 
 export const onHandleProjectFromInpirationCreation = async (
@@ -537,7 +537,7 @@ export const onHandleProjectFromInpirationCreation = async (
         clonedProjectID: string
       }
     }
-  } = await axios.post(
+  } = await axios_retry.post(
     BACKEND_PATH.CLONE_PROJECT_FROM_ID + '/' + projectID,
     formData
   )
@@ -577,7 +577,7 @@ export const onSaveImageToFirebaseStorage = async (
   formData.append('image', file, file.name)
   formData.append('projectID', id)
   formData.append('params', JSON.stringify({ mode: mode }))
-  return axios
+  return axios_retry
     .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
       'Content-Type': 'multipart/form-data',
       Accept: '*/*',
@@ -601,15 +601,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => {}
+export const onActivateDrawing = () => { }
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => {}
+export const onStartDrawing = (e: any) => { }
 
 // Function for ending the drawing
-export const onEndDrawing = () => {}
+export const onEndDrawing = () => { }
 
-export const onDraw = (e: any) => {}
+export const onDraw = (e: any) => { }
 
 export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
@@ -651,42 +651,42 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
 }
 
 export const onHandleInspirationChange =
-  (prevState: FirebaseStateType, inspirationState: FirebaseStateType) =>
-  async (dispatch: any) => {
-    const getState = store.getState
-    const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
-    if (!oldFirebaseState) return
-    // setIsLoading(true)
-    const s = { ...prevState }
-    console.log(
-      'Before changed, next state',
-      s,
-      'inspirationState',
-      inspirationState,
-      'prevState',
-      prevState,
-      'FIREBASE:',
-      getState().editor.editorState.FIREBASE_STATE
-    )
-    _.merge(s, inspirationState)
-    if (!s.background || !oldFirebaseState.background) return
-    s.background.options.deeplab.value =
-      oldFirebaseState.background.options.deeplab.value
-    s.background.options.svgurl.value =
-      oldFirebaseState.background.options.svgurl.value
-    s.background.options.deeplab.active = inspirationState.background!.options
-      .deeplab.active
-      ? true
-      : false
-    dispatch({
-      type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES,
-      payload: {
-        mergedProjectState: s,
-        originalFirabaseState: inspirationState,
-      },
-    })
-    dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
-  }
+  (prevState: DB_ProjectStateType, inspirationState: DB_ProjectStateType) =>
+    async (dispatch: any) => {
+      const getState = store.getState
+      const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
+      if (!oldFirebaseState) return
+      // setIsLoading(true)
+      const s = { ...prevState }
+      console.log(
+        'Before changed, next state',
+        s,
+        'inspirationState',
+        inspirationState,
+        'prevState',
+        prevState,
+        'FIREBASE:',
+        getState().editor.editorState.FIREBASE_STATE
+      )
+      _.merge(s, inspirationState)
+      if (!s.background || !oldFirebaseState.background) return
+      s.background.options.deeplab.value =
+        oldFirebaseState.background.options.deeplab.value
+      s.background.options.svgurl.value =
+        oldFirebaseState.background.options.svgurl.value
+      s.background.options.deeplab.active = inspirationState.background!.options
+        .deeplab.active
+        ? true
+        : false
+      dispatch({
+        type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES,
+        payload: {
+          mergedProjectState: s,
+          originalFirabaseState: inspirationState,
+        },
+      })
+      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
+    }
 
 export const onGetServerSideContent = async (
   key: string,
@@ -746,7 +746,7 @@ export const onGetServerSideContent = async (
     params['mode'] = mode
     formData.append('params', JSON.stringify(params))
     let response: any = null
-    const source: any = axios.CancelToken.source()
+    const source: any = axios_retry.CancelToken.source()
 
     setTimeout(() => {
       if (response === null) {
@@ -754,7 +754,7 @@ export const onGetServerSideContent = async (
       }
     }, 300 * 1000) // connection timeout here in ms (5 seconds)
 
-    response = axios
+    response = axios_retry
       .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
         cancelToken: source.token,
         timeout: 300 * 1000,
@@ -826,15 +826,15 @@ export const notifyProcessingError = () =>
   })
 
 export const recalculateProjectPrice = () => {
-  const firebaseState: FirebaseStateType = store.getState().editor.editorState
-    .FIREBASE_STATE as FirebaseStateType
+  const firebaseState: DB_ProjectStateType = store.getState().editor.editorState
+    .FIREBASE_STATE as DB_ProjectStateType
   const dispatch = store.dispatch
   const localization: LocalizationReducerType = store.getState().localization
   const size: FIREBASE_SIZE_MENU_TYPE | undefined =
     store.getState().editor.editorState.FIREBASE_STATE?.dropdown
   let price = (size && size.options[size.selected]?.price) || 0
   // @ts-ignore
-  const selectedStyle: StyleObjectType =
+  const selectedStyle: DB_StyleObjectType =
     firebaseState.style?.options[firebaseState.style.selected]
   const bgrmStyle: BackgroundRemovalStyleType =
     firebaseState.background?.options.deeplab!
@@ -873,10 +873,6 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   }
   recalculateProjectPrice()
   setIsLoading(false)
-  // await onSaveUserStateToFirebase(
-  //   editorState.projectID,
-  //   editorState.FIREBASE_STATE
-  // )
 }
 
 export const onRequiredChanged = async (
@@ -936,13 +932,13 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
     false
   )
 
-  axios
+  axios_retry
     .get(
       BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-        '/' +
-        editorState.projectID +
-        '?aspectRatio=' +
-        canvasAspectRatio
+      '/' +
+      editorState.projectID +
+      '?aspectRatio=' +
+      canvasAspectRatio
     )
     .then((res: any) => {
       console.log('cart items:', cart)
@@ -966,7 +962,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
       )
     })
   if (data) {
-    onAddToCart(data.email)
+    onAddProjectToCart(data.email)
   }
 }
 
@@ -981,7 +977,7 @@ export const onDeleteCurrentProject = async (callback?: any) => {
     console.log('inspirationState: ', inspirationState)
     dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
 
-    const inspirationFirebaseState: FirebaseStateType =
+    const inspirationFirebaseState: DB_ProjectStateType =
       editorState.ORIGINAL_FIREBASE_STATE!
     const init = async () => {
       initEditorSettings(
@@ -1033,7 +1029,7 @@ export const onShowInspirationModal = async (
   if (isFinalInspiration) {
     url += '&final=true'
   }
-  axios.get(url).then((res: any) => {
+  axios_retry.get(url).then((res: any) => {
     onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
     onSaveUserStateToFirebase(
       editorState.projectID,
@@ -1063,7 +1059,7 @@ export const onCreateProjectId = async (): Promise<string> => {
       ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
       : BACKEND_PATH.CREATE_PROJECT_ID
 
-    axios.get(url).then((res: any) => {
+    axios_retry.get(url).then((res: any) => {
       const id = res.data.id
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
       if (isInspirationCreator) {
@@ -1095,7 +1091,7 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
   }
 }
 
-export const onAddToCart = async (email?: string) => {
+export const onAddProjectToCart = async (email?: string) => {
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
   await onSaveUserStateToFirebase(
@@ -1106,31 +1102,32 @@ export const onAddToCart = async (email?: string) => {
   if (email) {
     let formData = new FormData()
     formData.append('email', email)
-    await axios.post(BACKEND_PATH.SET_REMINDER, formData)
+    await axios_retry.post(BACKEND_PATH.SET_REMINDER, formData)
   }
   const dispatch = store.dispatch
   // dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
   const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
-  const items: CartObjectType = getState().cart.items
+  const items: DB_CartObjectType = getState().cart.items
   const cartItemsLen = Object.keys(items).length
   const id = editorState.projectID
   console.log('cartID', cartID, !cartID || (cartID && cartCount === 0))
   if (cartID) {
-    if (cartItemsLen === 1 && items[0].projectID === id) {
+    if (cartItemsLen === 1 && items[0].product_id === id) {
       return
-    } else if (cartItemsLen === 1 && items[0].projectID !== id) {
+    } else if (cartItemsLen === 1 && items[0].product_id !== id) {
       dispatch({ type: ACTIONS_CART.CLEAR_CART })
       addItemToCart(cartID, id)
     } else {
       addItemToCart(cartID, id)
     }
   } else {
-    let obj: CartObjectType = {}
+    let obj: DB_CartObjectType = {}
     if (typeof id === 'string') {
       obj = {
         [id]: {
-          projectID: id,
+          product_id: id,
+          type: "project",
           amount: 1,
           title: editorState.FIREBASE_STATE?.inspirationName || 'No Name',
           thumbnailURL: editorState.FIREBASE_STATE?.thumbnail || '',

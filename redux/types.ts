@@ -5,7 +5,7 @@ import {
 } from '@/types/componentTypes'
 import { User } from 'firebase/auth'
 import { CartItemType } from 'pages/checkout'
-import { CurrencyType, FirebaseStateType } from '_backend/functions/src/constants/types'
+import { CurrencyType, DB_ProjectStateType } from '_backend/functions/src/constants/types'
 
 export const ACTIONS_GDPR = {
   SET_ACCEPT: 'SET_ACCEPT',
@@ -131,7 +131,7 @@ export type OrderSettingsType = {
 export type EditorReducerStateType = {
   editorState: EditorStateType
   pageState: EditorPageStateType
-  editorPrintSettings: FirebaseStateType | null
+  editorPrintSettings: DB_ProjectStateType | null
   orderSettings: OrderSettingsType
 }
 

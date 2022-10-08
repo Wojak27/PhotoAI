@@ -8,7 +8,7 @@ import styles from '@styles/ArtsifaiDesign.module.scss'
 import stylesEditor from '@styles/Editor.module.scss'
 import { TextLoop } from 'react-text-loop-next'
 import {
-  onAddToCart,
+  onAddProjectToCart,
   onSaveUserStateToFirebase,
   onSubmit,
 } from '@redux/editor.thunk'
@@ -29,7 +29,7 @@ import {
 } from '@components/artsifai_design/artsifai_icons'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 
 export const AddToCartModal: FC<{
@@ -56,7 +56,7 @@ export const AddToCartModal: FC<{
 
   const onAddToCartClicked = () => {
     setAddedToCart(true)
-    onAddToCart()
+    onAddProjectToCart()
     setTimeout(() => {
       dispatch({
         type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
@@ -234,14 +234,14 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
     setLoading(true)
     console.log(data)
-    onAddToCart(data.email)
+    onAddProjectToCart(data.email)
     const formData = new FormData()
     if (projectID.includes("_bg") && !projectID.includes("_inspiration")) {
       // Already a user project, just save
       formData.append("authorEmail", data.email)
       formData.append("aspectRatio", aspectRatio.toString())
       formData.append("projectID", projectID)
-      axios.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
+      axios_retry.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
         onSaveSuccess()
       }).catch((error: any) => {
         onSaveFail(error)
@@ -251,7 +251,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Clone the inspiration into a project and update the settings
       const formData = new FormData()
       formData.append("editorSettings", editorState.FIREBASE_STATE as Blob)
-      axios.post(BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION + "/" + projectID, formData).then((res: any) => {
+      axios_retry.post(BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION + "/" + projectID, formData).then((res: any) => {
         onSaveSuccess();
       }).catch((error: any) => {
         onSaveFail(error)

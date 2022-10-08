@@ -1,13 +1,13 @@
 import { ACTIONS_CART, ACTIONS_GDPR, CartStateType } from '../types'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
 
 export type GDPRType = {
-    accepted: boolean | undefined
+  accepted: boolean | undefined
 }
 
-const initialState: GDPRType = { accepted:undefined }
+const initialState: GDPRType = { accepted: undefined }
 
 export default function gdprReducer(
   state = initialState,
@@ -17,13 +17,13 @@ export default function gdprReducer(
     case ACTIONS_GDPR.SET_ACCEPT:
       return {
         ...state,
-        accept:true
+        accept: true
       }
     case ACTIONS_GDPR.SET_DENY:
       return {
         ...state,
-        accept:false
-        
+        accept: false
+
       }
     default:
       return state
@@ -35,17 +35,17 @@ export const setAcceptGDPR = async () => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server, delete them from the cookie
   const dispatch = store.dispatch
-    dispatch({
-        type: ACTIONS_GDPR.SET_ACCEPT,
-    })
+  dispatch({
+    type: ACTIONS_GDPR.SET_ACCEPT,
+  })
 }
 
 export const setDenyGDPR = async () => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server, delete them from the cookie
   const dispatch = store.dispatch
-    dispatch({
-        type: ACTIONS_GDPR.SET_DENY,
-    })
+  dispatch({
+    type: ACTIONS_GDPR.SET_DENY,
+  })
 }
 

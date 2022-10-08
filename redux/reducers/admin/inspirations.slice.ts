@@ -1,7 +1,7 @@
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import store from '@redux/store'
-import axios from '@functions/axios'
+import axios_retry from '@functions/axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
 import { toast } from 'react-toastify'
 
@@ -140,7 +140,7 @@ export const saveGalleryDraft =
       const state = store.getState()
       const formData = new FormData()
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      await axios.post(ADMIN_BACKEND_PATH.SAVE_GALLERY_TEMPLATE, formData)
+      await axios_retry.post(ADMIN_BACKEND_PATH.SAVE_GALLERY_TEMPLATE, formData)
       resolve()
     })
     return promise
@@ -154,7 +154,7 @@ export const makeGalleryPublic =
       const state = store.getState()
       const formData = new FormData()
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      await axios.post(ADMIN_BACKEND_PATH.MAKE_GALLERY_PUBLIC, formData)
+      await axios_retry.post(ADMIN_BACKEND_PATH.MAKE_GALLERY_PUBLIC, formData)
       dispatch({
         type: ACTIONS_INSPIRATIONS.SET_GALLERY,
         payload: { gallery: state.inspirations.templateGallery },
@@ -168,7 +168,7 @@ export const makeGalleryPublic =
 export const deleteStyle = async (styleId: string) => {
 
   const promise = new Promise(async (resolve, reject) => {
-    await axios.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId).then(() => {
+    await axios_retry.delete(ADMIN_BACKEND_PATH.DELETE_STYLE + '/' + styleId).then(() => {
       resolve("Style deleted")
     })
       .catch((error: any) => {
@@ -180,7 +180,7 @@ export const deleteStyle = async (styleId: string) => {
 
 export const saveStyleName = async (styleId: string, styleName: string) => {
   const promise = new Promise(async (resolve, reject) => {
-    await axios.post(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }).then(() => {
+    await axios_retry.post(ADMIN_BACKEND_PATH.UPDATE_STYLE_NAME + '/' + styleId, { styleName }).then(() => {
       resolve("Style name updated")
     })
       .catch((error: any) => {
@@ -192,7 +192,7 @@ export const saveStyleName = async (styleId: string, styleName: string) => {
 
 export const deleteFinalInspiration = async (finalInspirationId: string) => {
   const promise = new Promise(async (resolve, reject) => {
-    await axios.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId).then(() => {
+    await axios_retry.delete(ADMIN_BACKEND_PATH.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId).then(() => {
       resolve("Final inspiration deleted")
     })
       .catch((error: any) => {

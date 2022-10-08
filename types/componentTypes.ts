@@ -1,4 +1,4 @@
-import { FirebaseStateType } from "_backend/functions/src/constants/types"
+import { DB_ProjectStateType } from "_backend/functions/src/constants/types"
 
 export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
 export type ModalHooksType = {
@@ -71,8 +71,8 @@ export type EditorStateType = {
   imageFile: File | undefined
   displayColorPicker: boolean | string
   originalImageFile: File | undefined
-  FIREBASE_STATE: FirebaseStateType | null
-  ORIGINAL_FIREBASE_STATE: FirebaseStateType | null
+  FIREBASE_STATE: DB_ProjectStateType | null
+  ORIGINAL_FIREBASE_STATE: DB_ProjectStateType | null
   canvasState: CanvasStateType
   drawingState: DrawingStateType
   callbacks: {

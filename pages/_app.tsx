@@ -14,7 +14,7 @@ import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
 import { GoogleAnalytics } from "nextjs-google-analytics";
 // Local imports
-import Layout from '@components/page_layout/page_layout'
+import PublicPageWrapper from '@components/page_layout/page_layout'
 import store, { persistor } from '@redux/store'
 
 // Styles
@@ -57,19 +57,17 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
             <ModalProvider>
               <DrawerProvider>
                 <NextIntlProvider messages={pageProps.messages}>
-                  <CookiesProvider>
-                    <NextNProgress />
-                    {Component.auth ? (
-                      <Auth>
-                        <Component {...pageProps} />
-                      </Auth>
-                    ) : (
-                      <Layout>
-                        <GoogleAnalytics trackPageViews />
-                        <Component {...pageProps} />
-                      </Layout>
-                    )}
-                  </CookiesProvider>
+                  <NextNProgress />
+                  {Component.auth ? (
+                    <Auth>
+                      <Component {...pageProps} />
+                    </Auth>
+                  ) : (
+                    <PublicPageWrapper>
+                      <GoogleAnalytics trackPageViews />
+                      <Component {...pageProps} />
+                    </PublicPageWrapper>
+                  )}
                 </NextIntlProvider>
               </DrawerProvider>
             </ModalProvider>

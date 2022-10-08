@@ -1,4 +1,4 @@
-import axios from '@functions/axios';
+import axios_retry from '@functions/axios';
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
 
 export function isTouchDevice() {
@@ -41,7 +41,7 @@ export function loadImage(URL: string, retries = 5): Promise<any> {
 
 export const helloWorld = async (): Promise<string> => {
   const promise = new Promise<string>(async (resolve: any, reject: any) => {
-    const res = await axios.get(BACKEND_PATH.HELLO_WORLD)
+    const res = await axios_retry.get(BACKEND_PATH.HELLO_WORLD)
     if (res) {
       resolve(res)
     }

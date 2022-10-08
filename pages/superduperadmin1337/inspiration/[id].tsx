@@ -14,7 +14,7 @@ import { useSession } from '@providers/auth_provider'
 import { useDispatch } from 'react-redux'
 import { useEffect } from "react"
 import { ACTIONS_EDITOR } from '@redux/types'
-import { BackgroundRemovalStyleType, FirebaseStateType, StyleObjectType } from '@backend_types'
+import { BackgroundRemovalStyleType, DB_ProjectStateType, DB_StyleObjectType } from '@backend_types'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -92,7 +92,7 @@ export async function getServerSideProps(
     }
   }
 
-  const firebaseEditorSettings: FirebaseStateType = docSnap.data() as any
+  const firebaseEditorSettings: DB_ProjectStateType = docSnap.data() as any
   let styleRef: any = null
 
   styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
@@ -102,11 +102,11 @@ export async function getServerSideProps(
       notFound: true,
     }
   }
-  let styles: StyleObjectType | any = {}
+  let styles: DB_StyleObjectType | any = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
-    const data: StyleObjectType = style.data() as StyleObjectType
+    const data: DB_StyleObjectType = style.data() as DB_StyleObjectType
     console.log("Current doc: ", data)
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = { ...data, value: firebaseEditorSettings?.background?.options.deeplab.value, active: firebaseEditorSettings?.background?.options.deeplab.active }

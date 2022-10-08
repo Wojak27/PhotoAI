@@ -9,7 +9,7 @@ import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { AddToCartModal, EmailReminderModal, ShareModal } from '@components/modals/userEditorModals'
-import { FirebaseStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_SVG_TYPE, StyleObjectType } from '_backend/functions/src/constants/types'
+import { DB_ProjectStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_SVG_TYPE, DB_StyleObjectType } from '_backend/functions/src/constants/types'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -205,9 +205,9 @@ export async function getStaticProps(
       notFound: true,
     }
   }
-  let editorSettings: FirebaseStateType = { ...(docSnap.data() as FirebaseStateType) }
+  let editorSettings: DB_ProjectStateType = { ...(docSnap.data() as DB_ProjectStateType) }
   const styles: {
-    [key: string]: StyleObjectType
+    [key: string]: DB_StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: any = {}
@@ -222,7 +222,7 @@ export async function getStaticProps(
 
   if (isInspiration) {
     editorSettings = {
-      ...(docSnap.data() as FirebaseStateType),
+      ...(docSnap.data() as DB_ProjectStateType),
       style: {
         ...docSnap.data().style,
         options: {

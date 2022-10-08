@@ -14,7 +14,7 @@ import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { GalleryItemType } from '@components/artsifai_design/gallery_components'
-import { FirebaseStateType } from '@backend_types'
+import { DB_ProjectStateType } from '@backend_types'
 
 function all_inspirations() {
 
@@ -90,7 +90,7 @@ export const PresentationGallery: React.FC<{
       const querySnapshot = await getDocs(q)
       querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
-        const data: FirebaseStateType = doc.data()
+        const data: DB_ProjectStateType = doc.data()
         setFirstRow((p: any) => [
           ...p,
           {

@@ -9,7 +9,7 @@ import {
 // Sendgrid Config
 import * as sgMail from "@sendgrid/mail";
 import { getDocumentFromCollection, setDocumentInCollection } from "../misc/firebase_db";
-import { FirebaseStateType } from "../constants/types";
+import { DB_ProjectStateType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
 
 // const API_KEY = functions.config().sendgrid.key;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
@@ -35,7 +35,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
         const recipient = fields.authorEmail;
         const aspectRatio = parseInt(fields.aspectRatio) || 1;
         const projectID = fields.projectID;
-        const projectObject: FirebaseStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS, projectID, db) as FirebaseStateType;
+        const projectObject: DB_ProjectStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS, projectID, db) as DB_ProjectStateType;
         let thumbnail = projectObject.thumbnail;
         if (!thumbnail) {
             const response = await renderScreenshotFromID(

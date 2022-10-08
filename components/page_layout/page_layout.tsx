@@ -9,7 +9,7 @@ import { fetchCartItems } from '@redux/reducers/cart.slice'
 import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 
-const Layout: React.FC<{ children: any }> = ({ children }) => {
+const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const cartID = useSelector((state: any) => state.cart.cartID)
   const router = useRouter()
   useEffect(() => {
@@ -34,4 +34,4 @@ const Layout: React.FC<{ children: any }> = ({ children }) => {
   )
 }
 
-export default Layout
+export default PublicPageWrapper
