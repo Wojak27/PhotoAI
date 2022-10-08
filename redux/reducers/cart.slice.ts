@@ -2,8 +2,11 @@ import { ACTIONS_CART, CartStateType } from '../types'
 import axios from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
-import { CartItemType } from 'pages/checkout'
-
+import {
+  CartItemContainerType,
+  CartItemType,
+  CartObjectType,
+} from '@backend_types'
 
 export default function cartReducer(
   state: CartStateType = { count: 0, items: [], cartID: '' },
@@ -69,18 +72,20 @@ export const fetchCartItems = async (cartID?: string) => {
     return
   }
 
-  let cartItems: CartItemType[] = []
+  let cartItems: CartObjectType = {}
   for (const key in response.data.items) {
     try {
-      const thumbnail = await axios.get(
-        BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL + '/' + key
+      const response = await axios.get(
+        BACKEND_PATH.GET_CART_ITEM_PROPS + '/' + key
       )
-      const newCartItem = {
-        description: key,
+      const itemProps: CartItemContainerType = response.data
+      const newCartItem: CartItemType = {
+        projectID: key,
         title: 'Your art',
-        image: thumbnail.data.thumbnail,
+        thumbnailURL: itemProps.thumbnailURL,
+        amount: 1,
       }
-      cartItems = [...cartItems, newCartItem]
+      cartItems = { ...cartItems, [key]: newCartItem }
     } catch (e) {
       console.log(e)
     }
@@ -142,6 +147,24 @@ export const placeOrder = async () => {
     data: { items: getState().cart },
   })
   // dispatch({ type: ACTION_CART.CLEAR_CART });
+}
+
+export const getCartItemPropsFromID = (
+  projectID: string
+): Promise<CartItemContainerType> => {
+  const promise = new Promise<CartItemContainerType>(
+    async (resolve: any, reject: any) => {
+      try {
+        const itemProps: CartItemContainerType = await axios.get(
+          BACKEND_PATH.GET_CART_ITEM_PROPS + `/${projectID}`
+        )
+        resolve(itemProps)
+      } catch (e: any) {
+        reject('Error occured while getting cart item props')
+      }
+    }
+  )
+  return promise
 }
 
 export const createCart = async (items: any): Promise<string> => {

@@ -57,7 +57,8 @@ export const BACKEND_PATH = {
   CLONE_PROJECT_FROM_ID: BACKEND_BASE_PATH + "/clone_project_from_id",
   GET_KLARNA_IFRAME: BACKEND_BASE_PATH + "/get_klarna_iframe",
   SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',
-  CREATE_USER_PROJECT_FROM_INSPIRATION: BACKEND_BASE_PATH + '/create_user_project_from_inspiration'
+  CREATE_USER_PROJECT_FROM_INSPIRATION: BACKEND_BASE_PATH + '/create_user_project_from_inspiration',
+  GET_CART_ITEM_PROPS: BACKEND_BASE_PATH + '/get_cart_item_props'
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

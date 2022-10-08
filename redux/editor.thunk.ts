@@ -29,10 +29,19 @@ import {
   ImageCallbacks,
   ModalHooksType,
 } from '@/types/componentTypes'
-import { BackgroundRemovalStyleType, CurrencyType, FirebaseStateType, FIREBASE_FOREGROUND_TYPE, FIREBASE_SIZE_MENU_TYPE, LocalizationReducerType, StyleObjectType } from "_backend/functions/src/constants/types"
+import {
+  BackgroundRemovalStyleType,
+  CartItemType,
+  CartObjectType,
+  CurrencyType,
+  FirebaseStateType,
+  FIREBASE_FOREGROUND_TYPE,
+  FIREBASE_SIZE_MENU_TYPE,
+  LocalizationReducerType,
+  StyleObjectType,
+} from '_backend/functions/src/constants/types'
 import { ModalProviderType } from '@providers/modal_provider'
 import store from '@redux/store'
-import { CartItemType } from 'pages/checkout'
 import { Auth } from 'firebase-admin/lib/auth/auth'
 import { User } from 'firebase/auth'
 import Router from 'next/router'
@@ -81,7 +90,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => { }
+    elmnt.onmousedown = () => {}
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -282,11 +291,19 @@ export const onSetLocalFirebaseState = (
     dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
   }
   if (props.sync) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator"))
+    onSaveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      !Router.asPath.includes('inspiration_creator')
+    )
   }
 }
 
-export const onSaveUserStateToFirebase = async (id: any, state: any, isFinal: boolean) => {
+export const onSaveUserStateToFirebase = async (
+  id: any,
+  state: any,
+  isFinal: boolean
+) => {
   const promise = new Promise(async (resolve, reject) => {
     const getState: Function = store.getState
     const mode = getState().editor.pageState.mode
@@ -294,8 +311,8 @@ export const onSaveUserStateToFirebase = async (id: any, state: any, isFinal: bo
     const formData = new FormData()
     formData.append('editorSettings', JSON.stringify(state))
     if (isFinal === true) {
-      console.log("Make final inspiration")
-      formData.append('isFinalInspiration', "true")
+      console.log('Make final inspiration')
+      formData.append('isFinalInspiration', 'true')
     }
     const url =
       mode === EDITOR_MODES.INSPIRATION_CREATOR
@@ -329,14 +346,14 @@ export const getOrigImageFromID = async (projectID: string) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState = getState().editor.editorState
-  console.log("before Got image file")
+  console.log('before Got image file')
   const origImageFileResponse = await fetch(
     editorState.FIREBASE_STATE['style'].options['none']?.value
   )
-  console.log(" right after Got image file")
+  console.log(' right after Got image file')
   // here image is url/location of image
   if (!origImageFileResponse.blob) return
-  console.log("Got image file")
+  console.log('Got image file')
   const blob = await origImageFileResponse.blob()
   const file = new File([blob], 'image.jpg', { type: blob.type })
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: file })
@@ -358,7 +375,11 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     value: true,
   })
   if (save) {
-    onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator"))
+    onSaveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      !Router.asPath.includes('inspiration_creator')
+    )
   }
 }
 
@@ -386,9 +407,10 @@ export type EditorInitAction =
   | 'bg_inspiration_change'
   | 'bg_load'
   | 'inspiration_init_new'
-  | 'inspiration_load' | {
-    error: string
-  }
+  | 'inspiration_load'
+  | {
+      error: string
+    }
 
 export const onReturnEditorEditorAction = ({
   mode,
@@ -399,43 +421,55 @@ export const onReturnEditorEditorAction = ({
   projectOrInspirationID?: string | boolean
   session?: User | null
 }): EditorInitAction => {
-  console.log("Get editor init action: ", mode, projectOrInspirationID, session)
+  console.log('Get editor init action: ', mode, projectOrInspirationID, session)
   if (!projectOrInspirationID) {
-    if (mode !== "inspiration_creator") return {
-      error: "no projectID or inspiration_creator mode"
-    } // no project id and is not inspiration creator (most likely 404 was already returned)
-    if (!session) return {
-      error: "Session nor projectID or inspirationID found for mode inspiration_creator "
-    }  // no project id was given and there is no session abort
+    if (mode !== 'inspiration_creator')
+      return {
+        error: 'no projectID or inspiration_creator mode',
+      } // no project id and is not inspiration creator (most likely 404 was already returned)
+    if (!session)
+      return {
+        error:
+          'Session nor projectID or inspirationID found for mode inspiration_creator ',
+      } // no project id was given and there is no session abort
     return 'inspiration_init_new' // no project id, but is session, new inspiration creator editor
   }
   // projectOrInspiration id exists
   projectOrInspirationID = projectOrInspirationID as string
-  if (!projectOrInspirationID.includes("_bg") && !projectOrInspirationID.includes("_inspiration")) return {
-    error: "Wrong id format for ID: " + projectOrInspirationID
-  }  // wrong ID format, abort
-  const hasPathInspiration: boolean = projectOrInspirationID.includes("inspiration")
+  if (
+    !projectOrInspirationID.includes('_bg') &&
+    !projectOrInspirationID.includes('_inspiration')
+  )
+    return {
+      error: 'Wrong id format for ID: ' + projectOrInspirationID,
+    } // wrong ID format, abort
+  const hasPathInspiration: boolean =
+    projectOrInspirationID.includes('inspiration')
   if (hasPathInspiration) {
     // path includes inspiration
-    if (mode === "inspiration_template") return "bg_inspiration_change" // inspiration in path and mode inspiration_template, change inspiration
-    if (mode === "inspiration_creator") {
-      if (!session) return {
-        error: "Session not found for inspiration creator mode: " + projectOrInspirationID
-      } // session not found, abort
-      return "inspiration_load" // inspiration in path and inspiration_creator mode, load inspiration
+    if (mode === 'inspiration_template') return 'bg_inspiration_change' // inspiration in path and mode inspiration_template, change inspiration
+    if (mode === 'inspiration_creator') {
+      if (!session)
+        return {
+          error:
+            'Session not found for inspiration creator mode: ' +
+            projectOrInspirationID,
+        } // session not found, abort
+      return 'inspiration_load' // inspiration in path and inspiration_creator mode, load inspiration
     }
     // path includes inspiration and mode is bg (or undefined), not possible, abort
     return {
-      error: "wrong mode for inspirationID: " + projectOrInspirationID
+      error: 'wrong mode for inspirationID: ' + projectOrInspirationID,
     }
   }
   // path includes bg
-  if (mode === "inspiration_creator") return {
-    error: "inspiration_creator mode with _bg path"
-  } // not possible, return abort
-  if (mode === "bg") return "bg_load"
+  if (mode === 'inspiration_creator')
+    return {
+      error: 'inspiration_creator mode with _bg path',
+    } // not possible, return abort
+  if (mode === 'bg') return 'bg_load'
   return {
-    error: "Could not find an option to load editor"
+    error: 'Could not find an option to load editor',
   }
 }
 
@@ -455,15 +489,17 @@ export const initEditorSettings = (
   projectOrInspirationID: string | boolean,
   firebaseState: FirebaseStateType,
   inpirationFirebaseState: FirebaseStateType,
-  modalHooks: ModalHooksType,
+  modalHooks: ModalHooksType
 ) => {
-  console.log("Init editor settings")
+  console.log('Init editor settings')
   const dispatch = store.dispatch
   dispatch({
     type: ACTIONS_EDITOR.INIT_EDITOR,
     payload: {
       fromCookie: projectOrInspirationID,
-      isInspiration: projectOrInspirationID ? (projectOrInspirationID as string).includes("_inspiration") : false,
+      isInspiration: projectOrInspirationID
+        ? (projectOrInspirationID as string).includes('_inspiration')
+        : false,
       inpirationFirebaseState: inpirationFirebaseState,
       firebaseState: firebaseState,
       modalHooks: modalHooks,
@@ -485,27 +521,40 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
     .then((res: any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
-    .catch((err: any) => {
-    })
+    .catch((err: any) => {})
 }
 
-export const onHandleProjectFromInpirationCreation = async (projectID: string) => {
+export const onHandleProjectFromInpirationCreation = async (
+  projectID: string
+) => {
   let formData: FormData | undefined = new FormData()
   const dispatch = store.dispatch
-  formData.append("fromFinalInspiration", "true")
-  formData.append("finalToUserProject", "true")
+  formData.append('fromFinalInspiration', 'true')
+  formData.append('finalToUserProject', 'true')
   const new_inspiration: {
     data: {
       clonedProjectID: {
         clonedProjectID: string
       }
     }
-  } = await axios.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
-  dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID, payload: { new_projectID: new_inspiration.data.clonedProjectID.clonedProjectID } })
-  Router.push({
-    pathname: '/edit/projectID=' + new_inspiration.data.clonedProjectID.clonedProjectID,
-  },
-    undefined, { shallow: true }
+  } = await axios.post(
+    BACKEND_PATH.CLONE_PROJECT_FROM_ID + '/' + projectID,
+    formData
+  )
+  dispatch({
+    type: ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID,
+    payload: {
+      new_projectID: new_inspiration.data.clonedProjectID.clonedProjectID,
+    },
+  })
+  Router.push(
+    {
+      pathname:
+        '/edit/projectID=' +
+        new_inspiration.data.clonedProjectID.clonedProjectID,
+    },
+    undefined,
+    { shallow: true }
   )
 }
 
@@ -514,7 +563,6 @@ export const isModeInspirationTemplate = () => {
   const mode = getState().editor.pageState.mode
   return mode === EDITOR_MODES.INSPIRATION_TEMPLATE
 }
-
 
 export const onSaveImageToFirebaseStorage = async (
   key: string,
@@ -540,7 +588,7 @@ export const onSaveImageToFirebaseStorage = async (
         option1: option,
         data: res.data.resurl as string,
         value: true,
-        sync: true
+        sync: true,
       })
     })
     .catch((e: any) => {
@@ -553,21 +601,21 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => { }
+export const onActivateDrawing = () => {}
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => { }
+export const onStartDrawing = (e: any) => {}
 
 // Function for ending the drawing
-export const onEndDrawing = () => { }
+export const onEndDrawing = () => {}
 
-export const onDraw = (e: any) => { }
+export const onDraw = (e: any) => {}
 
 export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
   const startTime = performance.now()
   setIsLoading(true)
-  console.log("Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED")
+  console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
   // Needs to await because the projectID is created there
   await onSaveImageToFirebaseStorage('style', 'none', imageFile)
@@ -604,40 +652,41 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
 
 export const onHandleInspirationChange =
   (prevState: FirebaseStateType, inspirationState: FirebaseStateType) =>
-    async (dispatch: any) => {
-      const getState = store.getState
-      const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
-      if (!oldFirebaseState) return
-      // setIsLoading(true)
-      const s = { ...prevState }
-      console.log(
-        'Before changed, next state',
-        s,
-        'inspirationState',
-        inspirationState,
-        'prevState',
-        prevState,
-        'FIREBASE:',
-        getState().editor.editorState.FIREBASE_STATE
-      )
-      _.merge(s, inspirationState)
-      if (!s.background || !oldFirebaseState.background) return
-      s.background.options.deeplab.value =
-        oldFirebaseState.background.options.deeplab.value
-      s.background.options.svgurl.value =
-        oldFirebaseState.background.options.svgurl.value
-      s.background.options.deeplab.active = inspirationState.background!.options
-        .deeplab.active
-        ? true
-        : false
-      dispatch({
-        type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES, payload: {
-          mergedProjectState: s,
-          originalFirabaseState: inspirationState
-        }
-      })
-      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
-    }
+  async (dispatch: any) => {
+    const getState = store.getState
+    const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
+    if (!oldFirebaseState) return
+    // setIsLoading(true)
+    const s = { ...prevState }
+    console.log(
+      'Before changed, next state',
+      s,
+      'inspirationState',
+      inspirationState,
+      'prevState',
+      prevState,
+      'FIREBASE:',
+      getState().editor.editorState.FIREBASE_STATE
+    )
+    _.merge(s, inspirationState)
+    if (!s.background || !oldFirebaseState.background) return
+    s.background.options.deeplab.value =
+      oldFirebaseState.background.options.deeplab.value
+    s.background.options.svgurl.value =
+      oldFirebaseState.background.options.svgurl.value
+    s.background.options.deeplab.active = inspirationState.background!.options
+      .deeplab.active
+      ? true
+      : false
+    dispatch({
+      type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES,
+      payload: {
+        mergedProjectState: s,
+        originalFirabaseState: inspirationState,
+      },
+    })
+    dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
+  }
 
 export const onGetServerSideContent = async (
   key: string,
@@ -664,13 +713,18 @@ export const onGetServerSideContent = async (
     }
     if (
       editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
-      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== '' && !recompute
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== '' &&
+      !recompute
     ) {
       return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
     }
 
     // Send a request to process the image
-    if (!editorState.originalImageFile && pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE) throw new Error('Image is not defined')
+    if (
+      !editorState.originalImageFile &&
+      pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE
+    )
+      throw new Error('Image is not defined')
 
     const formData = new FormData()
     formData.append(
@@ -772,27 +826,33 @@ export const notifyProcessingError = () =>
   })
 
 export const recalculateProjectPrice = () => {
-  const firebaseState: FirebaseStateType = store.getState().editor.editorState.FIREBASE_STATE as FirebaseStateType
+  const firebaseState: FirebaseStateType = store.getState().editor.editorState
+    .FIREBASE_STATE as FirebaseStateType
   const dispatch = store.dispatch
   const localization: LocalizationReducerType = store.getState().localization
-  const size: FIREBASE_SIZE_MENU_TYPE | undefined = store.getState().editor.editorState.FIREBASE_STATE?.dropdown
-  let price = size && size.options[size.selected]?.price || 0
+  const size: FIREBASE_SIZE_MENU_TYPE | undefined =
+    store.getState().editor.editorState.FIREBASE_STATE?.dropdown
+  let price = (size && size.options[size.selected]?.price) || 0
   // @ts-ignore
-  const selectedStyle: StyleObjectType = firebaseState.style?.options[firebaseState.style.selected]
-  const bgrmStyle: BackgroundRemovalStyleType = firebaseState.background?.options.deeplab!
-  console.log("price: ", price)
+  const selectedStyle: StyleObjectType =
+    firebaseState.style?.options[firebaseState.style.selected]
+  const bgrmStyle: BackgroundRemovalStyleType =
+    firebaseState.background?.options.deeplab!
+  console.log('price: ', price)
   if (selectedStyle?.currencies) {
     price += selectedStyle.currencies[localization.currency]
-    console.log("price: ", price)
+    console.log('price: ', price)
   }
   if (bgrmStyle.active && bgrmStyle.currencies) {
     price += bgrmStyle.currencies![localization.currency]
-    console.log("price: ", price)
+    console.log('price: ', price)
   }
-  console.log("Updated price: ", price)
+  console.log('Updated price: ', price)
   if (price === 0) return
-  dispatch({ type: ACTIONS_EDITOR.UPDATE_PRICE, payload: { price: { [localization.currency]: price } } })
-
+  dispatch({
+    type: ACTIONS_EDITOR.UPDATE_PRICE,
+    payload: { price: { [localization.currency]: price } },
+  })
 }
 
 export const onSelectionBoxClicked = async (key: any, indexc: any) => {
@@ -872,22 +932,23 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const cart: CartStateType = getState().cart
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE, false
+    editorState.FIREBASE_STATE,
+    false
   )
 
   axios
     .get(
       BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
-      '/' +
-      editorState.projectID +
-      '?aspectRatio=' +
-      canvasAspectRatio
+        '/' +
+        editorState.projectID +
+        '?aspectRatio=' +
+        canvasAspectRatio
     )
     .then((res: any) => {
       console.log('cart items:', cart)
       if (
         Object.values(cart.items)?.length === 1 &&
-        (cart.items[0]?.description === editorState.projectID)
+        cart.items[0]?.projectID === editorState.projectID
       ) {
         dispatch({
           type: ACTIONS_CART.SET_CART_ITEM_THUMBNAIL,
@@ -900,7 +961,8 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
       onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
       onSaveUserStateToFirebase(
         editorState.projectID,
-        editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator")
+        editorState.FIREBASE_STATE,
+        !Router.asPath.includes('inspiration_creator')
       )
     })
   if (data) {
@@ -909,56 +971,34 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
 }
 
 export const onDeleteCurrentProject = async (callback?: any) => {
-  console.log("Delete project")
+  console.log('Delete project')
   const promise = new Promise(async (resolve: any, reject: any) => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState: EditorStateType = { ...getState().editor.editorState }
     const inspirationID: string = editorState.inspirationID as string
     const inspirationState = editorState.ORIGINAL_FIREBASE_STATE
-    console.log("inspirationState: ", inspirationState)
+    console.log('inspirationState: ', inspirationState)
     dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
 
-    const inspirationFirebaseState: FirebaseStateType = editorState.ORIGINAL_FIREBASE_STATE!
+    const inspirationFirebaseState: FirebaseStateType =
+      editorState.ORIGINAL_FIREBASE_STATE!
     const init = async () => {
       initEditorSettings(
-        inspirationID?.includes("inspiration") ? inspirationID : false,
+        inspirationID?.includes('inspiration') ? inspirationID : false,
         inspirationState!,
         inspirationFirebaseState,
         editorState.hooks.modalHooks as ModalProviderType
       )
     }
-    // axios
-    //   .delete(
-    //     BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE +
-    //     '/' +
-    //     editorState.projectID
-    //   )
-    //   .then(async () => {
-    //     dispatch({ type: ACTIONS_EDITOR.CLEAR_EDITOR_STATE })
-    //     await init()
-    //     dispatch({
-    //       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-    //       payload: "bg",
-    //     })
-    //     dispatch({
-    //       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-    //       payload: {
-    //         saved: false
-    //       },
-    //     })
-    //     resolve(callback ? callback() : 'ok!')
-    //   })
-    //   .catch((e: any) => {
-    //     reject('Something went wrong', e)
-    //   })
+
     await init()
-    if (!inspirationID.includes("_inspiration")) {
+    if (!inspirationID.includes('_inspiration')) {
       Router.push(ROUTER_PATH.HOME)
     } else {
       Router.reload()
     }
-    resolve(callback ? callback() : "ok!")
+    resolve(callback ? callback() : 'ok!')
   })
   return promise
 }
@@ -984,26 +1024,23 @@ export const onShowInspirationModal = async (
     isFinalInspiration
   )
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
-  let url = ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+  let url =
+    ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
     '/' +
     editorState.projectID +
     '?aspectRatio=' +
     canvasAspectRatio
   if (isFinalInspiration) {
-    url += "&final=true"
+    url += '&final=true'
   }
-  axios
-    .get(
-      url
+  axios.get(url).then((res: any) => {
+    onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
+    onSaveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      isFinalInspiration
     )
-    .then((res: any) => {
-      onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
-      onSaveUserStateToFirebase(
-        editorState.projectID,
-        editorState.FIREBASE_STATE,
-        isFinalInspiration
-      )
-    })
+  })
 }
 
 export const onShowAddToCartModal = async () => {
@@ -1022,44 +1059,31 @@ export const onCreateProjectId = async (): Promise<string> => {
     const dispatch = store.dispatch
     const mode: EditorMode = getState().editor.pageState.mode
     const isInspirationCreator = EDITOR_MODES.INSPIRATION_CREATOR === mode
-    const url =
-      isInspirationCreator
-        ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
-        : BACKEND_PATH.CREATE_PROJECT_ID
+    const url = isInspirationCreator
+      ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+      : BACKEND_PATH.CREATE_PROJECT_ID
 
     axios.get(url).then((res: any) => {
       const id = res.data.id
       dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
       if (isInspirationCreator) {
-        Router.push({
-          pathname: '/superduperadmin1337/inspiration/inspiration_creator',
-          query: { projectID: id }
-        },
-          undefined, { shallow: true }
+        Router.push(
+          {
+            pathname: '/superduperadmin1337/inspiration/inspiration_creator',
+            query: { projectID: id },
+          },
+          undefined,
+          { shallow: true }
         )
       }
       resolve(id)
     })
-
   })
   return promise
 }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
   if (key === 'texts') {
-    // if (props.key2 && props.option1 && props.selected && props.option2 && props.data) {
-    //   temp[key1] = {
-    //     ...temp[key1],
-    //     options: {
-    //       ...temp[key1].options,
-    //       [props.option1]: {
-    //         ...temp[key1].options[props.option1],
-    //         selected: props.selected,
-    //       }
-    //     }
-    //   }
-
-    // }
     onSetLocalFirebaseState(key, {
       data: indexc,
       selected: true,
@@ -1072,12 +1096,12 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
 }
 
 export const onAddToCart = async (email?: string) => {
-  console.log('addToCart')
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
   await onSaveUserStateToFirebase(
     editorState.projectID,
-    editorState.FIREBASE_STATE, !Router.asPath.includes("inspiration_creator")
+    editorState.FIREBASE_STATE,
+    !Router.asPath.includes('inspiration_creator')
   )
   if (email) {
     let formData = new FormData()
@@ -1088,27 +1112,35 @@ export const onAddToCart = async (email?: string) => {
   // dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
   const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
-  const items: CartItemType[] = getState().cart.items
+  const items: CartObjectType = getState().cart.items
+  const cartItemsLen = Object.keys(items).length
   const id = editorState.projectID
   console.log('cartID', cartID, !cartID || (cartID && cartCount === 0))
   if (cartID) {
-    if (items.length === 1 && items[0].description === id) {
+    if (cartItemsLen === 1 && items[0].projectID === id) {
       return
-    } else if (items.length === 1 && items[0].description !== id) {
+    } else if (cartItemsLen === 1 && items[0].projectID !== id) {
       dispatch({ type: ACTIONS_CART.CLEAR_CART })
       addItemToCart(cartID, id)
     } else {
       addItemToCart(cartID, id)
     }
   } else {
-    let obj: any = {}
+    let obj: CartObjectType = {}
     if (typeof id === 'string') {
-      obj[id] = id
+      obj = {
+        [id]: {
+          projectID: id,
+          amount: 1,
+          title: editorState.FIREBASE_STATE?.inspirationName || 'No Name',
+          thumbnailURL: editorState.FIREBASE_STATE?.thumbnail || '',
+        },
+      }
     }
     const cID: string = await createCart(obj)
     addItemToCart(cID, id)
     fetchCartItems(cID)
-    return;
+    return
   }
 
   fetchCartItems(cartID)

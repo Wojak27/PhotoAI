@@ -8,6 +8,8 @@ import {
 } from "@google-cloud/firestore";
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
+import { BackgroundRemovalStyleType, CartItemType, FirebaseStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
+import { getProjectFromID } from "./editorSettings";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";
 
@@ -93,3 +95,88 @@ export const getCartImageThumbnailSnapshot = async (uid: string): Promise<Docume
     return Promise.resolve(thumbRef);
 }
 
+export const getPriceAndItemsFromCartIDAndLocalization = async (
+  cartID: string,
+  currency: string
+): Promise<[number, KlarnaItemsType[]]> => {
+  const promise = new Promise<[number, KlarnaItemsType[]]>(
+    async (resolve: any, reject: any) => {
+      console.log('Get prices')
+      const cartState = await getCartFromID(cartID)
+      if (!cartState) {
+        console.log('Cart not found')
+        reject('No cart found')
+      }
+      let totPrice = 0
+      const klarnaItemsList: KlarnaItemsType[] = []
+      for (let i = 0; i < cartState.length; i++) {
+        const cartItem: CartItemType = cartState[i]
+        const projectID = cartItem.projectID
+        const firebaseState: FirebaseStateType = await getProjectFromID(
+          projectID,
+          true
+        )
+        console.log('projectState', firebaseState)
+
+        const size: FIREBASE_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
+        let price = (size && size.options[size.selected]?.price) || 0
+        // @ts-ignore
+        const selectedStyle: StyleObjectType =
+          firebaseState.style?.options[firebaseState.style.selected]
+
+        const bgrmStyle: BackgroundRemovalStyleType =
+          firebaseState.background?.options.deeplab!
+
+        if (selectedStyle?.currencies) {
+          price += selectedStyle.currencies[currency]
+        }
+        if (bgrmStyle.active && bgrmStyle.currencies) {
+          price += bgrmStyle.currencies![currency]
+        }
+
+        const taxProcentage = getTaxProcentage('SE')
+        klarnaItemsList.push({
+          name: firebaseState.inspirationName || '',
+          type: 'physical',
+          reference: projectID,
+          quantity: cartItem.amount,
+          quantity_unit: 'pcs',
+          unit_price: price,
+          tax_rate: price * 0.25,
+          total_amount: cartItem.amount * price,
+          total_discount_amount: 0,
+          total_tax_amount: cartItem.amount * price * taxProcentage,
+        })
+        totPrice += price
+      }
+      console.log('resolve prices', totPrice)
+      resolve([totPrice, klarnaItemsList])
+    }
+  )
+  return promise
+}
+
+export const getCartFromID = async (
+  cartID: string
+): Promise<CartItemType[]> => {
+  const db = admin.firestore()
+  const promise = new Promise<CartItemType[]>(
+    async (resolve: any, reject: any) => {
+      const snapshot: DocumentSnapshot = await db
+        .doc(FIRESTORE_COLLECTION.USER_CART + '/' + cartID)
+        .get()
+      const cartState: CartItemType[] = Object.values((snapshot.data() as any).items) as CartItemType[]
+      resolve(cartState)
+    }
+  )
+  return promise
+}
+
+export const getTaxProcentage = (purchaseCountry: string) => {
+  switch (purchaseCountry) {
+    case "SE":
+      return 0.25
+    default:
+      return 0.25
+  }
+}
