@@ -126,30 +126,6 @@ export const RestGetItemsFromCart = async (req: any, res: any) => {
   return res.status(200).send({ items: items, total: total })
 }
 
-export const RestGoToCheckout = async (req: any, res: any) => {
-  console.log('checkout', req.params.uid)
-  const uid: string = req.params.uid
-  const cartSnapshot: DocumentSnapshot = await getCartSnapshot(uid)
-  if (!cartSnapshot.exists) return res.status(200).send(false)
-  const db = admin.firestore()
-  const orderID = uuidv4()
-  const companyRef = db
-    .collection(FIRESTORE_COLLECTION.USER_ORDERS)
-    .doc(orderID)
-  const items = cartSnapshot.get('items')
-  const total = cartSnapshot.get('total')
-  await companyRef.set({
-    id: orderID,
-    items: items,
-    total: total,
-    userEmail: req.body.userEmail ? req.body.userEmail : null,
-  })
-  return res.status(200).send({
-    id: orderID,
-    items: items,
-  })
-}
-
 export const RestGetCartUserProjectThumbnail = async (req: any, res: any) => {
   const uid: string = req.params.uid
   console.log('get cart items', uid)
