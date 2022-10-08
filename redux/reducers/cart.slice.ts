@@ -87,7 +87,7 @@ export const fetchCartItems = async (cartID: string) => {
     return
   }
 
-  const cartItems: CartItemContainerType[] = response.data.cartItems;
+  const cartItems: CartItemContainerType[] = response.data.items;
 
   dispatch({
     type: ACTIONS_CART.LOAD_CART,

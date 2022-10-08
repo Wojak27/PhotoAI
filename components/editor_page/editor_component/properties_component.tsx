@@ -90,19 +90,21 @@ const ListHeader: FC<{}> = () => {
 
   const onHandleSave = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    let pID = projectID
     if (isModeInspirationTemplate()) {
-      await onHandleProjectFromInpirationCreation(projectID)
+      pID = await onHandleProjectFromInpirationCreation(projectID)
     }
-    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
+    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
       showEmailSignupModal();
     })
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    let pID = projectID
     if (isModeInspirationTemplate()) {
-      await onHandleProjectFromInpirationCreation(projectID)
+      pID = await onHandleProjectFromInpirationCreation(projectID)
     }
-    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
+    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
     })
   }
@@ -246,8 +248,17 @@ const ListFooter: React.FC<{}> = ({ }) => {
     await onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
 
-  const onShowAddToCartModal: GenericPropsFunctionType = async () => {
-    showAddToCartModal()
+  const onHandleSaveToCart = async () => {
+    // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
+    let pID = projectID
+    if (isModeInspirationTemplate()) {
+      pID = await onHandleProjectFromInpirationCreation(projectID)
+      console.log("Cloned project")
+    }
+    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
+      showAddToCartModal()
+      console.log("Showed the modal")
+    })
   }
 
   const thumbnailURL = useSelector(
@@ -310,21 +321,11 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
 
-  const onHandleAddToCart = async () => {
-    // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    if (isModeInspirationTemplate()) {
-      await onHandleProjectFromInpirationCreation(projectID)
-    }
-    onSaveUserStateToFirebase(projectID, firebaseState, false).then(() => {
-      showEmailSignupModal();
-    })
-  }
   return (
     <>
       {mode !== EDITOR_MODES.INSPIRATION_CREATOR && (
         <AddToCartButton
-          addToCart={onShowAddToCartModal}
-          saveForLaterCallback={onHandleAddToCart}
+          addToCart={onHandleSaveToCart}
         />
       )}
       {
@@ -478,9 +479,8 @@ const CreateInspirationButton: FC<{
 }
 
 const AddToCartButton: FC<{
-  saveForLaterCallback: any
   addToCart: any
-}> = ({ saveForLaterCallback, addToCart }) => {
+}> = ({ addToCart }) => {
   const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
   const price: CurrenciesType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
   const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
@@ -503,16 +503,6 @@ const AddToCartButton: FC<{
           boxSizing: "border-box",
         }}
       >
-        {/* <div className={styles.priceCont}>
-          <div style={{
-            height: "100%",
-            display: "grid",
-
-          }}>
-            <BsFillCartPlusFill size={20} />
-          </div>
-          <div className={styles.cartPrice}>€ &nbsp;49</div>
-        </div> */}
         <div className={styles.addToCart}>
           <AddToCartIcon />
           {price && price[localization.currency]} {price && localization.currency}

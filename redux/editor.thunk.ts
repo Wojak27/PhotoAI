@@ -525,37 +525,39 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
 }
 
 export const onHandleProjectFromInpirationCreation = async (
-  projectID: string
-) => {
+  inspirationID: string
+): Promise<string> => {
   let formData: FormData | undefined = new FormData()
   const dispatch = store.dispatch
   formData.append('fromFinalInspiration', 'true')
   formData.append('finalToUserProject', 'true')
-  const new_inspiration: {
+  const new_project: {
     data: {
       clonedProjectID: {
         clonedProjectID: string
       }
     }
   } = await axios_retry.post(
-    BACKEND_PATH.CLONE_PROJECT_FROM_ID + '/' + projectID,
+    BACKEND_PATH.CLONE_PROJECT_FROM_ID + '/' + inspirationID,
     formData
   )
+  const clonedProjectID = new_project.data.clonedProjectID.clonedProjectID
   dispatch({
     type: ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID,
     payload: {
-      new_projectID: new_inspiration.data.clonedProjectID.clonedProjectID,
+      new_projectID: clonedProjectID,
     },
   })
   Router.push(
     {
       pathname:
         '/edit/projectID=' +
-        new_inspiration.data.clonedProjectID.clonedProjectID,
+        clonedProjectID,
     },
     undefined,
     { shallow: true }
   )
+  return clonedProjectID
 }
 
 export const isModeInspirationTemplate = () => {
@@ -943,6 +945,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
     .then((res: any) => {
       console.log('cart items:', cart)
       if (
+        cart.items &&
         Object.values(cart.items)?.length === 1 &&
         cart.items[0]?.projectID === editorState.projectID
       ) {
@@ -1109,7 +1112,7 @@ export const onAddProjectToCart = async (email?: string) => {
   const cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
   const items: DB_CartObjectType = getState().cart.items
-  const cartItemsLen = Object.keys(items).length
+  const cartItemsLen = items ? Object.keys(items).length : 0
   const id = editorState.projectID
   console.log('cartID', cartID, !cartID || (cartID && cartCount === 0))
   if (cartID) {

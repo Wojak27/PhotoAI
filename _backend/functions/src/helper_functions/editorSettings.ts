@@ -47,7 +47,7 @@ const cloneEditorSettings = async (
       if (!editorSettingsSnapshot.exists) {
         reject({
           message:
-            'Project does not exist on path: ' +
+            'Inspiration does not exist on path: ' +
             sourceCollectionPath +
             ' ' +
             projectIDToClone,
@@ -75,30 +75,27 @@ const cloneEditorSettings = async (
         storageTargetPath + '/' + clonedProjectID
       )
 
-      const a = copyResponse[0]
-      a[0].publicUrl
-
-      console.log("copy response 2", a[0].publicUrl())
-
-      const getPublicURL = async (styleID: string) => {
-
-        for (let a = 0; a < copyResponse.length; a++) {
-          const copy = copyResponse[a];
-          const file = copy[0];
-          console.log("File name: ", file.name)
-          if (styleID === "styleNone") {
-            if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
-              const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
-              return url
+      const getPublicURL = async (styleID: string): Promise<string> => {
+        const promise = new Promise<string>((resolve: any, reject: any) => {
+          for (let a = 0; a < copyResponse.length; a++) {
+            const copy = copyResponse[a];
+            const file = copy[0];
+            console.log("File name: ", file.name)
+            if (styleID === "styleNone") {
+              if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
+                const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+                return url
+              }
+              continue
             }
-            continue
+            if (copy[0].publicUrl().includes(styleID)) {
+              const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+              return resolve(url)
+            }
           }
-          if (copy[0].publicUrl().includes(styleID)) {
-            const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
-            return url
-          }
-        }
-        return ""
+          resolve("")
+        })
+        return promise
       }
 
       // adjust url paths for style models
@@ -113,8 +110,8 @@ const cloneEditorSettings = async (
       console.log("Replacing deeplab")
       clonedEditorSettings.background!.options["deeplab"].value = await getPublicURL("deeplab")
 
-      console.log("Replacing none")
-      clonedEditorSettings.style!.options["none"].value = await getPublicURL("styleNone")
+      // console.log("Replacing none")
+      // clonedEditorSettings.style!.options["none"].value = await getPublicURL("styleNone")
 
 
       console.log("Replacing svg")

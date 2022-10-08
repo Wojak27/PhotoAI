@@ -83,6 +83,7 @@ const Cart: NextPage = () => {
 
   useEffect(() => {
     if (!cartItems) return
+    console.log("Cart items: ", cartItems)
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
@@ -288,7 +289,8 @@ const ItemHolder: FC<
                 </div>
                 <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
                   <span>
-                    {price || "Not set"}
+                    {!!price ? price[currency] : "Not set"}
+                    &nbsp;
                     {currency}
                   </span>
                 </div>

@@ -9,7 +9,7 @@ import { toast } from 'react-toastify';
 axiosRetry(ax, {
     retries: 0, retryDelay: (retryCount) => {
         console.log(`retry attempt: ${retryCount}`);
-        return retryCount * 2000; // time interval between retries
+        return 0; // time interval between retries
     },
     retryCondition: (error: any) => {
         // if retry condition is not specified, by default idempotent requests are retried
