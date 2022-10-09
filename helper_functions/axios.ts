@@ -7,7 +7,7 @@ import axiosRetry from 'axios-retry';
 import { toast } from 'react-toastify';
 
 axiosRetry(ax, {
-    retries: 0, retryDelay: (retryCount) => {
+    retries: process.env.NEXT_PUBLIC_DEV === "true" ? 0 : 4, retryDelay: (retryCount) => {
         console.log(`retry attempt: ${retryCount}`);
         return 0; // time interval between retries
     },

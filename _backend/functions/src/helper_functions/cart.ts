@@ -137,16 +137,16 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
 
         const taxProcentage = getTaxProcentage('SE')
         klarnaItemsList.push({
-          name: firebaseState.inspirationName || '',
+          name: firebaseState.inspirationName || 'test',
           type: 'physical',
           reference: projectID,
           quantity: cartItem.amount,
           quantity_unit: 'pcs',
-          unit_price: price,
-          tax_rate: price * 0.25,
-          total_amount: cartItem.amount * price,
+          unit_price: price * 100,
+          tax_rate: taxProcentage * 10000,
+          total_amount: cartItem.amount * price * 100,
           total_discount_amount: 0,
-          total_tax_amount: cartItem.amount * price * taxProcentage,
+          total_tax_amount: ((cartItem.amount * price) - ((cartItem.amount * price) / (1 + taxProcentage))) * 100,
         })
         totPrice += price
       }

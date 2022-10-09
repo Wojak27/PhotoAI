@@ -10,7 +10,8 @@ import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 const admin = require('firebase-admin')
 const formidable = require('formidable-serverless')
 const { v4: uuidv4 } = require('uuid')
-import axios from 'axios'
+const axios = require('axios')
+import { getTaxProcentage } from "../helper_functions/cart"
 
 export const RestAddItemToCart = async (req: any, res: any) => {
   // TODO: write this function
@@ -181,38 +182,45 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   }
   // TODO: Make the purchase country and currency automatic, SEK for now
   const data = JSON.stringify({
-    purchase_country: purchaseCountry,
-    purchase_currency: currency,
-    locale: locale,
-    order_amount: totPrice,
-    order_tax_amount: 4545, // ??????
-    order_lines: purchasedItems,
-    merchant_urls: {
-      terms: 'https://www.example.com/terms.html',
-      checkout: 'https://www.example.com/checkout.html',
-      confirmation: 'https://www.example.com/confirmation.html',
-      push: 'https://www.example.com/api/push',
+    "purchase_country": purchaseCountry,
+    "purchase_currency": currency,
+    "locale": locale,
+    "order_amount": totPrice * 100,
+    "order_tax_amount": (totPrice - (totPrice) / (1 + getTaxProcentage('SE'))) * 100, // ??????
+    "order_lines": purchasedItems,
+    "merchant_urls": {
+      "terms": 'https://www.example.com/terms.html',
+      "checkout": 'https://www.example.com/checkout.html',
+      "confirmation": 'https://www.example.com/confirmation.html',
+      "push": 'https://www.example.com/api/push',
     },
   })
-  const res = await axios({
-    method: 'post',
-    url: 'https://api.playground.klarna.com/checkout/v3/orders',
-    data: data,
-    auth: {
-      // TODO: This should be an env variable
-      username: 'PK52042_b380d3113f27',
-      password: 'whRNqi9PGht08Zti',
-    },
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json;charset=UTF-8',
-    },
-  })
-  console.log('REs: ', res)
 
-  return result.status(200).send({
-    iframe: res.data.html_snippet,
-  })
+  try {
+    const res = await axios({
+      method: 'post',
+      url: 'https://api.playground.klarna.com/checkout/v3/orders',
+      data: data,
+      auth: {
+        // TODO: This should be an env variable
+        username: 'PK52042_b380d3113f27',
+        password: 'whRNqi9PGht08Zti',
+      },
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+      },
+    })
+    console.log('REs: ', res)
+    return result.status(200).send({
+      iframe: res.data.html_snippet,
+    })
+  } catch (error: any) {
+    return result.status(500).send({
+      error: "Failed to create Klarna iFrame: " + error
+    })
+  }
+
 }
 
 export const RestCreatePDFFromID = async (req: any, res: any) => {
