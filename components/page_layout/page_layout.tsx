@@ -5,7 +5,7 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 
 // Local imports
-import { fetchCartItems, getCartItems } from '@redux/reducers/cart.slice'
+import { fetchCartItems, API_Cart_GetCartItems } from '@redux/reducers/cart.slice'
 import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 
@@ -14,7 +14,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   useEffect(() => {
     // When the user opens the website for the first time and the cookie exists,
     // we need to fetch the cart items from the cookie
-    getCartItems()
+    API_Cart_GetCartItems()
   }, [])
   return (
     <>

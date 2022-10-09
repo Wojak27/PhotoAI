@@ -7,6 +7,7 @@ import {
   DB_CartItemType,
   DB_CartObjectType,
 } from '@backend_types'
+import { toast } from 'react-toastify'
 
 export default function cartReducer(
   state: CartStateType = { count: 0, items: [], cartID: '' },
@@ -62,7 +63,7 @@ export default function cartReducer(
   }
 }
 
-export const getCartItems = async () => {
+export const API_Cart_GetCartItems = async () => {
   // TODO: for the case if there is no cartID
   const cartID = store.getState().cart.cartID;
   if (!cartID) return;
@@ -99,7 +100,7 @@ export const fetchCartItems = async (cartID: string) => {
   })
 }
 
-export const addItemToCart = async (cartID: string, item: any) => {
+export const API_Cart_AddItemToCart = async (cartID: string, item: any) => {
   const dispatch = store.dispatch
   const formData = new FormData()
   formData.append('item', item)
@@ -118,17 +119,29 @@ export const addItemToCart = async (cartID: string, item: any) => {
   }
 }
 
-export const removeItemFromCart = async (itemId: any) => {
+export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, remove the item from the cart and cookie, send a DELETE request to the server
-  const getState: Function = store.getState
   const dispatch = store.dispatch
   const formData = new FormData()
   formData.append('itemId', itemId)
-  dispatch({ type: ACTIONS_CART.CLEAR_CART })
+  try {
+    await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${store.getState().cart.cartID}`, { data: formData });
+    API_Cart_GetCartItems()
+  } catch (e: any) {
+    toast.error(`Error while removing item`, {
+      position: "top-center",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    });
+  }
 }
 
-export const getCartItemPropsFromID = (
+export const API_Cart_GetCartItemPropsFromID = (
   projectID: string
 ): Promise<CartItemContainerType> => {
   const promise = new Promise<CartItemContainerType>(
@@ -146,7 +159,7 @@ export const getCartItemPropsFromID = (
   return promise
 }
 
-export const createCart = async (items: any): Promise<string> => {
+export const API_Cart_CreateCart = async (items: any): Promise<string> => {
   const promise = new Promise<string>(async (resolve: any, reject: any) => {
     // TODO: create a cart if one does not exist
     // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
@@ -154,16 +167,20 @@ export const createCart = async (items: any): Promise<string> => {
     const dispatch = store.dispatch
     const formData = new FormData()
     formData.append('items', JSON.stringify(items))
-    const response = await axios_retry.post(BACKEND_PATH.CREATE_CART, formData)
-    console.log('response', response)
-    const cartID: string = response.data.id
-    const resItems = response.data.items
-    const email = response.data.email ? response.data.email : ''
-    dispatch({
-      type: ACTIONS_CART.CREATE_CART,
-      payload: { cartID: cartID, items: resItems, email: email },
-    })
-    resolve(cartID)
+    try {
+      const response = await axios_retry.post(BACKEND_PATH.CREATE_CART, formData)
+      console.log('response', response)
+      const cartID: string = response.data.id
+      const resItems = response.data.items
+      const email = response.data.email ? response.data.email : ''
+      dispatch({
+        type: ACTIONS_CART.CREATE_CART,
+        payload: { cartID: cartID, items: resItems, email: email },
+      })
+      resolve(cartID)
+    } catch (e: any) {
+      reject({ error: "Error while creating the cart" + e })
+    }
   })
   return promise
 }

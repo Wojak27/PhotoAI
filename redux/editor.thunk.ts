@@ -6,8 +6,8 @@ import {
   ROUTER_PATH,
 } from '@constants/routes'
 import {
-  addItemToCart,
-  createCart,
+  API_Cart_AddItemToCart,
+  API_Cart_CreateCart,
   fetchCartItems,
 } from '@redux/reducers/cart.slice'
 import _ from 'lodash'
@@ -1120,9 +1120,9 @@ export const onAddProjectToCart = async (email?: string) => {
       return
     } else if (cartItemsLen === 1 && items[0].product_id !== id) {
       dispatch({ type: ACTIONS_CART.CLEAR_CART })
-      addItemToCart(cartID, id)
+      API_Cart_AddItemToCart(cartID, id)
     } else {
-      addItemToCart(cartID, id)
+      API_Cart_AddItemToCart(cartID, id)
     }
   } else {
     let obj: DB_CartObjectType = {}
@@ -1137,8 +1137,8 @@ export const onAddProjectToCart = async (email?: string) => {
         },
       }
     }
-    const cID: string = await createCart(obj)
-    addItemToCart(cID, id)
+    const cID: string = await API_Cart_CreateCart(obj)
+    API_Cart_AddItemToCart(cID, id)
     fetchCartItems(cID)
     return
   }

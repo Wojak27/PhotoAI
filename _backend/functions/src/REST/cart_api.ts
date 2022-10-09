@@ -121,7 +121,8 @@ export const RestGetItemsFromCart = async (req: any, res: any) => {
   console.log('get cart items', uid)
   const cartSnapshot: DocumentSnapshot = await getCartSnapshot(uid)
   if (!cartSnapshot.exists) return res.status(200).send(false)
-  const items = cartSnapshot.get('items')
+  let items = cartSnapshot.get('items')
+  items = Object.values(items)
   const total = cartSnapshot.get('total')
 
   return res.status(200).send({ items: items, total: total })

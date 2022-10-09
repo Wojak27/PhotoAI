@@ -9,9 +9,9 @@ import Image from 'next/image'
 // Local imports
 import { ListItem, Button } from '@artsifai'
 import {
-  getCartItems,
-  getCartItemPropsFromID,
-  removeItemFromCart,
+  API_Cart_GetCartItems,
+  API_Cart_GetCartItemPropsFromID,
+  API_Cart_RemoveItemFromCart,
 } from '@redux/reducers/cart.slice'
 
 // Styles
@@ -47,6 +47,14 @@ const Cart: NextPage = () => {
   const localizationRedux: LocalizationReducerType = useSelector(
     (state: RootReducerType) => state.localization
   )
+
+  const [requestMade, setRequestMade] = useState<{
+    iframe: boolean,
+    cart: boolean
+  }>({
+    iframe: false,
+    cart: false
+  })
   const [showModal, setShowModal] = useState(false)
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
@@ -78,11 +86,17 @@ const Cart: NextPage = () => {
   }
   // TODO: Will need to combine these two functions, not now though
   useEffect(() => {
-    getCartItems()
+    if (requestMade.cart) return
+    setRequestMade(p => ({ ...p, cart: true }))
+    API_Cart_GetCartItems()
   }, [])
+
+
 
   useEffect(() => {
     if (!cartItems) return
+    if (requestMade.iframe) return
+    setRequestMade(p => ({ ...p, iframe: true }))
     console.log("Cart items: ", cartItems)
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
@@ -90,22 +104,9 @@ const Cart: NextPage = () => {
     getKlarnaCheckout()
   }, [cartItems])
 
-  const listData = []
-  for (let i = 0; i < 23; i++) {
-    listData.push({
-      href: 'https://ant.design',
-      title: `ant design part ${i}`,
-      avatar: 'https://joeschmoe.io/api/v1/random',
-      description:
-        'Ant Design, a design language for background applications, is refined by Ant UED Team.',
-      content:
-        'We supply a series of design principles, practical patterns and high quality design resources (Sketch and Axure), to help people create their product prototypes beautifully and efficiently.',
-    })
-  }
-
   const handleDeleteItem = () => {
     setConfirmLoading(true)
-    removeItemFromCart(currentItem)
+    API_Cart_RemoveItemFromCart(currentItem)
   }
 
   const handleCancel = () => {
