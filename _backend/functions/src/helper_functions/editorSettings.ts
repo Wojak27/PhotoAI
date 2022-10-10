@@ -424,9 +424,10 @@ export const getProjectFromID = async (
       const snapshot: DocumentSnapshot = await db
         .doc(url + '/' + projectID)
         .get()
+      if (!snapshot.exists) return resolve(null)
       const firebaseState: DB_ProjectStateType =
         snapshot.data() as DB_ProjectStateType
-      resolve(firebaseState)
+      return resolve(firebaseState)
     }
   )
   return promise

@@ -11,6 +11,7 @@ import {
   onAddProjectToCart,
   onSaveUserStateToFirebase,
   onSubmit,
+  resetProjectID,
 } from '@redux/editor.thunk'
 import { Spinner } from 'react-bootstrap'
 import { Button } from '@components/artsifai_design'
@@ -43,14 +44,15 @@ export const AddToCartModal: FC<{
   const thumbnail: string = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail
   )
+  const projectID: string | boolean = useSelector((state: RootReducerType) => state.editor.editorState.projectID)
   const dispatch = useDispatch()
   const { canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(editorState)
 
   useEffect(() => {
-    if (showAddToCartModal === true) {
+    if (showAddToCartModal === true && projectID && (projectID as string).includes("_bg")) {
       onSubmit(canvasAspectRatio)
     }
-  }, [showAddToCartModal])
+  }, [showAddToCartModal, projectID])
 
   const [addedToCart, setAddedToCart] = useState<boolean>(false)
 

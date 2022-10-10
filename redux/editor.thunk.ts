@@ -314,6 +314,7 @@ export const onSaveUserStateToFirebase = async (
       console.log('Make final inspiration')
       formData.append('isFinalInspiration', 'true')
     }
+    if (mode !== EDITOR_MODES.INSPIRATION_CREATOR && id.includes("_inspiration")) return resolve(null)
     const url =
       mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
@@ -324,10 +325,10 @@ export const onSaveUserStateToFirebase = async (
       .post(url, formData, headers)
       .then((res: any) => {
         console.log('saveUserStateToFirebase', res)
-        resolve(res)
+        return resolve(res)
       })
       .catch((err: any) => {
-        reject(err)
+        return reject(err)
       })
   })
   return promise
@@ -542,12 +543,7 @@ export const onHandleProjectFromInpirationCreation = async (
     formData
   )
   const clonedProjectID = new_project.data.clonedProjectID.clonedProjectID
-  dispatch({
-    type: ACTIONS_EDITOR.SET_EDITOR_PROJECT_ID,
-    payload: {
-      new_projectID: clonedProjectID,
-    },
-  })
+  dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: clonedProjectID })
   Router.push(
     {
       pathname:
@@ -928,11 +924,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
   const cart: CartStateType = getState().cart
-  await onSaveUserStateToFirebase(
-    editorState.projectID,
-    editorState.FIREBASE_STATE,
-    false
-  )
+
 
   axios_retry
     .get(
@@ -947,7 +939,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
       if (
         cart.items &&
         Object.values(cart.items)?.length === 1 &&
-        cart.items[0]?.projectID === editorState.projectID
+        cart.items[0]?.product_id === editorState.projectID
       ) {
         dispatch({
           type: ACTIONS_CART.SET_CART_ITEM_THUMBNAIL,
@@ -1042,9 +1034,9 @@ export const onShowInspirationModal = async (
   })
 }
 
-export const onShowAddToCartModal = async () => {
+export const onShowAddToCartModal = async (projectID: string) => {
   const dispatch = store.dispatch
-  dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: true })
+  dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: { showModal: true, projectID: projectID } })
 }
 
 export const onShowEmailReminderModal = async () => {
@@ -1094,52 +1086,65 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
   }
 }
 
+export const resetProjectID = async () => {
+  const dispatch = store.dispatch;
+  dispatch({
+    type: ACTIONS_EDITOR.SET_PROJECT_ID,
+    payload: null
+  })
+}
+
 export const onAddProjectToCart = async (email?: string) => {
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
-  await onSaveUserStateToFirebase(
-    editorState.projectID,
-    editorState.FIREBASE_STATE,
-    !Router.asPath.includes('inspiration_creator')
-  )
+  const fromFinalInspiration = Router.asPath.includes("_inspiration")
+  const dispatch = store.dispatch
+  if (!fromFinalInspiration) {
+    await onSaveUserStateToFirebase(
+      editorState.projectID,
+      editorState.FIREBASE_STATE,
+      !Router.asPath.includes('inspiration_creator')
+    )
+  }
+
+  const projectID = editorState.projectID
+
+
+
   if (email) {
     let formData = new FormData()
     formData.append('email', email)
     await axios_retry.post(BACKEND_PATH.SET_REMINDER, formData)
   }
-  const dispatch = store.dispatch
   // dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_SAVED, payload: { saved: true } })
-  const cartID = getState().cart.cartID
+  let cartID = getState().cart.cartID
   const { count: cartCount } = getState().cart.count
   const items: DB_CartObjectType = getState().cart.items
   const cartItemsLen = items ? Object.keys(items).length : 0
-  const id = editorState.projectID
   console.log('cartID', cartID, !cartID || (cartID && cartCount === 0))
   if (cartID) {
-    if (cartItemsLen === 1 && items[0].product_id === id) {
+    if (cartItemsLen === 1 && items[0].product_id === projectID) {
       return
-    } else if (cartItemsLen === 1 && items[0].product_id !== id) {
+    } else if (cartItemsLen === 1 && items[0].product_id !== projectID) {
       dispatch({ type: ACTIONS_CART.CLEAR_CART })
-      API_Cart_AddItemToCart(cartID, id)
+      API_Cart_AddItemToCart(cartID, projectID)
     } else {
-      API_Cart_AddItemToCart(cartID, id)
+      API_Cart_AddItemToCart(cartID, projectID)
     }
   } else {
     let obj: DB_CartObjectType = {}
-    if (typeof id === 'string') {
+    if (typeof projectID === 'string') {
       obj = {
-        [id]: {
-          product_id: id,
+        [projectID]: {
+          product_id: projectID,
           type: "project",
           amount: 1,
-          title: editorState.FIREBASE_STATE?.inspirationName || 'No Name',
-          thumbnailURL: editorState.FIREBASE_STATE?.thumbnail || '',
         },
       }
+      cartID = await API_Cart_CreateCart(obj)
+      API_Cart_AddItemToCart(cartID, projectID)
     }
-    const cID: string = await API_Cart_CreateCart(obj)
-    API_Cart_AddItemToCart(cID, id)
-    fetchCartItems(cID)
+    fetchCartItems(cartID)
     return
   }
 

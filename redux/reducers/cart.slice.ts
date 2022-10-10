@@ -4,13 +4,16 @@ import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
 import {
   CartItemContainerType,
+  CurrenciesType,
   DB_CartItemType,
   DB_CartObjectType,
 } from '@backend_types'
 import { toast } from 'react-toastify'
+import { useSelector } from 'react-redux'
+import { RootReducerType } from './RootReducer'
 
 export default function cartReducer(
-  state: CartStateType = { count: 0, items: [], cartID: '' },
+  state: CartStateType = { count: 0, items: [], cartID: '', totPrice: 0 },
   action: any
 ) {
   switch (action.type) {
@@ -49,6 +52,7 @@ export default function cartReducer(
         items: action.payload.items,
         count: action.payload.items ? Object.keys(action.payload.items).length : 0,
         cartID: action.payload.cartID,
+        totPrice: action.payload.totalPrice
       }
     case ACTIONS_CART.CREATE_CART:
       return {
@@ -89,13 +93,16 @@ export const fetchCartItems = async (cartID: string) => {
   }
 
   const cartItems: CartItemContainerType[] = response.data.items;
+  const totalItems: string = response.data.totalItems;
+  const totalPrice = response.data.totalPrice;
 
   dispatch({
     type: ACTIONS_CART.LOAD_CART,
     payload: {
       items: cartItems,
       cartID: cartID,
-      count: cartItems.length,
+      count: totalItems,
+      totalPrice: totalPrice
     },
   })
 }

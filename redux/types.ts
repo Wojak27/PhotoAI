@@ -4,8 +4,7 @@ import {
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { User } from 'firebase/auth'
-import { CartItemType } from 'pages/checkout'
-import { CurrencyType, DB_ProjectStateType } from '_backend/functions/src/constants/types'
+import { CurrencyType, DB_CartItemType, DB_ProjectStateType } from '_backend/functions/src/constants/types'
 
 export const ACTIONS_GDPR = {
   SET_ACCEPT: 'SET_ACCEPT',
@@ -91,8 +90,9 @@ export const ACTIONS_EDITOR = {
 
 export type CartStateType = {
   count: number
-  items: CartItemType[]
+  items: DB_CartItemType[]
   cartID: string
+  totPrice: number
 }
 
 export type InspirationsType = {

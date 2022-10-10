@@ -247,18 +247,22 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     await onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
+  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
 
   const onHandleSaveToCart = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     let pID = projectID
-    if (isModeInspirationTemplate()) {
+    if (!pID) return
+    if (pID.includes("_inspiration") || router.asPath.includes("_inspiration")) {
       pID = await onHandleProjectFromInpirationCreation(projectID)
       console.log("Cloned project")
     }
-    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
-      showAddToCartModal()
-      console.log("Showed the modal")
-    })
+    if (pID.includes("_bg")) {
+      onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
+        showAddToCartModal(pID)
+        console.log("Showed the modal")
+      })
+    }
   }
 
   const thumbnailURL = useSelector(
@@ -315,7 +319,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
         ? onCreateFinalInspiration
         : undefined,
   }
-  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
   const firebaseState: DB_ProjectStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
   const originalImage = firebaseState.style?.options.none?.value
 

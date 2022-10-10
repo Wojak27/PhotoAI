@@ -2,8 +2,11 @@ import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore'
 import {
   deleteCart,
+  getCartCountFromID,
+  getCartItemsFromID,
   getCartImageThumbnailSnapshot,
   getCartItemsLengthFromID,
+  getCartPriceFromID,
   getCartSnapshot,
   getPriceAndItemsFromCartIDAndLocalization,
 } from '../helper_functions/cart'
@@ -24,11 +27,12 @@ import { getProjectFromID } from '../helper_functions/editorSettings'
 
 export const RestAddItemToCart = async (req: any, res: any) => {
   // TODO: write this function
-  const uid: string = req.params.uid
-  console.log('add_to_cart: ', uid)
-  const cartRef: DocumentSnapshot = await getCartSnapshot(uid)
-  if (!cartRef.exists) return res.status(500).send('Cart not found')
-  let tmp = cartRef.get('items')
+  const cartID: string = req.params.uid
+  const db = admin.firestore()
+  console.log('add_to_cart: ', cartID)
+  const snapshot: DocumentSnapshot = await db
+    .doc(FIRESTORE_COLLECTION.USER_CART + '/' + cartID)
+  const items: DB_CartObjectType = await getCartItemsFromID(cartID, true) as DB_CartObjectType;
 
   var form = new formidable.IncomingForm()
   let itemId
@@ -36,22 +40,28 @@ export const RestAddItemToCart = async (req: any, res: any) => {
   form.parse(req, async (err: any, fields: any, files: any) => {
     itemId = fields.item
     if (!itemId) return res.status(500).send(`No valid itemId: ${itemId}`)
-    if (tmp[itemId]) {
+    // TODO: fix the check
+    if (items[itemId]) {
       return res.status(200).send({ exists: true })
     }
-    tmp[itemId] = itemId
+    items[itemId] = {
+      product_id: itemId,
+      amount: 1,
+      type: "project"
+    }
+
 
     const dict = {
-      ...cartRef.data(),
-      items: tmp,
-      total: Object.keys(tmp).length,
+      // ...cartRef.data(), // FIX this
+      items: items,
+      total: getCartCountFromID(cartID),
       last_modified: Date.now(),
     }
 
-    await cartRef.ref.set(dict)
+    await snapshot.ref.set(dict)
   })
   return res.status(200).send({
-    items: tmp,
+    items: items,
   })
 }
 
@@ -157,12 +167,9 @@ export const RestUpdateItemAmountInCart = async (req: any, res: any) => {
 }
 
 export const RestGetItemsFromCart = async (req: any, res: any) => {
-  const uid: string = req.params.uid
-  console.log('get cart items', uid)
-  const cartSnapshot: DocumentSnapshot = await getCartSnapshot(uid)
-  if (!cartSnapshot.exists) return res.status(200).send(false)
-  let it: DB_CartObjectType = cartSnapshot.get('items')
-  const items: DB_CartItemType[] = Object.values(it)
+  const cartID: string = req.params.uid
+  const items: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[]
+  if (!items) return res.status(200).send(false)
   const return_items: CartItemContainerType[] = []
   for (let i = 0; i < items.length; i++) {
     const item: DB_CartItemType = items[i]
@@ -187,9 +194,10 @@ export const RestGetItemsFromCart = async (req: any, res: any) => {
     }
   }
   // Make it increase with the amount of each item
-  const total = cartSnapshot.get('total')
+  const totalPrice: number | null = await getCartPriceFromID(cartID)
+  const totalItems: number | null = await getCartCountFromID(cartID)
 
-  return res.status(200).send({ items: return_items, total: total })
+  return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
 }
 
 export const RestGetCartUserProjectThumbnail = async (req: any, res: any) => {
@@ -239,6 +247,9 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
 
   const [totPrice, purchasedItems] =
     await getPriceAndItemsFromCartIDAndLocalization(cartID, currency)
+  if (!totPrice || !purchasedItems) result.status(200).send({
+    error: "Failed to create Klarna iFrame: "
+  })
 
   if (totPrice === 0) {
     return result.status(200).send({
@@ -250,8 +261,8 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
     "purchase_country": purchaseCountry,
     "purchase_currency": currency,
     "locale": locale,
-    "order_amount": totPrice * 100,
-    "order_tax_amount": (totPrice - (totPrice) / (1 + getTaxProcentage('SE'))) * 100, // ??????
+    "order_amount": totPrice! * 100,
+    "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
     "order_lines": purchasedItems,
     "merchant_urls": {
       "terms": 'https://www.example.com/terms.html',

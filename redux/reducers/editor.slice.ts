@@ -111,8 +111,12 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         pageState: {
           ...state.pageState,
-          showAddToCartModal: action.payload,
+          showAddToCartModal: action.payload.showModal,
         },
+        editorState: {
+          ...state.editorState,
+          projectID: action.payload.projectID
+        }
       }
     case ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR:
       return {
