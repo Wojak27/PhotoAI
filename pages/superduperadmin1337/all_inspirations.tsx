@@ -7,7 +7,6 @@ import { useRouter } from 'next/router'
 import { GalleryItemComponent } from '@components/artsifai_design'
 import { ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
-import { FIREBASE_PATH } from '@constants/routes'
 import { collection, getDocs, query } from 'firebase/firestore'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice'
@@ -15,15 +14,14 @@ import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 import { DB_ProjectStateType } from '@backend_types'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 function all_inspirations() {
-
-
   const router = useRouter()
   const modalHooks: ModalProviderType = useModalHooks()
 
   const onShowDeleteDialog = (item: any) => {
-    const projectID = item.data.inspirationID;
+    const projectID = item.data.inspirationID
     modalHooks.onSetModalTitle('Delete Inspiration')
     modalHooks.onSetModalContent(
       <div>
@@ -34,9 +32,9 @@ function all_inspirations() {
     modalHooks.onSetModalFooter(
       <>
         <Button
-          type='primary'
+          type="primary"
           onClick={() => {
-            modalHooks.onHideModal();
+            modalHooks.onHideModal()
             deleteFinalInspiration(projectID)
             router.reload()
           }}
@@ -44,9 +42,9 @@ function all_inspirations() {
           Yes
         </Button>
         <Button
-          type='secondary'
+          type="secondary"
           onClick={() => {
-            modalHooks.onHideModal();
+            modalHooks.onHideModal()
           }}
         >
           No
@@ -57,19 +55,34 @@ function all_inspirations() {
   }
 
   const editFinalInspiration = (item: any) => {
-    router.push(ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + item.data.inspirationID)
+    router.push(
+      ROUTER_PATH.CREATE_INSPIRATION + '/e?projectID=' + item.data.inspirationID
+    )
   }
-
 
   return (
     <Protected>
-      <div style={{ display: "grid", placeItems: "center", justifyContent: "center", width: "100vw" }}>
-
-        <Button type='primary' onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}>
+      <div
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          justifyContent: 'center',
+          width: '100vw',
+        }}
+      >
+        <Button
+          type="primary"
+          onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}
+        >
           Create Inspiration
         </Button>
       </div>
-      <PresentationGallery maxSize={300} inEditorText={"Edit"} inEditorCallback={editFinalInspiration} deleteCallback={onShowDeleteDialog} />
+      <PresentationGallery
+        maxSize={300}
+        inEditorText={'Edit'}
+        inEditorCallback={editFinalInspiration}
+        deleteCallback={onShowDeleteDialog}
+      />
     </Protected>
   )
 }
@@ -85,7 +98,10 @@ export const PresentationGallery: React.FC<{
   useEffect(() => {
     const getInspirations = async () => {
       const q = query(
-        collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
+        collection(
+          getDB(),
+          FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+        )
       )
       const querySnapshot = await getDocs(q)
       querySnapshot.forEach((doc) => {
@@ -104,7 +120,6 @@ export const PresentationGallery: React.FC<{
     getInspirations()
   }, [])
 
-
   return (
     <div
       style={{
@@ -117,7 +132,7 @@ export const PresentationGallery: React.FC<{
       }}
     >
       {firstRow.map((item: any, index) => (
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           <GalleryItemComponent
             item={item}
             key={index}
@@ -130,20 +145,20 @@ export const PresentationGallery: React.FC<{
           </Button>
         </div>
       ))}
-      {
-        firstRow.length < 1 &&
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          width: '100%',
-        }}>
+      {firstRow.length < 1 && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            width: '100%',
+          }}
+        >
           <p>No Inspirations yet</p>
         </div>
-
-      }
+      )}
     </div>
   )
 }

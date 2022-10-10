@@ -8,7 +8,7 @@ import ReactCompareImage from 'react-compare-image'
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
-import { BACKEND_PATH, FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
+import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1000px,
   MaxWidth1500px,
@@ -16,7 +16,6 @@ import {
 
 // Styles
 import styles from '@styles/Home.module.scss'
-import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import {
   doc,
@@ -27,8 +26,13 @@ import {
 } from 'firebase/firestore'
 import Div from '@components/layout'
 import { GalleryRow } from '@components/artsifai_design/gallery_components'
-import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from '@components/artsifai_design/artsifai_icons'
+import {
+  ArtGlobeIcon,
+  ArtPlantIcon,
+  ArtTruckIcon,
+} from '@components/artsifai_design/artsifai_icons'
 import axios from 'axios'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export type LandingPageProps = {
   firstRow: any
@@ -52,7 +56,6 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           alignItems: 'center',
         }}
       >
-
         {/* <Button type='primary' onClick={() => {
           axios.get(BACKEND_PATH.SEND_TEST_EMAIL)
         }}>Send mail</Button> */}
@@ -455,19 +458,19 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   createFirebaseApp()
   const firstRow: DocumentReference<DocumentData> = doc(
     getDB(),
-    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
+    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
   )
   const secondRow: DocumentReference<DocumentData> = doc(
     getDB(),
-    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
+    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
   )
   const thirdRow: DocumentReference<DocumentData> = doc(
     getDB(),
-    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
+    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
   )
   const fourthRow: DocumentReference<DocumentData> = doc(
     getDB(),
-    FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
+    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
   )
   const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
   const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)

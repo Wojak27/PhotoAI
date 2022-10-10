@@ -59,6 +59,9 @@
       "@backend_types": [
         "_backend/functions/src/constants/types"
       ],
+      "@backend_constants": [
+        "_backend/functions/src/constants/routes_firestore"
+      ],
       "@functions/*": [
         "helper_functions/*"
       ],

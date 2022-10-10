@@ -14,7 +14,6 @@ import { useRouter } from 'next/router'
 import { GalleryItemComponent } from '@components/artsifai_design'
 import { ADMIN_BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
-import { FIREBASE_PATH } from '@constants/routes'
 import {
   collection,
   getDoc,
@@ -31,11 +30,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
-import { Tabs } from 'antd';
+import { Tabs } from 'antd'
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons'
 import { ModalHooksType } from '@/types/componentTypes'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
-const { TabPane } = Tabs;
+const { TabPane } = Tabs
 
 function LandingPageInspirations() {
   const {
@@ -54,8 +54,7 @@ function LandingPageInspirations() {
   )
 
   const [reload, setReload] = useState(true)
-  useEffect(() => {
-  }, [currentCol])
+  useEffect(() => {}, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
     dispatchRedux(updateCurrentCol(column))
     onShowDrawer()
@@ -87,15 +86,15 @@ function LandingPageInspirations() {
     modalHooks.onSetModalTitle('Already exists')
     modalHooks.onSetModalContent(
       <div>
-        <p>
-          This inspiration already exists in the {column} column.
-        </p>
+        <p>This inspiration already exists in the {column} column.</p>
       </div>
     )
     modalHooks.onSetModalFooter(
       <Button
-        onClick={() => modalHooks.onHideModal()
-          /*onShowAlreadyExistsModal*/}
+        onClick={
+          () => modalHooks.onHideModal()
+          /*onShowAlreadyExistsModal*/
+        }
         type="primary"
         size={10}
       >
@@ -132,10 +131,17 @@ function LandingPageInspirations() {
   const addInspirationToColumnHelper = (item: any, currentCol: any) => {
     onHideDrawer()
     const [func, funcData] = getColumnUpdateFunctions(currentCol)
-    item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
+    item.data.id = item.data.inspirationID
+      ? item.data.inspirationID
+      : item.data.projectID
     funcData((p: any) => {
       let foundIndex = p.findIndex((e: any) => {
-        return (e.id === item.data.id || e.id === item.id || e.id === item.data.projectID || e.inspirationID === item.data.id)
+        return (
+          e.id === item.data.id ||
+          e.id === item.id ||
+          e.id === item.data.projectID ||
+          e.inspirationID === item.data.id
+        )
       })
       if (foundIndex !== -1) {
         onShowAlreadyExistsModal(currentCol)
@@ -153,7 +159,14 @@ function LandingPageInspirations() {
             key={p.length}
             maxSize={maxImageSize}
             inEditorText={'Delete from list'}
-            inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID)}
+            inEditorCallback={() =>
+              deleteFromList(
+                currentCol,
+                item.data.inspirationID
+                  ? item.data.inspirationID
+                  : item.data.projectID
+              )
+            }
             buttonType={'warning'}
           />,
           p[p.length - 1],
@@ -188,9 +201,17 @@ function LandingPageInspirations() {
       formData.append('secondCol', JSON.stringify(dataSecond))
       formData.append('thirdCol', JSON.stringify(dataThird))
       formData.append('fourthCol', JSON.stringify(dataFourth))
-      await axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT, formData, headers)
+      await axios.post(
+        ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT,
+        formData,
+        headers
+      )
       if (savePublic) {
-        await axios.post(ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_PUBLIC, formData, headers)
+        await axios.post(
+          ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_PUBLIC,
+          formData,
+          headers
+        )
       }
       resolve()
     })
@@ -201,44 +222,48 @@ function LandingPageInspirations() {
     const getInspirations = async () => {
       const firstRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/firstCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/firstCol'
       )
       const secondRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/secondCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/secondCol'
       )
       const thirdRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/thirdCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/thirdCol'
       )
       const fourthRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourthCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourthCol'
       )
       const firstRowPublic: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
       )
       const secondRowPublic: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
       )
       const thirdRowPublic: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
       )
       const fourthRowPublic: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
+        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
       )
       const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
       const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
       const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
       const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
       const firstRowPublicSnap: DocumentSnapshot = await getDoc(firstRowPublic)
-      const secondRowPublicSnap: DocumentSnapshot = await getDoc(secondRowPublic)
+      const secondRowPublicSnap: DocumentSnapshot = await getDoc(
+        secondRowPublic
+      )
       const thirdRowPublicSnap: DocumentSnapshot = await getDoc(thirdRowPublic)
-      const fourthRowPublicSnap: DocumentSnapshot = await getDoc(fourthRowPublic)
+      const fourthRowPublicSnap: DocumentSnapshot = await getDoc(
+        fourthRowPublic
+      )
 
       const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
@@ -255,8 +280,8 @@ function LandingPageInspirations() {
           funcData = setDataFourth
         }
         if (row.exists()) {
-          Object.keys(row.data().inspirations)
-            .forEach((key: any, index: number) => {
+          Object.keys(row.data().inspirations).forEach(
+            (key: any, index: number) => {
               const item = row.data().inspirations[key]
               func((p: any) => [
                 ...p,
@@ -271,7 +296,13 @@ function LandingPageInspirations() {
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
                     deleteFromList(
-                      colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',
+                      colIndex === 0
+                        ? 'firstCol'
+                        : colIndex === 1
+                        ? 'secondCol'
+                        : colIndex === 2
+                        ? 'thirdCol'
+                        : 'fourthCol',
                       key
                     )
                   }
@@ -279,11 +310,32 @@ function LandingPageInspirations() {
                 />,
               ])
               funcData((p: any) => [...p, { ...item, id: key }])
-            })
-          func((p: any) => [...p, <AddMoreButton onClick={() => onShowAllInspirationsDrawer(colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',)} />,])
+            }
+          )
+          func((p: any) => [
+            ...p,
+            <AddMoreButton
+              onClick={() =>
+                onShowAllInspirationsDrawer(
+                  colIndex === 0
+                    ? 'firstCol'
+                    : colIndex === 1
+                    ? 'secondCol'
+                    : colIndex === 2
+                    ? 'thirdCol'
+                    : 'fourthCol'
+                )
+              }
+            />,
+          ])
         }
       })
-      const rowsPublic = [firstRowPublicSnap, secondRowPublicSnap, thirdRowPublicSnap, fourthRowPublicSnap]
+      const rowsPublic = [
+        firstRowPublicSnap,
+        secondRowPublicSnap,
+        thirdRowPublicSnap,
+        fourthRowPublicSnap,
+      ]
       rowsPublic.forEach((row: DocumentSnapshot, colIndex: number) => {
         let func = setFirstColPublic
         if (colIndex === 1) {
@@ -294,8 +346,8 @@ function LandingPageInspirations() {
           func = setFourthColPublic
         }
         if (row.exists()) {
-          Object.keys(row.data().inspirations)
-            .forEach((key: any, index: number) => {
+          Object.keys(row.data().inspirations).forEach(
+            (key: any, index: number) => {
               const item = row.data().inspirations[key]
               func((p: any) => [
                 ...p,
@@ -310,15 +362,37 @@ function LandingPageInspirations() {
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
                     deleteFromList(
-                      colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',
+                      colIndex === 0
+                        ? 'firstCol'
+                        : colIndex === 1
+                        ? 'secondCol'
+                        : colIndex === 2
+                        ? 'thirdCol'
+                        : 'fourthCol',
                       key
                     )
                   }
                   buttonType={'warning'}
                 />,
               ])
-            })
-          func((p: any) => [...p, <AddMoreButton onClick={() => onShowAllInspirationsDrawer(colIndex === 0 ? 'firstCol' : colIndex === 1 ? 'secondCol' : colIndex === 2 ? 'thirdCol' : 'fourthCol',)} />,])
+            }
+          )
+          func((p: any) => [
+            ...p,
+            <AddMoreButton
+              onClick={() =>
+                onShowAllInspirationsDrawer(
+                  colIndex === 0
+                    ? 'firstCol'
+                    : colIndex === 1
+                    ? 'secondCol'
+                    : colIndex === 2
+                    ? 'thirdCol'
+                    : 'fourthCol'
+                )
+              }
+            />,
+          ])
         }
       })
       setReload(false)
@@ -339,7 +413,7 @@ function LandingPageInspirations() {
         maxSize={200}
         inEditorText="Add to landing"
         inEditorCallback={addInspirationToColumn}
-        deleteCallback={() => { }}
+        deleteCallback={() => {}}
       />
     )
     onSetDrawerSize('100vw')
@@ -351,7 +425,7 @@ function LandingPageInspirations() {
 
   return (
     <Protected>
-      <Tabs defaultActiveKey="1" onChange={() => { }}>
+      <Tabs defaultActiveKey="1" onChange={() => {}}>
         <TabPane tab="Landing Page Draft" key="1">
           <PresentationGallery
             firstCol={firstCol}
@@ -359,7 +433,9 @@ function LandingPageInspirations() {
             thirdCol={thirdCol}
             fourthCol={fourthCol}
             onSaveLandingPageTemplate={onSaveLandingPage}
-            onSaveLandingPagePublic={() => { onSaveLandingPage(true) }}
+            onSaveLandingPagePublic={() => {
+              onSaveLandingPage(true)
+            }}
           />
         </TabPane>
         <TabPane tab="Landing Page Public" key="2">
@@ -372,7 +448,6 @@ function LandingPageInspirations() {
           />
         </TabPane>
       </Tabs>
-
     </Protected>
   )
 }

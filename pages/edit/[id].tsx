@@ -5,11 +5,21 @@ import { useSelector } from 'react-redux'
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps, EditorStateType } from '@/types/componentTypes'
-import { FIREBASE_PATH } from '@constants/routes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { AddToCartModal, EmailReminderModal, ShareModal } from '@components/modals/userEditorModals'
-import { DB_ProjectStateType, FIREBASE_BACKGROUND_TYPE, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_SVG_TYPE, DB_StyleObjectType } from '_backend/functions/src/constants/types'
+import {
+  AddToCartModal,
+  EmailReminderModal,
+  ShareModal,
+} from '@components/modals/userEditorModals'
+import {
+  DB_ProjectStateType,
+  FIREBASE_BACKGROUND_TYPE,
+  FIREBASE_FOREGROUND_COLOR_TYPE,
+  FIREBASE_SVG_TYPE,
+  DB_StyleObjectType,
+} from '_backend/functions/src/constants/types'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -43,7 +53,10 @@ const Editor: NextPage<EditorProps> = (props) => {
 
 const getInspirationPaths = async () => {
   const q = query(
-    collection(getDB(), FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION)
+    collection(
+      getDB(),
+      FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+    )
   )
 
   const inspirationPaths: any[] = []
@@ -85,7 +98,9 @@ const getInspirationPaths = async () => {
 }
 
 const getUserProjectPaths = async () => {
-  const q = query(collection(getDB(), FIREBASE_PATH.USER_PROJECTS_COLLECTION))
+  const q = query(
+    collection(getDB(), FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION)
+  )
 
   const userProjectPaths: any[] = []
   const querySnapshot = await getDocs(q)
@@ -152,8 +167,8 @@ export async function getStaticProps(
   if (projectID) {
     // project exists, get it from firestore
     const path = isInspiration
-      ? FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION
-      : FIREBASE_PATH.USER_PROJECTS_COLLECTION
+      ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+      : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
     docRef = doc(getDB(), path, projectID as string)
     const docSnap: DocumentSnapshot = await getDoc(docRef)
   } else {
@@ -166,7 +181,7 @@ export async function getStaticProps(
     }
     docRef = doc(
       getDB(),
-      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
+      FIRESTORE_COLLECTION.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
       id as string
     )
   }
@@ -198,14 +213,16 @@ export async function getStaticProps(
 
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION)
 
   if (!styleRef) {
     return {
       notFound: true,
     }
   }
-  let editorSettings: DB_ProjectStateType = { ...(docSnap.data() as DB_ProjectStateType) }
+  let editorSettings: DB_ProjectStateType = {
+    ...(docSnap.data() as DB_ProjectStateType),
+  }
   const styles: {
     [key: string]: DB_StyleObjectType
   } = {}
@@ -216,7 +233,10 @@ export async function getStaticProps(
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = data
     } else {
-      styles[data.styleID] = { ...editorSettings.style?.options[data.styleID], ...data }
+      styles[data.styleID] = {
+        ...editorSettings.style?.options[data.styleID],
+        ...data,
+      }
     }
   }
 
@@ -239,11 +259,11 @@ export async function getStaticProps(
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
             currencies: segmentation.deeplab.currencies,
-            value: editorSettings.background?.options.deeplab.value
+            value: editorSettings.background?.options.deeplab.value,
           },
           svgurl: {
             ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
-            value: editorSettings.background?.options.svgurl.value
+            value: editorSettings.background?.options.svgurl.value,
           },
         },
       },

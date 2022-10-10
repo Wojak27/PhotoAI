@@ -8,7 +8,18 @@ import {
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
-import { RestAddItemToCart, RestCreateCartAndAddItems, RestCreateOrder, RestDeleteCart, RestDeleteItemFromCart, RestGetItemsFromCart, RestCreatePDFFromID, RestGetCartUserProjectThumbnail, RestGetKlarnaIFrame } from "./REST/cart_api";
+import {
+  RestAddItemToCart,
+  RestCreateCartAndAddItems,
+  RestCreateOrder,
+  RestDeleteCart,
+  RestDeleteItemFromCart,
+  RestGetItemsFromCart,
+  RestCreatePDFFromID,
+  RestGetCartUserProjectThumbnail,
+  RestGetKlarnaIFrame,
+  RestUpdateItemAmountInCart,
+} from './REST/cart_api'
 import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
 import { RestAddTranslation } from "./REST/translation_api";
 import { RestSaveUserProjectAndSetReminder } from "./helper_functions/send_email";
@@ -90,7 +101,8 @@ app.post(ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID', RestSaveE
 // ****************************************** CART ******************************************
 
 // add to cart
-app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, RestAddItemToCart);
+app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, RestAddItemToCart) 
+app.post(`${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`, RestUpdateItemAmountInCart) 
 
 // create cart and add items
 app.post(BACKEND_PATH.CREATE_CART, RestCreateCartAndAddItems);

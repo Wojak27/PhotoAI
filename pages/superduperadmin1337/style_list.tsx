@@ -1,18 +1,18 @@
 import Protected from '@admin-components/protected'
-import { ADMIN_BACKEND_PATH, FIREBASE_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
-import { Button, Modal, Select, Steps, } from 'antd'
-import Cropper from "react-cropper";
-import "cropperjs/dist/cropper.css";
-import { testBearerAdmin } from "_backend/functions/src/constants/testing"
+import { Button, Modal, Select, Steps } from 'antd'
+import Cropper from 'react-cropper'
+import 'cropperjs/dist/cropper.css'
+import { testBearerAdmin } from '_backend/functions/src/constants/testing'
 import {
   LoadingOutlined,
   SmileOutlined,
   CloudUploadOutlined,
   FireOutlined,
   FontSizeOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
 } from '@ant-design/icons'
 import Search from 'antd/lib/input/Search'
 import { useEffect, useState } from 'react'
@@ -20,21 +20,28 @@ import { FileUploader } from 'react-drag-drop-files'
 import axios from 'axios'
 import { onGetOriginalImageFromURL } from '@redux/editor.thunk'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
-import { deleteStyle, saveStyleName } from '@redux/reducers/admin/inspirations.slice'
+import {
+  deleteStyle,
+  saveStyleName,
+} from '@redux/reducers/admin/inspirations.slice'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
 import { EditorMenuGenerator } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { useSelector } from 'react-redux'
 import { Button as ArtButton } from '@artsifai/buttons'
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify'
 import {
   ArtEditIcon,
   ArtPlusIcon,
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
-import { LocalizationReducerType, DB_StyleObjectType } from '_backend/functions/src/constants/types'
+import {
+  LocalizationReducerType,
+  DB_StyleObjectType,
+} from '_backend/functions/src/constants/types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-const { Option } = Select;
+import { FIRESTORE_COLLECTION } from '@backend_constants'
+const { Option } = Select
 
 const { Step } = Steps
 const defaultSrc =
@@ -58,16 +65,16 @@ function style_list() {
   } = useModalHooks()
 
   useEffect((): void => {
-    getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION).then(
-      (styles: any) => {
-        styles = styles.map((object: any) => {
-          const imageURL: string = object.image
-          delete object.image
-          return { ...object, styleImage: imageURL }
-        })
-        setStyleList(styles)
-      }
-    )
+    getCollectionFromFirebase(
+      FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION
+    ).then((styles: any) => {
+      styles = styles.map((object: any) => {
+        const imageURL: string = object.image
+        delete object.image
+        return { ...object, styleImage: imageURL }
+      })
+      setStyleList(styles)
+    })
   }, [])
   const [droppedImage, setDroppedImage] = useState<any>(null)
   const [styledImage, setStyledImage] = useState<any>(null)
@@ -127,7 +134,6 @@ function style_list() {
   }
 
   const handleEditStyleThumbnail = async (style: string): Promise<void> => {
-
     const formData = new FormData()
     const thumbnailImage = await onGetOriginalImageFromURL(cropData)
     formData.append('image', thumbnailImage, thumbnailImage.name)
@@ -202,7 +208,10 @@ function style_list() {
     ]
   }
 
-  const saveStyleToFirebase = async (styleObject: DB_StyleObjectType, update?: boolean): Promise<void> => {
+  const saveStyleToFirebase = async (
+    styleObject: DB_StyleObjectType,
+    update?: boolean
+  ): Promise<void> => {
     setIsLoading(true)
     setIsError(false)
     const formData = new FormData()
@@ -211,7 +220,7 @@ function style_list() {
     }
     formData.append('styleObject', JSON.stringify(styleObject))
     if (update) {
-      formData.append("update", "true")
+      formData.append('update', 'true')
     }
     const headers = await getFirebaseToken()
     axios.post(ADMIN_BACKEND_PATH.CREATE_STYLE, formData, headers).then(() => {
@@ -223,7 +232,9 @@ function style_list() {
       setStyledImage(null)
       setCropData('#')
       setStyleName('')
-      getCollectionFromFirebase(FIREBASE_PATH.ADMIN_STYLES_ALL_COLLECTION)
+      getCollectionFromFirebase(
+        FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION
+      )
         .then((styles: any) => {
           setStyleList(styles)
         })
@@ -436,7 +447,7 @@ function style_list() {
         )
     }
   }
-  useEffect(() => { }, [styleList])
+  useEffect(() => {}, [styleList])
 
   const handleNext = (nextStep: number): void => {
     switch (nextStep) {
@@ -508,21 +519,21 @@ function style_list() {
   }
   const onEditStyle = (id: string, name: string) => {
     styleList?.forEach((item: DB_StyleObjectType) => {
-      console.log("item: ", item, " id: ", id)
+      console.log('item: ', item, ' id: ', id)
       if (item.styleID === id) {
         setEditingStyleObject(item)
         return
       }
     })
     toast.error('Woops!', {
-      position: "top-center",
+      position: 'top-center',
       autoClose: 5000,
       hideProgressBar: false,
       closeOnClick: true,
       pauseOnHover: false,
       draggable: false,
       progress: undefined,
-    });
+    })
   }
 
   useEffect((): void => {
@@ -562,7 +573,7 @@ function style_list() {
 
   const getItems = async (): Promise<any> => {
     const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(
-      FIREBASE_PATH.STYLES_ALL_COLLECTION
+      FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION
     )
     let styles: any = {}
     let segmentation: any = {}
@@ -613,7 +624,9 @@ function style_list() {
     saveStyleToFirebase(styleObject, true)
   }
 
-  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
+  const localization: LocalizationReducerType = useSelector(
+    (state: RootReducerType) => state.localization
+  )
   return (
     <Protected>
       <div
@@ -646,7 +659,9 @@ function style_list() {
                     justifyContent: 'center',
                     padding: '10px',
                     alignItems: 'center',
-                    border: `5px solid ${style.currencies ? "lightgrey" : "red"}`,
+                    border: `5px solid ${
+                      style.currencies ? 'lightgrey' : 'red'
+                    }`,
                     width: 'fit-content',
                     height: 'auto',
                     borderRadius: '10%',
@@ -665,11 +680,16 @@ function style_list() {
                   />
                   <span>STYLE NAME: {style.styleName}</span>
                   <span>STYLE ID: {style.styleID}</span>
-                  <span>Price: {style.currencies && style.currencies[localization.currency]}{localization.currency}</span>
+                  <span>
+                    Price:{' '}
+                    {style.currencies &&
+                      style.currencies[localization.currency]}
+                    {localization.currency}
+                  </span>
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <ArtButton
-                      type='secondary'
+                      type="secondary"
                       onClick={() => onShowEditStyleModal(style)}
                     >
                       <ArtEditIcon size={15} color="black" /> Edit
@@ -765,62 +785,70 @@ function style_list() {
           />
           <span>STYLE ID: {editingStyleObject?.styleID}</span>
           {/* <span>STYLE NAME: {editingStyleObject?.styleName}</span> */}
-          <div className='flex-row w-full'>
-            <ArtButton type='primary' onClick={() => { }}>
+          <div className="flex-row w-full">
+            <ArtButton type="primary" onClick={() => {}}>
               Upload new image
             </ArtButton>
           </div>
-          <div className='flex-row w-full'>
-            <h5>
-              Style Name:
-            </h5>
-            <EditText name="styleName" type="text" value={editingStyleObject?.styleName} onChange={(text) => {
-              setEditingStyleObject((p: any) => {
-                return {
-                  ...p,
-                  styleName: text
-                }
-              })
-            }} />
+          <div className="flex-row w-full">
+            <h5>Style Name:</h5>
+            <EditText
+              name="styleName"
+              type="text"
+              value={editingStyleObject?.styleName}
+              onChange={(text) => {
+                setEditingStyleObject((p: any) => {
+                  return {
+                    ...p,
+                    styleName: text,
+                  }
+                })
+              }}
+            />
           </div>
-          <div className='flex-row w-full'>
-            <h5>
-              Price:
-            </h5>
-            <EditText name="stylePrice" type="number" value={editingStyleObject?.currencies ? editingStyleObject?.currencies[editingStyleObject.selectedCurrency || "SEK"]?.toString() : "not_set"}
+          <div className="flex-row w-full">
+            <h5>Price:</h5>
+            <EditText
+              name="stylePrice"
+              type="number"
+              value={
+                editingStyleObject?.currencies
+                  ? editingStyleObject?.currencies[
+                      editingStyleObject.selectedCurrency || 'SEK'
+                    ]?.toString()
+                  : 'not_set'
+              }
               onChange={(e: any) => {
-                console.log("Price changed", e.target.value)
+                console.log('Price changed', e.target.value)
                 setEditingStyleObject((p: any) => {
                   return {
                     ...p,
                     currencies: {
                       ...p.currencies,
-                      [p.selectedCurrency || "SEK"]: parseInt(e.target.value),
-                    }
+                      [p.selectedCurrency || 'SEK']: parseInt(e.target.value),
+                    },
                   }
                 })
               }}
             />
-            <Select defaultValue="SEK" style={{ width: 120 }} onChange={(e) => {
-              setEditingStyleObject((p: any) => {
-                return {
-                  ...p,
-                  selectedCurrency: e
-                }
-              })
-            }}>
-
-              <Option value="SEK">
-                SEK
-              </Option>
-              <Option value="EUR" >
-                EUR
-              </Option>
+            <Select
+              defaultValue="SEK"
+              style={{ width: 120 }}
+              onChange={(e) => {
+                setEditingStyleObject((p: any) => {
+                  return {
+                    ...p,
+                    selectedCurrency: e,
+                  }
+                })
+              }}
+            >
+              <Option value="SEK">SEK</Option>
+              <Option value="EUR">EUR</Option>
             </Select>
           </div>
         </div>
       </Modal>
-
     </Protected>
   )
 }

@@ -5,16 +5,20 @@ import { collection, doc, getDoc, getDocs, query, QuerySnapshot } from 'firebase
 // Local imports
 import Protected from '@admin-components/protected'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { FIREBASE_PATH } from '@constants/routes'
 import { EditorProps } from '@/types/componentTypes'
 import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
 import { useDispatch } from 'react-redux'
-import { useEffect } from "react"
+import { useEffect } from 'react'
 import { ACTIONS_EDITOR } from '@redux/types'
-import { BackgroundRemovalStyleType, DB_ProjectStateType, DB_StyleObjectType } from '@backend_types'
+import {
+  BackgroundRemovalStyleType,
+  DB_ProjectStateType,
+  DB_StyleObjectType,
+} from '@backend_types'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -48,12 +52,12 @@ export async function getServerSideProps(
     console.log('Project id: ' + projectId)
     docRef = doc(
       getDB(),
-      FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
+      FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
       projectId as string
     )
     if (!docRef) {
       return {
-        notFound: true
+        notFound: true,
       }
     }
     const docSnap = await getDoc(docRef)
@@ -61,7 +65,7 @@ export async function getServerSideProps(
     if (!docSnap.exists()) {
       docRef = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_INSPIRATION_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
         projectId as string
       )
     }
@@ -74,7 +78,7 @@ export async function getServerSideProps(
 
     docRef = doc(
       getDB(),
-      FIREBASE_PATH.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
+      FIRESTORE_COLLECTION.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
       EDITOR_MODES.EDITOR
     )
   }
@@ -95,7 +99,7 @@ export async function getServerSideProps(
   const firebaseEditorSettings: DB_ProjectStateType = docSnap.data() as any
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIREBASE_PATH.STYLES_ALL_COLLECTION)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION)
 
   if (!styleRef) {
     return {
@@ -107,11 +111,18 @@ export async function getServerSideProps(
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data: DB_StyleObjectType = style.data() as DB_StyleObjectType
-    console.log("Current doc: ", data)
+    console.log('Current doc: ', data)
     if (data.styleID === 'deeplab') {
-      segmentation['deeplab'] = { ...data, value: firebaseEditorSettings?.background?.options.deeplab.value, active: firebaseEditorSettings?.background?.options.deeplab.active }
+      segmentation['deeplab'] = {
+        ...data,
+        value: firebaseEditorSettings?.background?.options.deeplab.value,
+        active: firebaseEditorSettings?.background?.options.deeplab.active,
+      }
     } else {
-      styles[data.styleID] = { ...data, value: firebaseEditorSettings?.style?.options[data.styleID].value }
+      styles[data.styleID] = {
+        ...data,
+        value: firebaseEditorSettings?.style?.options[data.styleID].value,
+      }
     }
   }
   firebaseEditorSettings.style!.options = {

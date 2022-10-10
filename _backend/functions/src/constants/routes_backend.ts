@@ -51,4 +51,5 @@ export const BACKEND_PATH = {
   CLONE_PROJECT_FROM_ID: '/clone_project_from_id',
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/create_user_project_from_inspiration',
   GET_CART_ITEM_PROPS: '/get_cart_item_props',
+  UPDATE_ITEM_IN_CART: '/update_item_in_cart',
 }

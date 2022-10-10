@@ -9,77 +9,119 @@ import { v4 as uuidv4 } from 'uuid';
 import { Tabs } from 'antd';
 import { useEffect } from 'react'
 import { AuthHooksType, useFirestoreHooks } from '@providers/auth_provider'
-import { FIREBASE_PATH } from '@constants/routes'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
-const { TabPane } = Tabs;
+const { TabPane } = Tabs
 
 function public_inspirations() {
-  const subGalleries = useSelector((state: any) => state.inspirations.templateGallery)
-  const subGalleriesFinal = useSelector((state: any) => state.inspirations.finalGallery)
+  const subGalleries = useSelector(
+    (state: any) => state.inspirations.templateGallery
+  )
+  const subGalleriesFinal = useSelector(
+    (state: any) => state.inspirations.finalGallery
+  )
   const dispatch = useDispatch()
   const firebase: AuthHooksType = useFirestoreHooks()
 
   useEffect(() => {
     const getDataFromFirebase = async () => {
-      const data = await firebase.getCollectionFromFirebase(`${FIREBASE_PATH.ADMIN_PUBLIC_GALLERY_PAGE_DRAFT}`, true)
-      const dataFinal = await firebase.getCollectionFromFirebase(`${FIREBASE_PATH.PAGE_GALLERY_FINAL}`, true)
-      dispatch({ type: ACTIONS_INSPIRATIONS.SET_DRAFT_GALLERY, payload: { gallery: data } })
-      dispatch({ type: ACTIONS_INSPIRATIONS.SET_GALLERY, payload: { gallery: dataFinal } })
+      const data = await firebase.getCollectionFromFirebase(
+        `${FIRESTORE_COLLECTION.ADMIN_PUBLIC_GALLERY_PAGE_DRAFT}`,
+        true
+      )
+      const dataFinal = await firebase.getCollectionFromFirebase(
+        `${FIRESTORE_COLLECTION.PAGE_GALLERY_FINAL}`,
+        true
+      )
+      dispatch({
+        type: ACTIONS_INSPIRATIONS.SET_DRAFT_GALLERY,
+        payload: { gallery: data },
+      })
+      dispatch({
+        type: ACTIONS_INSPIRATIONS.SET_GALLERY,
+        payload: { gallery: dataFinal },
+      })
     }
     getDataFromFirebase()
   }, [])
 
   return (
     <Protected>
-      <Tabs defaultActiveKey="1" onChange={() => { console.log("on tab change") }} >
+      <Tabs
+        defaultActiveKey="1"
+        onChange={() => {
+          console.log('on tab change')
+        }}
+      >
         <TabPane tab="Draft" key="1">
           <div className={style.container}>
-            <span style={{ display: "flex", gap: "50px", paddingBottom: "50px" }}>
-              <Button type="warning" onClick={() => {
-                saveGalleryDraft()
-              }}>
+            ;<span
+              style={{ display: 'flex', gap: '50px', paddingBottom: '50px' }}
+            >
+              <Button
+                type="warning"
+                onClick={() => {
+                  saveGalleryDraft()
+                }}
+              >
                 Save gallery draft
               </Button>
-              <Button type="danger" onClick={() => {
-                saveGalleryDraft()
-                makeGalleryPublic()
-              }}>
+              <Button
+                type="danger"
+                onClick={() => {
+                  saveGalleryDraft()
+                  makeGalleryPublic()
+                }}
+              >
                 Save and make PUBLIC
               </Button>
             </span>
             {
-              Object.entries(subGalleries).sort((a: any, b: any) => a[1].order - b[1].order).map(([key, value]: any) => {
-                const gallery = subGalleries[key]
-                return (
-                  <GallerySection key={gallery.id} sectionID={gallery.id} />
-                )
-              }
-              )
+              Object.entries(subGalleries)
+                .sort((a: any, b: any) => a[1].order - b[1].order)
+                .map(([key, value]: any) => {
+                  const gallery = subGalleries[key]
+                  return (
+                    <GallerySection key={gallery.id} sectionID={gallery.id} />
+                  )
+                })
             }
-            <Button type="primary" onClick={() => {
-              const id = uuidv4()
-              dispatch({ type: ACTIONS_INSPIRATIONS.ADD_SUB_GALLERY, payload: { sectionName: id, id: id, name: id, order: Object.keys(subGalleries).length } })
-
-            }}>
+            ;<Button
+              type="primary"
+              onClick={() => {
+                const id = uuidv4()
+                dispatch({
+                  type: ACTIONS_INSPIRATIONS.ADD_SUB_GALLERY,
+                  payload: {
+                    sectionName: id,
+                    id: id,
+                    name: id,
+                    order: Object.keys(subGalleries).length,
+                  },
+                })
+              }}
+            >
               Create section
             </Button>
           </div>
         </TabPane>
         <TabPane tab="Public" key="2">
           <div className={style.container}>
-            {
-              Object.entries(subGalleriesFinal).sort((a: any, b: any) => a[1].order - b[1].order).map(([key, value]: any) => {
+            {Object.entries(subGalleriesFinal)
+              .sort((a: any, b: any) => a[1].order - b[1].order)
+              .map(([key, value]: any) => {
                 const gallery = subGalleriesFinal[key]
                 return (
-                  <GallerySection key={gallery.id} sectionID={gallery.id} isPublic={true} />
+                  <GallerySection
+                    key={gallery.id}
+                    sectionID={gallery.id}
+                    isPublic={true}
+                  />
                 )
-              }
-              )
-            }
+              })}
           </div>
         </TabPane>
       </Tabs>
-
     </Protected>
   )
 }

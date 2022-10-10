@@ -9,7 +9,7 @@ import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import EditorComponent from '@components/editor_page/editor_component/editor_component'
 import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { FIREBASE_PATH } from '@constants/routes'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter()
@@ -37,20 +37,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     if (i === EDITOR_MODES.EDITOR) {
       docRef = doc(
         getDB(),
-        FIREBASE_PATH.USER_PROJECTS_COLLECTION,
+        FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
         id as string
       )
-    } else if (i.includes("inspirationfinal")) {
+    } else if (i.includes('inspirationfinal')) {
       docRef = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
-        (id as string).split("final")[0]
+        FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
+        (id as string).split('final')[0]
       )
-    }
-    else if (i.includes("inspiration")) {
+    } else if (i.includes('inspiration')) {
       docRef = doc(
         getDB(),
-        FIREBASE_PATH.ADMIN_INSPIRATION_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
         id as string
       )
     }

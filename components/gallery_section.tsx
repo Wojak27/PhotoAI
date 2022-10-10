@@ -3,7 +3,7 @@ import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
-import { FIREBASE_PATH, ROUTER_PATH } from '@constants/routes'
+import { ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';

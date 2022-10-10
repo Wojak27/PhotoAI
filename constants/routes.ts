@@ -6,31 +6,7 @@ export const ROUTER_PATH = {
   CART: '/checkout',
   SAVED_CREATOR: '/edit',
   CHECKOUT: '/checkout',
-  CREATE_INSPIRATION: "/superduperadmin1337/inspiration"
-}
-
-export const FIREBASE_PATH = {
-  ADMIN_TABLES: 'admin_tables',
-  DEFAULT_EDITOR_TEMPLATE_COLLECTION:
-    '/templates/defaultEditorSettings/settings',
-  USER_PROJECTS_COLLECTION: '/user_tables/editorSettings/userProjects',
-  LOCALES_TABLE: '/locales',
-  ADMIN_INSPIRATION_COLLECTION:
-    '/admin_tables/inspirations/proposedInspirations',
-  ADMIN_FINAL_INSPIRATIONS_COLLECTION:
-    '/admin_tables/inspirations/finalInspirations',
-  ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
-    '/admin_tables/pages/landing_page_draft',
-  ADMIN_PUBLIC_GALLERY_PAGE_DRAFT:
-    '/admin_tables/pages/public_collection_draft',
-  ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page_final',
-  ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
-    '/templates/pages/public_collections/final',
-  ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
-  ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
-  STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
-  STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
-  PAGE_GALLERY_FINAL: "/templates/pages/public_collection",
+  CREATE_INSPIRATION: '/superduperadmin1337/inspiration',
 }
 
 const BACKEND_BASE_PATH = '/backend'
@@ -51,14 +27,16 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: BACKEND_BASE_PATH + '/update_user_project',
   CHECKOUT: BACKEND_BASE_PATH + '/checkout',
   CREATE_ORDER: BACKEND_BASE_PATH + '/create_order',
-  DELETE_USER_PROJECT_FROM_FIRESTORE: BACKEND_BASE_PATH + "/delete_project",
+  DELETE_USER_PROJECT_FROM_FIRESTORE: BACKEND_BASE_PATH + '/delete_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   GET_CART_PROJECT_THUMBNAIL: BACKEND_BASE_PATH + '/get_cart_project_thumbnail',
-  CLONE_PROJECT_FROM_ID: BACKEND_BASE_PATH + "/clone_project_from_id",
-  GET_KLARNA_IFRAME: BACKEND_BASE_PATH + "/get_klarna_iframe",
+  CLONE_PROJECT_FROM_ID: BACKEND_BASE_PATH + '/clone_project_from_id',
+  GET_KLARNA_IFRAME: BACKEND_BASE_PATH + '/get_klarna_iframe',
   SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',
-  CREATE_USER_PROJECT_FROM_INSPIRATION: BACKEND_BASE_PATH + '/create_user_project_from_inspiration',
-  GET_CART_ITEM_PROPS: BACKEND_BASE_PATH + '/get_cart_item_props'
+  CREATE_USER_PROJECT_FROM_INSPIRATION:
+    BACKEND_BASE_PATH + '/create_user_project_from_inspiration',
+  GET_CART_ITEM_PROPS: BACKEND_BASE_PATH + '/get_cart_item_props',
+  UPDATE_ITEM_IN_CART: '/update_item_in_cart',
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'
@@ -79,8 +57,8 @@ export const ADMIN_BACKEND_PATH = {
   CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
   UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
-  SEND_EMAIL: ADMIN_BASE_PATH + "/create_email",
-  GET_EMAILS: ADMIN_BASE_PATH + "/get_emails",
+  SEND_EMAIL: ADMIN_BASE_PATH + '/create_email',
+  GET_EMAILS: ADMIN_BASE_PATH + '/get_emails',
   SAVE_GALLERY_TEMPLATE: ADMIN_BASE_PATH + '/save_gallery_template',
   MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
