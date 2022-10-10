@@ -157,6 +157,25 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
   return promise
 }
 
+export const getCartItemsLengthFromID = async (
+  cartID: string
+): Promise<number | null> => {
+  const promise = new Promise<number | null>(
+    async (resolve: any, reject: any) => {
+      const cartState = await getCartFromID(cartID)
+      if (!cartState) {
+        resolve(null)
+      }
+      let totAmount = 0
+      cartState.forEach((item: DB_CartItemType) => {
+        totAmount += item.amount
+      })
+      resolve(totAmount)
+    }
+  )
+  return promise
+}
+
 export const getCartFromID = async (
   cartID: string
 ): Promise<DB_CartItemType[]> => {

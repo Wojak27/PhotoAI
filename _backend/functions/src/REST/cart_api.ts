@@ -3,6 +3,7 @@ import { FIRESTORE_COLLECTION } from '../constants/routes_firestore'
 import {
   deleteCart,
   getCartImageThumbnailSnapshot,
+  getCartItemsLengthFromID,
   getCartSnapshot,
   getPriceAndItemsFromCartIDAndLocalization,
 } from '../helper_functions/cart'
@@ -11,7 +12,15 @@ const admin = require('firebase-admin')
 const formidable = require('formidable-serverless')
 const { v4: uuidv4 } = require('uuid')
 const axios = require('axios')
-import { getTaxProcentage } from "../helper_functions/cart"
+import { getTaxProcentage } from '../helper_functions/cart'
+import {
+  CartItemContainerType,
+  CurrenciesType,
+  DB_CartItemType,
+  DB_CartObjectType,
+  DB_ProjectStateType,
+} from '../constants/types'
+import { getProjectFromID } from '../helper_functions/editorSettings'
 
 export const RestAddItemToCart = async (req: any, res: any) => {
   // TODO: write this function
@@ -116,16 +125,71 @@ export const RestDeleteItemFromCart = async (req: any, res: any) => {
   return res.status(200).send({ items: tmp })
 }
 
+export const RestUpdateItemAmountInCart = async (req: any, res: any) => {
+  const uid: string = req.params.uid
+  console.log('Update item', uid)
+  const cartRef: DocumentSnapshot = await getCartSnapshot(uid)
+  if (!cartRef.exists) return res.status(500).send('Cart not found')
+  let tmp: DB_CartObjectType = cartRef.get('items')
+  console.log('tmp:', tmp)
+
+  var form = new formidable.IncomingForm()
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    const itemId = fields.itemId
+    // TODO: Create doesProjectExist function
+    if (!itemId) return res.status(500).send(`No valid itemId: ${itemId}`)
+    if (!tmp[itemId]) {
+      return res.status(200).send(`Item ${itemId} not found`)
+    }
+    const newAmount = fields.newAmount
+    tmp[itemId] = { ...tmp[itemId], amount: newAmount }
+
+    const dict = {
+      ...cartRef.data(),
+      items: tmp,
+      total: getCartItemsLengthFromID(uid),
+      last_modified: Date.now(),
+    }
+
+    await cartRef.ref.set(dict)
+  })
+  return res.status(200).send({ items: tmp })
+}
+
 export const RestGetItemsFromCart = async (req: any, res: any) => {
   const uid: string = req.params.uid
   console.log('get cart items', uid)
   const cartSnapshot: DocumentSnapshot = await getCartSnapshot(uid)
   if (!cartSnapshot.exists) return res.status(200).send(false)
-  let items = cartSnapshot.get('items')
-  items = Object.values(items)
+  let it: DB_CartObjectType = cartSnapshot.get('items')
+  const items: DB_CartItemType[] = Object.values(it)
+  const return_items: CartItemContainerType[] = []
+  for (let i = 0; i < items.length; i++) {
+    const item: DB_CartItemType = items[i]
+    if (item.type === 'project') {
+      const projectID = item.product_id
+      const firebaseState: DB_ProjectStateType = await getProjectFromID(
+        projectID,
+        true
+      )
+      return_items.push({
+        ...item,
+        price: firebaseState.price as CurrenciesType,
+        thumbnailURL: firebaseState.thumbnail as string,
+        title: firebaseState.inspirationName as string,
+        size: {
+          type: firebaseState.dropdown!.selected,
+          text: firebaseState.dropdown!.options[
+            firebaseState.dropdown!.selected
+          ].text,
+        },
+      })
+    }
+  }
+  // Make it increase with the amount of each item
   const total = cartSnapshot.get('total')
 
-  return res.status(200).send({ items: items, total: total })
+  return res.status(200).send({ items: return_items, total: total })
 }
 
 export const RestGetCartUserProjectThumbnail = async (req: any, res: any) => {

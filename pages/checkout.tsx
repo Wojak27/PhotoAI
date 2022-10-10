@@ -207,100 +207,114 @@ const Cart: NextPage = () => {
 }
 
 const ItemHolder: FC<
-  { index: number; deleteItemModal: any; item: any } & DB_CartItemType
+  { index: number; deleteItemModal: any; item: any } & CartItemContainerType
 > = ({
   product_id: projectID,
   amount,
   title,
+  size,
   type,
+  price,
   deleteItemModal,
   item,
   index,
   thumbnailURL,
 }) => {
-    const router = useRouter()
-    console.log("Thumb:", thumbnailURL);
+  const router = useRouter()
+  console.log('Thumb:', thumbnailURL)
 
-    const isDesktop = useMediaQuery('(min-width: 768px)')
-    const currency = useSelector((state: RootReducerType) => state.localization.currency)
-    const price = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const currency = useSelector(
+    (state: RootReducerType) => state.localization.currency
+  )
+  const [itemAmount, setItemAmount] = useState<number>(amount)
 
-    return (
-      <>
-        <Div key={index} className={styles.cartItemContainer}>
-          <div className={styles.image}>
-            {
-              thumbnailURL &&
-              <Image
-                src={thumbnailURL}
-                objectFit="contain"
-                alt={title}
-                height={500}
-                width={500}
-              />
-            }
+  const handleItemAmountUpdate = (newValue: number) => {
+    // Update the value in the cart
+    setItemAmount(newValue)
+  }
+
+  return (
+    <>
+      <Div key={index} className={styles.cartItemContainer}>
+        <div className={styles.image}>
+          {thumbnailURL && (
+            <Image
+              src={thumbnailURL}
+              objectFit="contain"
+              alt={title}
+              height={500}
+              width={500}
+            />
+          )}
+        </div>
+        <div className={styles.content}>
+          <div className={styles.contentHeader}>
+            <h4>{title}</h4>
+            <RemoveItem
+              onClick={() => deleteItemModal(item)}
+              show={isDesktop}
+            />
           </div>
-          <div className={styles.content}>
-            <div className={styles.contentHeader}>
-              <h4>{title}</h4>
-              <RemoveItem
-                onClick={() => deleteItemModal(item)}
-                show={isDesktop}
-              />
-            </div>
-            <div className={styles.description}>
-              <div className={styles.imageSizeContainer}>
-                <div
-                  className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
-                  style={{
-                    gap: '10px',
-                  }}
+          <div className={styles.description}>
+            <div className={styles.imageSizeContainer}>
+              <div
+                className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
+                style={{
+                  gap: '10px',
+                }}
+              >
+                <div className="flex w-full justify-center md:justify-start">
+                  <b>Size: </b>
+                  <span> &nbsp; {size.text} </span>
+                </div>
+                <div className="flex w-full justify-center md:justify-start">
+                  Amount:&nbsp;{' '}
+                  <Adder
+                    onUpdate={(new_value: number) =>
+                      handleItemAmountUpdate(new_value)
+                    }
+                    value={itemAmount}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col  md:w-4/12 w-full items-center">
+                <Button
+                  type="secondary"
+                  style={{ width: '400px', maxWidth: '100%' }}
+                  onClick={() => router.push('edit/projectID=' + projectID)}
                 >
-                  <div className="flex w-full justify-center md:justify-start">
-                    <b>Size: </b>
-                    <span> &nbsp; 30 x 40 cm</span>
-                  </div>
-                  <div className="flex w-full justify-center md:justify-start">
-                    Amount:&nbsp; <Adder />
-                  </div>
-                </div>
-                <div className="flex flex-col  md:w-4/12 w-full items-center">
-                  <Button
-                    type="secondary"
-                    style={{ width: '400px', maxWidth: '100%' }}
-                    onClick={() => router.push('edit/projectID=' + projectID)}
-                  >
-                    <ArtEditIcon /> &nbsp; Edit
-                  </Button>
-                  <Button
-                    type="secondary"
-                    style={{ width: '400px', maxWidth: '100%' }}
-                    onClick={() => router.push('edit/projectID=' + projectID)}
-                  >
-                    <ArtDuplicate /> &nbsp; Duplicate
-                  </Button>
-                  <Button
-                    type="danger-light"
-                    style={{ width: '400px', maxWidth: '100%' }}
-                    show={!isDesktop}
-                    onClick={() => router.push('edit/projectID=' + projectID)}
-                  >
-                    <ArtTrashIcon /> &nbsp; Remove from cart
-                  </Button>
-                </div>
-                <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
-                  <span>
-                    {!!price ? price[currency] : "Not set"}
-                    &nbsp;
-                    {currency}
-                  </span>
-                </div>
+                  <ArtEditIcon /> &nbsp; Edit
+                </Button>
+                <Button
+                  type="secondary"
+                  style={{ width: '400px', maxWidth: '100%' }}
+                  onClick={() => router.push('edit/projectID=' + projectID)}
+                >
+                  <ArtDuplicate /> &nbsp; Duplicate
+                </Button>
+                <Button
+                  type="danger-light"
+                  style={{ width: '400px', maxWidth: '100%' }}
+                  show={!isDesktop}
+                  onClick={() => router.push('edit/projectID=' + projectID)}
+                >
+                  <ArtTrashIcon /> &nbsp; Remove from cart
+                </Button>
+              </div>
+              <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
+                <span>
+                  {!!price ? price[currency] : 'Not set'}
+                  &nbsp;
+                  {currency}
+                </span>
               </div>
             </div>
           </div>
-        </Div>
-      </>
-    )
-  }
+        </div>
+      </Div>
+    </>
+  )
+}
 
 export default Cart
