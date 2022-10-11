@@ -28,7 +28,7 @@ import {
   onDragElement,
   escFunction,
   getOrigImageFromID,
-  onSubmit,
+  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
   onDeleteCurrentProject,
   onHandleInspirationChange,
   setIsLoading,
@@ -326,7 +326,7 @@ export default function EditorPage({
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <form onSubmit={handleSubmit(() => onSubmit(canvasAspectRatio))}>
+            <form onSubmit={handleSubmit(() => API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase(canvasAspectRatio))}>
               <div style={{ display: 'flex' }}>
                 <input
                   placeholder="Enter email"

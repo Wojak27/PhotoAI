@@ -27,7 +27,7 @@ import {
   onDeleteCurrentProject,
   onUnsplashedSearch,
   onSelectionBoxClicked,
-  onSetLocalFirebaseState,
+  onSet_Current_Local_EditorState,
 } from '@redux/editor.thunk'
 import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
@@ -209,7 +209,7 @@ const EditorComponent: React.FC<EditorProps> = ({
               <div
                 className={styles.backgroundGalleryContainer}
                 onClick={() => {
-                  onSetLocalFirebaseState('background', {
+                  onSet_Current_Local_EditorState('background', {
                     option1: 'background1',
                     data: e.urls.regular,
                     value: true,

@@ -11,11 +11,11 @@ import { ACTIONS_EDITOR, } from '@redux/types'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   onShowInspirationModal,
-  onSaveUserStateToFirebase,
+  API_Editor_SaveUserStateObject_To_Database,
   onShowAddToCartModal as showAddToCartModal,
-  onCreateFinalInspiration,
+  API_Editor_CreateFinalInspiration,
   isModeInspirationTemplate,
-  onHandleProjectFromInpirationCreation,
+  API_EDITOR_DuplicateInspirationToUserProjectAndUpdate,
 } from '@redux/editor.thunk'
 import {
   CanvasUnits,
@@ -92,9 +92,9 @@ const ListHeader: FC<{}> = () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     let pID = projectID
     if (isModeInspirationTemplate()) {
-      pID = await onHandleProjectFromInpirationCreation(projectID)
+      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
     }
-    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
+    API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
       showEmailSignupModal();
     })
   }
@@ -102,9 +102,9 @@ const ListHeader: FC<{}> = () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     let pID = projectID
     if (isModeInspirationTemplate()) {
-      pID = await onHandleProjectFromInpirationCreation(projectID)
+      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
     }
-    onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
+    API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
     })
   }
@@ -254,11 +254,11 @@ const ListFooter: React.FC<{}> = ({ }) => {
     let pID = projectID
     if (!pID) return
     if (pID.includes("_inspiration") || router.asPath.includes("_inspiration")) {
-      pID = await onHandleProjectFromInpirationCreation(projectID)
+      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
       console.log("Cloned project")
     }
     if (pID.includes("_bg")) {
-      onSaveUserStateToFirebase(pID, firebaseState, false).then(() => {
+      API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
         showAddToCartModal(pID)
         console.log("Showed the modal")
       })
@@ -275,7 +275,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       payload: { saved: true },
     })
     modalHooks.onHideModal()
-    onCreateFinalInspiration()
+    API_Editor_CreateFinalInspiration()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
   const onSaveAndClose = () => {
@@ -284,7 +284,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       payload: { saved: true },
     })
     modalHooks.onHideModal()
-    onCreateFinalInspiration()
+    API_Editor_CreateFinalInspiration()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
 
@@ -293,7 +293,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    onCreateFinalInspiration()
+    API_Editor_CreateFinalInspiration()
     let formData: FormData | undefined = new FormData()
     formData.append("fromFinalInspiration", "true")
     const new_inspiration: {
@@ -316,7 +316,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         : undefined,
     createInspiration:
       mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? onCreateFinalInspiration
+        ? API_Editor_CreateFinalInspiration
         : undefined,
   }
   const firebaseState: DB_ProjectStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
@@ -338,7 +338,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             seePreview={() => {
               const isFinal = !Router.asPath.includes("inspiration_creator")
               console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
-              onSaveUserStateToFirebase(projectID, firebaseState, isFinal).then(() => {
+              API_Editor_SaveUserStateObject_To_Database(projectID, firebaseState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
                 setShowInspirationModal(true)
               })

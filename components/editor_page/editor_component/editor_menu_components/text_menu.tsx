@@ -10,7 +10,7 @@ import {
   onRequiredChanged,
 } from '@redux/editor.thunk'
 import { useDispatch, useSelector } from 'react-redux'
-import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR } from '@redux/types'
 import { ItemHolderVertical } from './editor_menu_generator'
 import Div from '@components/layout'
@@ -120,11 +120,10 @@ const TextMenu: FC<{}> = () => {
                   }}
                 >
                   <input
-                    className={`${
-                      valuev.type === 'short'
+                    className={`${valuev.type === 'short'
                         ? styles.textShort
                         : styles.textLong
-                    }`}
+                      }`}
                     disabled={
                       typeof valuev.is_active === 'boolean'
                         ? !valuev.is_active
@@ -140,7 +139,7 @@ const TextMenu: FC<{}> = () => {
                     }}
                     value={valuev.text}
                     onChange={(e: any) => {
-                      onSetLocalFirebaseState(key, {
+                      onSet_Current_Local_EditorState(key, {
                         option1: keyv,
                         data: e.target.value,
                         value: 'text',
@@ -170,7 +169,7 @@ const TextMenu: FC<{}> = () => {
                     <ColorPicker
                       color={valuev.color}
                       onChange={(e: any) => {
-                        onSetLocalFirebaseState(key, {
+                        onSet_Current_Local_EditorState(key, {
                           option1: keyv,
                           data: e.hex,
                           value: 'color',

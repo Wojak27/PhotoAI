@@ -9,8 +9,8 @@ import stylesEditor from '@styles/Editor.module.scss'
 import { TextLoop } from 'react-text-loop-next'
 import {
   onAddProjectToCart,
-  onSaveUserStateToFirebase,
-  onSubmit,
+  API_Editor_SaveUserStateObject_To_Database,
+  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
   resetProjectID,
 } from '@redux/editor.thunk'
 import { Spinner } from 'react-bootstrap'
@@ -37,10 +37,7 @@ export const AddToCartModal: FC<{
   showAddToCartModal: boolean
   editorState: EditorStateType
 }> = ({ showAddToCartModal, editorState }) => {
-  const originalImage: string = useSelector(
-    (state: any) =>
-      state.editor.editorState.FIREBASE_STATE?.style?.options?.none?.value
-  )
+
   const thumbnail: string = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail
   )
@@ -50,7 +47,7 @@ export const AddToCartModal: FC<{
 
   useEffect(() => {
     if (showAddToCartModal === true && projectID && (projectID as string).includes("_bg")) {
-      onSubmit(canvasAspectRatio)
+      API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase(canvasAspectRatio)
     }
   }, [showAddToCartModal, projectID])
 
@@ -366,7 +363,7 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
   const handleOnCopyPressed = () => {
     navigator.clipboard.writeText(sharableLink)
     setCopyButtonPressed(true)
-    onSaveUserStateToFirebase(projectID, firebaseState, false)
+    API_Editor_SaveUserStateObject_To_Database(projectID, firebaseState, false)
     setTimeout(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })
       setCopyButtonPressed(false)

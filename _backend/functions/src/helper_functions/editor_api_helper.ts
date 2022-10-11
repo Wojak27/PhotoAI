@@ -208,7 +208,7 @@ const createNewProject = async (
 
 const updateFirebaseProject = async (
   projectID: string,
-  fields: any,
+  newEditorState: DB_ProjectStateType,
   db: Firestore,
   isInspiration = false,
   isFinal = false,
@@ -234,9 +234,8 @@ const updateFirebaseProject = async (
       .then(async (snapshot: DocumentSnapshot) => {
         // TODO: check if data is valid
         // Project exists, update the values
-        const settings = JSON.parse(fields.editorSettings)
         if (isInspiration && isFinal) {
-          const newSettings = { ...settings, last_modified: Date.now() }
+          const newSettings = { ...newEditorState, last_modified: Date.now() }
           const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
           if (params.updateFinal) {
             db.doc(url + '/' + projectID)
@@ -264,7 +263,7 @@ const updateFirebaseProject = async (
           ).delete()
           resolve({ message: 'Final inspiration saved' })
         }
-        const newSettings = { ...settings, last_modified: Date.now() }
+        const newSettings = { ...newEditorState, last_modified: Date.now() }
         console.log('Updating project', projectID)
         await snapshot.ref.update(newSettings)
         resolve('Project updated')
@@ -432,6 +431,7 @@ export const getProjectFromID = async (
   )
   return promise
 }
+
 
 export {
   deleteFilesFromStorage,

@@ -17,7 +17,7 @@ export const BACKEND_PATH = {
   UPDATE_PROJECT: BACKEND_BASE_PATH + '/update_user_project',
   UPLOAD_IMAGE: BACKEND_BASE_PATH + '/upload_image',
   SET_REMINDER: BACKEND_BASE_PATH + '/set_reminder',
-  GET_INSPIRATION_THUMBNAIL: BACKEND_BASE_PATH + '/get_inspiration_thumbnail',
+  GET_PROJECT_THUMBNAIL: BACKEND_BASE_PATH + '/get_project_thumbnail',
   CREATE_CART: BACKEND_BASE_PATH + '/create_cart',
   GET_CART_ITEMS: BACKEND_BASE_PATH + '/get_cart_items',
   ADD_TO_CART: BACKEND_BASE_PATH + '/add_to_cart',

@@ -23,9 +23,9 @@ import {
   DB_CartObjectType,
   DB_ProjectStateType,
 } from '../constants/types'
-import { getProjectFromID } from '../helper_functions/editorSettings'
+import { getProjectFromID } from '../helper_functions/editor_api_helper'
 
-export const RestAddItemToCart = async (req: any, res: any) => {
+export const API_Cart_AddItemToCart = async (req: any, res: any) => {
   // TODO: write this function
   const cartID: string = req.params.uid
   const db = admin.firestore()
@@ -54,15 +54,18 @@ export const RestAddItemToCart = async (req: any, res: any) => {
     const dict = {
       // ...cartRef.data(), // FIX this
       items: items,
-      total: getCartCountFromID(cartID),
+      total: await getCartCountFromID(cartID),
       last_modified: Date.now(),
     }
+    try {
+      await snapshot.ref.set(dict)
+    } catch (e: any) {
+      return res.status(200).send({
+        items: items,
+      })
+    }
+  })
 
-    await snapshot.ref.set(dict)
-  })
-  return res.status(200).send({
-    items: items,
-  })
 }
 
 export const RestCreateCartAndAddItems = async (req: any, res: any) => {
@@ -79,7 +82,7 @@ export const RestCreateCartAndAddItems = async (req: any, res: any) => {
     await cartRef.set({
       id: uid,
       items: items,
-      total: Object.keys(items).length,
+      total: 1,
       userEmail: req.body.userEmail ? req.body.userEmail : null,
       last_modified: Date.now(),
     })

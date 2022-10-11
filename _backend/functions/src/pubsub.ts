@@ -3,7 +3,7 @@ import { deleteCarts, sendReminderCart } from "./helper_functions/cart";
 import {
   deleteFilesFromStorage,
   deleteUserEditorSettings,
-} from "./helper_functions/editorSettings";
+} from "./helper_functions/editor_api_helper";
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { sendOrderToGilatto } from "./helper_functions/orders";

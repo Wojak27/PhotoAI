@@ -3,7 +3,7 @@ import { event } from "nextjs-google-analytics";
 import {
   onChangeTextActive,
   onSelectionBoxClicked,
-  onSetLocalFirebaseState,
+  onSet_Current_Local_EditorState,
   setIsLoading,
 } from '@redux/editor.thunk'
 import { ACTIONS_EDITOR } from '@redux/types'
@@ -71,7 +71,7 @@ const ForegroundMenu: FC<{}> = () => {
         <Slider
           defaultValue={rotate.value}
           onChange={(e: any) => {
-            onSetLocalFirebaseState('position', {
+            onSet_Current_Local_EditorState('position', {
               option1: 'rotate',
               data: e,
               value: true,
@@ -155,7 +155,7 @@ const ForegroundMenu: FC<{}> = () => {
               defaultValue={value.checkbox.value}
               text={value.checkbox.text}
               onChange={(e: any) => {
-                onSetLocalFirebaseState(key, {
+                onSet_Current_Local_EditorState(key, {
                   data: !value.checkbox.value,
                   checkbox: true,
                 })
@@ -180,7 +180,7 @@ const ForegroundMenu: FC<{}> = () => {
                     });
                     if (inactive) {
                       setIsLoading(child[0] !== 'none' && !child[1].value)
-                      onSetLocalFirebaseState(key, {
+                      onSet_Current_Local_EditorState(key, {
                         data: child[0],
                         selected: true,
                       })
@@ -214,7 +214,7 @@ const ForegroundMenu: FC<{}> = () => {
         <ColorPicker
           color={value.options.color?.value || "#fff"}
           onChange={(color: any) => {
-            onSetLocalFirebaseState('style', {
+            onSet_Current_Local_EditorState('style', {
               option1: 'color',
               data: color.hex,
               value: true,
@@ -253,7 +253,7 @@ const ForegroundMenu: FC<{}> = () => {
               }}
               value={valuev.text}
               onChange={(e: any) => {
-                onSetLocalFirebaseState('texts', {
+                onSet_Current_Local_EditorState('texts', {
                   option1: keyv,
                   data: e.target.value,
                   value: 'text',
@@ -283,7 +283,7 @@ const ForegroundMenu: FC<{}> = () => {
               <ColorPicker
                 color={valuev.color}
                 onChange={(e: any) => {
-                  onSetLocalFirebaseState('texts', {
+                  onSet_Current_Local_EditorState('texts', {
                     option1: keyv,
                     data: e.hex,
                     value: 'color',

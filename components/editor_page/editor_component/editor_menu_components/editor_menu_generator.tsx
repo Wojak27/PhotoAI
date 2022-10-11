@@ -6,7 +6,7 @@ import { GridLoader } from 'react-spinners'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
-import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import Image from 'next/image'
 import { ArtOutlineCheckIcon } from '../../../artsifai_design/artsifai_icons'
 import ForegroundMenu from './foreground_menu'
@@ -310,7 +310,7 @@ export const ImageHolder: FC<{
               onChangeColorCallback
                 ? onChangeColorCallback
                 : (color: any) => {
-                  onSetLocalFirebaseState('style', {
+                  onSet_Current_Local_EditorState('style', {
                     option1: 'color',
                     data: color.hex,
                     value: true,

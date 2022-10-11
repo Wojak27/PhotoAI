@@ -36,7 +36,7 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
   SET_REMINDER: '/set_reminder',
-  GET_INSPIRATION_THUMBNAIL: '/get_inspiration_thumbnail',
+  GET_PROJECT_THUMBNAIL: '/get_project_thumbnail',
   CREATE_CART: '/create_cart',
   GET_CART_ITEMS: '/get_cart_items',
   SEND_TEST_EMAIL: '/send_test_email',

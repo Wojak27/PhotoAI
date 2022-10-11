@@ -210,12 +210,12 @@ const updateImagePosition = (left: string, top: string) => {
   const getState: Function = store.getState
   const editorState = getState().editor.editorState
   const session = getState().editor.pageState.session
-  onSetLocalFirebaseState('imagePos', {
+  onSet_Current_Local_EditorState('imagePos', {
     option1: 'position',
     data: top,
     value: 'top',
   })
-  onSetLocalFirebaseState('imagePos', {
+  onSet_Current_Local_EditorState('imagePos', {
     option1: 'position',
     data: left,
     value: 'left',
@@ -223,7 +223,7 @@ const updateImagePosition = (left: string, top: string) => {
   // onSaveUserStateToFirebase(editorState.projectID, editorState.FIREBASE_STATE)
 }
 
-export const onSetLocalFirebaseState = (
+export const onSet_Current_Local_EditorState = (
   key1: string,
   props: {
     key2?: string
@@ -234,7 +234,6 @@ export const onSetLocalFirebaseState = (
     selected?: boolean
     value?: boolean | string
     checkbox?: boolean
-    sync?: boolean
     require?: boolean
   }
 ) => {
@@ -287,19 +286,10 @@ export const onSetLocalFirebaseState = (
   } else {
     temp[key1] = props.data
   }
-  if (!props.sync) {
-    dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
-  }
-  if (props.sync) {
-    onSaveUserStateToFirebase(
-      editorState.projectID,
-      editorState.FIREBASE_STATE,
-      !Router.asPath.includes('inspiration_creator')
-    )
-  }
+  dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: temp })
 }
 
-export const onSaveUserStateToFirebase = async (
+export const API_Editor_SaveUserStateObject_To_Database = async (
   id: any,
   state: any,
   isFinal: boolean
@@ -370,13 +360,13 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
     return
   }
-  onSetLocalFirebaseState('imagePos', {
+  onSet_Current_Local_EditorState('imagePos', {
     option1: 'scale',
     data: value,
     value: true,
   })
   if (save) {
-    onSaveUserStateToFirebase(
+    API_Editor_SaveUserStateObject_To_Database(
       editorState.projectID,
       editorState.FIREBASE_STATE,
       !Router.asPath.includes('inspiration_creator')
@@ -394,7 +384,7 @@ const onCanvasRotate = () => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  onSetLocalFirebaseState('imagePos', {
+  onSet_Current_Local_EditorState('imagePos', {
     option1: 'rotate',
     data: !editorState.FIREBASE_STATE?.imagePos?.options.rotate,
   })
@@ -479,7 +469,7 @@ export const onDropdownChange = (key: any, indexc: any, e?: any) => {
 
   if (e) {
     const file = e
-    onSaveImageToFirebaseStorage(key, indexc, file)
+    API_Editor_CreateProject_And_SaveImage_And_State(key, indexc, file)
     return
   }
   const dispatch = store.dispatch
@@ -508,7 +498,7 @@ export const initEditorSettings = (
   })
 }
 
-export const onCreateFinalInspiration: GenericPropsFunctionType = async (
+export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async (
   router: any
 ) => {
   const getState: Function = store.getState
@@ -525,7 +515,7 @@ export const onCreateFinalInspiration: GenericPropsFunctionType = async (
     .catch((err: any) => { })
 }
 
-export const onHandleProjectFromInpirationCreation = async (
+export const API_EDITOR_DuplicateInspirationToUserProjectAndUpdate = async (
   inspirationID: string
 ): Promise<string> => {
   let formData: FormData | undefined = new FormData()
@@ -562,7 +552,7 @@ export const isModeInspirationTemplate = () => {
   return mode === EDITOR_MODES.INSPIRATION_TEMPLATE
 }
 
-export const onSaveImageToFirebaseStorage = async (
+export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   key: string,
   option: string,
   file: any
@@ -570,11 +560,13 @@ export const onSaveImageToFirebaseStorage = async (
   console.log('saveImageToFirebaseStorage', key, option, file)
   const getState: Function = store.getState
   const mode = getState().editor.pageState.mode
+  const currentEditorState: DB_ProjectStateType = getState().editor.editorState.FIREBASE_STATE
   const formData = new FormData()
   const id: string = await onCreateProjectId()
   formData.append('image', file, file.name)
   formData.append('projectID', id)
   formData.append('params', JSON.stringify({ mode: mode }))
+  formData.append('editorSettings', JSON.stringify(currentEditorState))
   return axios_retry
     .post(BACKEND_PATH.UPLOAD_IMAGE, formData, {
       'Content-Type': 'multipart/form-data',
@@ -582,12 +574,6 @@ export const onSaveImageToFirebaseStorage = async (
     })
     .then((res: any) => {
       console.log('Image uploaded')
-      onSetLocalFirebaseState(key, {
-        option1: option,
-        data: res.data.resurl as string,
-        value: true,
-        sync: true,
-      })
     })
     .catch((e: any) => {
       console.log('Error uploading image', e)
@@ -616,7 +602,7 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
   dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
   // Needs to await because the projectID is created there
-  await onSaveImageToFirebaseStorage('style', 'none', imageFile)
+  await API_Editor_CreateProject_And_SaveImage_And_State('style', 'none', imageFile)
   console.log('Create promises')
   let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
@@ -759,13 +745,13 @@ export const onGetServerSideContent = async (
       })
       .then(async (response: any) => {
         await loadImage(response.data.resurl)
-        onSetLocalFirebaseState(key, {
+        onSet_Current_Local_EditorState(key, {
           option1: modelName,
           data: response.data.resurl as string,
           value: true,
         })
         if (response.data.svgurl) {
-          onSetLocalFirebaseState('background', {
+          onSet_Current_Local_EditorState('background', {
             option1: 'svgurl',
             data: response.data.svgurl as string,
             value: true,
@@ -855,14 +841,14 @@ export const recalculateProjectPrice = () => {
 
 export const onSelectionBoxClicked = async (key: any, indexc: any) => {
   if (indexc === 'color') {
-    onSetLocalFirebaseState(key, { data: indexc, selected: true })
+    onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
     return
   }
   const getState: Function = store.getState
   // make a request to the backend to get the model inference
   const editorState = getState().editor.editorState
   setIsLoading(true)
-  onSetLocalFirebaseState(key, { data: indexc, selected: true })
+  onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
   if (
     (key === 'background' && indexc === 'deeplab') ||
     (key === 'style' && indexc !== 'color' && indexc !== 'none')
@@ -878,12 +864,12 @@ export const onRequiredChanged = async (
   value: any,
   currentBool: boolean
 ) => {
-  onSetLocalFirebaseState(key, {
+  onSet_Current_Local_EditorState(key, {
     data: !currentBool,
     value: 'required',
     option1: value,
   })
-  onSetLocalFirebaseState(key, { require: true })
+  onSet_Current_Local_EditorState(key, { require: true })
 }
 
 export const onShowSVGChanged = async (
@@ -891,12 +877,12 @@ export const onShowSVGChanged = async (
   value: any,
   currentBool: boolean
 ) => {
-  onSetLocalFirebaseState(key, {
+  onSet_Current_Local_EditorState(key, {
     data: !currentBool,
     value: 'required',
     option1: value,
   })
-  onSetLocalFirebaseState(key, { require: true })
+  onSet_Current_Local_EditorState(key, { require: true })
 }
 
 export const onChangeTextActive = (
@@ -904,7 +890,7 @@ export const onChangeTextActive = (
   value: any,
   currentBool: boolean
 ) => {
-  onSetLocalFirebaseState(key, {
+  onSet_Current_Local_EditorState(key, {
     data: !currentBool,
     value: 'is_active',
     option1: value,
@@ -915,10 +901,10 @@ export const onRequiredSectionChanged = async (
   section: string,
   value: boolean
 ) => {
-  onSetLocalFirebaseState(section, { require: value })
+  onSet_Current_Local_EditorState(section, { require: value })
 }
 
-export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
+export const API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase = async (canvasAspectRatio: number, data?: any) => {
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
   const dispatch = store.dispatch
@@ -928,7 +914,7 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
 
   axios_retry
     .get(
-      BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+      BACKEND_PATH.GET_PROJECT_THUMBNAIL +
       '/' +
       editorState.projectID +
       '?aspectRatio=' +
@@ -949,8 +935,8 @@ export const onSubmit = async (canvasAspectRatio: number, data?: any) => {
           },
         })
       }
-      onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
-      onSaveUserStateToFirebase(
+      onSet_Current_Local_EditorState('thumbnail', { data: res.data.resurl })
+      API_Editor_SaveUserStateObject_To_Database(
         editorState.projectID,
         editorState.FIREBASE_STATE,
         !Router.asPath.includes('inspiration_creator')
@@ -1009,7 +995,7 @@ export const onShowInspirationModal = async (
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  await onSaveUserStateToFirebase(
+  await API_Editor_SaveUserStateObject_To_Database(
     editorState.projectID,
     editorState.FIREBASE_STATE,
     isFinalInspiration
@@ -1025,8 +1011,8 @@ export const onShowInspirationModal = async (
     url += '&final=true'
   }
   axios_retry.get(url).then((res: any) => {
-    onSetLocalFirebaseState('thumbnail', { data: res.data.resurl })
-    onSaveUserStateToFirebase(
+    onSet_Current_Local_EditorState('thumbnail', { data: res.data.resurl })
+    API_Editor_SaveUserStateObject_To_Database(
       editorState.projectID,
       editorState.FIREBASE_STATE,
       isFinalInspiration
@@ -1075,14 +1061,14 @@ export const onCreateProjectId = async (): Promise<string> => {
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
   if (key === 'texts') {
-    onSetLocalFirebaseState(key, {
+    onSet_Current_Local_EditorState(key, {
       data: indexc,
       selected: true,
       option1: 'fontfamily',
       option2: true,
     })
   } else {
-    onSetLocalFirebaseState(key, { data: indexc, selected: true })
+    onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
   }
 }
 
@@ -1100,7 +1086,7 @@ export const onAddProjectToCart = async (email?: string) => {
   const fromFinalInspiration = Router.asPath.includes("_inspiration")
   const dispatch = store.dispatch
   if (!fromFinalInspiration) {
-    await onSaveUserStateToFirebase(
+    await API_Editor_SaveUserStateObject_To_Database(
       editorState.projectID,
       editorState.FIREBASE_STATE,
       !Router.asPath.includes('inspiration_creator')

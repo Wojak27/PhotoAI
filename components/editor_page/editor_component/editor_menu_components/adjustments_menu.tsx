@@ -3,7 +3,7 @@ import { FC } from 'react'
 import styles from '@styles/Editor.module.scss'
 import { Button } from '@artsifai'
 import { useSelector } from 'react-redux'
-import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 
@@ -39,7 +39,7 @@ const AdjustmentsMenu: FC<{}> = () => {
                               fontFamily: 'AlbertSans',
                             }}
                             onClick={() => {
-                              onSetLocalFirebaseState(key, {
+                              onSet_Current_Local_EditorState(key, {
                                 option1: keyv,
                                 data: button.value,
                                 value: true,
@@ -59,7 +59,7 @@ const AdjustmentsMenu: FC<{}> = () => {
                   <Slider
                     defaultValue={valuev.value}
                     onChange={(e: any) => {
-                      onSetLocalFirebaseState(key, {
+                      onSet_Current_Local_EditorState(key, {
                         option1: keyv,
                         data: e,
                         value: true,

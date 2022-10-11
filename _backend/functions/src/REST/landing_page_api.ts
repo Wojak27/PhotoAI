@@ -1,5 +1,5 @@
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import { updateGallery, updateLandingPageDraft } from "../helper_functions/editorSettings";
+import { updateGallery, updateLandingPageDraft } from "../helper_functions/editor_api_helper";
 
 const admin = require("firebase-admin");
 const formidable = require("formidable-serverless");

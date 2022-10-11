@@ -4,7 +4,7 @@ import { Select } from 'antd'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { Button } from '@artsifai'
-import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { useSelector } from 'react-redux'
@@ -57,7 +57,7 @@ const BorderMenu: FC<{}> = () => {
                               fontFamily: 'AlbertSans',
                               color:
                                 firebaseState[key]?.options[keyv].value ===
-                                button.value
+                                  button.value
                                   ? 'white'
                                   : styles.primaryColor,
                               border: `1px solid #023047`,
@@ -67,7 +67,7 @@ const BorderMenu: FC<{}> = () => {
                               textAlign: 'center',
                             }}
                             onClick={() => {
-                              onSetLocalFirebaseState(key, {
+                              onSet_Current_Local_EditorState(key, {
                                 option1: keyv,
                                 data: button.value,
                                 value: true,
@@ -87,7 +87,7 @@ const BorderMenu: FC<{}> = () => {
                   <Slider
                     defaultValue={valuev.value}
                     onChange={(e: any) => {
-                      onSetLocalFirebaseState(key, {
+                      onSet_Current_Local_EditorState(key, {
                         option1: keyv,
                         data: e,
                         value: true,

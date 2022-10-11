@@ -7,9 +7,9 @@ import {
   BACKEND_PATH,
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, RestUpdateProject, RestUpdateStyle, RestUploadImage } from "./REST/editor_api";
+import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, API_Editor_SaveUserStateObject_To_Database, RestUpdateStyle, API_Editor_CreateProject_And_SaveImage_And_State } from "./REST/editor_api";
 import {
-  RestAddItemToCart,
+  API_Cart_AddItemToCart,
   RestCreateCartAndAddItems,
   RestCreateOrder,
   RestDeleteCart,
@@ -46,21 +46,21 @@ app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
 });
 // ************************************************** EDITOR - USER **************************************************
 
-app.post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, RestUploadImage);
+app.post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, API_Editor_CreateProject_And_SaveImage_And_State);
 
 app.post(`${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`, RestCreateUserProjectFromInspiration);
 
 // Delete project and its files given id
 app.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID', RestDeleteProjectFromID);
 
-app.post(`${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`, RestUpdateProject);
+app.post(`${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`, API_Editor_SaveUserStateObject_To_Database);
 app.post(`${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`, RestCloneProjectFromID);
 
 
 // DEPRECATED
 app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID);
 
-app.get(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
+app.get(`${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
 app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
 
 
@@ -101,8 +101,8 @@ app.post(ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID', RestSaveE
 // ****************************************** CART ******************************************
 
 // add to cart
-app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, RestAddItemToCart) 
-app.post(`${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`, RestUpdateItemAmountInCart) 
+app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, API_Cart_AddItemToCart)
+app.post(`${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`, RestUpdateItemAmountInCart)
 
 // create cart and add items
 app.post(BACKEND_PATH.CREATE_CART, RestCreateCartAndAddItems);

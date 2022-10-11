@@ -5,7 +5,7 @@ import { ColorPicker } from '@components/ColorPicker'
 // Styles
 import { onDropdownChange, onSelectionBoxClicked } from '@redux/editor.thunk'
 import { useDispatch, useSelector } from 'react-redux'
-import { onSetLocalFirebaseState } from '@redux/editor.thunk'
+import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import { ImageHolder, ItemHolderVertical } from './editor_menu_generator'
 
 const BackgroundMenu: FC<{}> = () => {
@@ -63,7 +63,7 @@ const BackgroundMenu: FC<{}> = () => {
                     label: "Clicked on style: svg_outline",
                     title: "SVG outline"
                   });
-                  onSetLocalFirebaseState('background', {
+                  onSet_Current_Local_EditorState('background', {
                     option1: 'svgurl',
                     data: {
                       ...child[1],
@@ -82,7 +82,7 @@ const BackgroundMenu: FC<{}> = () => {
               onChangeColorCallback={(color: any) => {
 
                 onSelectionBoxClicked(key, 'color')
-                onSetLocalFirebaseState('background', {
+                onSet_Current_Local_EditorState('background', {
                   option1: 'color',
                   data: color.hex,
                   value: true,
@@ -112,7 +112,7 @@ const BackgroundMenu: FC<{}> = () => {
                 if (child[1].value === '') {
                   onSelectionBoxClicked('background', child[0])
                 }
-                onSetLocalFirebaseState('background', {
+                onSet_Current_Local_EditorState('background', {
                   option1: child[0],
                   data: {
                     ...child[1],
@@ -150,7 +150,7 @@ const BackgroundMenu: FC<{}> = () => {
         show={firebaseState[key]?.selected === 'color'}
         color={firebaseState[key]?.options[firebaseState[key]?.selected].value}
         onChange={(color: any) => {
-          onSetLocalFirebaseState('background', {
+          onSet_Current_Local_EditorState('background', {
             option1: 'color',
             data: color.hex,
             value: true,
