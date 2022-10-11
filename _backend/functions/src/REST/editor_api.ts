@@ -226,6 +226,7 @@ export const RestCreateFinalInspiration = async (req: any, res: any) => {
 
 export const API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase = async (req: any, res: any) => {
   req.isUser = true;
+  // TODO: Update the state and render thumbnail
   RestGetInspirationThumbnail(req, res);
 }
 

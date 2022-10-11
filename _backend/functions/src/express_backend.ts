@@ -7,7 +7,7 @@ import {
   BACKEND_PATH,
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, API_Editor_SaveUserStateObject_To_Database, RestUpdateStyle, API_Editor_CreateProject_And_SaveImage_And_State } from "./REST/editor_api";
+import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, API_Editor_SaveUserStateObject_To_Database, RestUpdateStyle, API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase } from "./REST/editor_api";
 import {
   API_Cart_AddItemToCart,
   RestCreateCartAndAddItems,
@@ -60,7 +60,7 @@ app.post(`${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`, RestCloneProjectFro
 // DEPRECATED
 app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID);
 
-app.get(`${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
+app.get(`${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`, API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase);
 app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
 
 
