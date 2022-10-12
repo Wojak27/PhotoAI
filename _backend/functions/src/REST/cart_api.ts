@@ -68,7 +68,7 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
 
 }
 
-export const RestCreateCartAndAddItems = async (req: any, res: any) => {
+export const API_Cart_CreateCart_And_AddItems = async (req: any, res: any) => {
   const db = admin.firestore()
   const uid = uuidv4()
   console.log('create cart', uid)
@@ -93,14 +93,14 @@ export const RestCreateCartAndAddItems = async (req: any, res: any) => {
   })
 }
 
-export const RestDeleteCart = async (req: any, res: any) => {
+export const API_Cart_DeleteCart_From_ID = async (req: any, res: any) => {
   const uid: string = req.params.uid
   console.log('delete cart', uid)
   await deleteCart(uid)
   return res.status(200).send('Cart deleted')
 }
 
-export const RestDeleteItemFromCart = async (req: any, res: any) => {
+export const API_DeleteItem_From_CartObject = async (req: any, res: any) => {
   const uid: string = req.params.uid
   console.log('delete cart item', uid)
   const cartRef: DocumentSnapshot = await getCartSnapshot(uid)
@@ -138,7 +138,10 @@ export const RestDeleteItemFromCart = async (req: any, res: any) => {
   return res.status(200).send({ items: tmp })
 }
 
-export const RestUpdateItemAmountInCart = async (req: any, res: any) => {
+export const API_UpdateItemAmount_In_CartObject = async (
+  req: any,
+  res: any
+) => {
   const uid: string = req.params.uid
   console.log('Update item', uid)
   const cartRef: DocumentSnapshot = await getCartSnapshot(uid)

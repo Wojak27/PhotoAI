@@ -12,8 +12,8 @@ import {
   API_Editor_CreateFinalInspiration_FromID,
   API_CreateStyle_FromObject,
   API_Editor_CreateTemporaryInspiration,
-  RestCreateUserProjectFromInspiration,
-  RestCreateUserProjectID,
+  API_Editor_CreateUserProject_FromInspiration,
+  API_Editor_CreateUserProjectID,
   API_DeleteFinalInspiration_FromID,
   API_Editor_DeleteProjectFromID,
   API_DeleteStyle_From_Firebase,
@@ -30,15 +30,15 @@ import {
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
-  RestCreateCartAndAddItems,
+  API_Cart_CreateCart_And_AddItems,
   RestCreateOrder,
-  RestDeleteCart,
-  RestDeleteItemFromCart,
+  API_Cart_DeleteCart_From_ID,
+  API_DeleteItem_From_CartObject,
   RestGetItemsFromCart,
   RestCreatePDFFromID,
   RestGetCartUserProjectThumbnail,
   RestGetKlarnaIFrame,
-  RestUpdateItemAmountInCart,
+  API_UpdateItemAmount_In_CartObject,
 } from './REST/cart_api'
 import {
   RestSaveGalleryPageDraft,
@@ -78,7 +78,7 @@ app.post(
 
 app.post(
   `${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`,
-  RestCreateUserProjectFromInspiration
+  API_Editor_CreateUserProject_FromInspiration
 )
 
 // Delete project and its files given id
@@ -97,7 +97,7 @@ app.post(
 )
 
 // DEPRECATED
-app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID)
+app.get(BACKEND_PATH.CREATE_PROJECT_ID, API_Editor_CreateUserProjectID)
 
 app.get(
   `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`,
@@ -174,16 +174,22 @@ app.post(
 
 // add to cart
 app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, API_Cart_AddItemToCart)
-app.post(`${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`, RestUpdateItemAmountInCart)
+app.post(
+  `${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`,
+  API_UpdateItemAmount_In_CartObject
+)
 
 // create cart and add items
-app.post(BACKEND_PATH.CREATE_CART, RestCreateCartAndAddItems);
+app.post(BACKEND_PATH.CREATE_CART, API_Cart_CreateCart_And_AddItems)
 
 //delete cart
-app.delete(`${BACKEND_PATH.DELETE_CART}/:uid`, RestDeleteCart);
+app.delete(`${BACKEND_PATH.DELETE_CART}/:uid`, API_Cart_DeleteCart_From_ID)
 
 // delete item from cart
-app.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/:uid`, RestDeleteItemFromCart);
+app.delete(
+  `${BACKEND_PATH.DELETE_CART_ITEM}/:uid`,
+  API_DeleteItem_From_CartObject
+)
 
 // Get items from cart
 app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, RestGetItemsFromCart);

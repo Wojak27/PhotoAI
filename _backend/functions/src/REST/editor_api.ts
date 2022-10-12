@@ -15,9 +15,9 @@ export const createUserProjectID = () => {
   return projectID;
 }
 
-export const RestCreateUserProjectID = async (req: any, res: any) => {
-  const projectID = createUserProjectID();
-  res.status(200).send({ id: projectID + "_bg" });
+export const API_Editor_CreateUserProjectID = async (req: any, res: any) => {
+  const projectID = createUserProjectID()
+  res.status(200).send({ id: projectID + '_bg' })
 }
 
 export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: any, res: any) => {
@@ -79,37 +79,40 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: any,
   })
 }
 
-export const RestCreateUserProjectFromInspiration = async (req: any, res: any) => {
-  const inspirationID = req.params.inspirationID;
-  console.log("Params:", req.params)
-  console.log("Delete project");
-  const db: Firestore = admin.firestore();
+export const API_Editor_CreateUserProject_FromInspiration = async (
+  req: any,
+  res: any
+) => {
+  const inspirationID = req.params.inspirationID
+  console.log('Params:', req.params)
+  console.log('Delete project')
+  const db: Firestore = admin.firestore()
 
   //clone the inspiration file and images to a new location
 
   try {
-    const clonedProjectID: string = await cloneEditorSettings(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION,
+    const clonedProjectID: string = await cloneEditorSettings(
+      FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION,
       FIRESTORE_COLLECTION.USER_PROJECTS,
       FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
       FIREBASE_STORAGE.USER_PROJECTS,
       inspirationID,
-      "_bg",
+      '_bg'
     )
 
     // update the settings in the cloned project
-    const form = new formidable.IncomingForm();
+    const form = new formidable.IncomingForm()
     form.parse(req, async (err: any, fields: any, files: any) => {
       updateFirebaseProject(clonedProjectID, fields, db)
         .then((response: any) => {
-          res.status(200).send(response);
+          res.status(200).send(response)
         })
-        .catch((error: any) => res.status(500).send(error));
-    });
-    res.status(200).send({ clonedProjectID: clonedProjectID });
+        .catch((error: any) => res.status(500).send(error))
+    })
+    res.status(200).send({ clonedProjectID: clonedProjectID })
   } catch (err: any) {
-    res.status(500).send(err);
+    res.status(500).send(err)
   }
-
 }
 
 export const API_Editor_DeleteProjectFromID = async (req: any, res: any) => {
