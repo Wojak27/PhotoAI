@@ -9,29 +9,25 @@ import {
   getCartPriceFromID,
   getCartSnapshot,
   getPriceAndItemsFromCartIDAndLocalization,
-} from '../helper_functions/cart'
+  getCartItemsViews,
+} from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
-const admin = require('firebase-admin')
+import admin = require('firebase-admin')
 const formidable = require('formidable-serverless')
-const { v4: uuidv4 } = require('uuid')
-const axios = require('axios')
-import { getTaxProcentage } from '../helper_functions/cart'
+import { v4 as uuidv4 } from 'uuid'
+import axios = require('axios')
+import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
-  CartItemContainerType,
-  CurrenciesType,
   DB_CartItemType,
   DB_CartObjectType,
-  DB_ProjectStateType,
 } from '../constants/types'
-import { getProjectFromID } from '../helper_functions/editor_api_helper'
 
 export const API_Cart_AddItemToCart = async (req: any, res: any) => {
   // TODO: write this function
   const cartID: string = req.params.uid
   const db = admin.firestore()
   console.log('add_to_cart: ', cartID)
-  const snapshot: DocumentSnapshot = await db
-    .doc(FIRESTORE_COLLECTION.USER_CART + '/' + cartID)
+  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
   const items: DB_CartObjectType = await getCartItemsFromID(cartID, true) as DB_CartObjectType;
 
   var form = new formidable.IncomingForm()
@@ -53,46 +49,22 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
 
     const dict = {
       // ...cartRef.data(), // FIX this
+      ...cartRef.data(),
       items: items,
       total: await getCartCountFromID(cartID),
       last_modified: Date.now(),
     }
 
-    // TODO: Implement this
-    //   if (!items) return res.status(200).send(false)
-    // const return_items: CartItemContainerType[] = []
-    // for (let i = 0; i < items.length; i++) {
-    //   const item: DB_CartItemType = items[i]
-    //   if (item.type === 'project') {
-    //     const projectID = item.product_id
-    //     const firebaseState: DB_ProjectStateType = await getProjectFromID(
-    //       projectID,
-    //       true
-    //     )
-    //     return_items.push({
-    //       ...item,
-    //       price: firebaseState.price as CurrenciesType,
-    //       thumbnailURL: firebaseState.thumbnail as string,
-    //       title: firebaseState.inspirationName as string,
-    //       size: {
-    //         type: firebaseState.dropdown!.selected,
-    //         text: firebaseState.dropdown!.options[
-    //           firebaseState.dropdown!.selected
-    //         ].text,
-    //       },
-    //     })
-    //   }
-    // }
-    // // Make it increase with the amount of each item
-    // const totalPrice: number | null = await getCartPriceFromID(cartID)
-    // const totalItems: number | null = await getCartCountFromID(cartID)
+    const itemsList = Object.values(items)
 
-    // return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
+    const return_items = getCartItemsViews(itemsList)
+    const totalPrice: number | null = await getCartPriceFromID(cartID)
+    const totalItems: number | null = await getCartCountFromID(cartID)
+
     try {
-      await snapshot.ref.set(dict)
-      return res.status(200).send({
-        items: items,
-      })
+      await cartRef.set(dict)
+      return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
+
     } catch (e: any) {
       return res.status(500).send({
         error: "Failed to add item " + itemId + " to cart " + e
@@ -117,7 +89,6 @@ export const API_Cart_CreateCart_And_AddItems = async (req: any, res: any) => {
       id: uid,
       items: items,
       total: 1,
-      userEmail: req.body.userEmail ? req.body.userEmail : null,
       last_modified: Date.now(),
     })
   })
@@ -210,33 +181,11 @@ export const RestGetItemsFromCartID = async (req: any, res: any) => {
   const cartID: string = req.params.uid
   const items: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[]
   if (!items) return res.status(200).send(false)
-  const return_items: CartItemContainerType[] = []
-  for (let i = 0; i < items.length; i++) {
-    const item: DB_CartItemType = items[i]
-    if (item.type === 'project') {
-      const projectID = item.product_id
-      const firebaseState: DB_ProjectStateType = await getProjectFromID(
-        projectID,
-        true
-      )
-      return_items.push({
-        ...item,
-        price: firebaseState.price as CurrenciesType,
-        thumbnailURL: firebaseState.thumbnail as string,
-        title: firebaseState.inspirationName as string,
-        size: {
-          type: firebaseState.dropdown!.selected,
-          text: firebaseState.dropdown!.options[
-            firebaseState.dropdown!.selected
-          ].text,
-        },
-      })
-    }
-  }
+
   // Make it increase with the amount of each item
   const totalPrice: number | null = await getCartPriceFromID(cartID)
   const totalItems: number | null = await getCartCountFromID(cartID)
-
+  const return_items = getCartItemsViews(items)
   return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
 }
 

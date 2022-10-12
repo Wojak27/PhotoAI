@@ -8,7 +8,7 @@ import {
 } from "@google-cloud/firestore";
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import { BackgroundRemovalStyleType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
+import { BackgroundRemovalStyleType, CartItemContainerType, CurrenciesType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";
@@ -239,6 +239,36 @@ export const getCartItemsFromID = async (
       return resolve(cartState)
     }
   )
+  return promise
+}
+
+export const getCartItemsViews = async (items: DB_CartItemType[]): Promise<CartItemContainerType[]> => {
+  const promise = new Promise<CartItemContainerType[]>(async (resolve: any, reject: any) => {
+    const return_items: CartItemContainerType[] = []
+    for (let i = 0; i < items.length; i++) {
+      const item: DB_CartItemType = items[i]
+      if (item.type === 'project') {
+        const projectID = item.product_id
+        const firebaseState: DB_ProjectStateType = await getProjectFromID(
+          projectID,
+          true
+        )
+        return_items.push({
+          ...item,
+          price: firebaseState.price as CurrenciesType,
+          thumbnailURL: firebaseState.thumbnail as string,
+          title: firebaseState.inspirationName as string,
+          size: {
+            type: firebaseState.dropdown!.selected,
+            text: firebaseState.dropdown!.options[
+              firebaseState.dropdown!.selected
+            ].text,
+          },
+        })
+      }
+    }
+    resolve(return_items)
+  })
   return promise
 }
 

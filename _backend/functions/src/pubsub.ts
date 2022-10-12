@@ -1,5 +1,5 @@
 const functions = require("firebase-functions");
-import { deleteCarts, sendReminderCart } from "./helper_functions/cart";
+import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helper";
 import {
   deleteFilesFromStorage,
   deleteUserEditorSettings,
