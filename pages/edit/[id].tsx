@@ -170,7 +170,6 @@ export async function getStaticProps(
       ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
       : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
     docRef = doc(getDB(), path, projectID as string)
-    const docSnap: DocumentSnapshot = await getDoc(docRef)
   } else {
     // project needst to be initiated
 
@@ -258,15 +257,21 @@ export async function getStaticProps(
           deeplab: {
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
-            currencies: segmentation.deeplab.currencies,
-            value: editorSettings.background?.options.deeplab.value,
+            currencies: segmentation.deeplab?.currencies,
+            value: editorSettings.background?.options.deeplab?.value || null,
           },
           svgurl: {
-            ...(docSnap.data().background.options.svgurl as FIREBASE_SVG_TYPE),
-            value: editorSettings.background?.options.svgurl.value,
+            ...(docSnap.data().background?.options.svgurl as FIREBASE_SVG_TYPE),
+            value: editorSettings.background?.options.svgurl?.value || null,
           },
         },
       },
+    }
+  }
+
+  if(!editorSettings){
+    return {
+      notFound:true
     }
   }
 

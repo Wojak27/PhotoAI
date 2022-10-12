@@ -1,9 +1,8 @@
 import { Button } from '@components/artsifai_design'
 import { useModalHooks } from '@providers/modal_provider'
 import { Spinner } from 'react-bootstrap'
-import { FooterCallbacksType } from '@/types/componentTypes'
-import { ModalHooksType } from '@redux/types'
 import { onDeleteCurrentProject } from '@redux/editor.thunk'
+import { ModalHooksType } from '@/types/componentTypes'
 
 const showLeaveModal = (
   modalHooks: ModalHooksType,

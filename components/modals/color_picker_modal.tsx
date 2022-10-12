@@ -1,5 +1,5 @@
+import { ModalHooksType } from "@/types/componentTypes"
 import { ColorPicker } from "@components/ColorPicker"
-import { ModalHooksType } from "@redux/types"
 
 const initColorModal = (props: ModalHooksType, onClose: any) => {
 

@@ -473,7 +473,7 @@ const CreateInspirationButton: FC<{
         onClick={seePreview}
         style={{ backgroundColor: 'blue' }}
       >
-        Price: {firebaseState?.price} {localization.currency}
+        Price: {firebaseState?.price && firebaseState.price[localization.currency]} {localization.currency}
         &nbsp;
         See preview
       </div>

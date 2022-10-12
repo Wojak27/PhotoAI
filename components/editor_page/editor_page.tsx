@@ -150,7 +150,7 @@ export default function EditorPage({
       projectOrInspirationID: projectOrInspirationID,
       session: session
     })
-
+    console.log("Editor init action:", action)
     switch (action) {
       case "bg_inspiration_change":
         {
@@ -178,11 +178,13 @@ export default function EditorPage({
           console.log("inspiration_init_new")
           if (router.asPath.includes("inspiration_creator?projectID")) return // redirect for the updated url with the projectID
           initEditor({ downloadOriginalImage: false })
+          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
           return
         }
       case "inspiration_load":
         {
           console.log("inspiration_load")
+          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
           initEditor({ downloadOriginalImage: true })
           return
         }

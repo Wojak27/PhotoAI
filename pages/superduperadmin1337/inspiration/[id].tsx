@@ -115,8 +115,8 @@ export async function getServerSideProps(
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = {
         ...data,
-        value: firebaseEditorSettings?.background?.options.deeplab.value,
-        active: firebaseEditorSettings?.background?.options.deeplab.active,
+        value: firebaseEditorSettings?.background?.options.deeplab?.value,
+        active: firebaseEditorSettings?.background?.options.deeplab?.active,
       }
     } else {
       styles[data.styleID] = {
