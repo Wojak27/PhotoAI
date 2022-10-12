@@ -13,9 +13,10 @@ import {
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin = require('firebase-admin')
+// @ts-ignore
 const formidable = require('formidable-serverless')
 import { v4 as uuidv4 } from 'uuid'
-import axios = require('axios')
+const axios = require('axios')
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
   DB_CartItemType,
@@ -27,7 +28,7 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
   const cartID: string = req.params.uid
   const db = admin.firestore()
   console.log('add_to_cart: ', cartID)
-  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
+  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
   const items: DB_CartObjectType = await getCartItemsFromID(cartID, true) as DB_CartObjectType;
 
   var form = new formidable.IncomingForm()
@@ -62,7 +63,7 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
     const totalItems: number | null = await getCartCountFromID(cartID)
 
     try {
-      await cartRef.set(dict)
+      await cartRef.ref.set(dict)
       return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
 
     } catch (e: any) {
@@ -185,7 +186,7 @@ export const RestGetItemsFromCartID = async (req: any, res: any) => {
   // Make it increase with the amount of each item
   const totalPrice: number | null = await getCartPriceFromID(cartID)
   const totalItems: number | null = await getCartCountFromID(cartID)
-  const return_items = getCartItemsViews(items)
+  const return_items = await getCartItemsViews(items)
   return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
 }
 

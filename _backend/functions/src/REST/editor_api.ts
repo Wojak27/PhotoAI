@@ -168,16 +168,16 @@ export const API_Editor_CloneProject_FromID = async (req: any, res: any) => {
     const isValid = projectID.includes('_bg')
       ? true
       : isInspiration
-      ? true
-      : false
+        ? true
+        : false
     if (!projectID || !isValid) {
       res
         .status(500)
         .send(
           'Project id is not valid or not provided valid: ' +
-            isValid +
-            ' projectID exists: ' +
-            !!projectID
+          isValid +
+          ' projectID exists: ' +
+          !!projectID
         )
     }
     try {
@@ -311,9 +311,9 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
   console.log('Get inspiration thumbnail response', response)
   if (response) {
     // returns {resurl: "url"}
-    res.status(200).send(response)
+    return res.status(200).send(response)
   }
-  res.status(500).send('Error creating a thumbnail')
+  return res.status(500).send('Error creating a thumbnail')
 }
 
 export const API_UpdateInspirationObject_In_Firebase = async (
