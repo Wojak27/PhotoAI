@@ -71,11 +71,11 @@ export const API_Cart_GetCartItems = async () => {
   // TODO: for the case if there is no cartID
   const cartID = store.getState().cart.cartID;
   if (!cartID) return;
-  fetchCartItems(cartID)
+  API_Cart_GetCartItemsFromID(cartID)
 }
 
 // Thunk function
-export const fetchCartItems = async (cartID: string) => {
+export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server clear redux state
 
@@ -92,9 +92,9 @@ export const fetchCartItems = async (cartID: string) => {
     return
   }
 
-  const cartItems: CartItemContainerType[] = response.data.items;
-  const totalItems: string = response.data.totalItems;
-  const totalPrice = response.data.totalPrice;
+  const cartItems: CartItemContainerType[] = response.data.items
+  const totalItems: string = response.data.totalItems
+  const totalPrice = response.data.totalPrice
 
   dispatch({
     type: ACTIONS_CART.LOAD_CART,
@@ -102,7 +102,7 @@ export const fetchCartItems = async (cartID: string) => {
       items: cartItems,
       cartID: cartID,
       count: totalItems,
-      totalPrice: totalPrice
+      totalPrice: totalPrice,
     },
   })
 }

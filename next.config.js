@@ -49,6 +49,7 @@ const nextConfig = {
     },
   ],
   async rewrites() {
+    console.log("Using backend url: ",process.env.FIREBASE_BACKEND_URL + '/:path*')
     return [
       {
         // THis is needed for the requests to the API to work

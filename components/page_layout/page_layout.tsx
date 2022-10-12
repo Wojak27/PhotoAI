@@ -5,7 +5,7 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 
 // Local imports
-import { fetchCartItems, API_Cart_GetCartItems } from '@redux/reducers/cart.slice'
+import { API_Cart_GetCartItems } from '@redux/reducers/cart.slice'
 import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 

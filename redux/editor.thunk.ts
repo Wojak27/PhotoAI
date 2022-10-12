@@ -8,7 +8,7 @@ import {
 import {
   API_Cart_AddItemToCart,
   API_Cart_CreateCart,
-  fetchCartItems,
+  API_Cart_GetCartItemsFromID,
 } from '@redux/reducers/cart.slice'
 import _ from 'lodash'
 import {
@@ -90,7 +90,7 @@ export const onDragElement = (
   }
   if (!elmnt) return
   if (cancel) {
-    elmnt.onmousedown = () => { }
+    elmnt.onmousedown = () => {}
     elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
     return
   }
@@ -304,7 +304,11 @@ export const API_Editor_SaveUserStateObject_To_Database = async (
       console.log('Make final inspiration')
       formData.append('isFinalInspiration', 'true')
     }
-    if (mode !== EDITOR_MODES.INSPIRATION_CREATOR && id.includes("_inspiration")) return resolve(null)
+    if (
+      mode !== EDITOR_MODES.INSPIRATION_CREATOR &&
+      id.includes('_inspiration')
+    )
+      return resolve(null)
     const url =
       mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
@@ -400,8 +404,8 @@ export type EditorInitAction =
   | 'inspiration_init_new'
   | 'inspiration_load'
   | {
-    error: string
-  }
+      error: string
+    }
 
 export const onReturnEditorEditorAction = ({
   mode,
@@ -512,7 +516,7 @@ export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async
     .then((res: any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
     })
-    .catch((err: any) => { })
+    .catch((err: any) => {})
 }
 
 export const API_EDITOR_DuplicateInspirationToUserProjectAndUpdate = async (
@@ -536,9 +540,7 @@ export const API_EDITOR_DuplicateInspirationToUserProjectAndUpdate = async (
   dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: clonedProjectID })
   Router.push(
     {
-      pathname:
-        '/edit/projectID=' +
-        clonedProjectID,
+      pathname: '/edit/projectID=' + clonedProjectID,
     },
     undefined,
     { shallow: true }
@@ -585,15 +587,15 @@ export const setIsLoading = (isLoading: boolean) => {
   dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
-export const onActivateDrawing = () => { }
+export const onActivateDrawing = () => {}
 
 // Function for starting the drawing
-export const onStartDrawing = (e: any) => { }
+export const onStartDrawing = (e: any) => {}
 
 // Function for ending the drawing
-export const onEndDrawing = () => { }
+export const onEndDrawing = () => {}
 
-export const onDraw = (e: any) => { }
+export const onDraw = (e: any) => {}
 
 export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
   const getState = store.getState
@@ -636,41 +638,41 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
 
 export const onHandleInspirationChange =
   (prevState: DB_ProjectStateType, inspirationState: DB_ProjectStateType) =>
-    async (dispatch: any) => {
-      const getState = store.getState
-      const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
-      if (!oldFirebaseState) return
-      // setIsLoading(true)
-      const s = { ...prevState }
-      console.log(
-        'Before changed, next state',
-        s,
-        'inspirationState',
-        inspirationState,
-        'prevState',
-        prevState,
-        'FIREBASE:',
-        getState().editor.editorState.FIREBASE_STATE
-      )
-      _.merge(s, inspirationState)
-      if (!s.background || !oldFirebaseState.background) return
-      s.background.options.deeplab.value =
-        oldFirebaseState.background.options.deeplab.value
-      s.background.options.svgurl.value =
-        oldFirebaseState.background.options.svgurl.value
-      s.background.options.deeplab.active = inspirationState.background!.options
-        .deeplab.active
-        ? true
-        : false
-      dispatch({
-        type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES,
-        payload: {
-          mergedProjectState: s,
-          originalFirabaseState: inspirationState,
-        },
-      })
-      dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
-    }
+  async (dispatch: any) => {
+    const getState = store.getState
+    const oldFirebaseState = getState().editor.editorState.FIREBASE_STATE
+    if (!oldFirebaseState) return
+    // setIsLoading(true)
+    const s = { ...prevState }
+    console.log(
+      'Before changed, next state',
+      s,
+      'inspirationState',
+      inspirationState,
+      'prevState',
+      prevState,
+      'FIREBASE:',
+      getState().editor.editorState.FIREBASE_STATE
+    )
+    _.merge(s, inspirationState)
+    if (!s.background || !oldFirebaseState.background) return
+    s.background.options.deeplab.value =
+      oldFirebaseState.background.options.deeplab.value
+    s.background.options.svgurl.value =
+      oldFirebaseState.background.options.svgurl.value
+    s.background.options.deeplab.active = inspirationState.background!.options
+      .deeplab.active
+      ? true
+      : false
+    dispatch({
+      type: ACTIONS_EDITOR.MERGE_FIREBASE_STATES,
+      payload: {
+        mergedProjectState: s,
+        originalFirabaseState: inspirationState,
+      },
+    })
+    dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
+  }
 
 export const onGetServerSideContent = async (
   key: string,
@@ -905,12 +907,14 @@ export const onRequiredSectionChanged = async (
 }
 
 export const API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase = async (canvasAspectRatio: number, data?: any) => {
+  
+  // TODO: Save the project before creating a thumbnail
+
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
   const dispatch = store.dispatch
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
   const cart: CartStateType = getState().cart
-
 
   axios_retry
     .get(
@@ -1022,7 +1026,10 @@ export const onShowInspirationModal = async (
 
 export const onShowAddToCartModal = async (projectID: string) => {
   const dispatch = store.dispatch
-  dispatch({ type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL, payload: { showModal: true, projectID: projectID } })
+  dispatch({
+    type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
+    payload: { showModal: true, projectID: projectID },
+  })
 }
 
 export const onShowEmailReminderModal = async () => {
@@ -1073,17 +1080,17 @@ export const onDropdownSelectionChange = (key: string, indexc: string) => {
 }
 
 export const resetProjectID = async () => {
-  const dispatch = store.dispatch;
+  const dispatch = store.dispatch
   dispatch({
     type: ACTIONS_EDITOR.SET_PROJECT_ID,
-    payload: null
+    payload: null,
   })
 }
 
 export const onAddProjectToCart = async (email?: string) => {
   const getState: Function = store.getState
   const editorState: EditorStateType = getState().editor.editorState
-  const fromFinalInspiration = Router.asPath.includes("_inspiration")
+  const fromFinalInspiration = Router.asPath.includes('_inspiration')
   const dispatch = store.dispatch
   if (!fromFinalInspiration) {
     await API_Editor_SaveUserStateObject_To_Database(
@@ -1094,8 +1101,6 @@ export const onAddProjectToCart = async (email?: string) => {
   }
 
   const projectID = editorState.projectID
-
-
 
   if (email) {
     let formData = new FormData()
@@ -1123,18 +1128,17 @@ export const onAddProjectToCart = async (email?: string) => {
       obj = {
         [projectID]: {
           product_id: projectID,
-          type: "project",
+          type: 'project',
           amount: 1,
         },
       }
       cartID = await API_Cart_CreateCart(obj)
       API_Cart_AddItemToCart(cartID, projectID)
     }
-    fetchCartItems(cartID)
     return
   }
 
-  fetchCartItems(cartID)
+  API_Cart_GetCartItemsFromID(cartID)
 }
 
 export const canvasCallbacks: ImageCallbacks = {

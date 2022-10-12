@@ -7,7 +7,27 @@ import {
   BACKEND_PATH,
 } from "./constants/routes_backend";
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { RestCloneProjectFromID, RestCreateFinalInspiration, RestCreateStyle, RestCreateTemporaryInspiration, RestCreateUserProjectFromInspiration, RestCreateUserProjectID, RestDeleteFinalInspiration, RestDeleteProjectFromID, RestDeleteStyle, RestEditFinalInspiration, RestGetInspirationThumbnail, RestGetUserProjectPDF, RestSaveEditedFinalInspiration, RestSaveFromExistingInspiration, RestUpdateInspiration, API_Editor_SaveUserStateObject_To_Database, RestUpdateStyle, API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase } from "./REST/editor_api";
+import {
+  API_Editor_CloneProject_FromID,
+  API_Editor_CreateFinalInspiration_FromID,
+  API_CreateStyle_FromObject,
+  API_Editor_CreateTemporaryInspiration,
+  RestCreateUserProjectFromInspiration,
+  RestCreateUserProjectID,
+  API_DeleteFinalInspiration_FromID,
+  API_Editor_DeleteProjectFromID,
+  API_DeleteStyle_From_Firebase,
+  API_Editor_CopyFinalInspiration_To_TemporaryTable,
+  API_Editor_GetInspirationThumbnail_FromID,
+  API_Editor_GetUserProjectPDF_FromID,
+  API_Editor_SaveEditedFinalInspirationObject_To_Firebase,
+  API_Editor_DuplicateProject_From_ExistingInspiration,
+  API_UpdateInspirationObject_In_Firebase,
+  API_Editor_SaveUserStateObject_To_Database,
+  API_UpdateStyleObject_In_Firebase,
+  API_Editor_CreateProject_And_SaveImage_And_State,
+  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
+} from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
   RestCreateCartAndAddItems,
@@ -20,83 +40,135 @@ import {
   RestGetKlarnaIFrame,
   RestUpdateItemAmountInCart,
 } from './REST/cart_api'
-import { RestSaveGalleryPageDraft, RestSaveGalleryPagePublic, RestSaveLandingPageDraft, RestSaveLandingPagePublic } from "./REST/landing_page_api";
-import { RestAddTranslation } from "./REST/translation_api";
-import { RestSaveUserProjectAndSetReminder } from "./helper_functions/send_email";
+import {
+  RestSaveGalleryPageDraft,
+  RestSaveGalleryPagePublic,
+  RestSaveLandingPageDraft,
+  RestSaveLandingPagePublic,
+} from './REST/landing_page_api'
+import { RestAddTranslation } from './REST/translation_api'
+import { RestSaveUserProjectAndSetReminder } from './helper_functions/send_email'
 
 // For cors
-app.use(cors);
-app.use(validateFirebaseIdToken);
+app.use(cors)
+app.use(validateFirebaseIdToken)
 const logPath = async (req: any, res: any, next: any) => {
-  console.info("Requested path: ", req.path);
-  next();
-};
-app.use(logPath);
+  console.info('Requested path: ', req.path)
+  next()
+}
+app.use(logPath)
 // For parsing json
-app.use(express.json());
+app.use(express.json())
 
 //test functionm
 app.get(BACKEND_PATH.HELLO_WORLD, (req: any, res: any) => {
-  res.send("Hello from Firebase!");
-});
+  res.send('Hello from Firebase!')
+})
 
 //test functionm
 app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
-  res.send("Hello from Firebase! You've been authenticated!");
-});
+  res.send("Hello from Firebase! You've been authenticated!")
+})
 // ************************************************** EDITOR - USER **************************************************
 
-app.post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, API_Editor_CreateProject_And_SaveImage_And_State);
+app.post(
+  BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT,
+  API_Editor_CreateProject_And_SaveImage_And_State
+)
 
-app.post(`${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`, RestCreateUserProjectFromInspiration);
+app.post(
+  `${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`,
+  RestCreateUserProjectFromInspiration
+)
 
 // Delete project and its files given id
-app.delete(BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID', RestDeleteProjectFromID);
+app.delete(
+  BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID',
+  API_Editor_DeleteProjectFromID
+)
 
-app.post(`${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`, API_Editor_SaveUserStateObject_To_Database);
-app.post(`${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`, RestCloneProjectFromID);
-
+app.post(
+  `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
+  API_Editor_SaveUserStateObject_To_Database
+)
+app.post(
+  `${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`,
+  API_Editor_CloneProject_FromID
+)
 
 // DEPRECATED
-app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID);
+app.get(BACKEND_PATH.CREATE_PROJECT_ID, RestCreateUserProjectID)
 
-app.get(`${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`, API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase);
-app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
-
+app.get(
+  `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`,
+  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase
+)
+app.get(
+  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`,
+  API_Editor_GetUserProjectPDF_FromID
+)
 
 // Create style
-app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, RestCreateStyle);
+app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
 
 // Update style
-app.post(`${ADMIN_BACKEND_PATHS.UPDATE_STYLE_NAME}/:id`, RestUpdateStyle);
+app.post(
+  `${ADMIN_BACKEND_PATHS.UPDATE_STYLE_NAME}/:id`,
+  API_UpdateStyleObject_In_Firebase
+)
 
 // delete style
-app.delete(`${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`, RestDeleteStyle);
+app.delete(
+  `${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`,
+  API_DeleteStyle_From_Firebase
+)
 // app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);
-
-
 
 // *********************************************************** EDITOR - ADMIN PANEL ***********************************************************
 
 // Create temporary inspiration
-app.get(ADMIN_BACKEND_PATHS.CREATE_INSPIRATION_ID, RestCreateTemporaryInspiration);
+app.get(
+  ADMIN_BACKEND_PATHS.CREATE_INSPIRATION_ID,
+  API_Editor_CreateTemporaryInspiration
+)
 
 // Create final inspiration
-app.post(`${ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION}/:projectID`, RestCreateFinalInspiration);
+app.post(
+  `${ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION}/:projectID`,
+  API_Editor_CreateFinalInspiration_FromID
+)
 
-app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetInspirationThumbnail);
+app.get(
+  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:uid`,
+  API_Editor_GetInspirationThumbnail_FromID
+)
 
 // Update inspiration
-app.post(`${ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION}/:projectID`, RestUpdateInspiration);
+app.post(
+  `${ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION}/:projectID`,
+  API_UpdateInspirationObject_In_Firebase
+)
 
 // Delete project and its files given id
-app.delete(ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/:projectID', RestDeleteFinalInspiration);
+app.delete(
+  ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/:projectID',
+  API_DeleteFinalInspiration_FromID
+)
 
-app.post(ADMIN_BACKEND_PATHS.EDIT_FINAL_INSPIRATION + '/:projectID', RestEditFinalInspiration)
+app.post(
+  ADMIN_BACKEND_PATHS.EDIT_FINAL_INSPIRATION + '/:projectID',
+  API_Editor_CopyFinalInspiration_To_TemporaryTable
+)
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_FROM_EXISTING_INSPIRATION + '/:projectID', RestSaveFromExistingInspiration)
+app.post(
+  ADMIN_BACKEND_PATHS.SAVE_FROM_EXISTING_INSPIRATION + '/:projectID',
+  API_Editor_DuplicateProject_From_ExistingInspiration
+)
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID', RestSaveEditedFinalInspiration)
+app.post(
+  ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID',
+  API_Editor_SaveEditedFinalInspirationObject_To_Firebase
+)
 
 // ****************************************** CART ******************************************
 
