@@ -92,12 +92,12 @@ const Cart: NextPage = () => {
   useEffect(() => {
     if (!cartItems) return
     if (requestMade.iframe) return
-    setRequestMade(p => ({ ...p, iframe: true }))
-    console.log("Cart items: ", cartItems)
+    setRequestMade((p) => ({ ...p, iframe: true }))
+    console.log('Cart items: ', cartItems)
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    getKlarnaCheckout()
+    // getKlarnaCheckout()
   }, [cartItems])
 
   const handleDeleteItem = () => {
@@ -129,15 +129,12 @@ const Cart: NextPage = () => {
     <>
       <Div className={styles.container} show={!!cartItems}>
         <Div className={styles.cartContainer}>
-          <Div
-            className={styles.cartPageHeader}
-          >
+          <Div className={styles.cartPageHeader}>
             <h4>Checkout</h4>
           </Div>
 
-          {
-            !!cartItems &&
-            Object.values(cartItems).map((item: any, index: number) => {
+          {!!cartItems && cartItems.length &&
+            cartItems.map((item: any, index: number) => {
               return (
                 <ItemHolder
                   {...item}
@@ -177,7 +174,9 @@ const Cart: NextPage = () => {
             <span className="text-xl">
               <span>Total:</span>
               &nbsp;
-              <span className="font-semibold">{cartTotPrice} {currency}</span>
+              <span className="font-semibold">
+                {cartTotPrice} {currency}
+              </span>
             </span>
           </div>
         </Div>
@@ -186,7 +185,7 @@ const Cart: NextPage = () => {
         </Div>
       </Div>
       <Div className={styles.container} show={!cartItems}>
-        <div className={styles.cartContainer} style={{ height: "50vh" }}>
+        <div className={styles.cartContainer} style={{ height: '50vh' }}>
           <h4>Your cart is empty</h4>
           <span>
             <Link href={ROUTER_PATH.HOME}>

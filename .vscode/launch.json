@@ -29,14 +29,10 @@
             }
         },
         {
-            "type": "node",
-            "request": "attach",
-            "name": "Attach",
-            "port": 9229,
-            "restart": true,
-            "skipFiles": [
-                "_backend/functions/<node_internals>/**"
-            ]
+        "type": "node",
+        "request": "attach",
+        "name": "debug",
+        "port": 9229
         }
     ]
 }

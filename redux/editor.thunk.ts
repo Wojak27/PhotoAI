@@ -1092,13 +1092,13 @@ export const onAddProjectToCart = async (email?: string) => {
   const editorState: EditorStateType = getState().editor.editorState
   const fromFinalInspiration = Router.asPath.includes('_inspiration')
   const dispatch = store.dispatch
-  if (!fromFinalInspiration) {
-    await API_Editor_SaveUserStateObject_To_Database(
-      editorState.projectID,
-      editorState.FIREBASE_STATE,
-      !Router.asPath.includes('inspiration_creator')
-    )
-  }
+  // if (!fromFinalInspiration) {
+  //   await API_Editor_SaveUserStateObject_To_Database(
+  //     editorState.projectID,
+  //     editorState.FIREBASE_STATE,
+  //     !Router.asPath.includes('inspiration_creator')
+  //   )
+  // }
 
   const projectID = editorState.projectID
 

@@ -1,18 +1,34 @@
-import { FIREBASE_STORAGE, FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
-import { cloneEditorSettings, createNewProject, saveAsFinalInspiration, updateFinalInspiration, updateFirebaseProject } from "../helper_functions/editor_api_helper";
-const admin = require("firebase-admin");
-const formidable = require("formidable-serverless");
-const { v4: uuidv4 } = require("uuid");
-import { Firestore } from "@google-cloud/firestore";
-import { deleteProjectFromID } from "../helper_functions/projects";
-import { renderScreenshotFromID, renderPDFFromID } from "../helper_functions/inspirationCreation";
-import { copyDocumentToCollection, deleteDocumentFromCollection } from "../misc/firebase_db";
-import StorageManagerHelper from "../misc/firebase_storage";
-import { DB_ProjectStateType } from "../constants/types";
+import {
+  FIREBASE_STORAGE,
+  FIRESTORE_COLLECTION,
+  USER_FILES_BUCKET_NAME,
+} from '../constants/routes_firestore'
+import {
+  cloneEditorSettings,
+  createNewProject,
+  saveAsFinalInspiration,
+  updateFinalInspiration,
+  updateFirebaseProject,
+} from '../helper_functions/editor_api_helper'
+const admin = require('firebase-admin')
+const formidable = require('formidable-serverless')
+const { v4: uuidv4 } = require('uuid')
+import { Firestore } from '@google-cloud/firestore'
+import { deleteProjectFromID } from '../helper_functions/projects'
+import {
+  renderScreenshotFromID,
+  renderPDFFromID,
+} from '../helper_functions/inspirationCreation'
+import {
+  copyDocumentToCollection,
+  deleteDocumentFromCollection,
+} from '../misc/firebase_db'
+import StorageManagerHelper from '../misc/firebase_storage'
+import { DB_ProjectStateType } from '../constants/types'
 
 export const createUserProjectID = () => {
-  const projectID = uuidv4();
-  return projectID;
+  const projectID = uuidv4()
+  return projectID
 }
 
 export const API_Editor_CreateUserProjectID = async (req: any, res: any) => {
@@ -20,62 +36,69 @@ export const API_Editor_CreateUserProjectID = async (req: any, res: any) => {
   res.status(200).send({ id: projectID + '_bg' })
 }
 
-export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: any, res: any) => {
-  console.log("Upload image");
-  const form = new formidable.IncomingForm();
-  const db = admin.firestore();
+export const API_Editor_CreateProject_And_SaveImage_And_State = async (
+  req: any,
+  res: any
+) => {
+  console.log('Upload image')
+  const form = new formidable.IncomingForm()
+  const db = admin.firestore()
   form.parse(req, async (err: any, fields: any, files: any) => {
     if (err) {
-      return res.status(500).send("Something went wrong while parsing request" + err)
+      return res
+        .status(500)
+        .send('Something went wrong while parsing request' + err)
     }
-    const file = files.image;
+    const file = files.image
     const editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
     if (!file) {
-      return res.status(500).send({ error: "File not provided" });
+      return res.status(500).send({ error: 'File not provided' })
     }
 
-    const projectID = fields.projectID;
+    const projectID = fields.projectID
     if (!projectID) {
-      return res.status(500).send("ProjectID not provided");
+      return res.status(500).send('ProjectID not provided')
     }
 
-    let id = "";
-    if (projectID.split("_")[1] === "bg") {
-      console.log("Creating user project");
-      const res: any = await createNewProject(projectID, db);
-      id = res.id;
-      console.log("Project created for id: ", id);
+    let id = ''
+    if (projectID.split('_')[1] === 'bg') {
+      console.log('Creating user project')
+      const res: any = await createNewProject(projectID, db)
+      id = res.id
+      console.log('Project created for id: ', id)
     } else {
       const res: any = await createNewProject(projectID, db, true)
-      id = res.id;
+      id = res.id
     }
-    const output = file.path;
-    const filename = uuidv4() + "_none"; // Rename the original image to format with the same uuid4 as the project
-    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+    const output = file.path
+    const filename = uuidv4() + '_none' // Rename the original image to format with the same uuid4 as the project
+    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
     const params = JSON.parse(fields.params)
-    console.log("mode", params.mode)
-    let destination = params.mode === "bg" ? FIREBASE_STORAGE.USER_PROJECTS : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
-    destination += "/"
+    console.log('mode', params.mode)
+    let destination =
+      params.mode === 'bg'
+        ? FIREBASE_STORAGE.USER_PROJECTS
+        : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+    destination += '/'
 
     const options = {
-      destination:
-        destination + projectID + "/" + filename,
-      contentType: "image/jpeg", //file.path
+      destination: destination + projectID + '/' + filename,
+      contentType: 'image/jpeg', //file.path
       public: true,
-    };
-    console.log("Uploading file to bucket");
+    }
+    console.log('Uploading file to bucket')
     //upload image
     let up = await bucket
       .upload(output, options)
-      .catch((error: any) => res.status(500).send(error));
-    await bucket.file(destination + projectID + "/" + filename).setMetadata({
+      .catch((error: any) => res.status(500).send(error))
+    await bucket.file(destination + projectID + '/' + filename).setMetadata({
       temporaryHold: false,
-    });
+    })
     editorState.style!.options.none.value = up[0].metadata.mediaLink
     const newEditorState = { ...editorState }
     const response = await updateFirebaseProject(projectID, newEditorState, db)
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
-    await res.status(200).send({ newEditorState: response });
+    await res.status(200).send({ newEditorState: response })
   })
 }
 
@@ -267,15 +290,20 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
   req: any,
   res: any
 ) => {
-  const editorSettingsID = req.params.project
+  const projectID = req.params.projectID
+  if (!projectID) {
+    return res
+      .status(500)
+      .send({ error: 'Project or Inspiration ID not provided' })
+  }
   const aspectRatio = parseFloat(req.query.aspectRatio) || 1
   const isFinalInspiration = req.query.final === 'true' || false
   console.log('Get query params', req.query, aspectRatio)
-  console.log('Get inspiration thumbnail', editorSettingsID)
+  console.log('Get inspiration thumbnail', projectID)
   const isAdminInspiration = req.isUser ? false : true
   console.log('Query details, ', req.query)
   const response = await renderScreenshotFromID(
-    editorSettingsID,
+    projectID,
     isAdminInspiration,
     aspectRatio,
     isFinalInspiration

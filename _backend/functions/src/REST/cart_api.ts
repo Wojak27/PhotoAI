@@ -57,11 +57,45 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
       total: await getCartCountFromID(cartID),
       last_modified: Date.now(),
     }
+
+    // TODO: Implement this
+    //   if (!items) return res.status(200).send(false)
+    // const return_items: CartItemContainerType[] = []
+    // for (let i = 0; i < items.length; i++) {
+    //   const item: DB_CartItemType = items[i]
+    //   if (item.type === 'project') {
+    //     const projectID = item.product_id
+    //     const firebaseState: DB_ProjectStateType = await getProjectFromID(
+    //       projectID,
+    //       true
+    //     )
+    //     return_items.push({
+    //       ...item,
+    //       price: firebaseState.price as CurrenciesType,
+    //       thumbnailURL: firebaseState.thumbnail as string,
+    //       title: firebaseState.inspirationName as string,
+    //       size: {
+    //         type: firebaseState.dropdown!.selected,
+    //         text: firebaseState.dropdown!.options[
+    //           firebaseState.dropdown!.selected
+    //         ].text,
+    //       },
+    //     })
+    //   }
+    // }
+    // // Make it increase with the amount of each item
+    // const totalPrice: number | null = await getCartPriceFromID(cartID)
+    // const totalItems: number | null = await getCartCountFromID(cartID)
+
+    // return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
     try {
       await snapshot.ref.set(dict)
-    } catch (e: any) {
       return res.status(200).send({
         items: items,
+      })
+    } catch (e: any) {
+      return res.status(500).send({
+        error: "Failed to add item " + itemId + " to cart " + e
       })
     }
   })
@@ -172,7 +206,7 @@ export const API_UpdateItemAmount_In_CartObject = async (
   return res.status(200).send({ items: tmp })
 }
 
-export const RestGetItemsFromCart = async (req: any, res: any) => {
+export const RestGetItemsFromCartID = async (req: any, res: any) => {
   const cartID: string = req.params.uid
   const items: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[]
   if (!items) return res.status(200).send(false)

@@ -34,7 +34,7 @@ import {
   RestCreateOrder,
   API_Cart_DeleteCart_From_ID,
   API_DeleteItem_From_CartObject,
-  RestGetItemsFromCart,
+  RestGetItemsFromCartID,
   RestCreatePDFFromID,
   RestGetCartUserProjectThumbnail,
   RestGetKlarnaIFrame,
@@ -100,7 +100,7 @@ app.post(
 app.get(BACKEND_PATH.CREATE_PROJECT_ID, API_Editor_CreateUserProjectID)
 
 app.get(
-  `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:uid`,
+  `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:projectID`,
   API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase
 )
 app.get(
@@ -139,7 +139,7 @@ app.post(
 )
 
 app.get(
-  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:uid`,
+  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:projectID`,
   API_Editor_GetInspirationThumbnail_FromID
 )
 
@@ -192,7 +192,7 @@ app.delete(
 )
 
 // Get items from cart
-app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, RestGetItemsFromCart);
+app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, RestGetItemsFromCartID);
 
 app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjectThumbnail);
 
