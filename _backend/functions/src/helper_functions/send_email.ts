@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-const formidable = require("formidable-serverless");
+const formidable = require("formidable");
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 const admin = require("firebase-admin");
 import {

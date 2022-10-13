@@ -32,6 +32,7 @@ import { SubmitHandler, useForm } from 'react-hook-form'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import axios_retry from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
+import { useRouter } from 'next/router'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -53,7 +54,7 @@ export const AddToCartModal: FC<{
 
   const [addedToCart, setAddedToCart] = useState<boolean>(false)
 
-  const onAddToCartClicked = () => {
+  const onAddToCart = () => {
     setAddedToCart(true)
     onAddProjectToCart()
     setTimeout(() => {
@@ -61,9 +62,14 @@ export const AddToCartModal: FC<{
         type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
         payload: false,
       })
+      router.push("/checkout")
       setAddedToCart(false)
     }, 1000)
   }
+  const router = useRouter()
+  useEffect(() => {
+    // onAddToCart()
+  }, [thumbnail])
 
   return (
     <Modal
@@ -78,26 +84,43 @@ export const AddToCartModal: FC<{
       footer={
         <div className={style.addToCartModalFooter}>
           <Button
-            type="secondary"
-            onClick={() => {
-              dispatch({
-                type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
-                payload: false,
-              })
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
             type="primary"
+            style={{ width: "100%" }}
+            disabled={!!thumbnail}
             onClick={() => {
-              onAddToCartClicked()
+              onAddToCart()
             }}
           >
-            {addedToCart ? 'Saved' : 'Add to cart'}
+            {'Go to checkout'}
             &nbsp;
             {addedToCart ? <ArtBagCheck /> : <ArtBagIcon />}
           </Button>
+          <Button
+            type="primary"
+            style={{ width: "100%" }}
+            disabled={!!thumbnail}
+            onClick={() => {
+              router.push({
+                pathname: '/edit/projectID=' + projectID,
+              },
+                undefined,
+                { shallow: true })
+            }}
+          >
+            {'Continue editing project'}
+            &nbsp;
+            {addedToCart ? <ArtBagCheck /> : <ArtBagIcon />}
+          </Button>
+          <Button
+            type="secondary"
+            style={{ width: "100%" }}
+            onClick={() => {
+              router.push("/gallery")
+            }}
+          >
+            Go to gallery
+          </Button>
+
         </div>
       }
     >

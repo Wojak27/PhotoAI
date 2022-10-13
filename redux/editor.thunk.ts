@@ -538,13 +538,13 @@ export const API_EDITOR_DuplicateInspirationToUserProjectAndUpdate = async (
   )
   const clonedProjectID = new_project.data.clonedProjectID.clonedProjectID
   dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: clonedProjectID })
-  Router.push(
-    {
-      pathname: '/edit/projectID=' + clonedProjectID,
-    },
-    undefined,
-    { shallow: true }
-  )
+  // Router.push(
+  //   {
+  //     pathname: '/edit/projectID=' + clonedProjectID,
+  //   },
+  //   undefined,
+  //   { shallow: true }
+  // )
   return clonedProjectID
 }
 
