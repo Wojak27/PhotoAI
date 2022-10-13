@@ -29,6 +29,10 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
   const db = admin.firestore()
   console.log('add_to_cart: ', cartID)
   const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
+  if (!cartRef.exists) {
+    // Create a new cart and add items if the cart does not exist
+    return API_Cart_CreateCart_And_AddItems(req, res)
+  }
   const items: DB_CartObjectType = await getCartItemsFromID(cartID, true) as DB_CartObjectType;
 
   var form = new formidable.IncomingForm()
@@ -82,9 +86,14 @@ export const API_Cart_CreateCart_And_AddItems = async (req: any, res: any) => {
   const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART).doc(uid)
   var form = new formidable.IncomingForm()
   let items
-  await form.parse(req, async (err: any, fields: any, files: any) => {
+  form.parse(req, async (err: any, fields: any, files: any) => {
     // console.log("items", JSON.parse(fields.items).sadsad);
-    items = JSON.parse(fields.items)
+    if (!fields.item) {
+      return res.status(500).send({
+        error: "Item not send"
+      })
+    }
+    items = fields.item
     console.log('fields', fields)
     await cartRef.set({
       id: uid,

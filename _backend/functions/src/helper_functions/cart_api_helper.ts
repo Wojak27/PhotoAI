@@ -215,6 +215,7 @@ export const getCartItemsLengthFromID = async (
   return promise
 }
 
+// export const documentExistsOnPath()
 
 export const getCartItemsFromID = async (
   cartID: string,
@@ -224,8 +225,11 @@ export const getCartItemsFromID = async (
   const promise = new Promise<DB_CartItemType[] | DB_CartObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
-        .doc(FIRESTORE_COLLECTION.USER_CART + '/' + cartID)
-        .get()
+        .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID)
+      if (!snapshot.exists) {
+        resolve(null)
+        return
+      };
       const data = snapshot.data() as any;
       if (!data) {
         resolve(null)

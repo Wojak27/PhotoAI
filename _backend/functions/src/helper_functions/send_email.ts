@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-const formidable = require("formidable");
+const formidable = require("formidable-serverless");
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 const admin = require("firebase-admin");
 import {
@@ -7,7 +7,7 @@ import {
 } from "@google-cloud/firestore";
 
 // Sendgrid Config
-import * as sgMail from "@sendgrid/mail";
+import sgMail from "@sendgrid/mail";
 import { getDocumentFromCollection, setDocumentInCollection } from "../misc/firebase_db";
 import { DB_ProjectStateType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
