@@ -73,7 +73,6 @@ export const API_Cart_GetCartItems = async () => {
   if (!cartID) return;
   API_Cart_GetCartItemsFromID(cartID)
 }
-
 // Thunk function
 export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
   // TODO: fetch cart items from server given items in the cookie.

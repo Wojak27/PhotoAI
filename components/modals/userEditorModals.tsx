@@ -58,11 +58,11 @@ export const AddToCartModal: FC<{
     setAddedToCart(true)
     onAddProjectToCart()
     setTimeout(() => {
+      router.push("/checkout")
       dispatch({
         type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
         payload: false,
       })
-      router.push("/checkout")
       setAddedToCart(false)
     }, 1000)
   }

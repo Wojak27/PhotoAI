@@ -47,10 +47,8 @@ const Cart: NextPage = () => {
 
   const [requestMade, setRequestMade] = useState<{
     iframe: boolean,
-    cart: boolean
   }>({
     iframe: false,
-    cart: false
   })
   const [showModal, setShowModal] = useState(false)
   const [currentItem, setCurrentItem] = useState('')
@@ -81,11 +79,6 @@ const Cart: NextPage = () => {
     }
   }
   // TODO: Will need to combine these two functions, not now though
-  useEffect(() => {
-    if (requestMade.cart) return
-    setRequestMade(p => ({ ...p, cart: true }))
-    API_Cart_GetCartItems()
-  }, [])
 
 
 
