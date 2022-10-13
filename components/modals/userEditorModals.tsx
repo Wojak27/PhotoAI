@@ -8,12 +8,9 @@ import styles from '@styles/ArtsifaiDesign.module.scss'
 import stylesEditor from '@styles/Editor.module.scss'
 import { TextLoop } from 'react-text-loop-next'
 import {
-  onAddProjectToCart,
+  onAdd_CurrentProject_ToCart,
   API_Editor_SaveUserStateObject_To_Database,
-  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
-  resetProjectID,
 } from '@redux/editor.thunk'
-import { Spinner } from 'react-bootstrap'
 import { Button } from '@components/artsifai_design'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import Div from '@components/layout'
@@ -33,6 +30,7 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import axios_retry from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
+import { DB_ProjectStateType } from '@backend_types'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -42,21 +40,20 @@ export const AddToCartModal: FC<{
   const thumbnail: string = useSelector(
     (state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail
   )
-  const projectID: string | boolean = useSelector((state: RootReducerType) => state.editor.editorState.projectID)
   const dispatch = useDispatch()
   const { canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(editorState)
 
   useEffect(() => {
-    if (showAddToCartModal === true && projectID && (projectID as string).includes("_bg")) {
-      API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase(canvasAspectRatio)
+    if (showAddToCartModal) {
+      onAdd_CurrentProject_ToCart()
     }
-  }, [showAddToCartModal, projectID])
+  }, [showAddToCartModal])
 
   const [addedToCart, setAddedToCart] = useState<boolean>(false)
 
   const onAddToCart = () => {
     setAddedToCart(true)
-    onAddProjectToCart()
+    onAdd_CurrentProject_ToCart()
     setTimeout(() => {
       router.push("/checkout")
       dispatch({
@@ -256,7 +253,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
     setLoading(true)
     console.log(data)
-    onAddProjectToCart(data.email)
+    onAdd_CurrentProject_ToCart(data.email)
     const formData = new FormData()
     if (projectID.includes("_bg") && !projectID.includes("_inspiration")) {
       // Already a user project, just save

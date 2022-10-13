@@ -34,7 +34,7 @@ import {
   RestCreateOrder,
   API_Cart_DeleteCart_From_ID,
   API_DeleteItem_From_CartObject,
-  RestGetItemsFromCartID,
+  API_Cart_GetCartItemsFromID,
   RestCreatePDFFromID,
   RestGetCartUserProjectThumbnail,
   RestGetKlarnaIFrame,
@@ -77,22 +77,16 @@ app.post(
 )
 
 app.post(
-  `${BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION}/:inspirationID`,
-  API_Editor_CreateUserProject_FromInspiration
-)
-
-// Delete project and its files given id
-app.delete(
-  BACKEND_PATH.DELETE_USER_PROJECT_FROM_FIRESTORE + '/:projectID',
-  API_Editor_DeleteProjectFromID
-)
-
-app.post(
   `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
   API_Editor_SaveUserStateObject_To_Database
 )
 app.post(
-  `${BACKEND_PATH.CLONE_PROJECT_FROM_ID}/:projectID`,
+  `${ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID}/:projectID`,
+  API_Editor_CloneProject_FromID
+)
+
+app.post(
+  `${ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID}/:projectID`,
   API_Editor_CloneProject_FromID
 )
 
@@ -173,7 +167,7 @@ app.post(
 // ****************************************** CART ******************************************
 
 // add to cart
-app.post(`${BACKEND_PATH.ADD_TO_CART}/:uid`, API_Cart_AddItemToCart)
+app.post(`${BACKEND_PATH.ADD_TO_CART_PRODUCT}/:uid`, API_Cart_AddItemToCart)
 app.post(
   `${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`,
   API_UpdateItemAmount_In_CartObject
@@ -192,7 +186,7 @@ app.delete(
 )
 
 // Get items from cart
-app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, RestGetItemsFromCartID);
+app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, API_Cart_GetCartItemsFromID);
 
 app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjectThumbnail);
 

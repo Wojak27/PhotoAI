@@ -8,7 +8,7 @@ import {
 } from "@google-cloud/firestore";
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import { BackgroundRemovalStyleType, CartItemContainerType, CurrenciesType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
+import { BackgroundRemovalStyleType, CartItemContainerType, PriceType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType, CartItemsObjectType } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";
@@ -66,7 +66,7 @@ const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Promise<Qu
 
 export const getCartCountFromID = async (cartID: string): Promise<number | null> => {
   const promise = new Promise<number>(async (resolve: any, reject: any) => {
-    const cartState: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[];
+    const cartState: DB_CartItemType[] = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[];
     if (!cartState) return resolve(null);
     let items = 0;
     for (let i = 0; i < cartState.length; i++) {
@@ -81,9 +81,9 @@ export const getCartCountFromID = async (cartID: string): Promise<number | null>
   return promise
 }
 
-export const getCartPriceFromID = async (cartID: string): Promise<number | null> => {
-  const promise = new Promise<number>(async (resolve: any, reject: any) => {
-    const cartState: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[]
+export const getCartPriceFromID = async (cartID: string): Promise<PriceType | null> => {
+  const promise = new Promise<PriceType>(async (resolve: any, reject: any) => {
+    const cartState: DB_CartItemType[] = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
     if (!cartState) return resolve(null);
     let price = 0;
     for (let i = 0; i < cartState.length; i++) {
@@ -140,7 +140,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
   const promise = new Promise<[number | null, KlarnaItemsType[] | null]>(
     async (resolve: any, reject: any) => {
       console.log('Get prices')
-      const cartState = await getCartItemsFromID(cartID) as DB_CartItemType[]
+      const cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
       if (!cartState) {
         console.log('Cart not found')
         resolve([null, null])
@@ -201,7 +201,7 @@ export const getCartItemsLengthFromID = async (
 ): Promise<number | null> => {
   const promise = new Promise<number | null>(
     async (resolve: any, reject: any) => {
-      const cartState = await getCartItemsFromID(cartID) as DB_CartItemType[]
+      const cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
       if (!cartState) {
         resolve(null)
       }
@@ -219,10 +219,9 @@ export const getCartItemsLengthFromID = async (
 
 export const getCartItemsFromID = async (
   cartID: string,
-  asObject?: boolean
-): Promise<DB_CartItemType[] | DB_CartObjectType> => {
+): Promise<DB_CartObjectType> => {
   const db = admin.firestore()
-  const promise = new Promise<DB_CartItemType[] | DB_CartObjectType>(
+  const promise = new Promise<DB_CartObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
         .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID)
@@ -235,18 +234,17 @@ export const getCartItemsFromID = async (
         resolve(null)
         return
       };
-      if (asObject) {
-        const cartState: DB_CartObjectType = data.items
-        return resolve(cartState)
-      }
-      const cartState: DB_CartItemType[] = Object.values((data).items) as DB_CartItemType[]
+      const cartState: DB_CartObjectType = data.items
+      return resolve(cartState)
       return resolve(cartState)
     }
   )
   return promise
 }
 
-export const getCartItemsViews = async (items: DB_CartItemType[]): Promise<CartItemContainerType[]> => {
+export const getCartItemsContainer = async (it: DB_CartObjectType): Promise<CartItemContainerType[]> => {
+  const items = Object.values(it) as DB_CartItemType[]
+
   const promise = new Promise<CartItemContainerType[]>(async (resolve: any, reject: any) => {
     const return_items: CartItemContainerType[] = []
     for (let i = 0; i < items.length; i++) {
@@ -259,7 +257,7 @@ export const getCartItemsViews = async (items: DB_CartItemType[]): Promise<CartI
         )
         return_items.push({
           ...item,
-          price: firebaseState.price as CurrenciesType,
+          price: firebaseState.price as PriceType,
           thumbnailURL: firebaseState.thumbnail as string,
           title: firebaseState.inspirationName as string,
           size: {
@@ -270,8 +268,21 @@ export const getCartItemsViews = async (items: DB_CartItemType[]): Promise<CartI
           },
         })
       }
+      if (item.type === "frame") {
+        // ToDO: need to implement this ##############################3 <=========
+        return_items.push({
+          ...item,
+          price: { [""]: 0 },
+          thumbnailURL: "frame_url_here",
+          title: "frame 1",
+          size: {
+            type: "large",
+            text: "70 x 100cm",
+          },
+        })
+      }
     }
-    resolve(return_items)
+    return resolve(return_items)
   })
   return promise
 }

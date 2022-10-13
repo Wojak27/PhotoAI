@@ -1,5 +1,6 @@
 import axios_retry from '@functions/axios';
 import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
+import { toast } from 'react-toastify';
 
 export function isTouchDevice() {
   if (typeof window === 'undefined') {
@@ -48,4 +49,59 @@ export const helloWorld = async (): Promise<string> => {
     reject('Token not found')
   })
   return promise
+}
+
+export type ToasterType = {
+  error: (text: string) => void
+  success: (text: string) => void
+  warning: (text: string) => void
+  info: (text: string) => void
+}
+
+export const toaster: ToasterType = {
+  error: (text: string) => {
+    toast.error(text, {
+      position: 'top-center',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    })
+  },
+  success: (text: string) => {
+    toast.success(text, {
+      position: 'top-center',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    })
+
+  },
+  warning: (text: string) => {
+    toast.warning(text, {
+      position: 'top-center',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    })
+  },
+  info: (text: string) => {
+    toast.info(text, {
+      position: 'top-center',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: false,
+      progress: undefined,
+    })
+  }
 }

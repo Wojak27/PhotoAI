@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
@@ -11,11 +11,15 @@ import Footer from './foot_head/footer'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
+  const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
   useEffect(() => {
-    // When the user opens the website for the first time and the cookie exists,
-    // we need to fetch the cart items from the cookie
-    API_Cart_GetCartItems()
-  }, [])
+    // Only refetch items when the browser is freshly oppened
+    if (!hasFetchedItems) {
+      API_Cart_GetCartItems().then(() => {
+        setHasFetchedItems(true)
+      })
+    }
+  }, [hasFetchedItems])
   return (
     <>
       <Head>

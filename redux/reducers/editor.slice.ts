@@ -106,6 +106,16 @@ export default function editorReducer(state = initialState, action: any) {
           isDesktop: action.payload,
         },
       }
+    case ACTIONS_EDITOR.RESET_MODALS:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          showEmailModal: false,
+          showShareModal: false,
+          showAddToCartModal: false
+        }
+      }
     case ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL:
       return {
         ...state,
@@ -113,10 +123,6 @@ export default function editorReducer(state = initialState, action: any) {
           ...state.pageState,
           showAddToCartModal: action.payload.showModal,
         },
-        editorState: {
-          ...state.editorState,
-          projectID: action.payload.projectID
-        }
       }
     case ACTIONS_EDITOR.CHANGE_CHOSEN_EDITOR:
       return {
@@ -197,7 +203,7 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...state.editorState.FIREBASE_STATE, ...action.payload, last_modified: Date.now() },
+          FIREBASE_STATE: { ...action.payload },
         },
       }
     case ACTIONS_EDITOR.UPDATE_PRICE:

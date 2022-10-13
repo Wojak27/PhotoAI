@@ -5,6 +5,7 @@ import axios from "axios";
 
 import axiosRetry from 'axios-retry';
 import { toast } from 'react-toastify';
+import { toaster } from './functions';
 
 axiosRetry(ax, {
     retries: 0, retryDelay: (retryCount) => {
@@ -53,15 +54,7 @@ const axios_retry: AxiosType = {
                     console.log(`Error: ${errorCode} - ${errorMessage}`);
                     // auth.signOut()
                     resolve(error);
-                    toast.error(`Request failed: ${errorCode}`, {
-                        position: "top-center",
-                        autoClose: 5000,
-                        hideProgressBar: false,
-                        closeOnClick: true,
-                        pauseOnHover: false,
-                        draggable: false,
-                        progress: undefined,
-                    });
+                    toaster.error(`Request failed: ${errorCode}`);
                 }
             }
 

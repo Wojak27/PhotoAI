@@ -102,13 +102,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   })
 }
 
-export const API_Editor_CreateUserProject_FromInspiration = async (
+export const Editor_CreateUserProject_FromInspiration = async (
   req: any,
   res: any
 ) => {
-  const inspirationID = req.params.inspirationID
-  console.log('Params:', req.params)
-  console.log('Delete project')
+  const currentProjectID = req.params.currentProjectID
   const db: Firestore = admin.firestore()
 
   //clone the inspiration file and images to a new location
@@ -119,7 +117,7 @@ export const API_Editor_CreateUserProject_FromInspiration = async (
       FIRESTORE_COLLECTION.USER_PROJECTS,
       FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
       FIREBASE_STORAGE.USER_PROJECTS,
-      inspirationID,
+      currentProjectID,
       '_bg'
     )
 

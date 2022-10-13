@@ -9,7 +9,7 @@ import {
   getCartPriceFromID,
   getCartSnapshot,
   getPriceAndItemsFromCartIDAndLocalization,
-  getCartItemsViews,
+  getCartItemsContainer,
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin = require('firebase-admin')
@@ -19,8 +19,11 @@ import { v4 as uuidv4 } from 'uuid'
 const axios = require('axios')
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
+  CartItemsObjectType,
+  CartStateType,
   DB_CartItemType,
   DB_CartObjectType,
+  PriceType,
 } from '../constants/types'
 
 export const API_Cart_AddItemToCart = async (req: any, res: any) => {
@@ -59,16 +62,9 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
       total: await getCartCountFromID(cartID),
       last_modified: Date.now(),
     }
-
-    const itemsList = Object.values(items)
-
-    const return_items = getCartItemsViews(itemsList)
-    const totalPrice: number | null = await getCartPriceFromID(cartID)
-    const totalItems: number | null = await getCartCountFromID(cartID)
-
     try {
       await cartRef.ref.set(dict)
-      return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
+      API_Cart_GetCartItemsFromID(req, res)
 
     } catch (e: any) {
       return res.status(500).send({
@@ -187,15 +183,21 @@ export const API_UpdateItemAmount_In_CartObject = async (
   return res.status(200).send({ items: tmp })
 }
 
-export const RestGetItemsFromCartID = async (req: any, res: any) => {
+export const API_Cart_GetCartItemsFromID = async (req: any, res: any) => {
   const cartID: string = req.params.uid
-  const items: DB_CartItemType[] = await getCartItemsFromID(cartID) as DB_CartItemType[]
+  const items: DB_CartObjectType = await getCartItemsFromID(cartID)
   if (!items) return res.status(200).send(false)
 
   // Make it increase with the amount of each item
-  const totalPrice: number | null = await getCartPriceFromID(cartID)
+  const totalPrice: PriceType | null = await getCartPriceFromID(cartID)
   const totalItems: number | null = await getCartCountFromID(cartID)
-  const return_items = await getCartItemsViews(items)
+  const return_items: CartItemsObjectType | null = await getCartItemsContainer(items)
+
+  const returnObject: CartStateType = {
+    totPrice: totalPrice,
+    items: return_items,
+    count: totalItems || undefined
+  }
   return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
 }
 

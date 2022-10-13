@@ -15,7 +15,7 @@ import BackgroundMenu from './background_menu'
 import FrameMenu from './frame_menu'
 import AdjustmentsMenu from './adjustments_menu'
 import BorderMenu from './border_menu'
-import { CurrenciesType, CurrencyType, LocalizationReducerType, DB_StyleObjectType } from '@backend_types'
+import { PriceType, CurrencyType, LocalizationReducerType, DB_StyleObjectType } from '@backend_types'
 import { useSelector } from 'react-redux'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { event } from "nextjs-google-analytics";
@@ -230,7 +230,7 @@ export const ImageHolder: FC<{
   showColorPicker?: boolean
   onChangeColorCallback?: (color: any) => void
   isLoading?: boolean
-  currencies?: CurrenciesType
+  currencies?: PriceType
 }> = ({
   imageUrl,
   onClick,

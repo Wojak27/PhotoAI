@@ -14,8 +14,6 @@ import {
   API_Editor_SaveUserStateObject_To_Database,
   onShowAddToCartModal as showAddToCartModal,
   API_Editor_CreateFinalInspiration,
-  isModeInspirationTemplate,
-  API_EDITOR_DuplicateInspirationToUserProjectAndUpdate,
 } from '@redux/editor.thunk'
 import {
   CanvasUnits,
@@ -36,7 +34,6 @@ import {
   ArtCatIcon,
   ArtMagicIcon,
   ArtPaintBrushIcon,
-  ArtPhotoSizeSelectIcon,
   ArtQuestionIcon,
   ArtSaveIcon,
   ArtShareIcon,
@@ -50,7 +47,9 @@ import axios_retry from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { CurrenciesType, DB_ProjectStateType, LocalizationReducerType } from '_backend/functions/src/constants/types'
+import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartStateType } from '_backend/functions/src/constants/types'
+import { API_Cart_AddCurrentProjectToCart, setRedux_CartState } from '@redux/reducers/cart.slice'
+import { toaster } from '@functions/functions'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -75,8 +74,9 @@ const PropertiesComponent: FC<{}> = () => {
 }
 
 const ListHeader: FC<{}> = () => {
-  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
-  const firebaseState = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
+  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+
+  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
 
   const dispatch = useDispatch()
 
@@ -90,21 +90,25 @@ const ListHeader: FC<{}> = () => {
 
   const onHandleSave = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    let pID = projectID
-    if (isModeInspirationTemplate()) {
-      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
-    }
-    API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
+    try {
+      const newCartState: CartStateType | undefined = await API_Cart_AddCurrentProjectToCart({
+        currentProjectID: projectID || "",
+        currentProjectObject: currentProjectState || {},
+
+      })
+      if (!newCartState) {
+        return toaster.error("Something went wrong while saving project")
+      }
+      setRedux_CartState(newCartState)
       showEmailSignupModal();
-    })
+    }
+    catch (e: any) {
+      return toaster.error("Something went wrong while saving project")
+    }
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    let pID = projectID
-    if (isModeInspirationTemplate()) {
-      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
-    }
-    API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
+    API_Editor_SaveUserStateObject_To_Database(projectID, currentProjectState, false).then(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
     })
   }
@@ -247,22 +251,28 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     await onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
-  const projectID = useSelector((state: any) => state.editor.editorState.projectID)
+  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
 
   const onHandleSaveToCart = async () => {
+
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    let pID = projectID
-    if (!pID) return
-    if (pID.includes("_inspiration") || router.asPath.includes("_inspiration")) {
-      pID = await API_EDITOR_DuplicateInspirationToUserProjectAndUpdate(projectID)
-      console.log("Cloned project")
-    }
-    if (pID.includes("_bg")) {
-      API_Editor_SaveUserStateObject_To_Database(pID, firebaseState, false).then(() => {
-        showAddToCartModal(pID)
-        console.log("Showed the modal")
+    try {
+      const newCartState: CartStateType | undefined = await API_Cart_AddCurrentProjectToCart({
+        currentProjectID: projectID || "",
+        currentProjectObject: currentProjectState || {},
+
       })
+      if (!newCartState) {
+        return toaster.error("Something went wrong while saving project")
+      }
+      setRedux_CartState(newCartState)
+      showAddToCartModal()
     }
+    catch (e: any) {
+      return toaster.error("Something went wrong while saving project")
+    }
+
   }
 
   const thumbnailURL = useSelector(
@@ -302,7 +312,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
           clonedProjectID: string
         }
       }
-    } = await axios_retry.post(BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
+    } = await axios_retry.post(ADMIN_BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
     if (new_inspiration.data) {
       router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }
@@ -485,7 +495,7 @@ const AddToCartButton: FC<{
   addToCart: any
 }> = ({ addToCart }) => {
   const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
-  const price: CurrenciesType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
+  const price: PriceType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
   const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <div

@@ -41,6 +41,7 @@ import {
 } from '_backend/functions/src/constants/types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { toaster } from '@functions/functions'
 const { Option } = Select
 
 const { Step } = Steps
@@ -447,7 +448,7 @@ function style_list() {
         )
     }
   }
-  useEffect(() => {}, [styleList])
+  useEffect(() => { }, [styleList])
 
   const handleNext = (nextStep: number): void => {
     switch (nextStep) {
@@ -481,15 +482,7 @@ function style_list() {
         progress: undefined,
       })
     } catch (e: any) {
-      toast('Something went wrong, try again', {
-        position: 'top-center',
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: false,
-        progress: undefined,
-      })
+      toaster.error('Something went wrong, try again')
     }
   }
 
@@ -525,15 +518,7 @@ function style_list() {
         return
       }
     })
-    toast.error('Woops!', {
-      position: 'top-center',
-      autoClose: 5000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: false,
-      draggable: false,
-      progress: undefined,
-    })
+    toaster.error('Woops!')
   }
 
   useEffect((): void => {
@@ -659,9 +644,8 @@ function style_list() {
                     justifyContent: 'center',
                     padding: '10px',
                     alignItems: 'center',
-                    border: `5px solid ${
-                      style.currencies ? 'lightgrey' : 'red'
-                    }`,
+                    border: `5px solid ${style.currencies ? 'lightgrey' : 'red'
+                      }`,
                     width: 'fit-content',
                     height: 'auto',
                     borderRadius: '10%',
@@ -786,7 +770,7 @@ function style_list() {
           <span>STYLE ID: {editingStyleObject?.styleID}</span>
           {/* <span>STYLE NAME: {editingStyleObject?.styleName}</span> */}
           <div className="flex-row w-full">
-            <ArtButton type="primary" onClick={() => {}}>
+            <ArtButton type="primary" onClick={() => { }}>
               Upload new image
             </ArtButton>
           </div>
@@ -814,8 +798,8 @@ function style_list() {
               value={
                 editingStyleObject?.currencies
                   ? editingStyleObject?.currencies[
-                      editingStyleObject.selectedCurrency || 'SEK'
-                    ]?.toString()
+                    editingStyleObject.selectedCurrency || 'SEK'
+                  ]?.toString()
                   : 'not_set'
               }
               onChange={(e: any) => {

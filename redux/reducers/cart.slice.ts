@@ -1,66 +1,42 @@
-import { ACTIONS_CART, CartStateType } from '../types'
-import axios_retry, { axios } from '@functions/axios'
+import { ACTIONS_CART } from '../types'
+import axios_retry, { axios, AxiosType } from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import store from '@redux/store'
 import {
   CartItemContainerType,
-  CurrenciesType,
+  PriceType,
   DB_CartItemType,
   DB_CartObjectType,
+  DB_ProjectStateType,
+  CartStateType,
+  CartItemsObjectType,
+  RESPONSE_TYPE_PROJECT_ADDED,
+  CALL_TYPE_PROJECT_ADDED,
 } from '@backend_types'
 import { toast } from 'react-toastify'
 import { useSelector } from 'react-redux'
 import { RootReducerType } from './RootReducer'
+import { Axios, AxiosError } from 'axios'
+import { toaster } from '@functions/functions'
 
 export default function cartReducer(
-  state: CartStateType = { count: 0, items: [], cartID: '', totPrice: 0 },
+  state: CartStateType = { count: 0, items: {}, cartID: '', totPrice: {} },
   action: any
 ) {
   switch (action.type) {
-    case ACTIONS_CART.ADD_ITEM:
-      return {
-        ...state,
-        items: action.payload,
-        count: Object.keys(action.payload).length,
-      }
-    case ACTIONS_CART.SET_CART_ITEM_THUMBNAIL:
-      return {
-        ...state,
-        items: {
-          ...state.items,
-          [action.payload.itemID]: {
-            ...state.items[action.payload.itemID],
-            image: action.payload.image,
-          },
-        },
-      }
     case ACTIONS_CART.REMOVE_ITEM:
       return {
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
       }
-    case ACTIONS_CART.CLEAR_CART:
-      return {
-        ...state,
-        items: {},
-        count: 0,
-      }
     case ACTIONS_CART.LOAD_CART:
       return {
         ...state,
         items: action.payload.items,
-        count: action.payload.items ? Object.keys(action.payload.items).length : 0,
+        count: action.payload.count,
         cartID: action.payload.cartID,
         totPrice: action.payload.totalPrice
-      }
-    case ACTIONS_CART.CREATE_CART:
-      return {
-        ...state,
-        items: action.payload.items,
-        count: Object.keys(action.payload.items).length,
-        cartID: action.payload.cartID,
-        email: action.payload.email,
       }
     default:
       return state
@@ -69,31 +45,36 @@ export default function cartReducer(
 
 export const API_Cart_GetCartItems = async () => {
   // TODO: for the case if there is no cartID
-  const cartID = store.getState().cart.cartID;
-  if (!cartID) return;
+  const cartID = (store.getState() as RootReducerType).cart.cartID;
+  if (!cartID) {
+    return
+  }
   API_Cart_GetCartItemsFromID(cartID)
 }
 // Thunk function
 export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server clear redux state
-
-  const dispatch = store.dispatch
-  const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
-  if (response.data === false) {
-    dispatch({
-      type: ACTIONS_CART.LOAD_CART,
-      payload: {
-        items: null,
-        cartID: cartID,
-      },
-    })
-    return
+  try {
+    const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
+    const newCartState: CartStateType = response.data
+    setRedux_CartState(newCartState)
+  } catch (e: any) {
+    toaster.error("Couldn get cart")
   }
+}
 
-  const cartItems: CartItemContainerType[] = response.data.items
-  const totalItems: string = response.data.totalItems
-  const totalPrice = response.data.totalPrice
+export const setRedux_CartState = (newCartState: CartStateType) => {
+  const dispatch = store.dispatch
+
+  const cartID: string | undefined = newCartState.cartID
+  const cartItems: CartItemsObjectType | undefined = newCartState.items
+  const totalItems: number | undefined = newCartState.count
+  const totalPrice: PriceType | undefined = newCartState.totPrice
+
+  // This will return null for all items if the cart has been deleted from the database
+  // This is okay because we create a fresh cart when a user inserts an item
+  // It's also important to replace the cartID when a new object has been loaded
 
   dispatch({
     type: ACTIONS_CART.LOAD_CART,
@@ -106,33 +87,15 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
   })
 }
 
-export const API_Cart_AddItemToCart = async (cartID: string, item: any) => {
-  const dispatch = store.dispatch
-  const formData = new FormData()
-  formData.append('item', item)
-  const response = await axios_retry.post(
-    BACKEND_PATH.ADD_TO_CART + '/' + cartID,
-    formData
-  )
-  if (response.data?.exists) {
-    dispatch({ type: '' })
-  } else {
-    const resItems = response.data.items
-    dispatch({
-      type: ACTIONS_CART.ADD_ITEM,
-      payload: { ...resItems },
-    })
-  }
-}
-
 export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
   // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
   // If the user confirms, remove the item from the cart and cookie, send a DELETE request to the server
-  const dispatch = store.dispatch
+  const rootState = store.getState() as RootReducerType
+  const cartID = rootState.cart.cartID
   const formData = new FormData()
   formData.append('itemId', itemId)
   try {
-    await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${store.getState().cart.cartID}`, { data: formData });
+    await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${cartID}`, { data: formData });
     API_Cart_GetCartItems()
   } catch (e: any) {
     toast.error(`Error while removing item`, {
@@ -147,46 +110,54 @@ export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
   }
 }
 
-export const API_Cart_GetCartItemPropsFromID = (
-  projectID: string
-): Promise<CartItemContainerType> => {
-  const promise = new Promise<CartItemContainerType>(
-    async (resolve: any, reject: any) => {
-      try {
-        const itemProps: DB_CartItemType = await axios_retry.get(
-          BACKEND_PATH.GET_CART_ITEM_PROPS + `/${projectID}`
-        )
-        resolve(itemProps)
-      } catch (e: any) {
-        reject('Error occured while getting cart item props')
-      }
-    }
-  )
-  return promise
+export const API_Cart_AddCurrentProjectToCart = async (
+  { currentProjectID, currentProjectObject }:
+    { currentProjectID: string, currentProjectObject: DB_ProjectStateType }):
+  Promise<RESPONSE_TYPE_PROJECT_ADDED | undefined> => {
+
+  const rootState: RootReducerType = store.getState()
+  let cartID: string | undefined = rootState.cart.cartID
+  const callObject: CALL_TYPE_PROJECT_ADDED = {
+    currentProjectID: currentProjectID,
+    cartID: cartID === "" ? undefined : cartID,
+    currentProjectObject: JSON.stringify(currentProjectObject)
+  }
+  const formData = new FormData()
+  if (cartID) {
+    formData.append("cartID", cartID)
+  }
+  formData.append("currentProjectID", currentProjectID)
+  formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
+  let newCartState: RESPONSE_TYPE_PROJECT_ADDED;
+  try {
+    const response = await axios.post(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
+    newCartState = response.data as RESPONSE_TYPE_PROJECT_ADDED
+  } catch (error: any) {
+    console.log("Error:", error)
+    toaster.error("Could not add project to cart")
+    return
+  }
+  return newCartState
+
 }
 
-export const API_Cart_CreateCart = async (items: any): Promise<string> => {
-  const promise = new Promise<string>(async (resolve: any, reject: any) => {
-    // TODO: create a cart if one does not exist
-    // If the user confirms, clear the cart and cookie, send a DELETE request to the server for the entire cart
-    console.log('create cart')
-    const dispatch = store.dispatch
-    const formData = new FormData()
-    formData.append('items', JSON.stringify(items))
-    try {
-      const response = await axios_retry.post(BACKEND_PATH.CREATE_CART, formData)
-      console.log('response', response)
-      const cartID: string = response.data.id
-      const resItems = response.data.items
-      const email = response.data.email ? response.data.email : ''
-      dispatch({
-        type: ACTIONS_CART.CREATE_CART,
-        payload: { cartID: cartID, items: resItems, email: email },
-      })
-      resolve(cartID)
-    } catch (e: any) {
-      reject({ error: "Error while creating the cart" + e })
+export const API_Cart_AddItemToCart = async ({ product_id }: { product_id: string }) => {
+
+  const rootState: RootReducerType = store.getState() as RootReducerType
+  const cartID = rootState.cart.cartID
+  const formData = new FormData()
+  formData.append("cartID", cartID)
+  formData.append("product_id", product_id)
+  try {
+    const response = await axios.post(BACKEND_PATH.ADD_TO_CART_PRODUCT, formData)
+    const newCartState = response.data as CartStateType
+    if (!newCartState) {
+      toaster.error("Couldn't add item")
     }
-  })
-  return promise
+    setRedux_CartState(newCartState)
+
+  } catch (e: any) {
+    console.log("Error", e)
+    toaster.error("Couldn't add item")
+  }
 }

@@ -6,7 +6,7 @@ import type { Router } from 'next/router'
 import { Provider, useDispatch } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
-import AuthProvider, { useAuth, useSession } from '@providers/auth_provider'
+import AuthProvider, { useAuth } from '@providers/auth_provider'
 import ModalProvider from '@providers/modal_provider'
 import DrawerProvider from '@providers/right_drawer_provider'
 import { CookiesProvider } from 'react-cookie'
@@ -14,7 +14,7 @@ import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
 import { GoogleAnalytics } from "nextjs-google-analytics";
 // Local imports
-import PublicPageWrapper from '@components/page_layout/page_layout'
+import PublicPageWrapper from '@components/page_layout/public_page_wrapper'
 import store, { persistor } from '@redux/store'
 
 // Styles

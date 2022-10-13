@@ -37,8 +37,8 @@ import {
 
 const Cart: NextPage = () => {
   const currency = useSelector((state: RootReducerType) => state.localization.currency)
-  const cartItems: DB_CartItemType[] = useSelector((state: RootReducerType) => state.cart.items)
-  const cartTotPrice: number = useSelector((state: RootReducerType) => state.cart.totPrice)
+  const cartItems: DB_CartItemType[] | undefined = useSelector((state: RootReducerType) => state.cart.items)
+  const cartTotPrice: number | undefined = useSelector((state: RootReducerType) => state.cart.totPrice)
   const cartCount = useSelector((state: any) => state.cart.count)
   const cartID = useSelector((state: RootReducerType) => state.cart.cartID)
   const localizationRedux: LocalizationReducerType = useSelector(

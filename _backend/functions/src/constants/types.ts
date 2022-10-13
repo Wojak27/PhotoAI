@@ -8,9 +8,11 @@ export type DB_ProjectStateType = {
   texts?: FIREBASE_TEXT_TYPE | undefined
   adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
   thumbnail?: string
-  price?: CurrenciesType
+  price?: PriceType
   inspirationThumbnail?: string
   inspirationName?: string
+  inspirationID?: string
+  projectID?: string
 }
 
 export type CartProductType = 'project' | 'frame'
@@ -18,7 +20,6 @@ export type CartProductType = 'project' | 'frame'
 export type DB_CartItemType = {
   product_id: string
   type: CartProductType
-
   amount: number
 }
 
@@ -32,10 +33,10 @@ export type PosterSizeType = {
 }
 
 export type CartItemContainerType = DB_CartItemType & {
-  currency?: CurrenciesType
+  currency?: PriceType
   title: string
   thumbnailURL: string
-  price: CurrenciesType
+  price: PriceType
   size: PosterSizeType
 }
 
@@ -99,8 +100,8 @@ export type FIREBASE_FOREGROUND_TYPE = {
   icon: 'FaMagic'
   options: {
     [key: 'color' | 'none' | string]:
-      | DB_StyleObjectType
-      | FIREBASE_FOREGROUND_COLOR_TYPE
+    | DB_StyleObjectType
+    | FIREBASE_FOREGROUND_COLOR_TYPE
   }
   selected: string
   type: 'selection'
@@ -270,10 +271,10 @@ export type FIREBASE_ADJUSTMENTS_TYPE = {
   icon: 'FaAdjust'
 }
 
-export type CurrencyType = 'SEK'
+export type CurrencyType = 'SEK' | 'EUR' | string
 
-export type CurrenciesType = {
-  [key: CurrencyType | string]: number
+export type PriceType = {
+  [key: CurrencyType]: number
 }
 
 export type DB_StyleObjectType = {
@@ -282,7 +283,7 @@ export type DB_StyleObjectType = {
   styleImage?: string
   value?: string
   active?: boolean
-  currencies?: CurrenciesType
+  currencies?: PriceType
   selectedCurrency?: CurrencyType
 }
 
@@ -320,4 +321,26 @@ export type KlarnaItemsType = {
 
 export type BackgroundRemovalStyleType = DB_StyleObjectType & {
   active: boolean
+}
+
+export type CartItemsObjectType = {
+  [key: string]: CartItemContainerType
+}
+
+export type CartStateType = {
+  count?: number
+  items?: CartItemsObjectType
+  cartID?: string
+  totPrice?: PriceType
+}
+
+export type RESPONSE_TYPE_PROJECT_ADDED = {
+  cartState: CartStateType | undefined
+  thumbnailURL: string
+}
+
+export type CALL_TYPE_PROJECT_ADDED = {
+  cartID?: string
+  currentProjectID: string
+  currentProjectObject: string
 }

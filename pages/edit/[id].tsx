@@ -1,6 +1,7 @@
 import { NextPage } from 'next'
 import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData, CollectionReference, where, limit } from 'firebase/firestore'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useEffect } from "react"
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -20,10 +21,17 @@ import {
   DB_StyleObjectType,
 } from '_backend/functions/src/constants/types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { ACTIONS_EDITOR } from '@redux/types'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
+  const dispatch = useDispatch()
+  useEffect(() => {
+    dispatch({
+      type: ACTIONS_EDITOR.RESET_MODALS,
+    })
+  }, [])
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
@@ -219,7 +227,7 @@ export async function getStaticProps(
       notFound: true,
     }
   }
-  let editorSettings: DB_ProjectStateType = {
+  let editorState: DB_ProjectStateType = {
     ...(docSnap.data() as DB_ProjectStateType),
   }
   const styles: {
@@ -233,14 +241,14 @@ export async function getStaticProps(
       segmentation['deeplab'] = data
     } else {
       styles[data.styleID] = {
-        ...editorSettings.style?.options[data.styleID],
+        ...editorState.style?.options[data.styleID],
         ...data,
       }
     }
   }
 
   if (isInspiration) {
-    editorSettings = {
+    editorState = {
       ...(docSnap.data() as DB_ProjectStateType),
       style: {
         ...docSnap.data().style,
@@ -258,30 +266,36 @@ export async function getStaticProps(
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
             currencies: segmentation.deeplab?.currencies,
-            value: editorSettings.background?.options.deeplab?.value || null,
+            value: editorState.background?.options.deeplab?.value || null,
           },
           svgurl: {
             ...(docSnap.data().background?.options.svgurl as FIREBASE_SVG_TYPE),
-            value: editorSettings.background?.options.svgurl?.value || null,
+            value: editorState.background?.options.svgurl?.value || null,
           },
         },
       },
     }
   }
 
-  if(!editorSettings){
+  if (!editorState) {
     return {
-      notFound:true
+      notFound: true
     }
+  }
+  const pageMode = projectID.includes('_inspiration')
+    ? EDITOR_MODES.INSPIRATION_TEMPLATE
+    : EDITOR_MODES.EDITOR
+
+  if (pageMode === EDITOR_MODES.INSPIRATION_TEMPLATE && !editorState.inspirationID) {
+    // this fixes compatibility issues with older projects
+    editorState["inspirationID"] = projectID;
   }
 
   return {
     props: {
-      firebaseInitialState: editorSettings,
+      firebaseInitialState: editorState,
       projectOrInspirationID: projectID ? projectID : false,
-      mode: projectID.includes('_inspiration')
-        ? EDITOR_MODES.INSPIRATION_TEMPLATE
-        : EDITOR_MODES.EDITOR,
+      mode: pageMode,
       messages: loc,
     }, // will be passed to the page component as props
     revalidate: 1,

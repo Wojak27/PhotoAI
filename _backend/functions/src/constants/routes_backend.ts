@@ -26,30 +26,30 @@ export const ADMIN_BACKEND_PATHS = {
   SAVE_UPDATED_INSPIRATION: ADMIN_BASE_PATH + '/save_updated_inspiration',
   ADD_TRANSLATION: ADMIN_BASE_PATH + '/add_translation',
   GET_INSPIRATION_PDF: ADMIN_BASE_PATH + '/get_inspiration_pdf',
+  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration'
 }
 
 export const BACKEND_PATH = {
-  HELLO_WORLD: '/',
-  CREATE_PROJECT_ID: '/create_new_project_id',
-  UPDATE_PROJECT: '/update_user_project',
-  DELETE_USER_PROJECT_FROM_FIRESTORE: '/delete_project',
-  SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',
-  UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
+  COMPUTATIONAL_BACKEND: '/compute/predict',
+
+  // Editor urls
   SET_REMINDER: '/set_reminder',
-  GET_PROJECT_THUMBNAIL: '/get_project_thumbnail',
-  CREATE_CART: '/create_cart',
+  SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',
+  UNSPLASH_SEARCH: '/unsplash_images/search/photos',
+  UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
+  CREATE_PROJECT_ID: '/create_new_project_id',
+
+  // Cart urls
+  ADD_TO_CART_PRODUCT: '/add_to_cart',
+  ADD_TO_CART_PROJECT: '/add_to_cart_project',
   GET_CART_ITEMS: '/get_cart_items',
-  SEND_TEST_EMAIL: '/send_test_email',
-  ADD_TO_CART: '/add_to_cart',
   DELETE_CART_ITEM: '/delete_cart_item',
-  DELETE_CART: '/delete_cart',
-  GET_CART_PROJECT_THUMBNAIL: '/get_cart_project_thumbnail',
-  CHECKOUT: '/checkout',
+  UPDATE_ITEM_IN_CART: '/update_item_in_cart',
+
+  // Order related links
   CREATE_ORDER: '/create_order',
   GET_KLARNA_IFRAME: '/get_klarna_iframe',
-  CREATE_PDF: '/create_pdf',
-  CLONE_PROJECT_FROM_ID: '/clone_project_from_id',
-  CREATE_USER_PROJECT_FROM_INSPIRATION: '/create_user_project_from_inspiration',
-  GET_CART_ITEM_PROPS: '/get_cart_item_props',
-  UPDATE_ITEM_IN_CART: '/update_item_in_cart',
+
+  // Other
+  SEND_TEST_EMAIL: '/send_test_email',
 }
