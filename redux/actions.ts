@@ -47,7 +47,7 @@ export const ACTIONS_EDITOR = {
   SET_IMAGE_REMOVED: 'EDITOR/SET_IMAGE_REMOVED',
   SET_PROJECT_ID: 'EDITOR/SET_PROJECT_ID',
   SET_IS_LOADING: 'EDITOR/SET_IS_LOADING',
-  SET_FIREBASE_STATE: 'EDITOR/SET_FIREBASE_STATE',
+  SET_ACTIVE_EDITOR_STATE: 'EDITOR/SET_FIREBASE_STATE',
   SET_IMAGE_MOVING_ACTIVE: 'EDITOR/SET_IMAGE_MOVING_ACTIVE',
   SET_IMAGE_MOVING: 'EDITOR/SET_IMAGE_MOVING',
   SET_IMAGE_RESIZING: 'EDITOR/SET_IMAGE_RESIZING',
@@ -74,7 +74,7 @@ export const ACTIONS_EDITOR = {
   CHANGE_CHOSEN_EDITOR: 'EDITOR/CHANGE_CHOSEN_EDITOR',
   SET_EDITOR_INDEX: 'EDITOR/SET_EDITOR_INDEX',
   SET_PROJECT_SAVED: 'EDITOR/SET_PROJECT_SAVED',
-  MERGE_FIREBASE_STATES: 'EDITOR/MERGE_FIREBASE_STATES',
+  MERGE_EDITOR_PROPERTIES: 'EDITOR/MERGE_FIREBASE_STATES',
   UPDATE_PROMISE_STATE: 'EDITOR/UPDATE_PROMISE_STATE',
   SHOW_ADD_TO_CART_MODAL: 'EDITOR/SHOW_ADD_TO_CART_MODAL',
   SET_DISPLAY_COLOR_PICKER: 'EDITOR/SET_DISPLAY_COLOR_PICKER',
@@ -103,27 +103,14 @@ export type EditorPageStateType = {
   session: SessionType
   isDrawerOpen: boolean
   showAddToCartModal: boolean
-}
-
-export type FramesType = {
-  id: string
-  order: number
-  name: string
-  price: number
-  svgURL: string
-  color: string
-  type?: string
-}
-
-export type OrderSettingsType = {
-  chosenFrame: FramesType | null
+  thumbnailURL?: string
+  projectID?: string
 }
 
 export type EditorReducerStateType = {
   editorState: EditorStateType
   pageState: EditorPageStateType
   editorPrintSettings: DB_ProjectStateType | null
-  orderSettings: OrderSettingsType
 }
 
 export type SessionType = User | null | undefined

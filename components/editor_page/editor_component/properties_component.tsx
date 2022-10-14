@@ -7,14 +7,12 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_EDITOR, } from '@redux/types'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
-  onShowInspirationModal,
-  API_Editor_SaveUserStateObject_To_Database,
-  onShowAddToCartModal as showAddToCartModal,
+  ADMIN_onShowInspirationModal,
+  API_Editor_CurrentEditorState_To_Database,
   API_Editor_CreateFinalInspiration,
-} from '@redux/editor.thunk'
+} from '@redux/api_endpoints/editor.api.endpoint'
 import {
   CanvasUnits,
   ChosenEditorType,
@@ -47,9 +45,12 @@ import axios_retry from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartStateType } from '_backend/functions/src/constants/types'
-import { API_Cart_AddCurrentProjectToCart, setRedux_CartState } from '@redux/reducers/cart.slice'
+import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartStateType, RESPONSE_TYPE_PROJECT_ADDED } from '_backend/functions/src/constants/types'
+import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
+import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
+import { ACTIONS_EDITOR } from '@redux/actions'
+import { onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -74,33 +75,42 @@ const PropertiesComponent: FC<{}> = () => {
 }
 
 const ListHeader: FC<{}> = () => {
-  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
   const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
 
   const dispatch = useDispatch()
 
-  const showEmailSignupModal = () =>
+  const showEmailSignupModal = (thumbnailURL: string, newProjectID: string) =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
-      payload: true,
+      payload: {
+        show: true,
+        thumbnailURL: thumbnailURL,
+        projectID: newProjectID
+      }
     })
+
 
 
 
   const onHandleSave = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
-      const newCartState: CartStateType | undefined = await API_Cart_AddCurrentProjectToCart({
-        currentProjectID: projectID || "",
-        currentProjectObject: currentProjectState || {},
+      const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
+        await API_Cart_AddCurrentProjectToCart({
+          currentProjectID: projectID || "",
+          currentProjectObject: currentProjectState || {},
 
-      })
-      if (!newCartState) {
+        })
+      const newCartState = response?.cartState
+      const thumbnailURL = response?.thumbnailURL
+      const newProjectID = response?.newProjectURL
+      if (!newCartState || !newProjectID || !thumbnailURL) {
         return toaster.error("Something went wrong while saving project")
       }
       setRedux_CartState(newCartState)
-      showEmailSignupModal();
+      showEmailSignupModal(thumbnailURL, newProjectID)
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")
@@ -108,7 +118,7 @@ const ListHeader: FC<{}> = () => {
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    API_Editor_SaveUserStateObject_To_Database(projectID, currentProjectState, false).then(() => {
+    API_Editor_CurrentEditorState_To_Database(projectID, currentProjectState, false).then(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
     })
   }
@@ -249,25 +259,32 @@ const ListFooter: React.FC<{}> = ({ }) => {
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    await onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
+    await ADMIN_onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
   }
-  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
 
   const onHandleSaveToCart = async () => {
 
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
-      const newCartState: CartStateType | undefined = await API_Cart_AddCurrentProjectToCart({
-        currentProjectID: projectID || "",
-        currentProjectObject: currentProjectState || {},
+      const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
+        await API_Cart_AddCurrentProjectToCart({
+          currentProjectID: projectID || "",
+          currentProjectObject: currentProjectState || {},
 
-      })
+        })
+      const newCartState = response?.cartState
+      const thumbnailURL = response?.thumbnailURL
+      const newProjectID = response?.newProjectURL
+      if (!newCartState || !newProjectID || !thumbnailURL) {
+        return toaster.error("Something went wrong while saving project")
+      }
       if (!newCartState) {
         return toaster.error("Something went wrong while saving project")
       }
       setRedux_CartState(newCartState)
-      showAddToCartModal()
+      onShowAddToCartModal()
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")
@@ -348,7 +365,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             seePreview={() => {
               const isFinal = !Router.asPath.includes("inspiration_creator")
               console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
-              API_Editor_SaveUserStateObject_To_Database(projectID, firebaseState, isFinal).then(() => {
+              API_Editor_CurrentEditorState_To_Database(projectID, firebaseState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
                 setShowInspirationModal(true)
               })
@@ -464,7 +481,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             </div>
           </div>
           <span>Inspiration Name:</span>
-          <EditText value={firebaseState.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_FIREBASE_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
+          <EditText value={firebaseState.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
         </div>
       </Modal>
     </>
@@ -474,7 +491,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
 const CreateInspirationButton: FC<{
   seePreview: any
 }> = ({ seePreview }) => {
-  const firebaseState: DB_ProjectStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE)
+  const firebaseState: DB_ProjectStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <>
@@ -495,7 +512,7 @@ const AddToCartButton: FC<{
   addToCart: any
 }> = ({ addToCart }) => {
   const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
-  const price: PriceType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.FIREBASE_STATE?.price)
+  const price: PriceType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
   const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
   return (
     <div

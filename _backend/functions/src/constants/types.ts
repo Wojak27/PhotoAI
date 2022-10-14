@@ -1,5 +1,7 @@
 export type DB_ProjectStateType = {
-  last_modified?: number
+  inspirationID?: string
+  projectID?: string
+  inspirationName?: string
   dropdown?: FIREBASE_SIZE_MENU_TYPE | undefined
   imagePos?: FIREBASE_IMAGE_POSITION_TYPE | undefined
   background?: FIREBASE_BACKGROUND_TYPE | undefined
@@ -10,9 +12,7 @@ export type DB_ProjectStateType = {
   thumbnail?: string
   price?: PriceType
   inspirationThumbnail?: string
-  inspirationName?: string
-  inspirationID?: string
-  projectID?: string
+  last_modified?: number
 }
 
 export type CartProductType = 'project' | 'frame'
@@ -335,8 +335,9 @@ export type CartStateType = {
 }
 
 export type RESPONSE_TYPE_PROJECT_ADDED = {
-  cartState: CartStateType | undefined
+  cartState: CartStateType | null
   thumbnailURL: string
+  newProjectURL: string
 }
 
 export type CALL_TYPE_PROJECT_ADDED = {

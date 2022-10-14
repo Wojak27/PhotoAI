@@ -40,16 +40,6 @@ export function loadImage(URL: string, retries = 5): Promise<any> {
   return promise
 }
 
-export const helloWorld = async (): Promise<string> => {
-  const promise = new Promise<string>(async (resolve: any, reject: any) => {
-    const res = await axios_retry.get(BACKEND_PATH.HELLO_WORLD)
-    if (res) {
-      resolve(res)
-    }
-    reject('Token not found')
-  })
-  return promise
-}
 
 export type ToasterType = {
   error: (text: string) => void

@@ -4,10 +4,10 @@ import { Select } from 'antd'
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { Button } from '@artsifai'
-import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { useSelector } from 'react-redux'
+import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 
 const { Option } = Select
 

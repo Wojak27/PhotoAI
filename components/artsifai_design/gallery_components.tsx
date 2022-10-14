@@ -3,7 +3,6 @@ import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
 import MyLoader from '@components/content_loaders/image_loader'
-import { setIsLoading } from '@redux/editor.thunk'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
 import { event } from "nextjs-google-analytics";
@@ -178,3 +177,7 @@ export function GalleryRow({
 }
 
 export { GalleryItemComponent }
+function setIsLoading(arg0: boolean): void {
+  throw new Error('Function not implemented.')
+}
+

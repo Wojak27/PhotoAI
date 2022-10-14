@@ -11,45 +11,30 @@ import _ from 'lodash'
 import PropertiesComponent from './editor_component/properties_component'
 import EditorComponent from './editor_component/editor_component'
 import {
-  EditorMode,
   EditorProps,
   EditorStateType,
-  GenericPropsFunctionType,
   ModalHooksType,
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { Button } from '@artsifai'
-import { ROUTER_PATH } from '@constants/routes'
-import { ADMIN_BASE_PATH } from '@constants/admin'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import {
-  onDragElement,
-  escFunction,
-  getOrigImageFromID,
-  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
-  onDeleteCurrentProject,
-  onHandleInspirationChange,
-  setIsLoading,
-  EditorInitAction,
-  onReturnEditorEditorAction,
-  initEditorSettings,
-} from '@redux/editor.thunk'
-import { ACTIONS_EDITOR } from '@redux/types'
+
 import { useSession } from '@providers/auth_provider'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
-import showLeaveModal from '@components/modals/on_leave_modal'
-import { useWarningOnExit } from '@hooks/useWarningOnExit'
 import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE } from '@backend_types'
+import { ACTIONS_EDITOR } from '@redux/actions'
+import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
+import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
 
 export default function EditorPage({
-  firebaseInitialState,
+  backgroundEditorTemplate: firebaseInitialState,
   projectOrInspirationID,
-  messages,
+  translations: messages,
   mode,
 }: EditorProps) {
   const {
@@ -62,11 +47,11 @@ export default function EditorPage({
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
-  const firebaseLocalState = editorState.FIREBASE_STATE
+  const activeEditorState = editorState.ACTIVE_EDITOR_STATE
   const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
-    firebaseLocalState?.style
+    activeEditorState?.style
   const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
-    firebaseLocalState?.background
+    activeEditorState?.background
   const dispatch = useDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -77,71 +62,13 @@ export default function EditorPage({
   const modalHooks: ModalHooksType = useModalHooks()
   const router = useRouter()
 
-  // useEffect(() => {
-  //   const init = async () => {
-  //     const inspirationOrEmptyProjectState = firebaseInitialState
-  //     initEditorSettings(
-  //       projectOrInspirationID,
-  //       firebaseInitialState,
-  //       inspirationOrEmptyProjectState,
-  //       modalHooks
-  //     )
-  //     if (
-  //       (projectOrInspirationID && inspirationCreator && session) ||
-  //       (projectOrInspirationID &&
-  //         (editorState.projectID as string).includes('_bg'))
-  //     ) {
-  //       getOrigImageFromID()
-  //       return
-  //     }
-
-  //     dispatch({
-  //       type: ACTIONS_EDITOR.SET_EDITOR_MODE,
-  //       payload: mode,
-  //     })
-  //     dispatch({
-  //       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-  //       payload: {
-  //         saved: false,
-  //       },
-  //     })
-  //   }
-
-  //   if (
-  //     !(
-  //       editorState?.projectID &&
-  //       (editorState.projectID as string).includes('_bg')
-  //     )
-  //   ) {
-  //     init()
-  //   } else {
-  //     if (!firebaseState) return
-  //     dispatch(onHandleInspirationChange(firebaseState, firebaseInitialState))
-  //     // => { 'a': [{ 'b': 2, 'c': 3 }, { 'd': 4, 'e': 5 }] }
-  //   }
-  // }, [router])
-
   const initEditor = async ({ downloadOriginalImage }: { downloadOriginalImage: boolean }) => {
     const inspirationOrEmptyProjectState = firebaseInitialState
     initEditorSettings(
       projectOrInspirationID,
       firebaseInitialState,
       inspirationOrEmptyProjectState,
-      modalHooks
     )
-    if (downloadOriginalImage && !!projectOrInspirationID) {
-      console.log("download original image from ID: ", projectOrInspirationID)
-      await getOrigImageFromID(projectOrInspirationID as string)
-      return
-    }
-
-    //   --TODO--  Don't use it
-    // dispatch({
-    //   type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-    //   payload: {
-    //     saved: false,
-    //   },
-    // })
   }
 
   useEffect(() => {
@@ -151,12 +78,12 @@ export default function EditorPage({
       session: session
     })
     console.log("Editor init action:", action)
+    //TODO: Fix the actions for the new editor
     switch (action) {
       case "bg_inspiration_change":
         {
           console.log("bg_inspiration_change")
-          const hasImageFile = !!editorState.imageFile
-          if (hasImageFile || !firebaseLocalState || editorState.projectID && (editorState.projectID as string).includes("inspiration")) {
+          if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
             console.log("No local firebase state")
             dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
             initEditor({ downloadOriginalImage: false })
@@ -164,7 +91,7 @@ export default function EditorPage({
           }
           console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
           dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-          dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))
+          dispatch(onHandle_Merge_EditorStates(activeEditorState, firebaseInitialState))
           return
         }
       case "bg_load":
@@ -208,7 +135,7 @@ export default function EditorPage({
 
   useEffect(() => {
     document.addEventListener('keydown', escFunction, false)
-    setIsLoading(true)
+    setIsCanvasLoading(true)
 
     return () => {
       document.removeEventListener('keydown', escFunction, false)
@@ -247,7 +174,7 @@ export default function EditorPage({
       ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)
     ) {
-      setIsLoading(false)
+      setIsCanvasLoading(false)
     }
   }, [
     firebaseForeground?.selected,
@@ -328,7 +255,7 @@ export default function EditorPage({
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <form onSubmit={handleSubmit(() => API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase(canvasAspectRatio))}>
+            <form onSubmit={handleSubmit(() => API_Editor_SaveInspirationProject())}>
               <div style={{ display: 'flex' }}>
                 <input
                   placeholder="Enter email"
@@ -366,3 +293,7 @@ export default function EditorPage({
     </RefProvider>
   )
 }
+function onReturnEditorEditorAction(arg0: { mode: import("@/types/componentTypes").EditorMode; projectOrInspirationID: string | boolean; session: import("@firebase/auth").User | null | undefined }): EditorInitAction {
+  throw new Error('Function not implemented.')
+}
+

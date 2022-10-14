@@ -1,15 +1,11 @@
 import { useState, useEffect, createContext, useContext } from 'react'
 
-import * as firebase from 'firebase/app'
 import 'firebase/auth'
 import 'firebase/firestore'
-import { FirebaseStorage, getStorage, ref } from 'firebase/storage'
 import 'firebase/storage'
-import { logEvent, isSupported } from 'firebase/analytics'
 import { getAuth, Auth, onAuthStateChanged, User } from 'firebase/auth'
-import firestore, {
+import {
   collection,
-  connectFirestoreEmulator,
   doc,
   Firestore,
   getDoc,
@@ -22,7 +18,7 @@ import { initializeApp, getApps } from 'firebase/app'
 import { getAnalytics } from 'firebase/analytics'
 import { useRouter } from 'next/router'
 import { useDispatch } from 'react-redux'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { ACTIONS_EDITOR } from '@redux/actions'
 
 export const clientCredentials = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,

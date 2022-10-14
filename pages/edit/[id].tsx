@@ -21,7 +21,8 @@ import {
   DB_StyleObjectType,
 } from '_backend/functions/src/constants/types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { RootReducerType } from '@redux/reducers/RootReducer'
+import { ACTIONS_EDITOR } from '@redux/actions'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -32,16 +33,16 @@ const Editor: NextPage<EditorProps> = (props) => {
       type: ACTIONS_EDITOR.RESET_MODALS,
     })
   }, [])
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
-  )
+
 
   const showAddToCartModal: boolean = useSelector(
-    (state: any) => state.editor.pageState.showAddToCartModal
+    (state: RootReducerType) => state.editor.pageState.showAddToCartModal
   )
   const showEmailModal: boolean = useSelector(
     (state: any) => state.editor.pageState.showEmailModal
   )
+  const thumbnailURL: string | undefined = useSelector((state: RootReducerType) => state.editor.pageState.thumbnailURL)
+  const projectID: string | undefined = useSelector((state: RootReducerType) => state.editor.pageState.projectID)
   const showShareModal: boolean = useSelector(
     (state: any) => state.editor.pageState.showShareModal
   )
@@ -51,7 +52,8 @@ const Editor: NextPage<EditorProps> = (props) => {
       <EditorPage {...props} />
       <AddToCartModal
         showAddToCartModal={showAddToCartModal}
-        editorState={editorState}
+        thumbnailURL={thumbnailURL}
+        projectID={projectID}
       />
       <EmailReminderModal showEmailReminderModal={showEmailModal} />
       <ShareModal showShareModal={showShareModal} />
@@ -293,10 +295,10 @@ export async function getStaticProps(
 
   return {
     props: {
-      firebaseInitialState: editorState,
+      backgroundEditorTemplate: editorState,
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
-      messages: loc,
+      translations: loc,
     }, // will be passed to the page component as props
     revalidate: 1,
   }

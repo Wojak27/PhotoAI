@@ -1,14 +1,8 @@
-import { EditorReducerStateType } from "@redux/types";
+import { EditorReducerStateType } from "@redux/actions";
 
 const initialState: EditorReducerStateType = {
     editorState: {
-        imageFile: undefined,
-        originalImageFile: undefined,
-        inspirationThumbnail: "",
-        thumbnail: "",
-        projectID: '',
-        inspirationID: '',
-        displayColorPicker: false,
+        displayColorPickerPopup: false,
         chosenEditor: {
             type: 'pro',
             currentRow: {
@@ -16,7 +10,6 @@ const initialState: EditorReducerStateType = {
                 pro: 1,
             }
         },
-        computationalPromises: {},
         canvasState: {
             isLoading: true,
             imageDropped: false,
@@ -26,26 +19,9 @@ const initialState: EditorReducerStateType = {
             isResizing: false,
             canvasProperties: undefined,
         },
-        drawingState: {
-            isDrawingActive: false,
-            isDrawing: false,
-            lineWidth: 50,
-            lineColor: '#ffffff',
-            lineOpacity: 1,
-        },
-        hooks: {
-            modalHooks: undefined,
-        },
-        FIREBASE_STATE: null,
-        ORIGINAL_FIREBASE_STATE: null,
-        callbacks: {
-            imagePainterCALLBACKS: {
-                onActivateDrawing: () => { },
-                onDraw: () => { },
-                onEndDrawing: () => { },
-                onStartDrawing: () => { },
-            },
-        },
+        ACTIVE_EDITOR_STATE: null,
+        EDITOR_TEMPLATE: null,
+        USER_PROJECTS: []
     },
     pageState: {
         mode: 'bg',
@@ -58,9 +34,6 @@ const initialState: EditorReducerStateType = {
         session: undefined,
         isDrawerOpen: false,
         showAddToCartModal: false,
-    },
-    orderSettings: {
-        chosenFrame: null
     },
     editorPrintSettings: null,
 }

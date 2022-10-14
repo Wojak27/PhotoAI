@@ -2,7 +2,6 @@ import Protected from '@admin-components/protected'
 import { Button } from '@components/artsifai_design/buttons'
 import GallerySection from '@components/gallery_section'
 import { makeGalleryPublic, saveGalleryDraft } from '@redux/reducers/admin/inspirations.slice'
-import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import style from "@styles/Gallery.module.scss"
 import { useDispatch, useSelector } from 'react-redux'
 import { v4 as uuidv4 } from 'uuid';
@@ -10,6 +9,7 @@ import { Tabs } from 'antd';
 import { useEffect } from 'react'
 import { AuthHooksType, useFirestoreHooks } from '@providers/auth_provider'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 
 const { TabPane } = Tabs
 

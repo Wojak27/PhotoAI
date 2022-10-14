@@ -6,10 +6,10 @@ import { createMigrate, persistReducer } from 'redux-persist';
 
 import cartReducer from './cart.slice'
 import gdprReducer, { GDPRType } from './GDPR.slice';
-import { CartStateType, EditorPageStateType, EditorReducerStateType, InspirationsType } from '@redux/types';
 import localizationReducer from './localization.slice';
-import { LocalizationReducerType } from '@backend_types';
+import { CartStateType, LocalizationReducerType } from '@backend_types';
 import { migrations } from './migrations';
+import { EditorReducerStateType, InspirationsType } from '@redux/actions';
 
 const MIGRAION_DEBUG = false;
 

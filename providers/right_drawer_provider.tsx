@@ -5,8 +5,8 @@ import {
   Row,
 } from 'antd'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_EDITOR } from '@redux/types'
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
+import { ACTIONS_EDITOR } from '@redux/actions'
 
 
 type DrawerSizeType = '100vw' | '700px' | '300px'

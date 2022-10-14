@@ -1,6 +1,4 @@
-import { ACTIONS_CART, ACTIONS_GDPR, CartStateType } from '../types'
-import axios_retry from '@functions/axios'
-import { BACKEND_PATH } from '@constants/routes'
+import { ACTIONS_CART, ACTIONS_GDPR } from '../actions'
 import store from '@redux/store'
 
 export type GDPRType = {

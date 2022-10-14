@@ -12,13 +12,13 @@ import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
 import { useDispatch } from 'react-redux'
 import { useEffect } from 'react'
-import { ACTIONS_EDITOR } from '@redux/types'
 import {
   BackgroundRemovalStyleType,
   DB_ProjectStateType,
   DB_StyleObjectType,
 } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { ACTIONS_EDITOR } from '@redux/actions'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -149,10 +149,10 @@ export async function getServerSideProps(
 
   return {
     props: {
-      firebaseInitialState: firebaseEditorSettings,
+      backgroundEditorTemplate: firebaseEditorSettings,
       projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
-      messages: loc,
+      translations: loc,
     }, // will be passed to the page component as props
   }
 }

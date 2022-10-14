@@ -6,10 +6,8 @@ import {
   getCartItemsFromID,
   getCartImageThumbnailSnapshot,
   getCartItemsLengthFromID,
-  getCartPriceFromID,
   getCartSnapshot,
   getPriceAndItemsFromCartIDAndLocalization,
-  getCartItemsContainer,
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin = require('firebase-admin')
@@ -19,11 +17,7 @@ import { v4 as uuidv4 } from 'uuid'
 const axios = require('axios')
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
-  CartItemsObjectType,
-  CartStateType,
-  DB_CartItemType,
   DB_CartObjectType,
-  PriceType,
 } from '../constants/types'
 
 export const API_Cart_AddItemToCart = async (req: any, res: any) => {
@@ -56,7 +50,6 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
 
 
     const dict = {
-      // ...cartRef.data(), // FIX this
       ...cartRef.data(),
       items: items,
       total: await getCartCountFromID(cartID),
@@ -64,7 +57,7 @@ export const API_Cart_AddItemToCart = async (req: any, res: any) => {
     }
     try {
       await cartRef.ref.set(dict)
-      API_Cart_GetCartItemsFromID(req, res)
+      await API_Cart_GetCartItemsFromID(req, res)
 
     } catch (e: any) {
       return res.status(500).send({
@@ -183,24 +176,6 @@ export const API_UpdateItemAmount_In_CartObject = async (
   return res.status(200).send({ items: tmp })
 }
 
-export const API_Cart_GetCartItemsFromID = async (req: any, res: any) => {
-  const cartID: string = req.params.uid
-  const items: DB_CartObjectType = await getCartItemsFromID(cartID)
-  if (!items) return res.status(200).send(false)
-
-  // Make it increase with the amount of each item
-  const totalPrice: PriceType | null = await getCartPriceFromID(cartID)
-  const totalItems: number | null = await getCartCountFromID(cartID)
-  const return_items: CartItemsObjectType | null = await getCartItemsContainer(items)
-
-  const returnObject: CartStateType = {
-    totPrice: totalPrice,
-    items: return_items,
-    count: totalItems || undefined
-  }
-  return res.status(200).send({ items: return_items, totalPrice: totalPrice, totalItems: totalItems })
-}
-
 export const RestGetCartUserProjectThumbnail = async (req: any, res: any) => {
   const uid: string = req.params.uid
   console.log('get cart items', uid)
@@ -308,3 +283,6 @@ export const RestCreatePDFFromID = async (req: any, res: any) => {
     status: 'OK!',
   })
 }
+
+
+// ******** New backend ***************

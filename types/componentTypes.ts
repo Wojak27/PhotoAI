@@ -65,26 +65,12 @@ export type ChosenEditorType = {
 }
 
 export type EditorStateType = {
-  projectID: string | boolean
-  inspirationID: string | boolean
   chosenEditor: ChosenEditorType
-  imageFile: File | undefined
-  displayColorPicker: boolean | string
-  originalImageFile: File | undefined
-  FIREBASE_STATE: DB_ProjectStateType | null
-  ORIGINAL_FIREBASE_STATE: DB_ProjectStateType | null
+  displayColorPickerPopup: boolean | string
+  ACTIVE_EDITOR_STATE: DB_ProjectStateType | null
+  EDITOR_TEMPLATE: DB_ProjectStateType | null
+  USER_PROJECTS: DB_ProjectStateType[]
   canvasState: CanvasStateType
-  drawingState: DrawingStateType
-  callbacks: {
-    imagePainterCALLBACKS: ImagePainterCallbacks
-  }
-  computationalPromises: any
-  hooks: {
-    modalHooks: ModalHooksType | undefined
-  }
-  thumbnail?: string
-  inspirationThumbnail: string | null
-  last_modified?: number
 }
 
 export type ImageCallbacks = {
@@ -117,10 +103,10 @@ export type MenuItem = {
 // inspiration ID ends with _inspiration
 
 export type EditorProps = {
-  firebaseInitialState: any
+  backgroundEditorTemplate: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
-  messages: any
+  translations: any
 }
 
 export type PropertiesCallbacksType = {

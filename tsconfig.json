@@ -51,7 +51,7 @@
         "types/*"
       ],
       "@redux_types": [
-        "redux/types.ts"
+        "redux/actions.ts"
       ],
       "@hooks/*": [
         "hooks/*"

@@ -6,10 +6,7 @@ import {
   CanvasStateType,
   CanvasUnits,
   DrawingStateType,
-  EditorStateRefsType,
   EditorStateType,
-  ImageCallbacks,
-  ImagePainterCallbacks,
 } from '@/types/componentTypes'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -18,10 +15,10 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import css from '@styles/Canvas.module.scss'
 import cssText from '@styles/TheBird.module.scss'
 import { useSelector } from 'react-redux'
-import { EditorPageStateType } from '@redux/types'
 import { useRefs } from '@providers/ref_provider'
-import { canvasCallbacks } from '@redux/editor.thunk';
 import { RootReducerType } from '@redux/reducers/RootReducer';
+import { EditorPageStateType } from '@redux/actions';
+import { canvasCallbacks } from '@redux/helper_functions/editor.helper';
 
 const Canvas: FC<{}> = ({ }) => {
   const editorState: EditorStateType = useSelector(
@@ -43,7 +40,7 @@ const Canvas: FC<{}> = ({ }) => {
   const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(editorState, editorPrintSettings)
-  const firebaseSettings = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+  const firebaseSettings = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
   if (!firebaseSettings) {
     return <></>
   }
@@ -51,82 +48,82 @@ const Canvas: FC<{}> = ({ }) => {
   const fontSize =
     firebaseSettings?.ranges
       ?.options?.textSize?.value / 10 || DEFAULT_FONT_SIZE
-  const backgroundColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+  const backgroundColor = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
     ?.background?.options?.color?.value
-  const foregroundColor = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+  const foregroundColor = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
     ?.style?.options?.color?.value
   const textColor = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.colors?.options?.text?.color
   const sentenceText = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.texts?.options?.overlay?.text
   const sentenceTextColor = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.texts?.options?.overlay?.color
   const sentenceTextIsActive = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.texts?.options?.overlay?.is_active
   const titleText = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.texts?.options?.title
   const descriptionText = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.texts?.options?.description
   const borderSize = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.position?.options?.borderSize?.value
   const backgroundImage = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.background?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background
+    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background
       ?.selected
   ]
 
-  const isBackgroundOriginalImageSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "original"
-  const isBackgroundColorSelected = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).background?.selected === "color"
+  const isBackgroundOriginalImageSelected = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background?.selected === "original"
+  const isBackgroundColorSelected = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background?.selected === "color"
   const selectedStyleURL = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).style?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).style
+    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).style
       ?.selected
   ]?.value
   const originalImageURL = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).style?.options[
     "none"
   ]?.value
   const selectedStyle = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).style?.selected
 
   const valueScale = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).imagePos?.options?.scale?.value
-  const rotate = (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings)
+  const rotate = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
     .position?.options?.rotate?.value
   const svgOutline = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).background?.options
     ?.svgurl?.value
   const selectedBackgroundRemoval = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).segmentation?.options[(
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).segmentation?.selected] !== "none"
   const svgActive = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).background?.options
     ?.svgurl?.active
   const originalColors = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).style?.checkbox?.value
   const fontFamily = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   ).texts?.options[
     "fontfamily"
   ]?.options[
-    (!isPrint ? editorState.FIREBASE_STATE : editorPrintSettings).texts?.options?.fontfamily?.selected
+    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).texts?.options?.fontfamily?.selected
   ].value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
@@ -136,7 +133,6 @@ const Canvas: FC<{}> = ({ }) => {
     if (selectedStyle === "color") {
       return backgroundImage
     }
-    if (!selectedStyleURL) return editorState.imageFile
     if (selectedStyle === 'none') return selectedStyleURL
     if (selectedStyleURL && !originalColors) return selectedStyleURL
     if (selectedStyleURL && originalColors) {
@@ -159,14 +155,14 @@ const Canvas: FC<{}> = ({ }) => {
       const imgHeight = img.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
       console.log("OnImgLoad", imgAspectRatio, canvasAspectRatio) //OnImgLoad 0.75 1.3333333333333333
-      if (!editorState.FIREBASE_STATE) return
-      if (!editorState.FIREBASE_STATE.imagePos) return
+      if (!editorState.ACTIVE_EDITOR_STATE) return
+      if (!editorState.ACTIVE_EDITOR_STATE.imagePos) return
       if (onLoad && !isImageLoaded) {
-        if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.FIREBASE_STATE.imagePos.options.rotate) {
+        if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
           console.log("Rotate to horizontal")
           canvasCallbacks.onCanvasRotate()
           setIsImageLoaded(true)
-        } else if (imgAspectRatio < 1 && canvasAspectRatio > 1 && editorState.FIREBASE_STATE.imagePos.options.rotate) {
+        } else if (imgAspectRatio < 1 && canvasAspectRatio > 1 && editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
           console.log("Rotate to vertical")
           canvasCallbacks.onCanvasRotate()
         }
@@ -271,9 +267,9 @@ const Canvas: FC<{}> = ({ }) => {
                         : 'grab'
                       : 'default',
                     touchAction: 'none',
-                    left: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                    left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
                       .imagePos.options.position.left,
-                    top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+                    top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
                       .imagePos.options.position.top,
                     transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                   }}>
@@ -361,7 +357,7 @@ const Canvas: FC<{}> = ({ }) => {
         <img
           src={
             !isPrint || isInspirationTemplate
-              ? editorState.imageFile
+              ? editorState.ACTIVE_EDITOR_STATE?.style?.options["none"].value
               : editorPrintSettings.style.options.none
           }
           alt=""
@@ -385,7 +381,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
-  const s = !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+  const s = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   const fontSize =
     s.ranges?.options.textSize.value / 10
   const color = s.colors?.options.background.color
@@ -421,9 +417,9 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
             : 'grab'
           : 'default',
         touchAction: 'none',
-        left: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+        left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
           .imagePos.options.position.left,
-        top: (!isPrint ? editorState?.FIREBASE_STATE : editorPrintSettings)
+        top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
           .imagePos.options.position.top,
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 

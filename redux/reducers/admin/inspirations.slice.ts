@@ -2,7 +2,7 @@ import { ADMIN_BACKEND_PATH } from '@constants/routes'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import store from '@redux/store'
 import axios_retry from '@functions/axios'
-import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../types'
+import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../actions'
 import { toast } from 'react-toastify'
 
 const initialState: InspirationsType = {

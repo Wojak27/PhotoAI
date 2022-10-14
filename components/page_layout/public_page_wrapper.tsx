@@ -5,9 +5,9 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 
 // Local imports
-import { API_Cart_GetCartItems } from '@redux/reducers/cart.slice'
 import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
+import { API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()

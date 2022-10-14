@@ -5,7 +5,6 @@ import { useModalHooks } from '@providers/modal_provider'
 import { Button, Modal, Select, Steps } from 'antd'
 import Cropper from 'react-cropper'
 import 'cropperjs/dist/cropper.css'
-import { testBearerAdmin } from '_backend/functions/src/constants/testing'
 import {
   LoadingOutlined,
   SmileOutlined,
@@ -18,7 +17,6 @@ import Search from 'antd/lib/input/Search'
 import { useEffect, useState } from 'react'
 import { FileUploader } from 'react-drag-drop-files'
 import axios from 'axios'
-import { onGetOriginalImageFromURL } from '@redux/editor.thunk'
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import {
   deleteStyle,
@@ -42,6 +40,7 @@ import {
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { toaster } from '@functions/functions'
+import { onGetOriginalImageFromURL } from '@redux/helper_functions/editor.helper'
 const { Option } = Select
 
 const { Step } = Steps

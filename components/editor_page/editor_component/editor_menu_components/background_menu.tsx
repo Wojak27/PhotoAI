@@ -3,10 +3,9 @@ import { event } from "nextjs-google-analytics";
 import { ColorPicker } from '@components/ColorPicker'
 
 // Styles
-import { onDropdownChange, onSelectionBoxClicked } from '@redux/editor.thunk'
-import { useDispatch, useSelector } from 'react-redux'
-import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
+import { useSelector } from 'react-redux'
 import { ImageHolder, ItemHolderVertical } from './editor_menu_generator'
+import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 
 const BackgroundMenu: FC<{}> = () => {
   const key = 'background'
@@ -135,7 +134,7 @@ const BackgroundMenu: FC<{}> = () => {
                     label: "Clicked on style: " + key + " " + child[0],
                     title: key + " " + child[0]
                   });
-                  onDropdownChange(key, child[0])
+                  onImageDropped(key, child[0])
                   // selectionOnClicked(key, child[0])
                 }}
                 key={`${indexc}`}

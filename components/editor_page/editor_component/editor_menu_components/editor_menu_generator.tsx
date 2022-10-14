@@ -5,20 +5,18 @@ import { GridLoader } from 'react-spinners'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { ChosenEditorType, EditorMode } from '@/types/componentTypes'
-import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
 import Image from 'next/image'
 import { ArtOutlineCheckIcon } from '../../../artsifai_design/artsifai_icons'
 import ForegroundMenu from './foreground_menu'
 import TextMenu from './text_menu'
 import BackgroundMenu from './background_menu'
-import FrameMenu from './frame_menu'
+import AddToCartMenu from './add_to_cart_menu'
 import AdjustmentsMenu from './adjustments_menu'
 import BorderMenu from './border_menu'
-import { PriceType, CurrencyType, LocalizationReducerType, DB_StyleObjectType } from '@backend_types'
+import { PriceType, LocalizationReducerType } from '@backend_types'
 import { useSelector } from 'react-redux'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import { event } from "nextjs-google-analytics";
+import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 
 const { Option } = Select
 
@@ -67,7 +65,7 @@ export function EditorMenuGenerator(
         title: 'Canvas size',
         icon: value.icon,
         order: value.order,
-        children: <FrameMenu key={key} />,
+        children: <AddToCartMenu key={key} />,
       }
     } else if (key === 'position') {
       obj = {

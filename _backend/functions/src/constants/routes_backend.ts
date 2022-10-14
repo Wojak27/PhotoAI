@@ -26,7 +26,7 @@ export const ADMIN_BACKEND_PATHS = {
   SAVE_UPDATED_INSPIRATION: ADMIN_BASE_PATH + '/save_updated_inspiration',
   ADD_TRANSLATION: ADMIN_BASE_PATH + '/add_translation',
   GET_INSPIRATION_PDF: ADMIN_BASE_PATH + '/get_inspiration_pdf',
-  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration'
+  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
 }
 
 export const BACKEND_PATH = {
@@ -38,6 +38,7 @@ export const BACKEND_PATH = {
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
   CREATE_PROJECT_ID: '/create_new_project_id',
+  CREATE_USER_PROJECT_FROM_INSPIRATION: '/add_email_reminder',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',

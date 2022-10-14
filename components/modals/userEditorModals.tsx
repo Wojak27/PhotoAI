@@ -1,20 +1,16 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { FC, useState, useEffect } from 'react'
-import { CanvasUnits, EditorStateType } from '@/types/componentTypes'
-import { ACTIONS_EDITOR } from '@redux/types'
+import { EditorStateType } from '@/types/componentTypes'
 import style from '@styles/Editor.module.scss'
 import { Input, Modal } from 'antd'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import stylesEditor from '@styles/Editor.module.scss'
 import { TextLoop } from 'react-text-loop-next'
 import {
-  onAdd_CurrentProject_ToCart,
-  API_Editor_SaveUserStateObject_To_Database,
-} from '@redux/editor.thunk'
+  API_Editor_CurrentEditorState_To_Database,
+} from '@redux/api_endpoints/editor.api.endpoint'
 import { Button } from '@components/artsifai_design'
-import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import Div from '@components/layout'
-import { AddToCartIcon } from '@components/editor_page/editor_component/properties_component'
 import {
   ArtBagCheck,
   ArtBagIcon,
@@ -30,18 +26,16 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import axios_retry from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
-import { DB_ProjectStateType } from '@backend_types'
+import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.helper'
+import { ACTIONS_EDITOR } from '@redux/actions'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
-  editorState: EditorStateType
-}> = ({ showAddToCartModal, editorState }) => {
+  thumbnailURL?: string
+  projectID?: string
+}> = ({ showAddToCartModal, thumbnailURL, projectID }) => {
 
-  const thumbnail: string = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE?.thumbnail
-  )
   const dispatch = useDispatch()
-  const { canvasAspectRatio }: CanvasUnits = useCanvasUniformSize(editorState)
 
   useEffect(() => {
     if (showAddToCartModal) {
@@ -49,24 +43,22 @@ export const AddToCartModal: FC<{
     }
   }, [showAddToCartModal])
 
-  const [addedToCart, setAddedToCart] = useState<boolean>(false)
+  const [thumbnailLoaded, setThumbnailLoaded] = useState<boolean>(false)
 
-  const onAddToCart = () => {
-    setAddedToCart(true)
-    onAdd_CurrentProject_ToCart()
+  const onGoToCheckout = () => {
+    setThumbnailLoaded(true)
+    router.push("/checkout")
     setTimeout(() => {
-      router.push("/checkout")
       dispatch({
         type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
-        payload: false,
+        payload: {
+          show: false
+        },
       })
-      setAddedToCart(false)
+      setThumbnailLoaded(false)
     }, 1000)
   }
   const router = useRouter()
-  useEffect(() => {
-    // onAddToCart()
-  }, [thumbnail])
 
   return (
     <Modal
@@ -75,7 +67,9 @@ export const AddToCartModal: FC<{
       onCancel={() => {
         dispatch({
           type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
-          payload: false,
+          payload: {
+            show: false
+          },
         })
       }}
       footer={
@@ -83,19 +77,19 @@ export const AddToCartModal: FC<{
           <Button
             type="primary"
             style={{ width: "100%" }}
-            disabled={!!thumbnail}
+            disabled={!!thumbnailURL}
             onClick={() => {
-              onAddToCart()
+              onGoToCheckout()
             }}
           >
             {'Go to checkout'}
             &nbsp;
-            {addedToCart ? <ArtBagCheck /> : <ArtBagIcon />}
+            {thumbnailLoaded ? <ArtBagCheck /> : <ArtBagIcon />}
           </Button>
           <Button
             type="primary"
             style={{ width: "100%" }}
-            disabled={!!thumbnail}
+            disabled={!!thumbnailURL}
             onClick={() => {
               router.push({
                 pathname: '/edit/projectID=' + projectID,
@@ -106,7 +100,7 @@ export const AddToCartModal: FC<{
           >
             {'Continue editing project'}
             &nbsp;
-            {addedToCart ? <ArtBagCheck /> : <ArtBagIcon />}
+            {thumbnailLoaded ? <ArtBagCheck /> : <ArtBagIcon />}
           </Button>
           <Button
             type="secondary"
@@ -132,17 +126,17 @@ export const AddToCartModal: FC<{
               style={{
                 height: '50vh',
                 width: '100%',
-                display: thumbnail ? 'grid' : 'inherit',
-                placeItems: thumbnail ? 'center' : 'inherit',
+                display: thumbnailURL ? 'grid' : 'inherit',
+                placeItems: thumbnailURL ? 'center' : 'inherit',
                 // border: "12px solid linear-gradient(180deg, rgba(2,0,36,1) 0%, rgba(70,0,0,1) 67%, rgba(0,0,0,1) 67%, rgba(128,0,0,1) 100%);",
               }}
             >
-              {thumbnail && (
+              {thumbnailURL && (
                 <img
-                  src={thumbnail}
+                  src={thumbnailURL}
                   alt="project thumbnail"
-                  height={canvasAspectRatio < 1 ? 400 : 300}
-                  width={canvasAspectRatio < 1 ? 300 : 400}
+                  height={400}
+                  width={400}
                   style={{
                     objectFit: 'contain',
                     boxShadow: '0px 0px 5px 2px rgba(0,0,0,0.2)',
@@ -153,7 +147,7 @@ export const AddToCartModal: FC<{
                   }}
                 />
               )}
-              {!thumbnail && (
+              {!thumbnailURL && (
                 <div
                   id="canvas-loader-container"
                   className={`${stylesEditor.loading} ${stylesEditor.active}`}
@@ -224,7 +218,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const dispatch = useDispatch()
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
   const editorState: EditorStateType = useSelector((state: RootReducerType) => state.editor.editorState)
-  const projectID: string = editorState.projectID as string
+  const currentProjectID: string | undefined = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.projectID)
   const aspectRatio: number = editorState.canvasState.canvasProperties?.canvasAspectRatio || 1
   const [isLoading, setLoading] = useState<boolean>(false)
 
@@ -253,13 +247,12 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
     setLoading(true)
     console.log(data)
-    onAdd_CurrentProject_ToCart(data.email)
+    onAdd_CurrentProject_ToCart()
     const formData = new FormData()
-    if (projectID.includes("_bg") && !projectID.includes("_inspiration")) {
+    if (currentProjectID) {
       // Already a user project, just save
       formData.append("authorEmail", data.email)
-      formData.append("aspectRatio", aspectRatio.toString())
-      formData.append("projectID", projectID)
+      formData.append("projectID", currentProjectID)
       axios_retry.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
         onSaveSuccess()
       }).catch((error: any) => {
@@ -269,8 +262,8 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Still an inspiration (user did not drop an image)
       // Clone the inspiration into a project and update the settings
       const formData = new FormData()
-      formData.append("editorSettings", editorState.FIREBASE_STATE as Blob)
-      axios_retry.post(BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION + "/" + projectID, formData).then((res: any) => {
+      formData.append("editorSettings", editorState.ACTIVE_EDITOR_STATE as Blob)
+      axios_retry.post(BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION + "/" + currentProjectID, formData).then((res: any) => {
         onSaveSuccess();
       }).catch((error: any) => {
         onSaveFail(error)
@@ -374,16 +367,16 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
   const editorState: EditorStateType = useSelector(
     (state: any) => state.editor.editorState
   )
-  const projectID = editorState.projectID
-  const firebaseState = editorState.FIREBASE_STATE
-  const sharableLink = 'https://www.artsifai.com/edit/projectID=' + projectID
+  const currentProjectID = editorState.ACTIVE_EDITOR_STATE?.projectID
+  const firebaseState = editorState.ACTIVE_EDITOR_STATE
+  const sharableLink = 'https://www.artsifai.com/edit/projectID=' + currentProjectID
 
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
 
   const handleOnCopyPressed = () => {
     navigator.clipboard.writeText(sharableLink)
     setCopyButtonPressed(true)
-    API_Editor_SaveUserStateObject_To_Database(projectID, firebaseState, false)
+    API_Editor_CurrentEditorState_To_Database(currentProjectID, firebaseState, false)
     setTimeout(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })
       setCopyButtonPressed(false)
@@ -420,12 +413,6 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
               <ArtClipboardIcon size={25} />
             )}
           </Button>
-          {/* <Button type="primary" onClick={
-                        () => handleSubmit(onSubmitEmail)()}>
-                        Set reminder
-                        &nbsp;
-                        <ArtBellIcon size={25} />
-                    </Button> */}
         </div>
       }
     >

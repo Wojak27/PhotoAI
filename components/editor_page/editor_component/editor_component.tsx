@@ -14,21 +14,10 @@ import { useSession } from '@providers/auth_provider'
 
 // React Icons
 
-import {
-  ACTIONS_EDITOR,
-  EditorReducerStateType,
-  FramesType,
-  SessionType,
-} from '@redux/types'
+
 import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
-import {
-  canvasCallbacks,
-  onDeleteCurrentProject,
-  onUnsplashedSearch,
-  onSelectionBoxClicked,
-  onSet_Current_Local_EditorState,
-} from '@redux/editor.thunk'
+
 import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import InputSearch from '@components/artsifai_design/text_input'
@@ -40,6 +29,8 @@ import {
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { RootReducerType } from '@redux/reducers/RootReducer'
+import { ACTIONS_EDITOR } from '@redux/actions'
+import { canvasCallbacks, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 
 interface EditorProps {
   print?: boolean
@@ -72,7 +63,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   const isDesktop = useSelector(
     (state: any) => state.editor.pageState.isDesktop
   )
-  const session: SessionType = useSession()
 
   const { width, height } = useWindowSize()
 
@@ -91,9 +81,9 @@ const EditorComponent: React.FC<EditorProps> = ({
   } = useDrawerHooks()
 
   const hasMoved =
-    editorState?.FIREBASE_STATE?.imagePos?.options?.position?.left != '0px' ||
-    editorState?.FIREBASE_STATE?.imagePos?.options?.position?.top != '0px'
-  const hasRotated = editorState?.FIREBASE_STATE?.imagePos?.options?.rotate
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left != '0px' ||
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top != '0px'
+  const hasRotated = editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
   useOutsideAlerter(canvasButtonsRef, () => {
@@ -265,31 +255,28 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const onImageResize = useCallback(
     (isIncrement: boolean) => {
-      if (!editorState.FIREBASE_STATE) return
-      if (!editorState.FIREBASE_STATE.imagePos) return
-      let value = editorState.FIREBASE_STATE.imagePos.options.scale.value
-      const stepSize = editorState.FIREBASE_STATE.imagePos.options.scale.step
+      if (!editorState.ACTIVE_EDITOR_STATE) return
+      if (!editorState.ACTIVE_EDITOR_STATE.imagePos) return
+      let value = editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.value
+      const stepSize = editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.step
       if (
         !isIncrement &&
-        value - stepSize < editorState.FIREBASE_STATE.imagePos.options.scale.min
+        value - stepSize < editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.min
       ) {
         return
       }
       if (
         isIncrement &&
-        value + stepSize > editorState.FIREBASE_STATE.imagePos.options.scale.max
+        value + stepSize > editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.max
       ) {
         return
       }
       const newValue = value + (isIncrement ? stepSize : -stepSize)
       canvasCallbacks.onImageResize(newValue)
     },
-    [editorState.FIREBASE_STATE]
+    [editorState.ACTIVE_EDITOR_STATE]
   )
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
-  const chosenFrame: FramesType | null = useSelector(
-    (state: RootReducerType) => state.editor.orderSettings?.chosenFrame
-  )
 
   const isImageDropped: boolean = useSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
 
@@ -314,13 +301,6 @@ const EditorComponent: React.FC<EditorProps> = ({
         <div
           className={`${styles.canvas} ${print && styles.print} ${(print) && styles.active
             }`}
-          style={{
-            ...canvasStyle,
-            border: `${chosenFrame && !print && chosenFrame.id !== 'none'
-              ? canvasUnit * 2
-              : 0
-              }px solid ${chosenFrame?.color || 'white'}`,
-          }}
         >
           <CanvasContainer editorPrintSettings={editorPrintSettings} />
         </div>
@@ -461,7 +441,7 @@ const EditorComponent: React.FC<EditorProps> = ({
               className="btn btn-danger"
               onClick={() => {
                 console.log("On delete project")
-                onDeleteCurrentProject()
+                onStartNewInspirationProject()
                 setShowDeleteModal(false)
               }}
             >

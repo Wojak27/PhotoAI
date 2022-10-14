@@ -8,10 +8,6 @@ import Image from 'next/image'
 
 // Local imports
 import { Button } from '@artsifai'
-import {
-  API_Cart_GetCartItems,
-  API_Cart_RemoveItemFromCart,
-} from '@redux/reducers/cart.slice'
 
 // Styles
 import styles from '@styles/Cart.module.scss'
@@ -31,14 +27,16 @@ import axios_retry from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
-  DB_CartItemType,
+  DB_CartObjectType,
   LocalizationReducerType,
+  PriceType,
 } from '@backend_types'
+import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
 
 const Cart: NextPage = () => {
   const currency = useSelector((state: RootReducerType) => state.localization.currency)
-  const cartItems: DB_CartItemType[] | undefined = useSelector((state: RootReducerType) => state.cart.items)
-  const cartTotPrice: number | undefined = useSelector((state: RootReducerType) => state.cart.totPrice)
+  const cartItems: DB_CartObjectType | undefined = useSelector((state: RootReducerType) => state.cart.items)
+  const cartTotPrice: PriceType | undefined = useSelector((state: RootReducerType) => state.cart.totPrice)
   const cartCount = useSelector((state: any) => state.cart.count)
   const cartID = useSelector((state: RootReducerType) => state.cart.cartID)
   const localizationRedux: LocalizationReducerType = useSelector(
@@ -127,7 +125,7 @@ const Cart: NextPage = () => {
           </Div>
 
           {!!cartItems && cartItems.length &&
-            cartItems.map((item: any, index: number) => {
+            Object.values(cartItems).map((item: any, index: number) => {
               return (
                 <ItemHolder
                   {...item}

@@ -1,12 +1,5 @@
 import Div, { Slider } from '@components/layout'
 import { event } from "nextjs-google-analytics";
-import {
-  onChangeTextActive,
-  onSelectionBoxClicked,
-  onSet_Current_Local_EditorState,
-  setIsLoading,
-} from '@redux/editor.thunk'
-import { ACTIONS_EDITOR } from '@redux/types'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   CheckboxHorizontal,
@@ -17,6 +10,8 @@ import {
 import styles from '@styles/Editor.module.scss'
 import { FC } from 'react'
 import { ColorPicker } from '@components/ColorPicker'
+import { ACTIONS_EDITOR } from '@redux/actions';
+import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState, setIsCanvasLoading } from '@redux/helper_functions/editor.helper';
 
 const popover = {
   position: 'absolute',
@@ -179,7 +174,7 @@ const ForegroundMenu: FC<{}> = () => {
                       title: key + " " + child[0]
                     });
                     if (inactive) {
-                      setIsLoading(child[0] !== 'none' && !child[1].value)
+                      setIsCanvasLoading(child[0] !== 'none' && !child[1].value)
                       onSet_Current_Local_EditorState(key, {
                         data: child[0],
                         selected: true,

@@ -22,8 +22,6 @@ import 'antd/dist/antd.css' // or 'antd/dist/antd.less'
 import 'react-toastify/dist/ReactToastify.css'
 import '@styles/globals.scss'
 import '@styles/fonts.scss'
-import { useEffect } from 'react'
-import { ACTIONS_EDITOR } from '@redux/types'
 import { PersistGate } from 'redux-persist/integration/react'
 import GDPRProvider from '@providers/gdpr_provider'
 

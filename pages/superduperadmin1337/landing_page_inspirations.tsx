@@ -27,7 +27,6 @@ import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd'
@@ -54,7 +53,7 @@ function LandingPageInspirations() {
   )
 
   const [reload, setReload] = useState(true)
-  useEffect(() => {}, [currentCol])
+  useEffect(() => { }, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
     dispatchRedux(updateCurrentCol(column))
     onShowDrawer()
@@ -299,10 +298,10 @@ function LandingPageInspirations() {
                       colIndex === 0
                         ? 'firstCol'
                         : colIndex === 1
-                        ? 'secondCol'
-                        : colIndex === 2
-                        ? 'thirdCol'
-                        : 'fourthCol',
+                          ? 'secondCol'
+                          : colIndex === 2
+                            ? 'thirdCol'
+                            : 'fourthCol',
                       key
                     )
                   }
@@ -320,10 +319,10 @@ function LandingPageInspirations() {
                   colIndex === 0
                     ? 'firstCol'
                     : colIndex === 1
-                    ? 'secondCol'
-                    : colIndex === 2
-                    ? 'thirdCol'
-                    : 'fourthCol'
+                      ? 'secondCol'
+                      : colIndex === 2
+                        ? 'thirdCol'
+                        : 'fourthCol'
                 )
               }
             />,
@@ -365,10 +364,10 @@ function LandingPageInspirations() {
                       colIndex === 0
                         ? 'firstCol'
                         : colIndex === 1
-                        ? 'secondCol'
-                        : colIndex === 2
-                        ? 'thirdCol'
-                        : 'fourthCol',
+                          ? 'secondCol'
+                          : colIndex === 2
+                            ? 'thirdCol'
+                            : 'fourthCol',
                       key
                     )
                   }
@@ -385,10 +384,10 @@ function LandingPageInspirations() {
                   colIndex === 0
                     ? 'firstCol'
                     : colIndex === 1
-                    ? 'secondCol'
-                    : colIndex === 2
-                    ? 'thirdCol'
-                    : 'fourthCol'
+                      ? 'secondCol'
+                      : colIndex === 2
+                        ? 'thirdCol'
+                        : 'fourthCol'
                 )
               }
             />,
@@ -413,7 +412,7 @@ function LandingPageInspirations() {
         maxSize={200}
         inEditorText="Add to landing"
         inEditorCallback={addInspirationToColumn}
-        deleteCallback={() => {}}
+        deleteCallback={() => { }}
       />
     )
     onSetDrawerSize('100vw')
@@ -425,7 +424,7 @@ function LandingPageInspirations() {
 
   return (
     <Protected>
-      <Tabs defaultActiveKey="1" onChange={() => {}}>
+      <Tabs defaultActiveKey="1" onChange={() => { }}>
         <TabPane tab="Landing Page Draft" key="1">
           <PresentationGallery
             firstCol={firstCol}

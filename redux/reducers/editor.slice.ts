@@ -1,6 +1,4 @@
-import {
-  ACTIONS_EDITOR,
-} from '@redux/types'
+import { ACTIONS_EDITOR } from '@redux/actions'
 import initialState from './editor_initial'
 
 export default function editorReducer(state = initialState, action: any) {
@@ -10,28 +8,17 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          inspirationID: action.payload.fromCookie
-            ? action.payload.fromCookie
-            : false,
           canvasState: {
             ...state.editorState.canvasState,
-            imageDropped: action.payload.fromCookie && !action.payload.isInspiration ? true : false,
+            imageDropped: true,
           },
-          hooks: {
-            ...state.editorState.hooks,
-            modalHooks: action.payload.modalHooks,
-          },
-          projectID: action.payload.fromCookie
-            ? action.payload.fromCookie
-            : false,
-          FIREBASE_STATE: action.payload.firebaseState,
-          ORIGINAL_FIREBASE_STATE: action.payload.inpirationFirebaseState,
+          FIREBASE_STATE: action.payload.activeEditorState,
+          ORIGINAL_FIREBASE_STATE: action.payload.backgroundEditorState,
         },
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
       return { ...initialState }
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
-      console.log("SET_DRAWER_OPEN", state.editorState.FIREBASE_STATE)
       return {
         ...state,
         pageState: {
@@ -48,11 +35,6 @@ export default function editorReducer(state = initialState, action: any) {
       return {
         ...state,
         editorState: { ...state.editorState, projectID: action.payload.new_projectID },
-      }
-    case ACTIONS_EDITOR.SET_CHOSEN_FRAME:
-      return {
-        ...state,
-        orderSettings: { ...state.orderSettings, chosenFrame: action.payload },
       }
     case ACTIONS_EDITOR.SET_IMAGE_DROPED:
       return {
@@ -84,17 +66,6 @@ export default function editorReducer(state = initialState, action: any) {
           canvasState: {
             ...state.editorState.canvasState,
             canvasProperties: action.payload,
-          },
-        },
-      }
-    case ACTIONS_EDITOR.UPDATE_PROMISE_STATE:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          computationalPromises: {
-            ...state.editorState.computationalPromises,
-            [action.payload.key]: action.payload.value,
           },
         },
       }
@@ -149,17 +120,6 @@ export default function editorReducer(state = initialState, action: any) {
           },
         },
       }
-    case ACTIONS_EDITOR.SET_IMAGE_REMOVED:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          canvasState: {
-            ...state.editorState.canvasState,
-            imageDropped: false,
-          },
-        },
-      }
     case ACTIONS_EDITOR.SET_PROJECT_ID:
       return {
         ...state,
@@ -198,7 +158,7 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         pageState: { ...state.pageState, saved: action.payload.saved },
       }
-    case ACTIONS_EDITOR.SET_FIREBASE_STATE:
+    case ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE:
       return {
         ...state,
         editorState: {
@@ -211,16 +171,15 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...state.editorState.FIREBASE_STATE, ...action.payload, last_modified: Date.now() },
+          FIREBASE_STATE: { ...state.editorState.ACTIVE_EDITOR_STATE, ...action.payload, last_modified: Date.now() },
         },
       }
-    case ACTIONS_EDITOR.MERGE_FIREBASE_STATES:
+    case ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES:
       return {
         ...state,
         editorState: {
           ...state.editorState,
           FIREBASE_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
-          ORIGINAL_FIREBASE_STATE: action.payload.originalInspirationState
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:
@@ -244,11 +203,6 @@ export default function editorReducer(state = initialState, action: any) {
             isMovingActive: action.payload,
             isResizing: false,
           },
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawing: false,
-            isDrawingActive: false,
-          },
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_RESIZING:
@@ -261,11 +215,6 @@ export default function editorReducer(state = initialState, action: any) {
             isResizing: action.payload,
             isMoving: false,
             isMovingActive: false,
-          },
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawing: false,
-            isDrawingActive: false,
           },
         },
       }
@@ -301,11 +250,6 @@ export default function editorReducer(state = initialState, action: any) {
             isMovingActive: false,
             isResizing: false,
           },
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawing: false,
-            isDrawingActive: false,
-          },
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_ROTATE:
@@ -320,50 +264,6 @@ export default function editorReducer(state = initialState, action: any) {
             isMovingActive: false,
             isResizing: false,
           },
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawing: false,
-            isDrawingActive: false,
-          },
-        },
-      }
-    case ACTIONS_EDITOR.SET_IS_DRAWING:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawing: action.payload,
-          },
-        },
-      }
-    case ACTIONS_EDITOR.SET_DRAWING_ACTIVE:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          canvasState: {
-            ...state.editorState.canvasState,
-            isMoving: false,
-            isMovingActive: false,
-            isResizing: false,
-          },
-          drawingState: {
-            ...state.editorState.drawingState,
-            isDrawingActive: action.payload,
-          },
-        },
-      }
-    case ACTIONS_EDITOR.DELETE_THUMBNAIL:
-      return {
-        ...state,
-        editorState: {
-          ...state.editorState,
-          FIREBASE_STATE: {
-            ...state.editorState.FIREBASE_STATE,
-            thumbnail: '',
-          },
         },
       }
     case ACTIONS_EDITOR.SHOW_EMAIL_MODAL:
@@ -371,7 +271,9 @@ export default function editorReducer(state = initialState, action: any) {
         ...state,
         pageState: {
           ...state.pageState,
-          showEmailModal: action.payload,
+          showEmailModal: action.payload.show,
+          thumbnailURL: action.payload.thumbnailURL,
+          projectID: action.payload.newProjectID
         },
       }
     case ACTIONS_EDITOR.SHOW_SHARE_MODAL:

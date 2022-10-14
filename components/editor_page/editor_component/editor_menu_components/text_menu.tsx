@@ -4,16 +4,12 @@ import { ColorPicker } from '@components/ColorPicker'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import {
-  onChangeTextActive,
-  onDropdownSelectionChange,
-  onRequiredChanged,
-} from '@redux/editor.thunk'
+
 import { useDispatch, useSelector } from 'react-redux'
-import { onSet_Current_Local_EditorState } from '@redux/editor.thunk'
-import { ACTIONS_EDITOR } from '@redux/types'
 import { ItemHolderVertical } from './editor_menu_generator'
 import Div from '@components/layout'
+import { ACTIONS_EDITOR } from '@redux/actions'
+import { onChangeTextActive, onDropdownSelectionChange, onRequiredChanged, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 
 const { Option } = Select
 
@@ -121,8 +117,8 @@ const TextMenu: FC<{}> = () => {
                 >
                   <input
                     className={`${valuev.type === 'short'
-                        ? styles.textShort
-                        : styles.textLong
+                      ? styles.textShort
+                      : styles.textLong
                       }`}
                     disabled={
                       typeof valuev.is_active === 'boolean'

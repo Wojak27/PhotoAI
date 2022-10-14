@@ -1,0 +1,271 @@
+import { ADMIN_PATHS } from '@constants/admin'
+import { EDITOR_MODES } from '@constants/projectConstants'
+import {
+  ADMIN_BACKEND_PATH,
+  BACKEND_PATH,
+} from '@constants/routes'
+import axios from "axios";
+
+import _ from 'lodash'
+import axios_retry from '@functions/axios'
+import { loadImage, toaster } from '@functions/functions'
+import {
+  EditorStateType,
+  GenericPropsFunctionType,
+} from '@/types/componentTypes'
+
+import {
+  DB_ProjectStateType,
+} from '_backend/functions/src/constants/types'
+
+import store from '@redux/store'
+import { notifyProcessingError, onCreateProjectId, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
+import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
+
+export const API_Editor_CurrentEditorState_To_Database = async (
+  id: any,
+  state: any,
+  isFinal: boolean
+) => {
+  const promise = new Promise(async (resolve, reject) => {
+    const getState: Function = store.getState
+    const mode = getState().editor.pageState.mode
+
+    const formData = new FormData()
+    formData.append('editorSettings', JSON.stringify(state))
+    if (isFinal === true) {
+      console.log('Make final inspiration')
+      formData.append('isFinalInspiration', 'true')
+    }
+    if (
+      mode !== EDITOR_MODES.INSPIRATION_CREATOR &&
+      id.includes('_inspiration')
+    )
+      return resolve(null)
+    const url =
+      mode === EDITOR_MODES.INSPIRATION_CREATOR
+        ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
+        : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+
+    axios_retry
+      .post(url, formData, headers)
+      .then((res: any) => {
+        console.log('saveUserStateToFirebase', res)
+        return resolve(res)
+      })
+      .catch((err: any) => {
+        return reject(err)
+      })
+  })
+  return promise
+}
+
+export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async (
+  router: any
+) => {
+  const getState: Function = store.getState
+  const editorState = getState().editor.editorState
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
+  const url =
+    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
+  axios_retry
+    .post(url, formData)
+    .then((res: any) => {
+      router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
+    })
+    .catch((err: any) => { })
+}
+export const API_Editor_CreateProject_And_SaveImage_And_State = async (
+  key: string,
+  option: string,
+  file: any
+) => {
+  console.log('saveImageToFirebaseStorage', key, option, file)
+  const getState: Function = store.getState
+  const mode = getState().editor.pageState.mode
+  const currentEditorState: DB_ProjectStateType = getState().editor.editorState.FIREBASE_STATE
+  const formData = new FormData()
+  const id: string = await onCreateProjectId()
+  formData.append('image', file, file.name)
+  formData.append('projectID', id)
+  formData.append('params', JSON.stringify({ mode: mode }))
+  formData.append('editorSettings', JSON.stringify(currentEditorState))
+
+  let newProjectState: DB_ProjectStateType = {}
+  try {
+    // Upload image and create project
+    // Returns the newly created editorState and redirects
+    const response = await axios
+      .post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, formData, {
+        headers: {
+          ContentType: 'multipart/form-data',
+          Accept: '*/*',
+        }
+      })
+    newProjectState = response.data
+    if (!newProjectState) {
+      return toaster.error("Error uploading image")
+    }
+  }
+  catch (e: any) {
+    return toaster.error("Error uploading image")
+  }
+  return setReduxState_CurrentProject(newProjectState)
+}
+export const API_COMPUTATE_CreateStyleFromImage = async (
+  key: string,
+  modelName: string,
+  recompute?: boolean
+): Promise<any> => {
+  const promise = new Promise((resolve: any, reject: any) => {
+    const getState: Function = store.getState
+    const dispatch = store.dispatch
+    const editorState = getState().editor.editorState
+    const pageState: EditorPageStateType = getState().editor.pageState
+    const mode = getState().editor.pageState.mode
+    if (!modelName) throw new Error('Model name is not defined')
+    if (!key) throw new Error('Key is not defined')
+    if (key === 'style' && modelName === 'none') {
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IMAGE_FILE,
+        payload: editorState.originalImageFile,
+      })
+      return resolve()
+    }
+    if (modelName === 'none') {
+      return resolve()
+    }
+    if (
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
+      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== '' &&
+      !recompute
+    ) {
+      return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
+    }
+
+    // Send a request to process the image
+    if (
+      !editorState.originalImageFile &&
+      pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE
+    )
+      throw new Error('Image is not defined')
+
+    const formData = new FormData()
+    formData.append(
+      'image',
+      editorState.originalImageFile!,
+      editorState.originalImageFile!.name
+    )
+    formData.append('projectID', editorState.projectID)
+    let params: any = {}
+    if (key === 'background') {
+      params = {
+        segmentation: modelName,
+      }
+    } else if (key === 'style') {
+      params = {
+        style: modelName,
+      }
+    }
+    params['mode'] = mode
+    formData.append('params', JSON.stringify(params))
+    let response: any = null
+    const source: any = axios_retry.CancelToken.source()
+
+    setTimeout(() => {
+      if (response === null) {
+        source.cancel()
+      }
+    }, 300 * 1000) // connection timeout here in ms (5 seconds)
+
+    response = axios_retry
+      .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
+        cancelToken: source.token,
+        timeout: 300 * 1000,
+      })
+      .then(async (response: any) => {
+        await loadImage(response.data.resurl)
+        onSet_Current_Local_EditorState(key, {
+          option1: modelName,
+          data: response.data.resurl as string,
+          value: true,
+        })
+        if (response.data.svgurl) {
+          onSet_Current_Local_EditorState('background', {
+            option1: 'svgurl',
+            data: response.data.svgurl as string,
+            value: true,
+          })
+        }
+
+        if (key === 'style') {
+          dispatch({
+            type: ACTIONS_EDITOR.SET_IMAGE_FILE,
+            payload: response.data.resurl as string,
+          })
+        }
+        dispatch({
+          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
+          payload: {
+            key: modelName,
+            value: true,
+          },
+        })
+        resolve()
+      })
+      .catch((e: any) => {
+        notifyProcessingError()
+        setIsCanvasLoading(false)
+        dispatch({
+          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
+          payload: {
+            key: modelName,
+            value: false,
+          },
+        })
+        return reject('Something went wrong')
+      })
+  })
+  return promise
+}
+
+export const ADMIN_onShowInspirationModal = async (
+  canvasAspectRatio: number,
+  isFinalInspiration: boolean
+) => {
+  const getState: Function = store.getState
+  const dispatch = store.dispatch
+  const editorState: EditorStateType = getState().editor.editorState
+  await API_Editor_CurrentEditorState_To_Database(
+    editorState.ACTIVE_EDITOR_STATE?.projectID,
+    editorState.ACTIVE_EDITOR_STATE,
+    isFinalInspiration
+  )
+  dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
+  let url =
+    ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+    '/' +
+    editorState.ACTIVE_EDITOR_STATE?.projectID +
+    '?aspectRatio=' +
+    canvasAspectRatio
+  if (isFinalInspiration) {
+    url += '&final=true'
+  }
+  axios_retry.get(url).then((res: any) => {
+    onSet_Current_Local_EditorState('thumbnail', { data: res.data.resurl })
+    API_Editor_CurrentEditorState_To_Database(
+      editorState.ACTIVE_EDITOR_STATE?.projectID,
+      editorState.ACTIVE_EDITOR_STATE,
+      isFinalInspiration
+    )
+  })
+}
+
+export const API_Editor_SaveInspirationProject = async () => {
+  // TODO: Need to implement this endpoint on the backend
+  // Send the currentProjectID and the local CURRENT_EDITOR_STATE
+  // Will return the updated state along with the updated thumbnail 
+  // to display in the modal
+}

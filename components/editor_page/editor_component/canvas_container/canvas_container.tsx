@@ -3,7 +3,6 @@ import { ToastContainer } from 'react-toastify'
 import { TextLoop } from 'react-text-loop-next'
 
 // Local components
-import { ACTIONS_EDITOR } from '@redux/types'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import Canvas from './canvas/canvas'
 
@@ -12,8 +11,8 @@ import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
-import { onHandleImageDrop } from '@redux/editor.thunk'
 import { ArtCloudArrowDownIcon } from '@artsifai/artsifai_icons'
+import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
 
 interface ImageProps {
   editorPrintSettings: any
@@ -76,7 +75,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
   const borderSize = (
-    !isPrint ? editorState.FIREBASE_STATE : editorPrintSettings
+    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   )?.position?.options?.borderSize?.value
 
   return (
@@ -88,7 +87,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
         margin: `${borderSize !== -1 &&
           borderSize !== 12 &&
           borderSize !== 10 &&
-          (!editorState?.FIREBASE_STATE?.thumbnail || fileDropped)
+          (!editorState?.ACTIVE_EDITOR_STATE?.thumbnail || fileDropped)
           ? canvasUnit * canvasMargin
           : 0
           }px`,
@@ -103,11 +102,11 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
             className={`${css.imageContainer}`}
             style={{
               backgroundColor:
-                !fileDropped && !editorState?.FIREBASE_STATE?.thumbnail
+                !fileDropped && !editorState?.ACTIVE_EDITOR_STATE?.thumbnail
                   ? 'rgb(195, 131, 103)'
                   : 'white',
-              backgroundImage: editorState?.FIREBASE_STATE?.thumbnail
-                ? `url(${editorState?.FIREBASE_STATE?.thumbnail})`
+              backgroundImage: editorState?.ACTIVE_EDITOR_STATE?.thumbnail
+                ? `url(${editorState?.ACTIVE_EDITOR_STATE?.thumbnail})`
                 : 'none',
               backgroundPosition: 'center',
               backgroundRepeat: ' no-repeat',
@@ -216,7 +215,7 @@ const DropArea: FC<DropAreaProps> = ({
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
       style={{
         backgroundColor:
-          editorState?.FIREBASE_STATE?.thumbnail && dragEnter
+          editorState?.ACTIVE_EDITOR_STATE?.thumbnail && dragEnter
             ? 'rgba(0,0,0,0.3)'
             : 'rgba(0,0,0,0.5)',
       }}

@@ -9,8 +9,8 @@ import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_
 import { EditText } from 'react-edit-text';
 import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
 import { useDispatch, useSelector } from 'react-redux'
-import { ACTIONS_INSPIRATIONS } from '@redux/types'
 import { GalleryItemType } from './artsifai_design/gallery_components'
+import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 
 const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const router = useRouter()
