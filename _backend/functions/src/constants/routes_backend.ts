@@ -37,7 +37,6 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
-  CREATE_PROJECT_ID: '/create_new_project_id',
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/add_email_reminder',
 
   // Cart urls
@@ -50,7 +49,9 @@ export const BACKEND_PATH = {
   // Order related links
   CREATE_ORDER: '/create_order',
   GET_KLARNA_IFRAME: '/get_klarna_iframe',
+  CREATE_PDF: '/create_pdf',
 
   // Other
   SEND_TEST_EMAIL: '/send_test_email',
+
 }

@@ -82,85 +82,80 @@ const getBrowser = async (
   return promise;
 };
 
+
 const renderScreenshotFromID = async (
   editorSettingID: string,
   isInspiration: boolean = false,
   aspectRatio: number = 1,
   isFinalInspiration?: boolean
-): Promise<any> => {
+): Promise<string | null> => {
   //TODO: FIx the window size to be equal to the canvas size
-  const promise = new Promise(async (resolve, reject) => {
-    console.log("Create screenshot");
-    const browser = await getBrowser(editorSettingID, true, aspectRatio);
-    console.log("New page");
-    const page = await browser.newPage(); // open a page in the browser
-    let urlInit = "https://photo-ai.vercel.app/print/";
-    if (process.env.MODE !== "PROD") {
-      console.log("Using local page url")
-      urlInit = "http://localhost:3000/print/";
-    }
-    console.log("editorSettings", editorSettingID);
-    let url = urlInit + editorSettingID
-    if (isFinalInspiration) {
-      url += "final"
-    }
-    console.log("Screenshot from url: " + url)
-    await page.goto(url, {
-      waitUntil: "networkidle2",
-      timeout: 0
-    }); // visit the printable version of your page
-    // await waitTillHTMLRendered(page, 5000)
-    console.log("Page loaded");
-    console.log("creating screenshot");
-    // generate the Screenshot 🎉
-    page
-      .screenshot({
-        type: "jpeg",
-        quality: 95,
-        omitBackground: true,
-        // clip: { x: 0, y: 0, width: 300, height: 300 },
-        encoding: "binary",
-      })
-      .then(async (res: any) => {
-        console.log("screenshot rendered", res);
-        const prefix = mode === "debug" ? "" : "/tmp/";
-        await fs.writeFileSync(`${prefix}thumb_${editorSettingID}.jpg`, res);
+  console.log("Create screenshot");
+  const browser = await getBrowser(editorSettingID, true, aspectRatio);
+  console.log("New page");
+  const page = await browser.newPage(); // open a page in the browser
+  let urlInit = "https://photo-ai.vercel.app/print/";
+  if (process.env.MODE !== "PROD") {
+    console.log("Using local page url")
+    urlInit = "http://localhost:3000/print/";
+  }
+  console.log("editorSettings", editorSettingID);
+  let url = urlInit + editorSettingID
+  if (isFinalInspiration) {
+    url += "final"
+  }
+  console.log("Screenshot from url: " + url)
+  await page.goto(url, {
+    waitUntil: "networkidle2",
+    timeout: 0
+  }); // visit the printable version of your page
+  // await waitTillHTMLRendered(page, 5000)
+  console.log("Page loaded");
+  console.log("creating screenshot");
+  // generate the Screenshot 🎉
+  page
+    .screenshot({
+      type: "jpeg",
+      quality: 95,
+      omitBackground: true,
+      encoding: "binary",
+    })
+    .then(async (res: any) => {
+      console.log("screenshot rendered", res);
+      const prefix = mode === "debug" ? "" : "/tmp/";
+      await fs.writeFileSync(`${prefix}thumb_${editorSettingID}.jpg`, res);
 
-        const output = `${prefix}thumb_${editorSettingID}.jpg`;
-        console.log("screenshot rendered", output);
-        let fileURL = isInspiration
-          ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
-          : FIREBASE_STORAGE.USER_PROJECTS;
-        fileURL += "/" + editorSettingID
-        var filename = `${fileURL}/thumb_${editorSettingID}.jpg`;
-        var bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+      const output = `${prefix}thumb_${editorSettingID}.jpg`;
+      console.log("screenshot rendered", output);
+      let fileURL = isInspiration
+        ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+        : FIREBASE_STORAGE.USER_PROJECTS;
+      fileURL += "/" + editorSettingID
+      var filename = `${fileURL}/thumb_${editorSettingID}.jpg`;
+      var bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
 
-        const options = {
-          destination: filename,
-          contentType: "image/jpeg", //file.path
-          public: true,
-        };
-        console.log("Uploading file to bucket");
-        //upload image
-        let up = await bucket.upload(output, options);
-        await bucket.file(filename).setMetadata({
-          temporaryHold: false,
-        });
-        await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
-        // console.log(up[0].metadata.selfLink); //get link
-        if (up.length > 0) {
-          resolve({ resurl: up[0].metadata.mediaLink });
-        } else {
-          reject("error");
-        }
-      })
-      .catch(async (err: any) => {
-        console.log("Error: ", err);
-        await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
-        reject("error");
+      const options = {
+        destination: filename,
+        contentType: "image/jpeg", //file.path
+        public: true,
+      };
+      console.log("Uploading file to bucket");
+      //upload image
+      let up = await bucket.upload(output, options);
+      await bucket.file(filename).setMetadata({
+        temporaryHold: false,
       });
-  });
-  return promise;
+      await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
+      // console.log(up[0].metadata.selfLink); //get link
+      if (up.length > 0) {
+        return up[0].metadata.mediaLink;
+      }
+    })
+    .catch(async (err: any) => {
+      console.log("Error: ", err);
+      await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
+    });
+  return null
 };
 
 const renderPDFFromID = async (editorSettingID: string, isInspiration?: boolean): Promise<any> => {

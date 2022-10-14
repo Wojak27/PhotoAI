@@ -21,8 +21,6 @@ export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
     }
 }
 
-
-// Thunk function
 export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
     // TODO: fetch cart items from server given items in the cookie.
     // If some items don't exist in the server clear redux state
@@ -34,8 +32,6 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
         toaster.error("Couldn get cart")
     }
 }
-
-
 
 export const API_Cart_GetCartItems = async () => {
     // TODO: for the case if there is no cartID
@@ -80,6 +76,7 @@ export const API_Cart_AddCurrentProjectToCart = async (
 export const API_Cart_AddItemToCart = async ({ product_id }: { product_id: string }) => {
 
     const rootState: RootReducerType = store.getState() as RootReducerType
+    const activeProjectID = rootState.editor.editorState.ACTIVE_EDITOR_STATE?.projectID;
     const cartID = rootState.cart.cartID
     const formData = new FormData()
     if (cartID) {

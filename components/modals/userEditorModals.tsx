@@ -263,7 +263,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Clone the inspiration into a project and update the settings
       const formData = new FormData()
       formData.append("editorSettings", editorState.ACTIVE_EDITOR_STATE as Blob)
-      axios_retry.post(BACKEND_PATH.CREATE_USER_PROJECT_FROM_INSPIRATION + "/" + currentProjectID, formData).then((res: any) => {
+      axios_retry.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + currentProjectID, formData).then((res: any) => {
         onSaveSuccess();
       }).catch((error: any) => {
         onSaveFail(error)

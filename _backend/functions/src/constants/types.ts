@@ -14,6 +14,9 @@ export type DB_ProjectStateType = {
   inspirationThumbnail?: string
   last_modified?: number
 }
+export type ErrorType = {
+  error: string
+}
 
 export type CartProductType = 'project' | 'frame'
 

@@ -8,7 +8,7 @@ import {
 } from "@google-cloud/firestore";
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import { BackgroundRemovalStyleType, CartItemContainerType, PriceType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType, CartItemsObjectType } from "../constants/types";
+import { BackgroundRemovalStyleType, CartItemContainerType, PriceType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";

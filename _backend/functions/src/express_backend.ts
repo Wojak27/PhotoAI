@@ -1,21 +1,18 @@
-const cors = require("cors")({ origin: true });
-const express = require("express");
+import c from "cors"
+const cors = c({ origin: true });
+import express from "express";
 const app = express()
 import { validateFirebaseIdToken } from "./helper_functions/expressMiddleware";
 import {
   ADMIN_BACKEND_PATHS,
   BACKEND_PATH,
 } from "./constants/routes_backend";
-import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 import {
   API_Editor_CloneProject_FromID,
   API_Editor_CreateFinalInspiration_FromID,
   API_CreateStyle_FromObject,
   API_Editor_CreateTemporaryInspiration,
-  API_Editor_CreateUserProject_FromInspiration,
-  API_Editor_CreateUserProjectID,
   API_DeleteFinalInspiration_FromID,
-  API_Editor_DeleteProjectFromID,
   API_DeleteStyle_From_Firebase,
   API_Editor_CopyFinalInspiration_To_TemporaryTable,
   API_Editor_GetInspirationThumbnail_FromID,
@@ -26,19 +23,15 @@ import {
   API_Editor_SaveUserStateObject_To_Database,
   API_UpdateStyleObject_In_Firebase,
   API_Editor_CreateProject_And_SaveImage_And_State,
-  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase,
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
-  API_Cart_CreateCart_And_AddItems,
   RestCreateOrder,
-  API_Cart_DeleteCart_From_ID,
   API_DeleteItem_From_CartObject,
-  API_Cart_GetCartItemsFromID,
   RestCreatePDFFromID,
-  RestGetCartUserProjectThumbnail,
   RestGetKlarnaIFrame,
   API_UpdateItemAmount_In_CartObject,
+  API_Cart_GetCartItemsFromID,
 } from './REST/cart_api'
 import {
   RestSaveGalleryPageDraft,
@@ -47,7 +40,7 @@ import {
   RestSaveLandingPagePublic,
 } from './REST/landing_page_api'
 import { RestAddTranslation } from './REST/translation_api'
-import { RestSaveUserProjectAndSetReminder } from './helper_functions/send_email'
+import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 
 // For cors
 app.use(cors)
@@ -59,11 +52,6 @@ const logPath = async (req: any, res: any, next: any) => {
 app.use(logPath)
 // For parsing json
 app.use(express.json())
-
-//test functionm
-app.get(BACKEND_PATH.HELLO_WORLD, (req: any, res: any) => {
-  res.send('Hello from Firebase!')
-})
 
 //test functionm
 app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
@@ -90,13 +78,11 @@ app.post(
   API_Editor_CloneProject_FromID
 )
 
-// DEPRECATED
-app.get(BACKEND_PATH.CREATE_PROJECT_ID, API_Editor_CreateUserProjectID)
 
-app.get(
-  `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:projectID`,
-  API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase
-)
+// app.get(
+//   `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:projectID`,
+//   API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase
+// )
 app.get(
   `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`,
   API_Editor_GetUserProjectPDF_FromID
@@ -167,17 +153,11 @@ app.post(
 // ****************************************** CART ******************************************
 
 // add to cart
-app.post(`${BACKEND_PATH.ADD_TO_CART_PRODUCT}/:uid`, API_Cart_AddItemToCart)
+app.post(`${BACKEND_PATH.ADD_TO_CART_PRODUCT}/:cartID`, API_Cart_AddItemToCart)
 app.post(
   `${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`,
   API_UpdateItemAmount_In_CartObject
 )
-
-// create cart and add items
-app.post(BACKEND_PATH.CREATE_CART, API_Cart_CreateCart_And_AddItems)
-
-//delete cart
-app.delete(`${BACKEND_PATH.DELETE_CART}/:uid`, API_Cart_DeleteCart_From_ID)
 
 // delete item from cart
 app.delete(
@@ -188,9 +168,7 @@ app.delete(
 // Get items from cart
 app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, API_Cart_GetCartItemsFromID);
 
-app.get(`${BACKEND_PATH.GET_CART_PROJECT_THUMBNAIL}/:uid`, RestGetCartUserProjectThumbnail);
-
-app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
+// app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
 app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
 

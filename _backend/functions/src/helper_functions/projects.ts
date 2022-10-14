@@ -4,7 +4,7 @@ import {
   USER_FILES_BUCKET_NAME,
   FIREBASE_STORAGE,
 } from "../constants/routes_firestore";
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 
 export const deleteProjectFromID = async (projectID: string, db: Firestore, isFinal: boolean = false) => {
   const promise = new Promise(async (resolve: any, reject: any) => {

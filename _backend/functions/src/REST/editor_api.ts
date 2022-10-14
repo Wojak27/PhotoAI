@@ -15,6 +15,7 @@ const formidable = require('formidable-serverless')
 const { v4: uuidv4 } = require('uuid')
 import { Firestore } from '@google-cloud/firestore'
 import { deleteProjectFromID } from '../helper_functions/projects'
+import { Response, Request } from 'express'
 import {
   renderScreenshotFromID,
   renderPDFFromID,
@@ -24,26 +25,23 @@ import {
   deleteDocumentFromCollection,
 } from '../misc/firebase_db'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType } from '../constants/types'
+import { DB_ProjectStateType, ErrorType } from '../constants/types'
 
 export const createUserProjectID = () => {
   const projectID = uuidv4()
   return projectID
 }
 
-export const API_Editor_CreateUserProjectID = async (req: any, res: any) => {
+export const API_Editor_CreateUserProjectID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = createUserProjectID()
-  res.status(200).send({ id: projectID + '_bg' })
+  return res.status(200).send({ id: projectID + '_bg' })
 }
 
-export const API_Editor_CreateProject_And_SaveImage_And_State = async (
-  req: any,
-  res: any
-) => {
+export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   console.log('Upload image')
   const form = new formidable.IncomingForm()
   const db = admin.firestore()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (err: any, fields: any, files: any) => {
     if (err) {
       return res
         .status(500)
@@ -98,14 +96,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
     const newEditorState = { ...editorState }
     const response = await updateFirebaseProject(projectID, newEditorState, db)
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
-    await res.status(200).send({ newEditorState: response })
+    return res.status(200).send({ newEditorState: response })
   })
 }
 
-export const Editor_CreateUserProject_FromInspiration = async (
-  req: any,
-  res: any
-) => {
+export const Editor_CreateUserProject_FromInspiration = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const currentProjectID = req.params.currentProjectID
   const db: Firestore = admin.firestore()
 
@@ -123,43 +118,20 @@ export const Editor_CreateUserProject_FromInspiration = async (
 
     // update the settings in the cloned project
     const form = new formidable.IncomingForm()
-    form.parse(req, async (err: any, fields: any, files: any) => {
-      updateFirebaseProject(clonedProjectID, fields, db)
-        .then((response: any) => {
-          res.status(200).send(response)
-        })
-        .catch((error: any) => res.status(500).send(error))
+    return form.parse(req, async (err: any, fields: any, files: any) => {
+      await updateFirebaseProject(clonedProjectID, fields, db)
+      res.status(200).send({ clonedProjectID: clonedProjectID })
     })
-    res.status(200).send({ clonedProjectID: clonedProjectID })
   } catch (err: any) {
-    res.status(500).send(err)
+    return res.status(500).send(err)
   }
 }
 
-export const API_Editor_DeleteProjectFromID = async (req: any, res: any) => {
-  const projectID = req.params.projectID
-  console.log('Params:', req.params)
-  console.log('Delete project')
-  const form = new formidable.IncomingForm()
-  const db: Firestore = admin.firestore()
-  form.parse(req, async (err: any, fields: any, files: any) => {
-    console.log('ProjectId:', projectID)
-    if (err || !projectID) {
-      res.status(500).send(err)
-      return
-    }
-    deleteProjectFromID(projectID, db)
-      .then(() => {
-        res.status(200).send('Project deleted')
-      })
-      .catch((error: any) => res.status(500).send(error))
-  })
-}
 
-export const API_Editor_CloneProject_FromID = async (req: any, res: any) => {
+export const API_Editor_CloneProject_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (err: any, fields: any, files: any) => {
     const fromFinalInspiration = fields.fromFinalInspiration
     const finalToUserProject: boolean = fields.finalToUserProject || false
     const isInspiration = projectID.includes('_inspiration')
@@ -169,7 +141,7 @@ export const API_Editor_CloneProject_FromID = async (req: any, res: any) => {
         ? true
         : false
     if (!projectID || !isValid) {
-      res
+      return res
         .status(500)
         .send(
           'Project id is not valid or not provided valid: ' +
@@ -195,9 +167,9 @@ export const API_Editor_CloneProject_FromID = async (req: any, res: any) => {
         projectID,
         isInspiration && !finalToUserProject ? '_inspiration' : '_bg'
       )
-      res.status(200).send({ clonedProjectID: clonedProjectID })
+      return res.status(200).send({ clonedProjectID: clonedProjectID })
     } catch (err: any) {
-      res.status(500).send(err)
+      return res.status(500).send(err)
     }
   })
 }
@@ -225,31 +197,36 @@ export const API_Editor_SaveUserStateObject_To_Database = async (
 }
 
 export const API_Editor_GetUserProjectThumbnail_FromID = async (
-  req: any,
-  res: any
+  req: Request,
+  res: Request
 ) => {
   const editorSettingsID = req.params.uid
   console.log('Get inspiration thumbnail', editorSettingsID)
-  const response = await renderScreenshotFromID(editorSettingsID)
-  if (response) {
-    // returns {resurl: "url"}
-    res.status(200).send(response)
+}
+
+export const Editor_GetUserProjectThumbnail_FromID = async (
+  editorSettingsID: string,
+
+): Promise<string | null> => {
+  const screenshotURL: string | null = await renderScreenshotFromID(editorSettingsID)
+  if (screenshotURL) {
+    return screenshotURL
   }
-  res.status(500).send('Error creating a thumbnail')
+  return null
 }
 
 export const API_Editor_GetUserProjectPDF_FromID = async (
-  req: any,
-  res: any
+  req: Request,
+  res: Response
 ) => {
-  const editorSettingsID = req.params.uid
+  const editorSettingsID = req.query.projectID
+  if (!editorSettingsID) return res.status(400).send({ error: "No projectID provided" })
   console.log('Get inspiration PDF', editorSettingsID)
-  const response = await renderPDFFromID(editorSettingsID, true)
+  const response = await renderPDFFromID(editorSettingsID as string, true)
   if (response) {
-    // returns {resurl: "url"}
-    res.status(200).send(response)
+    return res.status(200).send(response)
   }
-  res.status(500).send('Error creating a thumbnail')
+  return res.status(500).send('Error creating a thumbnail')
 }
 
 export const API_Editor_CreateTemporaryInspiration = async (
@@ -278,7 +255,7 @@ export const API_Editor_CreateFinalInspiration_FromID = async (
 }
 
 export const API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase =
-  async (req: any, res: any) => {
+  async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     // req.isUser = true;
     // TODO: Update the state and render thumbnail
     return API_Editor_GetInspirationThumbnail_FromID(req, res)
@@ -340,29 +317,28 @@ export const API_UpdateInspirationObject_In_Firebase = async (
   })
 }
 
-export const API_DeleteFinalInspiration_FromID = async (req: any, res: any) => {
+export const API_DeleteFinalInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   console.log('Params:', req.params)
   console.log('Delete project')
   const db: Firestore = admin.firestore()
   const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (err: any, fields: any, files: any) => {
     console.log('ProjectId:', projectID)
     if (err || !projectID) {
-      res.status(500).send(err)
-      return
+      return res.status(500).send(err)
     }
-    deleteProjectFromID(projectID, db, true)
+    return deleteProjectFromID(projectID, db, true)
       .then(() => {
-        res.status(200).send('Project deleted')
+        return res.status(200).send('Project deleted')
       })
       .catch((error: any) => res.status(500).send(error))
   })
 }
 
-export const API_CreateStyle_FromObject = async (req: any, res: any) => {
+export const API_CreateStyle_FromObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, f: any, files: any) => {
+  return form.parse(req, async (err: any, f: any, files: any) => {
     const file = files.image
     const fields = { ...f }
     console.log('Fields style object: ', fields)
@@ -372,8 +348,7 @@ export const API_CreateStyle_FromObject = async (req: any, res: any) => {
     const styleName = styleObject.styleName
     const update = fields.update
     if (err || !styleID || !styleName) {
-      res.status(500).send(err)
-      return
+      return res.status(500).send(err)
     }
     const db = admin.firestore()
     if (!update) {
@@ -404,24 +379,25 @@ export const API_CreateStyle_FromObject = async (req: any, res: any) => {
           styleName: styleName,
           image: up[0].metadata.mediaLink,
         })
-      res.status(200).send({ resurl: up[0].metadata.mediaLink })
+      return res.status(200).send({ resurl: up[0].metadata.mediaLink })
     }
     if (update) {
       await db
         .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
         .doc(styleID)
         .update(styleObject)
-      res.status(200).send({ message: 'Project updated' })
+      return res.status(200).send({ message: 'Project updated' })
     }
+    return res.status(500).send({ error: "Something went wrong" })
   })
 }
 
-export const API_UpdateStyleObject_In_Firebase = async (req: any, res: any) => {
+export const API_UpdateStyleObject_In_Firebase = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   return res.status(200).send({
     message: 'update style',
   })
 }
-export const API_DeleteStyle_From_Firebase = async (req: any, res: any) => {
+export const API_DeleteStyle_From_Firebase = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const styleID: string = req.params.id
   const db = admin.firestore()
   await deleteDocumentFromCollection(

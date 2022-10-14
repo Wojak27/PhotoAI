@@ -1,9 +1,10 @@
 import { ADMIN_BASE_PATH } from "../constants/routes_backend";
 import { testBearer, testBearerAdmin } from "../constants/testing";
+import { Response, Request, NextFunction } from "express";
 
-const admin = require('firebase-admin');
+import admin from 'firebase-admin';
 
-export const validateFirebaseIdToken = async (req: any, res: any, next: any) => {
+export const validateFirebaseIdToken = async (req: Request, res: Response, next: NextFunction) => {
 
   console.log("Token validation");
   const path: string = req.path;
@@ -52,15 +53,15 @@ export const validateFirebaseIdToken = async (req: any, res: any, next: any) => 
   try {
     const decodedIdToken = await admin.auth().verifyIdToken(idToken);
     console.log('ID Token correctly decoded', decodedIdToken);
-    req.user = decodedIdToken;
-    console.log("Req.user: ", req.user);
-    if (isAdmin && req.user.email.split("@")[1] !== "artsifai.com") {
+    decodedIdToken;
+    console.log("Req.user: ", decodedIdToken.user);
+    if (isAdmin && decodedIdToken.user.email.split("@")[1] !== "artsifai.com") {
       console.log("User is not from artsifai.com");
 
       res.sendStatus(403);
 
-    } else if (!isAdmin && req.user.email === undefined) {
-      admin.auth().deleteUser(req.user.user_id)
+    } else if (!isAdmin && decodedIdToken.user.email === undefined) {
+      admin.auth().deleteUser(decodedIdToken.user.user_id)
         .then(function () {
           console.log("Successfully deleted user");
         })

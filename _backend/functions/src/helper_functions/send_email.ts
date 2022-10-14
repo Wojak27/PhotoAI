@@ -1,7 +1,9 @@
 import * as functions from "firebase-functions";
-const formidable = require("formidable-serverless");
+// @ts-ignore
+import formidable from "formidable-serverless";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
+import { Response, Request } from "express"
 import {
     Firestore,
 } from "@google-cloud/firestore";
@@ -9,7 +11,7 @@ import {
 // Sendgrid Config
 import sgMail from "@sendgrid/mail";
 import { getDocumentFromCollection, setDocumentInCollection } from "../misc/firebase_db";
-import { DB_ProjectStateType } from "../constants/types";
+import { DB_ProjectStateType, ErrorType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
 
 // const API_KEY = functions.config().sendgrid.key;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
@@ -26,11 +28,11 @@ export const sendReminderEmailToAddress = async (email: string, subject: string,
     return Promise.resolve();
 };
 
-export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
+export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const db: Firestore = admin.firestore();
     // Read the email. document
     const form = new formidable.IncomingForm();
-    form.parse(req, async (err: any, fields: any, files: any) => {
+    return form.parse(req, async (err: any, fields: any, files: any) => {
         console.log("fields:", fields)
         const recipient = fields.authorEmail;
         const aspectRatio = parseInt(fields.aspectRatio) || 1;
@@ -38,7 +40,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: any, res: any) => {
         const projectObject: DB_ProjectStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS, projectID, db) as DB_ProjectStateType;
         let thumbnail = projectObject.thumbnail;
         if (!thumbnail) {
-            const response = await renderScreenshotFromID(
+            const response: any = await renderScreenshotFromID(
                 projectID,
                 false,
                 aspectRatio,
@@ -108,7 +110,7 @@ export const saveConfirmationEmail = functions.region("europe-west3").firestore.
 })
 
 
-export const sendTestEmail = async (req: any, res: any) => {
+export const sendTestEmail = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const msg = {
         "personalizations": [
             {
@@ -143,19 +145,18 @@ export const sendTestEmail = async (req: any, res: any) => {
     //     html: '<strong>and easy to do anywhere, even with Node.js</strong>',
     // };
     //ES6
-    sgMail
+    return sgMail
         .send(msg)
         .then((result: any) => {
             console.log("success", result)
             return res.status(200).send("")
-        }, error => {
+        }, (error: any) => {
             console.error(error);
 
-            if (error.response) {
-                console.error(error.response.body)
-                return res.status(500).send({ error: error })
-            }
+            console.error(error.response.body)
+            return res.status(500).send({ error: error })
         });
+
 
     // sgMail.send(msg).then((res: any) => {
     //     console.log("Successfully sent the email with response: ", res)

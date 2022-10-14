@@ -27,7 +27,7 @@ export const API_Editor_CurrentEditorState_To_Database = async (
   state: any,
   isFinal: boolean
 ) => {
-  const promise = new Promise(async (resolve, reject) => {
+  const promise = new Promise<any>(async (resolve, reject) => {
     const getState: Function = store.getState
     const mode = getState().editor.pageState.mode
 

@@ -21,8 +21,7 @@ export const BACKEND_PATH = {
   UPLOAD_IMAGE_AND_CREATE_PROJECT: BACKEND_BASE_PATH + '/upload_image',
   SAVE_USER_PROJECT_TO_FIRESTORE: BACKEND_BASE_PATH + '/update_user_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
-  CREATE_PROJECT_ID: BACKEND_BASE_PATH + '/create_new_project_id',
-  CREATE_USER_PROJECT_FROM_INSPIRATION: BACKEND_BASE_PATH + '/add_email_reminder',
+  SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',
@@ -34,6 +33,7 @@ export const BACKEND_PATH = {
   // Order related links
   CREATE_ORDER: BACKEND_BASE_PATH + '/create_order',
   GET_KLARNA_IFRAME: BACKEND_BASE_PATH + '/get_klarna_iframe',
+  CREATE_PDF: BACKEND_BASE_PATH + '/create_pdf',
 
   // Other
   SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',

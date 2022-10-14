@@ -188,7 +188,7 @@ describe('Cloud Functions', () => {
 
 
 // // DEPRECATED
-// app.get(BACKEND_PATH.CREATE_PROJECT_ID, async (req: any, res: any) => { const projectID = uuidv4(); res.status(200).send({ id: projectID + "_bg" }); });
+// app.get(BACKEND_PATH.CREATE_PROJECT_ID, async (req:Request, res:Response):async (req:Request, res:Response):Promise<Response<any | ErrorType>> => { const projectID = uuidv4(); res.status(200).send({ id: projectID + "_bg" }); });
 
 // app.get(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:uid`, RestGetUserProjectThumbnail);
 // app.get(`${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`, RestGetUserProjectPDF);
