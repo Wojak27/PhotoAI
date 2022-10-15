@@ -117,8 +117,9 @@ const Cart: NextPage = () => {
   }, [cartItems])
 
   return (
-    <>
-      <Div className={styles.container} show={!!cartItems}>
+    <>{
+      (cartCount && cartCount > 0) &&
+      (<Div className={styles.container} show={cartCount && cartCount > 0}>
         <Div className={styles.cartContainer}>
           <Div className={styles.cartPageHeader}>
             <h4>Checkout</h4>
@@ -166,7 +167,7 @@ const Cart: NextPage = () => {
               <span>Total:</span>
               &nbsp;
               <span className="font-semibold">
-                {cartTotPrice} {currency}
+                {cartTotPrice && cartTotPrice[currency]} {currency}
               </span>
             </span>
           </div>
@@ -174,20 +175,23 @@ const Cart: NextPage = () => {
         <Div className={styles.cartTotalPriceContainer}>
           <div id="my-checkout-container" style={{ width: '100%' }}></div>
         </Div>
-      </Div>
-      <Div className={styles.container} show={!cartItems}>
-        <div className={styles.cartContainer} style={{ height: '50vh' }}>
-          <h4>Your cart is empty</h4>
-          <span>
-            <Link href={ROUTER_PATH.HOME}>
-              <a>
-                &nbsp;
-                <span>Back to home</span>
-              </a>
-            </Link>
-          </span>
-        </div>
-      </Div>
+      </Div>)}
+      {
+        (!cartCount || cartCount <= 0) &&
+        <Div className={styles.container}>
+          <div className={styles.cartContainer} style={{ height: '50vh' }}>
+            <h4>Your cart is empty</h4>
+            <span>
+              <Link href={ROUTER_PATH.HOME}>
+                <a>
+                  &nbsp;
+                  <span>Back to home</span>
+                </a>
+              </Link>
+            </span>
+          </div>
+        </Div>
+      }
     </>
   )
 }

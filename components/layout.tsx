@@ -16,11 +16,11 @@ export default function Div({ show, className, style, children, onClick, id, tab
     return (
         <>
             {
-                show !== false && (
+                (show !== false) ? (
                     <div id={id} className={className || ""} style={{ ...style }} onClick={onClick}>
                         {children}
                     </div>
-                )
+                ) : ""
             }
         </>
     )
