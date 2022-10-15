@@ -58,12 +58,12 @@ export const API_Cart_AddCurrentProjectToCart = async (
     Promise<RESPONSE_TYPE_PROJECT_ADDED | undefined> => {
 
     const rootState: RootReducerType = store.getState()
-    let cartID: string | undefined = rootState.cart.cartID
-    const callObject: CALL_TYPE_PROJECT_ADDED = {
-        currentProjectID: currentProjectID,
-        cartID: cartID === "" ? undefined : cartID,
-        currentProjectObject: JSON.stringify(currentProjectObject)
-    }
+    let cartID: string = rootState.cart.cartID || ""
+    /**
+     * currentProjectID: currentProjectID,
+     * cartID: cartID === "" ? undefined : cartID,
+     * currentProjectObject: JSON.stringify(currentProjectObject)
+     */
     const formData = new FormData()
     if (cartID) {
         formData.append("cartID", cartID)
@@ -72,7 +72,8 @@ export const API_Cart_AddCurrentProjectToCart = async (
     formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
     let newCartState: RESPONSE_TYPE_PROJECT_ADDED;
     try {
-        const response = await axios.post<RESPONSE_TYPE_PROJECT_ADDED>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
+        const response = await axios.
+            post<RESPONSE_TYPE_PROJECT_ADDED>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
         newCartState = response.data as RESPONSE_TYPE_PROJECT_ADDED
     } catch (error: any) {
         console.log("Error:", error)

@@ -32,6 +32,7 @@ import {
   API_UpdateItemAmount_In_CartObject,
   API_Cart_GetCartItemsFromID,
   API_Cart_RemoveItemFromCart,
+  API_Cart_AddCurrentProjectToCart
 } from './REST/cart_api'
 import {
   RestSaveGalleryPageDraft,
@@ -154,8 +155,19 @@ app.post(
 
 // add to cart
 app.post(`${BACKEND_PATH.ADD_TO_CART_PRODUCT}/:cartID`, API_Cart_AddItemToCart)
+
+app.post(`${BACKEND_PATH.ADD_TO_CART_PROJECT}/cartID`, API_Cart_AddCurrentProjectToCart)
+
+
 app.post(
   `${BACKEND_PATH.UPDATE_ITEM_IN_CART}/:uid`,
+  API_UpdateItemAmount_In_CartObject
+)
+
+
+
+app.post(
+  `${BACKEND_PATH.ADD_TO_CART_PROJECT}/:cartUID`,
   API_UpdateItemAmount_In_CartObject
 )
 

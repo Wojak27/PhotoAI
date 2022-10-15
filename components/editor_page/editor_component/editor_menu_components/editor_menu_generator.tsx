@@ -216,7 +216,7 @@ export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
 }
 
 export const ItemHolderList: FC<{ children?: any }> = ({ children }) => {
-  return <div className='flex flex-col w-full'>{children}</div>
+  return <div className='flex flex-col w-full justify-start place-items-start'>{children}</div>
 }
 
 export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {

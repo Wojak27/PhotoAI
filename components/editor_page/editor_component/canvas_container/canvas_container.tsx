@@ -163,12 +163,15 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
         <ToastContainer
           position="top-center"
           autoClose={2000}
-          hideProgressBar={false}
-          newestOnTop={true}
+          hideProgressBar={true}
+          newestOnTop={false}
+          toastStyle={{ color: "#A18F70" }}
+          progressStyle={{ backgroundColor: "#A18F70" }}
           theme={"dark"}
+          limit={1}
           closeOnClick
           rtl={false}
-          draggable
+          draggable={false}
         />
       )}
     </div>

@@ -4,6 +4,7 @@ export type DB_ProjectStateType = {
   inspirationName: string
   inspirationThumbnail?: string
   isInspirationTemplate?: boolean
+  hasUserProjectOwnImage?: boolean
   dropdown: FIREBASE_SIZE_MENU_TYPE
   imagePos: FIREBASE_IMAGE_POSITION_TYPE
   background: FIREBASE_BACKGROUND_TYPE

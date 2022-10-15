@@ -8,6 +8,25 @@ import { deleteProjectFromID } from './projects'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType } from '../constants/types'
+import _ from 'lodash'
+
+
+export const handleProjectMerge = (stateFrom: DB_ProjectStateType, stateTo: DB_ProjectStateType) => {
+  if (!stateTo || !stateFrom) return
+
+  const s = { ...stateFrom }
+  _.merge(s, stateFrom)
+  if (!s.background || !stateTo.background) return
+  s.background.options.deeplab.value =
+    stateTo.background.options.deeplab.value
+  s.background.options.svgurl.value =
+    stateTo.background.options.svgurl.value
+  s.background.options.deeplab.active = stateFrom.background!.options
+    .deeplab.active
+    ? true
+    : false
+}
+
 
 const deleteUserEditorSettings = async (
   collectionEditorSettings: string,
@@ -34,40 +53,36 @@ const cloneEditorSettings = async (
   storageSourcePath: string,
   storageTargetPath: string,
   projectIDToClone: string,
-  postfix: '_inspiration' | '_bg'
-): Promise<string> => {
+  postfix: '_inspiration' | '_bg',
+  copy_files?: boolean
+): Promise<DB_ProjectStateType | null> => {
   console.log('Clone editor settings')
   const db: Firestore = admin.firestore()
-  const promise = new Promise<string>(async (resolve: any, reject: any) => {
-    try {
-      const editorSettingsSnapshot: DocumentSnapshot = await db
-        .collection(sourceCollectionPath)
-        .doc(projectIDToClone)
-        .get()
-      if (!editorSettingsSnapshot.exists) {
-        reject({
-          message:
-            'Inspiration does not exist on path: ' +
-            sourceCollectionPath +
-            ' ' +
-            projectIDToClone,
-        })
-      }
-      if (!editorSettingsSnapshot.data()) {
-        reject('No data found given project ID')
-      }
+  try {
+    const editorSettingsSnapshot: DocumentSnapshot = await db
+      .collection(sourceCollectionPath)
+      .doc(projectIDToClone)
+      .get()
+    if (!editorSettingsSnapshot.exists) {
+      return null
+    }
+    if (!editorSettingsSnapshot.data()) {
+      return null
+    }
 
-      const editorSettings: DB_ProjectStateType =
-        editorSettingsSnapshot.data() as DB_ProjectStateType
-      const clonedEditorSettings: DB_ProjectStateType = {
-        ...editorSettings,
-        last_modified: Date.now(),
-      }
-      // Create a new project ID
-      const { v4: uuidv4 } = require('uuid')
-      const clonedProjectID = uuidv4() + postfix
+    const editorSettings: DB_ProjectStateType =
+      editorSettingsSnapshot.data() as DB_ProjectStateType
+    const clonedEditorSettings: DB_ProjectStateType = {
+      ...editorSettings,
+      last_modified: Date.now(),
+    }
+    // Create a new project ID
+    const { v4: uuidv4 } = require('uuid')
+    const clonedProjectID = uuidv4() + postfix
+    if (!cloneEditorSettings) return null
 
 
+    if (copy_files) {
       // Clone the files in the storage bucket
       const storageManager = new StorageManagerHelper()
       const copyResponse = await storageManager.copyFilesInFolder(
@@ -76,32 +91,28 @@ const cloneEditorSettings = async (
       )
 
       const getPublicURL = async (styleID: string): Promise<string> => {
-        const promise = new Promise<string>((resolve: any, reject: any) => {
-          for (let a = 0; a < copyResponse.length; a++) {
-            const copy = copyResponse[a];
-            const file = copy[0];
-            console.log("File name: ", file.name)
-            if (styleID === "styleNone") {
-              if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
-                const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
-                return url
-              }
-              continue
-            }
-            if (copy[0].publicUrl().includes(styleID)) {
+        for (let a = 0; a < copyResponse.length; a++) {
+          const copy = copyResponse[a];
+          const file = copy[0];
+          console.log("File name: ", file.name)
+          if (styleID === "styleNone") {
+            if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
               const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
-              return resolve(url)
+              return url
             }
+            continue
           }
-          resolve("")
-        })
-        return promise
+          if (copy[0].publicUrl().includes(styleID)) {
+            const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+            return url
+          }
+        }
+        return ""
       }
-
       // adjust url paths for style models
       await Promise.all(Object.keys(clonedEditorSettings.style?.options!).map(async (key: any) => {
         if (key === 'color' || key === "none") return
-        console.log("replacing: ", clonedEditorSettings.style?.options[key].value, " ", projectIDToClone, clonedProjectID)
+        console.log("replacing: ", clonedEditorSettings.style?.options[key].value, " ", projectIDToClone, clonedProjectID!)
         console.log('Key, entry', key)
         if (!clonedEditorSettings.style) return
         clonedEditorSettings.style.options[key].value = await getPublicURL(key!)
@@ -110,33 +121,26 @@ const cloneEditorSettings = async (
       console.log("Replacing deeplab")
       clonedEditorSettings.background!.options["deeplab"].value = await getPublicURL("deeplab")
 
-      // console.log("Replacing none")
-      // clonedEditorSettings.style!.options["none"].value = await getPublicURL("styleNone")
-
-
       console.log("Replacing svg")
       clonedEditorSettings.background!.options["svgurl"].value = await getPublicURL("test.svg")
 
       console.log("Replacing thumbnail")
       clonedEditorSettings.thumbnail = await getPublicURL(clonedProjectID + ".jpg")
-
-
-      // Save the project in new location
-      await db
-        .collection(targetCollectionPath)
-        .doc(clonedProjectID)
-        .set(clonedEditorSettings)
-      // change all url addesses
-
-
-      console.log('Cloned project: ', clonedProjectID)
-      resolve({ clonedProjectID: clonedProjectID, editorSettings: clonedEditorSettings })
-    } catch (error: any) {
-      console.log('Error cloning project', error)
-      reject({ message: 'Error cloning project', error: JSON.stringify(error) })
     }
-  })
-  return promise
+
+    // Save the project in new location
+    await db
+      .collection(targetCollectionPath)
+      .doc(clonedProjectID)
+      .set(clonedEditorSettings)
+    // change all url addesses
+
+    console.log('Cloned project: ', clonedProjectID)
+    return clonedEditorSettings
+  } catch (error: any) {
+    console.log('Error cloning project', error)
+    return null
+  }
 }
 
 const deleteFilesFromStorage = async (): Promise<any> => {
@@ -168,44 +172,44 @@ const deleteFilesFromStorage = async (): Promise<any> => {
   })
 }
 
-const createNewProject = async (
+export const createUserProject = async (
   projectID: string,
   db: Firestore,
   isInspiration = false
-) => {
-  const promise = new Promise(async (resolve, reject) => {
-    console.log('createNewProject: ')
-    await db
-      .doc(
-        FIRESTORE_COLLECTION.DEFAULT_EDITOR_SETTINGS_COLLECTION +
-        '/' +
-        FIRESTORE_COLLECTION.DEFAULT_EDITOR_DOCUMENT
-      )
-      .get()
-      .then(async (snapshot: DocumentSnapshot) => {
-        const settings = snapshot.data()
-        const newSettings = { ...settings, last_modified: Date.now() }
-        console.log('isInspiration: ', isInspiration)
-        const url = isInspiration
-          ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
-          : FIRESTORE_COLLECTION.USER_PROJECTS
-        db.collection(url)
-          .doc(projectID)
-          .set(newSettings)
-          .then(() => {
-            resolve({ id: projectID })
-          })
-          .catch((error: any) => {
-            console.log('createNewProject Error: ', error)
-            reject({ message: 'Error creating new project', error: error })
-          })
-      })
-      .catch(async (error: any) => {
-        return reject({ message: 'Error creating new project', error: error })
-      })
-  })
-  return promise
+): Promise<DB_ProjectStateType | null> => {
+  console.log('createNewProject: ')
+  return await db
+    .doc(
+      FIRESTORE_COLLECTION.DEFAULT_EDITOR_SETTINGS_COLLECTION +
+      '/' +
+      FIRESTORE_COLLECTION.DEFAULT_EDITOR_DOCUMENT
+    )
+    .get()
+    .then(async (snapshot: DocumentSnapshot) => {
+      const settings = snapshot.data()
+      const newSettings = { ...settings, last_modified: Date.now() }
+      console.log('isInspiration: ', isInspiration)
+      const url = isInspiration
+        ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+        : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
+      db.collection(url)
+        .doc(projectID)
+        .set(newSettings)
+        .then(() => {
+          return newSettings
+        })
+        .catch((error: any) => {
+          console.log('createNewProject Error: ', error)
+          return null
+        })
+      return null
+    })
+    .catch(async (error: any) => {
+      return null
+    })
+
 }
+
 
 const updateFirebaseProject = async (
   projectID: string,
@@ -220,9 +224,9 @@ const updateFirebaseProject = async (
   const promise = new Promise((resolve, reject) => {
     const url = isInspiration
       ? isFinal
-        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
         : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
-      : FIRESTORE_COLLECTION.USER_PROJECTS
+      : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
     console.log(
       'updateFirebaseProject: ',
       url,
@@ -237,7 +241,7 @@ const updateFirebaseProject = async (
         // Project exists, update the values
         if (isInspiration && isFinal) {
           const newSettings = { ...newEditorState, last_modified: Date.now() }
-          const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+          const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
           if (params.updateFinal) {
             db.doc(url + '/' + projectID)
               .update(newSettings)
@@ -414,10 +418,10 @@ export const getProjectFromID = async (
   const promise = new Promise<DB_ProjectStateType>(
     async (resolve: any, reject: any) => {
       const url = isUserProject
-        ? FIRESTORE_COLLECTION.USER_PROJECTS
+        ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
         : // is not user project
         isFinalInspiration
-          ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATION_COLLECTION
+          ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
           : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
 
       const db = admin.firestore()
@@ -437,7 +441,7 @@ export const getProjectFromID = async (
 export {
   deleteFilesFromStorage,
   deleteUserEditorSettings,
-  createNewProject,
+  createUserProject as createNewProject,
   updateFirebaseProject,
   updateLandingPageDraft,
   saveAsFinalInspiration,

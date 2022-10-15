@@ -2,14 +2,11 @@ import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore'
 import {
   deleteCart,
-  getCartCountFromID,
   getCartItemsFromID,
   getCartImageThumbnailSnapshot,
   getCartItemsLengthFromID,
   getPriceAndItemsFromCartIDAndLocalization,
   getCartSnapshot,
-  getCartPriceFromID,
-  getCartItemsContainer,
   createNewEmptyCart,
   getCartReduxStateFrom_DB_State,
 } from '../helper_functions/cart_api_helper'
@@ -21,12 +18,11 @@ import { v4 as uuidv4 } from 'uuid'
 import axios from 'axios'
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
-  CartItemsObjectType,
   CartReduxStateType,
   DB_CartItemsObjectType,
   DB_CartState,
   ErrorType,
-  PriceType,
+  RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
 
@@ -93,8 +89,24 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
   })
 }
 
+
 /**
+ * API_Cart_AddCurrentProjectToCart
+ * **********************************
+ * @returns {RESPONSE_TYPE_PROJECT_ADDED}
+ * The function returns the current cartState read
+ * from DB, but also returns a rendered thumbnail for the cart
  * 
+ * 1. check if the projectID is valid
+ * @param req 
+ * @param res 
+ */
+export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Response<RESPONSE_TYPE_PROJECT_ADDED | ErrorType>): Promise<Response<RESPONSE_TYPE_PROJECT_ADDED | ErrorType>> => {
+
+  return res.status(200)
+}
+
+/**
  * Remove item from cart
  * 
  * If cart not exists, return a new empty cart
@@ -106,9 +118,7 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
  * In:
  * 
  * /:cartID
- * {
  * 
- * } 
  * @returns {CartReduxStateType}
  * @param req Request from express we recieve
  * @param res Response to the request we sent

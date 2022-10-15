@@ -18,12 +18,49 @@ import {
   KlarnaItemsType,
   CartReduxStateType,
   CartItemsObjectType,
-  DB_CartState
+  DB_CartState,
 } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";
 import { v4 as uuidv4 } from 'uuid';
+
+
+/**
+ *  Checks wether the projectID is valid and then
+ *  if it exists in the DB 
+ * @returns {boolean}
+ * @param projectID : Literally any project ID, the check is only for the validity
+ */
+export const isProjectExistentOnID = async (projectID: string): Promise<boolean> => {
+  const isNameValid = await isProjectExistentOnID(projectID)
+  if (!isNameValid) return false
+  return true
+
+}
+
+export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
+  // Perform a single check for the postfix
+  if (!projectID.includes("_inspiration") || !projectID.includes("_bg")) return false
+  if (projectID.includes("_inspiration")) {
+    // check if the mach was on the last parts of the ID
+    let lastProjectStringSlice = projectID.slice(projectID.length - 1 - "_inspiration".length, projectID.length);
+    if (lastProjectStringSlice.length !== 2) return false
+    if (lastProjectStringSlice[1] !== "_inspiration") return false
+    const exists = await doesInspirationExistWithID(projectID)
+    if (!exists) return false
+  } else {
+    // check if the mach was on the last parts of the ID
+    let lastProjectStringSlice = projectID.slice(projectID.length - 1 - "_bg".length, projectID.length);
+    if (lastProjectStringSlice.length !== 2) return false
+    if (lastProjectStringSlice[1] !== "_bg") return false
+
+    // Check if the project exists withi this id
+    const exists = await doesInspirationExistWithID(projectID)
+    if (!exists) return false
+  }
+  return true
+}
 
 
 export const deleteCarts = async (collectionCart: string, collectionEditorSettings: string, CUT_OFF_TIME_DELETE: number): Promise<any> => {
@@ -141,7 +178,7 @@ export const createNewEmptyCart = (): CartReduxStateType => {
 
 export const deleteCart = async (uid: string): Promise<any> => {
   const cartRef = await getCartSnapshot(uid);
-  await deleteCartAndContents(cartRef, FIRESTORE_COLLECTION.USER_PROJECTS);
+  await deleteCartAndContents(cartRef, FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION);
   return Promise.resolve();
 };
 
@@ -152,9 +189,35 @@ export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> =>
   return cartRef;
 }
 
+export const getProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
+  const db: Firestore = admin.firestore();
+  const projectState = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION).doc(uid).get();
+  if (!projectState.exists) return null
+  console.log("Found a document ", projectState);
+  return projectState;
+}
+
+export const doesProjectExistWithID = async (inspirationID: string): Promise<boolean> => {
+  const projectDocument = await getInspirationProjectSnapshot(inspirationID)
+  return !!projectDocument
+}
+
+export const getInspirationProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
+  const db: Firestore = admin.firestore();
+  const projectState = await db.collection(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION).doc(uid).get();
+  if (!projectState.exists) return null
+  console.log("Found a document ", projectState);
+  return projectState;
+}
+
+export const doesInspirationExistWithID = async (inspirationID: string): Promise<boolean> => {
+  const projectDocument = await getInspirationProjectSnapshot(inspirationID)
+  return !!projectDocument
+}
+
 export const getCartImageThumbnailSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
-  const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS).doc(uid).get();
+  const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION).doc(uid).get();
   return Promise.resolve(thumbRef);
 }
 
