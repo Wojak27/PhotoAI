@@ -181,27 +181,29 @@ export const MaxWidth1000px: FC<{
   children?: any
   props?: any
   color?: string
-  style?: any
+  styleContainer?: any
   backgroundImage?: boolean
-}> = ({ children, props, color, style, backgroundImage }) => {
+  classNameBackground?: any
+  classNameContainer?: any
+}> = ({ children, props, color, styleContainer, backgroundImage, classNameBackground }) => {
   return (
     <div
+      className={classNameBackground}
       style={{
         width: '100%',
-        display: 'flex',
+        display: "flex",
         zIndex: color ? '1' : '0',
         justifyContent: 'center',
         backgroundColor: color ? color : 'inherit',
         backgroundImage: backgroundImage ? 'url(/background_pattern.png)' : '',
         backgroundSize: '100px',
         backgroundBlendMode: 'lighten',
-        backdropFilter: 'blur(10px)',
       }}
     >
       <div
-        className={styles.maxWidth1500px}
+        className={`${styles.maxWidth1500px} ${styles.classNameContainer}`}
         {...props}
-        style={{ width: '1000px' }}
+        style={{ ...styleContainer, width: '1000px', maxWidth: "100% !important" }}
       >
         {children}
       </div>
@@ -211,6 +213,10 @@ export const MaxWidth1000px: FC<{
 
 export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContentHorizontal}>{children}</div>
+}
+
+export const ItemHolderList: FC<{ children?: any }> = ({ children }) => {
+  return <div className='flex flex-col w-full'>{children}</div>
 }
 
 export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {

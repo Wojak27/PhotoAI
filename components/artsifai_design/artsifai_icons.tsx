@@ -3,6 +3,7 @@ import {
   AiOutlineMenu,
   AiFillQuestionCircle,
   AiOutlineSave,
+  AiOutlineCheckCircle
 } from 'react-icons/ai'
 import { VscSignOut } from 'react-icons/vsc'
 import { BiSearchAlt, BiTrash } from 'react-icons/bi'
@@ -75,5 +76,6 @@ export {
   BsClipboard as ArtClipboardIcon,
   BsClipboardCheck as ArtClipboardCheckIcon,
   IoCloseOutline as ArtTimes,
-  FaRegClone as ArtDuplicate
+  FaRegClone as ArtDuplicate,
+  AiOutlineCheckCircle as ArtOutlineCheckCircle
 }

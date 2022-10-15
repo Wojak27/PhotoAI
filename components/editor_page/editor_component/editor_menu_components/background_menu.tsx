@@ -3,7 +3,7 @@ import { event } from "nextjs-google-analytics";
 import { ColorPicker } from '@components/ColorPicker'
 
 // Styles
-import { ImageHolder, ItemHolderVertical } from './editor_menu_generator'
+import { ImageHolder, ItemHolderList, ItemHolderVertical } from './editor_menu_generator'
 import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
 
@@ -31,7 +31,7 @@ const BackgroundMenu: FC<{}> = () => {
   }
 
   return (
-    <ItemHolderVertical>
+    <ItemHolderList>
       {Object.entries(value.options)
         .sort((a: any, b: any) =>
           b[0] === 'color' ? -1 : b[0] === 'original' ? 1 : 0
@@ -157,7 +157,7 @@ const BackgroundMenu: FC<{}> = () => {
         }}
         onClose={(color: string) => { }}
       />
-    </ItemHolderVertical>
+    </ItemHolderList>
   )
 }
 

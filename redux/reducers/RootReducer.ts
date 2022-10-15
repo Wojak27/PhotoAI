@@ -16,7 +16,6 @@ const MIGRAION_DEBUG = false;
 const rootPersistConfig = {
   key: 'root',
   storage: storage,
-  blacklist: ['cart']
 }
 
 const localizationPersistConfig = {

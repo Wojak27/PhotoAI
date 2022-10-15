@@ -251,9 +251,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
       payload: true,
     })
-  const canvasProperties = useAppSelector(
-    state => state.editor.editorState.canvasState.canvasProperties
-  )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     await ADMIN_onShowInspirationModal(router.asPath.includes("inspiration_creator") ? false : true)

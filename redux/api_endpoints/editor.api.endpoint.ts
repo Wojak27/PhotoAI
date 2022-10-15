@@ -254,9 +254,14 @@ export const ADMIN_onShowInspirationModal = async (
   })
 }
 
+/**
+ * TODO: Need to implement this endpoint on the backend
+ * Send the currentProjectID and the local CURRENT_EDITOR_STATE
+ * Will return the updated state along with the updated thumbnail 
+ * to display in the modal
+ * 
+ */
+
 export const API_Editor_SaveInspirationProject = async () => {
-  // TODO: Need to implement this endpoint on the backend
-  // Send the currentProjectID and the local CURRENT_EDITOR_STATE
-  // Will return the updated state along with the updated thumbnail 
-  // to display in the modal
+
 }

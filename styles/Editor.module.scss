@@ -92,7 +92,7 @@ $menu-component-min-height: 40px;
   max-width: 400px;
   min-width: $properties-min-width;
   justify-content: flex-start;
-  background-color: $artsifai-light-grey  !important;
+  background-color: $artsifai-light-grey !important;
   font-size: 14px;
   transition: ease-in-out 0.5s;
   // box-shadow: 0px 20px 25px 1px rgb(0 0 0 / 41%);
@@ -528,7 +528,7 @@ $menu-component-min-height: 40px;
 
 .maxWidth1500px {
   width: 1500px;
-  max-width: 100%;
+  max-width: 100vw !important;
 }
 
 .maxWidth700px {
@@ -1009,7 +1009,7 @@ div.textsContainer {
     // background-color: rgb(191, 46, 204);
     // background-color: $artsifai-blue;
     // opacity: 0.2;
-    color: $color-primary  !important;
+    color: $color-primary !important;
   }
 
   &.active:hover {

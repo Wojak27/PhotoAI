@@ -7,8 +7,9 @@ import { User } from 'firebase/auth'
 import { CurrencyType, DB_CartItemType, DB_ProjectStateType } from '_backend/functions/src/constants/types'
 
 export const ACTIONS_GDPR = {
-  SET_ACCEPT: 'SET_ACCEPT',
-  SET_DENY: 'SET_DENY',
+  SET_ACCEPT: 'GDPR/SET_ACCEPT',
+  SET_DENY: 'GDPRSET_DENY',
+  QUESTION_CHANGED: 'GDPR/QUESTION_CHANGED'
 }
 
 export const ACTIONS_CART = {

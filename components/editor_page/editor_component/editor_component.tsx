@@ -333,14 +333,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                   className={`${styles.popupButtonsRow} ${styles.active
                     }`}
                 >
-                  {
-                    <CanvasButton
-                      onClick={() => setShowDeleteModal(true)}
-                      size={40}
-                      isDesktop={isDesktop}
-                    >
-                      <ArtTrashIcon size={23} color={'rgb(255,100,100)'} />
-                    </CanvasButton>}
                   <div className={styles.popupButtonsRowSubContainer}>
                     {canvasCallbacks && (
                       <CanvasButton

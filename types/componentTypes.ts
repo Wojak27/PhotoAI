@@ -40,7 +40,6 @@ export type EditorStateRefsType = {
 
 export type CanvasStateType = {
   isLoading: boolean
-  imageDropped: boolean
   windowRatio: number
   isMoving: boolean
   isMovingActive: boolean

@@ -90,7 +90,7 @@ const ForegroundMenu: FC<{}> = () => {
         }}
       >
         <ImageHolder
-          imageUrl={(value.options[value.selected] as DB_StyleObjectType).styleImage}
+          imageUrl={(value.options[value.selected] as DB_StyleObjectType).value}
           onClick={() => {
             event("style_clicked", {
               category: "Editor engagement",
@@ -101,9 +101,7 @@ const ForegroundMenu: FC<{}> = () => {
           }}
           selected={value.selected !== 'color'}
           title={
-            value.options[value.selected]?.value
-              ? value.options[value.selected].value
-              : 'none'
+            (value.options[value.selected] as DB_StyleObjectType).styleName || 'none'
           }
           currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
         />

@@ -1,17 +1,22 @@
-import { setAcceptGDPR, setDenyGDPR } from '@redux/reducers/GDPR.slice'
-import { Modal } from 'antd'
+import { GDPRQuestion, GDPRQuestionsObject, setAcceptGDPR, setDenyGDPR } from '@redux/reducers/GDPR.slice'
 import React, { FC, useEffect, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
-import { useAppSelector } from '@redux/store'
+import { useAppDispatch, useAppSelector } from '@redux/store'
+import { MaxWidth1000px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { ArtOutlineCheckCircle } from '@components/artsifai_design/artsifai_icons'
+import { ACTIONS_GDPR } from '@redux/actions'
+import Div from '@components/layout'
 
 const GDPRProvider = ({ children }: { children: any }) => {
   const hasAccepted = useAppSelector(state => state.gdpr.accepted)
   const [showModal, setShowModal] = useState<boolean>(false)
 
   const onAccept = () => {
-    setShowModal(false)
+    setTimeout(() => {
+      setShowModal(false)
+    }, 300)
     setAcceptGDPR()
   }
   const onDeny = () => {
@@ -22,7 +27,7 @@ const GDPRProvider = ({ children }: { children: any }) => {
   const router = useRouter()
 
   useEffect(() => {
-    if (!!hasAccepted) return
+    if (hasAccepted !== false) return
     if (router.pathname.includes("print")) return
     setTimeout(() => {
       setShowModal(true)
@@ -43,22 +48,86 @@ const GDPRComponent: FC<{
   onAccept: () => void
   show: boolean
 }> = ({ onDeny, onAccept, show }) => {
-  return (
-    <div className={`${styles.gdprContainer} ${show ? styles.active : ''}`}>
-      <span className={`${styles.gdprText}`}>
-        This site uses cookies to improve the user experience. By your continued use of this site you accept such use.
+  const [learnMorePressed, setLearnMorePressed] = useState<boolean>(false)
+  const dispatch = useAppDispatch()
+  const gdprQuestions: GDPRQuestionsObject = useAppSelector(state => state.gdpr.questions)
 
-      </span>
-      <div className={`${styles.gdprButtons}`}>
-        <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>Learn more</a>
-        <Button type="light" onClick={onAccept} fontSize={16} style={{
-          padding: "13px 22px",
-          fontWeight: "800",
-        }}>
-          Okay
-        </Button>
-      </div>
-    </div>
+  const [someChecked, setSomeChecked] = useState<boolean>(false)
+  const handleChecked = (id: number, value: boolean) => {
+
+    dispatch({
+      type: ACTIONS_GDPR.QUESTION_CHANGED,
+      payload: {
+        id: id,
+        newValue: !value
+      }
+    })
+  }
+
+  useEffect(() => {
+    let l = false;
+    const list = Object.values(gdprQuestions)
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].checked) {
+        l = true
+        break
+      }
+    }
+    setSomeChecked(l)
+
+  }, [gdprQuestions])
+
+  return (
+    <Div show={show} className={`${styles.gdprBackdrop} ${styles.bgactive}`}>
+      <div className={`${styles.gdprContainer} ${show ? styles.active : ''}`} >
+        <div className={styles.gdprShadow} />
+        <div className={styles.gdprShadow2} />
+        <div className={`relative h-full grid place-items-center ${styles.gdprContentContainer}`}>
+          <MaxWidth1000px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer}`} >
+            <div className={`${styles.gdprHeader}`} >
+              <div className={`${styles.gdprText}`} style={{ flex: "4", }}>
+                This site uses cookies to improve the user experience. By your continued use of this site you accept such use.
+
+              </div>
+              <div className={`${styles.gdprButtons}`} style={{ flex: "2" }}>
+                {
+                  !learnMorePressed &&
+                  <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>
+                    Learn more
+                  </a>
+                }
+                <Button type="light" onClick={onAccept} fontSize={16} style={{
+                  padding: "13px 22px",
+                  fontWeight: "800",
+                }}>
+                  {someChecked ? "Acceptera" : "Accept all"}
+                </Button>
+              </div>
+            </div>
+            <div style={{ fontSize: "18px", color: "white" }} className={`${styles.gdprTextContainer}`}>
+              {
+                gdprQuestions &&
+                Object.values<GDPRQuestion>(gdprQuestions).map((question) => {
+                  return (
+                    <span
+                      id={question.id.toString()}
+                      onClick={() => handleChecked(question.id, question.checked)}
+                      className='flex flex-row w-full justify-start' style={{ height: "50px", cursor: "pointer" }}>
+                      <ArtOutlineCheckCircle style={{ height: "30px", width: "10%" }} color={question.checked ? "green" : "white"} /> &nbsp;
+                      <span style={{ width: "70%" }}>
+                        {question.text}
+                      </span>
+                    </span>
+                  )
+                })
+              }
+            </div>
+
+
+          </MaxWidth1000px>
+        </div>
+      </div >
+    </Div> || <></>
   )
 }
 

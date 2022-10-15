@@ -2,11 +2,43 @@ import { ACTIONS_CART, ACTIONS_GDPR } from '../actions'
 import store from '@redux/store'
 import { AnyAction } from '@reduxjs/toolkit'
 
-export type GDPRType = {
-  accepted: boolean | undefined
+export type GDPRQuestionsObject = {
+  [key: number]: GDPRQuestion
 }
 
-const initialState: GDPRType = { accepted: undefined }
+export type GDPRQuestion = { id: number, checked: boolean, text: string }
+
+
+export type GDPRType = {
+  accepted: boolean
+  questions: GDPRQuestionsObject
+}
+
+const initialState: GDPRType = {
+  accepted: false,
+  questions: {
+    0: {
+      id: 0,
+      checked: false,
+      text: "Lorem ipsum, dolor sit amet consectetur adipisicing elit. Facilis, debitis."
+    },
+    1: {
+      id: 1,
+      checked: false,
+      text: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Unde nulla rem excepturi incidunt ratione qui?"
+    },
+    2: {
+      id: 2,
+      checked: false,
+      text: "Lorem ipsum, dolor sit amet consectetur adipisicing elit. Laborum, illum."
+    },
+    3: {
+      id: 3,
+      checked: false,
+      text: "Lorem ipsum, dolor sit amet consectetur adipisicing elit. Repellendus dolores veniam eos."
+    }
+  }
+}
 
 export default function gdprReducer(
   state = initialState,
@@ -23,6 +55,17 @@ export default function gdprReducer(
         ...state,
         accept: false
 
+      }
+    case ACTIONS_GDPR.QUESTION_CHANGED:
+      return {
+        ...state,
+        questions: {
+          ...state.questions,
+          [action.payload.id]: {
+            ...state.questions[action.payload.id],
+            checked: action.payload.newValue,
+          }
+        }
       }
     default:
       return state

@@ -12,7 +12,6 @@ const initialState: EditorReducerStateType = {
         },
         canvasState: {
             isLoading: false,
-            imageDropped: false,
             windowRatio: 1,
             isMoving: true,
             isMovingActive: true,

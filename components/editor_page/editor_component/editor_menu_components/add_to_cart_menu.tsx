@@ -29,18 +29,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  console.log('editorFirebaseState', activeProjectState)
-
-  const router = useRouter()
-
-  const editFinalInspiration = (item: any) => {
-    console.log('Going to edit inspiration:', item.data.inspirationID)
-    router
-      .push(ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID)
-      .then(() => { })
-  }
-
-  const dispatch = useAppDispatch()
 
   const inputChange = (file: any) => {
     // What happens when user uploads an image
@@ -65,7 +53,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     inputChange(e.target.files[0])
   }
 
-  const imageDropped: boolean = useAppSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
   const [dragEnter, setDragEnter] = useState<boolean>(false)
 
   const onDragEnter = () => setDragEnter(true)
@@ -96,47 +83,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             data-purchase-amount="4000"
           ></klarna-placement> 
       </Div> */}
-        {
-          !imageDropped &&
-          <div
-            className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
-            style={{
-              width: "100%",
-              backgroundColor: "#023047",
-              color: "white",
-              opacity: dragEnter ? "0.7" : "1",
-              cursor: "pointer",
-            }}
-            onDrop={onImageDrop}
-            onDragOver={onDragEnter}
-            onDragStart={onDragEnter}
-            onDragExit={onDragExit}
-            onDragLeave={onDragExit}
-          >
-            <input {...getInputProps()} />
-            <div
-              className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
-              style={{
-                height: "50px",
-                width: "100%",
-                backgroundColor: "#023047",
-                color: "white",
-                pointerEvents: "none"
-              }}
-              {...getRootProps()}
-            >
-              <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
-              {
-                dragEnter ?
-                  <span>
-                    Drop Here!
-                  </span> :
-                  <span>
-                    Drop YOUR image here!
-                  </span>}
-            </div>
-          </div>}
-        <div className={styles.textsContainer}>
+
+        <div className={`${styles.textsContainer} rounded-xl`}>
           {/* <span>{key}</span> */}
           <span
             style={{
@@ -176,8 +124,66 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               )}
           </Select>
         </div>
+        <div
+          className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
+          style={{
+            width: "100%",
+            backgroundColor: "#023047",
+            color: "white",
+            opacity: dragEnter ? "0.7" : "1",
+            cursor: "pointer",
+          }}
+          onDrop={onImageDrop}
+          onDragOver={onDragEnter}
+          onDragStart={onDragEnter}
+          onDragExit={onDragExit}
+          onDragLeave={onDragExit}
+        >
+          <input {...getInputProps()} />
+          <div
+            className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+            style={{
+              height: "50px",
+              width: "100%",
+              backgroundColor: "#023047",
+              color: "white",
+              pointerEvents: "none"
+            }}
+            {...getRootProps()}
+          >
+            <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+            {
+              dragEnter ?
+                <span>
+                  Drop Here!
+                </span> :
+                <span>
+                  Drop YOUR image here!
+                </span>}
+          </div>
+        </div>
+        <UserImagesMiniGallery />
       </>
     </ItemHolderVertical >
+  )
+}
+
+const UserImagesMiniGallery: FC<{ show?: boolean }> = ({ show }) => {
+  const list = [1, 2, 3, 4, 54, 56, 6, 6]
+  return (
+    <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden'>
+      <div className='w-full bg-yellow-100 h-full min-h-500px box-border border-dotted border-2 border-gray-50 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'>
+        {
+          list.map((item) => {
+            return (
+              <div className='bg-black m-2  box-border rounded-xl'>
+                s
+              </div>
+            )
+          })
+        }
+      </div>
+    </div>
   )
 }
 

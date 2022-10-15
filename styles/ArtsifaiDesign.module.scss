@@ -285,32 +285,61 @@
 }
 
 $gdpr-container-width: 100%;
-$gdpr-container-height: 120px;
-$gdpr-container-height-mobile: 150px;
+$gdpr-height-open-minimized: 200px;
+$gdpr-bottom-open: 0px;
+$gdpr-bottom-closed: -60vh;
+$gdpr-height-open-expanded: 60vh;
+$gdpr-container-height-mobile: 250px;
+
+.gdprBackdrop {
+  position: fixed;
+  height: 100vh;
+  width: 100vw;
+  background-color: transparent;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  content: '';
+  transition: background-color 0.5s linear;
+
+  &.bgactive {
+    background-color: rgb(0, 0, 0, 0.5);
+  }
+}
+
+@media screen and (max-width:768px) {
+
+  .gdprContainer:hover {
+    height: 80vh !important;
+  }
+
+}
 
 .gdprContainer {
   width: $gdpr-container-width;
-  height: $gdpr-container-height;
+  // height: $gdpr-container-height;
+  height: $gdpr-height-open-expanded;
+  position: relative;
   background-color: $artsifai-primary-color;
   display: flex;
   flex-wrap: wrap;
+  overflow: hidden;
   flex-direction: row;
   align-items: center;
   max-width: 100%;
   position: fixed;
-  padding: 10px;
-  padding-left: 50px;
-  padding-right: 50px;
-  bottom: -$gdpr-container-height;
-  z-index: 1000;
+  bottom: $gdpr-bottom-closed;
+  z-index: 1001;
   left: calc(50% - $gdpr-container-width/2);
-  transition: bottom 0.2s linear;
+  transition: height 0.5s linear !important;
   font-size: 12px !important;
+  height: $gdpr-height-open-minimized;
+
 
   .gdprText {
     color: white;
     display: flex;
-    height: 100%;
+    height: 200px;
     font-size: 16px;
     align-items: center;
     flex: 1;
@@ -319,25 +348,136 @@ $gdpr-container-height-mobile: 150px;
   .gdprButtons {
     flex: 1;
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: row;
     gap: 40px;
     width: 100%;
-    justify-content: flex-start;
+    justify-content: flex-end;
     align-items: center;
     font-size: 16px;
   }
 
-  &.active {
-    bottom: 0px;
+  .gdprHeader {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between !important;
+    align-items: center;
+    height: $gdpr-height-open-minimized;
+    width: 100%;
   }
+
+
+
+
+  @media screen and (max-width:768px) {
+    .gdprHeader {
+      flex-direction: column;
+    }
+
+    .gdprHeader {
+      height: 250px;
+    }
+
+    .gdprTextContainer {
+      height: 60vh;
+    }
+
+    .gdprButtons {
+      justify-content: center;
+    }
+
+    .gdprContainer:hover {
+      height: 100vh;
+    }
+
+  }
+
+  &.active {
+    bottom: $gdpr-bottom-open;
+  }
+
+  &:hover {
+    height: $gdpr-height-open-expanded;
+  }
+
+  .gdprTextContainer {
+    transition: height 0.5s linear;
+    display: flex;
+    flex-direction: column;
+    height: 40vh;
+    align-items: center;
+    justify-content: space-evenly;
+    position: relative;
+  }
+
+
+
+  $gdpr-absolute-container-height: 2*$gdpr-height-open-minimized;
+
+
+
+  .gdprContentContainer {
+    height: 100%;
+    position: relative;
+    width: 100%;
+  }
+
+
 }
+
+.hoverComponentContainer {
+  width: $gdpr-container-width !important;
+  padding-top: 20px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: 0;
+}
+
+// styleContainer={{ position: "absolute", bottom: "0", flexDirection: "column", display: "flex", justifyContent: "flex-end", paddingTop: "20px", height: "100%", overflow: "visible", paddingLeft: "50px", paddingRight: "50px" }}
+.hoverComponent {
+  height: 60vh;
+}
+
+
+
+.gdprShadow {
+  position: absolute;
+  width: 100vw;
+  height: 10vh;
+  bottom: -10vh;
+  margin: 0 !important;
+  box-shadow: 0px -29px 100px 0px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px -29px 100px 0px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px -29px 100px 0px rgba(0, 0, 0, 0.75);
+}
+
+.gdprShadow2 {
+  position: absolute;
+  width: 100vw;
+  height: 10vh;
+  top: -10vh;
+  margin: 0 !important;
+  box-shadow: 0px 29px 100px 0px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 0px 29px 100px 0px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 29px 100px 0px rgba(0, 0, 0, 0.75);
+}
+
+
 
 @media screen and (max-width:768px) {
   .gdprContainer {
-    flex-direction: column;
     height: $gdpr-container-height-mobile;
-    width: auto;
-    bottom: calc(-10px - $gdpr-container-height-mobile);
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .hoverComponent {
+    height: 80vh;
+    position: relative;
+    overflow: hidden;
   }
 }
 
