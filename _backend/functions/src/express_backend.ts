@@ -27,11 +27,11 @@ import {
 import {
   API_Cart_AddItemToCart,
   RestCreateOrder,
-  API_DeleteItem_From_CartObject,
   RestCreatePDFFromID,
   RestGetKlarnaIFrame,
   API_UpdateItemAmount_In_CartObject,
   API_Cart_GetCartItemsFromID,
+  API_Cart_RemoveItemFromCart,
 } from './REST/cart_api'
 import {
   RestSaveGalleryPageDraft,
@@ -161,12 +161,12 @@ app.post(
 
 // delete item from cart
 app.delete(
-  `${BACKEND_PATH.DELETE_CART_ITEM}/:uid`,
-  API_DeleteItem_From_CartObject
+  `${BACKEND_PATH.DELETE_CART_ITEM}/:cartID`,
+  API_Cart_RemoveItemFromCart
 )
 
 // Get items from cart
-app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:uid`, API_Cart_GetCartItemsFromID);
+app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:cartID`, API_Cart_GetCartItemsFromID);
 
 // app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 

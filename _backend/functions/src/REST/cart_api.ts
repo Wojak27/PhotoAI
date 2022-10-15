@@ -8,6 +8,9 @@ import {
   getCartItemsLengthFromID,
   getPriceAndItemsFromCartIDAndLocalization,
   getCartSnapshot,
+  getCartPriceFromID,
+  getCartItemsContainer,
+  createNewEmptyCart,
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin from 'firebase-admin';
@@ -17,22 +20,38 @@ import { v4 as uuidv4 } from 'uuid'
 import axios from 'axios'
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
+  CartItemsObjectType,
   CartStateType,
   DB_CartObjectType,
+  DB_CartState,
   ErrorType,
+  PriceType,
 } from '../constants/types'
 import { Request, Response } from 'express'
 
-export const API_Cart_AddItemToCart = async (req: Request, res: Response): Promise<Response<CartStateType | ErrorType>> => {
+/**
+ * Adds the item to the cart and returns the current state of the cart 
+ * with CartStateType type
+ * 
+ * If the item already exists, the endpoint returns the current cart state
+ * 
+ * If item does exists, but not the cart a new cartID gets generated and
+ * added to the request as CartStateType type
+ * 
+ * @param req 
+ * @param res 
+ * @returns 
+ */
+
+export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartStateType | ErrorType>) => {
   // TODO: write this function
-  const cartID: string = req.params.cartID
-  if (!cartID) return res.status(400).send({ error: "cartID not provided" })
+  const cartID: string = req.params.cartID || ""
   const db = admin.firestore()
   console.log('add_to_cart: ', cartID)
   const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
   if (!cartRef.exists) {
     // Create a new cart and add items if the cart does not exist
-    return API_Cart_CreateCart_And_AddItems(req, res)
+    return API_Cart_GetCartItemsFromID(req, res)
   }
   const items: DB_CartObjectType = await getCartItemsFromID(cartID) as DB_CartObjectType;
 
@@ -44,7 +63,7 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response): Promi
     if (!itemId) return res.status(500).send({ error: `No valid itemId: ${itemId}` })
     // TODO: fix the check
     if (items[itemId]) {
-      return res.status(200).send({ exists: true })
+      return res.status(200).send()
     }
     items[itemId] = {
       product_id: itemId,
@@ -56,7 +75,7 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response): Promi
     const dict = {
       ...cartRef.data(),
       items: items,
-      total: await getCartCountFromID(cartID),
+      total: await getCartCountFromID({ cartObject: items }),
       last_modified: Date.now(),
     }
     try {
@@ -87,8 +106,37 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response): Promi
  */
 
 export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response): Promise<Response<CartStateType>> => {
-  return res.status(200)
+  const cartID: string = req.params.cartID
+  console.log('delete cart item', cartID)
+  const cartRef: DocumentSnapshot = await getCartSnapshot(cartID)
+  if (!cartRef.exists) return res.status(500).send('Cart not found')
+  let tmp = cartRef.get('items')
+
+  var form = new formidable.IncomingForm()
+  let itemId
+  // TODO: Fix overwrite of items in firestore
+  return form.parse(req, async (err: any, fields: any, files: any) => {
+    itemId = fields.itemId
+    if (!itemId) return res.status(500).send(`product_id not provided`)
+    if (!tmp[itemId]) {
+      return res.status(200).send(`Item ${itemId} not found in cart`)
+    }
+    console.log('Deleted ', itemId, " from cart ", cartID)
+    delete tmp[itemId]
+
+    const dict = {
+      ...cartRef.data(),
+      items: tmp,
+      total: await getCartCountFromID({ cartObject: tmp }),
+      last_modified: Date.now(),
+    }
+
+    await cartRef.ref.set(dict)
+    return res.status(200).send({ items: tmp })
+  })
 }
+
+
 /**
  * Get current state of the cart in the Database and return it to frontend
  * 
@@ -96,38 +144,32 @@ export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response): 
  * @param req 
  * @param res 
  */
-export const API_Cart_GetCartItemsFromID = async (req: Request, res: Response): Promise<Response<CartStateType>> => {
 
-  return res.status(200)
-}
+export const API_Cart_GetCartItemsFromID = async (req: Request, res: Response<CartStateType | ErrorType>) => {
+  let cartID = req.query.cartID;
+  if (!cartID) {
+    cartID = uuidv4()
+  }
+  const cartRef = await getCartSnapshot(cartID.toString())
 
-export const API_Cart_CreateCart_And_AddItems = async (req: Request, res: Response): Promise<Response<CartStateType | ErrorType>> => {
-  const db = admin.firestore()
-  const uid = uuidv4()
-  console.log('create cart', uid)
-  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART).doc(uid)
-  var form = new formidable.IncomingForm()
-  let items
-  return form.parse(req, async (err: any, fields: any, files: any) => {
-    // console.log("items", JSON.parse(fields.items).sadsad);
-    if (!fields.item) {
-      return res.status(500).send({
-        error: "Item not send"
-      })
-    }
-    items = fields.item
-    console.log('fields', fields)
-    await cartRef.set({
-      id: uid,
-      items: items,
-      total: 1,
-      last_modified: Date.now(),
-    })
+  // Get the cart table in Firebase
+  // if cart document exists, return it
+  if (cartRef.exists) {
+    const db_cartObject: DB_CartState = cartRef.data() as DB_CartState
+    const cartCount: number | null = await getCartCountFromID({ cartObject: db_cartObject.items })
+    const totPrice: PriceType = await getCartPriceFromID(cartID.toString()) || {}
+    const cartItems: CartItemsObjectType = await getCartItemsContainer(db_cartObject.items) || 0
+
     return res.status(200).send({
-      id: uid,
-      items: items,
+      cartID: db_cartObject.cartID,
+      items: cartItems,
+      totPrice: totPrice,
+      count: cartCount
     })
-  })
+  }
+
+
+  return createNewEmptyCart()
 
 }
 
@@ -136,44 +178,6 @@ export const API_Cart_DeleteCart_From_ID = async (req: Request, res: Response): 
   console.log('delete cart', uid)
   await deleteCart(uid)
   return res.status(200).send({ message: "ok" })
-}
-
-export const API_DeleteItem_From_CartObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  const uid: string = req.params.uid
-  console.log('delete cart item', uid)
-  const cartRef: DocumentSnapshot = await getCartSnapshot(uid)
-  if (!cartRef.exists) return res.status(500).send('Cart not found')
-  let tmp = cartRef.get('items')
-  console.log('tmp:', tmp)
-
-  var form = new formidable.IncomingForm()
-  let itemId
-  // TODO: Fix overwrite of items in firestore
-  return form.parse(req, async (err: any, fields: any, files: any) => {
-    itemId = fields.itemId
-    if (!itemId) return res.status(500).send(`No valid itemId: ${itemId}`)
-    if (!tmp[itemId]) {
-      return res.status(200).send(`Item ${itemId} not found`)
-    }
-    console.log(Object.getOwnPropertyNames(tmp).length)
-    if (Object.getOwnPropertyNames(tmp).length < 2) {
-      await deleteCart(uid)
-      console.log('Deleted cart')
-      tmp = {}
-    }
-    console.log('itemId', itemId)
-    delete tmp[itemId]
-
-    const dict = {
-      ...cartRef.data(),
-      items: tmp,
-      total: Object.keys(tmp).length,
-      last_modified: Date.now(),
-    }
-
-    await cartRef.ref.set(dict)
-    return res.status(200).send({ items: tmp })
-  })
 }
 
 export const API_UpdateItemAmount_In_CartObject = async (

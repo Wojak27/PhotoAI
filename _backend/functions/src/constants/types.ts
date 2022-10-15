@@ -26,6 +26,11 @@ export type DB_CartItemType = {
   amount: number
 }
 
+export type DB_CartState = {
+  cartID: string
+  items: DB_CartObjectType
+}
+
 export type DB_CartObjectType = {
   [key: string]: DB_CartItemType
 }
@@ -331,10 +336,10 @@ export type CartItemsObjectType = {
 }
 
 export type CartStateType = {
-  count?: number
-  items?: CartItemsObjectType
-  cartID?: string
-  totPrice?: PriceType
+  cartID: string
+  items: CartItemsObjectType
+  count: number | null
+  totPrice: PriceType | null
 }
 
 export type RESPONSE_TYPE_PROJECT_ADDED = {
