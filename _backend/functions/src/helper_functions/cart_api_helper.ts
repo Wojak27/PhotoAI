@@ -1,4 +1,4 @@
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 import {
   CollectionReference,
   DocumentData,
@@ -8,7 +8,16 @@ import {
 } from "@google-cloud/firestore";
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import { BackgroundRemovalStyleType, CartItemContainerType, PriceType, DB_CartItemType, DB_CartObjectType, DB_ProjectStateType, FIREBASE_SIZE_MENU_TYPE, KlarnaItemsType } from "../constants/types";
+import {
+  BackgroundRemovalStyleType,
+  CartItemContainerType,
+  PriceType,
+  DB_CartItemType,
+  DB_CartObjectType,
+  DB_ProjectStateType,
+  FIREBASE_SIZE_MENU_TYPE,
+  KlarnaItemsType
+} from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
 import { sendReminderEmailToAddress } from "./send_email";
@@ -224,7 +233,7 @@ export const getCartItemsFromID = async (
   const promise = new Promise<DB_CartObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
-        .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID)
+        .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
       if (!snapshot.exists) {
         resolve(null)
         return

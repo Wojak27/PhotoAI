@@ -1,4 +1,4 @@
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import { renderPDFFromID } from "./inspirationCreation";
 import { Firestore } from "@google-cloud/firestore";

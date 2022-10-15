@@ -1,4 +1,4 @@
-const admin = require('firebase-admin')
+import admin from 'firebase-admin'
 import {
   FIRESTORE_COLLECTION,
   USER_FILES_BUCKET_NAME,
@@ -143,6 +143,7 @@ const deleteFilesFromStorage = async (): Promise<any> => {
   // TODO: Delete files from storage periodically every two months
   console.log('Deleting files from storage', USER_FILES_BUCKET_NAME)
   const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+  // @ts-ignore
   bucket.getFiles(async (err: Error, files: Array<any>) => {
     console.log('Files: ', files)
     if (!err) {

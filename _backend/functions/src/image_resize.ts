@@ -15,13 +15,13 @@
  */
 'use strict';
 
-const functions = require('firebase-functions');
-const mkdirp = require('mkdirp');
-const admin = require('firebase-admin');
+import functions from 'firebase-functions';
+import mkdirp from 'mkdirp';
+import admin from 'firebase-admin';
 const spawn = require('child-process-promise').spawn;
-const path = require('path');
-const os = require('os');
-const fs = require('fs');
+import path from 'path';
+import os from 'os';
+import fs from 'fs';
 
 // Max height and width of the thumbnail in pixels.
 const THUMB_MAX_HEIGHT = 500;

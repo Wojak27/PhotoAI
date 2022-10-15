@@ -9,7 +9,7 @@ import {
 } from "./pubsub";
 
 
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
   // Ensure the function has enough memory and time

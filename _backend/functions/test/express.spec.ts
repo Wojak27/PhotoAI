@@ -20,12 +20,12 @@
 
 // Chai is a commonly used library for creating unit test suites. It is easily extended with plugins.
 // import * as fs from 'fs';
-const chai = require('chai');
+import chai from 'chai';
 import { testBearer } from '../src/constants/testing';
 // const assert = chai.assert;
 import { BACKEND_PATH } from '../src/constants/routes_backend';
 
-const chaiHttp = require('chai-http');
+import chaiHttp from 'chai-http';
 
 chai.use(chaiHttp);
 var expect = chai.expect;
@@ -76,7 +76,7 @@ const test = require('firebase-functions-test')({
 // Now we can require index.js and save the exports inside a namespace called myFunctions.
 // const myFunctions = require('../lib/index.js'); // relative path to functions code
 
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 admin.initializeApp();
 
 import app from "../src/express_backend"

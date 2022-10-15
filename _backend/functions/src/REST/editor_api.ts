@@ -10,9 +10,10 @@ import {
   updateFinalInspiration,
   updateFirebaseProject,
 } from '../helper_functions/editor_api_helper'
-const admin = require('firebase-admin')
-const formidable = require('formidable-serverless')
-const { v4: uuidv4 } = require('uuid')
+import admin from 'firebase-admin'
+//@ts-ignore
+import formidable from 'formidable-serverless'
+import { v4 as uuidv4 } from 'uuid'
 import { Firestore } from '@google-cloud/firestore'
 import { deleteProjectFromID } from '../helper_functions/projects'
 import { Response, Request } from 'express'
@@ -86,13 +87,14 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     }
     console.log('Uploading file to bucket')
     //upload image
-    let up = await bucket
-      .upload(output, options)
-      .catch((error: any) => res.status(500).send(error))
-    await bucket.file(destination + projectID + '/' + filename).setMetadata({
-      temporaryHold: false,
-    })
-    editorState.style!.options.none.value = up[0].metadata.mediaLink
+    try {
+      let up = await bucket.upload(output, options)
+      await bucket.file(destination + projectID + '/' + filename).setMetadata({
+        temporaryHold: false,
+      })
+      editorState.style!.options.none.value = up[0].metadata.mediaLink
+    }
+    catch (error: any) { res.status(500).send(error) }
     const newEditorState = { ...editorState }
     const response = await updateFirebaseProject(projectID, newEditorState, db)
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
@@ -365,21 +367,26 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
       }
       console.log('Uploading file to bucket:', destination)
       //upload image
-      let up = await bucket
-        .upload(output, options)
-        .catch((error: any) => res.status(500).send(error))
-      await bucket.file(destination + styleID + '/' + filename).setMetadata({
-        temporaryHold: false,
-      })
-      await db
-        .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
-        .doc(styleID)
-        .set({
-          styleID: styleID,
-          styleName: styleName,
-          image: up[0].metadata.mediaLink,
+      try {
+        let up = await bucket.upload(output, options)
+        await bucket.file(destination + styleID + '/' + filename).setMetadata({
+          temporaryHold: false,
         })
-      return res.status(200).send({ resurl: up[0].metadata.mediaLink })
+        await db
+          .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+          .doc(styleID)
+          .set({
+            styleID: styleID,
+            styleName: styleName,
+            image: up[0].metadata.mediaLink,
+          })
+        return res.status(200).send({ resurl: up[0].metadata.mediaLink })
+
+      } catch (e: any) {
+        return res.status(500).send(e)
+      }
+
+
     }
     if (update) {
       await db

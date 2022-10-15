@@ -1,6 +1,6 @@
-const admin = require("firebase-admin");
-const fs = require("fs");
-const puppeteer = require("puppeteer");
+import admin from "firebase-admin";
+import fs from "fs";
+import puppeteer from "puppeteer";
 import { Firestore, QuerySnapshot } from "@google-cloud/firestore";
 
 
