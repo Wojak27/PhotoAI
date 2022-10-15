@@ -4,7 +4,6 @@ import { Select } from 'antd'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { useDispatch, useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
 import {
@@ -14,6 +13,7 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
 import { onDropdownSelectionChange, onHandleImageDrop } from '@redux/helper_functions/editor.helper';
+import { useAppSelector, useAppDispatch } from '@redux/store';
 
 const { Option } = Select
 
@@ -26,11 +26,10 @@ export type FrameTypesType = {
 const fileTypes = ["JPG", "PNG", "GIF"];
 
 const AddToCartMenu: FC<{}> = ({ }) => {
-  const key = 'dropdown'
-  const editorFirebaseState = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
+  const activeProjectState = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  console.log('editorFirebaseState', editorFirebaseState)
+  console.log('editorFirebaseState', activeProjectState)
 
   const router = useRouter()
 
@@ -40,16 +39,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       .push(ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID)
       .then(() => { })
   }
-  const inspirationRow = useSelector(
-    (state: any) => state.editor.editorState.inspirationsRow
-  )
 
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    dispatch(onHandleImageDrop(file))
+    onHandleImageDrop(file)
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -69,7 +65,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     inputChange(e.target.files[0])
   }
 
-  const imageDropped: boolean = useSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
+  const imageDropped: boolean = useAppSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
   const [dragEnter, setDragEnter] = useState<boolean>(false)
 
   const onDragEnter = () => setDragEnter(true)
@@ -155,21 +151,22 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }}
             bordered={false}
             value={
-              editorFirebaseState &&
-              editorFirebaseState[key] &&
-              editorFirebaseState[key].selected &&
-              editorFirebaseState[key]['options'][
-                editorFirebaseState[key].selected
+              activeProjectState &&
+              activeProjectState.dropdown &&
+              activeProjectState.dropdown.selected &&
+              activeProjectState.dropdown['options'][
+                activeProjectState.dropdown.selected
               ].text
             }
             onChange={(item: any) => {
-              onDropdownSelectionChange(key, item)
+              onDropdownSelectionChange("dropdown", item)
             }}
           >
-            {editorFirebaseState[key] &&
-              Object.keys(editorFirebaseState[key].options).map(
+            {activeProjectState?.dropdown &&
+              Object.keys(activeProjectState.dropdown.options).map(
                 (item: string, indexd: number) => {
-                  const value = editorFirebaseState[key].options[item]
+                  // @ts-ignore
+                  const value: any = activeProjectState?.dropdown.options[item].value
                   return (
                     <Option value={item} key={indexd}>
                       {value.text}

@@ -10,15 +10,12 @@ import useMediaQuery from '@hooks/mediaquery'
 import { useWindowSize } from '@hooks/useWindowSize'
 import useOutsideAlerter from '@hooks/useOutsideAlerter'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import { useSession } from '@providers/auth_provider'
 
 // React Icons
 
 
-import { useDispatch, useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
 
-import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import InputSearch from '@components/artsifai_design/text_input'
 import {
@@ -31,6 +28,7 @@ import {
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { canvasCallbacks, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface EditorProps {
   print?: boolean
@@ -41,16 +39,16 @@ const EditorComponent: React.FC<EditorProps> = ({
   editorPrintSettings,
   print,
 }) => {
-  const dispatch = useDispatch()
-  const isDrawerOpen = useSelector(
-    (state: any) => state.editor.pageState.isDrawerOpen
+  const dispatch = useAppDispatch()
+  const isDrawerOpen = useAppSelector(
+    state => state.editor.pageState.isDrawerOpen
   )
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
-  const isLoading = useSelector(
-    (state: any) => state.editor.pageState.isLoading
+  const isLoading = useAppSelector(
+    state => state.editor.editorState.canvasState.isLoading
   )
   const {
     canvasWidth,
@@ -60,8 +58,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     canvasAspectRatio,
     canvasUnit,
   }: CanvasUnits = useCanvasUniformSize(editorState, editorPrintSettings)
-  const isDesktop = useSelector(
-    (state: any) => state.editor.pageState.isDesktop
+  const isDesktop = useAppSelector(
+    state => state.editor.pageState.isDesktop
   )
 
   const { width, height } = useWindowSize()
@@ -278,7 +276,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   )
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
 
-  const isImageDropped: boolean = useSelector((state: RootReducerType) => state.editor.editorState.canvasState.imageDropped)
 
   return (
     <div
@@ -297,10 +294,15 @@ const EditorComponent: React.FC<EditorProps> = ({
         backgroundColor: 'transparent',
       }}
     >
-      <div className={`${styles.canvasContainer}`} style={{}}>
+      <div className={`${styles.canvasContainer}`} >
         <div
-          className={`${styles.canvas} ${print && styles.print} ${(print) && styles.active
+          className={`${styles.canvas} ${print ? styles.print : ""} ${(print) ? styles.active : ""
             }`}
+          style={{
+            height: canvasHeight,
+            width: canvasWidth
+          }}
+
         >
           <CanvasContainer editorPrintSettings={editorPrintSettings} />
         </div>
@@ -332,7 +334,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                     }`}
                 >
                   {
-                    isImageDropped &&
                     <CanvasButton
                       onClick={() => setShowDeleteModal(true)}
                       size={40}

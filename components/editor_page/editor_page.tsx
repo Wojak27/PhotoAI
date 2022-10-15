@@ -4,7 +4,6 @@ import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'
-import { useDispatch, useSelector } from 'react-redux'
 import _ from 'lodash'
 
 // Local imports
@@ -27,14 +26,15 @@ import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
 import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE } from '@backend_types'
-import { ACTIONS_EDITOR } from '@redux/actions'
+import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'
 import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
-import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
+import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading, onReturnEditorInitAction } from '@redux/helper_functions/editor.helper'
+import { useAppSelector, useAppDispatch } from '@redux/store'
 
 export default function EditorPage({
-  backgroundEditorTemplate: firebaseInitialState,
+  backgroundEditorTemplate,
   projectOrInspirationID,
-  translations: messages,
+  translations,
   mode,
 }: EditorProps) {
   const {
@@ -44,15 +44,18 @@ export default function EditorPage({
     reset,
   } = useForm()
 
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
+  )
+  const pageState: EditorPageStateType = useAppSelector(
+    state => state.editor.pageState
   )
   const activeEditorState = editorState.ACTIVE_EDITOR_STATE
   const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
     activeEditorState?.style
   const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
     activeEditorState?.background
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
@@ -63,16 +66,16 @@ export default function EditorPage({
   const router = useRouter()
 
   const initEditor = async ({ downloadOriginalImage }: { downloadOriginalImage: boolean }) => {
-    const inspirationOrEmptyProjectState = firebaseInitialState
+    const inspirationOrEmptyProjectState = backgroundEditorTemplate
     initEditorSettings(
       projectOrInspirationID,
-      firebaseInitialState,
+      backgroundEditorTemplate,
       inspirationOrEmptyProjectState,
     )
   }
 
   useEffect(() => {
-    const action: EditorInitAction = onReturnEditorEditorAction({
+    const action: EditorInitAction = onReturnEditorInitAction({
       mode: mode,
       projectOrInspirationID: projectOrInspirationID,
       session: session
@@ -91,7 +94,7 @@ export default function EditorPage({
           }
           console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
           dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-          dispatch(onHandle_Merge_EditorStates(activeEditorState, firebaseInitialState))
+          // onHandle_Merge_EditorStates(activeEditorState, backgroundEditorTemplate)
           return
         }
       case "bg_load":
@@ -130,6 +133,7 @@ export default function EditorPage({
   }, [canvasProperties.canvasAspectRatio])
 
   useEffect(() => {
+    if (isDesktop === pageState.isDesktop) return
     dispatch({ type: ACTIONS_EDITOR.SET_IS_DESKTOP, payload: isDesktop })
   }, [isDesktop])
 
@@ -293,7 +297,3 @@ export default function EditorPage({
     </RefProvider>
   )
 }
-function onReturnEditorEditorAction(arg0: { mode: import("@/types/componentTypes").EditorMode; projectOrInspirationID: string | boolean; session: import("@firebase/auth").User | null | undefined }): EditorInitAction {
-  throw new Error('Function not implemented.')
-}
-

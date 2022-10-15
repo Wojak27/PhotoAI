@@ -11,12 +11,12 @@ const initialState: EditorReducerStateType = {
             }
         },
         canvasState: {
-            isLoading: true,
+            isLoading: false,
             imageDropped: false,
             windowRatio: 1,
             isMoving: true,
             isMovingActive: true,
-            isResizing: false,
+            isResizing: true,
             canvasProperties: undefined,
         },
         ACTIVE_EDITOR_STATE: null,

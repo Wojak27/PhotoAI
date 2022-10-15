@@ -14,9 +14,9 @@ import AddToCartMenu from './add_to_cart_menu'
 import AdjustmentsMenu from './adjustments_menu'
 import BorderMenu from './border_menu'
 import { PriceType, LocalizationReducerType } from '@backend_types'
-import { useSelector } from 'react-redux'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
+import { useAppSelector } from '@redux/store'
 
 const { Option } = Select
 
@@ -244,7 +244,7 @@ export const ImageHolder: FC<{
 }) => {
     // console.log('color', color, 'selected', selected)
     // console.log("Style price: ", currencies)
-    const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
+    const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
     return (
       <div
         style={{

@@ -7,7 +7,7 @@ import { createMigrate, persistReducer } from 'redux-persist';
 import cartReducer from './cart.slice'
 import gdprReducer, { GDPRType } from './GDPR.slice';
 import localizationReducer from './localization.slice';
-import { CartStateType, LocalizationReducerType } from '@backend_types';
+import { CartReduxStateType, LocalizationReducerType } from '@backend_types';
 import { migrations } from './migrations';
 import { EditorReducerStateType, InspirationsType } from '@redux/actions';
 
@@ -56,7 +56,7 @@ export default persistReducer(rootPersistConfig, rootReducer)
 
 export type RootReducerType = {
   // Define a top-level state field named `todos`, handled by `todosReducer`
-  cart: CartStateType,
+  cart: CartReduxStateType,
   inspirations: InspirationsType,
   editor: EditorReducerStateType,
   localization: LocalizationReducerType,

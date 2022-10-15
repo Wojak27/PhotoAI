@@ -10,7 +10,6 @@ import EditorPage from '@components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
-import { useDispatch } from 'react-redux'
 import { useEffect } from 'react'
 import {
   BackgroundRemovalStyleType,
@@ -19,11 +18,12 @@ import {
 } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { useAppDispatch } from '@redux/store'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
   const session = useSession()
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   useEffect(() => {
     if (session) {
       dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })

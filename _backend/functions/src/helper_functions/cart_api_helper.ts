@@ -12,12 +12,13 @@ import {
   BackgroundRemovalStyleType,
   PriceType,
   DB_CartItemType,
-  DB_CartObjectType,
+  DB_CartItemsObjectType,
   DB_ProjectStateType,
   FIREBASE_SIZE_MENU_TYPE,
   KlarnaItemsType,
-  CartStateType,
-  CartItemsObjectType
+  CartReduxStateType,
+  CartItemsObjectType,
+  DB_CartState
 } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { deleteProjectFromID } from "./projects";
@@ -72,7 +73,7 @@ export const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Pro
 }
 
 
-export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartObjectType }): Promise<number | null> => {
+export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {
   if (!cartID && !cartObject) return null
   let cartState: DB_CartItemType[];
   if (cartObject) {
@@ -126,13 +127,14 @@ export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEdi
 }
 
 
-export const createNewEmptyCart = (): CartStateType => {
+export const createNewEmptyCart = (): CartReduxStateType => {
   const id = uuidv4()
   return {
     cartID: id,
     items: {},
     totPrice: {},
-    count: 0
+    count: 0,
+    last_modified: Date.now()
   }
 }
 
@@ -154,6 +156,20 @@ export const getCartImageThumbnailSnapshot = async (uid: string): Promise<Docume
   const db: Firestore = admin.firestore();
   const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS).doc(uid).get();
   return Promise.resolve(thumbRef);
+}
+
+export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState): Promise<CartReduxStateType> => {
+  const cartCount: number | null = await getCartCountFromID({ cartObject: dbCartState.items })
+  const totPrice: PriceType = await getCartPriceFromID(dbCartState.cartID) || {}
+  const cartItems: CartItemsObjectType = await getCartItemsContainer(dbCartState.items) || 0
+  const cartState: CartReduxStateType = {
+    cartID: dbCartState.cartID,
+    items: cartItems,
+    totPrice: totPrice,
+    count: cartCount,
+    last_modified: Date.now()
+  }
+  return cartState
 }
 
 export const getPriceAndItemsFromCartIDAndLocalization = async (
@@ -242,9 +258,9 @@ export const getCartItemsLengthFromID = async (
 
 export const getCartItemsFromID = async (
   cartID: string,
-): Promise<DB_CartObjectType> => {
+): Promise<DB_CartItemsObjectType> => {
   const db = admin.firestore()
-  const promise = new Promise<DB_CartObjectType>(
+  const promise = new Promise<DB_CartItemsObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
         .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
@@ -257,7 +273,7 @@ export const getCartItemsFromID = async (
         resolve(null)
         return
       };
-      const cartState: DB_CartObjectType = data.items
+      const cartState: DB_CartItemsObjectType = data.items
       return resolve(cartState)
       return resolve(cartState)
     }
@@ -265,7 +281,7 @@ export const getCartItemsFromID = async (
   return promise
 }
 
-export const getCartItemsContainer = async (it: DB_CartObjectType): Promise<CartItemsObjectType> => {
+export const getCartItemsContainer = async (it: DB_CartItemsObjectType): Promise<CartItemsObjectType> => {
   const items = Object.values(it) as DB_CartItemType[]
 
   const return_items: CartItemsObjectType = {}

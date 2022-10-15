@@ -1,4 +1,3 @@
-import { useDispatch, useSelector } from 'react-redux'
 import { FC, useState, useEffect } from 'react'
 import { EditorStateType } from '@/types/componentTypes'
 import style from '@styles/Editor.module.scss'
@@ -28,6 +27,8 @@ import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
 import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.helper'
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { useAppDispatch, useAppSelector } from '@redux/store'
+import { DB_ProjectStateType } from '@backend_types'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -35,7 +36,7 @@ export const AddToCartModal: FC<{
   projectID?: string
 }> = ({ showAddToCartModal, thumbnailURL, projectID }) => {
 
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   useEffect(() => {
     if (showAddToCartModal) {
@@ -215,10 +216,11 @@ type FormValues = {
 export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   showEmailReminderModal,
 }) => {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
-  const editorState: EditorStateType = useSelector((state: RootReducerType) => state.editor.editorState)
-  const currentProjectID: string | undefined = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.projectID)
+  const editorState: EditorStateType = useAppSelector((state: RootReducerType) => state.editor.editorState)
+  const activeProjectState: DB_ProjectStateType | null = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const activeProjectID: string = activeProjectState?.projectID || activeProjectState?.inspirationID!
   const aspectRatio: number = editorState.canvasState.canvasProperties?.canvasAspectRatio || 1
   const [isLoading, setLoading] = useState<boolean>(false)
 
@@ -249,10 +251,10 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     console.log(data)
     onAdd_CurrentProject_ToCart()
     const formData = new FormData()
-    if (currentProjectID) {
+    if (activeProjectID) {
       // Already a user project, just save
       formData.append("authorEmail", data.email)
-      formData.append("projectID", currentProjectID)
+      formData.append("projectID", activeProjectID)
       axios_retry.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
         onSaveSuccess()
       }).catch((error: any) => {
@@ -262,8 +264,8 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Still an inspiration (user did not drop an image)
       // Clone the inspiration into a project and update the settings
       const formData = new FormData()
-      formData.append("editorSettings", editorState.ACTIVE_EDITOR_STATE as Blob)
-      axios_retry.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + currentProjectID, formData).then((res: any) => {
+      formData.append("editorSettings", JSON.stringify(editorState.ACTIVE_EDITOR_STATE))
+      axios_retry.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + activeProjectID, formData).then((res: any) => {
         onSaveSuccess();
       }).catch((error: any) => {
         onSaveFail(error)
@@ -363,9 +365,9 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
 export const ShareModal: FC<{ showShareModal: boolean }> = ({
   showShareModal,
 }) => {
-  const dispatch = useDispatch()
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const dispatch = useAppDispatch()
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
   const currentProjectID = editorState.ACTIVE_EDITOR_STATE?.projectID
   const firebaseState = editorState.ACTIVE_EDITOR_STATE

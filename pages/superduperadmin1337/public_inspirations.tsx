@@ -3,24 +3,24 @@ import { Button } from '@components/artsifai_design/buttons'
 import GallerySection from '@components/gallery_section'
 import { makeGalleryPublic, saveGalleryDraft } from '@redux/reducers/admin/inspirations.slice'
 import style from "@styles/Gallery.module.scss"
-import { useDispatch, useSelector } from 'react-redux'
 import { v4 as uuidv4 } from 'uuid';
 import { Tabs } from 'antd';
 import { useEffect } from 'react'
 import { AuthHooksType, useFirestoreHooks } from '@providers/auth_provider'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 const { TabPane } = Tabs
 
 function public_inspirations() {
-  const subGalleries = useSelector(
-    (state: any) => state.inspirations.templateGallery
+  const subGalleries = useAppSelector(
+    state => state.inspirations.templateGallery
   )
-  const subGalleriesFinal = useSelector(
-    (state: any) => state.inspirations.finalGallery
+  const subGalleriesFinal = useAppSelector(
+    state => state.inspirations.finalGallery
   )
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const firebase: AuthHooksType = useFirestoreHooks()
 
   useEffect(() => {

@@ -6,7 +6,7 @@ import axios from 'axios'
 import { useModalHooks } from '@providers/modal_provider'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '@redux/store'
 // import { getSession } from 'next-auth/react'
 
 function Index(): JSX.Element {
@@ -35,7 +35,7 @@ function Index(): JSX.Element {
     console.log('token:', headers)
     axios.get(ADMIN_BACKEND_PATH.HELLO_WORLD, headers)
   }
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
 
   const testModal = () => {

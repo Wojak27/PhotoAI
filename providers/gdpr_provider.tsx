@@ -1,14 +1,13 @@
 import { setAcceptGDPR, setDenyGDPR } from '@redux/reducers/GDPR.slice'
 import { Modal } from 'antd'
 import React, { FC, useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from '@components/artsifai_design'
-import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { useAppSelector } from '@redux/store'
 
 const GDPRProvider = ({ children }: { children: any }) => {
-  const hasAccepted = useSelector((state: any) => state.gdpr.accept)
+  const hasAccepted = useAppSelector(state => state.gdpr.accepted)
   const [showModal, setShowModal] = useState<boolean>(false)
 
   const onAccept = () => {

@@ -24,13 +24,11 @@ import {
 } from '@redux/reducers/admin/inspirations.slice'
 import { ListBody } from '@components/editor_page/editor_component/properties_component'
 import { EditorMenuGenerator } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
-import { useSelector } from 'react-redux'
 import { Button as ArtButton } from '@artsifai/buttons'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import {
   ArtEditIcon,
   ArtPlusIcon,
-  ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
 import {
@@ -41,6 +39,7 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { toaster } from '@functions/functions'
 import { onGetOriginalImageFromURL } from '@redux/helper_functions/editor.helper'
+import { useAppSelector } from '@redux/store'
 const { Option } = Select
 
 const { Step } = Steps
@@ -551,8 +550,8 @@ function style_list() {
   const firestoreHooks: AuthHooksType = useFirestoreHooks()
   const [items, setItems] = useState<any[]>([])
   const [currentRow, setCurrentRow] = useState<number>(0)
-  const editorFirebaseState: any = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
+  const editorFirebaseState: any = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
 
   const getItems = async (): Promise<any> => {
@@ -608,7 +607,7 @@ function style_list() {
     saveStyleToFirebase(styleObject, true)
   }
 
-  const localization: LocalizationReducerType = useSelector(
+  const localization: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
   return (

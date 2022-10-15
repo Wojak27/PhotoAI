@@ -6,17 +6,16 @@ import styles from '@styles/Editor.module.scss'
 import { Button } from '@artsifai'
 import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
-import { useSelector } from 'react-redux'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
+import { useAppSelector } from '@redux/store'
 
 const { Option } = Select
 
 const BorderMenu: FC<{}> = () => {
-  const key = 'position'
-  const firebaseState = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
+  const activeEditorState = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  const value = firebaseState[key]
+  const value = activeEditorState?.position.options.borderSize
   if (!value) return null
 
   const getRowName = function (row_id: string) {
@@ -30,7 +29,7 @@ const BorderMenu: FC<{}> = () => {
   return (
     <ItemHolderVertical>
       <>
-        {Object.entries(value.options).map(
+        {Object.entries(value.buttons).map(
           ([keyv, valuev]: any, indexc: number) => {
             if (keyv !== 'borderSize') {
               return
@@ -38,7 +37,7 @@ const BorderMenu: FC<{}> = () => {
             return (
               <div className={styles.textsContainer} key={indexc}>
                 <span>{getRowName(keyv)}</span>
-                {value.options[keyv]['buttons'] ? (
+                {valuev ? (
                   <div
                     style={{
                       display: 'flex',
@@ -47,7 +46,7 @@ const BorderMenu: FC<{}> = () => {
                       justifyContent: 'space-between',
                     }}
                   >
-                    {Object.values(value.options[keyv].buttons)
+                    {Object.values(valuev)
                       .sort((a: any, b: any) => a.value - b.value)
                       .map((button: any, buttonIndex: number) => {
                         return (
@@ -56,7 +55,7 @@ const BorderMenu: FC<{}> = () => {
                             style={{
                               fontFamily: 'AlbertSans',
                               color:
-                                firebaseState[key]?.options[keyv].value ===
+                                activeEditorState.position?.options.borderSize.value ===
                                   button.value
                                   ? 'white'
                                   : styles.primaryColor,
@@ -67,14 +66,14 @@ const BorderMenu: FC<{}> = () => {
                               textAlign: 'center',
                             }}
                             onClick={() => {
-                              onSet_Current_Local_EditorState(key, {
+                              onSet_Current_Local_EditorState("position", {
                                 option1: keyv,
                                 data: button.value,
                                 value: true,
                               })
                             }}
                             active={
-                              firebaseState[key]?.options[keyv].value ===
+                              activeEditorState?.position.options.borderSize.value ===
                               button.value
                             }
                           >
@@ -87,7 +86,7 @@ const BorderMenu: FC<{}> = () => {
                   <Slider
                     defaultValue={valuev.value}
                     onChange={(e: any) => {
-                      onSet_Current_Local_EditorState(key, {
+                      onSet_Current_Local_EditorState("position", {
                         option1: keyv,
                         data: e,
                         value: true,

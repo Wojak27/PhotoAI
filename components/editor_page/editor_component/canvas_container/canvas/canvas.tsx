@@ -1,139 +1,87 @@
-import { FC, RefObject, useEffect, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import "external-svg-loader";
 
 // Local imports
 import {
   CanvasStateType,
   CanvasUnits,
-  DrawingStateType,
   EditorStateType,
 } from '@/types/componentTypes'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
-import css from '@styles/Canvas.module.scss'
 import cssText from '@styles/TheBird.module.scss'
-import { useSelector } from 'react-redux'
 import { useRefs } from '@providers/ref_provider'
-import { RootReducerType } from '@redux/reducers/RootReducer';
-import { EditorPageStateType } from '@redux/actions';
 import { canvasCallbacks } from '@redux/helper_functions/editor.helper';
+import { useAppSelector } from '@redux/store';
 
 const Canvas: FC<{}> = ({ }) => {
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
-  const canvasState: CanvasStateType = useSelector(
-    (state: any) => state.editor.editorState.canvasState
+  const canvasState: CanvasStateType = useAppSelector(
+    state => state.editor.editorState.canvasState
   )
-  const drawingState: DrawingStateType = useSelector(
-    (state: any) => state.editor.editorState.drawingState
-  )
-  const pageState: EditorPageStateType = useSelector(
-    (state: any) => state.editor.pageState
-  )
-  const editorPrintSettings = useSelector(
-    (state: any) => state.editor.editorPrintSettings
+
+  const editorPrintSettings = useAppSelector(
+    state => state.editor.editorPrintSettings
   )
   const { canvasRef, imageRef, imageContainerRef } = useRefs()
-  const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
+  const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(editorState, editorPrintSettings)
-  const firebaseSettings = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
-  if (!firebaseSettings) {
-    return <></>
-  }
+  const activeProjectState = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
+
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    firebaseSettings?.ranges
-      ?.options?.textSize?.value / 10 || DEFAULT_FONT_SIZE
-  const backgroundColor = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
+    (activeProjectState?.texts
+      ?.options?.textSize?.value || 10) / 10 || DEFAULT_FONT_SIZE
+  const backgroundColor = activeProjectState
     ?.background?.options?.color?.value
-  const foregroundColor = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
+  const foregroundColor = activeProjectState
     ?.style?.options?.color?.value
-  const textColor = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.colors?.options?.text?.color
-  const sentenceText = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.texts?.options?.overlay?.text
-  const sentenceTextColor = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.texts?.options?.overlay?.color
-  const sentenceTextIsActive = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.texts?.options?.overlay?.is_active
-  const titleText = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.texts?.options?.title
-  const descriptionText = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.texts?.options?.description
-  const borderSize = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.position?.options?.borderSize?.value
-  const backgroundImage = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.background?.options[
-    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background
-      ?.selected
-  ]
+  const textColor = activeProjectState?.texts.options.textColor
+  const sentenceText = activeProjectState?.texts?.options?.overlay?.text
+  const sentenceTextColor = activeProjectState?.texts?.options?.overlay?.color
+  const sentenceTextIsActive = activeProjectState?.texts?.options?.overlay?.is_active
+  const titleText = activeProjectState?.texts?.options?.title
+  const descriptionText = activeProjectState?.texts?.options?.description
+  const borderSize = activeProjectState?.position?.options?.borderSize?.value
+  const backgroundImage = activeProjectState?.background?.options.deeplab?.value
 
-  const isBackgroundOriginalImageSelected = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background?.selected === "original"
-  const isBackgroundColorSelected = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).background?.selected === "color"
-  const selectedStyleURL = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).style?.options[
-    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).style
-      ?.selected
+  const isBackgroundOriginalImageSelected = activeProjectState?.background?.selected === "original"
+  const isBackgroundColorSelected = activeProjectState?.background?.selected === "color"
+  const selectedStyleURL = activeProjectState?.style?.options[
+    activeProjectState?.style
+      ?.selected || 0
   ]?.value
-  const originalImageURL = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).style?.options[
+  const originalImageURL = activeProjectState?.style?.options[
     "none"
   ]?.value
-  const selectedStyle = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).style?.selected
+  const selectedStyle = activeProjectState?.style?.selected
 
-  const valueScale = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).imagePos?.options?.scale?.value
-  const rotate = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
-    .position?.options?.rotate?.value
-  const svgOutline = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).background?.options
+  const valueScale = activeProjectState?.imagePos?.options?.scale?.value
+  const rotate = activeProjectState?.position?.options?.rotate?.value
+  const svgOutline = activeProjectState?.background?.options
     ?.svgurl?.value
-  const selectedBackgroundRemoval = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).segmentation?.options[(
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).segmentation?.selected] !== "none"
-  const svgActive = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).background?.options
+  const selectedBackgroundRemoval = activeProjectState?.background?.options?.deeplab?.active
+  const svgActive = activeProjectState?.background?.options
     ?.svgurl?.active
-  const originalColors = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).style?.checkbox?.value
-  const fontFamily = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  ).texts?.options[
+  const originalColors = activeProjectState?.style?.checkbox?.value
+  const fontFamily = activeProjectState?.texts?.options[
     "fontfamily"
   ]?.options[
-    (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings).texts?.options?.fontfamily?.selected
+    activeProjectState?.texts?.options?.fontfamily?.selected || 0
   ].value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
 
-  const getImageforID = (): any => {
+  const getImageforID = (): string => {
     if (selectedStyle === "color") {
-      return backgroundImage
+      return backgroundImage!
     }
-    if (selectedStyle === 'none') return selectedStyleURL
+    if (selectedStyle === 'none') return selectedStyleURL!
     if (selectedStyleURL && !originalColors) return selectedStyleURL
     if (selectedStyleURL && originalColors) {
       return (
@@ -142,6 +90,7 @@ const Canvas: FC<{}> = ({ }) => {
         selectedStyleURL.split('.')[1]
       )
     }
+    return selectedStyleURL!
   }
   const [isImageLoaded, setIsImageLoaded] = useState<boolean>(false)
 
@@ -172,22 +121,22 @@ const Canvas: FC<{}> = ({ }) => {
       const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
       const containerAspectRatio = imgContainerWidth / imgContainerHeight
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
-      if (typeof (scale) === "number" && canvasCallbacks?.onImageResize) {
+      if (typeof (scale) === "number" && canvasCallbacks.onImageResize) {
         canvasCallbacks.onImageResize(scale)
-        // setIsLoading(false)
       }
     }
   }
 
   useEffect(() => {
     onImgLoad()
-  }, [canvasAspectRatio, titleText.required, descriptionText.required])
+  }, [canvasAspectRatio,
+    titleText?.required, descriptionText?.required
+  ])
 
 
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
-  const isInspirationTemplate = useSelector((state: RootReducerType) => state.editor.pageState.mode) === EDITOR_MODES.INSPIRATION_TEMPLATE
 
   const noBorder = (borderSize: number) => {
     switch (borderSize) {
@@ -203,189 +152,173 @@ const Canvas: FC<{}> = ({ }) => {
   return (
     <span
       style={{
-        width: '100%',
-        height: '100%',
+        zIndex: "1",
         position: 'relative',
         display: 'grid',
         placeItems: 'center',
+        height: canvasHeight,
+        width: canvasWidth,
       }}
       ref={canvasRef}
     >
-      {pageState.mode === EDITOR_MODES.EDITOR ||
-        EDITOR_MODES.INSPIRATION_CREATOR ||
-        EDITOR_MODES.INSPIRATION_CREATOR ? (
-        <div
-          className={cssText.container}
+      <div
+        className={cssText.container}
+        style={{
+        }}
+      >
+        <div className={cssText.container}
           style={{
+            display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
+            justifyContent: "center",
+            flex: "18"
           }}
         >
-          <div className={cssText.container}
+          <div
+            className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
+              } ${canvasState.isResizing && cssText.isResizing}`}
             style={{
-              display: noBorder(borderSize) ? 'block' : 'flex',
-              justifyContent: "center",
-              flex: "18"
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
+              overflow: 'hidden',
+              borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
+              width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
+              height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
+              backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
+              backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundSize: 'cover',
+              backgroundPosition: "center center",
+              maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
+              WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              WebkitMaskSize: "100%",
+              WebkitMaskPosition: "center",
+              maskPosition: "center"
             }}
           >
-            <div
-              className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
-                } ${canvasState.isResizing && cssText.isResizing} ${drawingState.isDrawingActive && cssText.isDrawing
-                }`}
-              style={{
-                border: `${(!noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? 2 * canvasUnit : borderSize === 9 ? 4 * canvasUnit : borderSize * canvasUnit : 0}px solid ${'black'}`,
-                overflow: 'hidden',
-                borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
-                width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
-                height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
-                backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
-                backgroundImage: backgroundImage ? `url(${backgroundImage.value})` : "none",
-                backgroundSize: 'cover',
-                backgroundPosition: "center center",
-                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
-                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
-                maskRepeat: "no-repeat",
-                WebkitMaskRepeat: "no-repeat",
-                WebkitMaskSize: "100%",
-                WebkitMaskPosition: "center",
-                maskPosition: "center"
-              }}
-            >
-              {
-                selectedBackgroundRemoval &&
+            {
+              selectedBackgroundRemoval &&
+              <div
+                className={cssText.contentBg}
+                style={{
+                  fontSize: `${fontSize * canvasUnit}px`,
+                  backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
+                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: 'contain',
+                  backgroundPosition: "center center",
+                  color: textColor,
+                  cursor: editorState.canvasState.isMovingActive
+                    ? editorState.canvasState.isMoving
+                      ? 'grabbing'
+                      : 'grab'
+                    : 'default',
+                  touchAction: 'none',
+                  left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.left,
+                  top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.top,
+                  transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+                }}>
+                {svgOutline && svgActive &&
+                  <svg
+                    data-src={svgOutline}
+                    width="100%"
+                    height="100%"
+                  >
+                  </svg>}
+              </div>
+            }
+            <CanvasLayer>
+              <div style={{
+                position: "relative", width: "100%", height: "100%",
+
+              }}>
+                <img
+                  src={getImageforID()}
+                  alt="image canvas"
+                  className={cssText.img}
+                  onLoadedData={() => onImgLoad(true)}
+                  ref={imageRef}
+                  style={{
+                    display: selectedStyle === "color" ? "none" : "block",
+                  }}
+                />
                 <div
-                  className={cssText.contentBg}
+                  className={cssText.content}
                   style={{
                     fontSize: `${fontSize * canvasUnit}px`,
-                    backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                    backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
-                    backgroundRepeat: "no-repeat",
-                    backgroundSize: 'contain',
-                    backgroundPosition: "center center",
-                    color: textColor,
-                    cursor: editorState.canvasState.isMovingActive
-                      ? editorState.canvasState.isMoving
-                        ? 'grabbing'
-                        : 'grab'
-                      : 'default',
-                    touchAction: 'none',
-                    left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
-                      .imagePos.options.position.left,
-                    top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
-                      .imagePos.options.position.top,
-                    transform: `scale(${valueScale}) rotate(${rotate}deg)`,
-                  }}>
-                  {svgOutline && svgActive &&
-                    <svg
-                      data-src={svgOutline}
-                      width="100%"
-                      height="100%"
-                    >
-                    </svg>}
+                    width: "100%",
+                    height: "100%",
+                    backgroundColor: foregroundColor,
+                    color: sentenceTextColor,
+                    fontFamily: fontFamily,
+                    zIndex: 11,
+                    display: selectedStyle === "color" ? "block" : "none",
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                  }}
+                >
+                  {sentenceTextIsActive && sentenceText?.repeat(
+                    sentenceText.length !== 0
+                      ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
+                        sentenceText.length) *
+                      repeatTimes
+                      : 1
+                  )}
                 </div>
-              }
-              <CanvasLayer>
-                <div style={{
-                  position: "relative", width: "100%", height: "100%",
+              </div>
+            </CanvasLayer>
 
-                }}>
-                  <img
-                    src={getImageforID()}
-                    alt="image canvas"
-                    className={cssText.img}
-                    onLoad={() => onImgLoad(true)}
-                    ref={imageRef}
-                    style={{
-                      display: selectedStyle === "color" ? "none" : "block",
-                    }}
-                  />
-                  <div
-                    className={cssText.content}
-                    style={{
-                      fontSize: `${fontSize * canvasUnit}px`,
-                      width: "100%",
-                      height: "100%",
-                      backgroundColor: foregroundColor,
-                      color: sentenceTextColor,
-                      fontFamily: fontFamily,
-                      zIndex: 11,
-                      display: selectedStyle === "color" ? "block" : "none",
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                    }}
-                  >
-                    {sentenceTextIsActive && sentenceText.repeat(
-                      sentenceText.length !== 0
-                        ? (((DEFAULT_FONT_SIZE / fontSize) * defaultLength) /
-                          sentenceText.length) *
-                        repeatTimes
-                        : 1
-                    )}
-                  </div>
-                </div>
-              </CanvasLayer>
-
-            </div>
           </div>
-          {
-            (titleText.required || descriptionText.required) &&
-            <div
-              className={cssText.buttomTextContainer}
-              style={{
-                fontSize: `${1.2 * canvasUnit}px`,
-                display: noBorder(borderSize) ? 'block' : 'flex',
-                position: noBorder(borderSize) ? 'absolute' : 'relative',
-                bottom: noBorder(borderSize) ? '50px' : '0',
-                left: "0px",
-                right: "0px",
-                zIndex: 10,
-                flex: "2",
-                textAlign: 'center',
-                background: noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
-              }}
-            >
-              {
-                titleText.required &&
-                <h1 style={{ fontFamily: fontFamily, color: `${titleText.color}` }}>{titleText.text}</h1>
-              }
-              {
-                descriptionText.required &&
-                <span style={{ fontFamily: fontFamily, color: `${descriptionText.color}` }}>{descriptionText?.text}</span>
-              }
-            </div>}
         </div>
-      ) : (
-        <img
-          src={
-            !isPrint || isInspirationTemplate
-              ? editorState.ACTIVE_EDITOR_STATE?.style?.options["none"].value
-              : editorPrintSettings.style.options.none
-          }
-          alt=""
-          className={cssText.img}
-        />
-      )
-      }
+        {
+          (titleText?.required || descriptionText?.required) &&
+          <div
+            className={cssText.buttomTextContainer}
+            style={{
+              fontSize: `${1.2 * canvasUnit}px`,
+              display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
+              position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
+              bottom: borderSize && noBorder(borderSize) ? '50px' : '0',
+              left: "0px",
+              right: "0px",
+              zIndex: 10,
+              flex: "2",
+              textAlign: 'center',
+              background: borderSize && noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
+            }}
+          >
+            {
+              titleText?.required &&
+              <h1 style={{ fontFamily: fontFamily, color: `${titleText?.color}` }}>{titleText?.text}</h1>
+            }
+            {
+              descriptionText?.required &&
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}` }}>{descriptionText?.text}</span>
+            }
+          </div>}
+      </div>
     </span >
   )
 }
 
 const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
 
-  const editorPrintSettings = useSelector(
-    (state: any) => state.editor.editorPrintSettings
+  const editorPrintSettings = useAppSelector(
+    state => state.editor.editorPrintSettings
   )
-  const isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
+  const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
   const s = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
+  if (!s) return <></>
   const fontSize =
-    s.ranges?.options.textSize.value / 10
-  const color = s.colors?.options.background.color
-  const textColor = s.colors?.options.text.color
+    s.texts?.options.textSize?.value / 10
+  const color = s.background?.options.color.value
+  const textColor = s.texts?.options.textColor
   const valueScale = s.imagePos?.options.scale.value
   const rotate = s.position?.options.rotate.value
   const contrast = s.adjustments?.options.contrast.value
@@ -409,7 +342,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
       id="image-canvas"
       style={{
         fontSize: `${fontSize * canvasUnit}px`,
-        backgroundColor: selectedStyle === "color" ? selectedStyleURL : color,
+        backgroundColor: selectedStyle === "color" ? selectedStyleURL.value : color,
         color: textColor,
         cursor: editorState.canvasState.isMovingActive
           ? editorState.canvasState.isMoving
@@ -417,10 +350,8 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
             : 'grab'
           : 'default',
         touchAction: 'none',
-        left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
-          .imagePos.options.position.left,
-        top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)
-          .imagePos.options.position.top,
+        left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.left,
+        top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.top,
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
         filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,

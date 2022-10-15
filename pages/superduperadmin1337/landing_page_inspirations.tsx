@@ -26,13 +26,13 @@ import {
 import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
-import { useDispatch, useSelector } from 'react-redux'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd'
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons'
 import { ModalHooksType } from '@/types/componentTypes'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 const { TabPane } = Tabs
 
@@ -47,15 +47,15 @@ function LandingPageInspirations() {
   } = useDrawerHooks()
   const modalHooks: ModalHooksType = useModalHooks()
 
-  const dispatchRedux = useDispatch()
-  const currentCol = useSelector(
-    (state: any) => state.inspirations.currentLandingColumn
+  const dispatchRedux = useAppDispatch()
+  const currentCol = useAppSelector(
+    state => state.inspirations.currentLandingColumn
   )
 
   const [reload, setReload] = useState(true)
   useEffect(() => { }, [currentCol])
   const onShowAllInspirationsDrawer = (column: string) => {
-    dispatchRedux(updateCurrentCol(column))
+    updateCurrentCol(column)
     onShowDrawer()
   }
 

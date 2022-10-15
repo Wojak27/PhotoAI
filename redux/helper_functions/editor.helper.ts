@@ -30,10 +30,11 @@ import {
     EditorStateType,
     ImageCallbacks,
 } from '@/types/componentTypes'
-import store from '@redux/store';
+import store, { useAppSelector } from '@redux/store';
 import { API_COMPUTATE_CreateStyleFromImage, API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_CurrentEditorState_To_Database } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
 import { ACTIONS_EDITOR } from '@redux/actions';
+import { AnyAction } from '@reduxjs/toolkit';
 
 
 const onImageDragActivated = (
@@ -276,26 +277,12 @@ export const onSet_Current_Local_EditorState = (
 
 
 const onImageResize = (value: number | boolean, save?: boolean) => {
-    const getState: any = store.getState
-    const dispatch = store.dispatch
-    const editorState = getState().editor.editorState
-    const session = getState().editor.pageState.session
-    if (value === true) {
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_RESIZING, payload: true })
-        return
-    }
-    onSet_Current_Local_EditorState('imagePos', {
+
+    return onSet_Current_Local_EditorState('imagePos', {
         option1: 'scale',
         data: value,
         value: true,
     })
-    if (save) {
-        API_Editor_CurrentEditorState_To_Database(
-            editorState.projectID,
-            editorState.FIREBASE_STATE,
-            !Router.asPath.includes('inspiration_creator')
-        )
-    }
 }
 
 const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
@@ -403,8 +390,6 @@ export const onImageDropped = (key: any, indexc: any, e?: any) => {
         API_Editor_CreateProject_And_SaveImage_And_State(key, indexc, file)
         return
     }
-    const dispatch = store.dispatch
-    dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: true })
 }
 
 export const initEditorSettings = (
@@ -421,8 +406,8 @@ export const initEditorSettings = (
             isInspiration: projectOrInspirationID
                 ? (projectOrInspirationID as string).includes('_inspiration')
                 : false,
-            inpirationFirebaseState: inpirationFirebaseState,
-            firebaseState: firebaseState,
+            backgroundEditorState: inpirationFirebaseState,
+            activeEditorState: firebaseState,
         },
     })
 }
@@ -443,9 +428,10 @@ export const setReduxState_CurrentProject = (newProjectState: DB_ProjectStateTyp
     })
 }
 
-
+const isCanvasLoading = store.getState().editor.editorState.canvasState.isLoading
 export const setIsCanvasLoading = (isLoading: boolean) => {
     const dispatch = store.dispatch
+    if (isLoading === isCanvasLoading) return;
     dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
@@ -489,31 +475,31 @@ export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
 
 
 export const onHandleInspirationChange =
-    (prevState: DB_ProjectStateType, inspirationState: DB_ProjectStateType) =>
-        async (dispatch: any) => {
-            const getState = store.getState
-            const currentUserImageEditorState = getState().editor.editorState.ACTIVE_EDITOR_STATE
-            if (!currentUserImageEditorState) return
-            const s = { ...prevState }
-            _.merge(s, inspirationState)
-            if (!s.background || !currentUserImageEditorState.background) return
-            s.background.options.deeplab.value =
-                currentUserImageEditorState.background.options.deeplab.value
-            s.background.options.svgurl.value =
-                currentUserImageEditorState.background.options.svgurl.value
-            s.background.options.deeplab.active = inspirationState.background!.options
-                .deeplab.active
-                ? true
-                : false
-            dispatch({
-                type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
-                payload: {
-                    mergedProjectState: s,
-                    originalFirabaseState: inspirationState,
-                },
-            })
-            dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
-        }
+    (prevState: DB_ProjectStateType, inspirationState: DB_ProjectStateType) => {
+        const dispatch = store.dispatch
+        const getState = store.getState
+        const currentUserImageEditorState = getState().editor.editorState.ACTIVE_EDITOR_STATE
+        if (!currentUserImageEditorState) return
+        const s = { ...prevState }
+        _.merge(s, inspirationState)
+        if (!s.background || !currentUserImageEditorState.background) return
+        s.background.options.deeplab.value =
+            currentUserImageEditorState.background.options.deeplab.value
+        s.background.options.svgurl.value =
+            currentUserImageEditorState.background.options.svgurl.value
+        s.background.options.deeplab.active = inspirationState.background!.options
+            .deeplab.active
+            ? true
+            : false
+        dispatch({
+            type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
+            payload: {
+                mergedProjectState: s,
+                originalFirabaseState: inspirationState,
+            },
+        })
+        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
+    }
 export const escFunction = (event: any) => {
     const dispatch = store.dispatch
     if (event.key === 'Escape') {
@@ -655,34 +641,34 @@ export const onShowEmailReminderModal = async () => {
     dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: true })
 }
 
-export const onCreateProjectId = async (): Promise<string> => {
-    const promise: Promise<string> = new Promise((resolve: any, reject: any) => {
-        const getState: Function = store.getState
-        const dispatch = store.dispatch
-        const mode: EditorMode = getState().editor.pageState.mode
-        const isInspirationCreator = EDITOR_MODES.INSPIRATION_CREATOR === mode
-        const url = isInspirationCreator
-            ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
-            : BACKEND_PATH.CREATE_PROJECT_ID
+// export const onCreateProjectId = async (): Promise<string> => {
+//     const promise: Promise<string> = new Promise((resolve: any, reject: any) => {
+//         const getState: Function = store.getState
+//         const dispatch = store.dispatch
+//         const mode: EditorMode = getState().editor.pageState.mode
+//         const isInspirationCreator = EDITOR_MODES.INSPIRATION_CREATOR === mode
+//         const url = isInspirationCreator
+//             ? ADMIN_BACKEND_PATH.CREATE_INSPIRATION_ID
+//             : BACKEND_PATH.CREATE_PROJECT_ID
 
-        axios_retry.get(url).then((res: any) => {
-            const id = res.data.id
-            dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
-            if (isInspirationCreator) {
-                Router.push(
-                    {
-                        pathname: '/superduperadmin1337/inspiration/inspiration_creator',
-                        query: { projectID: id },
-                    },
-                    undefined,
-                    { shallow: true }
-                )
-            }
-            resolve(id)
-        })
-    })
-    return promise
-}
+//         axios_retry.get(url).then((res: any) => {
+//             const id = res.data.id
+//             dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_ID, payload: id })
+//             if (isInspirationCreator) {
+//                 Router.push(
+//                     {
+//                         pathname: '/superduperadmin1337/inspiration/inspiration_creator',
+//                         query: { projectID: id },
+//                     },
+//                     undefined,
+//                     { shallow: true }
+//                 )
+//             }
+//             resolve(id)
+//         })
+//     })
+//     return promise
+// }
 
 export const onDropdownSelectionChange = (key: string, indexc: string) => {
     if (key === 'texts') {

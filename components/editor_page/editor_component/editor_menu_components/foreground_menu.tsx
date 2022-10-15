@@ -1,6 +1,5 @@
 import Div, { Slider } from '@components/layout'
 import { event } from "nextjs-google-analytics";
-import { useDispatch, useSelector } from 'react-redux'
 import {
   CheckboxHorizontal,
   FlexRow,
@@ -12,6 +11,8 @@ import { FC } from 'react'
 import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState, setIsCanvasLoading } from '@redux/helper_functions/editor.helper';
+import { useAppDispatch, useAppSelector } from '@redux/store';
+import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE } from '@backend_types';
 
 const popover = {
   position: 'absolute',
@@ -32,23 +33,23 @@ const cover = {
 }
 
 const ForegroundMenu: FC<{}> = () => {
-  const editorFirebaseState = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
+  const editorFirebaseState = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const key = 'style'
-  const value = editorFirebaseState[key]
-  const rotate = editorFirebaseState.position.options.rotate
-  const valuev = editorFirebaseState.texts.options.overlay
+  const value = editorFirebaseState?.style
+  const rotate = editorFirebaseState?.position.options.rotate
+  const valuev = editorFirebaseState?.texts.options.overlay
   const keyv = 'overlay'
   const keyvTitle = 'Text overlay'
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const handleCloseColorPicker: any = () => {
     dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
   }
 
-  const displayColorPicker: string = useSelector(
-    (state: any) => state.editor.editorState.displayColorPicker
+  const displayColorPicker: string | boolean = useAppSelector(
+    state => state.editor.editorState?.displayColorPickerPopup
   )
 
   const handleShowColorPicker = (picker_id: string) => {
@@ -64,7 +65,7 @@ const ForegroundMenu: FC<{}> = () => {
       <div className={styles.textsContainer}>
         <span>Rotate image</span>
         <Slider
-          defaultValue={rotate.value}
+          defaultValue={rotate?.value}
           onChange={(e: any) => {
             onSet_Current_Local_EditorState('position', {
               option1: 'rotate',
@@ -72,9 +73,9 @@ const ForegroundMenu: FC<{}> = () => {
               value: true,
             })
           }}
-          min={rotate.min}
-          max={rotate.max}
-          step={rotate.step}
+          min={rotate?.min || 0}
+          max={rotate?.max || 100}
+          step={rotate?.step || 10}
         />
       </div>
       <div className={styles.textsContainer}>
@@ -89,7 +90,7 @@ const ForegroundMenu: FC<{}> = () => {
         }}
       >
         <ImageHolder
-          imageUrl={value.options[value.selected]?.image}
+          imageUrl={(value.options[value.selected] as DB_StyleObjectType).styleImage}
           onClick={() => {
             event("style_clicked", {
               category: "Editor engagement",
@@ -100,11 +101,11 @@ const ForegroundMenu: FC<{}> = () => {
           }}
           selected={value.selected !== 'color'}
           title={
-            value.options[value.selected]?.styleName
-              ? value.options[value.selected].styleName
+            value.options[value.selected]?.value
+              ? value.options[value.selected].value
               : 'none'
           }
-          currencies={value.options[value.selected]?.currencies}
+          currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
         />
         <>
           <div
@@ -187,8 +188,7 @@ const ForegroundMenu: FC<{}> = () => {
                   selected={value.selected === child[0]}
                   computed={
                     (key === 'style' || key === 'segmentation') &&
-                    value.options[child[0]]?.value &&
-                    value.options[child[0]]?.value !== ''
+                    !!(value.options[child[0]] as DB_StyleObjectType).value
                   }
                   title={child[1].styleName ? child[1].styleName : child[0]}
                   isLoading={child[0] !== 'none' && !child[1].value}
@@ -221,7 +221,7 @@ const ForegroundMenu: FC<{}> = () => {
         <Div
           className={styles.textsContainer}
           style={{
-            fontFamily: value.value,
+            fontFamily: "Arial",
           }}
           show={value.selected === 'color'}
         >
@@ -235,18 +235,15 @@ const ForegroundMenu: FC<{}> = () => {
             }}
           >
             <input
-              className={`${valuev.type === 'short' ? styles.textShort : styles.textLong
-                }`}
-              disabled={!valuev.is_active}
+              className={`${styles.textLong}`}
+              disabled={!valuev?.is_active}
               type="text"
               style={{
                 width: '100%',
                 fontFamily:
-                  value.options?.fontfamily?.options[
-                    value.options?.fontfamily?.selected
-                  ].value,
+                  (value.options[value.selected] as DB_StyleObjectType).value,
               }}
-              value={valuev.text}
+              value={valuev?.text}
               onChange={(e: any) => {
                 onSet_Current_Local_EditorState('texts', {
                   option1: keyv,
@@ -265,7 +262,7 @@ const ForegroundMenu: FC<{}> = () => {
                 margin: '0px',
                 transform: 'translateX(-20px)',
                 zIndex: '0',
-                background: `${valuev.color || 'black'}`,
+                background: `${valuev?.color || 'black'}`,
                 cursor: 'pointer',
               }}
               onClick={() => {
@@ -276,7 +273,7 @@ const ForegroundMenu: FC<{}> = () => {
               {/* @ts-ignore */}
               <div style={cover} onClick={handleCloseColorPicker} />
               <ColorPicker
-                color={valuev.color}
+                color={valuev?.color}
                 onChange={(e: any) => {
                   onSet_Current_Local_EditorState('texts', {
                     option1: keyv,
@@ -294,9 +291,9 @@ const ForegroundMenu: FC<{}> = () => {
                 type="checkbox"
                 title="active"
                 onChange={(e: any) => {
-                  onChangeTextActive('texts', keyv, valuev.is_active)
+                  onChangeTextActive('texts', keyv, valuev?.is_active || false)
                 }}
-                checked={valuev.is_active}
+                checked={valuev?.is_active}
               />
             )}
           </div>

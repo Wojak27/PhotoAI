@@ -1,18 +1,21 @@
 export type DB_ProjectStateType = {
-  inspirationID?: string
-  projectID?: string
-  inspirationName?: string
-  dropdown?: FIREBASE_SIZE_MENU_TYPE | undefined
-  imagePos?: FIREBASE_IMAGE_POSITION_TYPE | undefined
-  background?: FIREBASE_BACKGROUND_TYPE | undefined
-  position?: FIREBASE_POSITION_TYPE | undefined
-  style?: FIREBASE_FOREGROUND_TYPE | undefined
-  texts?: FIREBASE_TEXT_TYPE | undefined
-  adjustments?: FIREBASE_ADJUSTMENTS_TYPE | undefined
+  inspirationID: string | null
+  projectID: string | null
+  inspirationName: string
+  inspirationThumbnail?: string
+  isInspirationTemplate?: boolean
+  dropdown: FIREBASE_SIZE_MENU_TYPE
+  imagePos: FIREBASE_IMAGE_POSITION_TYPE
+  background: FIREBASE_BACKGROUND_TYPE
+  position: FIREBASE_POSITION_TYPE
+  style: FIREBASE_FOREGROUND_TYPE
+  texts: FIREBASE_TEXT_TYPE
+  adjustments: FIREBASE_ADJUSTMENTS_TYPE
+  last_modified: number
+
+  isPublic?: boolean // For collision checks later
   thumbnail?: string
   price?: PriceType
-  inspirationThumbnail?: string
-  last_modified?: number
 }
 export type ErrorType = {
   error: string
@@ -28,10 +31,10 @@ export type DB_CartItemType = {
 
 export type DB_CartState = {
   cartID: string
-  items: DB_CartObjectType
+  items: DB_CartItemsObjectType
 }
 
-export type DB_CartObjectType = {
+export type DB_CartItemsObjectType = {
   [key: string]: DB_CartItemType
 }
 
@@ -132,7 +135,7 @@ export type FIREBASE_POSITION_TYPE = {
       min: -180
     }
     borderSize: {
-      value: 4
+      value: 4 | 5 | 7 | 9 | 0 | 12 | 10
       buttons: {
         big: {
           text: 'Big'
@@ -185,21 +188,30 @@ export type FIREBASE_BACKGROUND_TYPE = {
 export type FIREBASE_TEXT_TYPE = {
   order: 4
   options: {
+    textSize: {
+      value: number
+    }
+    textColor: "#000000"
     title: {
       type: 'short'
       text: string
       maxLen: 0
+      required?: boolean
+      color: "#000000"
     }
     description: {
       type: 'short'
       text: string
       maxLen: 30
+      required?: boolean
+      color: "#000000"
     }
     overlay: {
       maxLen: 50
       text: string
       is_active: true
-      type: 'long'
+      type: 'long',
+      color: "white",
     }
     fontfamily: {
       options: {
@@ -335,15 +347,16 @@ export type CartItemsObjectType = {
   [key: string]: CartItemContainerType
 }
 
-export type CartStateType = {
+export type CartReduxStateType = {
   cartID: string
   items: CartItemsObjectType
   count: number | null
   totPrice: PriceType | null
+  last_modified: number,
 }
 
 export type RESPONSE_TYPE_PROJECT_ADDED = {
-  cartState: CartStateType | null
+  cartState: CartReduxStateType | null
   thumbnailURL: string
   newProjectURL: string
 }

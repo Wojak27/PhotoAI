@@ -4,9 +4,9 @@ import {
   Col,
   Row,
 } from 'antd'
-import { useDispatch, useSelector } from 'react-redux'
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 
 type DrawerSizeType = '100vw' | '700px' | '300px'
@@ -32,21 +32,22 @@ function DrawerProvider({
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>()
   const [drawerExtra, setDrawerExtra] = useState<React.ReactNode>()
   const [drawerTitle, setDrawerTitle] = useState<React.ReactNode>()
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState = useAppSelector(state => state.editor.editorState)
   const isDesktop = useIsEditorDesktop(editorState)
   const [drawerSize, setDrawerSize] = useState<DrawerSizeType>(
     isDesktop ? "100vw" : (defaultSize ? defaultSize : '300px')
   )
 
   const [showDrawer, setShowDrawer] = useState(false)
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const onShowDrawer = () => {
     setShowDrawer(true)
   }
-
+  const isDrawerOpen = useAppSelector(state => state.editor.pageState.isDrawerOpen)
   const onHideDrawer = () => {
     setShowDrawer(false)
+    if (false === isDrawerOpen) return
     dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
   }
 

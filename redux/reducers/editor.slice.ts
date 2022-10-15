@@ -1,7 +1,8 @@
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { AnyAction } from 'redux'
 import initialState from './editor_initial'
 
-export default function editorReducer(state = initialState, action: any) {
+export default function editorReducer(state = initialState, action: AnyAction) {
   switch (action.type) {
     case ACTIONS_EDITOR.INIT_EDITOR:
       return {
@@ -12,8 +13,8 @@ export default function editorReducer(state = initialState, action: any) {
             ...state.editorState.canvasState,
             imageDropped: true,
           },
-          FIREBASE_STATE: action.payload.activeEditorState,
-          ORIGINAL_FIREBASE_STATE: action.payload.backgroundEditorState,
+          ACTIVE_EDITOR_STATE: action.payload.activeEditorState,
+          EDITOR_TEMPLATE: action.payload.backgroundEditorState,
         },
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:

@@ -1,10 +1,16 @@
-import { CALL_TYPE_PROJECT_ADDED, CartStateType, DB_ProjectStateType, RESPONSE_TYPE_PROJECT_ADDED } from "@backend_types"
+import { CALL_TYPE_PROJECT_ADDED, CartReduxStateType, DB_ProjectStateType, RESPONSE_TYPE_PROJECT_ADDED } from "@backend_types"
 import { BACKEND_PATH } from "@constants/routes"
 import { toaster } from "@functions/functions"
 import { setRedux_CartState } from "@redux/reducers/cart.slice"
 import { RootReducerType } from "@redux/reducers/RootReducer"
 import store from "@redux/store"
-import axios from "axios"
+import axios, { AxiosResponse } from "axios"
+
+/**
+ * Frontend connector for API_Cart_RemoveItemFromCart
+ * @Implemented
+ * @param itemId 
+ */
 
 export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
     // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
@@ -25,16 +31,20 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
     // TODO: fetch cart items from server given items in the cookie.
     // If some items don't exist in the server clear redux state
     try {
-        const response = await axios.get(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
-        const newCartState: CartStateType = response.data
+        const response = await axios.get<CartReduxStateType>(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
+        const newCartState: CartReduxStateType = response.data
         setRedux_CartState(newCartState)
     } catch (e: any) {
         toaster.error("Couldn get cart")
     }
 }
-
+/**
+ * Gets the cart items and saves them in the redux storage
+ * @Implemented
+ * 
+ * @returns void
+ */
 export const API_Cart_GetCartItems = async () => {
-    // TODO: for the case if there is no cartID
     const cartID = (store.getState() as RootReducerType).cart.cartID;
     if (!cartID) {
         return
@@ -85,7 +95,7 @@ export const API_Cart_AddItemToCart = async ({ product_id }: { product_id: strin
     formData.append("product_id", product_id)
     try {
         const response = await axios.post(BACKEND_PATH.ADD_TO_CART_PRODUCT, formData)
-        const newCartState = response.data as CartStateType
+        const newCartState = response.data as CartReduxStateType
         if (!newCartState) {
             toaster.error("Couldn't add item")
         }

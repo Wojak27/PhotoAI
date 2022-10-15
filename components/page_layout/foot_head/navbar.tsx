@@ -1,5 +1,4 @@
 import { FC, useState } from 'react'
-import { useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
 import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
@@ -15,10 +14,11 @@ import {
   ArtOutlineMenuIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import Div from '@components/layout'
+import { useAppSelector } from '@redux/store'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
-  const cartCount = useSelector((state: any) => state.cart.count)
+  const cartCount = useAppSelector(state => state.cart.count)
   const router = useRouter()
   const [visible, setVisible] = useState(false)
 

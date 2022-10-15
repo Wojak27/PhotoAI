@@ -64,7 +64,7 @@ const GalleryItemComponent: FC<{
                 maxWidth: `auto`,
               }}
               placeholder={'https://via.placeholder.com/350x150'}
-              onLoad={() => setIsLoading(false)}
+              onLoad={() => setIsCanvasLoading(false)}
               loading="lazy"
             />
           }
@@ -94,6 +94,7 @@ const GalleryItemComponent: FC<{
 import React from 'react'
 import Div from '@components/layout'
 import useMediaQuery from '@hooks/mediaquery'
+import { setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
 
 const artNames = [
   'Elated Anger',
@@ -177,7 +178,3 @@ export function GalleryRow({
 }
 
 export { GalleryItemComponent }
-function setIsLoading(arg0: boolean): void {
-  throw new Error('Function not implemented.')
-}
-

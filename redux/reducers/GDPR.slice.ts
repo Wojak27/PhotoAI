@@ -1,5 +1,6 @@
 import { ACTIONS_CART, ACTIONS_GDPR } from '../actions'
 import store from '@redux/store'
+import { AnyAction } from '@reduxjs/toolkit'
 
 export type GDPRType = {
   accepted: boolean | undefined
@@ -9,7 +10,7 @@ const initialState: GDPRType = { accepted: undefined }
 
 export default function gdprReducer(
   state = initialState,
-  action: any
+  action: AnyAction
 ) {
   switch (action.type) {
     case ACTIONS_GDPR.SET_ACCEPT:

@@ -2,13 +2,14 @@ import { ACTIONS_CART } from '../actions'
 import store from '@redux/store'
 import {
   PriceType,
-  CartStateType,
+  CartReduxStateType,
   CartItemsObjectType,
 } from '@backend_types'
+import { AnyAction } from '@reduxjs/toolkit'
 
 export default function cartReducer(
-  state: CartStateType = { count: 0, items: {}, cartID: '', totPrice: {} },
-  action: any
+  state: CartReduxStateType = { count: 0, items: {}, cartID: '', totPrice: {}, last_modified: 0 },
+  action: AnyAction
 ) {
   switch (action.type) {
     case ACTIONS_CART.REMOVE_ITEM:
@@ -30,13 +31,13 @@ export default function cartReducer(
   }
 }
 
-export const setRedux_CartState = (newCartState: CartStateType) => {
+export const setRedux_CartState = (newCartState: CartReduxStateType) => {
   const dispatch = store.dispatch
 
   const cartID: string | undefined = newCartState.cartID
   const cartItems: CartItemsObjectType | undefined = newCartState.items
-  const totalItems: number | undefined = newCartState.count
-  const totalPrice: PriceType | undefined = newCartState.totPrice
+  const totalItems: number | null = newCartState.count
+  const totalPrice: PriceType | null = newCartState.totPrice
 
   // This will return null for all items if the cart has been deleted from the database
   // This is okay because we create a fresh cart when a user inserts an item

@@ -1,6 +1,5 @@
 import { NextPage } from 'next'
 import { FC, useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
 
 import { useRouter } from 'next/router'
 import { Modal } from 'antd'
@@ -27,19 +26,20 @@ import axios_retry from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
-  DB_CartObjectType,
+  DB_CartItemsObjectType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
 import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
+import { useAppSelector } from '@redux/store'
 
 const Cart: NextPage = () => {
-  const currency = useSelector((state: RootReducerType) => state.localization.currency)
-  const cartItems: DB_CartObjectType | undefined = useSelector((state: RootReducerType) => state.cart.items)
-  const cartTotPrice: PriceType | undefined = useSelector((state: RootReducerType) => state.cart.totPrice)
-  const cartCount = useSelector((state: any) => state.cart.count)
-  const cartID = useSelector((state: RootReducerType) => state.cart.cartID)
-  const localizationRedux: LocalizationReducerType = useSelector(
+  const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
+  const cartItems: DB_CartItemsObjectType | undefined = useAppSelector((state: RootReducerType) => state.cart.items)
+  const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
+  const cartCount = useAppSelector(state => state.cart.count)
+  const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
+  const localizationRedux: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
 
@@ -210,7 +210,7 @@ const ItemHolder: FC<
     console.log('Thumb:', thumbnailURL)
 
     const isDesktop = useMediaQuery('(min-width: 768px)')
-    const currency = useSelector(
+    const currency = useAppSelector(
       (state: RootReducerType) => state.localization.currency
     )
     const [itemAmount, setItemAmount] = useState<number>(amount)

@@ -5,11 +5,11 @@ import { ColorPicker } from '@components/ColorPicker'
 // Styles
 import styles from '@styles/Editor.module.scss'
 
-import { useDispatch, useSelector } from 'react-redux'
 import { ItemHolderVertical } from './editor_menu_generator'
 import Div from '@components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { onChangeTextActive, onDropdownSelectionChange, onRequiredChanged, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 const { Option } = Select
 
@@ -33,13 +33,13 @@ const TextMenu: FC<{}> = () => {
   }
 
   const key = 'texts'
-  const value = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE.texts
+  const value = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
   )
-  const displayColorPicker: string = useSelector(
-    (state: any) => state.editor.editorState.displayColorPicker
+  const displayColorPicker: string | boolean = useAppSelector(
+    state => state.editor.editorState.displayColorPickerPopup
   )
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const handleShowColorPicker = (picker_id: string) => {
     console.log('handle show picker : ', picker_id)
@@ -64,7 +64,7 @@ const TextMenu: FC<{}> = () => {
   return (
     <ItemHolderVertical>
       <>
-        {Object.entries(value.options).map(
+        {Object.entries(value ? value.options : {}).map(
           ([keyv, valuev]: any, indexc: number) => {
             if (keyv === 'overlay') return null
             if (valuev.type === 'dropdown') {
@@ -103,7 +103,7 @@ const TextMenu: FC<{}> = () => {
                 className={styles.textsContainer}
                 key={indexc}
                 style={{
-                  fontFamily: value.value,
+                  fontFamily: value ? value.font_type : "inherit",
                 }}
               >
                 <span>{keyv}</span>
@@ -129,7 +129,7 @@ const TextMenu: FC<{}> = () => {
                     style={{
                       width: '100%',
                       fontFamily:
-                        value.options.fontfamily.options[
+                        value?.options.fontfamily.options[
                           value.options.fontfamily.selected
                         ].value,
                     }}

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
-import { useDispatch, useSelector } from 'react-redux'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 

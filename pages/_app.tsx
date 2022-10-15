@@ -3,13 +3,11 @@ import type { AppInitialProps } from 'next/app'
 import type { NextComponentType } from 'next'
 import type { NextPageContext } from 'next'
 import type { Router } from 'next/router'
-import { Provider, useDispatch } from 'react-redux'
 import { NextIntlProvider } from 'next-intl'
 import NextNProgress from 'nextjs-progressbar'
 import AuthProvider, { useAuth } from '@providers/auth_provider'
 import ModalProvider from '@providers/modal_provider'
 import DrawerProvider from '@providers/right_drawer_provider'
-import { CookiesProvider } from 'react-cookie'
 import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
 import { GoogleAnalytics } from "nextjs-google-analytics";
@@ -24,6 +22,7 @@ import '@styles/globals.scss'
 import '@styles/fonts.scss'
 import { PersistGate } from 'redux-persist/integration/react'
 import GDPRProvider from '@providers/gdpr_provider'
+import { Provider } from 'react-redux'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }

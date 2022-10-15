@@ -92,9 +92,16 @@
     "**/*.d.ts"
   ],
   "exclude": [
-    "node_modules",
     "cypress",
     "_backend",
-    "_computational_backend"
+    "_computational_backend",
+    "node_modules",
+    "./node_modules",
+    "./node_modules/*",
+    "./node_modules/@types/node/index.d.ts",
+    "_backend/functions/node_modules",
+    "./_backend/functions/node_modules",
+    "./_backend/functions/node_modules/*",
+    "./_backend/functions/node_modules/@types/node/index.d.ts",
   ]
 }

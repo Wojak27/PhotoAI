@@ -8,18 +8,18 @@ import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';
 import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
-import { useDispatch, useSelector } from 'react-redux'
 import { GalleryItemType } from './artsifai_design/gallery_components'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const router = useRouter()
     const modalHooks: ModalProviderType = useModalHooks()
     const session = useSession()
-    const dispatch = useDispatch()
-    const sectionName: string = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.name)
-    const sectionOrder: number = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.order)
-    const galleryRedux = useSelector((state: any) => state.inspirations.templateGallery[sectionID]?.inspirations)
+    const dispatch = useAppDispatch()
+    const sectionName: string = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.name)
+    const sectionOrder: number = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.order)
+    const galleryRedux = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.inspirations)
 
     const onShowDeleteDialog = (item: any) => {
         const inspirationID = item.data.inspirationID;
@@ -131,7 +131,7 @@ export const PresentationGallery: React.FC<{
     const firestore: AuthHooksType = useFirestoreHooks()
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const router = useRouter()
     const session = useSession()
     const pathIncludesAdmin = () => {

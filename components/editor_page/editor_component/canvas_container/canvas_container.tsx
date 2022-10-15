@@ -9,29 +9,25 @@ import Canvas from './canvas/canvas'
 // Styles
 import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
-import { useDispatch, useSelector } from 'react-redux'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { ArtCloudArrowDownIcon } from '@artsifai/artsifai_icons'
 import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface ImageProps {
   editorPrintSettings: any
 }
 
 const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
-  const dispatch = useDispatch()
-  let isPrint = useSelector((state: any) => state.editor.pageState.isPrint)
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  let isPrint = useAppSelector(state => state.editor.pageState.isPrint)
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
-  const isLoading = useSelector(
-    (state: any) => state.editor.pageState.isLoading
-  )
-  const fileDropped = useSelector(
-    (state: any) => state.editor.editorState.canvasState.imageDropped
+  const isLoading = useAppSelector(
+    state => state.editor.editorState.canvasState.isLoading
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
-  const { canvasUnit, canvasAspectRatio } = useCanvasUniformSize(
+  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(
     editorState,
     editorPrintSettings
   )
@@ -41,7 +37,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    dispatch(onHandleImageDrop(file))
+    onHandleImageDrop(file)
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -80,34 +76,23 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
 
   return (
     <div
-      className={`${styles.canvasImage}  ${
-        // fileDropped && 
-        styles.active}`}
+      className={`${styles.canvasImage}  ${styles.active}`}
       style={{
         margin: `${borderSize !== -1 &&
           borderSize !== 12 &&
           borderSize !== 10 &&
-          (!editorState?.ACTIVE_EDITOR_STATE?.thumbnail || fileDropped)
-          ? canvasUnit * canvasMargin
-          : 0
+          canvasUnit * canvasMargin
           }px`,
       }}
       ref={containerRef}
     >
       {
-        // !fileDropped 
-        false
+        editorState.ACTIVE_EDITOR_STATE?.projectID
           && !isPrint ? (
           <div
             className={`${css.imageContainer}`}
             style={{
-              backgroundColor:
-                !fileDropped && !editorState?.ACTIVE_EDITOR_STATE?.thumbnail
-                  ? 'rgb(195, 131, 103)'
-                  : 'white',
-              backgroundImage: editorState?.ACTIVE_EDITOR_STATE?.thumbnail
-                ? `url(${editorState?.ACTIVE_EDITOR_STATE?.thumbnail})`
-                : 'none',
+
               backgroundPosition: 'center',
               backgroundRepeat: ' no-repeat',
               backgroundSize: 'cover',
@@ -127,13 +112,12 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           <div
             className={`${css.imageContainer}`}
             style={{
-              backgroundColor: 'white',
             }}
           >
             {containerRef.current && <Canvas />}
           </div>
         )}
-      {fileDropped && !isPrint && isShowingLoading && (
+      {editorState?.ACTIVE_EDITOR_STATE?.projectID && !isPrint && isShowingLoading && (
         <div
           id="canvas-loader-container"
           className={`${styles.loading} ${isLoading && styles.active}`}
@@ -142,14 +126,13 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
           <span
             className={`${styles.loadingText} ${isLoading && styles.active}`}
           >
-            {true && (
-              <div style={{ transform: 'rotate(90deg)' }}>
-                <img
-                  src="/loading.svg"
-                  style={{ height: '100%', width: '100%' }}
-                />
-              </div>
-            )}
+
+            <div style={{ transform: 'rotate(90deg)' }}>
+              <img
+                src="/loading.svg"
+                style={{ height: '100%', width: '100%' }}
+              />
+            </div>
           </span>
           <div
             style={{
@@ -207,8 +190,8 @@ const DropArea: FC<DropAreaProps> = ({
   onDragEnter,
   onInputChange,
 }) => {
-  const editorState: EditorStateType = useSelector(
-    (state: any) => state.editor.editorState
+  const editorState: EditorStateType = useAppSelector(
+    state => state.editor.editorState
   )
   return (
     <div

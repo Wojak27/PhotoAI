@@ -15,11 +15,11 @@ import {
 } from '@/types/componentTypes'
 
 import {
-  DB_ProjectStateType,
+  DB_ProjectStateType, ErrorType,
 } from '_backend/functions/src/constants/types'
 
 import store from '@redux/store'
-import { notifyProcessingError, onCreateProjectId, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
+import { notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 
 export const API_Editor_CurrentEditorState_To_Database = async (
@@ -81,19 +81,17 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   key: string,
   option: string,
   file: any
-) => {
+): Promise<DB_ProjectStateType | void> => {
   console.log('saveImageToFirebaseStorage', key, option, file)
   const getState: Function = store.getState
   const mode = getState().editor.pageState.mode
   const currentEditorState: DB_ProjectStateType = getState().editor.editorState.FIREBASE_STATE
   const formData = new FormData()
-  const id: string = await onCreateProjectId()
   formData.append('image', file, file.name)
-  formData.append('projectID', id)
   formData.append('params', JSON.stringify({ mode: mode }))
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
-  let newProjectState: DB_ProjectStateType = {}
+  let newProjectState: DB_ProjectStateType;
   try {
     // Upload image and create project
     // Returns the newly created editorState and redirects
@@ -106,7 +104,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
       })
     newProjectState = response.data
     if (!newProjectState) {
-      return toaster.error("Error uploading image")
+      void toaster.error("Error uploading image")
     }
   }
   catch (e: any) {
@@ -232,24 +230,17 @@ export const API_COMPUTATE_CreateStyleFromImage = async (
 }
 
 export const ADMIN_onShowInspirationModal = async (
-  canvasAspectRatio: number,
   isFinalInspiration: boolean
 ) => {
   const getState: Function = store.getState
   const dispatch = store.dispatch
   const editorState: EditorStateType = getState().editor.editorState
-  await API_Editor_CurrentEditorState_To_Database(
-    editorState.ACTIVE_EDITOR_STATE?.projectID,
-    editorState.ACTIVE_EDITOR_STATE,
-    isFinalInspiration
-  )
+
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
   let url =
     ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
     '/' +
-    editorState.ACTIVE_EDITOR_STATE?.projectID +
-    '?aspectRatio=' +
-    canvasAspectRatio
+    editorState.ACTIVE_EDITOR_STATE?.projectID
   if (isFinalInspiration) {
     url += '&final=true'
   }

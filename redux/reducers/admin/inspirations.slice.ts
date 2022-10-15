@@ -1,9 +1,8 @@
 import { ADMIN_BACKEND_PATH } from '@constants/routes'
-import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import store from '@redux/store'
 import axios_retry from '@functions/axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../actions'
-import { toast } from 'react-toastify'
+import { AnyAction } from '@reduxjs/toolkit'
 
 const initialState: InspirationsType = {
   currentLandingColumn: 'firstCol',
@@ -11,7 +10,7 @@ const initialState: InspirationsType = {
   finalGallery: {},
 }
 
-export default function inspirationsReducer(state = initialState, action: any): InspirationsType {
+export default function inspirationsReducer(state = initialState, action: AnyAction): InspirationsType {
   switch (action.type) {
     case ACTIONS_INSPIRATIONS.CHANGE_COL:
       return {
@@ -125,7 +124,8 @@ export default function inspirationsReducer(state = initialState, action: any): 
 
 // Thunk function
 export const updateCurrentCol =
-  (currentColumn?: string) => async (dispatch: any, getState: any) => {
+  async (currentColumn?: string) => {
+    const dispatch = store.dispatch
     dispatch({
       type: ACTIONS_INSPIRATIONS.CHANGE_COL,
       payload: { currentLandingColumn: currentColumn },

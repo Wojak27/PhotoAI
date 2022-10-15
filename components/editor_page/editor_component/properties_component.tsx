@@ -6,7 +6,6 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { useDispatch, useSelector } from 'react-redux'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   ADMIN_onShowInspirationModal,
@@ -45,18 +44,19 @@ import axios_retry from '@functions/axios'
 import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartStateType, RESPONSE_TYPE_PROJECT_ADDED } from '_backend/functions/src/constants/types'
+import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartReduxStateType, RESPONSE_TYPE_PROJECT_ADDED } from '_backend/functions/src/constants/types'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
+import { useAppSelector, useAppDispatch } from '@redux/store'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
 
-  const editorFirebaseState: any = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE
+  const editorFirebaseState: any = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const items = EditorMenuGenerator(
     editorFirebaseState
@@ -75,11 +75,11 @@ const PropertiesComponent: FC<{}> = () => {
 }
 
 const ListHeader: FC<{}> = () => {
-  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const activeEditorState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
-  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
+  const projectID: string | undefined = activeEditorState?.projectID || activeEditorState?.inspirationID!
 
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const showEmailSignupModal = (thumbnailURL: string, newProjectID: string) =>
     dispatch({
@@ -100,7 +100,7 @@ const ListHeader: FC<{}> = () => {
       const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
-          currentProjectObject: currentProjectState || {},
+          currentProjectObject: activeEditorState!,
 
         })
       const newCartState = response?.cartState
@@ -118,7 +118,7 @@ const ListHeader: FC<{}> = () => {
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    API_Editor_CurrentEditorState_To_Database(projectID, currentProjectState, false).then(() => {
+    API_Editor_CurrentEditorState_To_Database(projectID, activeEditorState, false).then(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
     })
   }
@@ -173,11 +173,11 @@ const AdaptivePropertiesComponent: React.FC<{
 }> = ({ defaultOpen, items, show }) => {
   if (!items) return <></>
   const [current, setCurrent] = useState<number>(defaultOpen)
-  const isDesktop = useSelector(
-    (state: any) => state.editor.pageState.isDesktop
+  const isDesktop = useAppSelector(
+    state => state.editor.pageState.isDesktop
   )
 
-  const editorState = useSelector((state: any) => state.editor.editorState)
+  const editorState = useAppSelector(state => state.editor.editorState)
 
   const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(editorState)
 
@@ -244,25 +244,22 @@ const AdaptivePropertiesComponent: React.FC<{
 }
 
 const ListFooter: React.FC<{}> = ({ }) => {
-  const dispatch = useDispatch()
-  const mode = useSelector((state: any) => state.editor.pageState.mode)
+  const dispatch = useAppDispatch()
+  const mode = useAppSelector(state => state.editor.pageState.mode)
   const showEmailSignupModal = () =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
       payload: true,
     })
-  const canvasProperties = useSelector(
-    (state: any) => state.editor.editorState.canvasState.canvasProperties
-  )
-  const modalHooks: ModalHooksType = useSelector(
-    (state: any) => state.editor.editorState.hooks.modalHooks
+  const canvasProperties = useAppSelector(
+    state => state.editor.editorState.canvasState.canvasProperties
   )
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    await ADMIN_onShowInspirationModal(canvasProperties.canvasAspectRatio, router.asPath.includes("inspiration_creator") ? false : true)
+    await ADMIN_onShowInspirationModal(router.asPath.includes("inspiration_creator") ? false : true)
   }
-  const currentProjectState = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
-  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID
+  const currentProjectState = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID!
 
   const onHandleSaveToCart = async () => {
 
@@ -271,7 +268,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
-          currentProjectObject: currentProjectState || {},
+          currentProjectObject: currentProjectState!,
 
         })
       const newCartState = response?.cartState
@@ -292,8 +289,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   }
 
-  const thumbnailURL = useSelector(
-    (state: any) => state.editor.editorState.FIREBASE_STATE.thumbnail
+  const thumbnailURL = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE?.thumbnail
   )
 
   const onSave = () => {
@@ -301,7 +298,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    modalHooks.onHideModal()
     API_Editor_CreateFinalInspiration()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
@@ -310,7 +306,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    modalHooks.onHideModal()
     API_Editor_CreateFinalInspiration()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
@@ -346,8 +341,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
         ? API_Editor_CreateFinalInspiration
         : undefined,
   }
-  const firebaseState: DB_ProjectStateType = useSelector((state: any) => state.editor.editorState.FIREBASE_STATE)
-  const originalImage = firebaseState.style?.options.none?.value
+  const activeEditorState: DB_ProjectStateType | null = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const originalImage = activeEditorState?.style?.options.none?.value
 
   const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
 
@@ -365,7 +360,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             seePreview={() => {
               const isFinal = !Router.asPath.includes("inspiration_creator")
               console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
-              API_Editor_CurrentEditorState_To_Database(projectID, firebaseState, isFinal).then(() => {
+              API_Editor_CurrentEditorState_To_Database(projectID, activeEditorState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
                 setShowInspirationModal(true)
               })
@@ -481,7 +476,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             </div>
           </div>
           <span>Inspiration Name:</span>
-          <EditText value={firebaseState.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
+          <EditText value={activeEditorState?.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
         </div>
       </Modal>
     </>
@@ -491,8 +486,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
 const CreateInspirationButton: FC<{
   seePreview: any
 }> = ({ seePreview }) => {
-  const firebaseState: DB_ProjectStateType | null = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
-  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
+  const firebaseState: DB_ProjectStateType | null = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
   return (
     <>
       <div
@@ -511,9 +506,9 @@ const CreateInspirationButton: FC<{
 const AddToCartButton: FC<{
   addToCart: any
 }> = ({ addToCart }) => {
-  const isDesktop = useSelector((state: any) => state.editor.pageState.isDesktop)
-  const price: PriceType | undefined = useSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
-  const localization: LocalizationReducerType = useSelector((state: RootReducerType) => state.localization)
+  const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
+  const price: PriceType | undefined = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
+  const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
   return (
     <div
       style={{
@@ -572,9 +567,9 @@ export const ListBody: React.FC<{ items: Array<any>; callbackClick?: Function, c
   callbackClick,
   currentRow
 }) => {
-  const chosenEditor = useSelector((state: any) => state.editor.editorState.chosenEditor.type)
-  const chosenIndex = typeof (currentRow) === "number" ? currentRow : useSelector((state: any) => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
-  const dispatch = useDispatch()
+  const chosenEditor = useAppSelector(state => state.editor.editorState.chosenEditor.type)
+  const chosenIndex = typeof (currentRow) === "number" ? currentRow : useAppSelector(state => state.editor.editorState.chosenEditor.currentRow[chosenEditor])
+  const dispatch = useAppDispatch()
 
   let handleClick = callbackClick ? callbackClick : (index: number) => {
     dispatch({

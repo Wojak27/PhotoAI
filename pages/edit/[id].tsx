@@ -1,6 +1,5 @@
 import { NextPage } from 'next'
 import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData, CollectionReference, where, limit } from 'firebase/firestore'
-import { useDispatch, useSelector } from 'react-redux'
 import { useEffect } from "react"
 
 // Local imports
@@ -23,11 +22,12 @@ import {
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
 const Editor: NextPage<EditorProps> = (props) => {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   useEffect(() => {
     dispatch({
       type: ACTIONS_EDITOR.RESET_MODALS,
@@ -35,16 +35,16 @@ const Editor: NextPage<EditorProps> = (props) => {
   }, [])
 
 
-  const showAddToCartModal: boolean = useSelector(
+  const showAddToCartModal: boolean = useAppSelector(
     (state: RootReducerType) => state.editor.pageState.showAddToCartModal
   )
-  const showEmailModal: boolean = useSelector(
-    (state: any) => state.editor.pageState.showEmailModal
+  const showEmailModal: boolean = useAppSelector(
+    state => state.editor.pageState.showEmailModal
   )
-  const thumbnailURL: string | undefined = useSelector((state: RootReducerType) => state.editor.pageState.thumbnailURL)
-  const projectID: string | undefined = useSelector((state: RootReducerType) => state.editor.pageState.projectID)
-  const showShareModal: boolean = useSelector(
-    (state: any) => state.editor.pageState.showShareModal
+  const thumbnailURL: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.thumbnailURL)
+  const projectID: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.projectID)
+  const showShareModal: boolean = useAppSelector(
+    state => state.editor.pageState.showShareModal
   )
 
   return (
@@ -229,7 +229,7 @@ export async function getStaticProps(
       notFound: true,
     }
   }
-  let editorState: DB_ProjectStateType = {
+  let new_Redux_EditorState: DB_ProjectStateType = {
     ...(docSnap.data() as DB_ProjectStateType),
   }
   const styles: {
@@ -243,20 +243,27 @@ export async function getStaticProps(
       segmentation['deeplab'] = data
     } else {
       styles[data.styleID] = {
-        ...editorState.style?.options[data.styleID],
+        ...new_Redux_EditorState.style?.options[data.styleID],
         ...data,
       }
     }
   }
 
+  const projectEditorState = docSnap.data() as DB_ProjectStateType
+
   if (isInspiration) {
-    editorState = {
-      ...(docSnap.data() as DB_ProjectStateType),
+    new_Redux_EditorState = {
+      ...projectEditorState,
+      inspirationID: isInspiration ? projectID : null,
+      projectID: !isInspiration ? projectID : null,
+      adjustments: projectEditorState.adjustments,
+      inspirationName: projectEditorState.inspirationName || "",
+      texts: projectEditorState.texts,
       style: {
-        ...docSnap.data().style,
+        ...projectEditorState.style,
         options: {
           ...styles,
-          color: docSnap.data().style.options
+          color: projectEditorState.style.options
             .color as FIREBASE_FOREGROUND_COLOR_TYPE,
         },
       },
@@ -268,18 +275,19 @@ export async function getStaticProps(
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
             currencies: segmentation.deeplab?.currencies,
-            value: editorState.background?.options.deeplab?.value || null,
+            value: new_Redux_EditorState.background?.options.deeplab?.value || null,
           },
           svgurl: {
             ...(docSnap.data().background?.options.svgurl as FIREBASE_SVG_TYPE),
-            value: editorState.background?.options.svgurl?.value || null,
+            value: new_Redux_EditorState.background?.options.svgurl?.value || null,
           },
         },
       },
+      last_modified: Date.now()
     }
   }
 
-  if (!editorState) {
+  if (!new_Redux_EditorState) {
     return {
       notFound: true
     }
@@ -288,14 +296,14 @@ export async function getStaticProps(
     ? EDITOR_MODES.INSPIRATION_TEMPLATE
     : EDITOR_MODES.EDITOR
 
-  if (pageMode === EDITOR_MODES.INSPIRATION_TEMPLATE && !editorState.inspirationID) {
+  if (pageMode === EDITOR_MODES.INSPIRATION_TEMPLATE && !new_Redux_EditorState.inspirationID) {
     // this fixes compatibility issues with older projects
-    editorState["inspirationID"] = projectID;
+    new_Redux_EditorState["inspirationID"] = projectID;
   }
 
   return {
     props: {
-      backgroundEditorTemplate: editorState,
+      backgroundEditorTemplate: new_Redux_EditorState,
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
       translations: loc,
