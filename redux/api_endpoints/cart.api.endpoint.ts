@@ -55,7 +55,7 @@ export const API_Cart_GetCartItems = async () => {
 export const API_Cart_AddCurrentProjectToCart = async (
     { currentProjectID, currentProjectObject }:
         { currentProjectID: string, currentProjectObject: DB_ProjectStateType }):
-    Promise<RESPONSE_TYPE_PROJECT_ADDED | undefined> => {
+    Promise<CartReduxStateType | undefined> => {
 
     const rootState: RootReducerType = store.getState()
     let cartID: string = rootState.cart.cartID || ""
@@ -70,11 +70,11 @@ export const API_Cart_AddCurrentProjectToCart = async (
     }
     formData.append("currentProjectID", currentProjectID)
     formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
-    let requestData: RESPONSE_TYPE_PROJECT_ADDED;
+    let requestData: CartReduxStateType;
     try {
         const response = await axios.
-            post<RESPONSE_TYPE_PROJECT_ADDED>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
-        requestData = response.data as RESPONSE_TYPE_PROJECT_ADDED
+            post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
+        requestData = response.data as CartReduxStateType
     } catch (error: any) {
         console.log("Error:", error)
         toaster.error("Could not add project to cart")

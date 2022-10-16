@@ -96,19 +96,17 @@ const ListHeader: FC<{}> = () => {
   const onHandleSave = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
-      const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
+      const newCartState: CartReduxStateType | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
           currentProjectObject: activeEditorState!,
 
         })
-      const newCartState = response?.cartState
-      const newProjectID = response?.newProjectURL
-      if (!newCartState || !newProjectID) {
+      if (!newCartState) {
         return toaster.error("Something went wrong while saving project")
       }
       setRedux_CartState(newCartState)
-      showEmailSignupModal(newProjectID)
+      // showEmailSignupModal(newProjectID)
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")
@@ -260,21 +258,16 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
-      const response: RESPONSE_TYPE_PROJECT_ADDED | undefined =
+      const newCartState: CartReduxStateType | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
           currentProjectObject: currentProjectState!,
         })
-      const newCartState = response?.cartState
-      const newProjectID = response?.newProjectURL
-      if (!newCartState || !newProjectID) {
-        return toaster.error("Something went wrong while saving project")
-      }
       if (!newCartState) {
         return toaster.error("Something went wrong while saving project")
       }
-      setRedux_CartState(newCartState)
-      onShowAddToCartModal()
+      return setRedux_CartState(newCartState)
+      // onShowAddToCartModal()
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")

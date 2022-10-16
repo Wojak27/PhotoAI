@@ -8,6 +8,12 @@
             "command": "npm run dev-all"
         },
         {
+            "name": "Debug entire application",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "npm run dev-all"
+        },
+        {
             "name": "Next.js: debug client-side",
             "type": "pwa-chrome",
             "request": "launch",
@@ -29,10 +35,10 @@
             }
         },
         {
-        "type": "node",
-        "request": "attach",
-        "name": "debug",
-        "port": 9229
+            "type": "node",
+            "request": "attach",
+            "name": "debug",
+            "port": 9229
         }
     ]
 }

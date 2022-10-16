@@ -475,12 +475,12 @@ export const getProjectFromID = async (
       : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
 
   const db = admin.firestore()
-  const snapshot: DocumentSnapshot = await db
-    .doc(url + '/' + projectID)
+  const snapshot: DocumentSnapshot = await db.collection(url)
+    .doc(projectID)
     .get()
 
   if (!snapshot.exists) return null
-
+  const t = snapshot.get("last_modified")
   const firebaseState: DB_ProjectStateType =
     snapshot.data() as DB_ProjectStateType
 

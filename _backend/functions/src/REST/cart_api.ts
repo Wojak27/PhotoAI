@@ -122,10 +122,10 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
    */
   const form = new formidable.IncomingForm()
 
-  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: DB_ProjectStateType }, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string }, _files: any) => {
     const projectID: string = fields.currentProjectID;
     const cartID: string | null = fields.cartID || null;
-    const projectSettings: DB_ProjectStateType = fields.currentProjectObject
+    const projectSettings: DB_ProjectStateType = JSON.parse(fields.currentProjectObject) as DB_ProjectStateType
 
     if (!projectID || !projectSettings) {
       return res.status(401).send({ error: "Missing parameters" })
