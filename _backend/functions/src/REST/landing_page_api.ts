@@ -1,6 +1,6 @@
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import { ErrorType } from "../constants/types";
-import { updateGallery, updateLandingPageDraft } from "../helper_functions/editor_api_helper";
+import { GALLERY_FUNCTION_UpdateGallery, LANDING_FUNCTION_UpdateLandingPageDraft } from "../helper_functions/editor_api_helper";
 import { Request, Response } from "express"
 
 import admin from "firebase-admin";
@@ -11,7 +11,7 @@ export const RestSaveLandingPageDraft = async (req: Request, res: Response): Pro
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
-    return updateLandingPageDraft(fields, db)
+    return LANDING_FUNCTION_UpdateLandingPageDraft(fields, db)
       .then(() =>
         res.status(200).send({ error: "Landing page draft updated" })
       )
@@ -29,7 +29,7 @@ export const RestSaveLandingPagePublic = async (req: Request, res: Response): Pr
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
-    return updateLandingPageDraft(fields, db, true)
+    return LANDING_FUNCTION_UpdateLandingPageDraft(fields, db, true)
       .then(() =>
         res.status(200).send({ message: "Landing page draft updated" })
       )
@@ -48,7 +48,7 @@ export const RestSaveGalleryPageDraft = async (req: Request, res: Response): Pro
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
     console.log("Save gallery template", fields);
-    return updateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.ADMIN_PAGE_GALLERY_DRAFT)
+    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.ADMIN_PAGE_GALLERY_DRAFT)
       .then(() =>
         res.status(200).send({ message: "Gallery template updated" })
       )
@@ -67,7 +67,7 @@ export const RestSaveGalleryPagePublic = async (req: Request, res: Response): Pr
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
     console.log("Save gallery template", fields);
-    return updateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.PAGE_GALLERY_FINAL)
+    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.PAGE_GALLERY_FINAL)
       .then(() =>
         res.status(200).send({ message: "Gallery template updated" })
       )

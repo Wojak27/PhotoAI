@@ -81,12 +81,11 @@ const ListHeader: FC<{}> = () => {
 
   const dispatch = useAppDispatch()
 
-  const showEmailSignupModal = (thumbnailURL: string, newProjectID: string) =>
+  const showEmailSignupModal = (newProjectID: string) =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
       payload: {
         show: true,
-        thumbnailURL: thumbnailURL,
         projectID: newProjectID
       }
     })
@@ -104,13 +103,12 @@ const ListHeader: FC<{}> = () => {
 
         })
       const newCartState = response?.cartState
-      const thumbnailURL = response?.thumbnailURL
       const newProjectID = response?.newProjectURL
-      if (!newCartState || !newProjectID || !thumbnailURL) {
+      if (!newCartState || !newProjectID) {
         return toaster.error("Something went wrong while saving project")
       }
       setRedux_CartState(newCartState)
-      showEmailSignupModal(thumbnailURL, newProjectID)
+      showEmailSignupModal(newProjectID)
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")
@@ -266,12 +264,10 @@ const ListFooter: React.FC<{}> = ({ }) => {
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
           currentProjectObject: currentProjectState!,
-
         })
       const newCartState = response?.cartState
-      const thumbnailURL = response?.thumbnailURL
       const newProjectID = response?.newProjectURL
-      if (!newCartState || !newProjectID || !thumbnailURL) {
+      if (!newCartState || !newProjectID) {
         return toaster.error("Something went wrong while saving project")
       }
       if (!newCartState) {

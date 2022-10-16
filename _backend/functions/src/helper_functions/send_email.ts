@@ -37,7 +37,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Respo
         const recipient = fields.authorEmail;
         const aspectRatio = parseInt(fields.aspectRatio) || 1;
         const projectID = fields.projectID;
-        const projectObject: DB_ProjectStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS, projectID, db) as DB_ProjectStateType;
+        const projectObject: DB_ProjectStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION, projectID, db) as DB_ProjectStateType;
         let thumbnail = projectObject.thumbnail;
         if (!thumbnail) {
             const response: any = await renderScreenshotFromID(

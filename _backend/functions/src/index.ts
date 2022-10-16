@@ -32,7 +32,7 @@ export {
   backend,
   // resizeImage,
   cartCleanup,
-  editorSettingsCleanup, // This one fucks up files on storage
+  editorSettingsCleanup,
   userOrderPlacement,
   saveConfirmationEmail
 };

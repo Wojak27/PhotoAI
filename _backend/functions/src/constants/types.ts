@@ -33,6 +33,7 @@ export type DB_CartItemType = {
 export type DB_CartState = {
   cartID: string
   items: DB_CartItemsObjectType
+  last_modified: number
 }
 
 export type DB_CartItemsObjectType = {
@@ -358,7 +359,6 @@ export type CartReduxStateType = {
 
 export type RESPONSE_TYPE_PROJECT_ADDED = {
   cartState: CartReduxStateType | null
-  thumbnailURL: string
   newProjectURL: string
 }
 

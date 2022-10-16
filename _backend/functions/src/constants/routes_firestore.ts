@@ -1,7 +1,7 @@
 // TODO: Change it for the environmental variable
 export const USER_FILES_BUCKET_NAME: string = "artsifai-dev.appspot.com";
 export const FIRESTORE_COLLECTION = {
-  USER_CART: '/user_tables/cart/userCarts',
+  USER_CART_COLLECTION: '/user_tables/cart/userCarts',
   DEFAULT_EDITOR_SETTINGS_COLLECTION:
     '/templates/defaultEditorSettings/settings',
   DEFAULT_EDITOR_DOCUMENT: 'bg',

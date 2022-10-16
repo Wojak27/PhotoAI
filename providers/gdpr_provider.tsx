@@ -65,6 +65,7 @@ const GDPRComponent: FC<{
   }
 
   useEffect(() => {
+    if (!gdprQuestions) return
     let l = false;
     const list = Object.values(gdprQuestions)
     for (let i = 0; i < list.length; i++) {

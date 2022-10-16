@@ -156,7 +156,7 @@ app.post(
 // add to cart
 app.post(`${BACKEND_PATH.ADD_TO_CART_PRODUCT}/:cartID`, API_Cart_AddItemToCart)
 
-app.post(`${BACKEND_PATH.ADD_TO_CART_PROJECT}/cartID`, API_Cart_AddCurrentProjectToCart)
+app.post(`${BACKEND_PATH.ADD_TO_CART_PROJECT}`, API_Cart_AddCurrentProjectToCart)
 
 
 app.post(
@@ -166,10 +166,10 @@ app.post(
 
 
 
-app.post(
-  `${BACKEND_PATH.ADD_TO_CART_PROJECT}/:cartUID`,
-  API_UpdateItemAmount_In_CartObject
-)
+// app.post(
+//   `${BACKEND_PATH.ADD_TO_CART_PROJECT}/:cartUID`,
+//   API_UpdateItemAmount_In_CartObject
+// )
 
 // delete item from cart
 app.delete(

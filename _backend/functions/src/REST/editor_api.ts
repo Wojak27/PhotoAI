@@ -4,19 +4,18 @@ import {
   USER_FILES_BUCKET_NAME,
 } from '../constants/routes_firestore'
 import {
-  cloneEditorSettings,
-  createNewProject,
+  EDITOR_FUNCTION_SaveAsFinalInspiration,
+  EDITOR_FUNCTION_UpdateFinalInspiration,
+  EDITOR_FUNCTION_SaveEditorProject,
   createUserProject,
-  saveAsFinalInspiration,
-  updateFinalInspiration,
-  updateFirebaseProject,
+  EDITOR_PROJECTS_CloneEditorProject,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
 import formidable from 'formidable-serverless'
 import { v4 as uuidv4 } from 'uuid'
 import { Firestore } from '@google-cloud/firestore'
-import { deleteProjectFromID } from '../helper_functions/projects'
+import { DELETE_FUNCTION_ProjectFromID } from '../helper_functions/delete_project'
 import { Response, Request } from 'express'
 import {
   renderScreenshotFromID,
@@ -28,12 +27,8 @@ import {
 } from '../misc/firebase_db'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType, ErrorType } from '../constants/types'
-import { doesInspirationExistWithID } from '../helper_functions/cart_api_helper'
+import { createUserProjectID, doesInspirationExistWithID } from '../helper_functions/cart_api_helper'
 
-export const createUserProjectID = () => {
-  const projectID = uuidv4()
-  return projectID
-}
 
 export const API_Editor_CreateUserProjectID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = createUserProjectID()
@@ -105,11 +100,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     let id = ''
     if (projectID.split('_')[1] === 'bg') {
       console.log('Creating user project')
-      const res: any = await createNewProject(projectID, db)
+      const res: any = await createUserProject(projectID, db)
       id = res.id
       console.log('Project created for id: ', id)
     } else {
-      const res: any = await createNewProject(projectID, db, true)
+      const res: any = await createUserProject(projectID, db, true)
       id = res.id
     }
     const output = file.path
@@ -139,42 +134,41 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     }
     catch (error: any) { res.status(500).send(error) }
     const newEditorState = { ...editorState }
-    const response = await updateFirebaseProject(projectID, newEditorState, db)
+    const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
     return res.status(200).send({ newEditorState: response })
   })
 }
 
 export const Editor_CreateUserProject_FromInspiration = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  const db: Firestore = admin.firestore()
+  // const db: Firestore = admin.firestore()
 
-  //clone the inspiration file and images to a new location
-  const form = new formidable.IncomingForm()
-  return form.parse(req, async (err: any, fields: any, files: any) => {
-    try {
-      const currentProjectID = form.currentProjectObject.inspirationID as DB_ProjectStateType
-      const clonedProject: DB_ProjectStateType | null = await cloneEditorSettings(
-        FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
-        FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
-        FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
-        FIREBASE_STORAGE.USER_PROJECTS,
-        currentProjectID,
-        '_bg',
-        true
-      )
-      const clonedProjectID = clonedProject?.projectID;
-      const currentProjectID = ;
+  // //clone the inspiration file and images to a new location
+  // const form = new formidable.IncomingForm()
+  // return form.parse(req, async (err: any, fields: any, files: any) => {
+  //   try {
+  //     const currentProjectID = form.currentProjectObject.inspirationID as DB_ProjectStateType
+  //     const clonedProject: DB_ProjectStateType | null = await cloneEditorSettings(
+  //       FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
+  //       FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+  //       FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
+  //       FIREBASE_STORAGE.USER_PROJECTS,
+  //       currentProjectID,
+  //       '_bg',
+  //       true
+  //     )
+  //     const clonedProjectID = clonedProject?.projectID;
 
-      // update the settings in the cloned project
-      const form = new formidable.IncomingForm()
-      return form.parse(req, async (err: any, fields: any, files: any) => {
-        await updateFirebaseProject(clonedProjectID as string, inpiration, db)
-        res.status(200).send({ clonedProjectID: clonedProject })
-      })
-    } catch (err: any) {
-      return res.status(500).send(err)
-    }
-  })
+  //     // update the settings in the cloned project
+  //     const form = new formidable.IncomingForm()
+  //     return form.parse(req, async (err: any, fields: any, files: any) => {
+  //       await updateFirebaseProject(clonedProjectID as string, inpiration, db)
+  //       res.status(200).send({ clonedProjectID: clonedProject })
+  //     })
+  //   } catch (err: any) {
+  //   }
+  // })
+  return res.status(500)
 }
 
 
@@ -201,7 +195,7 @@ export const API_Editor_CloneProject_FromID = async (req: Request, res: Response
         )
     }
     try {
-      const clonedProjectID: DB_ProjectStateType | null = await cloneEditorSettings(
+      const clonedProjectID: DB_ProjectStateType | null = await EDITOR_PROJECTS_CloneEditorProject(
         fromFinalInspiration
           ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
           : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
@@ -215,7 +209,8 @@ export const API_Editor_CloneProject_FromID = async (req: Request, res: Response
           ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
           : FIREBASE_STORAGE.USER_PROJECTS,
         projectID,
-        isInspiration && !finalToUserProject ? '_inspiration' : '_bg'
+        isInspiration && !finalToUserProject ? '_inspiration' : '_bg',
+        false // files should not be copied if a user clones the original inspiration
       )
 
       return res.status(200).send({ clonedProjectID: clonedProjectID })
@@ -242,17 +237,9 @@ export const API_Editor_SaveUserStateObject_To_Database = async (
     const newEditorState: DB_ProjectStateType = JSON.parse(
       fields.editorSettings
     )
-    const response = await updateFirebaseProject(projectID, newEditorState, db)
+    const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
     return res.status(200).send(response)
   })
-}
-
-export const API_Editor_GetUserProjectThumbnail_FromID = async (
-  req: Request,
-  res: Request
-) => {
-  const editorSettingsID = req.params.uid
-  console.log('Get inspiration thumbnail', editorSettingsID)
 }
 
 export const Editor_GetUserProjectThumbnail_FromID = async (
@@ -297,7 +284,7 @@ export const API_Editor_CreateFinalInspiration_FromID = async (
   const db = admin.firestore()
   const form = new formidable.IncomingForm()
   form.parse(req, async (err: any, fields: any, files: any) => {
-    saveAsFinalInspiration(projectID, fields, db)
+    EDITOR_FUNCTION_SaveAsFinalInspiration(projectID, fields, db)
       .then((response: any) => {
         res.status(200).send(response)
       })
@@ -353,7 +340,7 @@ export const API_UpdateInspirationObject_In_Firebase = async (
     const f = fields.isFinalInspiration ? true : false
     const isFinalInspiration = f ? true : false
     console.log('isFinalInspiration: ', isFinalInspiration)
-    updateFirebaseProject(
+    EDITOR_FUNCTION_SaveEditorProject(
       projectID,
       fields,
       db,
@@ -367,7 +354,12 @@ export const API_UpdateInspirationObject_In_Firebase = async (
       .catch((error: any) => res.status(500).send(error))
   })
 }
-
+/**
+ * 
+ * @param req THIS IS A DANGEROUS FUNCTION, SHOULD ONLY BE USED WHEN NECESAIRY
+ * @param res 
+ * @returns 
+ */
 export const API_DeleteFinalInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   console.log('Params:', req.params)
@@ -379,7 +371,7 @@ export const API_DeleteFinalInspiration_FromID = async (req: Request, res: Respo
     if (err || !projectID) {
       return res.status(500).send(err)
     }
-    return deleteProjectFromID(projectID, db, true)
+    return DELETE_FUNCTION_ProjectFromID({ projectID: projectID, db: db, isFinal: true, deleteFiles: true })
       .then(() => {
         return res.status(200).send('Project deleted')
       })
@@ -527,7 +519,7 @@ export const API_Editor_SaveEditedFinalInspirationObject_To_Firebase = async (
   // Delete the data from the original table
   const form = new formidable.IncomingForm()
   form.parse(req, async (err: any, fields: any, files: any) => {
-    await updateFinalInspiration(projectID, fields, db)
+    await EDITOR_FUNCTION_UpdateFinalInspiration(projectID, fields, db)
     res.status(200).send({ id: projectID })
   })
 }

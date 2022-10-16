@@ -1,7 +1,6 @@
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore'
 import {
-  deleteCart,
   getCartItemsFromID,
   getCartImageThumbnailSnapshot,
   getCartItemsLengthFromID,
@@ -9,6 +8,11 @@ import {
   getCartSnapshot,
   createNewEmptyCart,
   getCartReduxStateFrom_DB_State,
+  isProjectIDValid,
+  doesInspirationExistWithID,
+  EDITOR_doesProjectExistWithID,
+  Cart_SaveProjectSettingsAndReturnCart,
+  Editor_CreateUserProjectID,
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin from 'firebase-admin';
@@ -21,6 +25,7 @@ import {
   CartReduxStateType,
   DB_CartItemsObjectType,
   DB_CartState,
+  DB_ProjectStateType,
   ErrorType,
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
@@ -50,7 +55,7 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
   const cartID: string = req.params.cartID || ""
   const db = admin.firestore()
   console.log('add_to_cart: ', cartID)
-  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
+  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(cartID).get()
   if (!cartRef.exists) {
     // Create a new cart and add items if the cart does not exist
     return API_Cart_GetCartItemsFromID(req, res)
@@ -60,7 +65,7 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
   var form = new formidable.IncomingForm()
   let itemId
   // TODO: Fix overwrite of items in firestore
-  return form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (_err: any, fields: any, _files: any) => {
     itemId = fields.item
     if (!itemId) return res.status(500).send({ error: `No valid itemId: ${itemId}` })
     // TODO: fix the check
@@ -97,13 +102,65 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
  * The function returns the current cartState read
  * from DB, but also returns a rendered thumbnail for the cart
  * 
- * 1. check if the projectID is valid
+ * 1. Validate if the projectID is inspiration or user project
+ * 
+ * 2. If the project is user project
+ *    1. Update the projects state
+ *    2. Save to cart and send the updated cart state
+ * 
+ * 3. If the project is an inspiration
+ *    1. Create an id for the project
+ *    2. Save the project state with the project id in a new document
  * @param req 
  * @param res 
  */
-export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Response<RESPONSE_TYPE_PROJECT_ADDED | ErrorType>): Promise<Response<RESPONSE_TYPE_PROJECT_ADDED | ErrorType>> => {
+export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Response<CartReduxStateType | ErrorType>): Promise<Response<RESPONSE_TYPE_PROJECT_ADDED | ErrorType>> => {
+  /** Input:
+   * currentProjectID: string,
+   * cartID: cartID === "" ? undefined : cartID,
+   * currentProjectObject: JSON.stringify(currentProjectObject)
+   */
+  const form = new formidable.IncomingForm()
 
-  return res.status(200)
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: DB_ProjectStateType }, _files: any) => {
+    const projectID: string = fields.currentProjectID;
+    const cartID: string | null = fields.cartID || null;
+    const projectSettings: DB_ProjectStateType = fields.currentProjectObject
+
+    if (!projectID || !projectSettings) {
+      return res.status(401).send({ error: "Missing parameters" })
+    }
+    /**
+     * Validate id the project exists on id
+     * That applies even if the user is duplicating the inspiration, validate the inspiration then
+     */
+
+    const db = admin.firestore()
+
+    const isProjectID = isProjectIDValid(projectID)
+    if (!isProjectID) return res.status(401).send({ error: "Invalid project name " + projectID })
+    const isInspiration = projectID.includes("_inspiration") ? true : false
+    let pID = projectID
+    if (!isInspiration) {
+      // Already existing user project
+      // Just save the current project settings and then return the cart
+
+      // Check if the inspiration exists
+      pID = projectID
+      const doesProjectExistOnID = EDITOR_doesProjectExistWithID(pID)
+      if (!doesProjectExistOnID) return res.status(403).send({ error: "Project does not exist " + projectID })
+    } else {
+      // Project made from original inspiration
+      // Create project with the settings sent, just edit the id 
+      // and then return the cart
+
+      // Check if the inspiration exists
+      const doesInspirationExistOnID = await doesInspirationExistWithID(pID)
+      pID = Editor_CreateUserProjectID()
+      if (!doesInspirationExistOnID) return res.status(403).send({ error: "Inspiration does not exist " + pID })
+    }
+    return Cart_SaveProjectSettingsAndReturnCart(pID, projectSettings, db, cartID, res)
+  })
 }
 
 /**
@@ -135,7 +192,7 @@ export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response<Ca
   var form = new formidable.IncomingForm()
   let itemId
   // TODO: Fix overwrite of items in firestore
-  return form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (_err: any, fields: any, _files: any) => {
     itemId = fields.itemId
     if (!itemId) return res.status(200).send()
     if (!tmp[itemId]) {
@@ -182,15 +239,6 @@ export const API_Cart_GetCartItemsFromID = async (req: Request, res: Response<Ca
   return res.status(200).send(createNewEmptyCart())
 }
 
-
-
-export const API_Cart_DeleteCart_From_ID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  const uid: string = req.params.uid
-  console.log('delete cart', uid)
-  await deleteCart(uid)
-  return res.status(200).send({ message: "ok" })
-}
-
 export const API_UpdateItemAmount_In_CartObject = async (
   req: any,
   res: any
@@ -203,7 +251,7 @@ export const API_UpdateItemAmount_In_CartObject = async (
   console.log('tmp:', tmp)
 
   var form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  form.parse(req, async (_err: any, fields: any, _files: any) => {
     const itemId = fields.itemId
     // TODO: Create doesProjectExist function
     if (!itemId) return res.status(500).send(`No valid itemId: ${itemId}`)
@@ -244,7 +292,7 @@ export const RestCreateOrder = async (req: Request, res: Response): Promise<Resp
   const uid = uuidv4()
   const companyRef = db.collection(FIRESTORE_COLLECTION.USER_ORDERS).doc(uid)
   var form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  form.parse(req, async (_err: any, fields: any, _files: any) => {
     const items = JSON.parse(fields.items)
     await companyRef.set({
       id: uid,

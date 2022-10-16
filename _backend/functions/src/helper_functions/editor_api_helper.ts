@@ -4,19 +4,28 @@ import {
   USER_FILES_BUCKET_NAME,
 } from '../constants/routes_firestore'
 import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
-import { deleteProjectFromID } from './projects'
+import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType } from '../constants/types'
 import _ from 'lodash'
 
+/**
+ * Merges the Editor settings and returns the updated object
+ * 
+ * Use this when user drops an image from an inspiration
+ *   
+ * @param stateFrom 
+ * @param stateTo 
+ * @returns {DB_ProjectStateType | null}
+ */
+export const handleProjectMergeAndReturnUpdatedProject = (stateFrom: DB_ProjectStateType, stateTo: DB_ProjectStateType): DB_ProjectStateType | null => {
 
-export const handleProjectMerge = (stateFrom: DB_ProjectStateType, stateTo: DB_ProjectStateType) => {
-  if (!stateTo || !stateFrom) return
+  if (!stateTo || !stateFrom) return null
 
-  const s = { ...stateFrom }
+  const s: DB_ProjectStateType = { ...stateFrom }
   _.merge(s, stateFrom)
-  if (!s.background || !stateTo.background) return
+  if (!s.background || !stateTo.background) return null
   s.background.options.deeplab.value =
     stateTo.background.options.deeplab.value
   s.background.options.svgurl.value =
@@ -25,29 +34,69 @@ export const handleProjectMerge = (stateFrom: DB_ProjectStateType, stateTo: DB_P
     .deeplab.active
     ? true
     : false
+
+  return s
 }
 
 
-const deleteUserEditorSettings = async (
+export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED"
+
+export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
-  cutoff: number
-): Promise<any> => {
+  cutoffIN: number
+): Promise<CRON_DELETE_PROJECT_RETURN_TYPE> => {
   const db: Firestore = admin.firestore()
   const now: number = Date.now()
-  cutoff = now - cutoff
-  db.collection(collectionEditorSettings)
+  const cutoff = now - cutoffIN
+  await db.collection(collectionEditorSettings)
     .get()
     .then((querySnapshot: QuerySnapshot) => {
-      querySnapshot.forEach((doc) => {
+      return querySnapshot.forEach((doc: DocumentSnapshot) => {
+        /**
+         * This is an important module, since it deletes files periodically
+         * We should not allow anyone to delete a project themselves, we handle that automatically
+         * 
+         * The above includes the admins
+         */
         console.log(`${doc.id}`)
-        if (!doc.data().last_modified || doc.data().last_modified < cutoff) {
-          deleteProjectFromID(doc.id, db)
+        const editorSettings: DB_ProjectStateType = doc.data() as DB_ProjectStateType
+        /**
+         * User has own files, if time is not valid anymore, delete
+         */
+
+        if (editorSettings.hasUserProjectOwnImage) {
+          return DELETE_FUNCTION_ProjectFromID({
+            projectID: doc.id,
+            db: db,
+            isFinal: false,
+            deleteFiles: false
+          }).then((res: any) => {
+            if (res === true) {
+              return "DELETED"
+            }
+            if (res.error) {
+              console.log("Error: ", res.error)
+            }
+            return "NOT DELETED, ERROR"
+          })
         }
+        if (!editorSettings.last_modified || editorSettings.last_modified < cutoff) {
+          return DELETE_FUNCTION_ProjectFromID({
+            projectID: doc.id,
+            db: db,
+            isFinal: false,
+            deleteFiles: true
+          }).then(() => {
+            return "DELETED"
+          })
+        }
+        return "NOT DELETED, VALID TIME"
       })
     })
+  return "FUNCTION FINISHED"
 }
 
-const cloneEditorSettings = async (
+export const EDITOR_PROJECTS_CloneEditorProject = async (
   sourceCollectionPath: string,
   targetCollectionPath: string,
   storageSourcePath: string,
@@ -79,9 +128,12 @@ const cloneEditorSettings = async (
     // Create a new project ID
     const { v4: uuidv4 } = require('uuid')
     const clonedProjectID = uuidv4() + postfix
-    if (!cloneEditorSettings) return null
+    if (!EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete) return null
 
-
+    /**
+     * If you are cloning a user project (like when a user wanted to buy something
+     * without using their own image) don't copy the files
+     */
     if (copy_files) {
       // Clone the files in the storage bucket
       const storageManager = new StorageManagerHelper()
@@ -143,7 +195,7 @@ const cloneEditorSettings = async (
   }
 }
 
-const deleteFilesFromStorage = async (): Promise<any> => {
+export const deleteFilesFromStorage = async (): Promise<any> => {
   // TODO: Delete files from storage periodically every two months
   console.log('Deleting files from storage', USER_FILES_BUCKET_NAME)
   const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
@@ -211,7 +263,7 @@ export const createUserProject = async (
 }
 
 
-const updateFirebaseProject = async (
+export const EDITOR_FUNCTION_SaveEditorProject = async (
   projectID: string,
   newEditorState: DB_ProjectStateType,
   db: Firestore,
@@ -220,7 +272,7 @@ const updateFirebaseProject = async (
   params = {
     updateFinal: false,
   }
-) => {
+): Promise<any> => {
   const promise = new Promise((resolve, reject) => {
     const url = isInspiration
       ? isFinal
@@ -270,7 +322,7 @@ const updateFirebaseProject = async (
         }
         const newSettings = { ...newEditorState, last_modified: Date.now() }
         console.log('Updating project', projectID)
-        await snapshot.ref.update(newSettings)
+        await snapshot.ref.set(newSettings)
         resolve('Project updated')
       })
       .catch(async (error: any) => {
@@ -282,13 +334,13 @@ const updateFirebaseProject = async (
   return promise
 }
 
-const saveAsFinalInspiration = (
+export const EDITOR_FUNCTION_SaveAsFinalInspiration = (
   projectID: string,
   fields: any,
   db: Firestore
 ) => {
   const promise = new Promise((resolve: any, reject: any) => {
-    updateFirebaseProject(projectID, fields, db, true, true)
+    EDITOR_FUNCTION_SaveEditorProject(projectID, fields, db, true, true)
       .then((response: any) => {
         resolve(response)
       })
@@ -298,13 +350,13 @@ const saveAsFinalInspiration = (
   return promise
 }
 
-const updateFinalInspiration = (
+export const EDITOR_FUNCTION_UpdateFinalInspiration = (
   projectID: string,
   fields: any,
   db: Firestore
 ) => {
   const promise = new Promise((resolve: any, reject: any) => {
-    updateFirebaseProject(projectID, fields, db, true, true, {
+    EDITOR_FUNCTION_SaveEditorProject(projectID, fields, db, true, true, {
       updateFinal: true,
     })
       .then((response: any) => {
@@ -316,16 +368,16 @@ const updateFinalInspiration = (
   return promise
 }
 
-async function deleteCollection(db: any, collectionPath: any, batchSize: any) {
+export async function GENERAL_FUNCTION_DeleteCollection(db: any, collectionPath: any, batchSize: any) {
   const collectionRef = db.collection(collectionPath)
   const query = collectionRef.orderBy('__name__').limit(batchSize)
 
   return new Promise((resolve, reject) => {
-    deleteQueryBatch(db, query, resolve).catch(reject)
+    GENERAL_FUNCTION_DeleteQueryBatch(db, query, resolve).catch(reject)
   })
 }
 
-async function deleteQueryBatch(db: any, query: any, resolve: any) {
+export async function GENERAL_FUNCTION_DeleteQueryBatch(db: any, query: any, resolve: any) {
   const snapshot = await query.get()
 
   const batchSize = snapshot.size
@@ -345,15 +397,15 @@ async function deleteQueryBatch(db: any, query: any, resolve: any) {
   // Recurse on the next process tick, to avoid
   // exploding the stack.
   query.nextTick(() => {
-    deleteQueryBatch(db, query, resolve)
+    GENERAL_FUNCTION_DeleteQueryBatch(db, query, resolve)
   })
 }
 
-export const updateGallery = async (data: any, db: Firestore, path: string) => {
+export const GALLERY_FUNCTION_UpdateGallery = async (data: any, db: Firestore, path: string) => {
   const promise = new Promise(async (resolve: any, reject: any) => {
     const url = path
     console.log('updateGalleryTemplate: ', url)
-    await deleteCollection(db, url, 100)
+    await GENERAL_FUNCTION_DeleteCollection(db, url, 100)
     Object.keys(data).forEach(async (key: string) => {
       await db.collection(url).doc(key).delete()
       await db.collection(url).doc(key).set(data[key])
@@ -363,7 +415,7 @@ export const updateGallery = async (data: any, db: Firestore, path: string) => {
   return promise
 }
 
-const updateLandingPageDraft = async (
+export const LANDING_FUNCTION_UpdateLandingPageDraft = async (
   fields: any,
   db: Firestore,
   isPublic?: boolean
@@ -414,37 +466,23 @@ export const getProjectFromID = async (
   projectID: string,
   isUserProject: boolean,
   isFinalInspiration: boolean = true
-): Promise<DB_ProjectStateType> => {
-  const promise = new Promise<DB_ProjectStateType>(
-    async (resolve: any, reject: any) => {
-      const url = isUserProject
-        ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
-        : // is not user project
-        isFinalInspiration
-          ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
-          : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+): Promise<DB_ProjectStateType | null> => {
+  const url = isUserProject
+    ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
+    : // is not user project
+    isFinalInspiration
+      ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+      : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
 
-      const db = admin.firestore()
-      const snapshot: DocumentSnapshot = await db
-        .doc(url + '/' + projectID)
-        .get()
-      if (!snapshot.exists) return resolve(null)
-      const firebaseState: DB_ProjectStateType =
-        snapshot.data() as DB_ProjectStateType
-      return resolve(firebaseState)
-    }
-  )
-  return promise
-}
+  const db = admin.firestore()
+  const snapshot: DocumentSnapshot = await db
+    .doc(url + '/' + projectID)
+    .get()
 
+  if (!snapshot.exists) return null
 
-export {
-  deleteFilesFromStorage,
-  deleteUserEditorSettings,
-  createUserProject as createNewProject,
-  updateFirebaseProject,
-  updateLandingPageDraft,
-  saveAsFinalInspiration,
-  updateFinalInspiration,
-  cloneEditorSettings,
+  const firebaseState: DB_ProjectStateType =
+    snapshot.data() as DB_ProjectStateType
+
+  return firebaseState
 }

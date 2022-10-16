@@ -19,25 +19,16 @@ import {
   CartReduxStateType,
   CartItemsObjectType,
   DB_CartState,
+  ErrorType,
 } from "../constants/types";
-import { getProjectFromID } from "./editor_api_helper";
-import { deleteProjectFromID } from "./projects";
+import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
+import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
 import { sendReminderEmailToAddress } from "./send_email";
 import { v4 as uuidv4 } from 'uuid';
+// @ts-ignore
+import formidable from "formidable-serverless";
+import { Response } from "express";
 
-
-/**
- *  Checks wether the projectID is valid and then
- *  if it exists in the DB 
- * @returns {boolean}
- * @param projectID : Literally any project ID, the check is only for the validity
- */
-export const isProjectExistentOnID = async (projectID: string): Promise<boolean> => {
-  const isNameValid = await isProjectExistentOnID(projectID)
-  if (!isNameValid) return false
-  return true
-
-}
 
 export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
   // Perform a single check for the postfix
@@ -108,7 +99,109 @@ export const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Pro
   const snapshot: QuerySnapshot = await oldItemsQuery.get();
   return snapshot;
 }
+/**
+ * Adds item to cart
+ * 
+ * If cart does not exist it will be created
+ * @param product_id 
+ * @param cID 
+ * @returns 
+ */
+export const Cart_Add_UserProject = async (product_id: string, cID?: string | null): Promise<string | null> => {
+  const db = admin.firestore()
+  let cartID = uuidv4()
+  if (cID) {
+    cartID = cID
+  }
+  console.log('create cart', cartID)
+  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(cartID)
 
+  // cretate item
+  const newItem: DB_CartItemType = {
+    product_id: product_id,
+    type: "project",
+    amount: 1
+  }
+  const newCartState: DB_CartState = {
+    cartID: cartID,
+    items: {
+      [product_id]: newItem
+    },
+    last_modified: Date.now(),
+  }
+  try {
+    await cartRef.set(newCartState)
+  } catch (e) {
+    console.log("Coldn't create cart ", cartID, e)
+    return null
+  }
+  return cartID
+}
+
+export const Editor_CreateUserProjectID = (): string => {
+  return createUserProjectID();
+
+}
+
+
+export const createUserProjectID = () => {
+  const projectID = uuidv4() + "_bg"
+  return projectID
+}
+
+export const Cart_SaveProjectSettingsAndReturnCart = async (
+  projectID: string, projectSettings: DB_ProjectStateType, db: Firestore, cartID: string | null, res: Response<CartReduxStateType | ErrorType>)
+  : Promise<Response<CartReduxStateType | ErrorType>> => {
+  // Save the project with the settings from request
+  try {
+    await EDITOR_FUNCTION_SaveEditorProject(projectID, projectSettings, db, false, true)
+  } catch (e) {
+    return res.status(500).send({ error: "Error saving project" })
+  }
+  let cID
+  try {
+    cID = await Cart_Add_UserProject(projectID, cartID)
+  } catch (e) {
+    return res.status(401).send({
+      error: `Could not add item: ${projectID} to cart ${cID}`
+    })
+  }
+  if (cID) {
+    try {
+      // return the updated cart state
+      return await Cart_GetCartItemsFromID(cID, res)
+    } catch (e) {
+      return res.status(401).send({
+        error: "Could not get cart from id: " + cID
+      })
+    }
+  }
+  return res.status(401).send({
+    error: `Could not add item: ${projectID} to cart ${cID}, something went wrong, last function return`
+  })
+}
+
+export const Cart_GetCartItemsFromID = async (cartID: string, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
+
+  let cartRef
+  try {
+    cartRef = await getCartSnapshot(cartID)
+    console.log("Cart: Project exists: ", cartID)
+  } catch (e) {
+    console.log("Error gettings cart: " + cartID)
+    return res.status(200).send(createNewEmptyCart())
+  }
+
+  // Get the cart table in Firebase
+  // if cart document exists, return it
+  if (cartRef.exists) {
+    const dbCartState: DB_CartState = cartRef.data() as DB_CartState
+    const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(dbCartState)
+
+    return res.status(200).send(new_Redux_CartState)
+  }
+  return res.status(200).send(createNewEmptyCart())
+}
 
 export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {
   if (!cartID && !cartObject) return null
@@ -140,7 +233,11 @@ export const getCartPriceFromID = async (cartID: string): Promise<PriceType | nu
       const cartItem: DB_CartItemType = cartState[i];
       if (cartItem.type === "project") {
         const projectState = await getProjectFromID(cartItem.product_id, true);
-        price += projectState.price!["SEK"] as number;
+        if (projectState) {
+          if (projectState.price) {
+            price += projectState.price!["SEK"] as number;
+          }
+        }
       }
       // add another one for frames
     }
@@ -157,7 +254,7 @@ export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEdi
   console.log("Deleting items: ", doc);
   for (let editorSettingsID in doc.get("items")) {
     console.log("Deleting editorSettingsID: ", editorSettingsID);
-    deleteProjectFromID(editorSettingsID, admin.firestore());
+    DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID, db: admin.firestore(), deleteFiles: true });
 
   }
   return Promise.resolve(doc.ref.delete());
@@ -184,8 +281,8 @@ export const deleteCart = async (uid: string): Promise<any> => {
 
 export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
-  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART).doc(uid).get();
-  console.log("doc get items delete cart", cartRef.get("items"));
+  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(uid).get();
+  console.log("doc get items cart", cartRef.get("items"));
   return cartRef;
 }
 
@@ -196,9 +293,14 @@ export const getProjectSnapshot = async (uid: string): Promise<DocumentSnapshot 
   console.log("Found a document ", projectState);
   return projectState;
 }
-
-export const doesProjectExistWithID = async (inspirationID: string): Promise<boolean> => {
-  const projectDocument = await getInspirationProjectSnapshot(inspirationID)
+/**
+ *  Checks wether the projectID is valid and then
+ *  if it exists in the DB 
+ * @returns {boolean}
+ * @param projectID : Literally any project ID, the check is only for the validity
+ */
+export const EDITOR_doesProjectExistWithID = async (inspirationID: string): Promise<boolean> => {
+  const projectDocument = await getProjectSnapshot(inspirationID)
   return !!projectDocument
 }
 
@@ -206,7 +308,7 @@ export const getInspirationProjectSnapshot = async (uid: string): Promise<Docume
   const db: Firestore = admin.firestore();
   const projectState = await db.collection(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION).doc(uid).get();
   if (!projectState.exists) return null
-  console.log("Found a document ", projectState);
+  console.log("Found a document ", uid);
   return projectState;
 }
 
@@ -253,7 +355,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
       for (let i = 0; i < cartState.length; i++) {
         const cartItem: DB_CartItemType = cartState[i]
         const projectID = cartItem.product_id
-        const firebaseState: DB_ProjectStateType = await getProjectFromID(
+        const firebaseState: DB_ProjectStateType | null = await getProjectFromID(
           projectID,
           true
         )
@@ -326,7 +428,7 @@ export const getCartItemsFromID = async (
   const promise = new Promise<DB_CartItemsObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
-        .collection(FIRESTORE_COLLECTION.USER_CART).doc(cartID).get()
+        .collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(cartID).get()
       if (!snapshot.exists) {
         resolve(null)
         return
@@ -337,7 +439,6 @@ export const getCartItemsFromID = async (
         return
       };
       const cartState: DB_CartItemsObjectType = data.items
-      return resolve(cartState)
       return resolve(cartState)
     }
   )
@@ -352,10 +453,11 @@ export const getCartItemsContainer = async (it: DB_CartItemsObjectType): Promise
     const item: DB_CartItemType = items[i]
     if (item.type === 'project') {
       const projectID = item.product_id
-      const firebaseState: DB_ProjectStateType = await getProjectFromID(
+      const firebaseState: DB_ProjectStateType | null = await getProjectFromID(
         projectID,
         true
       )
+      if (!firebaseState) continue
       return_items[item.product_id] = {
         ...item,
         price: firebaseState.price as PriceType,

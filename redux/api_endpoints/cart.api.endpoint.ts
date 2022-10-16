@@ -70,17 +70,17 @@ export const API_Cart_AddCurrentProjectToCart = async (
     }
     formData.append("currentProjectID", currentProjectID)
     formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
-    let newCartState: RESPONSE_TYPE_PROJECT_ADDED;
+    let requestData: RESPONSE_TYPE_PROJECT_ADDED;
     try {
         const response = await axios.
             post<RESPONSE_TYPE_PROJECT_ADDED>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
-        newCartState = response.data as RESPONSE_TYPE_PROJECT_ADDED
+        requestData = response.data as RESPONSE_TYPE_PROJECT_ADDED
     } catch (error: any) {
         console.log("Error:", error)
         toaster.error("Could not add project to cart")
         return
     }
-    return newCartState
+    return requestData
 
 }
 
