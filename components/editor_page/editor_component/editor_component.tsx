@@ -25,7 +25,6 @@ import {
   ArtPlusIcon,
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
-import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { canvasCallbacks, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
@@ -47,16 +46,12 @@ const EditorComponent: React.FC<EditorProps> = ({
     state => state.editor.editorState
   )
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
-  const isLoading = useAppSelector(
-    state => state.editor.editorState.canvasState.isLoading
-  )
+
   const {
     canvasWidth,
     canvasHeight,
     canvasPhysicalHeight,
     canvasPhysicalWidth,
-    canvasAspectRatio,
-    canvasUnit,
   }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
   const isDesktop = useAppSelector(
     state => state.editor.pageState.isDesktop
@@ -494,7 +489,7 @@ import { DB_ProjectStateType } from '@backend_types'
 export function CanvasRenderComponent({ maxCanvasSize, canvasHeight, canvasWidth, editorPrintSettings }: { maxCanvasSize: number, canvasHeight: number, canvasWidth: number, editorPrintSettings: DB_ProjectStateType }) {
   return (
     <div
-      className={`${styles.canvas} ${maxCanvasSize ? styles.print : ""} ${(print) ? styles.active : ""
+      className={`${styles.canvas} ${maxCanvasSize ? styles.print : ""} ${(!!maxCanvasSize) ? styles.active : ""
         }`}
       style={{
         height: canvasHeight,

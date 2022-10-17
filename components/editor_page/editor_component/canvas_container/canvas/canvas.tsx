@@ -156,8 +156,8 @@ const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
         position: 'relative',
         display: 'grid',
         placeItems: 'center',
-        height: canvasHeight,
-        width: canvasWidth,
+        height: `${canvasHeight}px`,
+        width: `${canvasWidth}px`,
       }}
       ref={canvasRef}
     >
@@ -183,7 +183,7 @@ const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
               backgroundColor: isBackgroundColorSelected ? backgroundColor : "white",
-              backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: backgroundImage ? backgroundImage : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
@@ -202,7 +202,7 @@ const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
                   backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${originalImageURL})` : `none`,
+                  backgroundImage: isBackgroundOriginalImageSelected ? (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.style?.options?.none.value : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",

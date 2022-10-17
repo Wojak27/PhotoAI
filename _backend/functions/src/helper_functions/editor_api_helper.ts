@@ -480,7 +480,7 @@ export const getProjectFromID = async (
     .get()
 
   if (!snapshot.exists) return null
-  const t = snapshot.get("last_modified")
+  // const t = snapshot.get("last_modified")
   const firebaseState: DB_ProjectStateType =
     snapshot.data() as DB_ProjectStateType
 

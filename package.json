@@ -6,6 +6,7 @@
     "start-all": "concurrently --kill-others \"NODE_ENV=development; next build ; next start\" \" cd _backend ; cd functions ; tsc -w \" \"cd _backend ; firebase emulators:start --inspect-functions\" \"cd _computational_backend;docker-compose up --build\"",
     "build": "next build",
     "dev-frontend": "NODE_ENV=production ; echo $NODE_ENV ; next dev",
+    "dev": "next dev",
     "env-test": "concurrently --kill-others \"NODE_ENV=test ; echo $NODE_ENV\"",
     "dev-frontend-backend": "concurrently --kill-others \"NODE_ENV=production ; echo $NODE_ENV ; next dev\" \" cd _backend ; cd functions ; tsc -w \" \"cd _backend ; firebase emulators:start --only functions --inspect-functions\"",
     "dev-all": "concurrently --kill-others \"NODE_ENV=development; next dev\" \" cd _backend ; cd functions ; tsc -w \" \"cd _backend ; firebase emulators:start --only functions --inspect-functions\" \"cd _computational_backend;docker-compose up --build\"",

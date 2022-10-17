@@ -117,7 +117,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
             style={{
             }}
           >
-            {containerRef.current && <Canvas />}
+            {containerRef.current && <Canvas maxCanvasSize={maxCanvasSize} />}
           </div>
         )}
       {editorState?.ACTIVE_EDITOR_STATE?.projectID && !isPrint && isShowingLoading && (

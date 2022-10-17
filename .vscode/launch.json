@@ -14,6 +14,12 @@
             "command": "npm run dev-all"
         },
         {
+            "name": "Debug frontend backend",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "npm run dev-frontend-backend"
+        },
+        {
             "name": "Next.js: debug client-side",
             "type": "pwa-chrome",
             "request": "launch",
