@@ -137,7 +137,7 @@ export type FIREBASE_POSITION_TYPE = {
       min: -180
     }
     borderSize: {
-      value: 4 | 5 | 7 | 9 | 0 | 12 | 10
+      value: 4 | 5 | 7 | 9 | 0 | 12 | 10 | -1
       buttons: {
         big: {
           text: 'Big'

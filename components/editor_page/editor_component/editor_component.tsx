@@ -57,7 +57,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     canvasPhysicalWidth,
     canvasAspectRatio,
     canvasUnit,
-  }: CanvasUnits = useCanvasUniformSize(editorState, editorPrintSettings)
+  }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
   const isDesktop = useAppSelector(
     state => state.editor.pageState.isDesktop
   )
@@ -487,5 +487,25 @@ const CanvasButton: React.FC<{
     </div>
   )
 }
+
+import React from 'react'
+import { DB_ProjectStateType } from '@backend_types'
+
+export function CanvasRenderComponent({ maxCanvasSize, canvasHeight, canvasWidth, editorPrintSettings }: { maxCanvasSize: number, canvasHeight: number, canvasWidth: number, editorPrintSettings: DB_ProjectStateType }) {
+  return (
+    <div
+      className={`${styles.canvas} ${maxCanvasSize ? styles.print : ""} ${(print) ? styles.active : ""
+        }`}
+      style={{
+        height: canvasHeight,
+        width: canvasWidth
+      }}
+
+    >
+      <CanvasContainer editorPrintSettings={editorPrintSettings} maxCanvasSize={maxCanvasSize} />
+    </div>
+  )
+}
+
 
 export default EditorComponent

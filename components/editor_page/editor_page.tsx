@@ -61,7 +61,7 @@ export default function EditorPage({
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
   const session = useSession()
-  const canvasProperties = useCanvasUniformSize(editorState)
+  const canvasProperties = useCanvasUniformSize(null, editorState)
   const modalHooks: ModalHooksType = useModalHooks()
   const router = useRouter()
 

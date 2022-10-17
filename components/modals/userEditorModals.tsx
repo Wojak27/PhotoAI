@@ -29,6 +29,7 @@ import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.help
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_ProjectStateType } from '@backend_types'
+import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -37,6 +38,7 @@ export const AddToCartModal: FC<{
 }> = ({ showAddToCartModal, thumbnailURL, projectID }) => {
 
   const dispatch = useAppDispatch()
+  const activeProjectSettings = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
   useEffect(() => {
     if (showAddToCartModal) {
@@ -63,7 +65,7 @@ export const AddToCartModal: FC<{
 
   return (
     <Modal
-      visible={showAddToCartModal}
+      visible={true}
       closable={false}
       onCancel={() => {
         dispatch({
@@ -132,23 +134,11 @@ export const AddToCartModal: FC<{
                 // border: "12px solid linear-gradient(180deg, rgba(2,0,36,1) 0%, rgba(70,0,0,1) 67%, rgba(0,0,0,1) 67%, rgba(128,0,0,1) 100%);",
               }}
             >
-              {thumbnailURL && (
-                <img
-                  src={thumbnailURL}
-                  alt="project thumbnail"
-                  height={400}
-                  width={400}
-                  style={{
-                    objectFit: 'contain',
-                    boxShadow: '0px 0px 5px 2px rgba(0,0,0,0.2)',
-                    verticalAlign: 'middle',
-                    textAlign: 'center',
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                  }}
-                />
-              )}
-              {!thumbnailURL && (
+              {
+                !!activeProjectSettings &&
+                <CanvasRenderComponent maxCanvasSize={400} canvasHeight={440} canvasWidth={440} editorPrintSettings={activeProjectSettings} />
+              }
+              {!activeProjectSettings && (
                 <div
                   id="canvas-loader-container"
                   className={`${stylesEditor.loading} ${stylesEditor.active}`}

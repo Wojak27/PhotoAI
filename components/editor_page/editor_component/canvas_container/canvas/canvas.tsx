@@ -15,7 +15,7 @@ import { useRefs } from '@providers/ref_provider'
 import { canvasCallbacks } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
 
-const Canvas: FC<{}> = ({ }) => {
+const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
@@ -29,7 +29,7 @@ const Canvas: FC<{}> = ({ }) => {
   const { canvasRef, imageRef, imageContainerRef } = useRefs()
   const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
 
-  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(editorState, editorPrintSettings)
+  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, editorPrintSettings || undefined)
   const activeProjectState = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
 
   const DEFAULT_FONT_SIZE = 1
@@ -226,7 +226,7 @@ const Canvas: FC<{}> = ({ }) => {
                   </svg>}
               </div>
             }
-            <CanvasLayer>
+            <CanvasLayer maxCanvasSize={maxCanvasSize}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
 
@@ -301,7 +301,7 @@ const Canvas: FC<{}> = ({ }) => {
   )
 }
 
-const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
+const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, maxCanvasSize }): JSX.Element => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
@@ -312,7 +312,7 @@ const CanvasLayer: FC<{ children: any }> = ({ children }): JSX.Element => {
   const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
   const { imageContainerRef } = useRefs()
 
-  const { canvasUnit }: CanvasUnits = useCanvasUniformSize(editorState)
+  const { canvasUnit }: CanvasUnits = useCanvasUniformSize(maxCanvasSize || null, editorState)
   const s = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
   if (!s) return <></>
   const fontSize =

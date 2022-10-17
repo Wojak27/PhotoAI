@@ -13,13 +13,15 @@ import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { ArtCloudArrowDownIcon } from '@artsifai/artsifai_icons'
 import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import { DB_ProjectStateType } from '@backend_types'
 
 interface ImageProps {
-  editorPrintSettings: any
+  editorPrintSettings?: DB_ProjectStateType
+  maxCanvasSize?: number
 }
 
-const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
-  let isPrint = useAppSelector(state => state.editor.pageState.isPrint)
+const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasSize }) => {
+  let isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
@@ -28,6 +30,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings }) => {
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(
+    maxCanvasSize || null,
     editorState,
     editorPrintSettings
   )

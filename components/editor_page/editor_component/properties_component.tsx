@@ -175,7 +175,7 @@ const AdaptivePropertiesComponent: React.FC<{
 
   const editorState = useAppSelector(state => state.editor.editorState)
 
-  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(editorState)
+  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
   console.log(canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth)
 

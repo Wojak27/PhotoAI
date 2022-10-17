@@ -1,40 +1,42 @@
 import { useWindowSize } from './useWindowSize'
 import useMediaQuery from '@hooks/mediaquery'
 import styles from '@styles/Editor.module.scss'
-import { CanvasUnits } from '@/types/componentTypes'
+import { CanvasUnits, EditorStateType } from '@/types/componentTypes'
+import { DB_ProjectStateType } from '@backend_types'
 
 
 export default function useCanvasUniformSize(
-  editorState?: any,
-  firebaseSettings?: any
+  thumbSize: number | null,
+  editorState?: EditorStateType,
+  firebaseSettings?: DB_ProjectStateType,
 ): CanvasUnits {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const { width, height } = useWindowSize()
+  const isDesktop = !!thumbSize ? false : useMediaQuery('(min-width: 768px)')
+  const { width, height } = thumbSize ? { width: thumbSize, height: thumbSize } : useWindowSize()
   const editorContainerPadding = 0.05
   const headerHeight = parseInt(styles.headerHeight.replace('px', ''))
   let canvasAspectRatio =
-    editorState?.FIREBASE_STATE?.dropdown?.options[
-      editorState?.FIREBASE_STATE?.dropdown?.selected
+    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
+      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
     ].value ||
     firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
       .value ||
     1
   let origWidth =
-    editorState?.FIREBASE_STATE?.dropdown?.options[
-      editorState?.FIREBASE_STATE?.dropdown?.selected
+    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
+      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
     ].width ||
     firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
       .width ||
     1
   let origHeight =
-    editorState?.FIREBASE_STATE?.dropdown?.options[
-      editorState?.FIREBASE_STATE?.dropdown?.selected
+    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
+      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
     ].height ||
     firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
       .height ||
     1
   const isRotated =
-    editorState?.FIREBASE_STATE?.imagePos?.options?.rotate ||
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate ||
     firebaseSettings?.imagePos?.options?.rotate
   if (isRotated) {
     canvasAspectRatio = 1 / canvasAspectRatio
@@ -72,7 +74,7 @@ export default function useCanvasUniformSize(
       }
     } else {
       cheight =
-        editorState?.windowRatio > 1 && !isDesktop
+        (editorState?.canvasState?.windowRatio || 1) > 1 && !isDesktop
           ? (width || 1) * 0.9 -
           headerHeight -
           2 * editorContainerPadding * (width || 1)
@@ -114,7 +116,7 @@ export default function useCanvasUniformSize(
       }
     } else {
       cwidth =
-        editorState?.windowRatio > 1 && !isDesktop
+        (editorState?.canvasState.windowRatio || 1) > 1 && !isDesktop
           ? ((width || 1) * 0.9 -
             headerHeight -
             2 * editorContainerPadding * (width || 1)) *
@@ -132,9 +134,9 @@ export default function useCanvasUniformSize(
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
 
   const canvasMinHeight =
-    editorState?.windowRatio > 1 ? 300 / canvasAspectRatio : 300
+    (editorState?.canvasState.windowRatio || 1) > 1 ? 300 / canvasAspectRatio : 300
   const canvasMinWidth =
-    editorState?.windowRatio > 1 ? 300 : 300 * canvasAspectRatio
+    (editorState?.canvasState.windowRatio || 1) > 1 ? 300 : 300 * canvasAspectRatio
 
   if (canvasWidth < canvasMinWidth) {
     canvasWidth = canvasMinWidth
