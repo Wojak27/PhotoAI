@@ -86,21 +86,22 @@ export default function EditorPage({
       case "bg_inspiration_change":
         {
           console.log("bg_inspiration_change")
-          if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
-            console.log("No local firebase state")
-            dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
-            initEditor({ downloadOriginalImage: false })
-            return
-          }
-          console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
-          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
+          // if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
+          //   console.log("No local firebase state")
+          //   dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
+          //   initEditor({ downloadOriginalImage: false })
+          //   return
+          // }
+          // console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
+          // dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
+          initEditor({ downloadOriginalImage: false })
           // onHandle_Merge_EditorStates(activeEditorState, backgroundEditorTemplate)
           return
         }
       case "bg_load":
         {
           console.log("bg_load")
-          initEditor({ downloadOriginalImage: true })
+          initEditor({ downloadOriginalImage: false })
           return
         }
       case "inspiration_init_new":

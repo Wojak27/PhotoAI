@@ -40,11 +40,11 @@ export const AddToCartModal: FC<{
   const dispatch = useAppDispatch()
   const activeProjectSettings = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
-  useEffect(() => {
-    if (showAddToCartModal) {
-      onAdd_CurrentProject_ToCart()
-    }
-  }, [showAddToCartModal])
+  // useEffect(() => {
+  //   if (showAddToCartModal) {
+  //     onAdd_CurrentProject_ToCart()
+  //   }
+  // }, [showAddToCartModal])
 
   const [thumbnailLoaded, setThumbnailLoaded] = useState<boolean>(false)
 
@@ -65,7 +65,7 @@ export const AddToCartModal: FC<{
 
   return (
     <Modal
-      visible={false}
+      visible={showAddToCartModal}
       closable={false}
       onCancel={() => {
         dispatch({
@@ -136,7 +136,7 @@ export const AddToCartModal: FC<{
             >
               {
                 !!activeProjectSettings &&
-                <CanvasRenderComponent maxCanvasSize={400} canvasHeight={440} canvasWidth={440} editorPrintSettings={activeProjectSettings} />
+                <CanvasRenderComponent maxCanvasSize={400} editorPrintSettings={activeProjectSettings} />
               }
               {!activeProjectSettings && (
                 <div

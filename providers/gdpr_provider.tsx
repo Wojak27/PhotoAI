@@ -27,7 +27,7 @@ const GDPRProvider = ({ children }: { children: any }) => {
   const router = useRouter()
 
   useEffect(() => {
-    if (hasAccepted !== false) return
+    if (!(hasAccepted === false)) return
     if (router.pathname.includes("print")) return
     setTimeout(() => {
       setShowModal(true)
@@ -38,7 +38,10 @@ const GDPRProvider = ({ children }: { children: any }) => {
   return (
     <>
       {children}
-      <GDPRComponent onDeny={onDeny} onAccept={onAccept} show={showModal} />
+      {
+        !(hasAccepted === false) &&
+        <GDPRComponent onDeny={onDeny} onAccept={onAccept} show={showModal} />
+      }
     </>
   )
 }

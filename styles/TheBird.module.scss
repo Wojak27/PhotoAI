@@ -83,12 +83,10 @@
 
 @media (pointer: fine) and (hover: hover) {
     .contentContainer.overlay.isMoving::after {
-        content: "Try dragging the image";
         display: grid;
     }
 
     .contentContainer.overlay.isDrawing::after {
-        content: "Try drawing";
         display: grid;
     }
 

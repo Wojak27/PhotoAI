@@ -222,7 +222,7 @@ export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response<Ca
  */
 
 export const API_Cart_GetCartItemsFromID = async (req: Request, res: Response<CartReduxStateType | ErrorType>) => {
-  let cartID = req.query.cartID;
+  let cartID = req.params.cartID;
   if (!cartID) {
     return res.status(200).send(createNewEmptyCart())
   }

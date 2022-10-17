@@ -11,6 +11,7 @@ import {
     LocalizationReducerType,
     DB_StyleObjectType,
     RESPONSE_TYPE_PROJECT_ADDED,
+    CartReduxStateType,
 } from '_backend/functions/src/constants/types'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
@@ -703,15 +704,13 @@ export const onAdd_CurrentProject_ToCart = async () => {
         return
     }
 
-    const response: RESPONSE_TYPE_PROJECT_ADDED | undefined = await API_Cart_AddCurrentProjectToCart({
+    const newCartState: CartReduxStateType | undefined = await API_Cart_AddCurrentProjectToCart({
         currentProjectID: currentProjectID,
         currentProjectObject: currentProjectState
     })
-    if (!response) {
+    if (!newCartState) {
         toaster.error("Something went wrong")
     }
-
-    const newCartState = response?.cartState
 
     if (!newCartState) return
     // Update redux state with the updated stare and cartID from server

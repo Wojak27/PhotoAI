@@ -107,7 +107,7 @@ export const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Pro
  * @param cID 
  * @returns 
  */
-export const Cart_Add_UserProject = async (product_id: string, cID?: string | null): Promise<string | null> => {
+export const Cart_Add_UserProject = async (product_id: string, cID?: string | null): Promise<{ cartID: string, cartState: DB_CartState } | null> => {
   const db = admin.firestore()
   let cartID = uuidv4()
   if (cID) {
@@ -135,7 +135,7 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     console.log("Coldn't create cart ", cartID, e)
     return null
   }
-  return cartID
+  return { cartID: cartID, cartState: newCartState }
 }
 
 export const Editor_CreateUserProjectID = (): string => {
@@ -158,18 +158,24 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   } catch (e) {
     return res.status(500).send({ error: "Error saving project" })
   }
-  let cID
+  let cID: string
+  let newCartState: DB_CartState
   try {
-    cID = await Cart_Add_UserProject(projectID, cartID)
+    const response = await Cart_Add_UserProject(projectID, cartID)
+    if (!response) return res.status(401).send({
+      error: `Could not add item: ${projectID} to cart ${cartID}`
+    })
+    cID = response.cartID
+    newCartState = response.cartState
   } catch (e) {
     return res.status(401).send({
-      error: `Could not add item: ${projectID} to cart ${cID}`
+      error: `Could not add item: ${projectID} to cart ${cartID}`
     })
   }
-  if (cID) {
+  if (cID && !!newCartState) {
     try {
       // return the updated cart state
-      return await Cart_GetCartItemsFromID(cID, res)
+      return await Cart_GetCartItems(cID, newCartState, res)
     } catch (e) {
       return res.status(401).send({
         error: "Could not get cart from id: " + cID
@@ -181,26 +187,26 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   })
 }
 
-export const Cart_GetCartItemsFromID = async (cartID: string, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
+export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
 
-  let cartRef
-  try {
-    cartRef = await getCartSnapshot(cartID)
-    console.log("Cart: Project exists: ", cartID)
-  } catch (e) {
-    console.log("Error gettings cart: " + cartID)
-    return res.status(200).send(createNewEmptyCart())
-  }
+  // let cartRef
+  // try {
+  //   cartRef = await getCartSnapshot(cartID)
+  //   console.log("Cart exists: ", cartID)
+  // } catch (e) {
+  //   console.log("Error gettings cart: " + cartID)
+  //   return res.status(200).send(createNewEmptyCart())
+  // }
 
   // Get the cart table in Firebase
   // if cart document exists, return it
-  if (cartRef.exists) {
-    const dbCartState: DB_CartState = cartRef.data() as DB_CartState
-    const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(dbCartState)
+  // if (cartRef.exists) {
+  // const dbCartState: DB_CartState = cartRef.data() as DB_CartState
+  const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject)
 
-    return res.status(200).send(new_Redux_CartState)
-  }
-  return res.status(200).send(createNewEmptyCart())
+  return res.status(200).send(new_Redux_CartState)
+  // }
+  // return res.status(200).send(createNewEmptyCart())
 }
 
 export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {

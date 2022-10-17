@@ -46,10 +46,9 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
  */
 export const API_Cart_GetCartItems = async () => {
     const cartID = (store.getState() as RootReducerType).cart.cartID;
-    if (!cartID) {
-        return
+    if (cartID) {
+        return await API_Cart_GetCartItemsFromID(cartID)
     }
-    API_Cart_GetCartItemsFromID(cartID)
 }
 
 export const API_Cart_AddCurrentProjectToCart = async (
@@ -73,7 +72,7 @@ export const API_Cart_AddCurrentProjectToCart = async (
     let requestData: CartReduxStateType;
     try {
         const response = await axios.
-            post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData)
+            post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData, { timeout: 0 })
         requestData = response.data as CartReduxStateType
     } catch (error: any) {
         console.log("Error:", error)

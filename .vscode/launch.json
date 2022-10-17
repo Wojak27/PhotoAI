@@ -11,13 +11,27 @@
             "name": "Debug entire application",
             "type": "node-terminal",
             "request": "launch",
-            "command": "npm run dev-all"
+            "command": "npm run dev-all",
+            "skipFiles": [
+                "node_modules/**/*.js",
+                "lib/**/*.js",
+                "./**/*.scss",
+                "./**/*.css",
+                ".next/**/*.js",
+                ".next/*.js",
+                "_backend/functions/lib/**/*.js",
+                "_backend/functions/node_modules/**/*.js"
+            ]
         },
         {
             "name": "Debug frontend backend",
             "type": "node-terminal",
             "request": "launch",
-            "command": "npm run dev-frontend-backend"
+            "command": "npm run dev-frontend-backend",
+            "skipFiles": [
+                "node_modules/**/*.js",
+                "lib/**/*.js"
+            ]
         },
         {
             "name": "Next.js: debug client-side",

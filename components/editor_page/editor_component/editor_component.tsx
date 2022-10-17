@@ -486,7 +486,10 @@ const CanvasButton: React.FC<{
 import React from 'react'
 import { DB_ProjectStateType } from '@backend_types'
 
-export function CanvasRenderComponent({ maxCanvasSize, canvasHeight, canvasWidth, editorPrintSettings }: { maxCanvasSize: number, canvasHeight: number, canvasWidth: number, editorPrintSettings: DB_ProjectStateType }) {
+export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
+
+  const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize, undefined, editorPrintSettings)
+
   return (
     <div
       className={`${styles.canvas} ${maxCanvasSize ? styles.print : ""} ${(!!maxCanvasSize) ? styles.active : ""

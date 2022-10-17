@@ -12,10 +12,18 @@ const securityHeaders = [
 const nextConfig = {
   experimental: {
     scrollRestoration: true,
+    proxyTimeout: 100000000000,
   },
   images: {
     minimumCacheTTL: 3600,
   },
+  httpAgentOptions: {
+    keepAlive: false,
+  },
+  serverRuntimeConfig: {
+    NODE_OPTIONS: "--http-server-default-timeout=0"
+  },
+  staticPageGenerationTimeout: 0,
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.
@@ -49,7 +57,7 @@ const nextConfig = {
     },
   ],
   async rewrites() {
-    console.log("Using backend url: ",process.env.FIREBASE_BACKEND_URL + '/:path*')
+    console.log("Using backend url: ", process.env.FIREBASE_BACKEND_URL + '/:path*')
     return [
       {
         // THis is needed for the requests to the API to work

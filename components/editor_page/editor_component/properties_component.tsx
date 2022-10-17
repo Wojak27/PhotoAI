@@ -266,8 +266,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
       if (!newCartState) {
         return toaster.error("Something went wrong while saving project")
       }
+      onShowAddToCartModal()
       return setRedux_CartState(newCartState)
-      // onShowAddToCartModal()
     }
     catch (e: any) {
       return toaster.error("Something went wrong while saving project")
