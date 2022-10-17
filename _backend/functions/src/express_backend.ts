@@ -23,6 +23,7 @@ import {
   API_Editor_SaveUserStateObject_To_Database,
   API_UpdateStyleObject_In_Firebase,
   API_Editor_CreateProject_And_SaveImage_And_State,
+  API_Editor_GetUserProjectFromID,
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -68,6 +69,11 @@ app.post(
 app.post(
   `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
   API_Editor_SaveUserStateObject_To_Database
+)
+
+app.get(
+  `${BACKEND_PATH.GET_USER_PROJECT}/:projectID`,
+  API_Editor_GetUserProjectFromID
 )
 app.post(
   `${ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID}/:projectID`,

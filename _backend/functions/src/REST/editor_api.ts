@@ -9,6 +9,7 @@ import {
   EDITOR_FUNCTION_SaveEditorProject,
   createUserProject,
   EDITOR_PROJECTS_CloneEditorProject,
+  getProjectFromID,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
@@ -138,6 +139,14 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
     return res.status(200).send({ newEditorState: response })
   })
+}
+
+export const API_Editor_GetUserProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
+  const projectID = req.params.projectID;
+  if (!projectID) return res.status(401).send({ error: 'File not provided' })
+  const projectSettings = await getProjectFromID(projectID, true)
+  if (!projectSettings) return res.status(401).send({ error: 'Project does not exist' })
+  return res.status(200).send(projectSettings)
 }
 
 export const Editor_CreateUserProject_FromInspiration = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {

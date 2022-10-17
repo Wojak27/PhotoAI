@@ -81,19 +81,6 @@
     display: none;
 }
 
-@media (pointer: fine) and (hover: hover) {
-    .contentContainer.overlay.isMoving::after {
-        display: grid;
-    }
-
-    .contentContainer.overlay.isDrawing::after {
-        display: grid;
-    }
-
-    .contentContainer.overlay:hover::after {
-        display: none;
-    }
-}
 
 .img {
     width: 100%;

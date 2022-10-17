@@ -22,6 +22,7 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: BACKEND_BASE_PATH + '/update_user_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
+  GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',

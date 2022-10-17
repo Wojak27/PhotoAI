@@ -34,7 +34,6 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     editorState,
     editorPrintSettings
   )
-  const containerRef = useRef<HTMLDivElement>(null)
   const canvasMargin = 4
 
   const inputChange = (file: any) => {
@@ -87,7 +86,6 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
           canvasUnit * canvasMargin
           }px`,
       }}
-      ref={containerRef}
     >
       {
         editorState.ACTIVE_EDITOR_STATE?.projectID
@@ -117,7 +115,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
             style={{
             }}
           >
-            {containerRef.current && <Canvas maxCanvasSize={maxCanvasSize} />}
+            <Canvas maxCanvasSize={maxCanvasSize} />
           </div>
         )}
       {editorState?.ACTIVE_EDITOR_STATE?.projectID && !isPrint && isShowingLoading && (

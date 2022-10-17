@@ -38,6 +38,7 @@ export const BACKEND_PATH = {
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/add_email_reminder',
+  GET_USER_PROJECT: '/get_user_project',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',

@@ -27,12 +27,14 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
   DB_CartItemsObjectType,
+  DB_ProjectStateType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
 import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
+import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -227,6 +229,17 @@ const ItemHolder: FC<
       setItemAmount(newValue)
     }
 
+    const [project, setProject] = useState<DB_ProjectStateType | null>(null)
+
+    useEffect(() => {
+      const getProject = async () => {
+        setProject(await API_Editor_GetUserProjectFromID(projectID))
+      }
+      if (type === "project" && !project) {
+        getProject()
+      }
+    }, [])
+
     return (
       <Div key={index} className={styles.cartItemContainer}>
         <div className={styles.image}>
@@ -243,8 +256,8 @@ const ItemHolder: FC<
             style={{ height: "200", width: "200", backgroundColor: "red" }}
           >
             {
-              !!activeEditorState &&
-              <CanvasRenderComponent maxCanvasSize={200} editorPrintSettings={activeEditorState} />
+              !!project && type === "project" &&
+              <CanvasRenderComponent maxCanvasSize={200} editorPrintSettings={project} />
             }
           </div>
         </div>

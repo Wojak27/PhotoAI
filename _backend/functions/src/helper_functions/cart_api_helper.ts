@@ -122,9 +122,11 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     type: "project",
     amount: 1
   }
+  const oldCartState: DB_CartState = (await cartRef.get()).data() as DB_CartState
   const newCartState: DB_CartState = {
     cartID: cartID,
     items: {
+      ...oldCartState.items,
       [product_id]: newItem
     },
     last_modified: Date.now(),
@@ -175,7 +177,7 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   if (cID && !!newCartState) {
     try {
       // return the updated cart state
-      return await Cart_GetCartItems(cID, newCartState, res)
+      return await Cart_GetCartItems(cID, newCartState, projectSettings, res)
     } catch (e) {
       return res.status(401).send({
         error: "Could not get cart from id: " + cID
@@ -187,7 +189,7 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   })
 }
 
-export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
+export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, newProjectState: DB_ProjectStateType, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
 
   // let cartRef
   // try {
@@ -202,14 +204,14 @@ export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState
   // if cart document exists, return it
   // if (cartRef.exists) {
   // const dbCartState: DB_CartState = cartRef.data() as DB_CartState
-  const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject)
+  const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject, newProjectState)
 
   return res.status(200).send(new_Redux_CartState)
   // }
   // return res.status(200).send(createNewEmptyCart())
 }
 
-export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {
+export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {
   if (!cartID && !cartObject) return null
   let cartState: DB_CartItemType[];
   if (cartObject) {
@@ -230,15 +232,24 @@ export const getCartCountFromID = async ({ cartID, cartObject }: { cartID?: stri
   return items
 }
 
-export const getCartPriceFromID = async (cartID: string): Promise<PriceType | null> => {
+export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjectState }: { cartID: string, cartObject?: DB_CartState, newProjectState?: DB_ProjectStateType }): Promise<PriceType | null> => {
   const promise = new Promise<PriceType>(async (resolve: any, reject: any) => {
-    const cartState: DB_CartItemType[] = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
+
+    let cartState: DB_CartItemType[];
+    if (!!cartObject) {
+      cartState = Object.values(cartObject.items) as DB_CartItemType[]
+    } else {
+      cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
+    }
     if (!cartState) return resolve(null);
     let price = 0;
     for (let i = 0; i < cartState.length; i++) {
       const cartItem: DB_CartItemType = cartState[i];
       if (cartItem.type === "project") {
-        const projectState = await getProjectFromID(cartItem.product_id, true);
+        let projectState = await getProjectFromID(cartItem.product_id, true);
+        if (!projectState && newProjectState) {
+          projectState = newProjectState
+        }
         if (projectState) {
           if (projectState.price) {
             price += projectState.price!["SEK"] as number;
@@ -329,10 +340,10 @@ export const getCartImageThumbnailSnapshot = async (uid: string): Promise<Docume
   return Promise.resolve(thumbRef);
 }
 
-export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState): Promise<CartReduxStateType> => {
-  const cartCount: number | null = await getCartCountFromID({ cartObject: dbCartState.items })
-  const totPrice: PriceType = await getCartPriceFromID(dbCartState.cartID) || {}
-  const cartItems: CartItemsObjectType = await getCartItemsContainer(dbCartState.items) || 0
+export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
+  const cartCount: number | null = await getCartCountFromIDOrObject({ cartObject: dbCartState.items })
+  const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: dbCartState.cartID, cartObject: dbCartState }) || {}
+  const cartItems: CartItemsObjectType = await getCartItemsContainer(dbCartState.items, newProjectState) || 0
   const cartState: CartReduxStateType = {
     cartID: dbCartState.cartID,
     items: cartItems,
@@ -451,7 +462,7 @@ export const getCartItemsFromID = async (
   return promise
 }
 
-export const getCartItemsContainer = async (it: DB_CartItemsObjectType): Promise<CartItemsObjectType> => {
+export const getCartItemsContainer = async (it: DB_CartItemsObjectType, newProjectState?: DB_ProjectStateType): Promise<CartItemsObjectType> => {
   const items = Object.values(it) as DB_CartItemType[]
 
   const return_items: CartItemsObjectType = {}
@@ -459,10 +470,13 @@ export const getCartItemsContainer = async (it: DB_CartItemsObjectType): Promise
     const item: DB_CartItemType = items[i]
     if (item.type === 'project') {
       const projectID = item.product_id
-      const firebaseState: DB_ProjectStateType | null = await getProjectFromID(
+      let firebaseState: DB_ProjectStateType | null = await getProjectFromID(
         projectID,
         true
       )
+      if (!firebaseState && newProjectState) {
+        firebaseState = newProjectState
+      }
       if (!firebaseState) continue
       return_items[item.product_id] = {
         ...item,

@@ -112,6 +112,17 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   }
   return setReduxState_CurrentProject(newProjectState)
 }
+
+export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
+  try {
+    const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
+    const projectSettings = response.data as DB_ProjectStateType
+    return projectSettings
+  } catch (e) {
+    console.log("Could not get project from id:", e)
+    return null
+  }
+}
 export const API_COMPUTATE_CreateStyleFromImage = async (
   key: string,
   modelName: string,
