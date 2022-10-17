@@ -65,7 +65,7 @@ export const AddToCartModal: FC<{
 
   return (
     <Modal
-      visible={true}
+      visible={false}
       closable={false}
       onCancel={() => {
         dispatch({

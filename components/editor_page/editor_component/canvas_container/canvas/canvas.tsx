@@ -156,8 +156,8 @@ const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
         position: 'relative',
         display: 'grid',
         placeItems: 'center',
-        height: `${canvasHeight}px`,
-        width: `${canvasWidth}px`,
+        height: `100%`,
+        width: `100%`,
       }}
       ref={canvasRef}
     >
