@@ -254,16 +254,13 @@ const ItemHolder: FC<
               />
             )} */}
           <div
-            style={{ height: "200", width: "200", backgroundColor: "red" }}
+            style={{ height: "300px", width: "300px", backgroundColor: "red" }}
           >
-            {
-              project === null && type === "project" &&
-              <SkeletonTheme baseColor="#202020" highlightColor="#444">
+            <SkeletonTheme baseColor="#202020" highlightColor="#444" height={"300px"} width={"300px"}>
                 <p>
-                  <Skeleton height={200} width={200} />
+                <Skeleton height={"300px"} width={"300px"} />
                 </p>
-              </SkeletonTheme>
-            }
+            </SkeletonTheme>
             {
               !!project && type === "project" &&
               <CanvasRenderComponent maxCanvasSize={200} editorPrintSettings={project} />

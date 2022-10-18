@@ -199,7 +199,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
                   backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.style?.options?.none.value : `none`,
+                  backgroundImage: isBackgroundOriginalImageSelected ? CURRENT_CANVAS_STATE?.style?.options?.none.value : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
@@ -210,8 +210,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                       : 'grab'
                     : 'default',
                   touchAction: 'none',
-                  left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.left,
-                  top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.top,
+                  left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
+                  top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 }}>
                 {svgOutline && svgActive &&
@@ -223,7 +223,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   </svg>}
               </div>
             }
-            <CanvasLayer maxCanvasSize={maxCanvasSize}>
+            <CanvasLayer maxCanvasSize={maxCanvasSize} newEditorPrintSettings={CURRENT_CANVAS_STATE || undefined}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
 
@@ -298,7 +298,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   )
 }
 
-const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, maxCanvasSize }): JSX.Element => {
+const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ children, maxCanvasSize, newEditorPrintSettings }): JSX.Element => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
@@ -310,27 +310,27 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, 
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(maxCanvasSize || null, editorState)
-  const s = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  if (!s) return <></>
+  const CURRENT_CANVAS_SETTINGS = newEditorPrintSettings || !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
+  if (!CURRENT_CANVAS_SETTINGS) return <></>
   const fontSize =
-    s.texts?.options.textSize?.value / 10
-  const color = s.background?.options.color.value
-  const textColor = s.texts?.options.textColor
-  const valueScale = s.imagePos?.options.scale.value
-  const rotate = s.position?.options.rotate.value
-  const contrast = s.adjustments?.options.contrast.value
-  const blur = s.adjustments?.options.blur.value
-  const grayscale = s.adjustments?.options.grayscale.value
-  const hueRotate = s.adjustments?.options.hueRotate.value
-  const invert = s.adjustments?.options.invert.value
-  const sepia = s.adjustments?.options.sepia.value
-  const opacity = s.adjustments?.options.opacity.value
-  const brightness = s.adjustments?.options.brightness.value
-  const saturate = s.adjustments?.options.saturate.value
-  const segmenationMask = s.background?.options.deeplab.value
-  const maskActive = s.background?.options.deeplab.active
-  const selectedStyleURL = s.style?.options[s.style.selected]
-  const selectedStyle = s.style?.selected
+    CURRENT_CANVAS_SETTINGS.texts?.options.textSize?.value / 10
+  const color = CURRENT_CANVAS_SETTINGS.background?.options.color.value
+  const textColor = CURRENT_CANVAS_SETTINGS.texts?.options.textColor
+  const valueScale = CURRENT_CANVAS_SETTINGS.imagePos?.options.scale.value
+  const rotate = CURRENT_CANVAS_SETTINGS.position?.options.rotate.value
+  const contrast = CURRENT_CANVAS_SETTINGS.adjustments?.options.contrast.value
+  const blur = CURRENT_CANVAS_SETTINGS.adjustments?.options.blur.value
+  const grayscale = CURRENT_CANVAS_SETTINGS.adjustments?.options.grayscale.value
+  const hueRotate = CURRENT_CANVAS_SETTINGS.adjustments?.options.hueRotate.value
+  const invert = CURRENT_CANVAS_SETTINGS.adjustments?.options.invert.value
+  const sepia = CURRENT_CANVAS_SETTINGS.adjustments?.options.sepia.value
+  const opacity = CURRENT_CANVAS_SETTINGS.adjustments?.options.opacity.value
+  const brightness = CURRENT_CANVAS_SETTINGS.adjustments?.options.brightness.value
+  const saturate = CURRENT_CANVAS_SETTINGS.adjustments?.options.saturate.value
+  const segmenationMask = CURRENT_CANVAS_SETTINGS.background?.options.deeplab.value
+  const segmentationMaskActive = CURRENT_CANVAS_SETTINGS.background?.options.deeplab.active
+  const selectedStyleURL = CURRENT_CANVAS_SETTINGS.style?.options[CURRENT_CANVAS_SETTINGS.style.selected]
+  const selectedStyle = CURRENT_CANVAS_SETTINGS.style?.selected
 
   return (
     <div
@@ -347,39 +347,32 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, 
             : 'grab'
           : 'default',
         touchAction: 'none',
-        left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.left,
-        top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.top,
+        left: CURRENT_CANVAS_SETTINGS?.imagePos.options.position.left,
+        top: CURRENT_CANVAS_SETTINGS?.imagePos.options.position.top,
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
         filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
         maskImage:
-          (segmenationMask && maskActive)
-            ? ` 
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            'url(' + segmenationMask + ')'
-            }`
+          (segmenationMask && segmentationMaskActive)
+            ? segmenationMask
             : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
-          (segmenationMask && maskActive)
-            ? ` 
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            'url(' + segmenationMask + ')'
-            }`
+          (segmenationMask && segmentationMaskActive)
+            ?
+            segmenationMask
             : 'none',
         maskSize:
-          segmenationMask
+          segmenationMask && segmentationMaskActive
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          segmenationMask ? 'contain' : 'none',
+          segmenationMask && segmentationMaskActive ? 'contain, contain' : 'none',
         maskClip:
-          segmenationMask ? 'margin-box' : 'none',
+          segmenationMask && segmentationMaskActive ? 'margin-box' : 'none',
         WebkitMaskClip:
-          segmenationMask ? 'margin-box' : 'none',
+          segmenationMask && segmentationMaskActive ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',
