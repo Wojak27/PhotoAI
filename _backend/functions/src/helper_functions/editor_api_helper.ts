@@ -520,7 +520,17 @@ export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: Ev
 
 export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_ProjectStateType, isInspiration: boolean, projectID: string): Promise<void> => {
   console.log('Create promises')
-  const imageFile: any = ""
+  /**
+   * 
+   * 
+   * 
+   * FIX THE IMAGE!!!!!
+   * 
+   * 
+   * 
+   * 
+   */
+  const imageFile: any = null
   let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
