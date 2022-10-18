@@ -14,64 +14,61 @@ import cssText from '@styles/TheBird.module.scss'
 import { useRefs } from '@providers/ref_provider'
 import { canvasCallbacks } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
+import { DB_ProjectStateType } from '@backend_types';
 
-const Canvas: FC<{ maxCanvasSize?: number }> = ({ maxCanvasSize }) => {
+const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
   const canvasState: CanvasStateType = useAppSelector(
-    state => state.editor.editorState.canvasState
+    state => state.editor.editorState?.canvasState
   )
 
-  const editorPrintSettings = useAppSelector(
+  const editorPrintSettings = newEditorPrintSettings || useAppSelector(
     state => state.editor.editorPrintSettings
   )
+
   const { canvasRef, imageRef, imageContainerRef } = useRefs()
-  const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
+  const isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, editorPrintSettings || undefined)
-  const activeProjectState = (!isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings)
+  const CURRENT_CANVAS_STATE = (editorPrintSettings || editorState.ACTIVE_EDITOR_STATE)
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    (activeProjectState?.texts
+    (CURRENT_CANVAS_STATE?.texts
       ?.options?.textSize?.value || 10) / 10 || DEFAULT_FONT_SIZE
-  const backgroundColor = activeProjectState
+  const backgroundColor = CURRENT_CANVAS_STATE
     ?.background?.options?.color?.value
-  const foregroundColor = activeProjectState
+  const foregroundColor = CURRENT_CANVAS_STATE
     ?.style?.options?.color?.value
-  const textColor = activeProjectState?.texts.options.textColor
-  const sentenceText = activeProjectState?.texts?.options?.overlay?.text
-  const sentenceTextColor = activeProjectState?.texts?.options?.overlay?.color
-  const sentenceTextIsActive = activeProjectState?.texts?.options?.overlay?.is_active
-  const titleText = activeProjectState?.texts?.options?.title
-  const descriptionText = activeProjectState?.texts?.options?.description
-  const borderSize = activeProjectState?.position?.options?.borderSize?.value
-  const backgroundImage = activeProjectState?.background?.options.deeplab?.value
+  const textColor = CURRENT_CANVAS_STATE?.texts.options.textColor
+  const sentenceText = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.text
+  const sentenceTextColor = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.color
+  const sentenceTextIsActive = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.is_active
+  const titleText = CURRENT_CANVAS_STATE?.texts?.options?.title
+  const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
+  const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
+  const backgroundImage = CURRENT_CANVAS_STATE?.background?.options.deeplab?.value
 
-  const isBackgroundOriginalImageSelected = activeProjectState?.background?.selected === "original"
-  const isBackgroundColorSelected = activeProjectState?.background?.selected === "color"
-  const selectedStyleURL = activeProjectState?.style?.options[
-    activeProjectState?.style
+  const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
+  const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
+  const selectedStyleURL = CURRENT_CANVAS_STATE?.style?.options[
+    CURRENT_CANVAS_STATE?.style
       ?.selected || 0
   ]?.value
-  const originalImageURL = activeProjectState?.style?.options[
-    "none"
-  ]?.value
-  const selectedStyle = activeProjectState?.style?.selected
+  const selectedStyle = CURRENT_CANVAS_STATE?.style?.selected
 
-  const valueScale = activeProjectState?.imagePos?.options?.scale?.value
-  const rotate = activeProjectState?.position?.options?.rotate?.value
-  const svgOutline = activeProjectState?.background?.options
-    ?.svgurl?.value
-  const selectedBackgroundRemoval = activeProjectState?.background?.options?.deeplab?.active
-  const svgActive = activeProjectState?.background?.options
-    ?.svgurl?.active
-  const originalColors = activeProjectState?.style?.checkbox?.value
-  const fontFamily = activeProjectState?.texts?.options[
+  const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
+  const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
+  const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
+  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active
+  const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
+  const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
+  const fontFamily = CURRENT_CANVAS_STATE?.texts?.options[
     "fontfamily"
   ]?.options[
-    activeProjectState?.texts?.options?.fontfamily?.selected || 0
+    CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || 0
   ].value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length

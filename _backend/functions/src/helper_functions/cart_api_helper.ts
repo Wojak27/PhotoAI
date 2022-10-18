@@ -122,11 +122,11 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     type: "project",
     amount: 1
   }
-  const oldCartState: DB_CartState = (await cartRef.get()).data() as DB_CartState
+  const oldCartState: DB_CartState | undefined = (await cartRef.get()).data() as DB_CartState 
   const newCartState: DB_CartState = {
     cartID: cartID,
     items: {
-      ...oldCartState.items,
+      ...oldCartState?.items,
       [product_id]: newItem
     },
     last_modified: Date.now(),

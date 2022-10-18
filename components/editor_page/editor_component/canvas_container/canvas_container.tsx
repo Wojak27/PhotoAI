@@ -25,11 +25,18 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
+
+  // Prefer print settings when available
+  const CURRENT_CANVAS_SETTINGS = (
+    !isPrint ? editorPrintSettings : editorState.ACTIVE_EDITOR_STATE
+  )
+  const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
+
   const isLoading = useAppSelector(
     state => state.editor.editorState.canvasState.isLoading
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
-  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(
+  const { canvasUnit } = useCanvasUniformSize(
     maxCanvasSize || null,
     editorState,
     editorPrintSettings
@@ -72,9 +79,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
-  const borderSize = (
-    !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  )?.position?.options?.borderSize?.value
+
 
   return (
     <div
@@ -88,7 +93,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
       }}
     >
       {
-        editorState.ACTIVE_EDITOR_STATE?.projectID
+        CURRENT_CANVAS_SETTINGS?.projectID
           && !isPrint ? (
           <div
             className={`${css.imageContainer}`}
@@ -115,10 +120,10 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
             style={{
             }}
           >
-            <Canvas maxCanvasSize={maxCanvasSize} />
+              <Canvas maxCanvasSize={maxCanvasSize} newEditorPrintSettings={editorPrintSettings} />
           </div>
         )}
-      {editorState?.ACTIVE_EDITOR_STATE?.projectID && !isPrint && isShowingLoading && (
+      {CURRENT_CANVAS_SETTINGS?.projectID && !isPrint && isShowingLoading && (
         <div
           id="canvas-loader-container"
           className={`${styles.loading} ${isLoading && styles.active}`}

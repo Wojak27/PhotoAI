@@ -14,31 +14,23 @@ export default function useCanvasUniformSize(
   const { width, height } = thumbSize ? { width: thumbSize, height: thumbSize } : useWindowSize()
   const editorContainerPadding = 0.05
   const headerHeight = parseInt(styles.headerHeight.replace('px', ''))
+  const CURRENT_CANVAS_SETTINGS = (firebaseSettings || editorState?.ACTIVE_EDITOR_STATE) 
   let canvasAspectRatio =
-    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
-      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
-    ].value ||
-    firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
-      .value ||
-    1
+    CURRENT_CANVAS_SETTINGS?.dropdown?.options[
+      CURRENT_CANVAS_SETTINGS?.dropdown?.selected
+    ].value as number 
   let origWidth =
-    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
-      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
-    ].width ||
-    firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
-      .width ||
-    1
+    CURRENT_CANVAS_SETTINGS?.dropdown?.options[
+      CURRENT_CANVAS_SETTINGS?.dropdown?.selected
+    ].width || 1
   let origHeight =
-    editorState?.ACTIVE_EDITOR_STATE?.dropdown?.options[
-      editorState?.ACTIVE_EDITOR_STATE?.dropdown?.selected
-    ].height ||
-    firebaseSettings?.dropdown?.options[firebaseSettings?.dropdown?.selected]
-      .height ||
-    1
+    CURRENT_CANVAS_SETTINGS?.dropdown?.options[
+      CURRENT_CANVAS_SETTINGS?.dropdown?.selected
+    ].height || 1
   const isRotated =
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate ||
-    firebaseSettings?.imagePos?.options?.rotate
-  if (isRotated) {
+    CURRENT_CANVAS_SETTINGS?.imagePos?.options?.rotate ||
+    CURRENT_CANVAS_SETTINGS?.imagePos?.options?.rotate
+  if (isRotated && canvasAspectRatio) {
     canvasAspectRatio = 1 / canvasAspectRatio
   }
 
@@ -134,9 +126,9 @@ export default function useCanvasUniformSize(
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
 
   const canvasMinHeight =
-    (editorState?.canvasState.windowRatio || 1) > 1 ? 300 / canvasAspectRatio : 300
+    (editorState?.canvasState.windowRatio || 1) > 1 ? 100 / canvasAspectRatio : 100
   const canvasMinWidth =
-    (editorState?.canvasState.windowRatio || 1) > 1 ? 300 : 300 * canvasAspectRatio
+    (editorState?.canvasState.windowRatio || 1) > 1 ? 100 : 100 * canvasAspectRatio
 
   if (canvasWidth < canvasMinWidth) {
     canvasWidth = canvasMinWidth

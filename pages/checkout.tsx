@@ -35,6 +35,7 @@ import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpo
 import { useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
+import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -255,6 +256,14 @@ const ItemHolder: FC<
           <div
             style={{ height: "200", width: "200", backgroundColor: "red" }}
           >
+            {
+              project === null && type === "project" &&
+              <SkeletonTheme baseColor="#202020" highlightColor="#444">
+                <p>
+                  <Skeleton height={200} width={200} />
+                </p>
+              </SkeletonTheme>
+            }
             {
               !!project && type === "project" &&
               <CanvasRenderComponent maxCanvasSize={200} editorPrintSettings={project} />
