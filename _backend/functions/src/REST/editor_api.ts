@@ -70,6 +70,8 @@ export const API_Editor_CreateUserProjectID = async (req: Request, res: Response
  * TODO:
  */
 export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Request, res: Response): Promise<Response<string | ErrorType>> => {
+
+
   console.log('Upload image')
   const form = new formidable.IncomingForm()
   const db = admin.firestore()
@@ -79,11 +81,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
         .status(500)
         .send('Something went wrong while parsing request' + err)
     }
-    const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
-    if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
-    const inspirationID = currentProjectSettings.inspirationID
-    const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
-    if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
+    // const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
+    // if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
+    // const inspirationID = currentProjectSettings.inspirationID
+    // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
+    // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
     const file = files.image
     const editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
     if (!file) {

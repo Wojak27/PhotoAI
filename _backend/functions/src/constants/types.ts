@@ -13,7 +13,9 @@ export type DB_ProjectStateType = {
   texts: FIREBASE_TEXT_TYPE
   adjustments: FIREBASE_ADJUSTMENTS_TYPE
   last_modified: number
-
+  params?: {
+    shouldCompute?: boolean
+  }
   isPublic?: boolean // For collision checks later
   thumbnail?: string
   price?: PriceType

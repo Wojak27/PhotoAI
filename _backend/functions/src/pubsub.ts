@@ -1,7 +1,6 @@
 import * as functions from "firebase-functions";
 import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helper";
-import {
-} from "./helper_functions/editor_api_helper";
+import { PUBSUB_PROCESS_InspirationProject, PUBSUB_PROCESS_UserProject } from "./helper_functions/editor_api_helper";
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { sendOrderToGilatto } from "./helper_functions/orders";
@@ -108,3 +107,25 @@ export const userOrderPlacement = functions
   })
   .firestore.document(FIRESTORE_COLLECTION.USER_ORDERS + `/{uid}`)
   .onCreate(placeOrder);
+
+export const userEditorProjectProcessing = functions
+  .region("europe-west3")
+  .runWith({
+    // Ensure the function has enough memory and time
+    // to process large files
+    timeoutSeconds: 540,
+    memory: "1GB",
+  })
+  .firestore.document(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION + `/{uid}`)
+  .onCreate(PUBSUB_PROCESS_UserProject);
+
+export const inspirationEditorProjectProcessing = functions
+  .region("europe-west3")
+  .runWith({
+    // Ensure the function has enough memory and time
+    // to process large files
+    timeoutSeconds: 540,
+    memory: "1GB",
+  })
+  .firestore.document(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION + `/{uid}`)
+  .onCreate(PUBSUB_PROCESS_InspirationProject);

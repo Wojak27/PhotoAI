@@ -7,8 +7,10 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType } from '../constants/types'
+import { DB_ProjectStateType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
 import _ from 'lodash'
+import { EventContext } from 'firebase-functions/v1'
+import axios from 'axios'
 
 /**
  * Merges the Editor settings and returns the updated object
@@ -485,4 +487,148 @@ export const getProjectFromID = async (
     snapshot.data() as DB_ProjectStateType
 
   return firebaseState
+}
+
+
+
+export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventContext) => {
+  // Create a query against the collection
+  // await sendOrderToGilatto(context.params.uid);
+
+  // Validate if the project should be processed
+  const editorState = await getProjectFromID(context.params.uid, true)
+
+  // check if should compute
+  if (!editorState) return
+  if (!editorState.params?.shouldCompute) return
+
+  // Create a queue for all of the styles
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, false, context.params.uid)
+  console.log("Inspiration project processed")
+
+  return;
+};
+
+export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: EventContext) => {
+  // Create a query against the collection
+  const editorState = await getProjectFromID(context.params.uid, false, true)
+  if (!editorState) return
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, context.params.uid)
+  console.log("Inspiration project processed")
+  return;
+};
+
+export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_ProjectStateType, isInspiration: boolean, projectID: string): Promise<void> => {
+  console.log('Create promises')
+  const imageFile: any = ""
+  let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+  // TODO: Run inference on all of the styles
+  const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
+  if (!availStyles) return
+  console.log('Run style')
+  promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration,
+    editorState, availStyles.selected, "style"
+  ))
+  promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  await Promise.all(promises)
+  setTimeout(() => {
+    promises = [Promise.resolve(0)]
+    Object.keys(availStyles.options).forEach((key: string) => {
+      if (
+        key !== 'none' &&
+        key !== 'color' &&
+        key !== availStyles.selected &&
+        key !== 'bg'
+      ) {
+        promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration,
+          editorState, key, "style"
+        ))
+        if (promises.length === 6) {
+          Promise.all(promises).then(() => {
+            promises = [Promise.resolve(0)]
+          })
+        }
+      }
+    })
+    Promise.all(promises)
+  }, 500)
+}
+
+export type ProcessingModes = "style" | "background"
+
+
+export const EDITOR_COMPUTE_style = async (imageFile: any, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
+  const db: Firestore = admin.firestore()
+
+  const promise = new Promise((resolve: any, reject: any) => {
+    if (!modelName) throw new Error('Model name is not defined')
+    if (!mode) throw new Error('Key is not defined')
+    if (mode === 'style' && modelName === 'none') {
+      return resolve()
+    }
+    if (modelName === 'none') {
+      return resolve()
+    }
+
+    const formData = new FormData()
+    formData.append(
+      'image',
+      imageFile,
+      imageFile!.name
+    )
+    formData.append('projectID', projectID)
+    let params: any = {}
+    if (mode === 'background') {
+      params = {
+        segmentation: modelName,
+      }
+    } else if (mode === 'style') {
+      params = {
+        style: modelName,
+      }
+    }
+    params['mode'] = mode
+    formData.append('params', JSON.stringify(params))
+    let response: any = null
+    const source: any = axios.CancelToken.source()
+
+    setTimeout(() => {
+      if (response === null) {
+        source.cancel()
+      }
+    }, 300 * 1000) // connection timeout here in ms (5 seconds)
+
+    response = axios
+      .post("http://localhost:5000/predict", formData, {
+        cancelToken: source.token,
+        timeout: 300 * 1000,
+      })
+      .then(async (response: any) => {
+        const newState = editorState
+
+        if (mode === "background") {
+          newState.background.options.deeplab.value = response.data.resurl
+        }
+
+        if (mode === 'style') {
+          newState.background.options.deeplab.value = response.data.resurl
+        }
+
+        // SVG border around the segmentation
+        if (response.data.svgurl) {
+          newState.background.options.svgurl.value = response.data.svgurl
+        }
+        EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
+          .then((response: any) => {
+            resolve(response)
+          })
+          .catch((error: any) => reject(error))
+        resolve()
+      })
+      .catch((e: any) => {
+        console.log("Could not process style: ", modelName)
+        return reject('Something went wrong')
+      })
+  })
+  return promise
 }

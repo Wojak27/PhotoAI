@@ -24,15 +24,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     state => state.editor.editorState?.canvasState
   )
 
-  const editorPrintSettings = newEditorPrintSettings || useAppSelector(
+  const CURRENT_EDITOR_SETTINGS = newEditorPrintSettings || useAppSelector(
     state => state.editor.editorPrintSettings
   )
 
   const { canvasRef, imageRef, imageContainerRef } = useRefs()
   const isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
 
-  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, editorPrintSettings || undefined)
-  const CURRENT_CANVAS_STATE = (editorPrintSettings || editorState.ACTIVE_EDITOR_STATE)
+  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, CURRENT_EDITOR_SETTINGS || undefined)
+  const CURRENT_CANVAS_STATE = (CURRENT_EDITOR_SETTINGS || editorState.ACTIVE_EDITOR_STATE)
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
@@ -199,7 +199,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
                   backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.style?.options?.none.value : `none`,
+                  backgroundImage: isBackgroundOriginalImageSelected ? (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.style?.options?.none.value : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
@@ -210,8 +210,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                       : 'grab'
                     : 'default',
                   touchAction: 'none',
-                  left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.left,
-                  top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos?.options.position.top,
+                  left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.imagePos?.options.position.left,
+                  top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 }}>
                 {svgOutline && svgActive &&
@@ -223,7 +223,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   </svg>}
               </div>
             }
-            <CanvasLayer maxCanvasSize={maxCanvasSize}>
+            <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
 
@@ -298,39 +298,40 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   )
 }
 
-const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, maxCanvasSize }): JSX.Element => {
+const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_STATE: DB_ProjectStateType | null }> = ({ children, maxCanvasSize, CURRENT_EDITOR_STATE }): JSX.Element => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
 
-  const editorPrintSettings = useAppSelector(
-    state => state.editor.editorPrintSettings
-  )
+
   const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(maxCanvasSize || null, editorState)
-  const s = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
-  if (!s) return <></>
+  if (!CURRENT_EDITOR_STATE) return <></>
   const fontSize =
-    s.texts?.options.textSize?.value / 10
-  const color = s.background?.options.color.value
-  const textColor = s.texts?.options.textColor
-  const valueScale = s.imagePos?.options.scale.value
-  const rotate = s.position?.options.rotate.value
-  const contrast = s.adjustments?.options.contrast.value
-  const blur = s.adjustments?.options.blur.value
-  const grayscale = s.adjustments?.options.grayscale.value
-  const hueRotate = s.adjustments?.options.hueRotate.value
-  const invert = s.adjustments?.options.invert.value
-  const sepia = s.adjustments?.options.sepia.value
-  const opacity = s.adjustments?.options.opacity.value
-  const brightness = s.adjustments?.options.brightness.value
-  const saturate = s.adjustments?.options.saturate.value
-  const segmenationMask = s.background?.options.deeplab.value
-  const maskActive = s.background?.options.deeplab.active
-  const selectedStyleURL = s.style?.options[s.style.selected]
-  const selectedStyle = s.style?.selected
+    CURRENT_EDITOR_STATE.texts?.options.textSize?.value / 10
+  const color = CURRENT_EDITOR_STATE.background?.options.color.value
+  const textColor = CURRENT_EDITOR_STATE.texts?.options.textColor
+  const valueScale = CURRENT_EDITOR_STATE.imagePos?.options.scale.value
+  const rotate = CURRENT_EDITOR_STATE.position?.options.rotate.value
+  const contrast = CURRENT_EDITOR_STATE.adjustments?.options.contrast.value
+  const blur = CURRENT_EDITOR_STATE.adjustments?.options.blur.value
+  const grayscale = CURRENT_EDITOR_STATE.adjustments?.options.grayscale.value
+  const hueRotate = CURRENT_EDITOR_STATE.adjustments?.options.hueRotate.value
+  const invert = CURRENT_EDITOR_STATE.adjustments?.options.invert.value
+  const sepia = CURRENT_EDITOR_STATE.adjustments?.options.sepia.value
+  const opacity = CURRENT_EDITOR_STATE.adjustments?.options.opacity.value
+  const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
+  const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
+  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value
+  const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
+  const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
+  const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
+  const imagePosition = {
+    left: CURRENT_EDITOR_STATE?.imagePos.options.position.left,
+    top: CURRENT_EDITOR_STATE?.imagePos.options.position.top,
+  }
 
   return (
     <div
@@ -347,11 +348,20 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number }> = ({ children, 
             : 'grab'
           : 'default',
         touchAction: 'none',
-        left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.left,
-        top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : editorPrintSettings)?.imagePos.options.position.top,
+        left: imagePosition.left,
+        top: imagePosition.top,
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
-        filter: `contrast(${contrast}%) blur(${blur}px) invert(${invert}%) opacity(${opacity}%) brightness(${brightness}%) grayscale(${grayscale}%) hue-rotate(${hueRotate}deg) sepia(${sepia}%) saturate(${saturate}%)`,
+        filter: `
+        contrast(${contrast}%) 
+        blur(${blur}px) 
+        invert(${invert}%) 
+        opacity(${opacity}%) 
+        brightness(${brightness}%) 
+        grayscale(${grayscale}%) 
+        hue-rotate(${hueRotate}deg) 
+        sepia(${sepia}%) 
+        saturate(${saturate}%)`,
         maskImage:
           (segmenationMask && maskActive)
             ? ` 

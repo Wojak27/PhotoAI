@@ -164,7 +164,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...action.payload },
+          ACTIVE_EDITOR_STATE: { ...action.payload },
         },
       }
     case ACTIONS_EDITOR.UPDATE_PRICE:
@@ -172,7 +172,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...state.editorState.ACTIVE_EDITOR_STATE, ...action.payload, last_modified: Date.now() },
+          ACTIVE_EDITOR_STATE: { ...state.editorState.ACTIVE_EDITOR_STATE, ...action.payload, last_modified: Date.now() },
         },
       }
     case ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES:
@@ -180,7 +180,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
         ...state,
         editorState: {
           ...state.editorState,
-          FIREBASE_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
+          ACTIVE_EDITOR_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
         },
       }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:

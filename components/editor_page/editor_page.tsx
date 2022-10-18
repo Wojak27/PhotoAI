@@ -4,6 +4,7 @@ import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'
+import { getFirestore, doc } from 'firebase/firestore';
 import _ from 'lodash'
 
 // Local imports
@@ -15,6 +16,7 @@ import {
   ModalHooksType,
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
+import { useDocument } from 'react-firebase-hooks/firestore';
 import { Button } from '@artsifai'
 
 // Styles
@@ -30,6 +32,8 @@ import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'
 import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
 import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading, onReturnEditorInitAction } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
+import { getDB } from '@lib/firebase/firebaseConfig'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export default function EditorPage({
   backgroundEditorTemplate,
@@ -50,11 +54,11 @@ export default function EditorPage({
   const pageState: EditorPageStateType = useAppSelector(
     state => state.editor.pageState
   )
-  const activeEditorState = editorState.ACTIVE_EDITOR_STATE
+  const CURRENT_CANVAS_STATE = editorState.ACTIVE_EDITOR_STATE
   const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
-    activeEditorState?.style
+    CURRENT_CANVAS_STATE?.style
   const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
-    activeEditorState?.background
+    CURRENT_CANVAS_STATE?.background
   const dispatch = useAppDispatch()
   const isDesktop = useIsEditorDesktop(editorState)
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
@@ -62,7 +66,6 @@ export default function EditorPage({
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
   const session = useSession()
   const canvasProperties = useCanvasUniformSize(null, editorState)
-  const modalHooks: ModalHooksType = useModalHooks()
   const router = useRouter()
 
   const initEditor = async ({ downloadOriginalImage }: { downloadOriginalImage: boolean }) => {
@@ -73,6 +76,18 @@ export default function EditorPage({
       inspirationOrEmptyProjectState,
     )
   }
+
+  const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
+    ? useDocument(doc(getDB(), FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION + "/" + CURRENT_CANVAS_STATE.projectID))
+    : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
+  useEffect(() => {
+    console.log("snap: ", snapshot?.data(), " loading: ", loading, " error: ", error)
+    if (!(snapshot?.data())) return
+    dispatch({
+      type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      payload: snapshot.data()
+    })
+  }, [snapshot, loading, error])
 
   useEffect(() => {
     const action: EditorInitAction = onReturnEditorInitAction({

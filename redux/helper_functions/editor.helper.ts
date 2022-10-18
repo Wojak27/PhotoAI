@@ -385,10 +385,10 @@ export const onGetOriginalImageFromURL = async (url: string) => {
 
 export const onImageDropped = (key: any, indexc: any, e?: any) => {
     console.log('ondrop change', key, indexc)
-
-    if (e) {
+    const editorState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
+    if (e && editorState) {
         const file = e
-        API_Editor_CreateProject_And_SaveImage_And_State(key, indexc, file)
+        API_Editor_CreateProject_And_SaveImage_And_State(file, editorState)
         return
     }
 }
@@ -436,42 +436,62 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
     dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
+
+/**
+ * This is the very begining of the user project jurney
+ * 
+ * We need to upload the user image and the active editor state for processing to the 
+ * backend
+ * 
+ * This will trigger a background process that will process the images and update the
+ * database state
+ * @param imageFile 
+ * @returns 
+ */
+
 export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
+
+    // Just get the image and the editor stat
     const getState = store.getState
     setIsCanvasLoading(true)
     console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
-    dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_DROPED, payload: imageFile })
-    // Needs to await because the projectID is created there
-    await API_Editor_CreateProject_And_SaveImage_And_State('style', 'none', imageFile)
-    console.log('Create promises')
-    let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
-    // TODO: Run inference on all of the styles
-    const availStyles: FIREBASE_FOREGROUND_TYPE | undefined =
-        getState().editor.editorState.ACTIVE_EDITOR_STATE?.style
-    if (!availStyles) return
-    console.log('Run style')
-    promises.push(API_COMPUTATE_CreateStyleFromImage('style', availStyles.selected, true))
-    promises.push(API_COMPUTATE_CreateStyleFromImage('background', 'deeplab', true))
-    await Promise.all(promises)
-    setTimeout(() => {
-        promises = [Promise.resolve(0)]
-        Object.keys(availStyles.options).forEach((key: string) => {
-            if (
-                key !== 'none' &&
-                key !== 'color' &&
-                key !== availStyles.selected &&
-                key !== 'bg'
-            ) {
-                promises.push(API_COMPUTATE_CreateStyleFromImage('style', key, true))
-                if (promises.length === 6) {
-                    Promise.all(promises).then(() => {
-                        promises = [Promise.resolve(0)]
-                    })
-                }
-            }
-        })
-        Promise.all(promises)
-    }, 500)
+    const editorState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
+    if (editorState) {
+        // Needs to await because the projectID is created there
+        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, editorState)
+    }
+
+    // This will go to the backend
+
+    // console.log('Create promises')
+    // let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+    // // TODO: Run inference on all of the styles
+    // const availStyles: FIREBASE_FOREGROUND_TYPE | undefined =
+    //     getState().editor.editorState.ACTIVE_EDITOR_STATE?.style
+    // if (!availStyles) return
+    // console.log('Run style')
+    // promises.push(API_COMPUTATE_CreateStyleFromImage('style', availStyles.selected, true))
+    // promises.push(API_COMPUTATE_CreateStyleFromImage('background', 'deeplab', true))
+    // await Promise.all(promises)
+    // setTimeout(() => {
+    //     promises = [Promise.resolve(0)]
+    //     Object.keys(availStyles.options).forEach((key: string) => {
+    //         if (
+    //             key !== 'none' &&
+    //             key !== 'color' &&
+    //             key !== availStyles.selected &&
+    //             key !== 'bg'
+    //         ) {
+    //             promises.push(API_COMPUTATE_CreateStyleFromImage('style', key, true))
+    //             if (promises.length === 6) {
+    //                 Promise.all(promises).then(() => {
+    //                     promises = [Promise.resolve(0)]
+    //                 })
+    //             }
+    //         }
+    //     })
+    //     Promise.all(promises)
+    // }, 500)
 }
 
 

@@ -78,17 +78,12 @@ export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async
     .catch((err: any) => { })
 }
 export const API_Editor_CreateProject_And_SaveImage_And_State = async (
-  key: string,
-  option: string,
-  file: any
+  file: any,
+  currentEditorState: DB_ProjectStateType,
 ): Promise<DB_ProjectStateType | void> => {
-  console.log('saveImageToFirebaseStorage', key, option, file)
-  const getState: Function = store.getState
-  const mode = getState().editor.pageState.mode
-  const currentEditorState: DB_ProjectStateType = getState().editor.editorState.FIREBASE_STATE
+  console.log('saveImageToFirebaseStorage', file)
   const formData = new FormData()
   formData.append('image', file, file.name)
-  formData.append('params', JSON.stringify({ mode: mode }))
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
   let newProjectState: DB_ProjectStateType;
