@@ -7,6 +7,8 @@ import {
   FIRESTORE_COLLECTION,
   USER_FILES_BUCKET_NAME,
 } from '../constants/routes_firestore'
+// @ts-ignore
+import FormData from 'form-data';
 import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
@@ -16,6 +18,7 @@ import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
 import axios from 'axios'
+import { Readable } from 'stream';
 
 /**
  * Merges the Editor settings and returns the updated object
@@ -596,18 +599,35 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
    */
   const origImagePath = (editorState.style.options.none as DB_StyleObjectType).fb_id
   if (!origImagePath) return
-  const file = (await admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath).get())[0]
+  const ref = admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath)
+  if (!ref.exists) return
+  const file = (await ref.get())[0]
   const stream = file.createReadStream()
-  const imageFile = await streamToBlob(stream, "image/png")
+  stream.on('error', function (error) {
+    console.log(`error: ${error.message}`);
+  })
+
+  stream.on('data', (chunk) => {
+    // console.log(chunk);
+  })
+  // const blob = await streamToBlob(stream)
+  // const imageFile: File = new File(
+  //   blob,
+  //   'image.png',
+  //   {
+  //     type: blob.type,
+  //     lastModified: new Date().getTime()
+  //   }
+  // )
   let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
   if (!availStyles) return
   console.log('Run style')
-  promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration,
+  await EDITOR_COMPUTE_style(stream, projectID, isInspiration,
     editorState, availStyles.selected, "style"
-  ))
-  promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  )
+  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
   await Promise.all(promises)
   setTimeout(() => {
     promises = [Promise.resolve(0)]
@@ -618,7 +638,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
         key !== availStyles.selected &&
         key !== 'bg'
       ) {
-        promises.push(EDITOR_COMPUTE_style(imageFile, projectID, isInspiration,
+        promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
           editorState, key, "style"
         ))
         if (promises.length === 6) {
@@ -635,7 +655,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
 export type ProcessingModes = "style" | "background"
 
 
-export const EDITOR_COMPUTE_style = async (imageFile: any, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
+export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
   const db: Firestore = admin.firestore()
 
   const promise = new Promise((resolve: any, reject: any) => {
@@ -652,7 +672,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: any, projectID: string, is
     formData.append(
       'image',
       imageFile,
-      imageFile!.name
+      'image_name'
     )
     formData.append('projectID', projectID)
     let params: any = {}
@@ -667,19 +687,11 @@ export const EDITOR_COMPUTE_style = async (imageFile: any, projectID: string, is
     }
     params['mode'] = mode
     formData.append('params', JSON.stringify(params))
-    let response: any = null
-    const source: any = axios.CancelToken.source()
-
-    setTimeout(() => {
-      if (response === null) {
-        source.cancel()
-      }
-    }, 300 * 1000) // connection timeout here in ms (5 seconds)
-
-    response = axios
+    axios
       .post("http://localhost:5000/predict", formData, {
-        cancelToken: source.token,
-        timeout: 300 * 1000,
+        headers: {
+          "Content-Type": "multipart/form-data"
+        },
       })
       .then(async (response: any) => {
         const newState = editorState
@@ -698,13 +710,14 @@ export const EDITOR_COMPUTE_style = async (imageFile: any, projectID: string, is
         }
         EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
           .then((response: any) => {
+            console.log("response: ", response)
             resolve(response)
           })
           .catch((error: any) => reject(error))
         resolve()
       })
       .catch((e: any) => {
-        console.log("Could not process style: ", modelName)
+        console.log("Could not process style: ", modelName, e)
         return reject('Something went wrong')
       })
   })
