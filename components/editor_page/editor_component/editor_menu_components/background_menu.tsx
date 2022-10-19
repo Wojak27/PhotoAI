@@ -29,135 +29,158 @@ const BackgroundMenu: FC<{}> = () => {
         return 'Foreground Border'
     }
   }
+  if (!(activeEditorState?.background && activeEditorState?.style)) return <></>
+  const backgroundItems = activeEditorState.background.options
+  const foregroundItems = activeEditorState.style.options
 
   return (
-    <ItemHolderList>
-      {Object.entries(value.options)
-        .sort((a: any, b: any) =>
-          b[0] === 'color' ? -1 : b[0] === 'original' ? 1 : 0
-        )
-        .map((child: any, indexc: any) => {
-          return child[0] === 'original' ? (
-            <ImageHolder
-              imageUrl={activeEditorState?.style?.options?.none?.value}
-              onClick={() => {
-                event("style_clicked", {
-                  category: "Editor engagement",
-                  label: "Clicked on style: " + key + " " + child[0],
-                  title: key + " " + child[0]
-                });
-                onSelectionBoxClicked(key, child[0])
-              }}
-              key={`${indexc}`}
-              selected={activeEditorState[key]?.selected === child[0]}
-              title={getName(child[0])}
-            />
-          ) : child[0] === 'svgurl' ? (
-            <>
-              <ImageHolder
-                imageUrl={'/svg_mask_background.jpg'}
-                onClick={() => {
-                  event("style_clicked", {
-                    category: "Editor engagement",
-                    label: "Clicked on style: svg_outline",
-                    title: "SVG outline"
-                  });
-                  onSet_Current_Local_EditorState('background', {
-                    option1: 'svgurl',
-                    data: {
-                      ...child[1],
-                      active: !child[1].active,
-                    },
-                  })
-                }}
-                key={`${indexc}`}
-                selected={child[1]?.active ? true : false}
-                title={getName(child[0])}
-              />
-            </>
-          ) : child[0] === 'color' ? (
-            <ImageHolder
-              color={child[1].value || '#ffffff'}
-              onChangeColorCallback={(color: any) => {
+    <span style={{ overflow: "hidden" }}>
+      <div className='flex flex-row justify-start bg-white-50 w-full' style={{ borderBottom: "1px solid lightgrey", overflow: "hidden" }}>
 
-                onSelectionBoxClicked(key, 'color')
-                onSet_Current_Local_EditorState('background', {
-                  option1: 'color',
-                  data: color.hex,
-                  value: true,
-                })
-              }}
-              onClick={() => {
-                event("style_clicked", {
-                  category: "Editor engagement",
-                  label: "Clicked on style: " + key + " " + child[0],
-                  title: key + " " + child[0]
-                });
-                onSelectionBoxClicked(key, child[0])
-              }}
-              showColorPicker={false}
-              selected={activeEditorState[key]?.selected === child[0]}
-              title={getName(child[0])}
-            />
-          ) : child[0] === 'deeplab' ? (
-            <ImageHolder
-              imageUrl={child[1].image}
-              onClick={() => {
-                event("style_clicked", {
-                  category: "Editor engagement",
-                  label: "Clicked on style: " + "background" + " " + child[0],
-                  title: key + " " + child[0]
-                });
-                if (child[1].value === '') {
-                  onSelectionBoxClicked('background', child[0])
-                }
-                onSet_Current_Local_EditorState('background', {
-                  option1: child[0],
-                  data: {
-                    ...child[1],
-                    active: child[1].active === false ? true : false,
-                  },
-                })
-              }}
-              currencies={child[1].currencies}
-              key={`${indexc}`}
-              selected={child[1].active ? true : false}
-              title={getName(child[0])}
-            />
-          ) : (
-            child[0] !== 'none' && (
-              <ImageHolder
-                imageUrl={child[1].value}
-                onClick={() => {
-                  event("style_clicked", {
-                    category: "Editor engagement",
-                    label: "Clicked on style: " + key + " " + child[0],
-                    title: key + " " + child[0]
-                  });
-                  onImageDropped(key, child[0])
-                  // selectionOnClicked(key, child[0])
-                }}
-                key={`${indexc}`}
-                selected={activeEditorState[key]?.selected === child[0]}
-                title={getName(child[0])}
-                currencies={child[1]}
-              />
-            )
-          )
-        })}
-      <ColorPicker
-        show={activeEditorState[key]?.selected === 'color'}
-        color={activeEditorState.background?.options.color.value}
-        onChange={(color: any) => {
-          onSet_Current_Local_EditorState('background', {
-            option1: 'color',
-            data: color.hex,
-            value: true,
-          })
-        }}
-        onClose={(color: string) => { }}
-      />
-    </ItemHolderList>
+        <ImageHolder
+          imageUrl={backgroundItems.deeplab.value}
+          onClick={() => {
+            event("style_clicked", {
+              category: "Editor engagement",
+              label: "Clicked on style: " + "background" + " " + "deeplab",
+              title: key + " " + "deeplab"
+            });
+            onSelectionBoxClicked('background', "deeplab")
+            onSet_Current_Local_EditorState('background', {
+              option1: "deeplab",
+              data: {
+                ...backgroundItems.deeplab,
+                active: !backgroundItems.deeplab.active,
+              },
+            })
+          }}
+          color={"black"}
+          showColorPicker={false}
+          currencies={backgroundItems.deeplab.currencies}
+          computed={false}
+          selected={backgroundItems.deeplab.active}
+        />
+        <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start" }}>
+          <h5>Remove background</h5>
+          <span>You need to remove image background to use the options below</span>
+        </div>
+      </div>
+      <ItemHolderList style={{ margin: "0px", overflow: "auto", marginTop: "0" }} className={`overlay ${!backgroundItems.deeplab.active && "active"}`}>
+
+        <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
+          <ImageHolder
+            imageSize={150}
+            imageUrl={'/svg_mask_background.jpg'}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: svg_outline",
+                title: "SVG outline"
+              });
+              onSet_Current_Local_EditorState('background', {
+                option1: 'svgurl',
+                data: {
+                  ...backgroundItems.svgurl,
+                  active: !backgroundItems.svgurl.active,
+                },
+              })
+            }}
+            selected={backgroundItems.svgurl?.active ? true : false}
+            title={""}
+          />
+          <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+            <h6>Apply outline</h6>
+            <span>Aply the outline around the object in the image</span>
+          </div>
+        </div>
+        <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
+          <ImageHolder
+            imageSize={150}
+            imageUrl={foregroundItems.none?.value}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + backgroundItems.original[0],
+                title: key + " " + backgroundItems.original[0]
+              });
+              onSelectionBoxClicked(key, backgroundItems.original[0])
+            }}
+            title={""}
+            selected={false}
+            computed={false}
+          />
+          <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+            <h6>Use Original Image</h6>
+            <span>Use the original image as background</span>
+          </div>
+        </div>
+
+
+        <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
+          <ImageHolder
+            imageSize={150}
+            imageUrl={backgroundItems.background1.value}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
+                title: key + " " + "api image background"
+              });
+              onImageDropped(key, "background1")
+              // selectionOnClicked(key, child[0])
+            }}
+            selected={activeEditorState[key]?.selected === "background1"}
+            title={""}
+          />
+          <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+            <h6>Use Shuttershock</h6>
+            <span>Find a background you like with Shuttershock!</span>
+          </div>
+        </div>
+        <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl pb-4'>
+          <ImageHolder
+            imageSize={100}
+            color={backgroundItems.color.value || '#ffffff'}
+            onChangeColorCallback={(color: any) => {
+
+              onSelectionBoxClicked(key, 'color')
+              onSet_Current_Local_EditorState('background', {
+                option1: 'color',
+                data: color.hex,
+                value: true,
+              })
+            }}
+            selected={activeEditorState[key].selected === "color"}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + key + " " + "background color",
+                title: key + " " + "color"
+              });
+              onSelectionBoxClicked(key, "color")
+            }}
+            showColorPicker={false}
+            title={""}
+          />
+          <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+            <h6>Use color</h6>
+            <span>Pick background color</span>
+          </div>
+        </div>
+        <ColorPicker
+          show={activeEditorState[key]?.selected === 'color'}
+          color={activeEditorState.background?.options.color.value}
+          onChange={(color: any) => {
+            onSet_Current_Local_EditorState('background', {
+              option1: 'color',
+              data: color.hex,
+              value: true,
+            })
+          }}
+          onClose={(color: string) => { }}
+        />
+      </ItemHolderList>
+    </span>
   )
 }
 

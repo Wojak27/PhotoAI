@@ -199,7 +199,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${fontSize * canvasUnit}px`,
                   backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.style?.options?.none.value : `none`,
+                  backgroundImage: isBackgroundOriginalImageSelected ? CURRENT_CANVAS_STATE?.style?.options?.none.value : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
@@ -210,8 +210,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                       : 'grab'
                     : 'default',
                   touchAction: 'none',
-                  left: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.imagePos?.options.position.left,
-                  top: (!isPrint ? editorState?.ACTIVE_EDITOR_STATE : CURRENT_EDITOR_SETTINGS)?.imagePos?.options.position.top,
+                  left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
+                  top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
                 }}>
                 {svgOutline && svgActive &&
@@ -304,7 +304,6 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   )
 
 
-  const isPrint = useAppSelector(state => state.editor.pageState.isPrint)
   const { imageContainerRef } = useRefs()
 
   const { canvasUnit }: CanvasUnits = useCanvasUniformSize(maxCanvasSize || null, editorState)

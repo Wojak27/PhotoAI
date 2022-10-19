@@ -12,7 +12,7 @@ import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState, setIsCanvasLoading } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
-import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE } from '@backend_types';
+import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
 
 const popover = {
   position: 'absolute',
@@ -37,7 +37,7 @@ const ForegroundMenu: FC<{}> = () => {
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const key = 'style'
-  const value = editorFirebaseState?.style
+  const value: FIREBASE_FOREGROUND_TYPE | undefined = editorFirebaseState?.style
   const rotate = editorFirebaseState?.position.options.rotate
   const valuev = editorFirebaseState?.texts.options.overlay
   const keyv = 'overlay'
@@ -89,22 +89,44 @@ const ForegroundMenu: FC<{}> = () => {
           width: '100%',
         }}
       >
-        <ImageHolder
-          imageUrl={(value.options[value.selected] as DB_StyleObjectType).value}
-          onClick={() => {
-            event("style_clicked", {
-              category: "Editor engagement",
-              label: "Clicked on style: " + key + " " + "original image",
-              title: key + " " + "original image"
-            });
-            onSelectionBoxClicked(key, 'none')
-          }}
-          selected={value.selected !== 'color'}
-          title={
-            (value.options[value.selected] as DB_StyleObjectType).styleName || 'none'
-          }
-          currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
-        />
+        {
+          value.selected !== "color" &&
+          <ImageHolder
+            imageUrl={(value.options[value.selected] as DB_StyleObjectType)?.value}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + key + " " + "original image",
+                title: key + " " + "original image"
+              });
+              onSelectionBoxClicked(key, 'none')
+            }}
+            selected={value.selected !== 'color'}
+            title={
+              (value.options[value.selected] as DB_StyleObjectType)?.styleName || 'none'
+            }
+            currencies={(value.options[value.selected] as DB_StyleObjectType)?.currencies}
+          />}
+        {
+          value.selected === "color" &&
+          <ImageHolder
+            imageUrl={value.selected === "color" && (value.options["spiral"] as DB_StyleObjectType).value || undefined}
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + key + " " + "original image",
+                title: key + " " + "original image"
+              });
+              onSelectionBoxClicked(key, 'none')
+            }}
+            showColorPicker={true}
+            color={value.options["color"].value}
+            selected={value.selected !== 'color'}
+            title={
+              "Style"
+            }
+            currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
+          />}
         <>
           <div
             style={{
@@ -239,7 +261,7 @@ const ForegroundMenu: FC<{}> = () => {
               style={{
                 width: '100%',
                 fontFamily:
-                  (value.options[value.selected] as DB_StyleObjectType).value,
+                  (value.options[value.selected] as DB_StyleObjectType)?.value,
               }}
               value={valuev?.text}
               onChange={(e: any) => {

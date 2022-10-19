@@ -17,6 +17,22 @@ export default function editorReducer(state = initialState, action: AnyAction) {
           EDITOR_TEMPLATE: action.payload.backgroundEditorState,
         },
       }
+    case ACTIONS_EDITOR.ADD_TO_LOCAL_ARRAY:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          USER_PROJECTS: [...state.editorState.USER_PROJECTS, action.payload]
+        }
+      }
+    case ACTIONS_EDITOR.ADD_TO_LOCAL_INSPIRATION_ARRAY:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          INSPIRATION_PROJECTS: [...state.editorState.USER_PROJECTS, action.payload]
+        }
+      }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
       return { ...initialState }
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:

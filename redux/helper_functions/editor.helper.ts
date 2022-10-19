@@ -32,7 +32,7 @@ import {
     ImageCallbacks,
 } from '@/types/componentTypes'
 import store, { useAppSelector } from '@redux/store';
-import { API_COMPUTATE_CreateStyleFromImage, API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_CurrentEditorState_To_Database } from '@redux/api_endpoints/editor.api.endpoint';
+import { API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_CurrentEditorState_To_Database } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { AnyAction } from '@reduxjs/toolkit';
@@ -429,6 +429,22 @@ export const setReduxState_CurrentProject = (newProjectState: DB_ProjectStateTyp
     const dispatch = store.dispatch
     dispatch({
         type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+        payload: newProjectState
+    })
+}
+
+export const addUserImageProject_ToLocalArray = (newProjectState: DB_ProjectStateType) => {
+    const dispatch = store.dispatch
+    dispatch({
+        type: ACTIONS_EDITOR.ADD_TO_LOCAL_ARRAY,
+        payload: newProjectState
+    })
+}
+
+export const addInspirationProject_ToLocalArray = (newProjectState: DB_ProjectStateType) => {
+    const dispatch = store.dispatch
+    dispatch({
+        type: ACTIONS_EDITOR.ADD_TO_LOCAL_INSPIRATION_ARRAY,
         payload: newProjectState
     })
 }

@@ -5,6 +5,8 @@ import 'source-map-support/register'
 import {
   cartCleanup,
   editorSettingsCleanup,
+  inspirationEditorProjectProcessing,
+  userEditorProjectProcessing,
   userOrderPlacement,
 } from "./pubsub";
 
@@ -34,5 +36,7 @@ export {
   cartCleanup,
   editorSettingsCleanup,
   userOrderPlacement,
-  saveConfirmationEmail
+  saveConfirmationEmail,
+  userEditorProjectProcessing,
+  inspirationEditorProjectProcessing
 };

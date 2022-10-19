@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react'
+import { CSSProperties, FC, ReactNode } from 'react'
 import { Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 import { GridLoader } from 'react-spinners'
@@ -215,8 +215,8 @@ export const ItemHolderHorizontal: FC<{ children?: any }> = ({ children }) => {
   return <div className={styles.editorItemContentHorizontal}>{children}</div>
 }
 
-export const ItemHolderList: FC<{ children?: any }> = ({ children }) => {
-  return <div className='flex flex-col w-full justify-start place-items-start'>{children}</div>
+export const ItemHolderList: FC<{ children?: any, className?: string, style?: CSSProperties }> = ({ children, className, style }) => {
+  return <div className={`flex flex-col w-full justify-start place-items-start ${className}`} style={style}>{children}</div>
 }
 
 export const ItemHolderVertical: FC<{ children?: any }> = ({ children }) => {
@@ -235,6 +235,7 @@ export const ImageHolder: FC<{
   onChangeColorCallback?: (color: any) => void
   isLoading?: boolean
   currencies?: PriceType
+  imageSize?: number
 }> = ({
   imageUrl,
   onClick,
@@ -246,7 +247,8 @@ export const ImageHolder: FC<{
   onChangeColorCallback,
   showColorPicker,
   isLoading,
-  currencies
+  currencies,
+  imageSize
 }) => {
     // console.log('color', color, 'selected', selected)
     // console.log("Style price: ", currencies)
@@ -271,8 +273,8 @@ export const ImageHolder: FC<{
           >
             <Image
               src={imageUrl ? imageUrl : '/b.jpg'}
-              height={200}
-              width={200}
+              height={imageSize || 200}
+              width={imageSize || 200}
               quality={1}
               priority={true}
               style={{

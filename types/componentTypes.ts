@@ -69,6 +69,7 @@ export type EditorStateType = {
   ACTIVE_EDITOR_STATE: DB_ProjectStateType | null
   EDITOR_TEMPLATE: DB_ProjectStateType | null
   USER_PROJECTS: DB_ProjectStateType[]
+  INSPIRATION_PROJECTS: DB_ProjectStateType[]
   canvasState: CanvasStateType
 }
 

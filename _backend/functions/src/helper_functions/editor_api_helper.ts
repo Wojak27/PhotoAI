@@ -619,18 +619,21 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   //     lastModified: new Date().getTime()
   //   }
   // )
-  let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
-  // TODO: Run inference on all of the styles
-  const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
-  if (!availStyles) return
-  console.log('Run style')
-  await EDITOR_COMPUTE_style(stream, projectID, isInspiration,
-    editorState, availStyles.selected, "style"
-  )
-  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  await Promise.all(promises)
-  setTimeout(() => {
-    promises = [Promise.resolve(0)]
+  const promise = new Promise<void>(async (resolve: any, reject_: any) => {
+
+    let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+    // TODO: Run inference on all of the styles
+    const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
+    if (!availStyles) return
+    console.log('Run style')
+    if (availStyles.selected !== "color") {
+      promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
+        editorState, availStyles.selected, "style"
+      ))
+    }
+    promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+    // await Promise.all(promises)
+    // promises = [Promise.resolve(0)]
     Object.keys(availStyles.options).forEach((key: string) => {
       if (
         key !== 'none' &&
@@ -648,8 +651,9 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
         }
       }
     })
-    Promise.all(promises)
-  }, 500)
+    resolve(await Promise.all(promises))
+  })
+  return promise
 }
 
 export type ProcessingModes = "style" | "background"
@@ -701,7 +705,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
         }
 
         if (mode === 'style') {
-          newState.background.options.deeplab.value = response.data.resurl
+          newState.style.options[modelName].value = response.data.resurl
         }
 
         // SVG border around the segmentation

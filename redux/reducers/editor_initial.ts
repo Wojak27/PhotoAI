@@ -20,7 +20,8 @@ const initialState: EditorReducerStateType = {
         },
         ACTIVE_EDITOR_STATE: null,
         EDITOR_TEMPLATE: null,
-        USER_PROJECTS: []
+        USER_PROJECTS: [],
+        INSPIRATION_PROJECTS: []
     },
     pageState: {
         mode: 'bg',

@@ -19,7 +19,7 @@ import {
 } from '_backend/functions/src/constants/types'
 
 import store from '@redux/store'
-import { notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
+import { addUserImageProject_ToLocalArray, notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 import { RootReducerType } from '@redux/reducers/RootReducer';
 
@@ -112,6 +112,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   catch (e: any) {
     return toaster.error("Error uploading image")
   }
+  addUserImageProject_ToLocalArray(newProjectState)
   return setReduxState_CurrentProject(newProjectState)
 }
 
@@ -125,6 +126,14 @@ export const API_Editor_GetUserProjectFromID = async (projectID: string): Promis
     return null
   }
 }
+
+/**
+ * DEPRECATED
+ * @param key 
+ * @param modelName 
+ * @param recompute 
+ * @returns 
+ */
 export const API_COMPUTATE_CreateStyleFromImage = async (
   key: string,
   modelName: string,

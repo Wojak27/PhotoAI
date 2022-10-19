@@ -169,15 +169,23 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 }
 
 const UserImagesMiniGallery: FC<{ show?: boolean }> = ({ show }) => {
+  const localUserProjects = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const list = [1, 2, 3, 4, 54, 56, 6, 6]
   return (
     <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden'>
       <div className='w-full bg-yellow-100 h-full min-h-500px box-border border-dotted border-2 border-gray-50 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'>
         {
-          list.map((item) => {
+          localUserProjects.map((item) => {
             return (
-              <div className='bg-black m-2  box-border rounded-xl'>
-                s
+              <div style={{
+                borderRadius: "20px",
+                margin: "5px",
+                height: "100px", width: "100px", display: "grid", placeItems: "center", overflow: "hidden"
+              }}>
+                <img src={item.style.options.none.value}
+                  style={{ objectFit: "cover" }}
+                  height={100}
+                  width={100} />
               </div>
             )
           })
