@@ -11,6 +11,7 @@ import DrawerProvider from '@providers/right_drawer_provider'
 import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
 import { GoogleAnalytics } from "nextjs-google-analytics";
+import 'react-loading-skeleton/dist/skeleton.css'
 // Local imports
 import PublicPageWrapper from '@components/page_layout/public_page_wrapper'
 import store, { persistor } from '@redux/store'

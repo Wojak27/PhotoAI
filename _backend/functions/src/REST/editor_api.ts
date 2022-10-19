@@ -28,7 +28,7 @@ import {
 } from '../misc/firebase_db'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType, ErrorType } from '../constants/types'
-import { createUserProjectID, doesInspirationExistWithID } from '../helper_functions/cart_api_helper'
+import { createUserProjectID } from '../helper_functions/cart_api_helper'
 
 
 export const API_Editor_CreateUserProjectID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {

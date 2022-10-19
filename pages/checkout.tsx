@@ -254,15 +254,11 @@ const ItemHolder: FC<
               />
             )} */}
           <div
-            style={{ height: "200", width: "200", backgroundColor: "red" }}
+            style={{ height: "250px", width: "250px" }}
           >
             {
               project === null && type === "project" &&
-              <SkeletonTheme baseColor="#202020" highlightColor="#444">
-                <p>
-                  <Skeleton height={200} width={200} />
-                </p>
-              </SkeletonTheme>
+              <Skeleton height={240} width={240} />
             }
             {
               !!project && type === "project" &&
@@ -270,70 +266,81 @@ const ItemHolder: FC<
             }
           </div>
         </div>
-        <div className={styles.content}>
-          <div className={styles.contentHeader}>
-            <h4>{title}</h4>
-            <RemoveItem
-              onClick={() => deleteItemModal(item)}
-              show={isDesktop}
-            />
-          </div>
-          <div className={styles.description}>
-            <div className={styles.imageSizeContainer}>
-              <div
-                className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
-                style={{
-                  gap: '10px',
-                }}
-              >
-                <div className="flex w-full justify-center md:justify-start">
-                  <b>Size: </b>
-                  {/* <span> &nbsp; {size.text} </span> */}
-                </div>
-                <div className="flex w-full justify-center md:justify-start">
-                  Amount:&nbsp;{' '}
-                  <Adder
-                    onUpdate={(new_value: number) =>
-                      handleItemAmountUpdate(new_value)
-                    }
-                    value={itemAmount}
+        {
+          <div className={styles.content}>
+            {
+              project === null && type === "project" &&
+              <Skeleton count={5} height={20} style={{ marginBottom: "20px" }} />
+            }
+            {
+              !!project && type === "project" &&
+              <>
+                <div className={styles.contentHeader}>
+                  <h4>{title}</h4>
+                  <RemoveItem
+                    onClick={() => deleteItemModal(item)}
+                    show={isDesktop}
                   />
                 </div>
-              </div>
-              <div className="flex flex-col  md:w-4/12 w-full items-center">
-                <Button
-                  type="secondary"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtEditIcon /> &nbsp; Edit
-                </Button>
-                <Button
-                  type="secondary"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtDuplicate /> &nbsp; Duplicate
-                </Button>
-                <Button
-                  type="danger-light"
-                  style={{ width: '400px', maxWidth: '100%' }}
-                  show={!isDesktop}
-                  onClick={() => router.push('edit/projectID=' + projectID)}
-                >
-                  <ArtTrashIcon /> &nbsp; Remove from cart
-                </Button>
-              </div>
-              <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
-                <span>
-                  {!!price ? price[currency] : 'Not set'}
-                  &nbsp;
-                  {currency}
-                </span>
-              </div>
-            </div>
+                <div className={styles.description}>
+                  <div className={styles.imageSizeContainer}>
+                    <div
+                      className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
+                      style={{
+                        gap: '10px',
+                      }}
+                    >
+                      <div className="flex w-full justify-center md:justify-start">
+                        <b>Size: </b>
+                        {/* <span> &nbsp; {size.text} </span> */}
+                      </div>
+                      <div className="flex w-full justify-center md:justify-start">
+                        Amount:&nbsp;{' '}
+                        <Adder
+                          onUpdate={(new_value: number) =>
+                            handleItemAmountUpdate(new_value)
+                          }
+                          value={itemAmount}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-col  md:w-4/12 w-full items-center">
+                      <Button
+                        type="secondary"
+                        style={{ width: '400px', maxWidth: '100%' }}
+                        onClick={() => router.push('edit/projectID=' + projectID)}
+                      >
+                        <ArtEditIcon /> &nbsp; Edit
+                      </Button>
+                      <Button
+                        type="secondary"
+                        style={{ width: '400px', maxWidth: '100%' }}
+                        onClick={() => router.push('edit/projectID=' + projectID)}
+                      >
+                        <ArtDuplicate /> &nbsp; Duplicate
+                      </Button>
+                      <Button
+                        type="danger-light"
+                        style={{ width: '400px', maxWidth: '100%' }}
+                        show={!isDesktop}
+                        onClick={() => router.push('edit/projectID=' + projectID)}
+                      >
+                        <ArtTrashIcon /> &nbsp; Remove from cart
+                      </Button>
+                    </div>
+                    <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
+                      <span>
+                        {!!price ? price[currency] : 'Not set'}
+                        &nbsp;
+                        {currency}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            }
           </div>
-        </div>
+        }
       </Div>
     )
   }
