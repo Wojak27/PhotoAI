@@ -24,6 +24,7 @@ import {
   API_UpdateStyleObject_In_Firebase,
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
+  API_ADMIN_Editor_CreateProject_And_SaveImage_And_State,
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -117,6 +118,11 @@ app.delete(
 app.get(
   ADMIN_BACKEND_PATHS.CREATE_INSPIRATION_ID,
   API_Editor_CreateTemporaryInspiration
+)
+
+app.post(
+  ADMIN_BACKEND_PATHS.UPLOAD_IMAGE_AND_CREATE_PROJECT,
+  API_ADMIN_Editor_CreateProject_And_SaveImage_And_State
 )
 
 // Create final inspiration

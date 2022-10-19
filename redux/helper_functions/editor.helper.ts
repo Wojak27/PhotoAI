@@ -225,10 +225,10 @@ export const onSet_Current_Local_EditorState = (
     }
 ) => {
     recalculateProjectPrice()
-    const getState: Function = store.getState
+    const getState: RootReducerType = store.getState()
     const dispatch = store.dispatch
-    const editorState = getState().editor.editorState
-    let temp = Object.assign({}, editorState.FIREBASE_STATE)
+    const editorState = getState.editor.editorState.ACTIVE_EDITOR_STATE
+    let temp: any = Object.assign({}, editorState)
     if (typeof props.require === 'boolean') {
         temp[key1] = {
             ...temp[key1],
@@ -586,12 +586,6 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
     const editorState = getState().editor.editorState
     setIsCanvasLoading(true)
     onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
-    if (
-        (key === 'background' && indexc === 'deeplab') ||
-        (key === 'style' && indexc !== 'color' && indexc !== 'none')
-    ) {
-        await API_COMPUTATE_CreateStyleFromImage(key, indexc)
-    }
     recalculateProjectPrice()
     setIsCanvasLoading(false)
 }

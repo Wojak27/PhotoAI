@@ -63,5 +63,6 @@ export const ADMIN_BACKEND_PATH = {
   MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
-  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration'
+  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
+  UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image'
 }

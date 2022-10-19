@@ -122,7 +122,7 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     type: "project",
     amount: 1
   }
-  const oldCartState: DB_CartState | undefined = (await cartRef.get()).data() as DB_CartState 
+  const oldCartState: DB_CartState | undefined = (await cartRef.get()).data() as DB_CartState
   const newCartState: DB_CartState = {
     cartID: cartID,
     items: {
@@ -138,17 +138,6 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     return null
   }
   return { cartID: cartID, cartState: newCartState }
-}
-
-export const Editor_CreateUserProjectID = (): string => {
-  return createUserProjectID();
-
-}
-
-
-export const createUserProjectID = () => {
-  const projectID = uuidv4() + "_bg"
-  return projectID
 }
 
 export const Cart_SaveProjectSettingsAndReturnCart = async (

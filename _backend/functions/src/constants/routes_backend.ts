@@ -27,6 +27,7 @@ export const ADMIN_BACKEND_PATHS = {
   ADD_TRANSLATION: ADMIN_BASE_PATH + '/add_translation',
   GET_INSPIRATION_PDF: ADMIN_BASE_PATH + '/get_inspiration_pdf',
   CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
+  UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image'
 }
 
 export const BACKEND_PATH = {

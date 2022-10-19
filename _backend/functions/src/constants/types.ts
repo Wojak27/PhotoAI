@@ -24,6 +24,8 @@ export type ErrorType = {
   error: string
 }
 
+export type Editor_Modes = "bg" | "inspiration"
+
 export type CartProductType = 'project' | 'frame'
 
 export type DB_CartItemType = {

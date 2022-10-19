@@ -1,5 +1,7 @@
 import admin from 'firebase-admin'
+import { v4 as uuidv4 } from 'uuid'
 import {
+  FIREBASE_STORAGE,
   FIRESTORE_COLLECTION,
   USER_FILES_BUCKET_NAME,
 } from '../constants/routes_firestore'
@@ -7,8 +9,9 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType, DB_StyleObjectType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
+import { DB_ProjectStateType, DB_StyleObjectType, Editor_Modes, ErrorType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
 import _ from 'lodash'
+import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
 import axios from 'axios'
 
@@ -262,6 +265,42 @@ export const createUserProject = async (
       return null
     })
 
+}
+
+export const EDITOR_CreateProject_From_Image_And_State = async (projectID: string, projectState: DB_ProjectStateType, outputPath: string, mode: Editor_Modes, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
+  const db = admin.firestore()
+  const filename = uuidv4() + '_none' // Rename the original image to format with the same uuid4 as the project
+  const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+  console.log('mode', mode)
+  let destination =
+    mode === 'bg'
+      ? FIREBASE_STORAGE.USER_PROJECTS
+      : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+  destination += '/'
+
+  const options = {
+    destination: destination + projectID + '/' + filename,
+    contentType: 'image/jpeg', //file.path
+    public: true,
+  }
+  console.log('Uploading file to bucket')
+  //upload image
+  try {
+    let up = await bucket.upload(outputPath, options)
+    await bucket.file(destination + projectID + '/' + filename).setMetadata({
+      temporaryHold: false,
+    })
+    projectState = EDITOR_ResetStyle_Values(projectState)
+    projectState.style.options.none = {
+      value: up[0].metadata.mediaLink,
+      fb_id: up[0].metadata.name
+    }
+  }
+  catch (error: any) { return res.status(500).send(error) }
+  const newEditorState: DB_ProjectStateType = { ...projectState, projectID: projectID, params: { shouldCompute: true } }
+  const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
+  // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
+  return res.status(200).send(response)
 }
 
 

@@ -9,7 +9,7 @@ import {
   EDITOR_FUNCTION_SaveEditorProject,
   EDITOR_PROJECTS_CloneEditorProject,
   getProjectFromID,
-  EDITOR_ResetStyle_Values,
+  EDITOR_CreateProject_From_Image_And_State,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
@@ -28,7 +28,7 @@ import {
 } from '../misc/firebase_db'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType, ErrorType } from '../constants/types'
-import { createUserProjectID } from '../helper_functions/cart_api_helper'
+import { createInspirationProjectID, createUserProjectID } from '../util/editor_util'
 
 
 export const API_Editor_CreateUserProjectID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
@@ -65,90 +65,89 @@ export const API_Editor_CreateUserProjectID = async (req: Request, res: Response
  * 
  * @param req  { imageToProcess, newProjectState , params: {mode:string} } 
  * @param res : {newUserProjectID}
- * @returns  {string}
+ * @returns  {Promise<Response<DB_ProjectStateType | ErrorType>>}
  * 
  * TODO:
  */
-export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
+export const API_Editor_CreateProject_And_SaveImage_And_State =
+  async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
 
 
-  console.log('Upload image')
-  const form = new formidable.IncomingForm()
-  const db = admin.firestore()
-  return form.parse(req, async (err: any, fields: any, files: any) => {
-    if (err) {
-      return res
-        .status(500)
-        .send('Something went wrong while parsing request' + err)
-    }
-    // const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
-    // if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
-    // const inspirationID = currentProjectSettings.inspirationID
-    // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
-    // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
-    const file = files.image
-    let editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
-    if (!file) {
-      return res.status(500).send({ error: 'File not provided' })
-    }
-
-    const db_ProjectStateType = JSON.parse(fields.editorSettings)
-    if (!db_ProjectStateType) res.status(500).send({ error: 'Project state not provided' })
-
-    // Get a new projectID for the user
-    const projectID = createUserProjectID()
-    // const newUserProject: DB_ProjectStateType = await createUserProject(projectID, db)
-
-
-    // let id = ''
-    // if (projectID.split('_')[1] === 'bg') {
-    //   console.log('Creating user project')
-    //   const res: any = await createUserProject(projectID, db)
-    //   id = res.projectID
-    //   console.log('Project created for id: ', id)
-    // } else if (projectID.split('_')[1] === "inspiration") {
-    //   const res: any = await createUserProject(projectID, db, true)
-    //   id = res.inspirationID
-    // }
-    // else {
-    //   res.status(500).send({ error: "Incorrect project ID provided" })
-    // }
-    const output = file.path
-    const filename = uuidv4() + '_none' // Rename the original image to format with the same uuid4 as the project
-    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
-    const params = fields.mode
-    console.log('mode', params)
-    let destination =
-      params === 'bg'
-        ? FIREBASE_STORAGE.USER_PROJECTS
-        : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
-    destination += '/'
-
-    const options = {
-      destination: destination + projectID + '/' + filename,
-      contentType: 'image/jpeg', //file.path
-      public: true,
-    }
-    console.log('Uploading file to bucket')
-    //upload image
-    try {
-      let up = await bucket.upload(output, options)
-      await bucket.file(destination + projectID + '/' + filename).setMetadata({
-        temporaryHold: false,
-      })
-      editorState = EDITOR_ResetStyle_Values(editorState)
-      editorState.style.options.none = {
-        value: up[0].metadata.mediaLink,
-        fb_id: up[0].metadata.name
+    console.log('Upload image')
+    const form = new formidable.IncomingForm()
+    return form.parse(req, async (err: any, fields: any, files: any) => {
+      if (err) {
+        return res
+          .status(500)
+          .send('Something went wrong while parsing request' + err)
       }
-    }
-    catch (error: any) { return res.status(500).send(error) }
-    const newEditorState: DB_ProjectStateType = { ...editorState, projectID: projectID, params: { shouldCompute: true } }
-    const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
-    // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
-    return res.status(200).send({ newEditorState: response })
-  })
-}
+      // const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
+      // if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
+      // const inspirationID = currentProjectSettings.inspirationID
+      // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
+      // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
+      const file = files.image
+      let editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
+      if (!file) {
+        return res.status(500).send({ error: 'File not provided' })
+      }
+
+      const db_ProjectStateType = JSON.parse(fields.editorSettings)
+      if (!db_ProjectStateType) res.status(500).send({ error: 'Project state not provided' })
+
+      // Get a new projectID for the user
+      const projectID = createUserProjectID()
+
+      const output = file.path
+      const mode = "bg"
+      return await EDITOR_CreateProject_From_Image_And_State(projectID, editorState, output, mode, res)
+    })
+  }
+
+/**
+ * Endpoint for creating a new project from Image and editor object
+ * 
+ * This is pretty much the same function as above, but adapted for the admin interface
+ * 
+ * @param req  { imageToProcess, newProjectState , mode:string } 
+ * @param res : {newUserProjectID}
+ * @returns  {Promise<Response<DB_ProjectStateType | ErrorType>>}
+ */
+
+export const API_ADMIN_Editor_CreateProject_And_SaveImage_And_State =
+  async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
+
+
+    console.log('Upload image')
+    const form = new formidable.IncomingForm()
+    return form.parse(req, async (err: any, fields: any, files: any) => {
+      if (err) {
+        return res
+          .status(500)
+          .send('Something went wrong while parsing request' + err)
+      }
+      // const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
+      // if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
+      // const inspirationID = currentProjectSettings.inspirationID
+      // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
+      // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
+      const file = files.image
+      let editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
+      if (!file) {
+        return res.status(500).send({ error: 'File not provided' })
+      }
+
+      const db_ProjectStateType = JSON.parse(fields.editorSettings)
+      if (!db_ProjectStateType) res.status(500).send({ error: 'Project state not provided' })
+
+      // Get a new projectID for the user
+      const projectID = createInspirationProjectID()
+
+      const output = file.patha
+      const mode = "inspiration"
+      return await EDITOR_CreateProject_From_Image_And_State(projectID, editorState, output, mode, res)
+    })
+  }
 
 export const API_Editor_GetUserProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
   const projectID = req.params.projectID;
