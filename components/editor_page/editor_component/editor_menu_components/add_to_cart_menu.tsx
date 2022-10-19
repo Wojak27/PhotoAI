@@ -12,8 +12,10 @@ import {
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
-import { onDropdownSelectionChange, onHandleImageDrop } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange } from '@redux/helper_functions/editor.helper';
 import { useAppSelector, useAppDispatch } from '@redux/store';
+import { DB_ProjectStateType } from '@backend_types';
+import { useAuth } from '@providers/auth_provider';
 
 const { Option } = Select
 
@@ -29,11 +31,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
+  const session = useAuth()
 
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    onHandleImageDrop(file)
+    onHandleImageDrop(file, session)
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -64,34 +67,29 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     console.log("On drop triggered: ", acceptedFiles)
     onImageDrop(acceptedFiles)
   }, [])
+  const router = useRouter()
+  const localUserProjects = session && router.asPath.includes("superduperadmin1337")
+    ? useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
+    : useAppSelector(state => state.editor.editorState.USER_PROJECTS)
+  const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
+  const onClick = (chosenEditorState: DB_ProjectStateType) => {
+    if (!CURRENT_TEMPLATE_SETTINGS) return
+    onHandleInspirationChange(CURRENT_TEMPLATE_SETTINGS, chosenEditorState)
+  }
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
 
   return (
-    <ItemHolderVertical>
+    <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
-        {/* <Div
-          style={{
-            width: '100%',
-            marginBottom: '10px',
-            border: '1px solid #ccc',
-          }}
-        >
-          <klarna-placement
-            data-key="credit-promotion-badge"
-            data-locale="en-SE"
-            data-purchase-amount="4000"
-          ></klarna-placement> 
-      </Div> */}
-
-        <div className={`${styles.textsContainer} rounded-xl`}>
+        <div className={`${styles.textsContainer} rounded-xl`} style={{ flex: "1" }}>
           {/* <span>{key}</span> */}
           <span
             style={{
               marginBottom: '10px',
             }}
           >
-            Size
+            Pick Size:
           </span>
           <Select
             dropdownStyle={{
@@ -124,74 +122,79 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               )}
           </Select>
         </div>
-        <div
-          className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
-          style={{
-            width: "100%",
-            backgroundColor: "#023047",
-            color: "white",
-            opacity: dragEnter ? "0.7" : "1",
-            cursor: "pointer",
-          }}
-          onDrop={onImageDrop}
-          onDragOver={onDragEnter}
-          onDragStart={onDragEnter}
-          onDragExit={onDragExit}
-          onDragLeave={onDragExit}
-        >
-          <input {...getInputProps()} />
+        <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }}>
           <div
-            className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+
+            className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
             style={{
-              height: "50px",
               width: "100%",
               backgroundColor: "#023047",
               color: "white",
-              pointerEvents: "none"
+              opacity: dragEnter ? "0.7" : "1",
+              cursor: "pointer",
             }}
-            {...getRootProps()}
+            onDrop={onImageDrop}
+            onDragOver={onDragEnter}
+            onDragStart={onDragEnter}
+            onDragExit={onDragExit}
+            onDragLeave={onDragExit}
           >
-            <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+            <input {...getInputProps()} />
+            <div
+              className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+              style={{
+                height: "50px",
+                width: "100%",
+                backgroundColor: "#023047",
+                color: "white",
+                pointerEvents: "none"
+              }}
+              {...getRootProps()}
+            >
+              <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+              {
+                dragEnter ?
+                  <span>
+                    Drop Here!
+                  </span> :
+                  <span>
+                    Drop YOUR image here!
+                  </span>}
+            </div>
+          </div>
+          <div className='w-full 
+       h-full min-h-500px box-border border-dotted
+        border-2 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
+            style={{
+              backgroundColor: "rgba(255,255,255,0.2)",
+              borderColor: "white",
+              flex: "8"
+            }}
+          >
             {
-              dragEnter ?
-                <span>
-                  Drop Here!
-                </span> :
-                <span>
-                  Drop YOUR image here!
-                </span>}
+              localUserProjects &&
+              localUserProjects.map((item) => {
+                return (
+                  <div style={{
+                    borderRadius: "20px",
+                    margin: "5px",
+                    cursor: "pointer",
+                    height: "100px", width: "100px", display: "grid", placeItems: "center", overflow: "hidden"
+                  }}
+                    onClick={() => onClick(item)}
+                  >
+                    <img src={item.style.options.none.value}
+                      style={{ objectFit: "cover" }}
+                      height={100}
+                      width={100} />
+                  </div>
+                )
+              })
+            }
           </div>
         </div>
-        <UserImagesMiniGallery />
       </>
     </ItemHolderVertical >
-  )
-}
-
-const UserImagesMiniGallery: FC<{ show?: boolean }> = ({ show }) => {
-  const localUserProjects = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
-  const list = [1, 2, 3, 4, 54, 56, 6, 6]
-  return (
-    <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden'>
-      <div className='w-full bg-yellow-100 h-full min-h-500px box-border border-dotted border-2 border-gray-50 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'>
-        {
-          localUserProjects.map((item) => {
-            return (
-              <div style={{
-                borderRadius: "20px",
-                margin: "5px",
-                height: "100px", width: "100px", display: "grid", placeItems: "center", overflow: "hidden"
-              }}>
-                <img src={item.style.options.none.value}
-                  style={{ objectFit: "cover" }}
-                  height={100}
-                  width={100} />
-              </div>
-            )
-          })
-        }
-      </div>
-    </div>
   )
 }
 

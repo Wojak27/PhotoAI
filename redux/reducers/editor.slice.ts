@@ -199,6 +199,12 @@ export default function editorReducer(state = initialState, action: AnyAction) {
           ACTIVE_EDITOR_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
         },
       }
+    case ACTIONS_EDITOR.UPDATE_STATE_VALUE:
+      const newState = state
+      newState.editorState.ACTIVE_EDITOR_STATE?.style
+      return {
+        ...newState
+      }
     case ACTIONS_EDITOR.SET_IMAGE_MOVING:
       return {
         ...state,

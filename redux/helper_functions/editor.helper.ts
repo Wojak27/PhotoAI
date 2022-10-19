@@ -1,4 +1,4 @@
-import { User } from 'firebase/auth'
+import { Auth, User } from 'firebase/auth'
 import Router from 'next/router'
 import { RootReducerType } from '../reducers/RootReducer';
 import { setRedux_CartState } from '@redux/reducers/cart.slice';
@@ -38,7 +38,7 @@ import { ACTIONS_EDITOR } from '@redux/actions';
 import { AnyAction } from '@reduxjs/toolkit';
 
 
-const onImageDragActivated = (
+export const onImageDragActivated = (
     canvasRef: any,
     imageContainerRef: any,
     reset?: any
@@ -197,7 +197,7 @@ export const onDragElement = (
     }
 }
 
-const updateImagePosition = (left: string, top: string) => {
+export const updateImagePosition = (left: string, top: string) => {
     onSet_Current_Local_EditorState('imagePos', {
         option1: 'position',
         data: top,
@@ -281,7 +281,7 @@ export const onSet_Current_Local_EditorState = (
 }
 
 
-const onImageResize = (value: number | boolean, save?: boolean) => {
+export const onImageResize = (value: number | boolean, save?: boolean) => {
 
     return onSet_Current_Local_EditorState('imagePos', {
         option1: 'scale',
@@ -290,12 +290,12 @@ const onImageResize = (value: number | boolean, save?: boolean) => {
     })
 }
 
-const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
+export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
     onImageDragActivated(canvasRef, imageContainerRef, true)
     onImageResize(1, true)
 }
 
-const onCanvasRotate = () => {
+export const onCanvasRotate = () => {
     const getState: Function = store.getState
     const dispatch = store.dispatch
     const editorState: EditorStateType = getState().editor.editorState
@@ -449,7 +449,7 @@ export const addInspirationProject_ToLocalArray = (newProjectState: DB_ProjectSt
     })
 }
 
-const isCanvasLoading = store.getState().editor.editorState.canvasState.isLoading
+export const isCanvasLoading = store.getState().editor.editorState.canvasState.isLoading
 export const setIsCanvasLoading = (isLoading: boolean) => {
     const dispatch = store.dispatch
     if (isLoading === isCanvasLoading) return;
@@ -469,16 +469,15 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File) => {
+export const onHandleImageDrop = async (imageFile: File, session?: Auth) => {
 
     // Just get the image and the editor stat
-    const getState = store.getState
     setIsCanvasLoading(true)
     console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         // Needs to await because the projectID is created there
-        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState)
+        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, !!session)
     }
 
     // This will go to the backend
@@ -516,19 +515,19 @@ export const onHandleImageDrop = async (imageFile: File) => {
 
 
 export const onHandleInspirationChange =
-    (prevState: DB_ProjectStateType, inspirationState: DB_ProjectStateType) => {
+    (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
         const dispatch = store.dispatch
         const getState = store.getState
         const currentUserImageEditorState = getState().editor.editorState.ACTIVE_EDITOR_STATE
         if (!currentUserImageEditorState) return
-        const s = { ...prevState }
-        _.merge(s, inspirationState)
+        const s = { ...stateToApplyOn }
+        _.merge(s, settingsToApply)
         if (!s.background || !currentUserImageEditorState.background) return
         s.background.options.deeplab.value =
             currentUserImageEditorState.background.options.deeplab.value
         s.background.options.svgurl.value =
             currentUserImageEditorState.background.options.svgurl.value
-        s.background.options.deeplab.active = inspirationState.background!.options
+        s.background.options.deeplab.active = settingsToApply.background!.options
             .deeplab.active
             ? true
             : false
@@ -536,10 +535,9 @@ export const onHandleInspirationChange =
             type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
             payload: {
                 mergedProjectState: s,
-                originalFirabaseState: inspirationState,
+                originalFirabaseState: settingsToApply,
             },
         })
-        dispatch({ type: ACTIONS_EDITOR.SET_PROJECT_THUMBNAIL })
     }
 export const escFunction = (event: any) => {
     const dispatch = store.dispatch
@@ -749,12 +747,4 @@ export const onAdd_CurrentProject_ToCart = async () => {
     if (!newCartState) return
     // Update redux state with the updated stare and cartID from server
     return setRedux_CartState(newCartState)
-}
-
-export const canvasCallbacks: ImageCallbacks = {
-    onCanvasRotate,
-    handleImageDrop: onHandleImageDrop,
-    onImageDragActivated,
-    onImageResize,
-    onResetPosition,
 }

@@ -12,7 +12,7 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 // Styles
 import cssText from '@styles/TheBird.module.scss'
 import { useRefs } from '@providers/ref_provider'
-import { canvasCallbacks } from '@redux/helper_functions/editor.helper';
+import { onCanvasRotate, onImageResize } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
 import { DB_ProjectStateType } from '@backend_types';
 
@@ -106,11 +106,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       if (onLoad && !isImageLoaded) {
         if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
           console.log("Rotate to horizontal")
-          canvasCallbacks.onCanvasRotate()
+          onCanvasRotate()
           setIsImageLoaded(true)
         } else if (imgAspectRatio < 1 && canvasAspectRatio > 1 && editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
           console.log("Rotate to vertical")
-          canvasCallbacks.onCanvasRotate()
+          onCanvasRotate()
         }
       }
       const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
@@ -118,8 +118,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
       const containerAspectRatio = imgContainerWidth / imgContainerHeight
       const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
-      if (typeof (scale) === "number" && canvasCallbacks.onImageResize) {
-        canvasCallbacks.onImageResize(scale)
+      if (typeof (scale) === "number" && onImageResize) {
+        onImageResize(scale)
       }
     }
   }

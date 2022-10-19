@@ -551,6 +551,21 @@ export const EDITOR_ResetStyle_Values = (projectState: DB_ProjectStateType): DB_
   return newState
 }
 
+export const PROCESS_InspirationProject = async (projectID: string) => {
+
+  // Validate if the project should be processed
+  const editorState = await getProjectFromID(projectID, false)
+
+  // check if should compute
+  if (!editorState) return
+
+  // Create a queue for all of the styles
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, projectID)
+  console.log("Inspiration project processed")
+
+  return;
+}
+
 export const PROCESS_UserProject = async (projectID: string) => {
 
   // Validate if the project should be processed
@@ -692,7 +707,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
     params['mode'] = mode
     formData.append('params', JSON.stringify(params))
     axios
-      .post("http://localhost:5000/predict", formData, {
+      .post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
         headers: {
           "Content-Type": "multipart/form-data"
         },

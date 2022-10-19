@@ -82,11 +82,12 @@ export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async
 export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   file: any,
   currentEditorState: DB_ProjectStateType,
+  isInspiration?: boolean
 ): Promise<DB_ProjectStateType | void> => {
   console.log('saveImageToFirebaseStorage', file)
   const formData = new FormData()
   formData.append('image', file, file.name)
-  formData.append('mode', 'bg')
+  formData.append('mode', isInspiration ? 'inspiration' : 'bg')
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
   let newProjectState: DB_ProjectStateType;
@@ -113,7 +114,25 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
     return toaster.error("Error uploading image")
   }
   addUserImageProject_ToLocalArray(newProjectState)
+  if (process.env.NEXT_PUBLIC_DEV && !isInspiration) {
+    if (newProjectState.projectID) {
+      API_Recalculate_Project_Styles_FromID(newProjectState.projectID)
+    }
+  }
+  else if (process.env.NEXT_PUBLIC_DEV && isInspiration) {
+    if (newProjectState.inspirationID) {
+      API_Recalculate_InspirationProject_Styles_FromID(newProjectState.inspirationID)
+    }
+  }
   return setReduxState_CurrentProject(newProjectState)
+}
+
+export const API_Recalculate_Project_Styles_FromID = async (projectID: string): Promise<any> => {
+  await axios.get(BACKEND_PATH.RECALCULATE_STYLES + "/" + projectID)
+}
+
+export const API_Recalculate_InspirationProject_Styles_FromID = async (projectID: string): Promise<any> => {
+  await axios.get(ADMIN_BACKEND_PATH.RECALCULATE_INSPIRATION_STYLES + "/" + projectID)
 }
 
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {

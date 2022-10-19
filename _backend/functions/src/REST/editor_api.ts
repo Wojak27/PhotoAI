@@ -11,6 +11,7 @@ import {
   getProjectFromID,
   EDITOR_CreateProject_From_Image_And_State,
   PROCESS_UserProject,
+  PROCESS_InspirationProject,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
@@ -153,6 +154,11 @@ export const API_ADMIN_Editor_CreateProject_And_SaveImage_And_State =
 export const API_Recalculate_Project_Styles_FromID = async (req: Request, res: Response): Promise<any> => {
   const projectID = req.params.projectID
   return await PROCESS_UserProject(projectID)
+}
+
+export const API_Recalculate_InspirationProject_Styles_FromID = async (req: Request, res: Response): Promise<any> => {
+  const projectID = req.params.projectID
+  return await PROCESS_InspirationProject(projectID)
 }
 
 export const API_Editor_GetUserProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {

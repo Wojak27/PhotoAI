@@ -23,7 +23,7 @@ export const BACKEND_PATH = {
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
   GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
-  // RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
+  RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',
@@ -65,5 +65,6 @@ export const ADMIN_BACKEND_PATH = {
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
   CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
-  UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image'
+  UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image',
+  RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles'
 }

@@ -55,12 +55,13 @@ export const validateFirebaseIdToken = async (req: Request, res: Response, next:
     console.log('ID Token correctly decoded', decodedIdToken);
     decodedIdToken;
     console.log("Req.user: ", decodedIdToken.user);
-    if (isAdmin && decodedIdToken.user.email.split("@")[1] !== "artsifai.com") {
-      console.log("User is not from artsifai.com");
+    // if (isAdmin && decodedIdToken.user.email.split("@")[1] !== "artsifai.com") {
+    //   console.log("User is not from artsifai.com");
 
-      res.sendStatus(403);
+    //   res.sendStatus(403);
 
-    } else if (!isAdmin && decodedIdToken.user.email === undefined) {
+    // } else 
+    if (!isAdmin && decodedIdToken.user.email === undefined) {
       admin.auth().deleteUser(decodedIdToken.user.user_id)
         .then(function () {
           console.log("Successfully deleted user");

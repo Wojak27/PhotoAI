@@ -115,13 +115,13 @@ export async function getServerSideProps(
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = {
         ...data,
-        value: firebaseEditorSettings?.background?.options.deeplab?.value,
-        active: firebaseEditorSettings?.background?.options.deeplab?.active,
+        value: firebaseEditorSettings?.background?.options.deeplab?.value || null,
+        active: firebaseEditorSettings?.background?.options.deeplab?.active || null,
       }
     } else {
       styles[data.styleID] = {
         ...data,
-        value: firebaseEditorSettings?.style?.options[data.styleID].value,
+        value: firebaseEditorSettings?.style?.options[data.styleID].value || null,
       }
     }
   }
@@ -149,7 +149,7 @@ export async function getServerSideProps(
 
   return {
     props: {
-      backgroundEditorTemplate: firebaseEditorSettings,
+      backgroundEditorTemplate: firebaseEditorSettings || null,
       projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
       translations: loc,

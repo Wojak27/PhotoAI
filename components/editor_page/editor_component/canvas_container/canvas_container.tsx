@@ -67,14 +67,16 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
 
   const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
   useEffect(() => {
-    if (isLoading) {
+    const invalid = CURRENT_CANVAS_SETTINGS?.style.options[CURRENT_CANVAS_SETTINGS.style.selected].value &&
+      CURRENT_CANVAS_SETTINGS?.background.options.deeplab.value
+    if (invalid) {
       setIsShowingLoading(true)
     } else {
       setTimeout(() => {
         setIsShowingLoading(false)
       }, 1000)
     }
-  }, [isLoading])
+  }, [CURRENT_CANVAS_SETTINGS])
 
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
@@ -92,38 +94,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
           }px`,
       }}
     >
-      {
-        CURRENT_CANVAS_SETTINGS?.projectID
-          && !isPrint ? (
-          <div
-            className={`${css.imageContainer}`}
-            style={{
-
-              backgroundPosition: 'center',
-              backgroundRepeat: ' no-repeat',
-              backgroundSize: 'cover',
-            }}
-            onMouseEnter={onDragEnter}
-            onMouseLeave={onMouseLeave}
-          >
-            <DropArea
-              dragEnter={dragEnter}
-              onImageDrop={onImageDrop}
-              onDragExit={onDragExit}
-              onDragEnter={onDragEnter}
-              onInputChange={onInputChange}
-            />
-          </div>
-        ) : (
-          <div
-            className={`${css.imageContainer}`}
-            style={{
-            }}
-          >
-            <Canvas maxCanvasSize={maxCanvasSize} newEditorPrintSettings={editorPrintSettings} />
-          </div>
-        )}
-      {CURRENT_CANVAS_SETTINGS?.projectID && !isPrint && isShowingLoading && (
+      {!isPrint && isShowingLoading && (
         <div
           id="canvas-loader-container"
           className={`${styles.loading} ${isLoading && styles.active}`}
@@ -165,6 +136,38 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
           </div>
         </div>
       )}
+      {
+        CURRENT_CANVAS_SETTINGS?.projectID
+          && !isPrint ? (
+          <div
+            className={`${css.imageContainer}`}
+            style={{
+
+              backgroundPosition: 'center',
+              backgroundRepeat: ' no-repeat',
+              backgroundSize: 'cover',
+            }}
+            onMouseEnter={onDragEnter}
+            onMouseLeave={onMouseLeave}
+          >
+            <DropArea
+              dragEnter={dragEnter}
+              onImageDrop={onImageDrop}
+              onDragExit={onDragExit}
+              onDragEnter={onDragEnter}
+              onInputChange={onInputChange}
+            />
+          </div>
+        ) : (
+          <div
+            className={`${css.imageContainer}`}
+            style={{
+            }}
+          >
+            <Canvas maxCanvasSize={maxCanvasSize} newEditorPrintSettings={editorPrintSettings} />
+          </div>
+        )}
+
       {!isPrint && (
         <ToastContainer
           position="top-center"

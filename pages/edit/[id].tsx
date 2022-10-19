@@ -256,30 +256,29 @@ export async function getStaticProps(
       ...projectEditorState,
       inspirationID: isInspiration ? projectID : null,
       projectID: !isInspiration ? projectID : null,
-      adjustments: projectEditorState.adjustments,
+      adjustments: projectEditorState.adjustments || null,
       inspirationName: projectEditorState.inspirationName || "",
-      texts: projectEditorState.texts,
+      texts: projectEditorState.texts || null,
       style: {
         ...projectEditorState.style,
         options: {
           ...styles,
-          color: projectEditorState.style.options
-            .color as FIREBASE_FOREGROUND_COLOR_TYPE,
+          color: projectEditorState?.style?.options?.color as FIREBASE_FOREGROUND_COLOR_TYPE,
         },
       },
       background: {
         ...(docSnap.data().background as FIREBASE_BACKGROUND_TYPE),
         options: {
-          ...docSnap.data().background.options,
+          ...docSnap.data().background?.options,
           deeplab: {
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
             currencies: segmentation.deeplab?.currencies,
-            value: new_Redux_EditorState.background?.options.deeplab?.value || null,
+            value: new_Redux_EditorState.background?.options?.deeplab?.value || null,
           },
           svgurl: {
-            ...(docSnap.data().background?.options.svgurl as FIREBASE_SVG_TYPE),
-            value: new_Redux_EditorState.background?.options.svgurl?.value || null,
+            ...(docSnap.data().background?.options?.svgurl as FIREBASE_SVG_TYPE),
+            value: new_Redux_EditorState.background?.options?.svgurl?.value || null,
           },
         },
       },

@@ -26,6 +26,7 @@ import {
   API_Editor_GetUserProjectFromID,
   API_ADMIN_Editor_CreateProject_And_SaveImage_And_State,
   API_Recalculate_Project_Styles_FromID,
+  API_Recalculate_InspirationProject_Styles_FromID,
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -67,6 +68,13 @@ app.post(
   BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT,
   API_Editor_CreateProject_And_SaveImage_And_State
 )
+
+app.delete(
+  `${ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION}/:projectID`,
+  API_DeleteFinalInspiration_FromID
+)
+
+
 
 app.post(
   `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
@@ -115,6 +123,12 @@ app.delete(
 app.get(
   `${BACKEND_PATH.RECALCULATE_STYLES}/:projectID`,
   API_Recalculate_Project_Styles_FromID
+)
+
+
+app.get(
+  `${ADMIN_BACKEND_PATHS.RECALCULATE_INSPIRATION_STYLES}/:projectID`,
+  API_Recalculate_InspirationProject_Styles_FromID
 )
 
 // app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);

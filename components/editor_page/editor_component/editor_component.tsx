@@ -26,7 +26,7 @@ import {
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { canvasCallbacks, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
+import { onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface EditorProps {
@@ -246,7 +246,7 @@ const EditorComponent: React.FC<EditorProps> = ({
     }
   }, [editorPrintSettings])
 
-  const onImageResize = useCallback(
+  const _onImageResize = useCallback(
     (isIncrement: boolean) => {
       if (!editorState.ACTIVE_EDITOR_STATE) return
       if (!editorState.ACTIVE_EDITOR_STATE.imagePos) return
@@ -265,7 +265,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         return
       }
       const newValue = value + (isIncrement ? stepSize : -stepSize)
-      canvasCallbacks.onImageResize(newValue)
+      onImageResize(newValue)
     },
     [editorState.ACTIVE_EDITOR_STATE]
   )
@@ -329,25 +329,24 @@ const EditorComponent: React.FC<EditorProps> = ({
                     }`}
                 >
                   <div className={styles.popupButtonsRowSubContainer}>
-                    {canvasCallbacks && (
-                      <CanvasButton
-                        isDesktop={isDesktop}
-                        size={40}
-                        backgroundColor={hasRotated ? '#023047' : 'white'}
-                        onClick={canvasCallbacks.onCanvasRotate}
-                      >
-                        <ArtCropRotateIcon
-                          size={20}
-                          color={hasRotated ? 'white' : 'black'}
-                        />
-                      </CanvasButton>
-                    )}
-                    {canvasCallbacks && isPointerMouse && (
+
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      size={40}
+                      backgroundColor={hasRotated ? '#023047' : 'white'}
+                      onClick={onCanvasRotate}
+                    >
+                      <ArtCropRotateIcon
+                        size={20}
+                        color={hasRotated ? 'white' : 'black'}
+                      />
+                    </CanvasButton>
+                    {isPointerMouse && (
                       // Plus and minus
                       <>
                         <CanvasButton
                           isDesktop={isDesktop}
-                          onClick={() => onImageResize(true)}
+                          onClick={() => _onImageResize(true)}
                           size={40}
                         >
                           <ArtPlusIcon size={30} />
@@ -355,39 +354,39 @@ const EditorComponent: React.FC<EditorProps> = ({
 
                         <CanvasButton
                           isDesktop={isDesktop}
-                          onClick={() => onImageResize(false)}
+                          onClick={() => _onImageResize(false)}
                           size={40}
                         >
                           <ArtMinusIcon size={30} />
                         </CanvasButton>
                       </>
                     )}
-                    {canvasCallbacks && (
-                      <CanvasButton
-                        isDesktop={isDesktop}
-                        size={40}
-                        backgroundColor={'#023047'}
-                        onClick={() => {
-                          if (isPointerMouse) {
-                            canvasCallbacks.onImageDragActivated(
-                              canvasRef,
-                              imageContainerRef,
-                              true
-                            )
-                            return
-                          }
-                          canvasCallbacks.onResetPosition(
+
+                    <CanvasButton
+                      isDesktop={isDesktop}
+                      size={40}
+                      backgroundColor={'#023047'}
+                      onClick={() => {
+                        if (isPointerMouse) {
+                          onImageDragActivated(
                             canvasRef,
-                            imageContainerRef
+                            imageContainerRef,
+                            true
                           )
-                        }}
-                      >
-                        <ArtArrorBackIcon
-                          size={20}
-                          color={hasMoved ? 'white' : 'white'}
-                        />
-                      </CanvasButton>
-                    )}
+                          return
+                        }
+                        onResetPosition(
+                          canvasRef,
+                          imageContainerRef
+                        )
+                      }}
+                    >
+                      <ArtArrorBackIcon
+                        size={20}
+                        color={hasMoved ? 'white' : 'white'}
+                      />
+                    </CanvasButton>
+
                     {/* {canvasCallbacks && (
                       <CanvasButton
                         isDesktop={isDesktop}
