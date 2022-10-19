@@ -1,4 +1,6 @@
 import admin from 'firebase-admin'
+// @ts-ignore
+import streamToBlob from 'stream-to-blob'
 import { v4 as uuidv4 } from 'uuid'
 import {
   FIREBASE_STORAGE,
@@ -297,7 +299,7 @@ export const EDITOR_CreateProject_From_Image_And_State = async (projectID: strin
     }
   }
   catch (error: any) { return res.status(500).send(error) }
-  const newEditorState: DB_ProjectStateType = { ...projectState, projectID: projectID, params: { shouldCompute: true } }
+  const newEditorState: DB_ProjectStateType = { ...projectState, projectID: mode === "bg" ? projectID : null, inspirationID: mode === "inspiration" ? projectID : projectState.inspirationID || null, params: { shouldCompute: true } }
   const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
   // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
   return res.status(200).send(response)
@@ -546,24 +548,29 @@ export const EDITOR_ResetStyle_Values = (projectState: DB_ProjectStateType): DB_
   return newState
 }
 
-
-
-export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventContext) => {
-  // Create a query against the collection
-  // await sendOrderToGilatto(context.params.uid);
+export const PROCESS_UserProject = async (projectID: string) => {
 
   // Validate if the project should be processed
-  const editorState = await getProjectFromID(context.params.uid, true)
+  const editorState = await getProjectFromID(projectID, true)
 
   // check if should compute
   if (!editorState) return
   if (!editorState.params?.shouldCompute) return
 
   // Create a queue for all of the styles
-  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, false, context.params.uid)
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, false, projectID)
   console.log("Inspiration project processed")
 
   return;
+}
+
+
+
+export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventContext) => {
+  // Create a query against the collection
+  // await sendOrderToGilatto(context.params.uid);
+  return PROCESS_UserProject(context.params.uid)
+
 };
 
 export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: EventContext) => {
@@ -587,7 +594,11 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
    * 
    * 
    */
-  const imageFile: any = null
+  const origImagePath = (editorState.style.options.none as DB_StyleObjectType).fb_id
+  if (!origImagePath) return
+  const file = (await admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath).get())[0]
+  const stream = file.createReadStream()
+  const imageFile = await streamToBlob(stream, "image/png")
   let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style

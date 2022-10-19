@@ -25,6 +25,7 @@ import {
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
   API_ADMIN_Editor_CreateProject_And_SaveImage_And_State,
+  API_Recalculate_Project_Styles_FromID,
 } from './REST/editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -110,6 +111,12 @@ app.delete(
   `${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`,
   API_DeleteStyle_From_Firebase
 )
+
+app.get(
+  `${BACKEND_PATH.RECALCULATE_STYLES}/:projectID`,
+  API_Recalculate_Project_Styles_FromID
+)
+
 // app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);
 
 // *********************************************************** EDITOR - ADMIN PANEL ***********************************************************

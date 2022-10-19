@@ -27,7 +27,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
-import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE } from '@backend_types'
+import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE, DB_ProjectStateType } from '@backend_types'
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'
 import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
 import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading, onReturnEditorInitAction } from '@redux/helper_functions/editor.helper'
@@ -84,10 +84,14 @@ export default function EditorPage({
     console.log("snap: ", snapshot?.data(), " loading: ", loading, " error: ", error)
     if (!snapshot) return
     if (snapshot && !(snapshot?.data())) return
-    console.log("Updating snapshot: ", snapshot.data())
+    const data: DB_ProjectStateType = snapshot.data() as any
+    if (!data.inspirationID) {
+      return
+    }
+    console.log("Updating snapshot: ", data)
     dispatch({
       type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
-      payload: snapshot.data()
+      payload: data
     })
   }, [snapshot, loading, error])
 

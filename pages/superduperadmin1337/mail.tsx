@@ -8,7 +8,6 @@ import { Button, Form, Input, List, Space, Table, Tag } from "antd"
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
 import { FilterValue, SorterResult } from "antd/lib/table/interface"
 import axios from "axios"
-import { Params } from "next/dist/server/router"
 import { FC, useEffect, useState } from "react"
 
 function Mail() {
@@ -107,7 +106,7 @@ function Mail() {
         pageSize: 10,
     });
 
-    const getMessages = async (params: Params = {}) => {
+    const getMessages = async (params: any = {}) => {
         setLoading(true)
         const header = await getFirebaseToken()
         axios.get(ADMIN_BACKEND_PATH.GET_EMAILS + "/" + ((params?.pagination?.current || 1) - 1) + "?pageSize=" + (pagination.pageSize || 10), header).then((res: any) => {

@@ -12,7 +12,6 @@ import {
   doesInspirationExistWithID,
   EDITOR_doesProjectExistWithID,
   Cart_SaveProjectSettingsAndReturnCart,
-  Editor_CreateUserProjectID,
 } from '../helper_functions/cart_api_helper'
 import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin from 'firebase-admin';
@@ -30,6 +29,7 @@ import {
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
+import { Editor_CreateUserProjectID } from '../util/editor_util';
 
 /**
  * Adds the item to the cart and returns the current state of the cart 

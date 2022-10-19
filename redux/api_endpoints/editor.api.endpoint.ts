@@ -21,6 +21,7 @@ import {
 import store from '@redux/store'
 import { notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
+import { RootReducerType } from '@redux/reducers/RootReducer';
 
 export const API_Editor_CurrentEditorState_To_Database = async (
   id: any,
@@ -64,12 +65,13 @@ export const API_Editor_CurrentEditorState_To_Database = async (
 export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async (
   router: any
 ) => {
-  const getState: Function = store.getState
-  const editorState = getState().editor.editorState
+  const getState: RootReducerType = store.getState()
+  const editorState = getState.editor.editorState.ACTIVE_EDITOR_STATE
+  if (!editorState) return toaster.error("Nothing in editor State")
   const formData = new FormData()
-  formData.append('editorSettings', JSON.stringify(editorState.FIREBASE_STATE))
+  formData.append('editorSettings', JSON.stringify(editorState))
   const url =
-    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.projectID
+    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.inspirationID
   axios_retry
     .post(url, formData)
     .then((res: any) => {
@@ -98,13 +100,13 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
           Accept: '*/*',
         }
       })
-    if (response.data && response.data.newEditorState) {
-      newProjectState = response.data.newEditorState
-      if (!newProjectState) {
-        return toaster.error("Error uploading image")
+    if (response.data) {
+      newProjectState = response.data
+      if (Object.keys(newProjectState).length < 1) {
+        return toaster.error("Error uploading image, no project in data")
       }
     } else {
-      return toaster.error("Error uploading image")
+      return toaster.error("Error uploading image, no response data")
     }
   }
   catch (e: any) {

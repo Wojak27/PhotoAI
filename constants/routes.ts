@@ -23,6 +23,7 @@ export const BACKEND_PATH = {
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
   GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
+  // RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',

@@ -40,6 +40,7 @@ export const BACKEND_PATH = {
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/add_email_reminder',
   GET_USER_PROJECT: '/get_user_project',
+  RECALCULATE_STYLES: "/recalculate_styles",
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',
