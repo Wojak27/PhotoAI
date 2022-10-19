@@ -42,7 +42,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     ?.background?.options?.color?.value
   const foregroundColor = CURRENT_CANVAS_STATE
     ?.style?.options?.color?.value
-  const textColor = CURRENT_CANVAS_STATE?.texts.options.textColor
+  const textColor = CURRENT_CANVAS_STATE?.texts?.options.textColor
   const sentenceText = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.text
   const sentenceTextColor = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.color
   const sentenceTextIsActive = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.is_active
@@ -97,8 +97,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       // get image aspect ratio
       // @ts-ignore
       const img = imageRef.current
-      const imgWidth = img.naturalWidth
-      const imgHeight = img.naturalHeight
+      const imgWidth = img?.naturalWidth
+      const imgHeight = img?.naturalHeight
       const imgAspectRatio = imgWidth / imgHeight
       console.log("OnImgLoad", imgAspectRatio, canvasAspectRatio) //OnImgLoad 0.75 1.3333333333333333
       if (!editorState.ACTIVE_EDITOR_STATE) return
@@ -329,8 +329,8 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
   const imagePosition = {
-    left: CURRENT_EDITOR_STATE?.imagePos.options.position.left,
-    top: CURRENT_EDITOR_STATE?.imagePos.options.position.top,
+    left: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.left,
+    top: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.top,
   }
 
   return (

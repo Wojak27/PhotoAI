@@ -7,7 +7,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
+import { DB_ProjectStateType, DB_StyleObjectType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
 import _ from 'lodash'
 import { EventContext } from 'firebase-functions/v1'
 import axios from 'axios'
@@ -325,7 +325,7 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
         const newSettings = { ...newEditorState, last_modified: Date.now() }
         console.log('Updating project', projectID)
         await snapshot.ref.set(newSettings)
-        resolve('Project updated')
+        resolve(newSettings)
       })
       .catch(async (error: any) => {
         // Project does not exist return error
@@ -487,6 +487,24 @@ export const getProjectFromID = async (
     snapshot.data() as DB_ProjectStateType
 
   return firebaseState
+}
+
+export const EDITOR_ResetStyle_Values = (projectState: DB_ProjectStateType): DB_ProjectStateType => {
+  const styles: {
+    [key: string]: DB_StyleObjectType
+  } = projectState.style.options as any
+  // ignore color and none
+  Object.keys(styles).forEach((key: string) => {
+    if (key !== "color" && key !== "any") {
+      styles[key].value = ""
+    }
+  })
+  const newState: DB_ProjectStateType = { ...projectState }
+  // @ts-ignore
+  newState.style.options = { ...styles }
+  newState.background.options.deeplab.value = ""
+  newState.background.options.svgurl.value = ""
+  return newState
 }
 
 

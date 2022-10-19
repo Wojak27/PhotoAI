@@ -84,6 +84,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   console.log('saveImageToFirebaseStorage', file)
   const formData = new FormData()
   formData.append('image', file, file.name)
+  formData.append('mode', 'bg')
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
   let newProjectState: DB_ProjectStateType;
@@ -97,9 +98,13 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
           Accept: '*/*',
         }
       })
-    newProjectState = response.data
-    if (!newProjectState) {
-      void toaster.error("Error uploading image")
+    if (response.data && response.data.newEditorState) {
+      newProjectState = response.data.newEditorState
+      if (!newProjectState) {
+        return toaster.error("Error uploading image")
+      }
+    } else {
+      return toaster.error("Error uploading image")
     }
   }
   catch (e: any) {

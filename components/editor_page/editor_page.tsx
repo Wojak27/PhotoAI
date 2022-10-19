@@ -82,7 +82,9 @@ export default function EditorPage({
     : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
   useEffect(() => {
     console.log("snap: ", snapshot?.data(), " loading: ", loading, " error: ", error)
-    if (!(snapshot?.data())) return
+    if (!snapshot) return
+    if (snapshot && !(snapshot?.data())) return
+    console.log("Updating snapshot: ", snapshot.data())
     dispatch({
       type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
       payload: snapshot.data()

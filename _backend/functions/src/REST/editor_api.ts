@@ -7,9 +7,9 @@ import {
   EDITOR_FUNCTION_SaveAsFinalInspiration,
   EDITOR_FUNCTION_UpdateFinalInspiration,
   EDITOR_FUNCTION_SaveEditorProject,
-  createUserProject,
   EDITOR_PROJECTS_CloneEditorProject,
   getProjectFromID,
+  EDITOR_ResetStyle_Values,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
@@ -69,7 +69,7 @@ export const API_Editor_CreateUserProjectID = async (req: Request, res: Response
  * 
  * TODO:
  */
-export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Request, res: Response): Promise<Response<string | ErrorType>> => {
+export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
 
 
   console.log('Upload image')
@@ -87,7 +87,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
     // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
     const file = files.image
-    const editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
+    let editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
     if (!file) {
       return res.status(500).send({ error: 'File not provided' })
     }
@@ -100,23 +100,26 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
     // const newUserProject: DB_ProjectStateType = await createUserProject(projectID, db)
 
 
-    let id = ''
-    if (projectID.split('_')[1] === 'bg') {
-      console.log('Creating user project')
-      const res: any = await createUserProject(projectID, db)
-      id = res.id
-      console.log('Project created for id: ', id)
-    } else {
-      const res: any = await createUserProject(projectID, db, true)
-      id = res.id
-    }
+    // let id = ''
+    // if (projectID.split('_')[1] === 'bg') {
+    //   console.log('Creating user project')
+    //   const res: any = await createUserProject(projectID, db)
+    //   id = res.projectID
+    //   console.log('Project created for id: ', id)
+    // } else if (projectID.split('_')[1] === "inspiration") {
+    //   const res: any = await createUserProject(projectID, db, true)
+    //   id = res.inspirationID
+    // }
+    // else {
+    //   res.status(500).send({ error: "Incorrect project ID provided" })
+    // }
     const output = file.path
     const filename = uuidv4() + '_none' // Rename the original image to format with the same uuid4 as the project
     const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
-    const params = JSON.parse(fields.params)
-    console.log('mode', params.mode)
+    const params = fields.mode
+    console.log('mode', params)
     let destination =
-      params.mode === 'bg'
+      params === 'bg'
         ? FIREBASE_STORAGE.USER_PROJECTS
         : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
     destination += '/'
@@ -133,10 +136,14 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (req: Requ
       await bucket.file(destination + projectID + '/' + filename).setMetadata({
         temporaryHold: false,
       })
-      editorState.style!.options.none.value = up[0].metadata.mediaLink
+      editorState = EDITOR_ResetStyle_Values(editorState)
+      editorState.style.options.none = {
+        value: up[0].metadata.mediaLink,
+        fb_id: up[0].metadata.name
+      }
     }
-    catch (error: any) { res.status(500).send(error) }
-    const newEditorState = { ...editorState }
+    catch (error: any) { return res.status(500).send(error) }
+    const newEditorState: DB_ProjectStateType = { ...editorState, projectID: projectID, params: { shouldCompute: true } }
     const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
     // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
     return res.status(200).send({ newEditorState: response })

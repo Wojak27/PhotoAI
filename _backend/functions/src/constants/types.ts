@@ -305,6 +305,7 @@ export type DB_StyleObjectType = {
   styleID: string
   styleName: string
   styleImage?: string
+  fb_id?: string
   value?: string
   active?: boolean
   currencies?: PriceType

@@ -259,9 +259,11 @@ export const onSet_Current_Local_EditorState = (
                 temp[key1].options[props.option1][props.value] = props.data
             }
         } else {
-            temp[key1].options[props.option1] = {
-                ...temp[key1].options[props.option1],
-                value: props.data,
+            if (temp[key1]) {
+                temp[key1].options[props.option1] = {
+                    ...temp[key1].options[props.option1],
+                    value: props.data,
+                }
             }
         }
     } else if (props.option1) {
@@ -273,7 +275,9 @@ export const onSet_Current_Local_EditorState = (
     } else {
         temp[key1] = props.data
     }
-    dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: temp })
+    if (Object.keys(temp).length > 0) {
+        dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: temp })
+    }
 }
 
 
@@ -449,16 +453,16 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = (imageFile: File) => async (dispatch: any) => {
+export const onHandleImageDrop = async (imageFile: File) => {
 
     // Just get the image and the editor stat
     const getState = store.getState
     setIsCanvasLoading(true)
     console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
-    const editorState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
-    if (editorState) {
+    const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
+    if (currentCanvasState) {
         // Needs to await because the projectID is created there
-        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, editorState)
+        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState)
     }
 
     // This will go to the backend
