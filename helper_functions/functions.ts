@@ -1,5 +1,5 @@
-import axios_retry from '@functions/axios';
-import { ADMIN_BACKEND_PATH, BACKEND_PATH } from '@constants/routes'
+import axios_ from '@functions/axios';
+import { ADMIN_BACKEND_PATHS, BACKEND_PATH } from '@constants/routes'
 import { toast } from 'react-toastify';
 
 export function isTouchDevice() {

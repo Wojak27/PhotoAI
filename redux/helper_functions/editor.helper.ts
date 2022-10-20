@@ -15,14 +15,14 @@ import {
 } from '_backend/functions/src/constants/types'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
-    ADMIN_BACKEND_PATH,
+    ADMIN_BACKEND_PATHS,
     BACKEND_PATH,
     ROUTER_PATH,
 } from '@constants/routes'
 
 import _ from 'lodash'
 
-import axios_retry from '@functions/axios'
+import axios_ from '@functions/axios'
 import ax from 'axios'
 import { toast } from 'react-toastify'
 import { toaster } from '@functions/functions'
@@ -32,7 +32,7 @@ import {
     ImageCallbacks,
 } from '@/types/componentTypes'
 import store, { useAppSelector } from '@redux/store';
-import { API_Editor_CreateProject_And_SaveImage_And_State, API_Editor_CurrentEditorState_To_Database } from '@redux/api_endpoints/editor.api.endpoint';
+import { API_Editor_CreateProject_And_SaveImage_And_State } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { AnyAction } from '@reduxjs/toolkit';
@@ -469,7 +469,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File, session?: Auth) => {
+export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean) => {
 
     // Just get the image and the editor stat
     setIsCanvasLoading(true)
@@ -477,7 +477,7 @@ export const onHandleImageDrop = async (imageFile: File, session?: Auth) => {
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         // Needs to await because the projectID is created there
-        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, !!session)
+        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
     }
 
     // This will go to the backend

@@ -1,5 +1,5 @@
 import Protected from '@admin-components/protected'
-import { ADMIN_BACKEND_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
 import { Button, Modal, Select, Steps } from 'antd'
@@ -106,7 +106,7 @@ function style_list() {
     const thumbnailImage = await onGetOriginalImageFromURL(cropData)
     formData.append('image', thumbnailImage, thumbnailImage.name)
     formData.append('style', style)
-    fetch(ADMIN_BACKEND_PATH.CREATE_STYLE_THUMBNAIL, {
+    fetch(ADMIN_BACKEND_PATHS.CREATE_STYLE_THUMBNAIL, {
       method: 'POST',
       body: formData,
     })
@@ -137,7 +137,7 @@ function style_list() {
     const thumbnailImage = await onGetOriginalImageFromURL(cropData)
     formData.append('image', thumbnailImage, thumbnailImage.name)
     formData.append('style', style)
-    fetch(ADMIN_BACKEND_PATH.CREATE_STYLE_THUMBNAIL, {
+    fetch(ADMIN_BACKEND_PATHS.CREATE_STYLE_THUMBNAIL, {
       method: 'POST',
       body: formData,
     })
@@ -222,7 +222,7 @@ function style_list() {
       formData.append('update', 'true')
     }
     const headers = await getFirebaseToken()
-    axios.post(ADMIN_BACKEND_PATH.CREATE_STYLE, formData, headers).then(() => {
+    axios.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, formData, headers).then(() => {
       setIsLoading(false)
       setIsError(false)
       setStyleID('')

@@ -42,7 +42,7 @@ export const BACKEND_PATH = {
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'
 
-export const ADMIN_BACKEND_PATH = {
+export const ADMIN_BACKEND_PATHS = {
   HELLO_WORLD: `${ADMIN_BASE_PATH}/`,
   CREATE_INSPIRATION_ID: ADMIN_BASE_PATH + '/create_inspiration',
   UPDATE_INSPIRATION: ADMIN_BASE_PATH + '/update_inspiration',

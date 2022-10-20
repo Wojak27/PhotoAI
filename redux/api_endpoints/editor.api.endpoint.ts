@@ -1,14 +1,13 @@
 import { ADMIN_PATHS } from '@constants/admin'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
-  ADMIN_BACKEND_PATH,
+  ADMIN_BACKEND_PATHS,
   BACKEND_PATH,
 } from '@constants/routes'
-import axios from "axios";
 
 import _ from 'lodash'
-import axios_retry from '@functions/axios'
 import { loadImage, toaster } from '@functions/functions'
+import axios from "axios"
 import {
   EditorStateType,
   GenericPropsFunctionType,
@@ -19,9 +18,10 @@ import {
 } from '_backend/functions/src/constants/types'
 
 import store from '@redux/store'
-import { addUserImageProject_ToLocalArray, notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
+import { addInspirationProject_ToLocalArray, addUserImageProject_ToLocalArray, notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 import { RootReducerType } from '@redux/reducers/RootReducer';
+import axios_ from '@functions/axios'
 
 export const API_Editor_CurrentEditorState_To_Database = async (
   id: any,
@@ -45,11 +45,11 @@ export const API_Editor_CurrentEditorState_To_Database = async (
       return resolve(null)
     const url =
       mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? ADMIN_BACKEND_PATH.UPDATE_INSPIRATION + '/' + id
+        ? ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION + '/' + id
         : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
     let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
 
-    axios_retry
+    axios_
       .post(url, formData, headers)
       .then((res: any) => {
         console.log('saveUserStateToFirebase', res)
@@ -71,8 +71,8 @@ export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async
   const formData = new FormData()
   formData.append('editorSettings', JSON.stringify(editorState))
   const url =
-    ADMIN_BACKEND_PATH.CREATE_FINAL_INSPIRATION + '/' + editorState.inspirationID
-  axios_retry
+    ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION + '/' + editorState.inspirationID
+  axios_
     .post(url, formData)
     .then((res: any) => {
       router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
@@ -90,12 +90,14 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   formData.append('mode', isInspiration ? 'inspiration' : 'bg')
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
+  const url = isInspiration ? ADMIN_BACKEND_PATHS.UPLOAD_IMAGE_AND_CREATE_PROJECT : BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT
+
   let newProjectState: DB_ProjectStateType;
   try {
     // Upload image and create project
     // Returns the newly created editorState and redirects
-    const response = await axios
-      .post(BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT, formData, {
+    const response = await axios_
+      .post(url, formData, {
         headers: {
           ContentType: 'multipart/form-data',
           Accept: '*/*',
@@ -113,7 +115,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   catch (e: any) {
     return toaster.error("Error uploading image")
   }
-  addUserImageProject_ToLocalArray(newProjectState)
+  if (!isInspiration) {
+    addUserImageProject_ToLocalArray(newProjectState)
+  } else if (isInspiration) {
+    addInspirationProject_ToLocalArray(newProjectState)
+  }
   if (process.env.NEXT_PUBLIC_DEV && !isInspiration) {
     if (newProjectState.projectID) {
       API_Recalculate_Project_Styles_FromID(newProjectState.projectID)
@@ -128,11 +134,11 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
 }
 
 export const API_Recalculate_Project_Styles_FromID = async (projectID: string): Promise<any> => {
-  await axios.get(BACKEND_PATH.RECALCULATE_STYLES + "/" + projectID)
+  await axios_.get(BACKEND_PATH.RECALCULATE_STYLES + "/" + projectID)
 }
 
 export const API_Recalculate_InspirationProject_Styles_FromID = async (projectID: string): Promise<any> => {
-  await axios.get(ADMIN_BACKEND_PATH.RECALCULATE_INSPIRATION_STYLES + "/" + projectID)
+  await axios_.get(ADMIN_BACKEND_PATHS.RECALCULATE_INSPIRATION_STYLES + "/" + projectID)
 }
 
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
@@ -211,7 +217,7 @@ export const API_COMPUTATE_CreateStyleFromImage = async (
     params['mode'] = mode
     formData.append('params', JSON.stringify(params))
     let response: any = null
-    const source: any = axios_retry.CancelToken.source()
+    const source: any = axios_.CancelToken.source()
 
     setTimeout(() => {
       if (response === null) {
@@ -219,7 +225,7 @@ export const API_COMPUTATE_CreateStyleFromImage = async (
       }
     }, 300 * 1000) // connection timeout here in ms (5 seconds)
 
-    response = axios_retry
+    response = axios_
       .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
         cancelToken: source.token,
         timeout: 300 * 1000,
@@ -270,7 +276,7 @@ export const API_COMPUTATE_CreateStyleFromImage = async (
   return promise
 }
 
-export const ADMIN_onShowInspirationModal = async (
+export const API_Editor_GetInspirationThumbnail_FromID = async (
   isFinalInspiration: boolean
 ) => {
   const getState: Function = store.getState
@@ -279,20 +285,13 @@ export const ADMIN_onShowInspirationModal = async (
 
   dispatch({ type: ACTIONS_EDITOR.DELETE_THUMBNAIL })
   let url =
-    ADMIN_BACKEND_PATH.GET_INSPIRATION_THUMBNAIL +
+    ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL +
     '/' +
-    editorState.ACTIVE_EDITOR_STATE?.projectID
+    editorState.ACTIVE_EDITOR_STATE?.inspirationID
   if (isFinalInspiration) {
     url += '&final=true'
   }
-  axios_retry.get(url).then((res: any) => {
-    onSet_Current_Local_EditorState('thumbnail', { data: res.data.resurl })
-    API_Editor_CurrentEditorState_To_Database(
-      editorState.ACTIVE_EDITOR_STATE?.projectID,
-      editorState.ACTIVE_EDITOR_STATE,
-      isFinalInspiration
-    )
-  })
+  await axios_.get(url)
 }
 
 /**

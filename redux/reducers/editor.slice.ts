@@ -30,7 +30,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
         ...state,
         editorState: {
           ...state.editorState,
-          INSPIRATION_PROJECTS: [...state.editorState.USER_PROJECTS, action.payload]
+          INSPIRATION_PROJECTS: [...state.editorState.INSPIRATION_PROJECTS, action.payload]
         }
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:

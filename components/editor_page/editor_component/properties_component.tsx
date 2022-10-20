@@ -8,7 +8,7 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import styles from '@styles/Editor.module.scss'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
-  ADMIN_onShowInspirationModal,
+  API_Editor_GetInspirationThumbnail_FromID,
   API_Editor_CurrentEditorState_To_Database,
   API_Editor_CreateFinalInspiration,
 } from '@redux/api_endpoints/editor.api.endpoint'
@@ -40,8 +40,8 @@ import { Modal } from 'antd'
 import { Button } from '@components/artsifai_design/buttons'
 import { ADMIN_PATHS } from '@constants/admin'
 import { Spinner } from 'react-bootstrap'
-import axios_retry from '@functions/axios'
-import { ADMIN_BACKEND_PATH, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
+import axios_ from '@functions/axios'
+import { ADMIN_BACKEND_PATHS, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
 import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartReduxStateType, RESPONSE_TYPE_PROJECT_ADDED } from '_backend/functions/src/constants/types'
@@ -249,7 +249,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
     })
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
-    await ADMIN_onShowInspirationModal(router.asPath.includes("inspiration_creator") ? false : true)
+    await API_Editor_GetInspirationThumbnail_FromID(router.asPath.includes("inspiration_creator") ? false : true)
   }
   const currentProjectState = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID!
@@ -310,7 +310,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
           clonedProjectID: string
         }
       }
-    } = await axios_retry.post(ADMIN_BACKEND_PATH.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
+    } = await axios_.post(ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
     if (new_inspiration.data) {
       router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
     }

@@ -22,7 +22,7 @@ import Div from '@components/layout'
 import { RemoveItem } from '@components/artsifai_design/buttons'
 import Adder from '@components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
-import axios_retry from '@functions/axios'
+import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
@@ -57,7 +57,7 @@ const Cart: NextPage = () => {
   const [confirmLoading, setConfirmLoading] = useState(false)
 
   const getKlarnaCheckout = async () => {
-    const klarna_response = await axios_retry.get(
+    const klarna_response = await axios_.get(
       BACKEND_PATH.GET_KLARNA_IFRAME +
       `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${localizationRedux.purchaseCountry}`
     )

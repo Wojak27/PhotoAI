@@ -159,13 +159,13 @@ export const EDITOR_PROJECTS_CloneEditorProject = async (
           console.log("File name: ", file.name)
           if (styleID === "styleNone") {
             if (clonedEditorSettings.style!.options["none"].value?.includes(file.name.split("/").slice(-1).pop() as string)) {
-              const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+              const url = file.publicUrl().replace("https://storage.googleapis.com/" + process.env.USER_FILES_BUCKET_NAME + "/", '/image/')
               return url
             }
             continue
           }
           if (copy[0].publicUrl().includes(styleID)) {
-            const url = file.publicUrl().replace("https://storage.googleapis.com/artsifai-dev.appspot.com/", '/image/')
+            const url = file.publicUrl().replace("https://storage.googleapis.com/" + process.env.USER_FILES_BUCKET_NAME + "/", '/image/')
             return url
           }
         }
@@ -285,7 +285,6 @@ export const EDITOR_CreateProject_From_Image_And_State = async (projectID: strin
 
   const options = {
     destination: destination + projectID + '/' + filename,
-    contentType: 'image/jpeg', //file.path
     public: true,
   }
   console.log('Uploading file to bucket')
@@ -295,15 +294,19 @@ export const EDITOR_CreateProject_From_Image_And_State = async (projectID: strin
     await bucket.file(destination + projectID + '/' + filename).setMetadata({
       temporaryHold: false,
     })
-    projectState = EDITOR_ResetStyle_Values(projectState)
-    projectState.style.options.none = {
+    projectState = await EDITOR_ResetStyle_Values(projectState)
+    const origImageObject = {
       value: up[0].metadata.mediaLink,
       fb_id: up[0].metadata.name
+    }
+    projectState.style.options = {
+      ...projectState.style.options,
+      none: origImageObject
     }
   }
   catch (error: any) { return res.status(500).send(error) }
   const newEditorState: DB_ProjectStateType = { ...projectState, projectID: mode === "bg" ? projectID : null, inspirationID: mode === "inspiration" ? projectID : projectState.inspirationID || null, params: { shouldCompute: true } }
-  const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
+  const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db, mode === "inspiration")
   // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
   return res.status(200).send(response)
 }
@@ -533,21 +536,34 @@ export const getProjectFromID = async (
   return firebaseState
 }
 
-export const EDITOR_ResetStyle_Values = (projectState: DB_ProjectStateType): DB_ProjectStateType => {
+export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType): Promise<DB_ProjectStateType> => {
   const styles: {
     [key: string]: DB_StyleObjectType
   } = projectState.style.options as any
-  // ignore color and none
-  Object.keys(styles).forEach((key: string) => {
-    if (key !== "color" && key !== "any") {
-      styles[key].value = ""
+  const db = admin.firestore()
+  const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION).get()
+  let segmentation: any = {}
+  for (const style of styleSnap.docs) {
+    const data = style.data() as any
+    if (data.styleID === 'deeplab') {
+      segmentation['deeplab'] = data
+    } else {
+      styles[data.styleID] = {
+        ...data,
+      }
     }
-  })
+  }
   const newState: DB_ProjectStateType = { ...projectState }
   // @ts-ignore
-  newState.style.options = { ...styles }
-  newState.background.options.deeplab.value = ""
-  newState.background.options.svgurl.value = ""
+  newState.style.options = { ...styles, color: projectState.style.options.color || "#f3f" }
+  newState.background.options.deeplab = {
+    ...segmentation.deeplab,
+    value: ""
+  }
+  newState.background.options.svgurl = {
+    ...newState.background.options.svgurl,
+    value: ""
+  }
   return newState
 }
 
@@ -593,8 +609,12 @@ export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventCont
 
 export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: EventContext) => {
   // Create a query against the collection
-  const editorState = await getProjectFromID(context.params.uid, false, true)
-  if (!editorState) return
+  const editorState = await getProjectFromID(context.params.uid, false, false)
+  console.log("Request for processing: ", editorState)
+  if (!editorState) {
+    console.log("No editor state")
+    return
+  }
   await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, context.params.uid)
   console.log("Inspiration project processed")
   return;

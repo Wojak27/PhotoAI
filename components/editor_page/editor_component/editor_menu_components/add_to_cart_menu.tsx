@@ -16,6 +16,7 @@ import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange
 import { useAppSelector, useAppDispatch } from '@redux/store';
 import { DB_ProjectStateType } from '@backend_types';
 import { useAuth } from '@providers/auth_provider';
+import { ACTIONS_EDITOR } from '@redux/actions';
 
 const { Option } = Select
 
@@ -33,11 +34,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   )
   const session = useAuth()
 
+  const editorMode = useAppSelector(state => state.editor.pageState.mode)
+
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    onHandleImageDrop(file, session)
+    const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
+    onHandleImageDrop(file, isInspirationCreator)
   }
+
+
+
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
     // Goes to inputChange
@@ -61,6 +68,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
+  const dispatch = useAppDispatch()
+  // const mode = useAppSelector(state=>state.editor.pageState.mode)
 
   const onDrop = useCallback(acceptedFiles => {
     // Do something with the files
@@ -74,7 +83,14 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     if (!CURRENT_TEMPLATE_SETTINGS) return
-    onHandleInspirationChange(CURRENT_TEMPLATE_SETTINGS, chosenEditorState)
+    if (session && router.asPath.includes("superduperadmin1337")) {
+      dispatch({
+        type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+        payload: chosenEditorState
+      })
+    } else {
+      onHandleInspirationChange(CURRENT_TEMPLATE_SETTINGS, chosenEditorState)
+    }
   }
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
@@ -139,7 +155,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             onDragExit={onDragExit}
             onDragLeave={onDragExit}
           >
-            <input {...getInputProps()} />
+            <input {...getInputProps()} onInput={onInputChange} />
             <div
               className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
               style={{

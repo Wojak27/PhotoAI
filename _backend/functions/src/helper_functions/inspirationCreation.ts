@@ -113,7 +113,7 @@ const renderScreenshotFromID = async (
   console.log("Page loaded");
   console.log("creating screenshot");
   // generate the Screenshot 🎉
-  page
+  return page
     .screenshot({
       type: "jpeg",
       quality: 95,
@@ -155,7 +155,6 @@ const renderScreenshotFromID = async (
       console.log("Error: ", err);
       await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
     });
-  return null
 };
 
 const renderPDFFromID = async (editorSettingID: string, isInspiration?: boolean): Promise<any> => {

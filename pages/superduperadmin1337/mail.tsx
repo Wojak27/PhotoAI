@@ -1,7 +1,7 @@
 import { ModalHooksType } from "@/types/componentTypes"
 import Protected from "@components/admin/protected"
 import { ArtPlusIcon, ArtReloadIcon, ArtTrashIcon } from "@components/artsifai_design/artsifai_icons"
-import { ADMIN_BACKEND_PATH } from "@constants/routes"
+import { ADMIN_BACKEND_PATHS } from "@constants/routes"
 import { getFirebaseToken } from "@lib/firebase/firebaseConfig"
 import { useModalHooks } from "@providers/modal_provider"
 import { Button, Form, Input, List, Space, Table, Tag } from "antd"
@@ -109,7 +109,7 @@ function Mail() {
     const getMessages = async (params: any = {}) => {
         setLoading(true)
         const header = await getFirebaseToken()
-        axios.get(ADMIN_BACKEND_PATH.GET_EMAILS + "/" + ((params?.pagination?.current || 1) - 1) + "?pageSize=" + (pagination.pageSize || 10), header).then((res: any) => {
+        axios.get(ADMIN_BACKEND_PATHS.GET_EMAILS + "/" + ((params?.pagination?.current || 1) - 1) + "?pageSize=" + (pagination.pageSize || 10), header).then((res: any) => {
             const data = res.data.docs.res.map((item: any, index: number) => {
                 return {
                     key: item.id,
@@ -147,7 +147,7 @@ function Mail() {
             formData.append("message", email.message)
             formData.append("title", email.title)
             const header = await getFirebaseToken()
-            await axios.post(ADMIN_BACKEND_PATH.RESEND_EMAIL + "/" + email.key, formData, header)
+            await axios.post(ADMIN_BACKEND_PATHS.RESEND_EMAIL + "/" + email.key, formData, header)
             getMessages()
             resendEmailModal.onHideModal()
         })
@@ -178,7 +178,7 @@ function Mail() {
     const onDeleteEmail = async (id: string) => {
         const promise = new Promise(async (resolve: any, reject: any) => {
             const header = await getFirebaseToken()
-            await axios.delete(ADMIN_BACKEND_PATH.DELETE_EMAIL + "/" + id, header)
+            await axios.delete(ADMIN_BACKEND_PATHS.DELETE_EMAIL + "/" + id, header)
             getMessages()
             deleteEmailModal.onHideModal()
         })
@@ -217,7 +217,7 @@ function Mail() {
             formData.append("title", title)
             formData.append("message", message)
             const headers = await getFirebaseToken()
-            axios.post(ADMIN_BACKEND_PATH.SEND_EMAIL, formData, headers).then((res: any) => {
+            axios.post(ADMIN_BACKEND_PATHS.SEND_EMAIL, formData, headers).then((res: any) => {
                 newEmailModal.onHideModal()
                 getMessages()
             }).catch((error: any) => {

@@ -126,7 +126,6 @@ export async function getServerSideProps(
     }
   }
   firebaseEditorSettings.style!.options = {
-    ...firebaseEditorSettings.style!.options,
     ...styles,
   }
 

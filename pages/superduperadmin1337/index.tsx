@@ -1,6 +1,6 @@
 import Protected from '@admin-components/protected'
 import { Button } from '@components/artsifai_design'
-import { ADMIN_BACKEND_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { useFirebaseToken, useSession } from '@providers/auth_provider'
 import axios from 'axios'
 import { useModalHooks } from '@providers/modal_provider'
@@ -33,7 +33,7 @@ function Index(): JSX.Element {
   const getHelloWorld = async () => {
     const headers: any = await getFToken()
     console.log('token:', headers)
-    axios.get(ADMIN_BACKEND_PATH.HELLO_WORLD, headers)
+    axios.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, headers)
   }
   const dispatch = useAppDispatch()
 

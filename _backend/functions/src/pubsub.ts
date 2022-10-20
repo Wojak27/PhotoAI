@@ -127,5 +127,5 @@ export const inspirationEditorProjectProcessing = functions
     timeoutSeconds: 540,
     memory: "1GB",
   })
-  .firestore.document(FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION + `/{uid}`)
+  .firestore.document(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION + `/{uid}`)
   .onCreate(PUBSUB_PROCESS_InspirationProject);

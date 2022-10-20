@@ -79,7 +79,7 @@ export default function EditorPage({
 
   const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
     ? useDocument(doc(getDB(), FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION + "/" + CURRENT_CANVAS_STATE.projectID))
-    : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
+    : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
   useEffect(() => {
     console.log("snap: ", snapshot?.data(), " loading: ", loading, " error: ", error)
     if (!snapshot) return

@@ -133,7 +133,7 @@ export const sendTestEmail = async (req: Request, res: Response): Promise<Respon
         "templateId": TEMPLATE_ID,
         // @ts-ignore
         "dynamic_template_data": {
-            "project_thumbnail": "https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Finspirations%2F39e4bffc-e81b-49b0-aff1-755a6849d19a_bg%2Fthumb_39e4bffc-e81b-49b0-aff1-755a6849d19a_bg.jpg?generation=1663177203328874&alt=media",
+            "project_thumbnail": "https://storage.googleapis.com/download/storage/v1/b/" + process.env.USER_FILES_BUCKET_NAME + "/o/adminFiles%2Finspirations%2F39e4bffc-e81b-49b0-aff1-755a6849d19a_bg%2Fthumb_39e4bffc-e81b-49b0-aff1-755a6849d19a_bg.jpg?generation=1663177203328874&alt=media",
             "project_link": "https://www.artsifai.com/edit/projectID=39e4bffc-e81b-49b0-aff1-755a6849d19a_bg"
         }
     }

@@ -339,7 +339,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
       id="image-canvas"
       style={{
         fontSize: `${fontSize * canvasUnit}px`,
-        backgroundColor: selectedStyle === "color" ? selectedStyleURL.value : color,
+        backgroundColor: selectedStyle === "color" ? selectedStyleURL?.value : color,
         color: textColor,
         cursor: editorState.canvasState.isMovingActive
           ? editorState.canvasState.isMoving

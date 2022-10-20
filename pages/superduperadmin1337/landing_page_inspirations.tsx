@@ -12,7 +12,7 @@ import styles from '@styles/Home.module.scss'
 import useMediaQuery from '@hooks/mediaquery'
 import { useRouter } from 'next/router'
 import { GalleryItemComponent } from '@components/artsifai_design'
-import { ADMIN_BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
+import { ADMIN_BACKEND_PATHS, ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
 import {
   collection,
@@ -201,13 +201,13 @@ function LandingPageInspirations() {
       formData.append('thirdCol', JSON.stringify(dataThird))
       formData.append('fourthCol', JSON.stringify(dataFourth))
       await axios.post(
-        ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_DRAFT,
+        ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT,
         formData,
         headers
       )
       if (savePublic) {
         await axios.post(
-          ADMIN_BACKEND_PATH.SAVE_LANDING_PAGE_PUBLIC,
+          ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC,
           formData,
           headers
         )

@@ -22,7 +22,7 @@ import {
 } from '@components/artsifai_design/artsifai_icons'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import axios_retry from '@functions/axios'
+import axios_ from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
 import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.helper'
@@ -245,7 +245,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Already a user project, just save
       formData.append("authorEmail", data.email)
       formData.append("projectID", activeProjectID)
-      axios_retry.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
+      axios_.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
         onSaveSuccess()
       }).catch((error: any) => {
         onSaveFail(error)
@@ -255,7 +255,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       // Clone the inspiration into a project and update the settings
       const formData = new FormData()
       formData.append("editorSettings", JSON.stringify(editorState.ACTIVE_EDITOR_STATE))
-      axios_retry.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + activeProjectID, formData).then((res: any) => {
+      axios_.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + activeProjectID, formData).then((res: any) => {
         onSaveSuccess();
       }).catch((error: any) => {
         onSaveFail(error)

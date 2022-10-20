@@ -145,7 +145,7 @@ export const API_ADMIN_Editor_CreateProject_And_SaveImage_And_State =
       // Get a new projectID for the user
       const projectID = createInspirationProjectID()
 
-      const output = file.patha
+      const output = file.path
       const mode = "inspiration"
       return await EDITOR_CreateProject_From_Image_And_State(projectID, editorState, output, mode, res)
     })
@@ -351,10 +351,17 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
     isFinalInspiration
   )
   console.log('Get inspiration thumbnail response', response)
-  if (response) {
+  const inspirationSettings: DB_ProjectStateType | null = await getProjectFromID(projectID, false, isFinalInspiration)
+
+  if (response && !!inspirationSettings) {
+    inspirationSettings["inspirationThumbnail"] = response || undefined
+    inspirationSettings["thumbnail"] = response || undefined
+    const db = admin.firestore()
+    await EDITOR_FUNCTION_SaveEditorProject(projectID, inspirationSettings, db, true, false)
     // returns {resurl: "url"}
     return res.status(200).send(response)
   }
+
   return res.status(500).send('Error creating a thumbnail')
 }
 
@@ -366,12 +373,14 @@ export const API_UpdateInspirationObject_In_Firebase = async (
   const db = admin.firestore()
   const form = new formidable.IncomingForm()
   form.parse(req, async (err: any, fields: any, files: any) => {
-    const f = fields.isFinalInspiration ? true : false
+    // fix this
+    const f = false
+    const newInspirationState = JSON.parse(fields.editorSettings)
     const isFinalInspiration = f ? true : false
     console.log('isFinalInspiration: ', isFinalInspiration)
     EDITOR_FUNCTION_SaveEditorProject(
       projectID,
-      fields,
+      newInspirationState,
       db,
       true,
       isFinalInspiration,
@@ -432,7 +441,6 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
 
       const options = {
         destination: destination + styleID + '/' + filename,
-        contentType: 'image/jpeg', //file.path
         public: true,
       }
       console.log('Uploading file to bucket:', destination)
