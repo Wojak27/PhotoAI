@@ -263,7 +263,7 @@ export async function getStaticProps(
         ...projectEditorState.style,
         options: {
           ...styles,
-          color: projectEditorState?.style?.options?.color as FIREBASE_FOREGROUND_COLOR_TYPE,
+          color: projectEditorState?.style?.options?.color as FIREBASE_FOREGROUND_COLOR_TYPE || null,
         },
       },
       background: {
@@ -273,7 +273,7 @@ export async function getStaticProps(
           deeplab: {
             ...segmentation.deeplab,
             ...docSnap.data().background?.options?.deeplab,
-            currencies: segmentation.deeplab?.currencies,
+            currencies: segmentation.deeplab?.currencies || null,
             value: new_Redux_EditorState.background?.options?.deeplab?.value || null,
           },
           svgurl: {

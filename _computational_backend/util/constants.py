@@ -1,3 +1,6 @@
-firebase_credentials_file_path = "artsifai-dev-firebase-adminsdk-b0gxp-1940e9519d.json"
-storageBucketName = 'artsifai-dev.appspot.com'
+import os
+
+
+firebase_credentials_file_path = os.environ['FIREBASE_CREDENTIALS_FILE_PATH']
+storageBucketName = os.environ['STORAGE_BUCKET_NAME']
 userProjects = "userFiles/userProjects"

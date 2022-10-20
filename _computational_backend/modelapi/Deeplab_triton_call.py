@@ -6,6 +6,7 @@ from argparse import ArgumentParser
 import tritonclient.grpc
 from PIL import Image
 import logging
+import uuid
 from scipy import ndimage
 VERBOSE = False
 input_name = 'input'

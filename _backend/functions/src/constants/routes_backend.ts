@@ -32,7 +32,6 @@ export const ADMIN_BACKEND_PATHS = {
 }
 
 export const BACKEND_PATH = {
-  COMPUTATIONAL_BACKEND: '/compute/predict',
 
   // Editor urls
   SET_REMINDER: '/set_reminder',

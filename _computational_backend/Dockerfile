@@ -23,4 +23,4 @@ COPY cloudrun.fix.sh cloudrun.fix.sh
 RUN pip install -r requirements.txt
 # This is a dummy entrypoint.
 CMD ./cloudrun.fix.sh
-#ENTRYPOINT ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--timeout", "120000"]
+ENTRYPOINT ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--timeout", "120000"]

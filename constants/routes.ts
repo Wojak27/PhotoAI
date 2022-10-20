@@ -13,8 +13,6 @@ const BACKEND_BASE_PATH = '/backend'
 
 export const BACKEND_PATH = {
 
-  // For now we need this endpoint till we can have a worker on the backend
-  COMPUTATIONAL_BACKEND: '/compute/predict',
 
   // Editor urls
   SET_REMINDER: BACKEND_BASE_PATH + '/set_reminder',
@@ -24,6 +22,7 @@ export const BACKEND_PATH = {
   SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
   GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
   RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
+  COMPUTATIONAL_BACKEND: "/compute/predict",
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',
