@@ -99,8 +99,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
       }}
     >
       {
-        CURRENT_CANVAS_SETTINGS?.style?.options[CURRENT_CANVAS_SETTINGS.style.selected]?.value === ""
-        && (CURRENT_CANVAS_SETTINGS?.background.options.deeplab.active === true && CURRENT_CANVAS_SETTINGS.background.options.deeplab.value === "")
+        isLoading
         && (
           <div
             id="canvas-loader-container"

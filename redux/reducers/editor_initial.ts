@@ -1,6 +1,6 @@
 import { EditorReducerStateType } from "@redux/actions";
 
-const initialState: EditorReducerStateType = {
+const initialEditorState: EditorReducerStateType = {
     editorState: {
         displayColorPickerPopup: false,
         chosenEditor: {
@@ -38,4 +38,4 @@ const initialState: EditorReducerStateType = {
     },
     editorPrintSettings: null,
 }
-export default initialState;
+export default initialEditorState;

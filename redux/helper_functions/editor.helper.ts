@@ -449,7 +449,7 @@ export const addInspirationProject_ToLocalArray = (newProjectState: DB_ProjectSt
     })
 }
 
-export const isCanvasLoading = store.getState().editor.editorState.canvasState.isLoading
+export const isCanvasLoading = (store.getState() as RootReducerType).editor.pageState.isLoading
 export const setIsCanvasLoading = (isLoading: boolean) => {
     const dispatch = store.dispatch
     if (isLoading === isCanvasLoading) return;

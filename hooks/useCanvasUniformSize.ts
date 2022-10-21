@@ -124,6 +124,11 @@ export default function useCanvasUniformSize(
   let { cheight: canvasHeight, isWidth1 } = getCanvasHeight()
 
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
+  if (canvasWidth > width) {
+    const ratio = width / canvasWidth
+    canvasWidth = ratio * canvasWidth * 0.8
+    canvasHeight = ratio * canvasHeight * 0.8
+  }
 
   const canvasMinHeight =
     (editorState?.canvasState.windowRatio || 1) > 1 ? 100 / canvasAspectRatio : 100

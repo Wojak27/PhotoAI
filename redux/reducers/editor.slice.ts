@@ -1,8 +1,8 @@
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { AnyAction } from 'redux'
-import initialState from './editor_initial'
+import initialEditorState from './editor_initial'
 
-export default function editorReducer(state = initialState, action: AnyAction) {
+export default function editorReducer(state = initialEditorState, action: AnyAction) {
   switch (action.type) {
     case ACTIONS_EDITOR.INIT_EDITOR:
       return {
@@ -34,7 +34,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
         }
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
-      return { ...initialState }
+      return { ...initialEditorState }
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
       return {
         ...state,
@@ -150,7 +150,7 @@ export default function editorReducer(state = initialState, action: AnyAction) {
     case ACTIONS_EDITOR.DELETE_IMAGE_FILE:
       return {
         ...state,
-        ...initialState
+        ...initialEditorState
       }
     case ACTIONS_EDITOR.SET_SESSION:
       return {

@@ -48,17 +48,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
     // Goes to inputChange
-    e.stopPropagation()
-    e.preventDefault()
-    inputChange(e.dataTransfer.files[0])
+    if (e.dataTransfer) {
+      inputChange(e.dataTransfer.files[0])
+    } else {
+      inputChange(e[0])
+    }
   }
 
   const onInputChange = (e: any) => {
     console.log("On input change: ", e)
     // What happens if user inputs an image through the input
     // Goes to inputChange
-    e.stopPropagation()
-    e.preventDefault()
     // inputChange(URL.createObjectURL(e.target.files[0]));
     inputChange(e.target.files[0])
   }
@@ -142,9 +142,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               )}
           </Select>
         </div>
-        <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }}>
+        <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }} >
           <div
-
+            {...getRootProps({
+              onClick: (event: any) => console.log(event),
+              role: 'button',
+              'aria-label': 'drag and drop area',
+            })}
             className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
             style={{
               width: "100%",
