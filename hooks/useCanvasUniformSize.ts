@@ -124,8 +124,11 @@ export default function useCanvasUniformSize(
   let { cheight: canvasHeight, isWidth1 } = getCanvasHeight()
 
   let { cwidth: canvasWidth, isWidth2 } = getCanvasWidth()
-  if (canvasWidth > width) {
-    const ratio = width / canvasWidth
+
+  const ratio = width / canvasWidth
+  const diff = 1 - ratio
+
+  if (canvasWidth >= width || diff > -0.2) {
     canvasWidth = ratio * canvasWidth * 0.8
     canvasHeight = ratio * canvasHeight * 0.8
   }
