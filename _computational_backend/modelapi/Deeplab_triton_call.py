@@ -125,7 +125,7 @@ def convert_to_svg(image):
     n = np.ones(cropped.shape)*255
     n[cropped > 0] = 0
     inputMask = "test.png"
-    outputVector = "test.svg"
+    outputVector = str(uuid.uuid4()) + ".svg"
     cv2.imwrite(inputMask, n)
     os.system("convert {} file.pnm".format(inputMask))
     os.system("potrace file.pnm -s --group -o {}".format(outputVector))

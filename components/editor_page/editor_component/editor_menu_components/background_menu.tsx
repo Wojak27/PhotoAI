@@ -58,7 +58,7 @@ const BackgroundMenu: FC<{}> = () => {
           showColorPicker={false}
           currencies={backgroundItems.deeplab.currencies}
           computed={false}
-          selected={backgroundItems.deeplab.active}
+          selected={backgroundItems.deeplab.active && activeEditorState.background.selected === "deeplab"}
         />
         <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start" }}>
           <h5>Remove background</h5>

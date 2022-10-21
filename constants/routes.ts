@@ -53,6 +53,7 @@ export const ADMIN_BACKEND_PATHS = {
   SAVE_LANDING_PAGE_DRAFT: ADMIN_BASE_PATH + '/save_landing_page_draft',
   SAVE_LANDING_PAGE_PUBLIC: ADMIN_BASE_PATH + '/save_landing_page_public',
   REMOVE_INSPIRATION_FROM_LANDING: ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
+  GET_INSPIRATION_PROJECT: ADMIN_BASE_PATH + '/get_user_project',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
   CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
   UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',

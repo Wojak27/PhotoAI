@@ -259,14 +259,14 @@ def perform_inference():
         res = jsonify(res)
         @res.call_on_close
         def on_close():
-            if(seg_mask_full.any()):
-                # img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
-                # mask = Image.fromarray(seg_mask_full.astype(np.uint8))
-                # img_save.putalpha(mask)
-                # img_save.save(seg_path_full)
-                # HelperFunctions().upload_file_to_firestorage(seg_mask_full, bucket, projectID, app, mode=mode)
-                # os.remove(seg_path_full)
-                os.remove(seg_path)
+            img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
+            mask = Image.fromarray(seg_mask_full.astype(np.uint8))
+            img_save.putalpha(mask)
+            img_save.save(seg_path_full)
+            HelperFunctions().upload_file_to_firestorage(seg_path_full, bucket, projectID, app, mode=mode)
+            os.remove(vectorPath)
+            os.remove(seg_path_full)
+            os.remove(seg_path)
         return res
     elif(styled is not None):
         app.logger.info("Styled shape: {}".format(styled.shape))

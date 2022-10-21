@@ -10,7 +10,7 @@ import { EditorMenuGenerator } from './editor_menu_components/editor_menu_genera
 import {
   API_Editor_GetInspirationThumbnail_FromID,
   API_Editor_CurrentEditorState_To_Database,
-  API_Editor_CreateFinalInspiration,
+  API_Editor_CreateFinalInspiration_FromID,
 } from '@redux/api_endpoints/editor.api.endpoint'
 import {
   CanvasUnits,
@@ -284,7 +284,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    API_Editor_CreateFinalInspiration()
+    API_Editor_CreateFinalInspiration_FromID()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
   const onSaveAndClose = () => {
@@ -292,7 +292,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    API_Editor_CreateFinalInspiration()
+    API_Editor_CreateFinalInspiration_FromID()
     router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
   }
 
@@ -301,18 +301,19 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
       payload: { saved: true },
     })
-    API_Editor_CreateFinalInspiration()
+    API_Editor_CreateFinalInspiration_FromID()
     let formData: FormData | undefined = new FormData()
     formData.append("fromFinalInspiration", "true")
     const new_inspiration: {
       data: {
         clonedProjectID: {
-          clonedProjectID: string
+          inspirationID: string
         }
+
       }
     } = await axios_.post(ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
     if (new_inspiration.data) {
-      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.clonedProjectID)
+      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.inspirationID)
     }
   }
 
@@ -324,7 +325,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         : undefined,
     createInspiration:
       mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? API_Editor_CreateFinalInspiration
+        ? API_Editor_CreateFinalInspiration_FromID
         : undefined,
   }
   const activeEditorState: DB_ProjectStateType | null = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
@@ -462,7 +463,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
             </div>
           </div>
           <span>Inspiration Name:</span>
-          <EditText value={activeEditorState?.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: { inspirationName: e.target.value } })} style={{ border: "1px solid black" }} />
+          <EditText value={activeEditorState?.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.UPDATE_INSPIRATION_NAME, payload: e.target.value })} style={{ border: "1px solid black" }} />
         </div>
       </Modal>
     </>

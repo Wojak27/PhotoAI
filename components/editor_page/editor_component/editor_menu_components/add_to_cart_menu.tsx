@@ -80,16 +80,20 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const localUserProjects = session && router.asPath.includes("superduperadmin1337")
     ? useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
     : useAppSelector(state => state.editor.editorState.USER_PROJECTS)
+
   const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
+  const CURRENT_EDITOR_SETTINGS = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
+
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     if (!CURRENT_TEMPLATE_SETTINGS) return
-    if (session && router.asPath.includes("superduperadmin1337")) {
+    if (!!session && router.asPath.includes("superduperadmin1337")) {
       dispatch({
         type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
         payload: chosenEditorState
       })
     } else {
-      onHandleInspirationChange(CURRENT_TEMPLATE_SETTINGS, chosenEditorState)
+      if (CURRENT_EDITOR_SETTINGS?.projectID === chosenEditorState.projectID) return
+      onHandleInspirationChange(chosenEditorState, CURRENT_TEMPLATE_SETTINGS)
     }
   }
 
@@ -197,6 +201,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     cursor: "pointer",
                     height: "100px", width: "100px", display: "grid", placeItems: "center", overflow: "hidden"
                   }}
+                    className={`
+                  mini-gallery-holder
+                  ${(router.asPath.includes("superduperadmin1337") ?
+                        CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
+                        CURRENT_EDITOR_SETTINGS?.projectID === item.projectID) && "active"
+                      }`}
                     onClick={() => onClick(item)}
                   >
                     <img src={item.style.options.none.value}

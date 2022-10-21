@@ -14,6 +14,7 @@ import { ArtCloudArrowDownIcon } from '@artsifai/artsifai_icons'
 import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_ProjectStateType } from '@backend_types'
+import { EDITOR_MODES } from '@constants/projectConstants'
 
 interface ImageProps {
   editorPrintSettings?: DB_ProjectStateType
@@ -25,15 +26,18 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
+  const editorMode = useAppSelector(state => state.editor.pageState.mode)
+  console.log("Print setttings: ", editorPrintSettings)
 
   // Prefer print settings when available
-  const CURRENT_CANVAS_SETTINGS = (
-    !isPrint ? editorPrintSettings : editorState.ACTIVE_EDITOR_STATE
-  )
+  const CURRENT_CANVAS_SETTINGS = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
+
+  console.log("Active setttings: ", CURRENT_CANVAS_SETTINGS)
+  console.log("Editor setttings: ", editorState.ACTIVE_EDITOR_STATE)
   const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
 
   const isLoading = useAppSelector(
-    state => state.editor.editorState.canvasState.isLoading
+    state => state.editor.pageState.isLoading
   )
   const [dragEnter, setDragEnter] = useState<boolean>(false)
   const { canvasUnit } = useCanvasUniformSize(
@@ -46,7 +50,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    onHandleImageDrop(file)
+    onHandleImageDrop(file, true)
   }
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -65,18 +69,18 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     inputChange(e.target.files[0])
   }
 
-  const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
-  useEffect(() => {
-    const invalid = CURRENT_CANVAS_SETTINGS?.style.options[CURRENT_CANVAS_SETTINGS.style.selected].value &&
-      CURRENT_CANVAS_SETTINGS?.background.options.deeplab.value
-    if (invalid) {
-      setIsShowingLoading(true)
-    } else {
-      setTimeout(() => {
-        setIsShowingLoading(false)
-      }, 1000)
-    }
-  }, [CURRENT_CANVAS_SETTINGS])
+  // const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
+  // useEffect(() => {
+  //   const invalid = CURRENT_CANVAS_SETTINGS?.style.options[CURRENT_CANVAS_SETTINGS.style.selected].value &&
+  //     CURRENT_CANVAS_SETTINGS?.background.options.deeplab.active
+  //   if (invalid) {
+  //     setIsShowingLoading(true)
+  //   } else {
+  //     setTimeout(() => {
+  //       setIsShowingLoading(false)
+  //     }, 1000)
+  //   }
+  // }, [CURRENT_CANVAS_SETTINGS])
 
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
@@ -94,50 +98,53 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
           }px`,
       }}
     >
-      {!isPrint && isShowingLoading && (
-        <div
-          id="canvas-loader-container"
-          className={`${styles.loading} ${isLoading && styles.active}`}
-        >
-          {''}
-          <span
-            className={`${styles.loadingText} ${isLoading && styles.active}`}
-          >
-
-            <div style={{ transform: 'rotate(90deg)' }}>
-              <img
-                src="/loading.svg"
-                style={{ height: '100%', width: '100%' }}
-              />
-            </div>
-          </span>
+      {
+        CURRENT_CANVAS_SETTINGS?.style?.options[CURRENT_CANVAS_SETTINGS.style.selected]?.value === ""
+        && (CURRENT_CANVAS_SETTINGS?.background.options.deeplab.active === true && CURRENT_CANVAS_SETTINGS.background.options.deeplab.value === "")
+        && (
           <div
-            style={{
-              width: '70%',
-              fontSize: '20px',
-              position: 'absolute',
-              bottom: '20%',
-            }}
+            id="canvas-loader-container"
+            className={`${styles.loading} ${true && styles.active}`}
           >
-            <TextLoop
-              interval={2400}
-              adjustingSpeed={0}
-              fade={true}
-              springConfig={{
-                stiffness: 170,
-                damping: 30,
+            {''}
+            <span
+              className={`${styles.loadingText} ${true && styles.active}`}
+            >
+
+              <div style={{ transform: 'rotate(90deg)' }}>
+                <img
+                  src="/loading.svg"
+                  style={{ height: '100%', width: '100%' }}
+                />
+              </div>
+            </span>
+            <div
+              style={{
+                width: '70%',
+                fontSize: '20px',
+                position: 'absolute',
+                bottom: '20%',
               }}
             >
-              <span>Creating your art</span>
-              <span>Preparing image</span>
-              <span>Just this time</span>
-              <span>It won't be long</span>
-            </TextLoop>
+              <TextLoop
+                interval={2400}
+                adjustingSpeed={0}
+                fade={true}
+                springConfig={{
+                  stiffness: 170,
+                  damping: 30,
+                }}
+              >
+                <span>Creating your art</span>
+                <span>Preparing image</span>
+                <span>Just this time</span>
+                <span>It won't be long</span>
+              </TextLoop>
+            </div>
           </div>
-        </div>
-      )}
+        )}
       {
-        CURRENT_CANVAS_SETTINGS?.projectID
+        (!CURRENT_CANVAS_SETTINGS || (!CURRENT_CANVAS_SETTINGS?.inspirationID && (editorMode === EDITOR_MODES.INSPIRATION_CREATOR)))
           && !isPrint ? (
           <div
             className={`${css.imageContainer}`}
@@ -202,15 +209,12 @@ const DropArea: FC<DropAreaProps> = ({
   onDragEnter,
   onInputChange,
 }) => {
-  const editorState: EditorStateType = useAppSelector(
-    state => state.editor.editorState
-  )
   return (
     <div
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
       style={{
         backgroundColor:
-          editorState?.ACTIVE_EDITOR_STATE?.thumbnail && dragEnter
+          dragEnter
             ? 'rgba(0,0,0,0.3)'
             : 'rgba(0,0,0,0.5)',
       }}

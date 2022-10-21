@@ -62,7 +62,7 @@ export const API_Editor_CurrentEditorState_To_Database = async (
   return promise
 }
 
-export const API_Editor_CreateFinalInspiration: GenericPropsFunctionType = async (
+export const API_Editor_CreateFinalInspiration_FromID: GenericPropsFunctionType = async (
   router: any
 ) => {
   const getState: RootReducerType = store.getState()
@@ -144,6 +144,17 @@ export const API_Recalculate_InspirationProject_Styles_FromID = async (projectID
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
   try {
     const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
+    const projectSettings = response.data as DB_ProjectStateType
+    return projectSettings
+  } catch (e) {
+    console.log("Could not get project from id:", e)
+    return null
+  }
+}
+
+export const API_Editor_GetInspirationProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
+  try {
+    const response = await axios.get<DB_ProjectStateType | ErrorType>(ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT + "/" + projectID)
     const projectSettings = response.data as DB_ProjectStateType
     return projectSettings
   } catch (e) {

@@ -383,13 +383,14 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
   return promise
 }
 
-export const EDITOR_FUNCTION_SaveAsFinalInspiration = (
+export const EDITOR_FUNCTION_SaveAsFinalInspiration = async (
   projectID: string,
-  fields: any,
+  editorSettings: DB_ProjectStateType,
   db: Firestore
 ) => {
+
   const promise = new Promise((resolve: any, reject: any) => {
-    EDITOR_FUNCTION_SaveEditorProject(projectID, fields, db, true, true)
+    EDITOR_FUNCTION_SaveEditorProject(projectID, editorSettings, db, true, true)
       .then((response: any) => {
         resolve(response)
       })

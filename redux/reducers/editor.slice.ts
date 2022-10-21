@@ -183,6 +183,60 @@ export default function editorReducer(state = initialState, action: AnyAction) {
           ACTIVE_EDITOR_STATE: { ...action.payload },
         },
       }
+    case ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: { ...action.payload },
+        },
+      }
+    case ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: {
+            ...state.editorState.ACTIVE_EDITOR_STATE,
+            ...action.payload,
+            inspirationName: state.editorState.ACTIVE_EDITOR_STATE?.inspirationName,
+            style: {
+              ...state.editorState.ACTIVE_EDITOR_STATE?.style,
+              options: {
+                ...state.editorState.ACTIVE_EDITOR_STATE?.style.options,
+                ...action.payload.style.options,
+                color: action.payload.style.options.color
+              }
+            },
+            background: {
+              ...state.editorState.ACTIVE_EDITOR_STATE?.background,
+              options: {
+                ...state.editorState.ACTIVE_EDITOR_STATE?.background.options,
+                deeplab: {
+                  ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.deeplab,
+                  value: action.payload.background.options.deeplab?.value
+                },
+                svgurl: {
+                  ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.svgurl,
+                  value: action.payload.background.options.svgurl?.value
+                }
+              }
+
+            }
+          },
+        },
+      }
+    case ACTIONS_EDITOR.UPDATE_INSPIRATION_NAME:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: {
+            ...state.editorState.ACTIVE_EDITOR_STATE,
+            inspirationName: action.payload,
+          },
+        }
+      }
     case ACTIONS_EDITOR.UPDATE_PRICE:
       return {
         ...state,
@@ -261,6 +315,22 @@ export default function editorReducer(state = initialState, action: AnyAction) {
           ...state.pageState,
           mode: action.payload,
         },
+      }
+    case ACTIONS_EDITOR.SET_LOCAL_USER_PROJECTS_ARRAY:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          USER_PROJECTS: [...action.payload]
+        },
+      }
+    case ACTIONS_EDITOR.SET_LOCAL_INSPIRATION_PROJECTS_ARRAY:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          INSPIRATION_PROJECTS: [...action.payload]
+        }
       }
     case ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS:
       return {

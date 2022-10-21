@@ -228,6 +228,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 position: "relative", width: "100%", height: "100%",
 
               }}>
+
                 <img
                   src={getImageforID()}
                   alt="image canvas"

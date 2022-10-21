@@ -276,7 +276,7 @@ export const onSet_Current_Local_EditorState = (
         temp[key1] = props.data
     }
     if (Object.keys(temp).length > 0) {
-        dispatch({ type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE, payload: temp })
+        dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: temp })
     }
 }
 
@@ -517,24 +517,17 @@ export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: b
 export const onHandleInspirationChange =
     (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
         const dispatch = store.dispatch
-        const getState = store.getState
-        const currentUserImageEditorState = getState().editor.editorState.ACTIVE_EDITOR_STATE
-        if (!currentUserImageEditorState) return
-        const s = { ...stateToApplyOn }
-        _.merge(s, settingsToApply)
-        if (!s.background || !currentUserImageEditorState.background) return
-        s.background.options.deeplab.value =
-            currentUserImageEditorState.background.options.deeplab.value
-        s.background.options.svgurl.value =
-            currentUserImageEditorState.background.options.svgurl.value
-        s.background.options.deeplab.active = settingsToApply.background!.options
-            .deeplab.active
-            ? true
-            : false
+        const newActiveEditorState = { ...stateToApplyOn }
+        if (!newActiveEditorState.background || !stateToApplyOn.background) return
+        newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.style.options.color.value = settingsToApply.style.options.color?.value || "#ffffff"
+        newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
+        newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
+        newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"
         dispatch({
             type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
             payload: {
-                mergedProjectState: s,
+                mergedProjectState: newActiveEditorState,
                 originalFirabaseState: settingsToApply,
             },
         })

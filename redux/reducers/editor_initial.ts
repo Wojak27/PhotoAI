@@ -32,6 +32,7 @@ const initialState: EditorReducerStateType = {
         showInspirationPreviewModal: false,
         isPrint: false,
         session: undefined,
+        isLoading: false,
         isDrawerOpen: false,
         showAddToCartModal: false,
     },

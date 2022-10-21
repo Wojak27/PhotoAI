@@ -90,7 +90,7 @@ export default function EditorPage({
     }
     console.log("Updating snapshot: ", data)
     dispatch({
-      type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      type: ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES,
       payload: data
     })
   }, [snapshot, loading, error])

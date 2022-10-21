@@ -32,6 +32,10 @@ const Editor: NextPage<EditorProps> = (props) => {
     dispatch({
       type: ACTIONS_EDITOR.RESET_MODALS,
     })
+    dispatch({
+      type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+      payload: EDITOR_MODES.INSPIRATION_TEMPLATE
+    })
   }, [])
 
 

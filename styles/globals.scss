@@ -406,4 +406,23 @@ input {
   justify-content: flex-end;
 }
 
+.mini-gallery-holder {
+  border: 3px solid white;
+}
+
+.mini-gallery-holder.active {
+  border: 3px solid black;
+  position: relative;
+}
+
+.mini-gallery-holder.active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.3)
+}
+
 @import '../node_modules/bootstrap/scss/bootstrap';

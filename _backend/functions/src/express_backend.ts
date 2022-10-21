@@ -85,9 +85,10 @@ app.get(
   `${BACKEND_PATH.GET_USER_PROJECT}/:projectID`,
   API_Editor_GetUserProjectFromID
 )
-app.post(
-  `${ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID}/:projectID`,
-  API_Editor_CloneProject_FromID
+
+app.get(
+  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT}/:projectID`,
+  API_Editor_GetUserProjectFromID
 )
 
 app.post(

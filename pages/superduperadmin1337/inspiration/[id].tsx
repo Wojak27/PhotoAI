@@ -29,6 +29,16 @@ function InspirationCreator(props: EditorProps) {
       dispatch({ type: ACTIONS_EDITOR.SET_SESSION, payload: session })
     }
   }, [session])
+
+  useEffect(() => {
+    dispatch({
+      type: ACTIONS_EDITOR.RESET_MODALS,
+    })
+    dispatch({
+      type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+      payload: EDITOR_MODES.INSPIRATION_CREATOR
+    })
+  }, [])
   return (
     <Protected>
       <EditorPage {...props} />

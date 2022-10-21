@@ -267,7 +267,7 @@ export const PresentationGallery: React.FC<{
                             title: '',
                             description: '',
                             name: "Add new",
-                            price: 0,
+                            price: {},
                         },
                     }}
                     key={row.length}

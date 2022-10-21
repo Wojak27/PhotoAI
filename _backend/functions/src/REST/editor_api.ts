@@ -169,6 +169,14 @@ export const API_Editor_GetUserProjectFromID = async (req: Request, res: Respons
   return res.status(200).send(projectSettings)
 }
 
+export const API_Editor_GetInspirationProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
+  const projectID = req.params.projectID;
+  if (!projectID) return res.status(401).send({ error: 'File not provided' })
+  const projectSettings = await getProjectFromID(projectID, false)
+  if (!projectSettings) return res.status(401).send({ error: 'Project does not exist' })
+  return res.status(200).send(projectSettings)
+}
+
 export const Editor_CreateUserProject_FromInspiration = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   // const db: Firestore = admin.firestore()
 
@@ -305,19 +313,20 @@ export const API_Editor_CreateTemporaryInspiration = async (
   res.status(200).send({ id: projectID + '_inspiration' })
 }
 
-export const API_Editor_CreateFinalInspiration_FromID = async (
-  req: any,
-  res: any
-) => {
+export const API_Editor_CreateFinalInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   const db = admin.firestore()
   const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
-    EDITOR_FUNCTION_SaveAsFinalInspiration(projectID, fields, db)
-      .then((response: any) => {
-        res.status(200).send(response)
-      })
-      .catch((error: any) => res.status(500).send(error))
+  return form.parse(req, async (err: any, fields: any, files: any) => {
+    const editorSettings = JSON.parse(fields.editorSettings)
+    if (!editorSettings) return res.status(500).send({ error: "No editor state provided" })
+    try {
+      const response: DB_ProjectStateType | null = await EDITOR_FUNCTION_SaveAsFinalInspiration(projectID, editorSettings, db) as any
+      return res.status(200).send(response?.inspirationID)
+    } catch (e: any) {
+      return res.status(500).send({ error: "Error while saving inspiration", e })
+    }
+
   })
 }
 
@@ -338,8 +347,12 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
       .status(500)
       .send({ error: 'Project or Inspiration ID not provided' })
   }
-  const aspectRatio = parseFloat(req.query.aspectRatio) || 1
+  // const aspectRatio = parseFloat(req.query.aspectRatio) || 1
   const isFinalInspiration = req.query.final === 'true' || false
+  const inspirationProject: DB_ProjectStateType | null = await getProjectFromID(projectID, false, isFinalInspiration)
+  if (!inspirationProject) return res.status(500).send({ error: 'Inspiration does not exist' })
+  let aspectRatio = inspirationProject.dropdown.options[inspirationProject.dropdown.selected].width / inspirationProject.dropdown.options[inspirationProject.dropdown.selected].height
+  aspectRatio = inspirationProject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
   console.log('Get query params', req.query, aspectRatio)
   console.log('Get inspiration thumbnail', projectID)
   const isAdminInspiration = req.isUser ? false : true

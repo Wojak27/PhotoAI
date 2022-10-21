@@ -17,7 +17,7 @@ export type GalleryItemType = {
     id?: number | string,
     name: string,
     inspirationName?: string,
-    price: number,
+    price: PriceType
   },
 }
 
@@ -85,7 +85,7 @@ const GalleryItemComponent: FC<{
           >
             {item.data.name || item.data.inspirationName || "No name"}
           </span>
-          <span className={style.priceContainer}>From {item.data.price}&nbsp;kr</span>
+          <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
         </div>
       </div>
     )
@@ -95,6 +95,7 @@ import React from 'react'
 import Div from '@components/layout'
 import useMediaQuery from '@hooks/mediaquery'
 import { setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
+import { PriceType } from '@backend_types'
 
 const artNames = [
   'Elated Anger',
