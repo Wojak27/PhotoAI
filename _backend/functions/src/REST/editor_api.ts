@@ -4,14 +4,12 @@ import {
   USER_FILES_BUCKET_NAME,
 } from '../constants/routes_firestore'
 import {
-  EDITOR_FUNCTION_SaveAsFinalInspiration,
   EDITOR_FUNCTION_UpdateFinalInspiration,
   EDITOR_FUNCTION_SaveEditorProject,
   EDITOR_PROJECTS_CloneEditorProject,
   getProjectFromID,
   EDITOR_CreateProject_From_Image_And_State,
   PROCESS_UserProject,
-  PROCESS_InspirationProject,
 } from '../helper_functions/editor_api_helper'
 import admin from 'firebase-admin'
 //@ts-ignore
@@ -30,7 +28,7 @@ import {
 } from '../misc/firebase_db'
 import StorageManagerHelper from '../misc/firebase_storage'
 import { DB_ProjectStateType, ErrorType } from '../constants/types'
-import { createInspirationProjectID, createUserProjectID } from '../util/editor_util'
+import { createUserProjectID } from '../util/editor_util'
 
 
 export const API_Editor_CreateUserProjectID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
@@ -106,73 +104,17 @@ export const API_Editor_CreateProject_And_SaveImage_And_State =
     })
   }
 
-/**
- * Endpoint for creating a new project from Image and editor object
- * 
- * This is pretty much the same function as above, but adapted for the admin interface
- * 
- * @param req  { imageToProcess, newProjectState , mode:string } 
- * @param res : {newUserProjectID}
- * @returns  {Promise<Response<DB_ProjectStateType | ErrorType>>}
- */
-
-export const API_ADMIN_Editor_CreateProject_And_SaveImage_And_State =
-  async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
-
-
-    console.log('Upload image')
-    const form = new formidable.IncomingForm()
-    return form.parse(req, async (err: any, fields: any, files: any) => {
-      if (err) {
-        return res
-          .status(500)
-          .send('Something went wrong while parsing request' + err)
-      }
-      // const currentProjectSettings: DB_ProjectStateType = JSON.parse(form.currentProjectObject)
-      // if (!currentProjectSettings) return res.status(500).send({ error: "Coldn't get inspiration project state" })
-      // const inspirationID = currentProjectSettings.inspirationID
-      // const inspirationProjectExists = await doesInspirationExistWithID(inspirationID || "")
-      // if (!inspirationProjectExists) return res.status(500).send({ error: "Inspiration does not exist in the Database" })
-      const file = files.image
-      let editorState: DB_ProjectStateType = JSON.parse(fields.editorSettings)
-      if (!file) {
-        return res.status(500).send({ error: 'File not provided' })
-      }
-
-      const db_ProjectStateType = JSON.parse(fields.editorSettings)
-      if (!db_ProjectStateType) res.status(500).send({ error: 'Project state not provided' })
-
-      // Get a new projectID for the user
-      const projectID = createInspirationProjectID()
-
-      const output = file.path
-      const mode = "inspiration"
-      return await EDITOR_CreateProject_From_Image_And_State(projectID, editorState, output, mode, res)
-    })
-  }
 
 export const API_Recalculate_Project_Styles_FromID = async (req: Request, res: Response): Promise<any> => {
   const projectID = req.params.projectID
   return await PROCESS_UserProject(projectID)
 }
 
-export const API_Recalculate_InspirationProject_Styles_FromID = async (req: Request, res: Response): Promise<any> => {
-  const projectID = req.params.projectID
-  return await PROCESS_InspirationProject(projectID)
-}
 
 export const API_Editor_GetUserProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
   const projectID = req.params.projectID;
   if (!projectID) return res.status(401).send({ error: 'File not provided' })
   const projectSettings = await getProjectFromID(projectID, true)
-  if (!projectSettings) return res.status(401).send({ error: 'Project does not exist' })
-  return res.status(200).send(projectSettings)
-}
-
-export const API_Editor_GetInspirationProjectFromID = async (req: Request, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
-  const projectID = req.params.projectID;
-  if (!projectID) return res.status(401).send({ error: 'File not provided' })
-  const projectSettings = await getProjectFromID(projectID, false)
   if (!projectSettings) return res.status(401).send({ error: 'Project does not exist' })
   return res.status(200).send(projectSettings)
 }
@@ -278,7 +220,13 @@ export const API_Editor_SaveUserStateObject_To_Database = async (
     return res.status(200).send(response)
   })
 }
-
+/**
+ * 
+ * This is used only for the emails to the user
+ * 
+ * @param editorSettingsID 
+ * @returns 
+ */
 export const Editor_GetUserProjectThumbnail_FromID = async (
   editorSettingsID: string,
 
@@ -289,7 +237,15 @@ export const Editor_GetUserProjectThumbnail_FromID = async (
   }
   return null
 }
-
+/**
+ * 
+ * This function is used after the user has made a purchase and 
+ * the callback has been sent to Klarna
+ * 
+ * @param req 
+ * @param res 
+ * @returns 
+ */
 export const API_Editor_GetUserProjectPDF_FromID = async (
   req: Request,
   res: Response
@@ -304,107 +260,8 @@ export const API_Editor_GetUserProjectPDF_FromID = async (
   return res.status(500).send('Error creating a thumbnail')
 }
 
-export const API_Editor_CreateTemporaryInspiration = async (
-  req: any,
-  res: any
-) => {
-  console.log('create inspiration')
-  const projectID = uuidv4()
-  res.status(200).send({ id: projectID + '_inspiration' })
-}
 
-export const API_Editor_CreateFinalInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  const projectID = req.params.projectID
-  const db = admin.firestore()
-  const form = new formidable.IncomingForm()
-  return form.parse(req, async (err: any, fields: any, files: any) => {
-    const editorSettings = JSON.parse(fields.editorSettings)
-    if (!editorSettings) return res.status(500).send({ error: "No editor state provided" })
-    try {
-      const response: DB_ProjectStateType | null = await EDITOR_FUNCTION_SaveAsFinalInspiration(projectID, editorSettings, db) as any
-      return res.status(200).send(response?.inspirationID)
-    } catch (e: any) {
-      return res.status(500).send({ error: "Error while saving inspiration", e })
-    }
 
-  })
-}
-
-export const API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase =
-  async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-    // req.isUser = true;
-    // TODO: Update the state and render thumbnail
-    return API_Editor_GetInspirationThumbnail_FromID(req, res)
-  }
-
-export const API_Editor_GetInspirationThumbnail_FromID = async (
-  req: any,
-  res: any
-) => {
-  const projectID = req.params.projectID
-  if (!projectID) {
-    return res
-      .status(500)
-      .send({ error: 'Project or Inspiration ID not provided' })
-  }
-  // const aspectRatio = parseFloat(req.query.aspectRatio) || 1
-  const isFinalInspiration = req.query.final === 'true' || false
-  const inspirationProject: DB_ProjectStateType | null = await getProjectFromID(projectID, false, isFinalInspiration)
-  if (!inspirationProject) return res.status(500).send({ error: 'Inspiration does not exist' })
-  let aspectRatio = inspirationProject.dropdown.options[inspirationProject.dropdown.selected].width / inspirationProject.dropdown.options[inspirationProject.dropdown.selected].height
-  aspectRatio = inspirationProject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
-  console.log('Get query params', req.query, aspectRatio)
-  console.log('Get inspiration thumbnail', projectID)
-  const isAdminInspiration = req.isUser ? false : true
-  console.log('Query details, ', req.query)
-  const response = await renderScreenshotFromID(
-    projectID,
-    isAdminInspiration,
-    aspectRatio,
-    isFinalInspiration
-  )
-  console.log('Get inspiration thumbnail response', response)
-  const inspirationSettings: DB_ProjectStateType | null = await getProjectFromID(projectID, false, isFinalInspiration)
-
-  if (response && !!inspirationSettings) {
-    inspirationSettings["inspirationThumbnail"] = response || undefined
-    inspirationSettings["thumbnail"] = response || undefined
-    const db = admin.firestore()
-    await EDITOR_FUNCTION_SaveEditorProject(projectID, inspirationSettings, db, true, false)
-    // returns {resurl: "url"}
-    return res.status(200).send(response)
-  }
-
-  return res.status(500).send('Error creating a thumbnail')
-}
-
-export const API_UpdateInspirationObject_In_Firebase = async (
-  req: any,
-  res: any
-) => {
-  const projectID = req.params.projectID
-  const db = admin.firestore()
-  const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
-    // fix this
-    const f = false
-    const newInspirationState = JSON.parse(fields.editorSettings)
-    const isFinalInspiration = f ? true : false
-    console.log('isFinalInspiration: ', isFinalInspiration)
-    EDITOR_FUNCTION_SaveEditorProject(
-      projectID,
-      newInspirationState,
-      db,
-      true,
-      isFinalInspiration,
-      isFinalInspiration ? { updateFinal: true } : undefined
-    )
-      .then((response: any) => {
-        res.status(200).send(response)
-      })
-      .catch((error: any) => res.status(500).send(error))
-  })
-}
 /**
  * 
  * @param req THIS IS A DANGEROUS FUNCTION, SHOULD ONLY BE USED WHEN NECESAIRY
