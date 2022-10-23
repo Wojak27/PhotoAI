@@ -4,10 +4,10 @@ import admin from "firebase-admin";
 import { Firestore } from "@google-cloud/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import { sendTestEmail } from "../helper_functions/send_email";
-import { deleteDocumentFromCollection, getDocumentsFromCollection, setDocumentInCollection } from "../misc/firebase_db";
 import { v4 as uuidv4 } from "uuid";
 import { Request, Response } from "express";
 import { ErrorType } from "../constants/types";
+import { DatabaseHandler } from "../misc/firebase_db";
 
 export const RestSendEmail = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     console.log("Params:", req.params)
@@ -19,7 +19,7 @@ export const RestSendEmail = async (req: Request, res: Response): Promise<Respon
         const title = fields.title;
         const message = fields.message;
         console.log("fields:", fields)
-        await setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
             timestamp: Date.now(),
             to: recipient,
             message: {
@@ -40,7 +40,7 @@ export const RestGetAllEmail = async (req: Request, res: Response): Promise<Resp
     const db: Firestore = admin.firestore();
     const page = parseInt(req.params.page);
     const limit = parseInt(req.query.pageSize as string)
-    return getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, db, limit, page, "timestamp").then((docs: any) => {
+    return DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, db, limit, page, "timestamp").then((docs: any) => {
         return res.status(200).send({ docs: docs })
     }).catch((error: any) => {
         return res.status(500).send({ error: "Something went wrong getting emails" + error })
@@ -51,7 +51,7 @@ export const RestDeleteEmail = async (req: Request, res: Response): Promise<Resp
     const db: Firestore = admin.firestore();
     const id = req.params.id;
     console.log("Delete email:", id)
-    return deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db).then((response: any) => {
+    return DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db).then((response: any) => {
         return res.status(200).send({ message: "ok" })
     }).catch((error: any) => {
         console.log("Error deleting email", error)
@@ -68,8 +68,8 @@ export const RestResendEmail = async (req: Request, res: Response): Promise<Resp
         const title = fields.title;
         const message = fields.message;
         console.log("fields:", fields)
-        await deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db)
-        await setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
+        await DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db)
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
             timestamp: Date.now(),
             to: recipient,
             message: {

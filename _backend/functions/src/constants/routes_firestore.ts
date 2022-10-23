@@ -6,8 +6,6 @@ export const FIRESTORE_COLLECTION = {
     '/templates/defaultEditorSettings/settings',
   DEFAULT_EDITOR_DOCUMENT: 'bg',
   USER_ORDERS: 'user_tables/orders/userOrders',
-  ADMIN_TEMPORARY_INSPIRATION_COLLECTION:
-    '/admin_tables/inspirations/proposedInspirations',
   PAGE_GALLERY_FINAL: '/templates/pages/public_collection',
   ADMIN_PAGE_GALLERY_DRAFT: '/admin_tables/pages/public_collection_draft',
   ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
@@ -30,12 +28,11 @@ export const FIRESTORE_COLLECTION = {
   USER_PROJECTS_COLLECTION: '/user_tables/editorSettings/userProjects',
   LOCALES_TABLE: '/locales',
   ADMIN_INSPIRATION_COLLECTION:
-    '/admin_tables/inspirations/proposedInspirations',
-  ADMIN_FINAL_INSPIRATIONS_COLLECTION:
-    '/admin_tables/inspirations/finalInspirations',
+    '/admin_tables/inspirations/inspiration',
   ADMIN_PUBLIC_GALLERY_PAGE_DRAFT:
     '/admin_tables/pages/public_collection_draft',
   STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
+  STORAGE_PROJECT_RELATION: '/admin_tables/inspirations/storageRelations'
 }
 
 export const FIREBASE_STORAGE = {

@@ -213,7 +213,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                       }`}
                     onClick={() => onClick(item)}
                   >
-                    <img src={item.style.options.none.value}
+                    <img src={item.style?.options.none.value}
                       style={{ objectFit: "cover" }}
                       height={100}
                       width={100} />

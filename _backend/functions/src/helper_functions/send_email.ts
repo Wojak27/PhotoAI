@@ -10,9 +10,9 @@ import {
 
 // Sendgrid Config
 import sgMail from "@sendgrid/mail";
-import { getDocumentFromCollection, setDocumentInCollection } from "../misc/firebase_db";
 import { DB_ProjectStateType, ErrorType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
+import { DatabaseHandler } from "../misc/firebase_db";
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";
@@ -37,7 +37,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Respo
         const recipient = fields.authorEmail;
         const aspectRatio = parseInt(fields.aspectRatio) || 1;
         const projectID = fields.projectID;
-        const projectObject: DB_ProjectStateType = await getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION, projectID, db) as DB_ProjectStateType;
+        const projectObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION, projectID, db) as DB_ProjectStateType;
         let thumbnail = projectObject.thumbnail;
         if (!thumbnail) {
             const response: any = await renderScreenshotFromID(
@@ -49,7 +49,7 @@ export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Respo
             thumbnail = response.resurl
         }
 
-        await setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
             authorEmail: recipient,
             project_thumbnail: thumbnail,
             link: "https://www.artsifai.com/edit/projectID=" + projectID

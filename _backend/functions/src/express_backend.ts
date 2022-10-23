@@ -9,25 +9,13 @@ import {
 } from "./constants/routes_backend";
 import {
   API_Editor_CloneProject_FromID,
-  API_Editor_CreateFinalInspiration_FromID,
-  API_CreateStyle_FromObject,
-  API_Editor_CreateTemporaryInspiration,
-  API_DeleteFinalInspiration_FromID,
-  API_DeleteStyle_From_Firebase,
-  API_Editor_CopyFinalInspiration_To_TemporaryTable,
-  API_Editor_GetInspirationThumbnail_FromID,
   API_Editor_GetUserProjectPDF_FromID,
   API_Editor_SaveEditedFinalInspirationObject_To_Firebase,
   API_Editor_DuplicateProject_From_ExistingInspiration,
-  API_UpdateInspirationObject_In_Firebase,
   API_Editor_SaveUserStateObject_To_Database,
-  API_UpdateStyleObject_In_Firebase,
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
-  API_ADMIN_Editor_CreateProject_And_SaveImage_And_State,
-  API_Recalculate_Project_Styles_FromID,
-  API_Recalculate_InspirationProject_Styles_FromID,
-} from './REST/editor_api'
+} from './REST/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
   RestCreateOrder,
@@ -46,6 +34,8 @@ import {
 } from './REST/landing_page_api'
 import { RestAddTranslation } from './REST/translation_api'
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
+import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_CreateStyle_FromObject, API_DeleteFinalInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
+import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./REST/editor_api/styles_creation_api";
 
 // For cors
 app.use(cors)
@@ -88,7 +78,7 @@ app.get(
 
 app.get(
   `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT}/:projectID`,
-  API_Editor_GetUserProjectFromID
+  API_Editor_GetInspirationProjectFromID
 )
 
 app.post(
@@ -121,10 +111,6 @@ app.delete(
   API_DeleteStyle_From_Firebase
 )
 
-app.get(
-  `${BACKEND_PATH.RECALCULATE_STYLES}/:projectID`,
-  API_Recalculate_Project_Styles_FromID
-)
 
 
 app.get(
@@ -135,12 +121,6 @@ app.get(
 // app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);
 
 // *********************************************************** EDITOR - ADMIN PANEL ***********************************************************
-
-// Create temporary inspiration
-app.get(
-  ADMIN_BACKEND_PATHS.CREATE_INSPIRATION_ID,
-  API_Editor_CreateTemporaryInspiration
-)
 
 app.post(
   ADMIN_BACKEND_PATHS.UPLOAD_IMAGE_AND_CREATE_PROJECT,
@@ -170,9 +150,9 @@ app.delete(
   API_DeleteFinalInspiration_FromID
 )
 
-app.post(
-  ADMIN_BACKEND_PATHS.EDIT_FINAL_INSPIRATION + '/:projectID',
-  API_Editor_CopyFinalInspiration_To_TemporaryTable
+app.get(
+  ADMIN_BACKEND_PATHS.CLONE_FINAL_INSPIRATION + '/:projectID',
+  API_Editor_CloneFinalInspiration
 )
 
 app.post(

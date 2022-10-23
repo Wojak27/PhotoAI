@@ -72,9 +72,10 @@ const cleanUpEditorSettings = async (context: EventContext) => {
   );
   // Delete all temporary  inspirations that are older than a week
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
-    FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION,
+    FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
     CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS
   );
+
 
   return;
 };

@@ -69,7 +69,7 @@ const getInspirationPaths = async () => {
   const q = query(
     collection(
       getDB(),
-      FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+      FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
     )
   )
 
@@ -181,7 +181,7 @@ export async function getStaticProps(
   if (projectID) {
     // project exists, get it from firestore
     const path = isInspiration
-      ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+      ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
       : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
     docRef = doc(getDB(), path, projectID as string)
   } else {

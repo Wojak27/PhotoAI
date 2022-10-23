@@ -51,6 +51,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
+    console.log("inputChange")
     onHandleImageDrop(file, true)
   }
   const onImageDrop = (e: any) => {
@@ -58,6 +59,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     // Goes to inputChange
     e.stopPropagation()
     e.preventDefault()
+    console.log("onImageDrop")
     inputChange(e.dataTransfer.files[0])
   }
 
@@ -66,6 +68,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     // Goes to inputChange
     e.stopPropagation()
     e.preventDefault()
+    console.log("onInputChange")
     // inputChange(URL.createObjectURL(e.target.files[0]));
     inputChange(e.target.files[0])
   }
@@ -90,9 +93,9 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (editorState.ACTIVE_EDITOR_STATE?.style.options[editorState.ACTIVE_EDITOR_STATE.style.selected].value === ""
-      || (editorState.ACTIVE_EDITOR_STATE?.background.options.deeplab.active === true &&
-        editorState.ACTIVE_EDITOR_STATE.background.options.deeplab.value === "")
+    if (editorState.ACTIVE_EDITOR_STATE?.style?.options[editorState.ACTIVE_EDITOR_STATE.style.selected]?.value === ""
+      || (editorState.ACTIVE_EDITOR_STATE?.background?.options.deeplab.active === true &&
+        editorState.ACTIVE_EDITOR_STATE.background?.options.deeplab.value === "")
 
 
     ) {

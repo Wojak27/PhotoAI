@@ -19,6 +19,9 @@ import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
 import axios from 'axios'
 import { Readable } from 'stream';
+import { StorageRelationHandler } from '../misc/storageRelationHandler';
+import { createInspirationProjectID } from '../util/editor_util';
+import { DatabaseHandler } from '../misc/firebase_db';
 
 /**
  * Merges the Editor settings and returns the updated object
@@ -74,28 +77,11 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
          * User has own files, if time is not valid anymore, delete
          */
 
-        if (editorSettings.hasUserProjectOwnImage) {
-          return DELETE_FUNCTION_ProjectFromID({
-            projectID: doc.id,
-            db: db,
-            isFinal: false,
-            deleteFiles: false
-          }).then((res: any) => {
-            if (res === true) {
-              return "DELETED"
-            }
-            if (res.error) {
-              console.log("Error: ", res.error)
-            }
-            return "NOT DELETED, ERROR"
-          })
-        }
         if (!editorSettings.last_modified || editorSettings.last_modified < cutoff) {
           return DELETE_FUNCTION_ProjectFromID({
             projectID: doc.id,
             db: db,
-            isFinal: false,
-            deleteFiles: true
+            isFinal: false
           }).then(() => {
             return "DELETED"
           })
@@ -234,44 +220,6 @@ export const deleteFilesFromStorage = async (): Promise<any> => {
   })
 }
 
-export const createUserProject = async (
-  projectID: string,
-  db: Firestore,
-  isInspiration = false
-): Promise<DB_ProjectStateType | null> => {
-  console.log('createNewProject: ')
-  return await db
-    .doc(
-      FIRESTORE_COLLECTION.DEFAULT_EDITOR_SETTINGS_COLLECTION +
-      '/' +
-      FIRESTORE_COLLECTION.DEFAULT_EDITOR_DOCUMENT
-    )
-    .get()
-    .then(async (snapshot: DocumentSnapshot) => {
-      const settings = snapshot.data()
-      const newSettings = { ...settings, last_modified: Date.now() }
-      console.log('isInspiration: ', isInspiration)
-      const url = isInspiration
-        ? FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
-        : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
-      db.collection(url)
-        .doc(projectID)
-        .set(newSettings)
-        .then(() => {
-          return newSettings
-        })
-        .catch((error: any) => {
-          console.log('createNewProject Error: ', error)
-          return null
-        })
-      return null
-    })
-    .catch(async (error: any) => {
-      return null
-    })
-
-}
-
 export const EDITOR_CreateProject_From_Image_And_State = async (projectID: string, projectState: DB_ProjectStateType, outputPath: string, mode: Editor_Modes, res: Response): Promise<Response<DB_ProjectStateType | ErrorType>> => {
   const db = admin.firestore()
   const filename = uuidv4() + '_none' // Rename the original image to format with the same uuid4 as the project
@@ -307,6 +255,10 @@ export const EDITOR_CreateProject_From_Image_And_State = async (projectID: strin
   catch (error: any) { return res.status(500).send(error) }
   const newEditorState: DB_ProjectStateType = { ...projectState, projectID: mode === "bg" ? projectID : null, inspirationID: mode === "inspiration" ? projectID : projectState.inspirationID || null, params: { shouldCompute: true } }
   const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db, mode === "inspiration")
+
+  // Add the new relation to the relations table
+  await StorageRelationHandler.createNewEntry(projectID)
+
   // console.log(up[0].metadata.selfLinkup[0].metadata.mediaLink); //get link
   return res.status(200).send(response)
 }
@@ -317,16 +269,10 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
   newEditorState: DB_ProjectStateType,
   db: Firestore,
   isInspiration = false,
-  isFinal = false,
-  params = {
-    updateFinal: false,
-  }
 ): Promise<any> => {
   const promise = new Promise((resolve, reject) => {
     const url = isInspiration
-      ? isFinal
-        ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
-        : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+      ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
       : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
     console.log(
       'updateFirebaseProject: ',
@@ -340,20 +286,9 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
       .then(async (snapshot: DocumentSnapshot) => {
         // TODO: check if data is valid
         // Project exists, update the values
-        if (isInspiration && isFinal) {
+        if (isInspiration) {
           const newSettings = { ...newEditorState, last_modified: Date.now() }
-          const url = FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
-          if (params.updateFinal) {
-            db.doc(url + '/' + projectID)
-              .update(newSettings)
-              .then(() => {
-                resolve({ id: projectID })
-              })
-              .catch((error: any) => {
-                reject(error)
-              })
-            return
-          }
+          const url = FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
           db.doc(url + '/' + projectID)
             .set(newSettings)
             .then(() => {
@@ -362,12 +297,7 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
             .catch((error: any) => {
               reject(error)
             })
-          db.doc(
-            FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION +
-            '/' +
-            projectID
-          ).delete()
-          resolve({ message: 'Final inspiration saved' })
+          resolve(newSettings)
         }
         const newSettings = { ...newEditorState, last_modified: Date.now() }
         console.log('Updating project', projectID)
@@ -383,21 +313,45 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
   return promise
 }
 
+/**
+ * Saves project files as a final inspiration project
+ * 
+ * The function creates a new entry in the inspirations table
+ * and update the storage relation
+ * 
+ * After this the inspiration is locked and cannot be edited, only cloned
+ * 
+ * @param projectID 
+ * @param editorSettings 
+ * @param db 
+ * @returns 
+ */
+
 export const EDITOR_FUNCTION_SaveAsFinalInspiration = async (
-  projectID: string,
   editorSettings: DB_ProjectStateType,
   db: Firestore
-) => {
+): Promise<string | null> => {
+  const newInspirationID = createInspirationProjectID()
 
-  const promise = new Promise((resolve: any, reject: any) => {
-    EDITOR_FUNCTION_SaveEditorProject(projectID, editorSettings, db, true, true)
-      .then((response: any) => {
-        resolve(response)
-      })
-      .catch((error: any) => reject(error))
-  })
+  const origDocumentID = editorSettings.origStorageID
+  if (!origDocumentID) return null
 
-  return promise
+  // mark the inspiration as final
+  let newEditorSettings: DB_ProjectStateType = {
+    ...editorSettings,
+    isFinal: true
+  }
+
+  // Create the inspiration 
+  await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION, newInspirationID, newEditorSettings, db)
+
+  // find if the data for inspiration exists
+  let relationDocument = await StorageRelationHandler.addNewDependency(origDocumentID, newInspirationID, true)
+  if (relationDocument) {
+    return newInspirationID
+  }
+  return null
+
 }
 
 export const EDITOR_FUNCTION_UpdateFinalInspiration = (
@@ -406,9 +360,7 @@ export const EDITOR_FUNCTION_UpdateFinalInspiration = (
   db: Firestore
 ) => {
   const promise = new Promise((resolve: any, reject: any) => {
-    EDITOR_FUNCTION_SaveEditorProject(projectID, fields, db, true, true, {
-      updateFinal: true,
-    })
+    EDITOR_FUNCTION_SaveEditorProject(projectID, fields, db, true)
       .then((response: any) => {
         resolve(response)
       })
@@ -512,17 +464,19 @@ export const LANDING_FUNCTION_UpdateLandingPageDraft = async (
   return promise
 }
 
-export const getProjectFromID = async (
+export type GetProjectFromID_Type = {
   projectID: string,
   isUserProject: boolean,
-  isFinalInspiration: boolean = true
+}
+
+export const getProjectFromID = async (
+  { projectID,
+    isUserProject }: GetProjectFromID_Type
+
 ): Promise<DB_ProjectStateType | null> => {
   const url = isUserProject
     ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
-    : // is not user project
-    isFinalInspiration
-      ? FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
-      : FIRESTORE_COLLECTION.ADMIN_TEMPORARY_INSPIRATION_COLLECTION
+    : FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
 
   const db = admin.firestore()
   const snapshot: DocumentSnapshot = await db.collection(url)
@@ -571,10 +525,11 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
 export const PROCESS_InspirationProject = async (projectID: string) => {
 
   // Validate if the project should be processed
-  const editorState = await getProjectFromID(projectID, false)
+  const editorState = await getProjectFromID({ projectID: projectID, isUserProject: false })
 
   // check if should compute
   if (!editorState) return
+  if (!editorState.params?.shouldCompute) return
 
   // Create a queue for all of the styles
   await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, projectID)
@@ -586,7 +541,7 @@ export const PROCESS_InspirationProject = async (projectID: string) => {
 export const PROCESS_UserProject = async (projectID: string) => {
 
   // Validate if the project should be processed
-  const editorState = await getProjectFromID(projectID, true)
+  const editorState = await getProjectFromID({ projectID: projectID, isUserProject: true })
 
   // check if should compute
   if (!editorState) return
@@ -604,18 +559,26 @@ export const PROCESS_UserProject = async (projectID: string) => {
 export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventContext) => {
   // Create a query against the collection
   // await sendOrderToGilatto(context.params.uid);
+  const editorState = await getProjectFromID({ projectID: context.params.uid, isUserProject: true })
+  console.log("Request for processing: ", editorState)
+  if (!editorState) {
+    console.log("No editor state")
+    return
+  }
+  if (editorState.params?.shouldCompute !== true) return
   return PROCESS_UserProject(context.params.uid)
 
 };
 
 export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: EventContext) => {
   // Create a query against the collection
-  const editorState = await getProjectFromID(context.params.uid, false, false)
+  const editorState = await getProjectFromID({ projectID: context.params.uid, isUserProject: false })
   console.log("Request for processing: ", editorState)
   if (!editorState) {
     console.log("No editor state")
     return
   }
+  if (editorState.params?.shouldCompute !== true) return
   await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, context.params.uid)
   console.log("Inspiration project processed")
   return;

@@ -44,7 +44,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     } else if (i.includes('inspirationfinal')) {
       docRef = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
         (id as string).split('final')[0]
       )
     } else if (i.includes('inspiration')) {

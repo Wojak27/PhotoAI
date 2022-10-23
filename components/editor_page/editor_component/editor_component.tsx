@@ -303,7 +303,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         </div>
         {
           // Only in editor mode
-          !print && (
+          !print && !editorState.ACTIVE_EDITOR_STATE?.isFinal && (
             <div
               id="canvasButtons"
               className={`${styles.canvas} ${styles.canvasShadow}`}

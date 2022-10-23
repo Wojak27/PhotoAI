@@ -1,10 +1,13 @@
+export type DB_StorageRelationType = {
+  [key: string]: number | "final"
+}
+
 export type DB_ProjectStateType = {
   inspirationID: string | null
   projectID: string | null
   inspirationName: string
   inspirationThumbnail?: string
   isInspirationTemplate?: boolean
-  hasUserProjectOwnImage?: boolean
   dropdown: FIREBASE_SIZE_MENU_TYPE
   imagePos: FIREBASE_IMAGE_POSITION_TYPE
   background: FIREBASE_BACKGROUND_TYPE
@@ -16,7 +19,8 @@ export type DB_ProjectStateType = {
   params?: {
     shouldCompute?: boolean
   }
-  isPublic?: boolean // For collision checks later
+  origStorageID: string
+  isFinal?: boolean
   thumbnail?: string
   price?: PriceType
 }

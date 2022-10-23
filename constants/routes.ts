@@ -44,7 +44,6 @@ const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'
 
 export const ADMIN_BACKEND_PATHS = {
   HELLO_WORLD: `${ADMIN_BASE_PATH}/`,
-  CREATE_INSPIRATION_ID: ADMIN_BASE_PATH + '/create_inspiration',
   UPDATE_INSPIRATION: ADMIN_BASE_PATH + '/update_inspiration',
   DELETE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/delete_inspiration',
   GET_INSPIRATION_THUMBNAIL: ADMIN_BASE_PATH + '/get_inspiration_thumbnail',
@@ -62,6 +61,7 @@ export const ADMIN_BACKEND_PATHS = {
   GET_EMAILS: ADMIN_BASE_PATH + '/get_emails',
   SAVE_GALLERY_TEMPLATE: ADMIN_BASE_PATH + '/save_gallery_template',
   MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
+  CLONE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/edit_final_inspiration',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
   CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',

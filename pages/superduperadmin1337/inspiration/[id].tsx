@@ -62,7 +62,7 @@ export async function getServerSideProps(
     console.log('Project id: ' + projectId)
     docRef = doc(
       getDB(),
-      FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
+      FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
       projectId as string
     )
     if (!docRef) {

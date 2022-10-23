@@ -8,7 +8,7 @@ import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';
 import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
-import { GalleryItemType } from './artsifai_design/gallery_components'
+import { InspirationTableItemType } from './artsifai_design/gallery_components'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 
@@ -127,7 +127,7 @@ export const PresentationGallery: React.FC<{
     isPublic?: boolean
 }> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
 
-    const [row, setRow] = useState<GalleryItemType[]>([])
+    const [row, setRow] = useState<InspirationTableItemType[]>([])
     const firestore: AuthHooksType = useFirestoreHooks()
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
@@ -186,7 +186,7 @@ export const PresentationGallery: React.FC<{
     }, [galleryRedux])
 
 
-    const addInspirationToColumnHelper = (item: GalleryItemType, currentCol: any) => {
+    const addInspirationToColumnHelper = (item: InspirationTableItemType, currentCol: any) => {
         onHideDrawer()
         item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
         setData((p: any) => {
@@ -247,7 +247,7 @@ export const PresentationGallery: React.FC<{
                 paddingTop: '100px',
             }}
         >
-            {row.map((item: GalleryItemType, index) => (
+            {row.map((item: InspirationTableItemType, index) => (
                 <GalleryItemComponent
                     item={item}
                     key={index}

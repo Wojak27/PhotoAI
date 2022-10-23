@@ -1,7 +1,6 @@
 export const ADMIN_BASE_PATH = '/admin'
 export const ADMIN_BACKEND_PATHS = {
   HELLO_WORLD: ADMIN_BASE_PATH + '/',
-  CREATE_INSPIRATION_ID: ADMIN_BASE_PATH + '/create_inspiration',
   CREATE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/create_final_inspiration',
   GET_INSPIRATION_THUMBNAIL: ADMIN_BASE_PATH + '/get_inspiration_thumbnail',
   UPDATE_INSPIRATION: ADMIN_BASE_PATH + '/update_inspiration',
@@ -20,7 +19,7 @@ export const ADMIN_BACKEND_PATHS = {
   SAVE_LANDING_PAGE_PUBLIC: ADMIN_BASE_PATH + '/save_landing_page_public',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
-  EDIT_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/edit_final_inspiration',
+  CLONE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/edit_final_inspiration',
   SAVE_FROM_EXISTING_INSPIRATION:
     ADMIN_BASE_PATH + '/save_from_existing_inspiration',
   SAVE_UPDATED_INSPIRATION: ADMIN_BASE_PATH + '/save_updated_inspiration',

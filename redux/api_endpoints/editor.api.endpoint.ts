@@ -62,22 +62,25 @@ export const API_Editor_CurrentEditorState_To_Database = async (
   return promise
 }
 
-export const API_Editor_CreateFinalInspiration_FromID: GenericPropsFunctionType = async (
-  router: any
-) => {
+export const API_Editor_CreateFinalInspiration_FromID = async (inspirationName: string): Promise<string | null> => {
   const getState: RootReducerType = store.getState()
   const editorState = getState.editor.editorState.ACTIVE_EDITOR_STATE
-  if (!editorState) return toaster.error("Nothing in editor State")
+  if (!editorState) {
+    toaster.error("Nothing in editor State")
+    return null
+  }
   const formData = new FormData()
   formData.append('editorSettings', JSON.stringify(editorState))
-  const url =
-    ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION + '/' + editorState.inspirationID
-  axios_
-    .post(url, formData)
-    .then((res: any) => {
-      router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-    })
-    .catch((err: any) => { })
+  formData.append('inspirationName', inspirationName)
+  const url = ADMIN_BACKEND_PATHS.CREATE_FINAL_INSPIRATION + '/' + editorState.inspirationID
+  try {
+    let response = await axios_.post(url, formData)
+    const inspirationURL = response.data
+    return inspirationURL
+  } catch (err: any) {
+    toaster.error("Error while saving: " + err)
+    return null
+  }
 }
 export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   file: any,
@@ -141,6 +144,15 @@ export const API_Recalculate_InspirationProject_Styles_FromID = async (projectID
   await axios_.get(ADMIN_BACKEND_PATHS.RECALCULATE_INSPIRATION_STYLES + "/" + projectID)
 }
 
+export const API_Editor_CloneFinalInspiration = async (projectID: string): Promise<string | null> => {
+  const data = await axios_.get(ADMIN_BACKEND_PATHS.CLONE_FINAL_INSPIRATION + "/" + projectID)
+  if (data && data.data) {
+    return data.data
+  }
+  toaster.error("Could not clone the inspiration")
+  return null
+}
+
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
   try {
     const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
@@ -154,7 +166,7 @@ export const API_Editor_GetUserProjectFromID = async (projectID: string): Promis
 
 export const API_Editor_GetInspirationProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
   try {
-    const response = await axios.get<DB_ProjectStateType | ErrorType>(ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT + "/" + projectID)
+    const response = await axios_.get(ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT + "/" + projectID)
     const projectSettings = response.data as DB_ProjectStateType
     return projectSettings
   } catch (e) {
@@ -299,9 +311,6 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
     ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL +
     '/' +
     editorState.ACTIVE_EDITOR_STATE?.inspirationID
-  if (isFinalInspiration) {
-    url += '&final=true'
-  }
   await axios_.get(url)
 }
 

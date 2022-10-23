@@ -1,193 +1,188 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
+import { DocumentData } from "firebase-admin/firestore";
 
-export const setDocumentInCollection = async (
-  collection: string,
-  documentName: string,
-  documentData: any,
-  db: Firestore
-) => {
-  const promise = new Promise((resolve, reject) => {
+export class DatabaseHandler {
+
+  static setDocumentInCollection = async (
+    collection: string,
+    documentName: string,
+    documentData: any,
+    db: Firestore
+  ): Promise<boolean> => {
     if (collection.substring(collection.length - 1) !== "/") {
       collection = collection + "/"
     }
     console.log(`create new document ${documentName} in collection ${collection}`);
-    db.doc(collection + documentName)
-      .set(documentData)
-      .then(() => {
-        resolve({ status: 200 });
-      })
-      .catch((error: any) => {
-        reject({ status: 500, error: error });
-      });
-  });
-  return promise;
-};
-
-export const getDocumentsFromCollection = async (
-  collection: string,
-  db: Firestore,
-  limit?: number,
-  page?: number,
-  orderBy?: string,
-) => {
-  const promise = new Promise(async (resolve: any, reject: any) => {
-    const col: any = db.collection(collection)
-    console.log(`Getting all documents from collection: ${collection}`)
-    if (limit && page && orderBy) {
-      console.log(`Getting all documents from collection: ${collection}, page: ${page}, limit:${limit}, startAt: ${page * limit}`);
-      const startAtDocumentSnapshot = await col.orderBy(orderBy, "desc").limit(page * limit + 1).get()
-      const startAtDocument = startAtDocumentSnapshot.docs[startAtDocumentSnapshot.docs.length - 1]
-      col.orderBy(orderBy, "desc").startAt(startAtDocument).limit(limit).get().then(async (snapShot: any) => {
-        const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
-        console.log(res.length)
-        const total = (await col.get()).docs.length
-        resolve({ res: res, total: total })
-      }).catch((error: any) => {
-        reject(error)
-      })
-    } else {
-      col.get().then((snapShot: any) => {
-        const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
-        resolve(res)
-      }).catch((error: any) => {
-        reject(error)
-      })
+    try {
+      await db.doc(collection + documentName).set(documentData)
+      return true
+    } catch (e: any) {
+      console.log("Error setting file in collection: ", e)
+      return false
     }
-  });
-  return promise;
-}
 
-export const deleteDocumentFromCollection = async (
-  collection: string,
-  documentName: string,
-  db: Firestore
-) => {
-  const promise = new Promise((resolve, reject) => {
-    console.log(`Delete document ${documentName} from collection ${collection}`);
-    db.collection(collection).doc(documentName)
-      .delete()
-      .then(() => {
-        resolve({ status: 200 });
-      })
-      .catch((error: any) => {
-        console.log("Error deleting email:", error)
-        reject({ status: 500, error: error });
-      });
-  });
-  return promise;
-};
+  };
 
-
-export const moveDocumentToCollection = async (
-  collectionFrom: string,
-  collectionTo: string,
-  documentName: string,
-  db: Firestore
-) => {
-  const promise = new Promise(async (resolve: any, reject: any) => {
-    console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
-    // Get the document from current collection with async await
-    const documentSnapshot: DocumentSnapshot = await db.collection(collectionFrom).doc(documentName).get()
-    // See if the document exists
-    if (documentSnapshot.exists) {
-      try {
-        // Get the document data
-        const documentData = documentSnapshot.data()!
-        // Delete the document from the current collection
-        await db.collection(collectionFrom).doc(documentName).delete()
-        // Create the new document in the new collection
-        await db.collection(collectionTo).doc(documentName).set(documentData)
-        // Resolve the promise
-        resolve({ status: 200 })
-      } catch (error: any) {
-        console.log("Error moving document:", error)
-        reject(error)
+  static getDocumentsFromCollection = async (
+    collection: string,
+    db: Firestore,
+    limit?: number,
+    page?: number,
+    orderBy?: string,
+  ) => {
+    const promise = new Promise(async (resolve: any, reject: any) => {
+      const col: any = db.collection(collection)
+      console.log(`Getting all documents from collection: ${collection}`)
+      if (limit && page && orderBy) {
+        console.log(`Getting all documents from collection: ${collection}, page: ${page}, limit:${limit}, startAt: ${page * limit}`);
+        const startAtDocumentSnapshot = await col.orderBy(orderBy, "desc").limit(page * limit + 1).get()
+        const startAtDocument = startAtDocumentSnapshot.docs[startAtDocumentSnapshot.docs.length - 1]
+        col.orderBy(orderBy, "desc").startAt(startAtDocument).limit(limit).get().then(async (snapShot: any) => {
+          const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
+          console.log(res.length)
+          const total = (await col.get()).docs.length
+          resolve({ res: res, total: total })
+        }).catch((error: any) => {
+          reject(error)
+        })
+      } else {
+        col.get().then((snapShot: any) => {
+          const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
+          resolve(res)
+        }).catch((error: any) => {
+          reject(error)
+        })
       }
-    } else {
-      // Reject the promise
-      reject({ status: 500, error: "Document does not exist" })
-    }
+    });
+    return promise;
   }
-  )
-  return promise
-};
+
+  static deleteDocumentFromCollection = async (
+    collection: string,
+    documentName: string,
+    db: Firestore
+  ) => {
+    const promise = new Promise((resolve, reject) => {
+      console.log(`Delete document ${documentName} from collection ${collection}`);
+      db.collection(collection).doc(documentName)
+        .delete()
+        .then(() => {
+          resolve({ status: 200 });
+        })
+        .catch((error: any) => {
+          console.log("Error deleting email:", error)
+          reject({ status: 500, error: error });
+        });
+    });
+    return promise;
+  };
 
 
-export const copyDocumentToCollection = async (
-  collectionFrom: string,
-  collectionTo: string,
-  documentName: string,
-  db: Firestore
-) => {
-  const promise = new Promise(async (resolve: any, reject: any) => {
-    console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
-    // Get the document from current collection with async await
-    const documentSnapshot: DocumentSnapshot = await db.collection(collectionFrom).doc(documentName).get()
-    // See if the document exists
-    if (documentSnapshot.exists) {
-      try {
-        // Get the document data
-        const documentData = documentSnapshot.data()!
-        // Create the new document in the new collection
-        await db.collection(collectionTo).doc(documentName).set(documentData)
-        // Resolve the promise
-        resolve({ status: 200 })
-      } catch (error: any) {
-        console.log("Error moving document:", error)
-        reject(error)
-      }
-    } else {
-      // Reject the promise
-      reject({ status: 500, error: "Document does not exist" })
-    }
-  }
-  )
-  return promise
-};
-
-export const updateDocumentInCollection = async (
-  collection: string,
-  documentName: string,
-  documentData: any,
-  db: Firestore
-) => {
-  const promise = new Promise((resolve, reject) => {
-    console.log(`Update document ${documentName} in collection ${collection}`);
-    db.collection(collection).doc(documentName)
-      .update(documentData)
-      .then(() => {
-        resolve({ status: 200 });
-      }
-      )
-      .catch((error: any) => {
-        reject({ status: 500, error: error });
-      }
-      );
-  });
-  return promise;
-}
-
-export const getDocumentFromCollection = async (
-  collection: string,
-  documentName: string,
-  db: Firestore
-) => {
-  const promise = new Promise((resolve, reject) => {
-    console.log(`Get document ${documentName} from collection ${collection}`);
-    db.collection(collection).doc(documentName)
-      .get()
-      .then((doc: any) => {
-        if (doc.exists) {
-          resolve({ status: 200, data: doc.data() });
-        } else {
-          reject({ status: 500, error: "Document does not exist" });
+  static moveDocumentToCollection = async (
+    collectionFrom: string,
+    collectionTo: string,
+    documentName: string,
+    db: Firestore
+  ) => {
+    const promise = new Promise(async (resolve: any, reject: any) => {
+      console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
+      // Get the document from current collection with async await
+      const documentSnapshot: DocumentSnapshot = await db.collection(collectionFrom).doc(documentName).get()
+      // See if the document exists
+      if (documentSnapshot.exists) {
+        try {
+          // Get the document data
+          const documentData = documentSnapshot.data()!
+          // Delete the document from the current collection
+          await db.collection(collectionFrom).doc(documentName).delete()
+          // Create the new document in the new collection
+          await db.collection(collectionTo).doc(documentName).set(documentData)
+          // Resolve the promise
+          resolve({ status: 200 })
+        } catch (error: any) {
+          console.log("Error moving document:", error)
+          reject(error)
         }
+      } else {
+        // Reject the promise
+        reject({ status: 500, error: "Document does not exist" })
       }
-      )
-      .catch((error: any) => {
-        reject({ status: 500, error: error });
+    }
+    )
+    return promise
+  };
+
+
+  static copyDocumentToCollection = async (
+    collectionFrom: string,
+    collectionTo: string,
+    documentName: string,
+    db: Firestore
+  ) => {
+    const promise = new Promise(async (resolve: any, reject: any) => {
+      console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
+      // Get the document from current collection with async await
+      const documentSnapshot: DocumentSnapshot = await db.collection(collectionFrom).doc(documentName).get()
+      // See if the document exists
+      if (documentSnapshot.exists) {
+        try {
+          // Get the document data
+          const documentData = documentSnapshot.data()!
+          // Create the new document in the new collection
+          await db.collection(collectionTo).doc(documentName).set(documentData)
+          // Resolve the promise
+          resolve({ status: 200 })
+        } catch (error: any) {
+          console.log("Error moving document:", error)
+          reject(error)
+        }
+      } else {
+        // Reject the promise
+        reject({ status: 500, error: "Document does not exist" })
       }
-      );
-  });
-  return promise;
+    }
+    )
+    return promise
+  };
+
+  static updateDocumentInCollection = async (
+    collection: string,
+    documentName: string,
+    documentData: any,
+    db: Firestore
+  ) => {
+    const promise = new Promise((resolve, reject) => {
+      console.log(`Update document ${documentName} in collection ${collection}`);
+      db.collection(collection).doc(documentName)
+        .update(documentData)
+        .then(() => {
+          resolve({ status: 200 });
+        }
+        )
+        .catch((error: any) => {
+          reject({ status: 500, error: error });
+        }
+        );
+    });
+    return promise;
+  }
+
+  static getDocumentFromCollection = async (
+    collection: string,
+    documentName: string,
+    db: Firestore
+  ): Promise<DocumentData | null> => {
+    console.log(`Get document ${documentName} from collection ${collection}`);
+    try {
+      const doc = await db.collection(collection).doc(documentName).get()
+      if (doc && doc.exists) {
+        return doc.data() as DocumentData;
+      } else {
+        return null;
+      }
+
+    } catch (e: any) {
+      return null
+    }
+  }
 }

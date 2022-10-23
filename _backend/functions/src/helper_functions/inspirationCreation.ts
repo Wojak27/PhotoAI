@@ -94,16 +94,9 @@ const renderScreenshotFromID = async (
   const browser = await getBrowser(editorSettingID, true, aspectRatio);
   console.log("New page");
   const page = await browser.newPage(); // open a page in the browser
-  let urlInit = "https://photo-ai.vercel.app/print/";
-  if (process.env.MODE !== "PROD") {
-    console.log("Using local page url")
-    urlInit = "http://localhost:3000/print/";
-  }
+  let urlInit = process.env.PRINT_DOMAIN + "/print/";
   console.log("editorSettings", editorSettingID);
   let url = urlInit + editorSettingID
-  if (isFinalInspiration) {
-    url += "final"
-  }
   console.log("Screenshot from url: " + url)
   await page.goto(url, {
     waitUntil: "networkidle2",
@@ -183,7 +176,7 @@ const renderPDFFromID = async (editorSettingID: string, isInspiration?: boolean)
     const browser = await getBrowser(editorSettingID, true, aspectRatio, pdfMinSize);
     const viewportSize = await getViewPortSize(false, aspectRatio, pdfMinSize);
     const page = await browser.newPage(); // open a page in the browser
-    let url = "https://photo-ai.vercel.app/print/"
+    let url = process.env.PRINT_DOMAIN + "/print/"
     // if (process.env.MODE !== "dev" && process.env.MODE !== "prod") {
     //   console.log("Using local page url")
     //   url = "http://localhost:3000/print/";

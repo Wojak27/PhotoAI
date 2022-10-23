@@ -28,7 +28,6 @@ import 'firebase/auth'
 import 'firebase/firestore'
 import { FirebaseStorage, getStorage, ref } from 'firebase/storage'
 import 'firebase/storage'
-import { logEvent, isSupported } from 'firebase/analytics'
 import { getAuth, connectAuthEmulator, Auth } from 'firebase/auth'
 import firestore, {
   connectFirestoreEmulator,
@@ -40,15 +39,6 @@ import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
 import { initializeApp, getApps } from 'firebase/app'
 import { getAnalytics } from 'firebase/analytics'
 
-import {
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signOut,
-} from 'firebase/auth'
-import { query, getDocs, collection, where, addDoc } from 'firebase/firestore'
 
 export const clientCredentials = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,

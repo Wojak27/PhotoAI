@@ -4,7 +4,7 @@ import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'
-import { getFirestore, doc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import _ from 'lodash'
 
 // Local imports
@@ -206,8 +206,6 @@ export default function EditorPage({
     firebaseForeground?.selected,
     firebaseBackground?.options?.deeplab?.value,
   ])
-
-  const { canvasAspectRatio, canvasWidth, canvasHeight } = canvasProperties
 
   return (
     <RefProvider>

@@ -12,16 +12,18 @@ import { getDB } from '@lib/firebase/firebaseConfig'
 import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
-import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 import { DB_ProjectStateType } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import AllInspirationsTable, { InspirationTableItemType } from '@components/admin/all_inspirations_table'
+import { Select } from 'antd'
+const { Option } = Select;
 
-function all_inspirations() {
+function AllInspirationsPage() {
   const router = useRouter()
   const modalHooks: ModalProviderType = useModalHooks()
 
-  const onShowDeleteDialog = (item: any) => {
-    const projectID = item.data.inspirationID
+  const onShowDeleteDialog = (inspirationID: string) => {
+    const projectID = inspirationID
     modalHooks.onSetModalTitle('Delete Inspiration')
     modalHooks.onSetModalContent(
       <div>
@@ -60,6 +62,16 @@ function all_inspirations() {
     )
   }
 
+  const viewProject = (inspirationID: string) => {
+    router.push(
+      ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + inspirationID
+    )
+  }
+
+  const onHandleTableSelectionChange = (value: string) => {
+    console.log(`selected ${value}`);
+  };
+
   return (
     <Protected>
       <div
@@ -68,21 +80,17 @@ function all_inspirations() {
           placeItems: 'center',
           justifyContent: 'center',
           width: '100vw',
+          marginBottom: "30px"
         }}
       >
         <Button
           type="primary"
           onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}
         >
-          Create Inspiration
+          Go to inspiration creator
         </Button>
       </div>
-      <PresentationGallery
-        maxSize={300}
-        inEditorText={'Edit'}
-        inEditorCallback={editFinalInspiration}
-        deleteCallback={onShowDeleteDialog}
-      />
+      <AllInspirationsTable deleteDialog={onShowDeleteDialog} viewProject={viewProject} />
     </Protected>
   )
 }
@@ -93,14 +101,14 @@ export const PresentationGallery: React.FC<{
   inEditorCallback?: Function
   deleteCallback: Function
 }> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback }) => {
-  const [firstRow, setFirstRow] = useState<GalleryItemType[]>([])
+  const [firstRow, setFirstRow] = useState<InspirationTableItemType[]>([])
 
   useEffect(() => {
     const getInspirations = async () => {
       const q = query(
         collection(
           getDB(),
-          FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION
+          FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
         )
       )
       const querySnapshot = await getDocs(q)
@@ -163,5 +171,5 @@ export const PresentationGallery: React.FC<{
   )
 }
 
-all_inspirations.auth = true
-export default all_inspirations
+AllInspirationsPage.auth = true
+export default AllInspirationsPage

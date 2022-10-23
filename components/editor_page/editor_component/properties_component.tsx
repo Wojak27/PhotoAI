@@ -1,4 +1,4 @@
-import { useState, FC } from 'react'
+import { useState, FC, useEffect } from 'react'
 
 
 // Local imports
@@ -11,6 +11,8 @@ import {
   API_Editor_GetInspirationThumbnail_FromID,
   API_Editor_CurrentEditorState_To_Database,
   API_Editor_CreateFinalInspiration_FromID,
+  API_Editor_CloneFinalInspiration,
+  API_Editor_GetInspirationProjectFromID,
 } from '@redux/api_endpoints/editor.api.endpoint'
 import {
   CanvasUnits,
@@ -49,7 +51,7 @@ import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
+import { addInspirationProject_ToLocalArray, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
 
 const PropertiesComponent: FC<{}> = () => {
@@ -177,6 +179,21 @@ const AdaptivePropertiesComponent: React.FC<{
 
   const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
+  const onCloneClicked = async () => {
+    const url = await API_Editor_CloneFinalInspiration(editorState.ACTIVE_EDITOR_STATE?.inspirationID || "")
+    if (url) {
+      const editorSettings = await API_Editor_GetInspirationProjectFromID(url)
+      if (editorSettings) {
+        addInspirationProject_ToLocalArray(editorSettings)
+        Router.push(ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + url)
+      }
+    }
+  }
+
+  if (editorState.ACTIVE_EDITOR_STATE?.isFinal) {
+    return <FinalInspirationProperties onCloneClicked={() => onCloneClicked()} inspirationSettings={editorState.ACTIVE_EDITOR_STATE} />
+  }
+
   console.log(canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth)
 
   return (
@@ -239,6 +256,51 @@ const AdaptivePropertiesComponent: React.FC<{
   )
 }
 
+const FinalInspirationProperties: FC<{ onCloneClicked: () => void, inspirationSettings: DB_ProjectStateType }> = ({ onCloneClicked, inspirationSettings }) => {
+  return (
+    <div style={{
+      width: "500px",
+      maxWidth: "100%",
+      height: "100%",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      margin: "20px",
+      padding: "20px",
+      backgroundColor: "lightcyan"
+
+    }}>
+      <h2>
+        {
+          inspirationSettings.inspirationName
+        }
+      </h2>
+      <br />
+      <span>
+        <b>InspirationID:</b>
+        <br />
+        <span>{inspirationSettings.inspirationID}</span>
+      </span>
+      <br />
+      <span>
+        <b>Files in:</b>
+        <br />
+        <span>{inspirationSettings.origStorageID}</span>
+      </span>
+      <br />
+      <span>
+        This is a final inspiration which means it cannot be edited, however you can clone it and start a new project
+      </span>
+      <br />
+      <Button
+        onClick={onCloneClicked}
+      >
+        CREATE NEW PROJECT
+      </Button>
+    </div>
+  )
+}
+
 const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useAppDispatch()
   const mode = useAppSelector(state => state.editor.pageState.mode)
@@ -275,45 +337,43 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   }
 
+  const activeEditorState: DB_ProjectStateType | null = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const thumbnailURL = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE?.thumbnail
   )
 
-  const onSave = () => {
-    dispatch({
-      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-      payload: { saved: true },
-    })
-    API_Editor_CreateFinalInspiration_FromID()
-    router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-  }
-  const onSaveAndClose = () => {
-    dispatch({
-      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-      payload: { saved: true },
-    })
-    API_Editor_CreateFinalInspiration_FromID()
-    router.push(ADMIN_PATHS.ALL_INSPIRATIONS)
-  }
+  const [errors, setErrors] = useState<{
+    inspirationName: boolean
+  }>({
+    inspirationName: false
+  })
 
-  const onSaveAndClone = async () => {
-    dispatch({
-      type: ACTIONS_EDITOR.SET_PROJECT_SAVED,
-      payload: { saved: true },
-    })
-    API_Editor_CreateFinalInspiration_FromID()
-    let formData: FormData | undefined = new FormData()
-    formData.append("fromFinalInspiration", "true")
-    const new_inspiration: {
-      data: {
-        clonedProjectID: {
-          inspirationID: string
-        }
+  var timeoutHandle: any
 
-      }
-    } = await axios_.post(ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID + "/" + projectID, formData)
-    if (new_inspiration.data) {
-      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/inspiration_creator?projectID=" + new_inspiration.data.clonedProjectID.inspirationID)
+  const [textValue, setTextValue] = useState<string>(activeEditorState?.inspirationName || "")
+  const onInspirationNameChange = (e: any) => {
+    console.log("Set ")
+    setTextValue(e.target.value)
+    clearTimeout(timeoutHandle);
+
+    timeoutHandle = window.setTimeout(() => {
+      console.log("Timooiuadsgndsoi")
+      dispatch({ type: ACTIONS_EDITOR.UPDATE_INSPIRATION_NAME, payload: textValue })
+    }, 2000)
+
+  }
+  const onSaveNewFinalInspirationClicked = async () => {
+
+    if (!activeEditorState?.inspirationName || activeEditorState.inspirationName === "") {
+      setErrors(p => ({ ...p, inpirationName: true }))
+      toaster.error("No inspiration name set")
+      return
+    }
+    setErrors(p => ({ ...p, inspirationName: false }))
+
+    const inspirationURL = await API_Editor_CreateFinalInspiration_FromID(textValue)
+    if (inspirationURL) {
+      router.push(ROUTER_PATH.CREATE_INSPIRATION + "/e?projectID=" + inspirationURL)
     }
   }
 
@@ -323,12 +383,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? onShowInspirationPreviewModal
         : undefined,
-    createInspiration:
-      mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? API_Editor_CreateFinalInspiration_FromID
-        : undefined,
   }
-  const activeEditorState: DB_ProjectStateType | null = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const originalImage = activeEditorState?.style?.options.none?.value
 
   const [showInspirationModal, setShowInspirationModal] = useState<boolean>(false);
@@ -362,14 +417,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
           () => setShowInspirationModal(false)
         }
         footer={<span className='flex-row justify-end'>
-          <Button type="primary" onClick={onSave}>
-            Save and exit
-          </Button>
-          <Button type="primary" onClick={onSaveAndClose}>
-            Save and continue
-          </Button>
-          <Button type="primary" onClick={onSaveAndClone}>
-            Save and clone
+          <Button type="primary" onClick={onSaveNewFinalInspirationClicked}>
+            Save new Inspiration
           </Button>
         </span>}
       >
@@ -463,7 +512,10 @@ const ListFooter: React.FC<{}> = ({ }) => {
             </div>
           </div>
           <span>Inspiration Name:</span>
-          <EditText value={activeEditorState?.inspirationName || "No inspiration name set"} onChange={(e: any) => dispatch({ type: ACTIONS_EDITOR.UPDATE_INSPIRATION_NAME, payload: e.target.value })} style={{ border: "1px solid black" }} />
+          <EditText value={textValue} placeholder={"No inspiration name set"} onChange={(e: any) => onInspirationNameChange(e)} style={{ border: "1px solid black" }} />
+          {errors.inspirationName &&
+            <span className='error-span'>Inspiration name is not set</span>
+          }
         </div>
       </Modal>
     </>
