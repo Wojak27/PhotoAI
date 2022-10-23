@@ -49,6 +49,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     // What happens if user drag and drops an image
     // Goes to inputChange
     if (e.dataTransfer) {
+      e.stopPropagation()
+      e.preventDefault()
       inputChange(e.dataTransfer.files[0])
     } else {
       inputChange(e[0])
@@ -57,6 +59,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const onInputChange = (e: any) => {
     console.log("On input change: ", e)
+    e.stopPropagation()
+    e.preventDefault()
     // What happens if user inputs an image through the input
     // Goes to inputChange
     // inputChange(URL.createObjectURL(e.target.files[0]));

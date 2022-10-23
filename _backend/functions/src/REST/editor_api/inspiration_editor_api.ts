@@ -4,7 +4,6 @@ import {
     USER_FILES_BUCKET_NAME,
 } from '../../constants/routes_firestore'
 import {
-    EDITOR_FUNCTION_UpdateFinalInspiration,
     EDITOR_FUNCTION_SaveEditorProject,
     getProjectFromID,
     EDITOR_CreateProject_From_Image_And_State,

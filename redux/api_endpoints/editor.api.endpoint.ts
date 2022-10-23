@@ -18,7 +18,7 @@ import {
 } from '_backend/functions/src/constants/types'
 
 import store from '@redux/store'
-import { addInspirationProject_ToLocalArray, addUserImageProject_ToLocalArray, notifyProcessingError, onSet_Current_Local_EditorState, setIsCanvasLoading, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
+import { addInspirationProject_ToLocalArray, addUserImageProject_ToLocalArray, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 import { RootReducerType } from '@redux/reducers/RootReducer';
 import axios_ from '@functions/axios'
@@ -176,130 +176,6 @@ export const API_Editor_GetInspirationProjectFromID = async (projectID: string):
     console.log("Could not get project from id:", e)
     return null
   }
-}
-
-/**
- * DEPRECATED
- * @param key 
- * @param modelName 
- * @param recompute 
- * @returns 
- */
-export const API_COMPUTATE_CreateStyleFromImage = async (
-  key: string,
-  modelName: string,
-  recompute?: boolean
-): Promise<any> => {
-  const promise = new Promise((resolve: any, reject: any) => {
-    const getState: Function = store.getState
-    const dispatch = store.dispatch
-    const editorState = getState().editor.editorState
-    const pageState: EditorPageStateType = getState().editor.pageState
-    const mode = getState().editor.pageState.mode
-    if (!modelName) throw new Error('Model name is not defined')
-    if (!key) throw new Error('Key is not defined')
-    if (key === 'style' && modelName === 'none') {
-      dispatch({
-        type: ACTIONS_EDITOR.SET_IMAGE_FILE,
-        payload: editorState.originalImageFile,
-      })
-      return resolve()
-    }
-    if (modelName === 'none') {
-      return resolve()
-    }
-    if (
-      editorState.FIREBASE_STATE[key]?.options[modelName]?.value &&
-      editorState.FIREBASE_STATE[key]?.options[modelName]?.value !== '' &&
-      !recompute
-    ) {
-      return resolve(editorState.FIREBASE_STATE[key]?.options[modelName])
-    }
-
-    // Send a request to process the image
-    if (
-      !editorState.originalImageFile &&
-      pageState.mode !== EDITOR_MODES.INSPIRATION_TEMPLATE
-    )
-      throw new Error('Image is not defined')
-
-    const formData = new FormData()
-    formData.append(
-      'image',
-      editorState.originalImageFile!,
-      editorState.originalImageFile!.name
-    )
-    formData.append('projectID', editorState.projectID)
-    let params: any = {}
-    if (key === 'background') {
-      params = {
-        segmentation: modelName,
-      }
-    } else if (key === 'style') {
-      params = {
-        style: modelName,
-      }
-    }
-    params['mode'] = mode
-    formData.append('params', JSON.stringify(params))
-    let response: any = null
-    const source: any = axios_.CancelToken.source()
-
-    setTimeout(() => {
-      if (response === null) {
-        source.cancel()
-      }
-    }, 300 * 1000) // connection timeout here in ms (5 seconds)
-
-    response = axios_
-      .post(BACKEND_PATH.COMPUTATIONAL_BACKEND, formData, {
-        cancelToken: source.token,
-        timeout: 300 * 1000,
-      })
-      .then(async (response: any) => {
-        await loadImage(response.data.resurl)
-        onSet_Current_Local_EditorState(key, {
-          option1: modelName,
-          data: response.data.resurl as string,
-          value: true,
-        })
-        if (response.data.svgurl) {
-          onSet_Current_Local_EditorState('background', {
-            option1: 'svgurl',
-            data: response.data.svgurl as string,
-            value: true,
-          })
-        }
-
-        if (key === 'style') {
-          dispatch({
-            type: ACTIONS_EDITOR.SET_IMAGE_FILE,
-            payload: response.data.resurl as string,
-          })
-        }
-        dispatch({
-          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
-          payload: {
-            key: modelName,
-            value: true,
-          },
-        })
-        resolve()
-      })
-      .catch((e: any) => {
-        notifyProcessingError()
-        setIsCanvasLoading(false)
-        dispatch({
-          type: ACTIONS_EDITOR.UPDATE_PROMISE_STATE,
-          payload: {
-            key: modelName,
-            value: false,
-          },
-        })
-        return reject('Something went wrong')
-      })
-  })
-  return promise
 }
 
 export const API_Editor_GetInspirationThumbnail_FromID = async (

@@ -10,7 +10,7 @@ import styles from '@styles/Editor.module.scss'
 import { FC } from 'react'
 import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
-import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState, setIsCanvasLoading } from '@redux/helper_functions/editor.helper';
+import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
 
@@ -183,7 +183,6 @@ const ForegroundMenu: FC<{}> = () => {
               if (child[0] === 'color') {
                 return
               }
-              const inactive = !child[1].value
               return (
                 <ImageHolder
                   imageUrl={child[1].value ? child[1].value : child[1].image}
@@ -194,14 +193,6 @@ const ForegroundMenu: FC<{}> = () => {
                       label: "Clicked on style: " + key + " " + child[0],
                       title: key + " " + child[0]
                     });
-                    if (inactive) {
-                      setIsCanvasLoading(child[0] !== 'none' && !child[1].value)
-                      onSet_Current_Local_EditorState(key, {
-                        data: child[0],
-                        selected: true,
-                      })
-                      return
-                    }
                     onSelectionBoxClicked(key, child[0])
                   }}
                   key={`${indexc}`}

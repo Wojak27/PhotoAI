@@ -50,7 +50,7 @@ const columns: ColumnsType<InspirationTableItemType> = [
                 justifyContent: "flex-end",
             }}>
                 <Button type='danger' onClick={() => record.viewProject(record.inspirationID)}>View inspiration</Button>,
-                <Button onClick={() => { }}>Duplicate and start new project</Button>,
+                {/* <Button onClick={() => { }}>Duplicate and start new project</Button>, */}
                 <Button onClick={() => record.deleteCallback(record.inspirationID)} type="danger-light">Delete</Button>,
             </div>
     },

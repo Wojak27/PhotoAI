@@ -14,11 +14,11 @@ export default function useCanvasUniformSize(
   const { width, height } = thumbSize ? { width: thumbSize, height: thumbSize } : useWindowSize()
   const editorContainerPadding = 0.05
   const headerHeight = parseInt(styles.headerHeight.replace('px', ''))
-  const CURRENT_CANVAS_SETTINGS = (firebaseSettings || editorState?.ACTIVE_EDITOR_STATE) 
+  const CURRENT_CANVAS_SETTINGS = (firebaseSettings || editorState?.ACTIVE_EDITOR_STATE)
   let canvasAspectRatio =
     CURRENT_CANVAS_SETTINGS?.dropdown?.options[
       CURRENT_CANVAS_SETTINGS?.dropdown?.selected
-    ].value as number 
+    ].value as number
   let origWidth =
     CURRENT_CANVAS_SETTINGS?.dropdown?.options[
       CURRENT_CANVAS_SETTINGS?.dropdown?.selected
@@ -128,7 +128,7 @@ export default function useCanvasUniformSize(
   const ratio = width / canvasWidth
   const diff = 1 - ratio
 
-  if (canvasWidth >= width || diff > -0.2) {
+  if (!firebaseSettings && (canvasWidth >= width || diff > -0.2)) {
     canvasWidth = ratio * canvasWidth * 0.8
     canvasHeight = ratio * canvasHeight * 0.8
   }

@@ -11,7 +11,7 @@ import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { ArtCloudArrowDownIcon } from '@artsifai/artsifai_icons'
-import { onHandleImageDrop, setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
+import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_ProjectStateType } from '@backend_types'
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -89,28 +89,6 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
-
-  const dispatch = useAppDispatch()
-
-  useEffect(() => {
-    if (editorState.ACTIVE_EDITOR_STATE?.style?.options[editorState.ACTIVE_EDITOR_STATE.style.selected]?.value === ""
-      || (editorState.ACTIVE_EDITOR_STATE?.background?.options.deeplab.active === true &&
-        editorState.ACTIVE_EDITOR_STATE.background?.options.deeplab.value === "")
-
-
-    ) {
-      dispatch({
-        type: ACTIONS_EDITOR.SET_IS_LOADING,
-        payload: true
-      })
-    } else {
-      dispatch({
-        type: ACTIONS_EDITOR.SET_IS_LOADING,
-        payload: false
-      })
-    }
-  }, [editorState.ACTIVE_EDITOR_STATE])
-
 
   return (
     <div

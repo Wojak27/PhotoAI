@@ -87,7 +87,6 @@ const renderScreenshotFromID = async (
   editorSettingID: string,
   isInspiration: boolean = false,
   aspectRatio: number = 1,
-  isFinalInspiration?: boolean
 ): Promise<string | null> => {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create screenshot");

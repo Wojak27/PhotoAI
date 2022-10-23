@@ -15,8 +15,8 @@ class HelperFunctions:
 
     def upload_file_to_firestorage(self, filename, bucket,projectID, app, mode, crypto_name=None):
         app.logger.info("Uploading file to firestorage")
-        path = userProjects if mode=="bg" else adminInspirations
-        app.logger.info("Mode: {} path: {}".format(mode,path))
+        path = userProjects if (projectID.split("_")[1].find("bg") != -1) else adminInspirations
+        app.logger.info("Mode: {} path: {} split:{}".format(mode,path, projectID.split("_")[1]))
         if crypto_name is not None:
             blob = bucket.blob(path + "/" + projectID + "/"+ crypto_name)
         else:

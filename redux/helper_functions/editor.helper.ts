@@ -471,7 +471,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
 export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean) => {
 
     // Just get the image and the editor stat
-    setIsCanvasLoading(true)
+    // setIsCanvasLoading(true)
     console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
@@ -590,9 +590,8 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
     const getState: Function = store.getState
     // make a request to the backend to get the model inference
     const editorState = getState().editor.editorState
-    setIsCanvasLoading(true)
+    // setIsCanvasLoading(true)
     onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
-    recalculateProjectPrice()
 }
 
 export const onRequiredChanged = async (

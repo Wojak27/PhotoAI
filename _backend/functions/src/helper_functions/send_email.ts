@@ -44,7 +44,6 @@ export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Respo
                 projectID,
                 false,
                 aspectRatio,
-                false
             );
             thumbnail = response.resurl
         }

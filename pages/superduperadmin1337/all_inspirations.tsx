@@ -116,14 +116,16 @@ export const PresentationGallery: React.FC<{
       querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
         const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
-        setFirstRow((p: any) => [
-          ...p,
-          {
-            src: data.thumbnail,
-            buttonText: 'Mybutton',
-            data: { ...data, inspirationID: doc.id },
-          },
-        ])
+        if (data.isFinal) {
+          setFirstRow((p: any) => [
+            ...p,
+            {
+              src: data.thumbnail,
+              buttonText: 'Mybutton',
+              data: { ...data, inspirationID: doc.id },
+            },
+          ])
+        }
       })
     }
     getInspirations()

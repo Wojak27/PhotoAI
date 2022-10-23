@@ -64,7 +64,7 @@ const GalleryItemComponent: FC<{
                 maxWidth: `auto`,
               }}
               placeholder={'https://via.placeholder.com/350x150'}
-              onLoad={() => setIsCanvasLoading(false)}
+              // onLoad={() => setIsCanvasLoading(false)}
               loading="lazy"
             />
           }

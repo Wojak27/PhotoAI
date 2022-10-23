@@ -42,11 +42,10 @@ import { Modal } from 'antd'
 import { Button } from '@components/artsifai_design/buttons'
 import { ADMIN_PATHS } from '@constants/admin'
 import { Spinner } from 'react-bootstrap'
-import axios_ from '@functions/axios'
-import { ADMIN_BACKEND_PATHS, BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
+import { ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
-import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartReduxStateType, RESPONSE_TYPE_PROJECT_ADDED } from '_backend/functions/src/constants/types'
+import { PriceType, DB_ProjectStateType, LocalizationReducerType, CartReduxStateType } from '_backend/functions/src/constants/types'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
@@ -176,6 +175,7 @@ const AdaptivePropertiesComponent: React.FC<{
   )
 
   const editorState = useAppSelector(state => state.editor.editorState)
+  const pageState = useAppSelector(state => state.editor.pageState)
 
   const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
@@ -190,7 +190,7 @@ const AdaptivePropertiesComponent: React.FC<{
     }
   }
 
-  if (editorState.ACTIVE_EDITOR_STATE?.isFinal) {
+  if (editorState.ACTIVE_EDITOR_STATE?.isFinal && pageState.mode === EDITOR_MODES.INSPIRATION_CREATOR) {
     return <FinalInspirationProperties onCloneClicked={() => onCloneClicked()} inspirationSettings={editorState.ACTIVE_EDITOR_STATE} />
   }
 

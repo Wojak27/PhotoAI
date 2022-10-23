@@ -159,14 +159,6 @@ export default function EditorPage({
     dispatch({ type: ACTIONS_EDITOR.SET_IS_DESKTOP, payload: isDesktop })
   }, [isDesktop])
 
-  useEffect(() => {
-    document.addEventListener('keydown', escFunction, false)
-    setIsCanvasLoading(true)
-
-    return () => {
-      document.removeEventListener('keydown', escFunction, false)
-    }
-  }, [])
   const { imageContainerRef, canvasRef } = useRefs()
   useEffect(() => {
     // Remove on drag listener
@@ -195,16 +187,17 @@ export default function EditorPage({
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
-          firebaseForeground.options[firebaseForeground.selected].value?.length || 0 >
+          (firebaseForeground.options[firebaseForeground.selected].value?.length || 0) >
           0)) &&
       ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)
     ) {
       setIsCanvasLoading(false)
+    } else {
+      setIsCanvasLoading(true)
     }
   }, [
-    firebaseForeground?.selected,
-    firebaseBackground?.options?.deeplab?.value,
+    firebaseForeground,
   ])
 
   return (
