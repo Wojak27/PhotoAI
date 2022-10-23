@@ -452,7 +452,6 @@ export const addInspirationProject_ToLocalArray = (newProjectState: DB_ProjectSt
 export const isCanvasLoading = (store.getState() as RootReducerType).editor.pageState.isLoading
 export const setIsCanvasLoading = (isLoading: boolean) => {
     const dispatch = store.dispatch
-    if (isLoading === isCanvasLoading) return;
     dispatch({ type: ACTIONS_EDITOR.SET_IS_LOADING, payload: isLoading })
 }
 
@@ -594,7 +593,6 @@ export const onSelectionBoxClicked = async (key: any, indexc: any) => {
     setIsCanvasLoading(true)
     onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
     recalculateProjectPrice()
-    setIsCanvasLoading(false)
 }
 
 export const onRequiredChanged = async (

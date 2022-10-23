@@ -74,32 +74,32 @@ const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string) => 
     const [fixedTop, setFixedTop] = useState(false);
     const [tableData, setTableData] = useState<InspirationTableItemType[]>([])
 
-    useEffect(() => {
-        const getInspirations = async () => {
-            const q = query(
-                collection(
-                    getDB(),
-                    FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-                )
+    const getInspirations = async () => {
+        const q = query(
+            collection(
+                getDB(),
+                FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
             )
-            const querySnapshot = await getDocs(q)
-            querySnapshot.forEach((doc) => {
-                // doc.data() is never undefined for query doc snapshots
-                const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
-                setTableData((p: any) => [
-                    ...p,
-                    {
-                        thumbnail: data.thumbnail,
-                        inspirationID: data.inspirationID,
-                        inspirationName: data.inspirationName,
-                        isFinal: data.isFinal,
-                        price: data.price,
-                        deleteCallback: deleteDialog,
-                        viewProject: viewProject
-                    },
-                ])
-            })
-        }
+        )
+        const querySnapshot = await getDocs(q)
+        querySnapshot.forEach((doc) => {
+            // doc.data() is never undefined for query doc snapshots
+            const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
+            setTableData((p: any) => [
+                ...p,
+                {
+                    thumbnail: data.thumbnail,
+                    inspirationID: data.inspirationID,
+                    inspirationName: data.inspirationName,
+                    isFinal: data.isFinal,
+                    price: data.price,
+                    deleteCallback: deleteDialog,
+                    viewProject: viewProject
+                },
+            ])
+        })
+    }
+    useEffect(() => {
         getInspirations()
     }, [])
 

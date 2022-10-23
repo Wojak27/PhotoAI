@@ -62,19 +62,14 @@ export class DatabaseHandler {
     documentName: string,
     db: Firestore
   ) => {
-    const promise = new Promise((resolve, reject) => {
-      console.log(`Delete document ${documentName} from collection ${collection}`);
-      db.collection(collection).doc(documentName)
-        .delete()
-        .then(() => {
-          resolve({ status: 200 });
-        })
-        .catch((error: any) => {
-          console.log("Error deleting email:", error)
-          reject({ status: 500, error: error });
-        });
-    });
-    return promise;
+    console.log(`Delete document ${documentName} from collection ${collection}`);
+    try {
+      await db.collection(collection).doc(documentName).delete()
+      return { status: 200 };
+    } catch (e: any) {
+      console.log("Error deleting email:", e)
+      return { status: 500, error: e };
+    }
   };
 
 

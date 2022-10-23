@@ -327,6 +327,21 @@ def perform_inference():
     else:
         return "Something went wrong", 500
 
+def delete_collection(coll_ref, batch_size):
+    docs = coll_ref.list_documents(page_size=batch_size)
+    deleted = 0
+
+    for doc in docs:
+        print(f'Deleting doc {doc.id} => {doc.get().to_dict()}')
+        doc.delete()
+        deleted = deleted + 1
+
+    if deleted >= batch_size:
+        return delete_collection(coll_ref, batch_size)
+
+# city_ref = db.collection(u'user_tables/editorSettings/userProjects')
+# delete_collection(city_ref,200)
+
 if __name__=="__main__":
     port = int(os.environ.get('PORT', 5000))
     app.run(debug=is_debug, host='0.0.0.0', port=port)

@@ -129,25 +129,23 @@ export const API_Editor_CreateFinalInspiration_FromID = async (req: Request, res
         let projectState = await getProjectFromID({ projectID: originalProjectID, isUserProject: false })
         if (!projectState) return res.status(500).send({ error: `Project ${originalProjectID} does not exist` })
 
-        // Create a new projectID
-        const newProjectID = createInspirationProjectID()
         projectState = {
             ...projectState,
             isFinal: true,
             inspirationName: inspirationName,
-            inspirationID: newProjectID,
+            inspirationID: originalProjectID,
             params: {
                 shouldCompute: false
             }
         }
         const db = admin.firestore()
-        let success = await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION, newProjectID, projectState, db)
+        let success = await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION, originalProjectID, projectState, db)
         if (success) {
             // Add the storage relation to the relation table and return the id
             const originalProjectStorageID = projectState.origStorageID
-            const statusRelation = await StorageRelationHandler.addNewDependency(originalProjectStorageID, newProjectID, true)
+            const statusRelation = await StorageRelationHandler.addNewDependency(originalProjectStorageID, originalProjectID, true)
             if (statusRelation) {
-                return res.status(200).send(newProjectID)
+                return res.status(200).send(originalProjectStorageID)
             }
             return res.status(500).send({ error: "Something went wrong creaing storage relation" })
         }
@@ -226,23 +224,17 @@ export const API_UpdateInspirationObject_In_Firebase = async (
  * @param res 
  * @returns 
  */
-export const API_DeleteFinalInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_DeleteInspiration_FromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const projectID = req.params.projectID
     console.log('Params:', req.params)
     console.log('Delete project')
     const db: Firestore = admin.firestore()
-    const form = new formidable.IncomingForm()
-    return form.parse(req, async (err: any, fields: any, files: any) => {
-        console.log('ProjectId:', projectID)
-        if (err || !projectID) {
-            return res.status(500).send(err)
-        }
-        return DELETE_FUNCTION_ProjectFromID({ projectID: projectID, db: db, isFinal: true })
-            .then(() => {
-                return res.status(200).send('Project deleted')
-            })
-            .catch((error: any) => res.status(500).send(error))
-    })
+
+    return DELETE_FUNCTION_ProjectFromID({ projectID: projectID, db: db })
+        .then(() => {
+            return res.status(200).send('Project deleted')
+        })
+        .catch((error: any) => res.status(500).send(error))
 }
 
 export const API_CreateStyle_FromObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
@@ -358,19 +350,4 @@ export const API_Editor_CloneFinalInspiration = async (req: Request, res: Respon
     }
     return res.status(500).send({ error: "Could not clone inspiration" })
 
-}
-
-export const API_Editor_SaveEditedFinalInspirationObject_To_Firebase = async (
-    req: any,
-    res: any
-) => {
-    const projectID = req.params.projectID
-    const db: Firestore = admin.firestore()
-    // Save the edited final inspiration to the same table as the original one
-    // Delete the data from the original table
-    const form = new formidable.IncomingForm()
-    form.parse(req, async (err: any, fields: any, files: any) => {
-        await EDITOR_FUNCTION_UpdateFinalInspiration(projectID, fields, db)
-        res.status(200).send({ id: projectID })
-    })
 }

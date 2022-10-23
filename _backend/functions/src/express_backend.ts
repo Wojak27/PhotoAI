@@ -34,7 +34,7 @@ import {
 } from './REST/landing_page_api'
 import { RestAddTranslation } from './REST/translation_api'
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_CreateStyle_FromObject, API_DeleteFinalInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
+import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./REST/editor_api/styles_creation_api";
 
 // For cors
@@ -61,7 +61,7 @@ app.post(
 
 app.delete(
   `${ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION}/:projectID`,
-  API_DeleteFinalInspiration_FromID
+  API_DeleteInspiration_FromID
 )
 
 
@@ -147,7 +147,7 @@ app.post(
 // Delete project and its files given id
 app.delete(
   ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/:projectID',
-  API_DeleteFinalInspiration_FromID
+  API_DeleteInspiration_FromID
 )
 
 app.get(

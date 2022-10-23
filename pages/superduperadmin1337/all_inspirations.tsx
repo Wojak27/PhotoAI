@@ -9,7 +9,7 @@ import { ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
 import { collection, getDocs, query } from 'firebase/firestore'
 import { getDB } from '@lib/firebase/firebaseConfig'
-import { deleteFinalInspiration } from '@redux/reducers/admin/inspirations.slice'
+import { API_DeleteFinalInspiration_FromID } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { DB_ProjectStateType } from '@backend_types'
@@ -37,8 +37,9 @@ function AllInspirationsPage() {
           type="primary"
           onClick={() => {
             modalHooks.onHideModal()
-            deleteFinalInspiration(projectID)
-            router.reload()
+            API_DeleteFinalInspiration_FromID(projectID).then(() => {
+              router.reload()
+            })
           }}
         >
           Yes

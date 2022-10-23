@@ -190,9 +190,9 @@ export const saveStyleName = async (styleId: string, styleName: string) => {
   return promise
 }
 
-export const deleteFinalInspiration = async (finalInspirationId: string) => {
+export const API_DeleteFinalInspiration_FromID = async (finalInspirationId: string) => {
   const promise = new Promise(async (resolve, reject) => {
-    await axios_.delete(ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId).then(() => {
+    return axios_.delete(ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION + '/' + finalInspirationId).then(() => {
       resolve("Final inspiration deleted")
     })
       .catch((error: any) => {

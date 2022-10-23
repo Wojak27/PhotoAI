@@ -168,7 +168,10 @@ export const API_Editor_GetInspirationProjectFromID = async (projectID: string):
   try {
     const response = await axios_.get(ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT + "/" + projectID)
     const projectSettings = response.data as DB_ProjectStateType
-    return projectSettings
+    if (!projectSettings.isFinal) {
+      return projectSettings
+    }
+    return null
   } catch (e) {
     console.log("Could not get project from id:", e)
     return null

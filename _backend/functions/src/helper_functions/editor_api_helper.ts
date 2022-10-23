@@ -22,6 +22,7 @@ import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { createInspirationProjectID } from '../util/editor_util';
 import { DatabaseHandler } from '../misc/firebase_db';
+import { DocumentData } from 'firebase-admin/firestore';
 
 /**
  * Merges the Editor settings and returns the updated object
@@ -81,7 +82,6 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
           return DELETE_FUNCTION_ProjectFromID({
             projectID: doc.id,
             db: db,
-            isFinal: false
           }).then(() => {
             return "DELETED"
           })
@@ -479,14 +479,10 @@ export const getProjectFromID = async (
     : FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
 
   const db = admin.firestore()
-  const snapshot: DocumentSnapshot = await db.collection(url)
-    .doc(projectID)
-    .get()
-
-  if (!snapshot.exists) return null
+  const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID, db) as any
   // const t = snapshot.get("last_modified")
   const firebaseState: DB_ProjectStateType =
-    snapshot.data() as DB_ProjectStateType
+    snapshot as DB_ProjectStateType
 
   return firebaseState
 }

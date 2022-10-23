@@ -46,25 +46,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
             payload: await updatedProjects
           })
         }
-        if (inspirationArray.length > 0) {
-          const newProjects = new Promise<DB_ProjectStateType>(async (resolve: any, reject: any) => {
-            let newProjectsState: DB_ProjectStateType[] = []
-            for (let i = 0; i < inspirationArray.length; i++) {
-              const currID = inspirationArray[i].inspirationID
-              if (!currID) continue
-              const p = await API_Editor_GetInspirationProjectFromID(currID)
-              if (p) {
-                newProjectsState.push(p)
-              }
-            }
-            resolve(newProjectsState)
 
-          })
-          dispatch({
-            type: ACTIONS_EDITOR.SET_LOCAL_INSPIRATION_PROJECTS_ARRAY,
-            payload: await newProjects
-          })
-        }
 
       }
       fetchLocalProjects()

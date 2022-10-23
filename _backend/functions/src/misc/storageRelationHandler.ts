@@ -1,4 +1,4 @@
-import { FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
+import { FIREBASE_STORAGE, FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
 import admin from 'firebase-admin'
 import { DB_StorageRelationType } from "../constants/types";
 import { DatabaseHandler } from "./firebase_db";
@@ -42,7 +42,7 @@ export class StorageRelationHandler {
             let relationDocument: DB_StorageRelationType | null = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.STORAGE_PROJECT_RELATION, originProjectID, db)
             if (relationDocument) {
                 delete relationDocument[projectIDToRemove]
-                if (Object.keys(relationDocument).length > 0) {
+                if (!!Object.keys(relationDocument).length && Object.keys(relationDocument).length > 0) {
                     console.log(`Removed relation: ${projectIDToRemove} from ${originProjectID}`)
                     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.STORAGE_PROJECT_RELATION, originProjectID, relationDocument, db)
                     return true
@@ -51,8 +51,8 @@ export class StorageRelationHandler {
                 // No relations to the document, delete files
                 const isOriginalInspiration = originProjectID.includes("inspiration")
                 const urlPath = isOriginalInspiration
-                    ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-                    : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
+                    ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+                    : FIREBASE_STORAGE.USER_PROJECTS
 
                 const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
                 const destination = urlPath + "/" + originProjectID
