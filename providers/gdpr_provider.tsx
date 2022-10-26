@@ -4,7 +4,7 @@ import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { MaxWidth1000px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { MaxWidth1200px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { ArtOutlineCheckCircle } from '@components/artsifai_design/artsifai_icons'
 import { ACTIONS_GDPR } from '@redux/actions'
 import Div from '@components/layout'
@@ -87,7 +87,7 @@ const GDPRComponent: FC<{
         <div className={styles.gdprShadow} />
         <div className={styles.gdprShadow2} />
         <div className={`relative h-full grid place-items-center ${styles.gdprContentContainer}`}>
-          <MaxWidth1000px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer}`} >
+          <MaxWidth1200px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer}`} >
             <div className={`${styles.gdprHeader}`} >
               <div className={`${styles.gdprText}`} style={{ flex: "4", }}>
                 This site uses cookies to improve the user experience. By your continued use of this site you accept such use.
@@ -128,7 +128,7 @@ const GDPRComponent: FC<{
             </div>
 
 
-          </MaxWidth1000px>
+          </MaxWidth1200px>
         </div>
       </div >
     </Div> || <></>

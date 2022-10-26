@@ -2,15 +2,17 @@ import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
 import { FC } from 'react'
 import Image from 'next/image'
+import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import ReactCompareImage from 'react-compare-image'
+import { useParallax } from "react-scroll-parallax"
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
 import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import {
-  MaxWidth1000px,
+  MaxWidth1200px,
   MaxWidth1500px,
 } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
@@ -27,6 +29,9 @@ import {
 import Div from '@components/layout'
 import { GalleryRow } from '@components/artsifai_design/gallery_components'
 import {
+  ArtAngleLeftIcon,
+  ArtAngleRightIcon,
+  ArtArrorBackIcon,
   ArtGlobeIcon,
   ArtPlantIcon,
   ArtTruckIcon,
@@ -54,12 +59,13 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
+          maxWidth: "1700px",
         }}
       >
         {/* <Button type='primary' onClick={() => {
           axios.get(BACKEND_PATH.SEND_TEST_EMAIL)
         }}>Send mail</Button> */}
-        <MaxWidth1000px backgroundImage={true}>
+        {/* <MaxWidth1000px backgroundImage={true}>
           <Midsection />
         </MaxWidth1000px>
         <MaxWidth1000px color={'#E5E5E5'}>
@@ -70,129 +76,51 @@ const Creation: NextPage<LandingPageProps> = (props) => {
             backgroundColor={'blue'}
             color={'#000'}
           />
-        </MaxWidth1000px>
-        <MaxWidth1000px>
+        </MaxWidth1000px> */}
+        <Header />
+        <MaxWidth1200px classNameBackground='bg-white' >
           <PresentationGallery {...props} />
-        </MaxWidth1000px>
-        <MaxWidth1000px>
+        </MaxWidth1200px>
+        <MaxWidth1200px>
           <MissionTexts />
-        </MaxWidth1000px>
+        </MaxWidth1200px>
       </main>
     </div>
   )
 }
 
-const Midsection: React.FC<{}> = () => {
-  const router = useRouter()
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-
+const Header: React.FC<{}> = () => {
+  const parallax = useParallax({
+    speed: -50,
+  });
   return (
-    <div
-      style={{
-        height: '100%',
-        width: '100%',
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        alignContent: 'center',
-        justifyContent: 'center',
-      }}
-      className={styles.headerContainer}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          top: 'auto',
-          bottom: isDesktop ? '0px' : '-50px',
-          zIndex: '10',
-          width: '100vw',
-          height: '280px',
-          WebkitAlignContent: 'center',
-          WebkitJustifyContent: 'center',
-          placeItems: 'center',
-          left: '50%',
-          transform: 'translateX(-50%)',
-        }}
-        className={styles.headerContainerItem}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'start',
-            fontSize: '30px',
-            alignItems: 'center',
-            height: '70%',
-            gap: '30px',
-            backgroundColor: 'rgba(255,255,255,0.7)',
-            padding: '20px',
-            backdropFilter: 'blur(5px)',
-            zIndex: '10',
-            // borderRadius: '7px',
-            // filter: "blur(4px)"
-            // border: "10px solid rgba(100,0,0,1)",
-          }}
-        >
-          <span className={styles.boxText}>Your photos, your art</span>
-          <Button
-            type="primary"
-            onClick={() => router.push(ROUTER_PATH.GALLERY)}
-            id={'explore-inspirations-btn'}
-          >
-            Explore Inspirations
-          </Button>
-        </div>
-        {/* {!isDesktop && (
-          <Button
-            type="primary"
-            onClick={() => router.push(ROUTER_PATH.GALLERY)}
-            round={true}
-            borderRadius={isDesktop ? 7 : undefined}
-          >
-            Create your own art
-          </Button>
-        )} */}
+    <span style={{ zIndex: "-1", height: "100vh", width: "100%", }}>
+      {/** @ts-ignore */}
+      <div ref={parallax.ref} style={{ zIndex: "-1", height: "100vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
       </div>
-      <div
-        style={{
-          color: 'white',
-          paddingTop: '0px',
-          overflow: 'hidden',
-        }}
-        className={styles.headerContainerItem}
-      >
-        <SliderElementContainer
-          imageURL={
-            isDesktop ? '/proper_background.png' : '/landing_mobile.jpg'
-          }
-        />
+      <div style={{
+        background: "white",
+        padding: 20,
+        position: "absolute",
+        top: "80%",
+        left: "50%",
+        transform: "translate(-50%,-30%)",
+        display: "grid",
+        placeItems: "center",
+        paddingRight: "50px",
+        paddingLeft: "50px",
+        borderRadius: "30px"
+      }}>
+        <span style={{ fontSize: "25px" }}>
+          Find your inspirations!
+        </span>
+        <br />
+        <u>Shop now</u>
       </div>
-    </div>
+    </span>
   )
 }
 
-const TextSection: React.FC<{
-  text: string
-  backgroundColor?: string
-  color?: string
-}> = ({ text, backgroundColor, color }) => {
-  const router = useRouter()
-  return (
-    <div
-      className={styles.textSection}
-      style={{
-        // backgroundColor: backgroundColor ? backgroundColor : 'brown',
-        color: color ? color : 'white',
-        fontSize: '50px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '100px',
-      }}
-    >
-      <div className={styles.sectionText}>{text}</div>
-    </div>
-  )
-}
 
 export const PresentationGallery: React.FC<{
   firstRow: any
@@ -213,51 +141,41 @@ export const PresentationGallery: React.FC<{
   return (
     <div
       className={styles.galleryContainer}
-      style={{ paddingRight: '2vw', paddingLeft: '2wv' }}
+      style={{ paddingRight: '2vw', paddingLeft: '2wv', marginBottom: "50px" }}
     >
       <div
         style={{
-          paddingTop: '200px',
-          textAlign: 'left',
+          paddingTop: '50px',
+          textAlign: 'center',
           width: '100%',
+          display: "grid",
+          placeItems: "center"
         }}
         className={styles.headerGallery}
       >
         <h3>Featured customisable art</h3>
       </div>
-
-      <GalleryRow
-        items={firstRow}
-        editFinalInspirationCallback={editFinalInspiration}
-      />
-      <GalleryRow
-        items={secondRow}
-        editFinalInspirationCallback={editFinalInspiration}
-      />
-      {/* {
-            isDesktop &&
-            <div className={`col-xs-4 col-md-3 ${styles.galleryColumn} `}>
-              {thirdRow.map((item: any, index: any) => {
-                item.name = artNames.pop()
-                return <GalleryItemComponent
-                maxSize={!isDesktop ? 200: 300}
-                item={item} key={index} inEditorCallback={editFinalInspiration}
-                  dataTestid="index_page_gallery_item"
-                />
-              })}
-            </div>}
-          {isDesktop && (
-            <div className={`col-xs-4 col-md-3 ${styles.galleryColumn} ${true && 'hidden-xs hidden-sm'}`}>
-              {fourthRow.map((item: any, index: any) => {
-                item.name = artNames.pop()
-                return <GalleryItemComponent
-                maxSize={!isDesktop ? 200: 300}
-                 item={item} key={index} inEditorCallback={editFinalInspiration}
-                  dataTestid="index_page_gallery_item"
-                />
-              })}
-            </div>
-          )} */}
+      <ScrollMenu
+        LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
+        RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
+        options={{
+          ratio: 0.9,
+          rootMargin: "5px",
+          threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
+        }}
+      >
+        {firstRow.map((item: any, index: number) => (
+          <div style={{ margin: "0 10px" }}>
+            <GalleryItemComponent
+              maxSize={!isDesktop ? 400 : 300}
+              item={item}
+              key={index}
+              inEditorCallback={editFinalInspiration}
+              dataTestid="index_page_gallery_item"
+            />
+          </div>
+        ))}
+      </ScrollMenu>
       <div
         style={{
           width: '100vw',
@@ -279,41 +197,6 @@ export const PresentationGallery: React.FC<{
           Go to Gallery
         </Button>
       </div>
-    </div>
-  )
-}
-
-const SliderElementContainer: React.FC<{ imageURL: string; text?: string }> = ({
-  imageURL,
-  text,
-}) => {
-  return (
-    <div style={{ position: 'relative' }}>
-      <span
-        style={{
-          position: 'absolute',
-          width: '50%',
-          height: '20vh',
-          minHeight: '200px',
-          zIndex: '3',
-          top: '0px',
-          textAlign: 'center',
-          display: 'grid',
-          placeContent: 'center',
-          fontSize: '2rem',
-          color: 'white',
-        }}
-      >
-        {text}
-      </span>
-      <Image
-        src={imageURL}
-        width={'100vw'}
-        height={'75vh'}
-        layout="responsive"
-        priority={true}
-        className={styles.slideImage}
-      ></Image>
     </div>
   )
 }

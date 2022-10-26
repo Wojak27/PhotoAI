@@ -24,6 +24,7 @@ import '@styles/fonts.scss'
 import { PersistGate } from 'redux-persist/integration/react'
 import GDPRProvider from '@providers/gdpr_provider'
 import { Provider } from 'react-redux'
+import { ParallaxProvider } from 'react-scroll-parallax'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
@@ -62,8 +63,10 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
                     </Auth>
                   ) : (
                     <PublicPageWrapper>
+                        <ParallaxProvider>
                       <GoogleAnalytics trackPageViews />
                       <Component {...pageProps} />
+                        </ParallaxProvider>
                     </PublicPageWrapper>
                   )}
                 </NextIntlProvider>

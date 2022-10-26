@@ -2,7 +2,7 @@ import { NextPage } from 'next'
 import styles from '@styles/Home.module.scss'
 
 // Local imports
-import { MaxWidth1000px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { MaxWidth1200px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import style from '@styles/About.module.scss'
@@ -15,7 +15,7 @@ const About: NextPage = () => {
   const router = useRouter()
   return (
     <div className={style.container}>
-      <MaxWidth1000px color='lightgrey'>
+      <MaxWidth1200px color='lightgrey'>
         <div style={{
           position: "relative"
         }}>
@@ -32,8 +32,8 @@ const About: NextPage = () => {
             color: "gray"
           }}>About us</h1>
         </div>
-      </MaxWidth1000px>
-      <MaxWidth1000px color={"grey"}>
+      </MaxWidth1200px>
+      <MaxWidth1200px color={"grey"}>
         <div className={style.gridHeader} style={{
           height: "200px",
         }}>
@@ -47,8 +47,8 @@ const About: NextPage = () => {
             Our mission is to bring joy and connect people through truly personal art
           </h3>
         </div>
-      </MaxWidth1000px>
-      <MaxWidth1000px >
+      </MaxWidth1200px>
+      <MaxWidth1200px >
         <div className={styles.missionContainer}>
           <div className={styles.missionItem} style={{
             backgroundColor: "white",
@@ -209,7 +209,7 @@ const About: NextPage = () => {
 
           </div>
         </div>
-      </MaxWidth1000px>
+      </MaxWidth1200px>
     </div>
   )
 }

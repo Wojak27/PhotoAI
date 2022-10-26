@@ -59,18 +59,14 @@ export default function Navbar() {
         borderBottom: '1px solid #e5e5e5',
       }}
     >
-      <klarna-placement
-        data-key="top-strip-promotion-auto-size"
-        data-locale="en-IE"
-        data-theme="dark"
-      ></klarna-placement>
       <div
         style={{
-          paddingLeft: router.pathname.includes('edit') ? '20px' : '0',
-          paddingRight: router.pathname.includes('edit') ? '20px' : '0',
-          maxWidth: router.pathname.includes('edit') ? '100%' : '1000px',
+          paddingLeft: '20px',
+          paddingRight: '20px',
+          maxWidth: '100%',
           margin: '0 auto',
           transition: 'all 0.2s ease-in-out 0s',
+          position: "sticky"
         }}
       >
         <div className={style.navbarContainer}>

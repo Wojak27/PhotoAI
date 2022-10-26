@@ -31,6 +31,7 @@ import {
   FaRegEdit,
   FaTimes,
   FaRegClone,
+  FaAngleLeft,
 } from 'react-icons/fa'
 import {
   MdTextFields,
@@ -55,6 +56,7 @@ export {
   BsBag as ArtBagIcon,
   BsBagCheck as ArtBagCheck,
   FaAngleRight as ArtAngleRightIcon,
+  FaAngleLeft as ArtAngleLeftIcon,
   FaAdjust as ArtAdjustIcon,
   FaPaintBrush as ArtPaintBrushIcon,
   FaBorderAll as ArtBorderIcon,
