@@ -81,7 +81,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         <MaxWidth1200px classNameBackground='bg-white' >
           <PresentationGallery {...props} />
         </MaxWidth1200px>
-        <MaxWidth1200px>
+        <MaxWidth1200px classNameBackground='bg-white'>
           <MissionTexts />
         </MaxWidth1200px>
       </main>
@@ -202,138 +202,58 @@ export const PresentationGallery: React.FC<{
 }
 
 const MissionTexts: FC<{}> = () => {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
   return (
-    <div className={styles.missionContainer}>
-      <div className={styles.missionItem}>
-        <img
-          src={'/pic1.png'}
-          object-fit="cover"
-          className={styles.gridImg}
-          alt="darter"
-        />
-      </div>
-      <Div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        <h2>Our Story</h2>
-        <br />
-        <br />
-        <span>
-          We love to turn photos of special moments into art – as gifts for
-          loved ones and to cherish them in our own home. We built Artsifai to
-          give everyone an easy tool to create truly personal wall art from your
-          photos – for yourself or as a thoughtful gift to someone special.
-        </span>
-      </Div>
-      <Div
-        show={isDesktop}
-        className={`${styles.missionItem} ${styles.brown} ${styles.text}`}
-      >
-        <h2>How it works</h2>
-        <br />
-        <br />
-        <span>
-          Our tool uses the power of AI to create unique art pieces from your
-          photos in your favorite style and let’s you print them with the click
-          of a button. The best memories are often captured in imperfect
-          snapshots – but don’t worry, our tool is here to help you make the
-          absolute best of them.
-        </span>
-      </Div>
-      <div className={styles.missionItem}>
-        <ReactCompareImage leftImage="compare2.jpg" rightImage="compare1.jpg" />
-      </div>
-      <Div
-        show={!isDesktop}
-        className={`${styles.missionItem} ${styles.brown} ${styles.text}`}
-      >
-        <h2>How it works</h2>
-        <br />
-        <br />
-        <span>
-          Our tool uses the power of AI to create unique art pieces from your
-          photos in your favorite style and let’s you print them with the click
-          of a button. The best memories are often captured in imperfect
-          snapshots – but don’t worry, our tool is here to help you make the
-          absolute best of them.
-        </span>
-      </Div>
-      <div className={styles.missionItem}>
-        <img
-          src={'/pic3.png'}
-          object-fit="cover"
-          className={styles.gridImg}
-          alt="darter"
-        />
-      </div>
-      <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-        <h2>Sustainability</h2>
-        <br />
-        <br />
-        <span>
-          Our mission is to bring joy and connect people through truly personal
-          art. We strongly believe this joy should be shared with everyone,
-          which is why 10% of every sale go directly to [social project]. We
-          work hard to minimize the footprint of our products as much as
-          possible and offset the remainder through conservation projects of the
-          highest possible certification quality. Read more on our
-          sustainability page.
-        </span>
-      </div>
-      <div
-        className={`${styles.missionItem} ${styles.blue} ${styles.text} ${styles.wide}`}
-        style={{ placeContent: 'center', width: '100%' }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-evenly',
-            gap: '120px',
-            width: '100%',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '35px',
-            }}
-          >
-            <ArtPlantIcon size={50} />
-            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
-              Fully climate compensated production and shipping, read more here
-            </i>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '35px',
-            }}
-          >
-            <ArtTruckIcon size={50} />
-            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
-              Always free shipping
-            </i>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '35px',
-            }}
-          >
-            <ArtGlobeIcon size={50} />
-            <i style={{ maxWidth: '200px', textAlign: 'center' }}>
-              Designed in Sweden, printed by one of our partners closes to you
-            </i>
+    <span>
+      <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundImage: `url(/pick9.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
+          <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
+            <span style={{ fontSize: "20px" }}>
+              <b>
+                Make your own, truly customized art
+              </b>
+            </span>
+            <br />
+            <u>Explore inspiration</u>
           </div>
         </div>
       </div>
-    </div>
+      <div className="grid grid-cols-3 gap-4">
+        <div className='h-96' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
+        <div className='h-96' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
+        <div className='h-96' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
+      </div>
+      <div className="grid grid-cols-3 gap-4 py-2">
+        <div className='grid place-items-center' >
+          <h5>
+            Family
+          </h5>
+          <u>Explore</u>
+        </div>
+        <div className='grid place-items-center' >
+          <h5>
+            Pets
+          </h5>
+          <u>Explore</u>
+        </div>
+        <div className='grid place-items-center' >
+          <h5>
+            Landscapes
+          </h5>
+          <u>Explore</u>
+        </div>
+      </div>
+      <hr className='my-24 mx-8' />
+      <span className='grid place-items-center'>
+        <span className='grid place-items-center' style={{ width: "700px", textAlign: "justify" }}>
+          <h4>
+            About Artsifai
+          </h4>
+          <span>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur, minima et. Eaque nihil culpa quasi mollitia modi. Unde velit fuga blanditiis minus ipsum ex. Quo, laborum assumenda. Quae repellendus recusandae animi amet, adipisci provident quibusdam architecto ut sequi similique numquam asperiores aut sunt iusto autem. Vitae perferendis facilis iure ullam fuga, eligendi non aliquam velit accusantium cumque, similique facere illum enim fugit sequi, et consectetur. Repellat aliquid necessitatibus, ducimus, inventore unde veniam est voluptates libero, iusto earum distinctio numquam maxime. Accusantium, amet. Vitae ut nihil sapiente. Eligendi deleniti iusto nostrum consequatur facere, dolorum officiis quod voluptas sunt, accusantium consequuntur nemo aut praesentium soluta earum natus dicta dolorem voluptates atque fuga molestiae maxime corrupti eius voluptatibus. Possimus repellendus officia ullam aliquid blanditiis. Architecto obcaecati assumenda nobis unde accusamus doloribus aspernatur perspiciatis ipsum doloremque vitae error sapiente, ratione officiis necessitatibus enim eius quaerat recusandae adipisci inventore iure! Quae quasi aliquam asperiores possimus ex numquam quam totam iste. Vero eaque illum iure facilis itaque provident. Blanditiis, vitae neque ducimus sunt aliquid ut laudantium obcaecati sapiente temporibus, distinctio eos quaerat tempore dolorem explicabo ipsum nostrum exercitationem odio animi? Quae, molestias soluta! Sint excepturi tempore saepe quo dignissimos. Fugiat dolorem iusto tempore consequatur quisquam illum.
+          </span>
+        </span>
+      </span>
+    </span>
   )
 }
 
