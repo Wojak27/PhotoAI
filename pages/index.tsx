@@ -59,31 +59,18 @@ const Creation: NextPage<LandingPageProps> = (props) => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          maxWidth: "1700px",
+          overflow: "hidden"
         }}
       >
-        {/* <Button type='primary' onClick={() => {
-          axios.get(BACKEND_PATH.SEND_TEST_EMAIL)
-        }}>Send mail</Button> */}
-        {/* <MaxWidth1000px backgroundImage={true}>
-          <Midsection />
-        </MaxWidth1000px>
-        <MaxWidth1000px color={'#E5E5E5'}>
-          <TextSection
-            text={
-              'Truly customized wall art in trendy styles, find your favorites!'
-            }
-            backgroundColor={'blue'}
-            color={'#000'}
-          />
-        </MaxWidth1000px> */}
+        <div style={{ width: "1700px", maxWidth: "100%" }}>
         <Header />
-        <MaxWidth1200px classNameBackground='bg-white' >
+          <MaxWidth1200px classNameBackground='bg-white' >
           <PresentationGallery {...props} />
         </MaxWidth1200px>
         <MaxWidth1200px classNameBackground='bg-white'>
           <MissionTexts />
         </MaxWidth1200px>
+        </div>
       </main>
     </div>
   )
@@ -94,9 +81,9 @@ const Header: React.FC<{}> = () => {
     speed: -50,
   });
   return (
-    <span style={{ zIndex: "-1", height: "100vh", width: "100%", }}>
+    <div style={{ height: "100vh", width: "100%", overflow: "hidden" }}>
       {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ zIndex: "-1", height: "100vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
+      <div ref={parallax.ref} style={{ height: "100vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
       </div>
       <div style={{
         background: "white",
@@ -117,7 +104,7 @@ const Header: React.FC<{}> = () => {
         <br />
         <u>Shop now</u>
       </div>
-    </span>
+    </div>
   )
 }
 
@@ -203,7 +190,7 @@ export const PresentationGallery: React.FC<{
 
 const MissionTexts: FC<{}> = () => {
   return (
-    <span>
+    <div className='w-full' style={{ maxWidth: "100%" }}>
       <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundImage: `url(/pick9.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
           <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
@@ -243,17 +230,17 @@ const MissionTexts: FC<{}> = () => {
         </div>
       </div>
       <hr className='my-24 mx-8' />
-      <span className='grid place-items-center'>
-        <span className='grid place-items-center' style={{ width: "700px", textAlign: "justify" }}>
+      <div className='grid place-items-center'>
+        <div className='grid place-items-center' style={{ width: "100%", textAlign: "justify" }}>
           <h4>
             About Artsifai
           </h4>
-          <span>
+          <div style={{ maxWidth: "700px" }}>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur, minima et. Eaque nihil culpa quasi mollitia modi. Unde velit fuga blanditiis minus ipsum ex. Quo, laborum assumenda. Quae repellendus recusandae animi amet, adipisci provident quibusdam architecto ut sequi similique numquam asperiores aut sunt iusto autem. Vitae perferendis facilis iure ullam fuga, eligendi non aliquam velit accusantium cumque, similique facere illum enim fugit sequi, et consectetur. Repellat aliquid necessitatibus, ducimus, inventore unde veniam est voluptates libero, iusto earum distinctio numquam maxime. Accusantium, amet. Vitae ut nihil sapiente. Eligendi deleniti iusto nostrum consequatur facere, dolorum officiis quod voluptas sunt, accusantium consequuntur nemo aut praesentium soluta earum natus dicta dolorem voluptates atque fuga molestiae maxime corrupti eius voluptatibus. Possimus repellendus officia ullam aliquid blanditiis. Architecto obcaecati assumenda nobis unde accusamus doloribus aspernatur perspiciatis ipsum doloremque vitae error sapiente, ratione officiis necessitatibus enim eius quaerat recusandae adipisci inventore iure! Quae quasi aliquam asperiores possimus ex numquam quam totam iste. Vero eaque illum iure facilis itaque provident. Blanditiis, vitae neque ducimus sunt aliquid ut laudantium obcaecati sapiente temporibus, distinctio eos quaerat tempore dolorem explicabo ipsum nostrum exercitationem odio animi? Quae, molestias soluta! Sint excepturi tempore saepe quo dignissimos. Fugiat dolorem iusto tempore consequatur quisquam illum.
-          </span>
-        </span>
-      </span>
-    </span>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
