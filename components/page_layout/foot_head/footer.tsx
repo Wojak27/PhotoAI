@@ -49,12 +49,6 @@ export default function Footer() {
           />
           <h1 style={{ fontFamily: 'SendFlowers' }}>Artsifai</h1>
         </div>
-        <div className={style.searchContainer}>
-          <input type="text" placeholder="Search" className={style.search} />
-          <div className={style.buttonContainer}>
-            <div className={style.button}>Search</div>
-          </div>
-        </div>
       </div>
       <div className={style.footer}>
         <div className="container">
