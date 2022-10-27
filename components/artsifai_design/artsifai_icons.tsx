@@ -6,7 +6,7 @@ import {
   AiOutlineCheckCircle
 } from 'react-icons/ai'
 import { VscSignOut } from 'react-icons/vsc'
-import { BiSearchAlt, BiTrash } from 'react-icons/bi'
+import { BiMenuAltLeft, BiSearchAlt, BiTrash } from 'react-icons/bi'
 import { MdOutlineCropRotate } from 'react-icons/md'
 import { TbArrowBackUp, TbBell, TbBellRinging } from 'react-icons/tb'
 import { FiMinus, FiPlus, FiTruck, FiShare2 } from 'react-icons/fi'
@@ -43,7 +43,7 @@ export {
   FaRegEdit as ArtEditIcon,
   MdNavigateNext as ArtNavigateNextIcon,
   AiOutlineCheck as ArtOutlineCheckIcon,
-  AiOutlineMenu as ArtOutlineMenuIcon,
+  BiMenuAltLeft as ArtOutlineMenuIcon,
   VscSignOut as ArtSignOutIcon,
   BiSearchAlt as ArtSearchIcon,
   MdOutlineCropRotate as ArtCropRotateIcon,
