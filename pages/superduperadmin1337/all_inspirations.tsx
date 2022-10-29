@@ -1,10 +1,7 @@
 import Protected from '@admin-components/protected'
 import { useState, useEffect } from 'react'
 import { Button } from '@components/artsifai_design'
-import styles from '@styles/Home.module.scss'
-import useMediaQuery from '@hooks/mediaquery'
 import { useRouter } from 'next/router'
-import { GalleryItemComponent } from '@components/artsifai_design'
 import { ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
 import { collection, getDocs, query } from 'firebase/firestore'
@@ -16,6 +13,7 @@ import { DB_ProjectStateType } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import AllInspirationsTable, { InspirationTableItemType } from '@components/admin/all_inspirations_table'
 import { Select } from 'antd'
+import { ARTSIFAI_GalleryItemComponent } from '@components/artsifai_design/gallery_components'
 const { Option } = Select;
 
 function AllInspirationsPage() {
@@ -144,7 +142,7 @@ export const PresentationGallery: React.FC<{
     >
       {firstRow.map((item: any, index) => (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <GalleryItemComponent
+          <ARTSIFAI_GalleryItemComponent
             item={item}
             key={index}
             maxSize={maxSize}

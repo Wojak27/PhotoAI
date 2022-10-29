@@ -10,7 +10,7 @@ import { EditText } from 'react-edit-text';
 import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { GalleryItemType } from './artsifai_design/gallery_components'
+import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem, GalleryItemType } from './artsifai_design/gallery_components'
 
 const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const router = useRouter()
@@ -128,7 +128,6 @@ export const PresentationGallery: React.FC<{
 }> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
 
     const [row, setRow] = useState<GalleryItemType[]>([])
-    const firestore: AuthHooksType = useFirestoreHooks()
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
     const dispatch = useAppDispatch()
@@ -237,45 +236,42 @@ export const PresentationGallery: React.FC<{
 
 
     return (
-        <div
-            style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                paddingRight: '2vw',
-                paddingLeft: '2wv',
-                gap: '20px',
-                paddingTop: '100px',
-            }}
-        >
-            {row.map((item: GalleryItemType, index) => (
-                <GalleryItemComponent
-                    item={item}
-                    key={index}
-                    maxSize={maxSize}
-                    inEditorText={!isPublic ? inEditorText : "Make own"}
-                    inEditorCallback={inEditorCallback}
-                />
-            ))}
-            {
-                !isPublic &&
-                <GalleryItemComponent
-                    item={{
-                        src: "/plusImage.png",
-                        buttonText: 'Add new',
-                        data: {
-                            inspirationID: '',
-                            title: '',
-                            description: '',
-                            name: "Add new",
-                            price: {},
-                        },
-                    }}
-                    key={row.length}
-                    maxSize={maxSize}
-                    inEditorText={"Add new"}
-                    inEditorCallback={testDrawer}
-                />
-            }
+        <div>
+
+            <ARTSIFAI_HoverGalleryItem src='/landing_mobile.jpg' hoverSrc='/Living_Room.png' className='max-h-96 object-cover w-full' isPublic={isPublic} />
+            <div
+                className='grid lg:grid-cols-6 gap-5 md:grid-cols-4 grid-cols-2 my-12'
+            >
+                {row.map((item: GalleryItemType, index) => (
+                    <ARTSIFAI_GalleryItemComponent
+                        item={item}
+                        key={index}
+                        maxSize={maxSize}
+                        inEditorText={!isPublic ? inEditorText : "Make own"}
+                        inEditorCallback={inEditorCallback}
+                    />
+                ))}
+                {
+                    !isPublic &&
+                    <ARTSIFAI_GalleryItemComponent
+                        item={{
+                            src: "/plusImage.png",
+                            buttonText: 'Add new',
+                            data: {
+                                inspirationID: '',
+                                title: '',
+                                description: '',
+                                name: "Add new",
+                                price: {},
+                            },
+                        }}
+                        key={row.length}
+                        maxSize={maxSize}
+                        inEditorText={"Add new"}
+                        inEditorCallback={testDrawer}
+                    />
+                }
+            </div>
         </div>
     )
 }

@@ -1,9 +1,9 @@
 import ListItem from "./list_item";
-import {Button} from "./buttons";
-import {GalleryItemComponent} from "./gallery_components";
+import { Button } from "./buttons";
+import { ARTSIFAI_GalleryItemComponent } from "./gallery_components";
 
 export {
     ListItem,
     Button,
-    GalleryItemComponent
+    ARTSIFAI_GalleryItemComponent as GalleryItemComponent
 }

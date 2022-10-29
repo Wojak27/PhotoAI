@@ -3,11 +3,11 @@ import app from "./express_backend";
 import { saveConfirmationEmail } from "./helper_functions/send_email";
 import 'source-map-support/register'
 import {
-  cartCleanup,
+  // cartCleanup,
   editorSettingsCleanup,
   inspirationEditorProjectProcessing,
   userEditorProjectProcessing,
-  userOrderPlacement,
+  // userOrderPlacement,
 } from "./pubsub";
 
 
@@ -33,9 +33,9 @@ const backend = functions.region("europe-west3").runWith({
 export {
   backend,
   // resizeImage,
-  cartCleanup,
+  // cartCleanup,
   editorSettingsCleanup,
-  userOrderPlacement,
+  // userOrderPlacement,
   saveConfirmationEmail,
   userEditorProjectProcessing,
   inspirationEditorProjectProcessing

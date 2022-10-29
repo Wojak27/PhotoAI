@@ -2,6 +2,8 @@ import { FC, useRef, useState } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
+import { CSSProperties } from 'react'
+import HoverImage from "react-hover-image"
 import MyLoader from '@components/content_loaders/image_loader'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
@@ -21,7 +23,7 @@ export type GalleryItemType = {
   },
 }
 
-const GalleryItemComponent: FC<{
+export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
   maxSize?: number
   inEditorText?: string
@@ -162,7 +164,7 @@ export function GalleryRow({
           {items.map((item: any, index: any) => {
             item.name = artNames.pop()
             return (
-              <GalleryItemComponent
+              <ARTSIFAI_GalleryItemComponent
                 maxSize={!isDesktop ? 250 : 300}
                 item={item}
                 key={index}
@@ -178,4 +180,18 @@ export function GalleryRow({
   )
 }
 
-export { GalleryItemComponent }
+
+
+export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onClick?: React.MouseEventHandler<Element>, disabled?: boolean, style?: CSSProperties, className?: string, isPublic?: boolean }> =
+  ({ src, hoverSrc, onClick, disabled, style, className, isPublic }) => {
+
+    return (
+      <div className='relative w-full hoverContainer  h-96  transition-all'>
+        <div onClick={onClick} style={{ ...style }} className={`${className} hoverImages`}>
+          <h2 className='absolute bottom-40 w-full text-center'>Oh Hai!</h2>
+          <img src={src} className="hoverImage" />
+          <img src={hoverSrc} className="hoverImage hoverSrcImage" />
+        </div>
+      </div>
+    )
+  }

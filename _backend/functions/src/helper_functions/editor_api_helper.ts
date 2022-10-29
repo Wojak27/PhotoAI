@@ -53,7 +53,7 @@ export const handleProjectMergeAndReturnUpdatedProject = (stateFrom: DB_ProjectS
 }
 
 
-export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED"
+export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED" | "NOT DELETED, FINAL INSPIRATION"
 
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
@@ -74,6 +74,10 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
          */
         console.log(`${doc.id}`)
         const editorSettings: DB_ProjectStateType = doc.data() as DB_ProjectStateType
+
+        // Prevent automatic deletion of final inspirations
+
+        if (editorSettings.isFinal) return "OT DELETED, FINAL INSPIRATION"
         /**
          * User has own files, if time is not valid anymore, delete
          */

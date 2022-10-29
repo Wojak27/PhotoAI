@@ -55,7 +55,7 @@ function public_inspirations() {
       >
         <TabPane tab="Draft" key="1">
           <div className={style.container}>
-            ;<span
+            <span
               style={{ display: 'flex', gap: '50px', paddingBottom: '50px' }}
             >
               <Button
@@ -86,7 +86,7 @@ function public_inspirations() {
                   )
                 })
             }
-            ;<Button
+            <Button
               type="primary"
               onClick={() => {
                 const id = uuidv4()

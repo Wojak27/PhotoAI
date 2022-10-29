@@ -1,5 +1,4 @@
 import { GetStaticPropsContext, NextPage } from 'next'
-import Head from 'next/head'
 
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 
