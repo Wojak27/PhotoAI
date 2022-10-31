@@ -61,8 +61,8 @@ export default function Navbar() {
     >
       <div
         style={{
-          paddingLeft: '20px',
-          paddingRight: '20px',
+          paddingLeft: isDesktop ? '20px' : '0',
+          paddingRight: isDesktop ? '20px' : '0',
           maxWidth: '100%',
           margin: '0 auto',
           transition: 'all 0.2s ease-in-out 0s',

@@ -1,10 +1,7 @@
 import { FC, useRef, useState } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
-import { Button } from './buttons'
 import { ButtonType } from '@/types/componentTypes'
 import { CSSProperties } from 'react'
-import HoverImage from "react-hover-image"
-import MyLoader from '@components/content_loaders/image_loader'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
 import { event } from "nextjs-google-analytics";
@@ -61,9 +58,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
           {
             !hasImageLoaded &&
             <Skeleton width={170} height={250} />
-
           }
-
           <img
             src={item.src}
             onLoad={() => setHasImageLoaded(true)}
@@ -75,7 +70,6 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               maxWidth: `auto`,
             }}
             placeholder={'https://via.placeholder.com/350x150'}
-            // onLoad={() => setIsCanvasLoading(false)}
             loading="lazy"
           />
 
@@ -88,12 +82,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             width: '100%',
           }}
         >
-          <span
-            style={{
-              fontSize: '1.5rem',
-              fontFamily: 'Arima',
-            }}
-          >
+          <span className={style.itemNameContainer}>
             {item.data.name || item.data.inspirationName || "No name"}
           </span>
           <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
@@ -105,7 +94,6 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
 import React from 'react'
 import Div from '@components/layout'
 import useMediaQuery from '@hooks/mediaquery'
-import { setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
 import { PriceType } from '@backend_types'
 import Skeleton from 'react-loading-skeleton'
 

@@ -77,22 +77,22 @@ const Header: React.FC<{}> = () => {
     speed: isDesktop ? -50 : 0,
   });
   return (
-    <div style={{ height: "100vh", width: "100%", overflow: "hidden" }}>
+    <div style={{ height: isDesktop ? "100vh" : "70vh", width: "100%", overflow: "hidden" }}>
       {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ height: "100vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
+      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
       </div>
       <div style={{
         background: "white",
         padding: 20,
-        position: "absolute",
-        top: "80%",
-        left: "50%",
-        transform: "translate(-50%,-30%)",
+        position: isDesktop ? "absolute" : "relative",
+        top: isDesktop ? "80%" : "auto",
+        left: isDesktop ? "50%" : "auto",
+        transform: isDesktop ? "translate(-50%,-30%)" : "none",
         display: "grid",
         placeItems: "center",
         paddingRight: "50px",
         paddingLeft: "50px",
-        borderRadius: "30px"
+        borderRadius: "10px"
       }}>
         <span style={{ fontSize: "25px" }}>
           Find your inspirations!
@@ -139,9 +139,7 @@ export const HorizontalScrollGallery: React.FC<{
         style={{ width: "100%" }}
       >
         <ScrollMenu
-          // LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
           LeftArrow={LeftArrow}
-          // RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
           RightArrow={RightArrow}
           options={{
             ratio: 0.9,
@@ -167,8 +165,8 @@ export const HorizontalScrollGallery: React.FC<{
           width: '100vw',
           display: 'grid',
           placeItems: 'center',
-          paddingBottom: '10vh',
-          paddingTop: '1vh',
+          paddingBottom: '5vh',
+          paddingTop: '5vh',
         }}
       >
         <Button
@@ -203,29 +201,31 @@ const MissionTexts: FC<{}> = () => {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-4">
-        <div className='h-96' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
-        <div className='h-96' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
-        <div className='h-96' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}></div>
-      </div>
-      <div className="grid grid-cols-3 gap-4 py-2">
-        <div className='grid place-items-center' >
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className='h-96 flex flex-column justify-content-end relative h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+          <div className='grid place-items-center w-full  bg-white p-2'>
           <h5>
             Family
           </h5>
           <u>Explore</u>
         </div>
-        <div className='grid place-items-center' >
-          <h5>
-            Pets
-          </h5>
-          <u>Explore</u>
         </div>
-        <div className='grid place-items-center' >
-          <h5>
-            Landscapes
-          </h5>
-          <u>Explore</u>
+        <div className='h-96 flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+          <div className='grid place-items-center w-full bg-white p-2'>
+            <h5>
+              Pets
+            </h5>
+            <u>Explore</u>
+          </div>
+
+        </div>
+        <div className='h-96 flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+          <div className='grid place-items-center bg-white  w-full p-2'>
+            <h5>
+              Landscapes
+            </h5>
+            <u>Explore</u>
+          </div>
         </div>
       </div>
       <hr className='my-24 mx-8' />

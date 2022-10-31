@@ -25,7 +25,7 @@ import {
 } from 'firebase/firestore'
 import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
-import { PresentationGallery as AllInspirationsGallery } from './all_inspirations'
+import { InspirationGallery as AllInspirationsGallery } from './all_inspirations'
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd'

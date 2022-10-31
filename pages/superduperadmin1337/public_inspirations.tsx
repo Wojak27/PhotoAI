@@ -1,6 +1,6 @@
 import Protected from '@admin-components/protected'
 import { Button } from '@components/artsifai_design/buttons'
-import GallerySection from '@components/gallery_section'
+import AdminGalleryPageSection from '@components/gallery_section'
 import { makeGalleryPublic, saveGalleryDraft } from '@redux/reducers/admin/inspirations.slice'
 import style from "@styles/Gallery.module.scss"
 import { v4 as uuidv4 } from 'uuid';
@@ -13,7 +13,7 @@ import { useAppDispatch, useAppSelector } from '@redux/store'
 
 const { TabPane } = Tabs
 
-function public_inspirations() {
+export default function PublicInspirationsPage_ADMIN() {
   const subGalleries = useAppSelector(
     state => state.inspirations.templateGallery
   )
@@ -82,7 +82,7 @@ function public_inspirations() {
                 .map(([key, value]: any) => {
                   const gallery = subGalleries[key]
                   return (
-                    <GallerySection key={gallery.id} sectionID={gallery.id} />
+                    <AdminGalleryPageSection key={gallery.id} sectionID={gallery.id} />
                   )
                 })
             }
@@ -112,7 +112,7 @@ function public_inspirations() {
               .map(([key, value]: any) => {
                 const gallery = subGalleriesFinal[key]
                 return (
-                  <GallerySection
+                  <AdminGalleryPageSection
                     key={gallery.id}
                     sectionID={gallery.id}
                     isPublic={true}
@@ -126,6 +126,5 @@ function public_inspirations() {
   )
 }
 
-public_inspirations.auth = true
+PublicInspirationsPage_ADMIN.auth = true
 
-export default public_inspirations

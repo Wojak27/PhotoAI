@@ -5,15 +5,14 @@ import { Button, GalleryItemComponent } from '@components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
-import { PresentationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
+import { InspirationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
 import { EditText } from 'react-edit-text';
-import { AuthHooksType, useFirestoreHooks, useSession } from '@providers/auth_provider'
+import { useSession } from '@providers/auth_provider'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem, GalleryItemType } from './artsifai_design/gallery_components'
 
-const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
-    const router = useRouter()
+const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
     const session = useSession()
     const dispatch = useAppDispatch()
@@ -94,7 +93,7 @@ const GallerySection: FC<{ sectionID: string, isPublic?: boolean }> = ({ section
     )
 }
 
-export const FinalGallerySection: FC<{ data: any }> = ({ data }) => {
+export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -276,4 +275,4 @@ export const PresentationGallery: React.FC<{
     )
 }
 
-export default GallerySection
+export default AdminGalleryPageSection

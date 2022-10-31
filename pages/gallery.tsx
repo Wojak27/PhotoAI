@@ -6,16 +6,16 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import styles from '@styles/Gallery.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { collection, getDocs, query } from 'firebase/firestore'
-import { FinalGallerySection } from '@components/gallery_section'
+import { PublicGalleryPageSection } from '@components/gallery_section'
 
-const Gallery: NextPage<{ galleryData: any }> = ({ galleryData }) => {
+const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => {
   return (
     <div className={styles.container}>
       {Object.entries(galleryData)
         .sort((a: any, b: any) => a[1].order - b[1].order)
         .map(([key, value]: any) => {
           const gallery = galleryData[key]
-          return <FinalGallerySection key={gallery.id} data={gallery} />
+          return <PublicGalleryPageSection key={gallery.id} data={gallery} />
         })}
     </div>
   )
@@ -40,4 +40,4 @@ export async function getStaticProps(context: GetStaticPropsContext) {
 
 
 
-export default Gallery
+export default GalleryPage_Public

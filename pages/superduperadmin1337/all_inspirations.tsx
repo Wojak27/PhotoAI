@@ -94,7 +94,7 @@ function AllInspirationsPage() {
   )
 }
 
-export const PresentationGallery: React.FC<{
+export const InspirationGallery: React.FC<{
   maxSize?: number
   inEditorText?: string
   inEditorCallback?: Function

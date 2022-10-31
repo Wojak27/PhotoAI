@@ -211,9 +211,20 @@
   }
 }
 
+.itemNameContainer{
+  font-family: $functional-font;
+  font-weight: 400;
+  font-size: 18px;
+  max-width: 150px;
+  overflow: hidden;
+  color: rgb(75, 75, 75);
+  text-overflow:ellipsis;
+}
 .priceContainer {
-  font-family: $regular-font;
-  font-weight: 800;
+  font-family: $functional-font;
+  color: rgb(75, 75, 75);
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .button {
