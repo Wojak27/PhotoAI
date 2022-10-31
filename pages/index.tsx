@@ -1,19 +1,16 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
 import { FC } from 'react'
-import Image from 'next/image'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
-import ReactCompareImage from 'react-compare-image'
 import { useParallax } from "react-scroll-parallax"
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
-import { Button, GalleryItemComponent } from '@components/artsifai_design'
-import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
+import { Button } from '@components/artsifai_design'
+import { ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1200px,
-  MaxWidth1500px,
 } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
@@ -26,8 +23,7 @@ import {
   DocumentSnapshot,
   getDoc,
 } from 'firebase/firestore'
-import Div from '@components/layout'
-import { GalleryRow } from '@components/artsifai_design/gallery_components'
+import { ARTSIFAI_GalleryItemComponent } from '@components/artsifai_design/gallery_components'
 import {
   ArtAngleLeftIcon,
   ArtAngleRightIcon,
@@ -36,7 +32,6 @@ import {
   ArtPlantIcon,
   ArtTruckIcon,
 } from '@components/artsifai_design/artsifai_icons'
-import axios from 'axios'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export type LandingPageProps = {
@@ -63,13 +58,13 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         }}
       >
         <div style={{ width: "1700px", maxWidth: "100%" }}>
-        <Header />
+          {/* <Header /> */}
           <MaxWidth1200px classNameBackground='bg-white' >
-          <PresentationGallery {...props} />
-        </MaxWidth1200px>
-        <MaxWidth1200px classNameBackground='bg-white'>
-          <MissionTexts />
-        </MaxWidth1200px>
+            <HorizontalScrollGallery {...props} />
+          </MaxWidth1200px>
+          <MaxWidth1200px classNameBackground='bg-white'>
+            <MissionTexts />
+          </MaxWidth1200px>
         </div>
       </main>
     </div>
@@ -109,12 +104,9 @@ const Header: React.FC<{}> = () => {
 }
 
 
-export const PresentationGallery: React.FC<{
+export const HorizontalScrollGallery: React.FC<{
   firstRow: any
-  secondRow: any
-  thirdRow: any
-  fourthRow: any
-}> = ({ firstRow, secondRow, thirdRow, fourthRow }) => {
+}> = ({ firstRow }) => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
   const editFinalInspiration = (item: any) => {
@@ -142,27 +134,31 @@ export const PresentationGallery: React.FC<{
       >
         <h3>Featured customisable art</h3>
       </div>
-      <ScrollMenu
-        LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
-        RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
-        options={{
-          ratio: 0.9,
-          rootMargin: "5px",
-          threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
-        }}
+      <div
+        style={{ width: "100%" }}
       >
-        {firstRow.map((item: any, index: number) => (
-          <div style={{ margin: "0 10px" }}>
-            <GalleryItemComponent
-              maxSize={!isDesktop ? 400 : 300}
-              item={item}
-              key={index}
-              inEditorCallback={editFinalInspiration}
-              dataTestid="index_page_gallery_item"
-            />
-          </div>
-        ))}
-      </ScrollMenu>
+        <ScrollMenu
+          LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
+          RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
+          options={{
+            ratio: 0.9,
+            rootMargin: "5px",
+            threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
+          }}
+        >
+          {firstRow.map((item: any, index: number) => (
+            <div style={{ margin: "0 10px" }}>
+              <ARTSIFAI_GalleryItemComponent
+                maxSize={!isDesktop ? 400 : 300}
+                item={item}
+                key={index}
+                inEditorCallback={editFinalInspiration}
+                dataTestid="index_page_gallery_item"
+              />
+            </div>
+          ))}
+        </ScrollMenu>
+      </div>
       <div
         style={{
           width: '100vw',
