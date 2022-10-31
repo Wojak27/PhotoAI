@@ -38,6 +38,9 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   buttonType,
   dataTestid,
 }) => {
+
+    const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
+
     return (
       <div className={style.galleryItemContainer}>
         <div
@@ -56,20 +59,26 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
           }
         >
           {
-            <img
-              src={item.src}
-              style={{
-                objectFit: 'contain',
-                width: 'auto',
-                maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-                height: '100%',
-                maxWidth: `auto`,
-              }}
-              placeholder={'https://via.placeholder.com/350x150'}
-              // onLoad={() => setIsCanvasLoading(false)}
-              loading="lazy"
-            />
+            !hasImageLoaded &&
+            <Skeleton width={170} height={250} />
+
           }
+
+          <img
+            src={item.src}
+            onLoad={() => setHasImageLoaded(true)}
+            style={{
+              objectFit: 'contain',
+              width: 'auto',
+              maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+              height: '100%',
+              maxWidth: `auto`,
+            }}
+            placeholder={'https://via.placeholder.com/350x150'}
+            // onLoad={() => setIsCanvasLoading(false)}
+            loading="lazy"
+          />
+
         </div>
         <div
           style={{
@@ -98,6 +107,7 @@ import Div from '@components/layout'
 import useMediaQuery from '@hooks/mediaquery'
 import { setIsCanvasLoading } from '@redux/helper_functions/editor.helper'
 import { PriceType } from '@backend_types'
+import Skeleton from 'react-loading-skeleton'
 
 const artNames = [
   'Elated Anger',

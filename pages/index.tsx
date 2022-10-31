@@ -1,6 +1,6 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC } from 'react'
+import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
@@ -58,7 +58,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
         }}
       >
         <div style={{ width: "1700px", maxWidth: "100%" }}>
-          {/* <Header /> */}
+          <Header />
           <MaxWidth1200px classNameBackground='bg-white' >
             <HorizontalScrollGallery {...props} />
           </MaxWidth1200px>
@@ -72,8 +72,9 @@ const Creation: NextPage<LandingPageProps> = (props) => {
 }
 
 const Header: React.FC<{}> = () => {
+  const isDesktop = useMediaQuery('(min-width: 767px)')
   const parallax = useParallax({
-    speed: -50,
+    speed: isDesktop ? -50 : 0,
   });
   return (
     <div style={{ height: "100vh", width: "100%", overflow: "hidden" }}>
@@ -138,8 +139,10 @@ export const HorizontalScrollGallery: React.FC<{
         style={{ width: "100%" }}
       >
         <ScrollMenu
-          LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
-          RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
+          // LeftArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleLeftIcon /></div>}
+          LeftArrow={LeftArrow}
+          // RightArrow={<div style={{ height: "100%", display: "grid", placeItems: "center" }}><ArtAngleRightIcon /></div>}
+          RightArrow={RightArrow}
           options={{
             ratio: 0.9,
             rootMargin: "5px",
@@ -325,3 +328,91 @@ export async function getStaticProps(context: GetStaticPropsContext) {
 }
 
 export default Creation
+
+
+import { VisibilityContext } from "react-horizontal-scrolling-menu";
+
+function Arrow({
+  children,
+  disabled,
+  onClick
+}: {
+  children: React.ReactNode;
+  disabled: boolean;
+  onClick: VoidFunction;
+}) {
+  return (
+    <button
+      disabled={disabled}
+      onClick={onClick}
+      style={{
+        cursor: "pointer",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        right: "1%",
+        opacity: disabled ? "0" : "1",
+        userSelect: "none",
+        backgroundColor: "transparent",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function LeftArrow() {
+  const { getPrevItem,
+    isFirstItemVisible,
+    scrollToItem,
+    visibleElements,
+    initComplete
+  } = useContext(VisibilityContext);
+
+  const [disabled, setDisabled] = useState(
+    !initComplete || (initComplete && isFirstItemVisible)
+  );
+  useEffect(() => {
+    // NOTE: detect if whole component visible
+    if (visibleElements.length) {
+      setDisabled(isFirstItemVisible);
+    }
+  }, [isFirstItemVisible, visibleElements]);
+
+  // NOTE: for scroll 1 item
+  const clickHandler = () => scrollToItem(getPrevItem(), "smooth", "start");
+  return (
+    <Arrow disabled={disabled} onClick={clickHandler}>
+      <div className='w-6 grid place-items-center h-full bg-transparent'>
+        <ArtAngleLeftIcon />
+      </div>
+    </Arrow>
+  );
+}
+
+export function RightArrow() {
+  const { getNextItem,
+    isLastItemVisible,
+    scrollToItem,
+    visibleElements,
+  } = useContext(VisibilityContext);
+
+  const [disabled, setDisabled] = useState(
+    !visibleElements.length && isLastItemVisible
+  );
+  useEffect(() => {
+    if (visibleElements.length) {
+      setDisabled(isLastItemVisible);
+    }
+  }, [isLastItemVisible, visibleElements]);
+
+  // NOTE: for scroll 1 item
+  const clickHandler = () => scrollToItem(getNextItem(), "smooth", "end");
+  return (
+    <Arrow disabled={disabled} onClick={clickHandler}>
+      <div className='w-6 grid place-items-center h-full bg-transparent'>
+        <ArtAngleRightIcon />
+      </div>
+    </Arrow>
+  );
+}
