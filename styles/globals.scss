@@ -23,6 +23,7 @@ h2 {
 *::before,
 *::after {
   box-sizing: border-box;
+  scroll-behavior: auto !important;
 }
 
 a {
