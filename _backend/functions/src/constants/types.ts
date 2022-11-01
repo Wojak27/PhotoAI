@@ -101,14 +101,14 @@ export type FIREBASE_IMAGE_POSITION_TYPE = {
       min: 0.1
       step: 0.1
       max: 3
-      value: 1.3671875
+      value: number
     }
-    eraser: ''
+    eraser: string
     position: {
-      left: '0px'
-      top: '0px'
+      left: string
+      top: string
     }
-    rotate: true
+    rotate: boolean
   }
   type: 'position'
 }
