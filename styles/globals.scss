@@ -469,4 +469,8 @@ input {
   background-color: red;
 }
 
+.ant-drawer {
+  z-index: 1000 !important;
+}
+
 @import '../node_modules/bootstrap/scss/bootstrap';

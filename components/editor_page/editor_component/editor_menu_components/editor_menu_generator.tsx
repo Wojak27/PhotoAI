@@ -219,8 +219,8 @@ export const ItemHolderList: FC<{ children?: any, className?: string, style?: CS
   return <div className={`flex flex-col w-full justify-start place-items-start ${className}`} style={style}>{children}</div>
 }
 
-export const ItemHolderVertical: FC<{ children?: any, style?: CSSProperties }> = ({ children, style }) => {
-  return <div className={styles.editorItemContentVertical} style={{ ...style }}>{children}</div>
+export const ItemHolderVertical: FC<{ children?: any, style?: CSSProperties, className?: string }> = ({ children, style, className }) => {
+  return <div className={`${styles.editorItemContentVertical} ${className}`} style={{ ...style }}>{children}</div>
 }
 
 export const ImageHolder: FC<{
@@ -287,7 +287,7 @@ export const ImageHolder: FC<{
               <ArtOutlineCheckIcon
                 color={'white'}
                 style={{
-                  zIndex: '1000',
+                  zIndex: '1',
                   height: '40%',
                   width: '40%',
                   position: 'absolute',

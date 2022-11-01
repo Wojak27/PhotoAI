@@ -10,10 +10,62 @@ import Div from '@components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { onChangeTextActive, onDropdownSelectionChange, onRequiredChanged, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import { FIREBASE_TEXT_TYPE } from '@backend_types'
 
 const { Option } = Select
 
 const TextMenu: FC<{}> = () => {
+
+  const textsMenuObject = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
+  )
+  const menuID = 'texts'
+  return (
+    <ItemHolderVertical className={`${styles.textMenu}`}>
+      <>
+        <div className={styles.textsContainer}>
+          <span>{"fontfamily"}</span>
+          <Select
+            bordered={false}
+            value={textsMenuObject?.options.fontfamily['options'][textsMenuObject.options.fontfamily.selected]?.text}
+            onChange={(item: any) => {
+              onDropdownSelectionChange(menuID, item)
+            }}
+          >
+            {
+              textsMenuObject?.options.fontfamily.options &&
+              Object.keys(textsMenuObject?.options.fontfamily.options).map(
+                (item: string, indexd: number) => {
+                  const value = textsMenuObject?.options.fontfamily.options[item]
+                  return (
+                    <Option value={item} key={indexd}>
+                      <span
+                        style={{
+                          fontFamily: value.value,
+                        }}
+                      >
+                        {value.text}
+                      </span>
+                    </Option>
+                  )
+                }
+              )}
+          </Select>
+        </div>
+        {
+          textsMenuObject &&
+          <EditorTextInput textsMenuObject={textsMenuObject} textsMenuItemKey={"title"} textsMenuItem={textsMenuObject?.options.title} menuID={menuID} />
+        }
+        {
+          textsMenuObject &&
+          <EditorTextInput textsMenuObject={textsMenuObject} textsMenuItemKey={"description"} textsMenuItem={textsMenuObject?.options.description} menuID={menuID} />
+        }
+      </>
+    </ItemHolderVertical>
+  )
+}
+
+export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMenuItemKey: string, textsMenuItem: any, menuID: string }> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID }) => {
   const popover = {
     position: 'absolute',
     zIndex: '2',
@@ -32,10 +84,6 @@ const TextMenu: FC<{}> = () => {
     left: '0px',
   }
 
-  const key = 'texts'
-  const value = useAppSelector(
-    state => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
-  )
   const displayColorPicker: string | boolean = useAppSelector(
     state => state.editor.editorState.displayColorPickerPopup
   )
@@ -61,151 +109,104 @@ const TextMenu: FC<{}> = () => {
     // })
   }
 
+
   return (
-    <ItemHolderVertical>
-      <>
-        {Object.entries(value ? value.options : {}).map(
-          ([keyv, valuev]: any, indexc: number) => {
-            if (keyv === 'overlay') return null
-            if (valuev.type === 'dropdown') {
-              return (
-                <div className={styles.textsContainer}>
-                  <span>{keyv}</span>
-                  <Select
-                    bordered={false}
-                    value={valuev['options'][valuev.selected]?.text}
-                    onChange={(item: any) => {
-                      onDropdownSelectionChange(key, item)
-                    }}
-                  >
-                    {Object.keys(valuev.options).map(
-                      (item: string, indexd: number) => {
-                        const value = valuev.options[item]
-                        return (
-                          <Option value={item} key={indexd}>
-                            <span
-                              style={{
-                                fontFamily: value.value,
-                              }}
-                            >
-                              {value.text}
-                            </span>
-                          </Option>
-                        )
-                      }
-                    )}
-                  </Select>
-                </div>
-              )
-            }
-            return (
-              <div
-                className={styles.textsContainer}
-                key={indexc}
-                style={{
-                  fontFamily: value ? value.font_type : "inherit",
-                }}
-              >
-                <span>{keyv}</span>
-                <div
-                  style={{
-                    display: 'flex',
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: '1px',
-                  }}
-                >
-                  <input
-                    className={`${valuev.type === 'short'
-                      ? styles.textShort
-                      : styles.textLong
-                      }`}
-                    disabled={
-                      typeof valuev.is_active === 'boolean'
-                        ? !valuev.is_active
-                        : !valuev.required
-                    }
-                    type="text"
-                    style={{
-                      width: '100%',
-                      fontFamily:
-                        value?.options.fontfamily.options[
-                          value.options.fontfamily.selected
-                        ].value,
-                    }}
-                    value={valuev.text}
-                    onChange={(e: any) => {
-                      onSet_Current_Local_EditorState(key, {
-                        option1: keyv,
-                        data: e.target.value,
-                        value: 'text',
-                      })
-                    }}
-                  />
-                  <div
-                    style={{
-                      width: '50px',
-                      height: '42px',
-                      borderRadius: '8px',
-                      border: '1px solid transparent',
-                      padding: '0px',
-                      margin: '0px',
-                      transform: 'translateX(-20px)',
-                      zIndex: '0',
-                      background: `${valuev.color || 'black'}`,
-                      cursor: 'pointer',
-                    }}
-                    onClick={() => {
-                      handleShowColorPicker(keyv)
-                    }}
-                  />
-                  <Div style={popover} show={displayColorPicker === keyv}>
-                    {/* @ts-ignore */}
-                    <div style={cover} onClick={handleCloseColorPicker} />
-                    <ColorPicker
-                      color={valuev.color}
-                      onChange={(e: any) => {
-                        onSet_Current_Local_EditorState(key, {
-                          option1: keyv,
-                          data: e.hex,
-                          value: 'color',
-                        })
-                      }}
-                      onClose={handleCloseColorPicker}
-                      show={true}
-                    />
-                  </Div>
-
-                  {true && (
-                    <input
-                      type="checkbox"
-                      title="active"
-                      onChange={(e: any) => {
-                        if (valuev.is_active) {
-                          onChangeTextActive(key, keyv, valuev.is_active)
-                        } else {
-                          onRequiredChanged(key, keyv, valuev.required)
-                        }
-                      }}
-                      checked={
-                        valuev.is_active === true
-                          ? valuev.is_active
-                          : valuev.required
-                      }
-                    />
-                  )}
-                </div>
-
-                {/* <span>
-                  <input type="checkbox" title='required' id="reqired" onChange={(e: any) => {  }} defaultChecked={valuev.required} />
-                  <label htmlFor='required'> &nbsp; Active</label>
-                </span> */}
-              </div>
-            )
+    <div
+      className={styles.textsContainer}
+      style={{
+        fontFamily: textsMenuObject ? textsMenuObject.font_type : "inherit",
+      }}
+    >
+      <span>{textsMenuItemKey}</span>
+      <div
+        style={{
+          display: 'flex',
+          width: '100%',
+          alignItems: 'center',
+          gap: '1px',
+        }}
+      >
+        <input
+          className={`${textsMenuItem.type === 'short'
+            ? styles.textShort
+            : styles.textLong
+            }`}
+          disabled={
+            typeof textsMenuItem.is_active === 'boolean'
+              ? !textsMenuItem.is_active
+              : !textsMenuItem.required
           }
+          type="text"
+          style={{
+            width: '100%',
+            fontFamily:
+              textsMenuObject?.options.fontfamily.options[
+                textsMenuObject.options.fontfamily.selected
+              ].value,
+          }}
+          value={textsMenuItem.text}
+          onChange={(e: any) => {
+            onSet_Current_Local_EditorState(menuID, {
+              option1: textsMenuItemKey,
+              data: e.target.value,
+              value: 'text',
+            })
+          }}
+        />
+        <div
+          style={{
+            width: '50px',
+            height: '42px',
+            borderRadius: '8px',
+            border: '1px solid transparent',
+            padding: '0px',
+            margin: '0px',
+            transform: 'translateX(-20px)',
+            zIndex: '0',
+            background: `${textsMenuItem.color || 'black'}`,
+            cursor: 'pointer',
+          }}
+          onClick={() => {
+            handleShowColorPicker(textsMenuItemKey)
+          }}
+        />
+        <Div style={popover} show={displayColorPicker === textsMenuItemKey}>
+          {/* @ts-ignore */}
+          <div style={cover} onClick={handleCloseColorPicker} />
+          <ColorPicker
+            color={textsMenuItem.color}
+            onChange={(e: any) => {
+              onSet_Current_Local_EditorState(menuID, {
+                option1: textsMenuItemKey,
+                data: e.hex,
+                value: 'color',
+              })
+            }}
+            onClose={handleCloseColorPicker}
+            show={true}
+          />
+        </Div>
+
+        {true && (
+          <input
+            type="checkbox"
+            title="active"
+            onChange={(e: any) => {
+              if (textsMenuItem.is_active) {
+                onChangeTextActive(menuID, textsMenuItemKey, textsMenuItem.is_active)
+              } else {
+                onRequiredChanged(menuID, textsMenuItemKey, textsMenuItem.required)
+              }
+            }}
+            checked={
+              textsMenuItem.is_active === true
+                ? textsMenuItem.is_active
+                : textsMenuItem.required
+            }
+          />
         )}
-      </>
-    </ItemHolderVertical>
+      </div>
+    </div>
   )
 }
 

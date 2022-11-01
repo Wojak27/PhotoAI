@@ -74,8 +74,8 @@ const EditorComponent: React.FC<EditorProps> = ({
   } = useDrawerHooks()
 
   const hasMoved =
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left != '0px' ||
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top != '0px'
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left !== '0px' ||
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top !== '0px'
   const hasRotated = editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
@@ -270,6 +270,16 @@ const EditorComponent: React.FC<EditorProps> = ({
     [editorState.ACTIVE_EDITOR_STATE]
   )
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
+  const pageState = useAppSelector((state) => state.editor.pageState)
+
+  useEffect(() => {
+    onImageDragActivated(
+      canvasRef,
+      imageContainerRef,
+      true
+    )
+    return
+  }, [])
 
 
   return (
@@ -303,7 +313,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         </div>
         {
           // Only in editor mode
-          !print && !editorState.ACTIVE_EDITOR_STATE?.isFinal && (
+          !print && !(editorState.ACTIVE_EDITOR_STATE?.isFinal && pageState.mode === "inspiration_creator") && (
             <div
               id="canvasButtons"
               className={`${styles.canvas} ${styles.canvasShadow}`}
@@ -367,14 +377,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       size={40}
                       backgroundColor={'#023047'}
                       onClick={() => {
-                        if (isPointerMouse) {
-                          onImageDragActivated(
-                            canvasRef,
-                            imageContainerRef,
-                            true
-                          )
-                          return
-                        }
+
                         onResetPosition(
                           canvasRef,
                           imageContainerRef
@@ -386,30 +389,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                         color={hasMoved ? 'white' : 'white'}
                       />
                     </CanvasButton>
-
-                    {/* {canvasCallbacks && (
-                      <CanvasButton
-                        isDesktop={isDesktop}
-                        onClick={() => {
-                          canvasCallbacks.onImageDragActivated(canvasRef, imageContainerRef)
-                        }}
-                        backgroundColor={
-                          editorState.canvasState.isMovingActive
-                            ? SLIDER_COLOR
-                            : ''
-                        }
-                        size={40}
-                      >
-                        <BsArrowsMove
-                          size={23}
-                          color={
-                            editorState.canvasState.isMovingActive
-                              ? 'white'
-                              : 'black'
-                          }
-                        />
-                      </CanvasButton>
-                    )} */}
                   </div>
                 </div>
               </div>

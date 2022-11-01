@@ -240,7 +240,7 @@
 
 @media screen and (max-width: 768px) {
   .galleryContainer {
-    padding: 10px !important;
+    padding: 0px !important;
   }
 
   .headerGallery {
@@ -291,12 +291,6 @@
 
   .horizontalScrollContainer {
     width: 100vw;
-  }
-}
-
-@media screen and (max-width: 768px) {
-  .galleryContainer {
-    padding: 10px !important;
   }
 }
 

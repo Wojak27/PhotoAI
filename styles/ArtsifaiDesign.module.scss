@@ -81,6 +81,13 @@
   min-width: 160px;
 }
 
+
+@media screen and (max-width: 768px) {
+  .galleryItemContainer {
+    width: auto;
+  }
+}
+
 .shadowLeft {
   position: absolute;
   z-index: 2;
@@ -211,15 +218,16 @@
   }
 }
 
-.itemNameContainer{
+.itemNameContainer {
   font-family: $functional-font;
   font-weight: 400;
   font-size: 18px;
   max-width: 150px;
   overflow: hidden;
   color: rgb(75, 75, 75);
-  text-overflow:ellipsis;
+  text-overflow: ellipsis;
 }
+
 .priceContainer {
   font-family: $functional-font;
   color: rgb(75, 75, 75);

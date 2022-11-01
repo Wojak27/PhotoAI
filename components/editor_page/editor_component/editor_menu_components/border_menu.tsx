@@ -8,6 +8,7 @@ import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
+import { FIREBASE_POSITION_TYPE } from '@backend_types'
 
 const { Option } = Select
 
@@ -15,7 +16,7 @@ const BorderMenu: FC<{}> = () => {
   const activeEditorState = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  const value = activeEditorState?.position.options.borderSize
+  const value = activeEditorState?.position
   if (!value) return null
 
   const getRowName = function (row_id: string) {
@@ -29,15 +30,15 @@ const BorderMenu: FC<{}> = () => {
   return (
     <ItemHolderVertical>
       <>
-        {Object.entries(value.buttons).map(
-          ([keyv, valuev]: any, indexc: number) => {
+        {Object.entries(value.options).map(
+          ([keyv, valuev]: [string, any], indexc: number) => {
             if (keyv !== 'borderSize') {
               return
             }
             return (
               <div className={styles.textsContainer} key={indexc}>
                 <span>{getRowName(keyv)}</span>
-                {valuev ? (
+                {value.options[keyv]['buttons'] ? (
                   <div
                     style={{
                       display: 'flex',
@@ -46,7 +47,7 @@ const BorderMenu: FC<{}> = () => {
                       justifyContent: 'space-between',
                     }}
                   >
-                    {Object.values(valuev)
+                    {Object.values(value.options.borderSize.buttons)
                       .sort((a: any, b: any) => a.value - b.value)
                       .map((button: any, buttonIndex: number) => {
                         return (

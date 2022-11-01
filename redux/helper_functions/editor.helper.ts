@@ -43,25 +43,7 @@ export const onImageDragActivated = (
     imageContainerRef: any,
     reset?: any
 ) => {
-    const getState: Function = store.getState
-    const dispatch = store.dispatch
-    const isMovingActive =
-        getState().editor.editorState.canvasState.isMovingActive
-    if (!canvasRef) return
-    if (!imageContainerRef) return
-    if (isMovingActive && canvasRef.current) {
-        if (reset) {
-            updateImagePosition('0px', '0px')
-            dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
-            onDragElement(canvasRef.current, imageContainerRef, true)
-            return
-        }
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: false })
-        onDragElement(canvasRef.current, imageContainerRef, true)
-    } else {
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING_ACTIVE, payload: true })
-        onDragElement(canvasRef.current, imageContainerRef)
-    }
+    onDragElement(canvasRef.current, imageContainerRef)
 }
 
 export const onDragElement = (
@@ -69,10 +51,10 @@ export const onDragElement = (
     imageContainerRef: any,
     cancel?: boolean
 ) => {
-    const getState: any = store.getState
+    const getState: RootReducerType = store.getState()
     const dispatch = store.dispatch
-    const firebaseState: DB_ProjectStateType =
-        getState().editor.editorState.FIREBASE_STATE
+    const firebaseState: DB_ProjectStateType | null =
+        getState.editor.editorState.ACTIVE_EDITOR_STATE
     if (!firebaseState) return
     const onTouchStartEvent = (e: any) => {
         e.preventDefault()
@@ -108,7 +90,6 @@ export const onDragElement = (
         document.onmousemove = elementDrag
         document.ontouchmove = elementPinch
 
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: true })
     }
 
     function elementPinch(ev: any) {
@@ -119,14 +100,15 @@ export const onDragElement = (
         // Find this event in the cache and update its record with this event
         for (var i = 0; i < evCache.length; i++) {
             if (ev.pointerId == evCache[i].pointerId) {
+                evCache[0] = evCache[i]
                 evCache[i] = ev
                 break
             }
         }
-
+        console.log("ev cache: ", evCache)
         // If two pointers are down, check for pinch gestures
         if (evCache.length == 2) {
-            if (!firebaseState.imagePos) return
+            if (firebaseState && !firebaseState.imagePos) return
             // Calculate the distance between the two pointers
             const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
             const bOld = evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
@@ -134,21 +116,17 @@ export const onDragElement = (
             const aNew = evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
             const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
             const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
-            const curDiff = (cOld - cNew) / (cOld + cNew)
-
+            let curDiff = (cOld - cNew) / (cNew + cOld)
+            console.log("curr Diff", curDiff)
             let newScale =
-                (curDiff / 2) * (firebaseState.imagePos?.options?.scale?.value || 1) +
-                (firebaseState.imagePos?.options?.scale?.value || 1)
+                (curDiff) * (firebaseState && firebaseState?.imagePos?.options?.scale?.value || 1) +
+                (firebaseState && firebaseState.imagePos?.options?.scale?.value || 1)
+            console.log("new scale:", newScale)
             if (
-                firebaseState.imagePos.options.scale.min <= newScale &&
-                newScale <= firebaseState.imagePos.options.scale.max
+                firebaseState && (firebaseState.imagePos.options.scale.min <= newScale) &&
+                (newScale <= firebaseState.imagePos.options.scale.max)
             ) {
                 onImageResize(newScale)
-            } else {
-                newScale =
-                    firebaseState.imagePos.options.scale.min > newScale
-                        ? firebaseState.imagePos.options.scale.min
-                        : firebaseState.imagePos.options.scale.max
             }
         } else {
             elementDrag(ev)
@@ -276,13 +254,13 @@ export const onSet_Current_Local_EditorState = (
         temp[key1] = props.data
     }
     if (Object.keys(temp).length > 0) {
-        dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: temp })
+        console.log("updated state", temp)
+        dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
     }
 }
 
 
 export const onImageResize = (value: number | boolean, save?: boolean) => {
-
     return onSet_Current_Local_EditorState('imagePos', {
         option1: 'scale',
         data: value,
@@ -519,7 +497,10 @@ export const onHandleInspirationChange =
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.selected = settingsToApply.style.selected
-        newActiveEditorState.style.options.color.value = settingsToApply.style.options.color?.value || "#ffffff"
+        newActiveEditorState.style.options.color = {
+            ...newActiveEditorState.style.options.color,
+            value: settingsToApply.style.options.color?.value || "#ffffff"
+        }
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
         newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
         newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"

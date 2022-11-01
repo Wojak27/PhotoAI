@@ -150,7 +150,7 @@ export const HorizontalScrollGallery: React.FC<{
           {firstRow.map((item: any, index: number) => (
             <div style={{ margin: "0 10px" }}>
               <ARTSIFAI_GalleryItemComponent
-                maxSize={!isDesktop ? 400 : 300}
+                maxSize={400}
                 item={item}
                 key={index}
                 inEditorCallback={editFinalInspiration}
@@ -202,15 +202,15 @@ const MissionTexts: FC<{}> = () => {
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className='h-96 flex flex-column justify-content-end relative h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <div className='flex flex-column justify-content-end relative h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
           <div className='grid place-items-center w-full  bg-white p-2'>
-          <h5>
-            Family
-          </h5>
-          <u>Explore</u>
+            <h5>
+              Family
+            </h5>
+            <u>Explore</u>
+          </div>
         </div>
-        </div>
-        <div className='h-96 flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
           <div className='grid place-items-center w-full bg-white p-2'>
             <h5>
               Pets
@@ -219,7 +219,7 @@ const MissionTexts: FC<{}> = () => {
           </div>
 
         </div>
-        <div className='h-96 flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
           <div className='grid place-items-center bg-white  w-full p-2'>
             <h5>
               Landscapes
@@ -234,7 +234,7 @@ const MissionTexts: FC<{}> = () => {
           <h4>
             About Artsifai
           </h4>
-          <div style={{ maxWidth: "700px" }}>
+          <div style={{ maxWidth: "700px", padding: "0 20px" }}>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur, minima et. Eaque nihil culpa quasi mollitia modi. Unde velit fuga blanditiis minus ipsum ex. Quo, laborum assumenda. Quae repellendus recusandae animi amet, adipisci provident quibusdam architecto ut sequi similique numquam asperiores aut sunt iusto autem. Vitae perferendis facilis iure ullam fuga, eligendi non aliquam velit accusantium cumque, similique facere illum enim fugit sequi, et consectetur. Repellat aliquid necessitatibus, ducimus, inventore unde veniam est voluptates libero, iusto earum distinctio numquam maxime. Accusantium, amet. Vitae ut nihil sapiente. Eligendi deleniti iusto nostrum consequatur facere, dolorum officiis quod voluptas sunt, accusantium consequuntur nemo aut praesentium soluta earum natus dicta dolorem voluptates atque fuga molestiae maxime corrupti eius voluptatibus. Possimus repellendus officia ullam aliquid blanditiis. Architecto obcaecati assumenda nobis unde accusamus doloribus aspernatur perspiciatis ipsum doloremque vitae error sapiente, ratione officiis necessitatibus enim eius quaerat recusandae adipisci inventore iure! Quae quasi aliquam asperiores possimus ex numquam quam totam iste. Vero eaque illum iure facilis itaque provident. Blanditiis, vitae neque ducimus sunt aliquid ut laudantium obcaecati sapiente temporibus, distinctio eos quaerat tempore dolorem explicabo ipsum nostrum exercitationem odio animi? Quae, molestias soluta! Sint excepturi tempore saepe quo dignissimos. Fugiat dolorem iusto tempore consequatur quisquam illum.
           </div>
         </div>
@@ -353,7 +353,10 @@ function Arrow({
         right: "1%",
         opacity: disabled ? "0" : "1",
         userSelect: "none",
+        width: "fit-content",
         backgroundColor: "transparent",
+        boxShadow: "0px 0px 20px 20px white",
+        zIndex: "1"
       }}
     >
       {children}

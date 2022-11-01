@@ -277,7 +277,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           ...state.editorState,
           canvasState: {
             ...state.editorState.canvasState,
-            isMovingActive: action.payload,
             isResizing: false,
           },
         },
@@ -291,7 +290,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
             ...state.editorState.canvasState,
             isResizing: action.payload,
             isMoving: false,
-            isMovingActive: false,
           },
         },
       }
@@ -340,7 +338,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           canvasState: {
             ...state.editorState.canvasState,
             isMoving: false,
-            isMovingActive: false,
             isResizing: false,
           },
         },
@@ -354,7 +351,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
             ...state.editorState.canvasState,
             imageRotate: action.payload,
             isMoving: false,
-            isMovingActive: false,
             isResizing: false,
           },
         },

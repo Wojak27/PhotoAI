@@ -57,6 +57,7 @@ export default function Navbar() {
         width: '100vw',
         backgroundColor: 'white',
         borderBottom: '1px solid #e5e5e5',
+        position: "sticky"
       }}
     >
       <div
@@ -66,7 +67,6 @@ export default function Navbar() {
           maxWidth: '100%',
           margin: '0 auto',
           transition: 'all 0.2s ease-in-out 0s',
-          position: "sticky"
         }}
       >
         <div className={style.navbarContainer}>
@@ -140,6 +140,7 @@ export default function Navbar() {
         onClose={onClose}
         visible={visible}
         closable={false}
+        width={200}
       >
         <div
           style={{

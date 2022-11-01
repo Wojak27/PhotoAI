@@ -89,6 +89,15 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
   const onMouseLeave = () => setDragEnter(false)
+  const [canvasLoading, setCanvasLoading] = useState<boolean>(true)
+
+  useEffect(() => {
+    if (isLoading !== canvasLoading && isLoading !== true) {
+      setTimeout(() => {
+        setCanvasLoading(p => !p)
+      }, 2000)
+    }
+  }, [isLoading])
 
   return (
     <div
@@ -106,11 +115,11 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
         && (
           <div
             id="canvas-loader-container"
-            className={`${styles.loading} ${isLoading && styles.active}`}
+            className={`${styles.loading} ${canvasLoading && styles.active}`}
           >
             {''}
             <span
-              className={`${styles.loadingText} ${isLoading && styles.active}`}
+              className={`${styles.loadingText} ${canvasLoading && styles.active}`}
             >
 
               <div style={{ transform: 'rotate(90deg)' }}>

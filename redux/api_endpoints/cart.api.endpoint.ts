@@ -1,6 +1,7 @@
 import { CALL_TYPE_PROJECT_ADDED, CartReduxStateType, DB_ProjectStateType, RESPONSE_TYPE_PROJECT_ADDED } from "@backend_types"
 import { BACKEND_PATH } from "@constants/routes"
 import { toaster } from "@functions/functions"
+import { ACTIONS_CART } from "@redux/actions"
 import { setRedux_CartState } from "@redux/reducers/cart.slice"
 import { RootReducerType } from "@redux/reducers/RootReducer"
 import store from "@redux/store"
@@ -12,7 +13,7 @@ import axios, { AxiosResponse } from "axios"
  * @param itemId 
  */
 
-export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
+export const API_Cart_RemoveItemFromCart = async (itemId: any): Promise<boolean> => {
     // TODO: warn the user about that the changes won't be saved and ask if he wants to continue
     // If the user confirms, remove the item from the cart and cookie, send a DELETE request to the server
     const rootState = store.getState() as RootReducerType
@@ -20,10 +21,13 @@ export const API_Cart_RemoveItemFromCart = async (itemId: any) => {
     const formData = new FormData()
     formData.append('itemId', itemId)
     try {
-        await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${cartID}`, { data: formData });
-        API_Cart_GetCartItems()
+        const response = await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${cartID}`, { data: formData });
+        const cartState = response.data
+        setRedux_CartState(cartState)
+        return true
     } catch (e: any) {
         toaster.error(`Error while removing item`);
+        throw Error("Could not delete item")
     }
 }
 

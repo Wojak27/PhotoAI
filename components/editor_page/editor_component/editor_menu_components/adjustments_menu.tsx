@@ -34,7 +34,6 @@ const AdjustmentsMenu: FC<{}> = () => {
                   max={valuev.max}
                   step={valuev.step}
                 />
-                )
                 {/* {isInspirationCreatorAndAdmin && (
                     <span>
                       <br />

@@ -167,7 +167,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             onDragExit={onDragExit}
             onDragLeave={onDragExit}
           >
-            <input {...getInputProps()} onInput={onInputChange} />
+            <input {...getInputProps()} />
             <div
               className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
               style={{

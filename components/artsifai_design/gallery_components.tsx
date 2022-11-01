@@ -39,53 +39,55 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
     const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
 
     return (
-      <div className={style.galleryItemContainer}>
-        <div
-          className={style.imageContainer}
-          data-text={inEditorText ? inEditorText : 'Make your own'}
-          data-testid={dataTestid}
-          onClick={() => {
-            event("inspiration_clicked", {
-              category: "Engagement",
-              label: "Clicked on inspiration: " + item.data.inspirationName + "with id: " + item.data.inspirationID,
-              inspirationName: item.data.inspirationName,
-              inspirationID: item.data.inspirationID
-            });
-            inEditorCallback && inEditorCallback(item)
-          }
-          }
-        >
-          {
-            !hasImageLoaded &&
-            <Skeleton width={170} height={250} />
-          }
-          <img
-            src={item.src}
-            onLoad={() => setHasImageLoaded(true)}
-            style={{
-              objectFit: 'contain',
-              width: 'auto',
-              maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-              height: '100%',
-              maxWidth: `auto`,
-            }}
-            placeholder={'https://via.placeholder.com/350x150'}
-            loading="lazy"
-          />
+      <div className='grid place-items-center w-full px-4'>
+        <div className={style.galleryItemContainer}>
+          <div
+            className={style.imageContainer}
+            data-text={inEditorText ? inEditorText : 'Make your own'}
+            data-testid={dataTestid}
+            onClick={() => {
+              event("inspiration_clicked", {
+                category: "Engagement",
+                label: "Clicked on inspiration: " + item.data.inspirationName + "with id: " + item.data.inspirationID,
+                inspirationName: item.data.inspirationName,
+                inspirationID: item.data.inspirationID
+              });
+              inEditorCallback && inEditorCallback(item)
+            }
+            }
+          >
+            {
+              !hasImageLoaded &&
+              <Skeleton width={170} height={Math.min(200, maxSize || 200) + "px"} />
+            }
+            <img
+              src={item.src}
+              onLoad={() => setHasImageLoaded(true)}
+              style={{
+                objectFit: 'contain',
+                width: 'auto',
+                maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                height: '100%',
+                maxWidth: `auto`,
+              }}
+              placeholder={'https://via.placeholder.com/350x150'}
+              loading="lazy"
+            />
 
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'start',
-            width: '100%',
-          }}
-        >
-          <span className={style.itemNameContainer}>
-            {item.data.name || item.data.inspirationName || "No name"}
-          </span>
-          <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'start',
+              width: '100%',
+            }}
+          >
+            <span className={style.itemNameContainer}>
+              {item.data.name || item.data.inspirationName || "No name"}
+            </span>
+            <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
+          </div>
         </div>
       </div>
     )

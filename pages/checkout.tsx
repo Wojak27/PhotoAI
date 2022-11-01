@@ -36,6 +36,7 @@ import { useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
+import { toaster } from '@functions/functions'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -95,9 +96,14 @@ const Cart: NextPage = () => {
     // getKlarnaCheckout()
   }, [cartItems])
 
-  const handleDeleteItem = () => {
+  const handleDeleteItem = async () => {
     setConfirmLoading(true)
-    API_Cart_RemoveItemFromCart(currentItem)
+    try {
+      await API_Cart_RemoveItemFromCart(currentItem)
+    } catch (e) {
+      toaster.error("Could not remove item from cart")
+    }
+    setShowModal(false)
   }
 
   const handleCancel = () => {
@@ -130,12 +136,12 @@ const Cart: NextPage = () => {
           </Div>
 
           {!!cartItems && Object.values(cartItems).length &&
-            Object.values(cartItems).map((item: any, index: number) => {
+            (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
               return (
                 <ItemHolder
                   {...item}
                   index={index}
-                  deleteItemModal={() => deleteItemModal(item.description)}
+                  deleteItemModal={() => deleteItemModal(item.product_id)}
                   item={item}
                 />
               )
@@ -243,18 +249,17 @@ const ItemHolder: FC<
 
     return (
       <Div key={index} className={styles.cartItemContainer}>
-        <div className={styles.image}>
-          {/* {thumbnailURL && (
-              <Image
-                src={thumbnailURL}
-                objectFit="contain"
-                alt={title}
-                height={500}
-                width={500}
-              />
-            )} */}
+
+        <div className={`${styles.image} relative`} style={{ height: isDesktop ? "auto" : "350px" }}>
+          <div className='absolute' style={{ top: 0, right: 0 }}>
+            <RemoveItem
+              onClick={() => deleteItemModal(item)}
+              show={!isDesktop}
+            />
+          </div>
           <div
             style={{ height: "250px", width: "250px" }}
+            className="grid place-items-center"
           >
             {
               project === null && type === "project" &&
@@ -262,7 +267,7 @@ const ItemHolder: FC<
             }
             {
               !!project && type === "project" &&
-              <CanvasRenderComponent maxCanvasSize={200} editorPrintSettings={project} />
+              <CanvasRenderComponent maxCanvasSize={isDesktop ? 200 : 300} editorPrintSettings={project} />
             }
           </div>
         </div>
@@ -318,14 +323,6 @@ const ItemHolder: FC<
                         onClick={() => router.push('edit/projectID=' + projectID)}
                       >
                         <ArtDuplicate /> &nbsp; Duplicate
-                      </Button>
-                      <Button
-                        type="danger-light"
-                        style={{ width: '400px', maxWidth: '100%' }}
-                        show={!isDesktop}
-                        onClick={() => router.push('edit/projectID=' + projectID)}
-                      >
-                        <ArtTrashIcon /> &nbsp; Remove from cart
                       </Button>
                     </div>
                     <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">

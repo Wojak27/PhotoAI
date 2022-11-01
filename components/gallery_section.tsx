@@ -11,6 +11,7 @@ import { useSession } from '@providers/auth_provider'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem, GalleryItemType } from './artsifai_design/gallery_components'
+import useMediaQuery from '@hooks/mediaquery'
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
@@ -127,6 +128,7 @@ export const PresentationGallery: React.FC<{
 }> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
 
     const [row, setRow] = useState<GalleryItemType[]>([])
+    const isDesktop = useMediaQuery('(min-width: 767px)')
     const [data, setData] = useState<any[]>([])
     const [subGallery, setSubGallery] = useState<any[]>([])
     const dispatch = useAppDispatch()
@@ -235,11 +237,11 @@ export const PresentationGallery: React.FC<{
 
 
     return (
-        <div>
+        <div style={{ width: isDesktop ? "auto" : "100%" }}>
 
             <ARTSIFAI_HoverGalleryItem src='/landing_mobile.jpg' hoverSrc='/Living_Room.png' className='max-h-96 object-cover w-full' isPublic={isPublic} />
             <div
-                className='grid lg:grid-cols-6 gap-5 md:grid-cols-4 grid-cols-2 my-12'
+                className='grid lg:grid-cols-6 gap md:grid-cols-4 grid-cols-2 my-12'
             >
                 {row.map((item: GalleryItemType, index) => (
                     <ARTSIFAI_GalleryItemComponent

@@ -45,11 +45,11 @@ export function Slider({ min, max, step, defaultValue, onChange }: SliderProps) 
                 backgroundColor: css_consts.colorPrimary
             }}
             handleStyle={{
-                borderColor: "black",
-                height: "30px",
-                width: "30px",
-                transform: "translate(-7px, -7px)",
-                boxShadow: "inset 1px 0px 6px 1px gray",
+                borderColor: "rgba(0,0,0,0.5)",
+                height: "25px",
+                width: "25px",
+                transform: "translate(-15px, -5px)",
+                boxShadow: "inset 1px 0px 6px 1px rgba(0,0,0,0.2)",
             }}
             min={min}
             max={max}

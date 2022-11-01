@@ -56,6 +56,22 @@ $menu-component-min-height: 40px;
     box-shadow: none !important;
     background-color: white;
   }
+
+}
+
+@media screen and (max-width: 768px) {
+  .editorContainer {
+    background-color: inherit !important;
+    position: sticky;
+    top: -200px;
+    z-index: 2;
+    margin-bottom: 150px !important;
+    box-shadow: inset 5px 5px 10px 10px rgb(0 0 0 / 12%);
+
+    &::stuck {
+      box-shadow: 0px 10px 10px 10px black;
+    }
+  }
 }
 
 @media print {
@@ -115,6 +131,13 @@ $menu-component-min-height: 40px;
   // background-color: rgb(255, 255, 255);
   font-size: 14px;
 }
+
+@media screen and (max-width: 768px) {
+  .mobilePropertiesContainer {
+    margin-top: -150px;
+  }
+}
+
 
 .tabContainer {
   display: flex;
@@ -615,6 +638,12 @@ $menu-component-min-height: 40px;
   border-radius: 30px;
   padding-bottom: 30px;
   margin-top: 5px;
+
+  &.textMenu {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
   // background-color: rgb(218, 218, 218);
   // box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.6) inset;
 }
@@ -631,8 +660,8 @@ $menu-component-min-height: 40px;
   background-size: cover;
   aspect-ratio: 1;
   background-color: rgb(195, 131, 103);
-  border-radius: 35px;
-  border: 3px solid rgb(240, 240, 240);
+  border-radius: 25px;
+  border: 3px solid rgb(64, 64, 64) !important;
   overflow: hidden;
   box-shadow: rgba(0, 0, 0, 0.888) 0px 0px 10px 5px inset;
 }
@@ -654,9 +683,8 @@ $menu-component-min-height: 40px;
   opacity: 1;
 }
 
-.prefImageHolder.active,
-.prefImageHolder.active.computed {
-  border: 3px solid rgb(0, 131, 219);
+.prefImageHolder.active {
+  border-color: rgb(0, 0, 0);
 }
 
 .prefImageHolder.active:after {
@@ -698,7 +726,7 @@ span.titleHolder.active {
 div.textsContainer {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
 }
 
@@ -807,6 +835,8 @@ div.textsContainer {
 
   .editorItemContentVertical {
     padding-right: 0px;
+
+
   }
 
   .popupButtonsRow.active {
@@ -945,7 +975,6 @@ div.textsContainer {
     top: -50%;
     width: 200%;
     height: 200%;
-    transition: linear all 0.5s;
     background-color: #399953;
     background-repeat: no-repeat;
     background-size: 50% 50%, 50% 50%;
@@ -1026,7 +1055,6 @@ div.textsContainer {
     bottom: 0;
     left: 50%;
     border-radius: 2px;
-    transition: linear all 0.1s;
 
     &.active {
       width: 30%;
