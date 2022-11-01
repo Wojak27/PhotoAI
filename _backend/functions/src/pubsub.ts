@@ -90,14 +90,13 @@ export const cartCleanup = functions
   .region("europe-west3")
   .pubsub.schedule("every 24 hours")
   .onRun(cleanupCarts);
-// export const filesCleanup = functions
-//   .region("europe-west3")
-//   .pubsub.schedule("every 24 hours")
-//   .onRun(cleanUpFiles);
+
 export const editorSettingsCleanup = functions
   .region("europe-west3")
   .pubsub.schedule("every 24 hours")
   .onRun(cleanUpEditorSettings);
+
+
 export const userOrderPlacement = functions
   .region("europe-west3")
   .runWith({
