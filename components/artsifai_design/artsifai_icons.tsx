@@ -9,7 +9,7 @@ import { VscSignOut } from 'react-icons/vsc'
 import { BiMenuAltLeft, BiSearchAlt, BiTrash } from 'react-icons/bi'
 import { MdOutlineCropRotate } from 'react-icons/md'
 import { TbArrowBackUp, TbBell, TbBellRinging } from 'react-icons/tb'
-import { FiMinus, FiPlus, FiTruck, FiShare2 } from 'react-icons/fi'
+import { FiMinus, FiPlus, FiTruck, FiShare2, FiGrid } from 'react-icons/fi'
 import {
   BsBack,
   BsBag,
@@ -79,5 +79,6 @@ export {
   BsClipboardCheck as ArtClipboardCheckIcon,
   IoCloseOutline as ArtTimes,
   FaRegClone as ArtDuplicate,
-  AiOutlineCheckCircle as ArtOutlineCheckCircle
+  AiOutlineCheckCircle as ArtOutlineCheckCircle,
+  FiGrid as ArtGrid
 }

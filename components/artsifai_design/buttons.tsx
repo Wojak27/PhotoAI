@@ -40,7 +40,7 @@ export const Button: FC<{
         case 'primary':
           return mouseOver ? styles.colorPrimaryHover : styles.colorPrimary
         case 'secondary':
-          return styles.colorSecondary
+          return mouseOver ? "grey" : styles.colorSecondary
         case 'danger':
           return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'success':
@@ -51,6 +51,8 @@ export const Button: FC<{
           return mouseOver ? styles.colorInfoHover : styles.colorInfo
         case 'light':
           return mouseOver ? styles.colorLightHover : styles.colorLight
+        case 'link':
+          return mouseOver ? styles.colorLinkHover : styles.colorLink
         case 'danger-light':
           return 'transparent'
         case 'secondary-small':
@@ -68,6 +70,8 @@ export const Button: FC<{
           return styles.textSecondaryColor
         case 'light':
           return styles.colorTitle
+        case 'link':
+          return "black"
         case 'danger-light':
           return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'secondary-small':
@@ -98,6 +102,7 @@ export const Button: FC<{
               paddingRight: `${paddingHorizontal}px`,
               paddingTop: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
               paddingBottom: `${type.split('-')[1] === 'small' ? 0 : 7}px`,
+              textDecoration: type === "link" ? "underline" : "none",
               cursor: 'pointer',
               ...style,
             }}

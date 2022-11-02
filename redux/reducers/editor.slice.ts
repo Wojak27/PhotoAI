@@ -191,6 +191,27 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           ACTIVE_EDITOR_STATE: { ...action.payload },
         },
       }
+    case ACTIONS_EDITOR.UPDATE_LAYER_SCALE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: {
+            ...state.editorState.ACTIVE_EDITOR_STATE,
+            imagePos: {
+              ...state.editorState.ACTIVE_EDITOR_STATE?.imagePos,
+              options: {
+                ...state.editorState.ACTIVE_EDITOR_STATE?.imagePos.options,
+                scale: {
+                  ...state.editorState.ACTIVE_EDITOR_STATE?.imagePos.options.scale,
+                  value: action.payload
+                }
+              }
+            }
+
+          },
+        },
+      }
     case ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES:
       return {
         ...state,

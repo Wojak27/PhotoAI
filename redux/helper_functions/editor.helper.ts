@@ -108,6 +108,7 @@ export const onDragElement = (
         console.log("ev cache: ", evCache)
         // If two pointers are down, check for pinch gestures
         if (evCache.length == 2) {
+            const firebaseState: DB_ProjectStateType | null = getState.editor.editorState.ACTIVE_EDITOR_STATE
             if (firebaseState && !firebaseState.imagePos) return
             // Calculate the distance between the two pointers
             const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
@@ -122,11 +123,15 @@ export const onDragElement = (
                 (curDiff) * (firebaseState && firebaseState?.imagePos?.options?.scale?.value || 1) +
                 (firebaseState && firebaseState.imagePos?.options?.scale?.value || 1)
             console.log("new scale:", newScale)
+            console.log("Firebase state: ", firebaseState, !!firebaseState?.imagePos?.options?.scale?.value)
             if (
                 firebaseState && (firebaseState.imagePos.options.scale.min <= newScale) &&
                 (newScale <= firebaseState.imagePos.options.scale.max)
             ) {
-                onImageResize(newScale)
+                dispatch({
+                    type: ACTIONS_EDITOR.UPDATE_LAYER_SCALE,
+                    payload: newScale
+                })
             }
         } else {
             elementDrag(ev)
@@ -253,10 +258,8 @@ export const onSet_Current_Local_EditorState = (
     } else {
         temp[key1] = props.data
     }
-    if (Object.keys(temp).length > 0) {
-        console.log("updated state", temp)
-        dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
-    }
+    console.log("updated state", temp)
+    dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
 }
 
 

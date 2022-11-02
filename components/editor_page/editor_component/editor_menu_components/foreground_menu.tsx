@@ -33,19 +33,33 @@ const cover = {
 }
 
 const ForegroundMenu: FC<{}> = () => {
-  const editorFirebaseState = useAppSelector(
+  const CURRENT_CANVAS_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const key = 'style'
-  const value: FIREBASE_FOREGROUND_TYPE | undefined = editorFirebaseState?.style
-  const rotate = editorFirebaseState?.position.options.rotate
-  const valuev = editorFirebaseState?.texts.options.overlay
+  const value: FIREBASE_FOREGROUND_TYPE | undefined = CURRENT_CANVAS_STATE?.style
+  const rotate = CURRENT_CANVAS_STATE?.position.options.rotate
+  const valuev = CURRENT_CANVAS_STATE?.texts.options.overlay
   const keyv = 'overlay'
   const keyvTitle = 'Text overlay'
+  const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
   const dispatch = useAppDispatch()
 
   const handleCloseColorPicker: any = () => {
     dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
+  }
+
+  const getImageforID = (styleURL: string): string => {
+
+    if (!originalColors) return styleURL
+    if (originalColors) {
+      return (
+        styleURL.split('.')[0] +
+        '_orig.' +
+        styleURL.split('.')[1]
+      )
+    }
+    return styleURL
   }
 
   const displayColorPicker: string | boolean = useAppSelector(
@@ -167,16 +181,22 @@ const ForegroundMenu: FC<{}> = () => {
           }}
         >
           {value.checkbox && (
-            <CheckboxHorizontal
-              defaultValue={value.checkbox.value}
-              text={value.checkbox.text}
-              onChange={(e: any) => {
-                onSet_Current_Local_EditorState(key, {
-                  data: !value.checkbox.value,
-                  checkbox: true,
-                })
-              }}
-            />
+            <>
+              <CheckboxHorizontal
+                defaultValue={value.checkbox.value}
+                text={"Use Original Colors"}
+                onChange={(e: any) => {
+                  onSet_Current_Local_EditorState(key, {
+                    data: !value.checkbox.value,
+                    checkbox: true,
+                  })
+                }}
+              />
+              <div style={{ fontSize: "16px" }}>
+                Use images original color with the style
+              </div>
+              &nbsp;
+            </>
           )}
           <FlexRow>
             {Object.entries(value.options).map((child: any, indexc: any) => {
@@ -185,7 +205,7 @@ const ForegroundMenu: FC<{}> = () => {
               }
               return (
                 <ImageHolder
-                  imageUrl={child[1].value ? child[1].value : child[1].image}
+                  imageUrl={child[1].value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1].value) : child[1].image}
                   currencies={child[1].currencies}
                   onClick={() => {
                     event("style_clicked", {

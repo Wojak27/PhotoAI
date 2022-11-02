@@ -17,6 +17,8 @@ import {
   ArtBellRingingIcon,
   ArtClipboardCheckIcon,
   ArtClipboardIcon,
+  ArtEditIcon,
+  ArtGrid,
   ArtSaveIcon,
   ArtShareIcon,
 } from '@components/artsifai_design/artsifai_icons'
@@ -67,6 +69,7 @@ export const AddToCartModal: FC<{
     <Modal
       visible={showAddToCartModal}
       closable={false}
+      centered
       onCancel={() => {
         dispatch({
           type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
@@ -78,19 +81,30 @@ export const AddToCartModal: FC<{
       footer={
         <div className={style.addToCartModalFooter}>
           <Button
-            type="primary"
+            type="secondary"
             style={{ width: "100%" }}
             disabled={!!thumbnailURL}
             onClick={() => {
               onGoToCheckout()
             }}
           >
-            {'Go to checkout'}
-            &nbsp;
             {thumbnailLoaded ? <ArtBagCheck /> : <ArtBagIcon />}
+            &nbsp;
+            {'Go to checkout'}
           </Button>
           <Button
             type="primary"
+            style={{ width: "100%" }}
+            onClick={() => {
+              router.push("/gallery")
+            }}
+          >
+            <ArtGrid />
+            &nbsp;
+            Go to gallery
+          </Button>
+          <Button
+            type="link"
             style={{ width: "100%" }}
             disabled={!!thumbnailURL}
             onClick={() => {
@@ -101,18 +115,9 @@ export const AddToCartModal: FC<{
                 { shallow: true })
             }}
           >
-            {'Continue editing project'}
+            <ArtEditIcon />
             &nbsp;
-            {thumbnailLoaded ? <ArtBagCheck /> : <ArtBagIcon />}
-          </Button>
-          <Button
-            type="secondary"
-            style={{ width: "100%" }}
-            onClick={() => {
-              router.push("/gallery")
-            }}
-          >
-            Go to gallery
+            {'Continue editing project'}
           </Button>
 
         </div>
@@ -120,7 +125,7 @@ export const AddToCartModal: FC<{
     >
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
-          <h4>Add to cart 🛒</h4>
+          <h4>Added to cart!</h4>
         </div>
         <div className={style.modalBody}>
           <div className={style.modalBodyImage}>
@@ -136,7 +141,9 @@ export const AddToCartModal: FC<{
             >
               {
                 !!activeProjectSettings &&
-                <CanvasRenderComponent maxCanvasSize={400} editorPrintSettings={activeProjectSettings} />
+                <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)" }}>
+                  <CanvasRenderComponent maxCanvasSize={400} editorPrintSettings={activeProjectSettings} />
+                </div>
               }
               {!activeProjectSettings && (
                 <div
