@@ -35,7 +35,6 @@ import store, { useAppSelector } from '@redux/store';
 import { API_Editor_CreateProject_And_SaveImage_And_State } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
 import { ACTIONS_EDITOR } from '@redux/actions';
-import { AnyAction } from '@reduxjs/toolkit';
 
 
 export const onImageDragActivated = (
@@ -43,7 +42,9 @@ export const onImageDragActivated = (
     imageContainerRef: any,
     reset?: any
 ) => {
-    onDragElement(canvasRef.current, imageContainerRef)
+    if (canvasRef?.current && imageContainerRef) {
+        onDragElement(canvasRef.current, imageContainerRef)
+    }
 }
 
 export const onDragElement = (

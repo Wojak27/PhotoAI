@@ -79,16 +79,15 @@ const PropertiesComponent: FC<{}> = () => {
 const ListHeader: FC<{}> = () => {
   const activeEditorState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
-  const projectID: string | undefined = activeEditorState?.projectID || activeEditorState?.inspirationID!
+  const projectID: string | null = activeEditorState?.projectID || null
 
   const dispatch = useAppDispatch()
 
-  const showEmailSignupModal = (newProjectID: string) =>
+  const showEmailSignupModal = () =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
       payload: {
         show: true,
-        projectID: newProjectID
       }
     })
 
@@ -97,22 +96,9 @@ const ListHeader: FC<{}> = () => {
 
   const onHandleSave = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    try {
-      const newCartState: CartReduxStateType | undefined =
-        await API_Cart_AddCurrentProjectToCart({
-          currentProjectID: projectID || null,
-          currentProjectObject: activeEditorState!,
 
-        })
-      if (!newCartState) {
-        return toaster.error("Something went wrong while saving project")
-      }
-      setRedux_CartState(newCartState)
-      // showEmailSignupModal(newProjectID)
-    }
-    catch (e: any) {
-      return toaster.error("Something went wrong while saving project")
-    }
+    showEmailSignupModal()
+
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration

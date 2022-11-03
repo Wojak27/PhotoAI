@@ -115,7 +115,7 @@ const renderScreenshotFromID = async (
     .then(async (res: any) => {
       console.log("screenshot rendered", res);
       const prefix = mode === "debug" ? "" : "/tmp/";
-      await fs.writeFileSync(`${prefix}thumb_${editorSettingID}.jpg`, res);
+      fs.writeFileSync(`${prefix}thumb_${editorSettingID}.jpg`, res);
 
       const output = `${prefix}thumb_${editorSettingID}.jpg`;
       console.log("screenshot rendered", output);
@@ -146,6 +146,7 @@ const renderScreenshotFromID = async (
     .catch(async (err: any) => {
       console.log("Error: ", err);
       await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
+      return
     });
 };
 

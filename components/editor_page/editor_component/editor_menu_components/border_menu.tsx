@@ -84,19 +84,7 @@ const BorderMenu: FC<{}> = () => {
                       })}
                   </div>
                 ) : (
-                  <Slider
-                    defaultValue={valuev.value}
-                    onChange={(e: any) => {
-                      onSet_Current_Local_EditorState("position", {
-                        option1: keyv,
-                        data: e,
-                        value: true,
-                      })
-                    }}
-                    min={valuev.min}
-                    max={valuev.max}
-                    step={valuev.step}
-                  />
+                  ""
                 )}
                 {/* {isInspirationCreatorAndAdmin && (
                     <span>

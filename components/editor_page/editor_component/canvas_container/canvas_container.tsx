@@ -111,15 +111,15 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
       }}
     >
       {
-        isLoading
+        isLoading && !print
         && (
           <div
             id="canvas-loader-container"
-            className={`${styles.loading} ${canvasLoading && styles.active}`}
+            className={`${styles.loading} ${!print && canvasLoading && styles.active}`}
           >
             {''}
             <span
-              className={`${styles.loadingText} ${canvasLoading && styles.active}`}
+              className={`${styles.loadingText} ${canvasLoading && !print && styles.active}`}
             >
 
               <div style={{ transform: 'rotate(90deg)' }}>

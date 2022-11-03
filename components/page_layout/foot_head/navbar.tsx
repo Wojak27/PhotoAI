@@ -13,8 +13,8 @@ import {
   ArtBagIcon,
   ArtOutlineMenuIcon,
 } from '@components/artsifai_design/artsifai_icons'
-import Div from '@components/layout'
 import { useAppSelector } from '@redux/store'
+import Div from '@components/layout'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -72,7 +72,7 @@ export default function Navbar() {
         <div className={style.navbarContainer}>
           <div className={style.navbarLeft}>
             {isDesktop && (
-              <span className={`${'flex-row'} ${style.navText}`}>
+              <span className={`${'flex flex-row gap-2'} ${style.navText}`}>
                 {MENU_ITEMS.map((item: MenuItem, index: number) => {
                   return (
                     <span

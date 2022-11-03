@@ -34,7 +34,7 @@ export const ADMIN_BACKEND_PATHS = {
 export const BACKEND_PATH = {
 
   // Editor urls
-  SET_REMINDER: '/set_reminder',
+  SET_EMAIL_REMINDER: '/add_email_reminder',
   SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: '/upload_image',

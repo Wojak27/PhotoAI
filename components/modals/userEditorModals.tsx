@@ -9,7 +9,6 @@ import {
   API_Editor_CurrentEditorState_To_Database,
 } from '@redux/api_endpoints/editor.api.endpoint'
 import { Button } from '@components/artsifai_design'
-import Div from '@components/layout'
 import {
   ArtBagCheck,
   ArtBagIcon,
@@ -32,6 +31,10 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_ProjectStateType } from '@backend_types'
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
+import Div from '@components/layout'
+import { toaster } from '@functions/functions'
+import axios from 'axios'
+import { setRedux_CartState } from '@redux/reducers/cart.slice'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -217,8 +220,8 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
   const editorState: EditorStateType = useAppSelector((state: RootReducerType) => state.editor.editorState)
   const activeProjectState: DB_ProjectStateType | null = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
-  const activeProjectID: string = activeProjectState?.projectID || activeProjectState?.inspirationID!
-  const aspectRatio: number = editorState.canvasState.canvasProperties?.canvasAspectRatio || 1
+  const activeProjectID: string | null | undefined = activeProjectState?.projectID
+  const cartID = useAppSelector(state => state.cart.cartID)
   const [isLoading, setLoading] = useState<boolean>(false)
 
   const {
@@ -238,6 +241,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
 
   const onSaveFail = (error: any) => {
     console.log("Error setting a reminder:", error)
+    toaster.error("Could not save project")
     setLoading(false)
     setTimeout(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
@@ -246,29 +250,28 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
     setLoading(true)
     console.log(data)
-    onAdd_CurrentProject_ToCart()
     const formData = new FormData()
     if (activeProjectID) {
       // Already a user project, just save
-      formData.append("authorEmail", data.email)
       formData.append("projectID", activeProjectID)
-      axios_.post(BACKEND_PATH.SET_REMINDER, formData).then(() => {
-        onSaveSuccess()
-      }).catch((error: any) => {
-        onSaveFail(error)
-      })
-    } else {
-      // Still an inspiration (user did not drop an image)
-      // Clone the inspiration into a project and update the settings
-      const formData = new FormData()
-      formData.append("editorSettings", JSON.stringify(editorState.ACTIVE_EDITOR_STATE))
-      axios_.post(BACKEND_PATH.SET_EMAIL_REMINDER + "/" + activeProjectID, formData).then((res: any) => {
-        onSaveSuccess();
-      }).catch((error: any) => {
-        onSaveFail(error)
 
-      })
     }
+    if (cartID) {
+      formData.append("cartID", cartID)
+    }
+
+    // Still an inspiration (user did not drop an image)
+    // Clone the inspiration into a project and update the settings
+    formData.append("authorEmail", data.email)
+    formData.append("editorSettings", JSON.stringify(editorState.ACTIVE_EDITOR_STATE))
+    axios.post(BACKEND_PATH.SET_EMAIL_REMINDER, formData).then((res: any) => {
+      setRedux_CartState(res.data)
+      onSaveSuccess();
+    }).catch((error: any) => {
+      onSaveFail(error)
+
+    })
+
   }
 
   return (
@@ -279,7 +282,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
         dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
       }}
       footer={
-        <div className={style.addToCartModalFooter}>
+        <div className={"flex flex-row justify-center"}>
           <Button
             type="secondary"
             fontSize={18}
@@ -323,12 +326,19 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     >
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
-          <h4>
-            Save for later <ArtSaveIcon size={30} />
+          <h4 className='w-full flex justify-center'>
+            Save for later &nbsp; <ArtSaveIcon size={30} />
           </h4>
         </div>
         <div className={style.modalBody}>
+          {
+            !!activeProjectState &&
+            <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)" }}>
+              <CanvasRenderComponent maxCanvasSize={400} editorPrintSettings={activeProjectState} />
+            </div>
+          }
           <div className={style.modalBodyText}>
+            <br />
             <p>Write your email and set reminder to come back later!</p>
           </div>
           <form
@@ -347,6 +357,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
                 textAlign: 'center',
               }}
               type="email"
+              placeholder='example@artsifai.com'
               {...register('email', { required: true })}
             />
             {errors.email && (

@@ -37,6 +37,7 @@ import { RestAddTranslation } from './REST/translation_api'
 import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./REST/editor_api/styles_creation_api";
+import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
 
 // For cors
 app.use(cors)
@@ -124,6 +125,8 @@ app.get(
   API_Recalculate_InspirationProject_Styles_FromID
 )
 
+app.post(BACKEND_PATH.SET_EMAIL_REMINDER, API_SaveUserProjectAndSetReminder);
+
 // app.post(`${BACKEND_PATH.GET_INSPIRATION_THUMBNAIL}/:id`, RestGetUserInspirationThumbnail);
 
 // *********************************************************** EDITOR - ADMIN PANEL ***********************************************************
@@ -184,12 +187,6 @@ app.post(
   API_UpdateItemAmount_In_CartObject
 )
 
-
-
-// app.post(
-//   `${BACKEND_PATH.ADD_TO_CART_PROJECT}/:cartUID`,
-//   API_UpdateItemAmount_In_CartObject
-// )
 
 // delete item from cart
 app.delete(

@@ -13,6 +13,9 @@ import sgMail from "@sendgrid/mail";
 import { DB_ProjectStateType, ErrorType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
 import { DatabaseHandler } from "../misc/firebase_db";
+import { createUserProjectID } from "../util/editor_util";
+import { EDITOR_FUNCTION_SaveEditorProject } from "./editor_api_helper";
+import { Cart_SaveProjectSettingsAndReturnCart } from "./cart_api_helper";
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";
@@ -28,32 +31,35 @@ export const sendReminderEmailToAddress = async (email: string, subject: string,
     return Promise.resolve();
 };
 
-export const RestSaveUserProjectAndSetReminder = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const db: Firestore = admin.firestore();
     // Read the email. document
     const form = new formidable.IncomingForm();
     return form.parse(req, async (err: any, fields: any, files: any) => {
         console.log("fields:", fields)
         const recipient = fields.authorEmail;
-        const aspectRatio = parseInt(fields.aspectRatio) || 1;
-        const projectID = fields.projectID;
-        const projectObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION, projectID, db) as DB_ProjectStateType;
-        let thumbnail = projectObject.thumbnail;
-        if (!thumbnail) {
-            const response: any = await renderScreenshotFromID(
-                projectID,
-                false,
-                aspectRatio,
-            );
-            thumbnail = response.resurl
+        let projectID = fields.projectID;
+        if (!projectID) {
+            projectID = createUserProjectID()
         }
+        const projectObject: DB_ProjectStateType = JSON.parse(fields.editorSettings) as DB_ProjectStateType;
+        let aspectRatio = projectObject.dropdown.options[projectObject.dropdown.selected].width / projectObject.dropdown.options[projectObject.dropdown.selected].height
+        aspectRatio = projectObject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
+        const cartID = fields.cartID
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, projectObject, db)
+        const response: any = await renderScreenshotFromID(
+            projectID,
+            false,
+            aspectRatio,
+        );
+        const thumbnail = response
 
         await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
             authorEmail: recipient,
             project_thumbnail: thumbnail,
             link: "https://www.artsifai.com/edit/projectID=" + projectID
         }, db)
-        return res.status(200).send({ status: "ok" })
+        return Cart_SaveProjectSettingsAndReturnCart(projectID, projectObject, db, cartID, res)
 
     });
 
