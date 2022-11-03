@@ -219,15 +219,6 @@ li {
   color: rgb(212, 212, 212);
 }
 
-.flex-row {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 1em;
-  box-sizing: border-box;
-}
-
 .picker {
   position: relative;
   display: flex;

@@ -273,8 +273,8 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
   newEditorState: DB_ProjectStateType,
   db: Firestore,
   isInspiration = false,
-): Promise<any> => {
-  const promise = new Promise((resolve, reject) => {
+): Promise<DB_ProjectStateType | string | { id: string }> => {
+  const promise = new Promise<DB_ProjectStateType | string | { id: string }>((resolve, reject) => {
     const url = isInspiration
       ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
       : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
@@ -285,7 +285,7 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
       isInspiration
     )
     console.log('updateFirebaseProject: ', url + '/' + projectID)
-    db.doc(url + '/' + projectID)
+    return db.doc(url + '/' + projectID)
       .get()
       .then(async (snapshot: DocumentSnapshot) => {
         // TODO: check if data is valid

@@ -366,16 +366,14 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
-  const currentProjectID = editorState.ACTIVE_EDITOR_STATE?.projectID
-  const firebaseState = editorState.ACTIVE_EDITOR_STATE
-  const sharableLink = 'https://www.artsifai.com/edit/projectID=' + currentProjectID
+  const projectID = useAppSelector(state => state.editor.pageState.projectID)
+  const sharableLink = 'https://www.artsifai.com/edit/projectID=' + projectID
 
   const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
 
   const handleOnCopyPressed = () => {
     navigator.clipboard.writeText(sharableLink)
     setCopyButtonPressed(true)
-    API_Editor_CurrentEditorState_To_Database(currentProjectID, firebaseState, false)
     setTimeout(() => {
       dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })
       setCopyButtonPressed(false)
@@ -390,7 +388,7 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
         dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })
       }}
       footer={
-        <div className={style.addToCartModalFooter}>
+        <div className="flex flex-row justify-center w-full">
           <Button
             type="secondary"
             fontSize={18}
@@ -417,9 +415,10 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
     >
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
-          <div className='flex-row' style={{ fontSize: "30px", fontWeight: "500" }}>
+          <div className='flex flex-row w-full justify-center items-center' style={{ fontSize: "30px", fontWeight: "500" }}>
             <span>
-              Share link
+              Share Project
+              &nbsp;
             </span>
             <ArtShareIcon size={30} />
           </div>
@@ -429,7 +428,7 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
             <p>
               Copy the link and share it with friends!
               <br />
-              It will be <u>valid a week </u> from the latest change
+              It will be <u>valid for a week </u> from the latest change
             </p>
           </div>
           <Input

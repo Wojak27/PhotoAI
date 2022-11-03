@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 
@@ -89,6 +89,8 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
   )
   const dispatch = useAppDispatch()
 
+  const [showColorPicker, setShowColorPicker] = useState<boolean>(false)
+
   const handleShowColorPicker = (picker_id: string) => {
     console.log('handle show picker : ', picker_id)
     dispatch({
@@ -167,12 +169,12 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
             cursor: 'pointer',
           }}
           onClick={() => {
-            handleShowColorPicker(textsMenuItemKey)
+            setShowColorPicker(true)
           }}
         />
-        <Div style={popover} show={displayColorPicker === textsMenuItemKey}>
+        <Div style={popover} show={showColorPicker}>
           {/* @ts-ignore */}
-          <div style={cover} onClick={handleCloseColorPicker} />
+          <div style={cover} onClick={() => setShowColorPicker(false)} />
           <ColorPicker
             color={textsMenuItem.color}
             onChange={(e: any) => {
@@ -181,8 +183,9 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
                 data: e.hex,
                 value: 'color',
               })
+              setShowColorPicker(false)
             }}
-            onClose={handleCloseColorPicker}
+            onClose={() => setShowColorPicker(false)}
             show={true}
           />
         </Div>

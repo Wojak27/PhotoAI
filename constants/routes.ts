@@ -20,6 +20,7 @@ export const BACKEND_PATH = {
   SAVE_USER_PROJECT_TO_FIRESTORE: BACKEND_BASE_PATH + '/update_user_project',
   UNSPLASH_SEARCH: '/unsplash_images/search/photos',
   SET_EMAIL_REMINDER: BACKEND_BASE_PATH + '/add_email_reminder',
+  SHARE_PROJECT: BACKEND_BASE_PATH + "/share_project",
   GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
   RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
   COMPUTATIONAL_BACKEND: "/compute/predict",

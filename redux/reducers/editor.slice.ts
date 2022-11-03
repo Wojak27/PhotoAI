@@ -391,7 +391,8 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         ...state,
         pageState: {
           ...state.pageState,
-          showShareModal: action.payload,
+          showShareModal: action.payload.show,
+          projectID: action.payload.projectID
         },
       }
     case ACTIONS_EDITOR.SHOW_INSPIRATION_PREVIEW_MODAL:

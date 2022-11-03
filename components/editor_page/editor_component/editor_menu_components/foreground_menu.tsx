@@ -1,4 +1,3 @@
-import Div, { Slider } from '@components/layout'
 import { event } from "nextjs-google-analytics";
 import {
   CheckboxHorizontal,
@@ -7,12 +6,13 @@ import {
   ItemHolderVertical,
 } from './editor_menu_generator'
 import styles from '@styles/Editor.module.scss'
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
+import Div, { Slider } from "@components/layout";
 
 const popover = {
   position: 'absolute',
@@ -73,13 +73,16 @@ const ForegroundMenu: FC<{}> = () => {
       payload: picker_id,
     })
   }
+
+  const [showColorPicker, setShowColorPicker] = useState<boolean>(false)
   if (!value) return null
   return (
     <ItemHolderVertical>
       <div className={styles.textsContainer}>
-        <span>Rotate image</span>
         <Slider
-          defaultValue={rotate?.value}
+          defaultValue={0}
+          value={rotate?.value || 0}
+          title={"Rotate image"}
           onChange={(e: any) => {
             onSet_Current_Local_EditorState('position', {
               option1: 'rotate',
@@ -297,10 +300,10 @@ const ForegroundMenu: FC<{}> = () => {
                 cursor: 'pointer',
               }}
               onClick={() => {
-                handleShowColorPicker(keyv)
+                setShowColorPicker(true)
               }}
             />
-            <Div style={popover} show={displayColorPicker === keyv}>
+            <Div style={popover} show={showColorPicker}>
               {/* @ts-ignore */}
               <div style={cover} onClick={handleCloseColorPicker} />
               <ColorPicker
@@ -311,8 +314,9 @@ const ForegroundMenu: FC<{}> = () => {
                     data: e.hex,
                     value: 'color',
                   })
+                  setShowColorPicker(false)
                 }}
-                onClose={handleCloseColorPicker}
+                onClose={() => setShowColorPicker(false)}
                 show={true}
               />
             </Div>

@@ -113,7 +113,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               marginBottom: '10px',
             }}
           >
-            Pick Size:
+            Canvas size:
           </span>
           <Select
             dropdownStyle={{
@@ -169,7 +169,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           >
             <input {...getInputProps()} />
             <div
-              className='border-2 border-dotted border-white-900 rounded-xl flex-row justify-content-center antialiased text-sm p-1'
+              className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
               style={{
                 height: "50px",
                 width: "100%",

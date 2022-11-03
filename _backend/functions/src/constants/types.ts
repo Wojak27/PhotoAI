@@ -243,6 +243,7 @@ export type FIREBASE_ADJUSTMENTS_TYPE = {
   type: 'ranges'
   order: '6'
   options: {
+    [key: string]: any // To fix some issues
     opacity: {
       min: 0
       max: 100

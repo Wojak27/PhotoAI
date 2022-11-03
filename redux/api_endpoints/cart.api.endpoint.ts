@@ -57,7 +57,7 @@ export const API_Cart_GetCartItems = async () => {
 
 export const API_Cart_AddCurrentProjectToCart = async (
     { currentProjectID, currentProjectObject }:
-        { currentProjectID: string, currentProjectObject: DB_ProjectStateType }):
+        { currentProjectID: string | null, currentProjectObject: DB_ProjectStateType }):
     Promise<CartReduxStateType | undefined> => {
 
     const rootState: RootReducerType = store.getState()
@@ -71,7 +71,9 @@ export const API_Cart_AddCurrentProjectToCart = async (
     if (cartID) {
         formData.append("cartID", cartID)
     }
-    formData.append("currentProjectID", currentProjectID)
+    if (currentProjectID) {
+        formData.append("currentProjectID", currentProjectID)
+    }
     formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
     let requestData: CartReduxStateType;
     try {

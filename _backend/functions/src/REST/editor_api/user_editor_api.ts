@@ -184,14 +184,11 @@ export const API_Editor_CloneProject_FromID = async (req: Request, res: Response
   })
 }
 
-export const API_Editor_SaveUserStateObject_To_Database = async (
-  req: any,
-  res: any
-) => {
+export const API_Editor_CurrentEditorState_To_Database = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   const db = admin.firestore()
   const form = new formidable.IncomingForm()
-  form.parse(req, async (err: any, fields: any, files: any) => {
+  return form.parse(req, async (err: any, fields: any, files: any) => {
     if (err) {
       return res.status(500).send({
         error:
@@ -203,6 +200,29 @@ export const API_Editor_SaveUserStateObject_To_Database = async (
     )
     const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db)
     return res.status(200).send(response)
+  })
+}
+
+export const API_Editor_ShareProject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+  let projectID = req.params.projectID
+  const db = admin.firestore()
+  const form = new formidable.IncomingForm()
+  return form.parse(req, async (err: any, fields: any, files: any) => {
+    if (err) {
+      return res.status(500).send({
+        error:
+          'Something went wrong while saving editor state to database' + err,
+      })
+    }
+    const newEditorState: DB_ProjectStateType = JSON.parse(
+      fields.editorSettings
+    )
+    if (!projectID) {
+      projectID = createUserProjectID()
+      newEditorState.projectID = projectID
+    }
+    const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db) as DB_ProjectStateType
+    return res.status(200).send(response.projectID)
   })
 }
 

@@ -13,6 +13,7 @@ import {
   API_Editor_CreateFinalInspiration_FromID,
   API_Editor_CloneFinalInspiration,
   API_Editor_GetInspirationProjectFromID,
+  API_Editor_ShareProject,
 } from '@redux/api_endpoints/editor.api.endpoint'
 import {
   CanvasUnits,
@@ -99,7 +100,7 @@ const ListHeader: FC<{}> = () => {
     try {
       const newCartState: CartReduxStateType | undefined =
         await API_Cart_AddCurrentProjectToCart({
-          currentProjectID: projectID || "",
+          currentProjectID: projectID || null,
           currentProjectObject: activeEditorState!,
 
         })
@@ -115,9 +116,13 @@ const ListHeader: FC<{}> = () => {
   }
   const onHandleShare = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    API_Editor_CurrentEditorState_To_Database(projectID, activeEditorState, false).then(() => {
-      dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: true })
-    })
+    const projectID = await API_Editor_ShareProject()
+    if (projectID) {
+      dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: { show: true, projectID: projectID } })
+      return
+    }
+    toaster.error("Could not share project")
+    return
   }
   return (
     <div className={`${styles.listHeaderContainer} `}>

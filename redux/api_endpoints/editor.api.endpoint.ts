@@ -38,11 +38,6 @@ export const API_Editor_CurrentEditorState_To_Database = async (
       console.log('Make final inspiration')
       formData.append('isFinalInspiration', 'true')
     }
-    if (
-      mode !== EDITOR_MODES.INSPIRATION_CREATOR &&
-      id.includes('_inspiration')
-    )
-      return resolve(null)
     const url =
       mode === EDITOR_MODES.INSPIRATION_CREATOR
         ? ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION + '/' + id
@@ -60,6 +55,21 @@ export const API_Editor_CurrentEditorState_To_Database = async (
       })
   })
   return promise
+}
+
+export const API_Editor_ShareProject = async (): Promise<string | null> => {
+  const state = store.getState()
+  const currentCanvasState = state.editor.editorState.ACTIVE_EDITOR_STATE
+  let projectID = currentCanvasState?.projectID
+  const formData = new FormData()
+  if (projectID) {
+    formData.append("projectID", projectID)
+  }
+  formData.append("editorSettings", JSON.stringify(currentCanvasState))
+  const res = await axios.post(BACKEND_PATH.SHARE_PROJECT, formData)
+  projectID = res.data
+  if (!projectID) return null
+  return projectID
 }
 
 export const API_Editor_CreateFinalInspiration_FromID = async (inspirationName: string): Promise<string | null> => {

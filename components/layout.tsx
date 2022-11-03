@@ -34,26 +34,43 @@ export type SliderProps = {
     defaultValue?: number
     onChange: (value: number) => void
     style?: any
+    title?: string
+    value: number
 }
 
-export function Slider({ min, max, step, defaultValue, onChange }: SliderProps) {
+export function Slider({ min, max, step, defaultValue, onChange, title, value }: SliderProps) {
+    console.log("title: ", title, " default: ", defaultValue, " value: ", value, typeof defaultValue === "number" && defaultValue !== value)
     return (
-        <S
-            defaultValue={defaultValue}
-            onChange={(e: any) => onChange(e)}
-            trackStyle={{
-                backgroundColor: css_consts.colorPrimary
-            }}
-            handleStyle={{
-                borderColor: "rgba(0,0,0,0.5)",
-                height: "25px",
-                width: "25px",
-                transform: "translate(-15px, -5px)",
-                boxShadow: "inset 1px 0px 6px 1px rgba(0,0,0,0.2)",
-            }}
-            min={min}
-            max={max}
-            step={step}
-        />
+        <div className='flex flex-col w-full'>
+            <div className='flex w-full justify-start items-center gap-2'>
+                {title}
+                {
+                    (typeof defaultValue === "number" && (defaultValue !== value)) &&
+                    <span className='text-sm bg-red-900 text-white py-0.5 px-2 rounded-3xl cursor-pointer'
+                        onClick={() => onChange(defaultValue)}
+                    >
+                        Reset
+                    </span>
+                }
+            </div>
+            <S
+                defaultValue={defaultValue}
+                value={value}
+                onChange={(e: any) => onChange(e)}
+                trackStyle={{
+                    backgroundColor: css_consts.colorPrimary
+                }}
+                handleStyle={{
+                    borderColor: "rgba(0,0,0,0.5)",
+                    height: "25px",
+                    width: "25px",
+                    transform: "translate(-15px, -5px)",
+                    boxShadow: "inset 1px 0px 6px 1px rgba(0,0,0,0.2)",
+                }}
+                min={min}
+                max={max}
+                step={step}
+            />
+        </div>
     )
 }

@@ -8,21 +8,25 @@ import { useAppSelector } from '@redux/store'
 
 const AdjustmentsMenu: FC<{}> = () => {
   const key = 'adjustments'
-  const activeProjectState = useAppSelector(
+  const templateState = useAppSelector(
+    state => state.editor.editorState.EDITOR_TEMPLATE
+  )
+  const canvasState = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  const value = activeProjectState?.adjustments
+  const value = templateState?.adjustments
   return (
     <ItemHolderVertical>
       <>
-        {Object.entries(value?.options || {}).map(
-          ([keyv, valuev]: any, indexc: number) => {
+        {Object.entries(value?.options || {}).sort().map(
+          ([keyv, valuev]: [keyv: string, valuev: any], indexc: number) => {
             return (
               <div className={styles.textsContainer} key={indexc}>
-                <span>{keyv}</span>
 
                 <Slider
                   defaultValue={valuev.value}
+                  title={keyv}
+                  value={canvasState?.adjustments?.options[keyv].value}
                   onChange={(e: any) => {
                     onSet_Current_Local_EditorState(key, {
                       option1: keyv,

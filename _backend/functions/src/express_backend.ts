@@ -12,9 +12,10 @@ import {
   API_Editor_GetUserProjectPDF_FromID,
   API_Editor_SaveEditedFinalInspirationObject_To_Firebase,
   API_Editor_DuplicateProject_From_ExistingInspiration,
-  API_Editor_SaveUserStateObject_To_Database,
+  API_Editor_ShareProject,
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
+  API_Editor_CurrentEditorState_To_Database,
 } from './REST/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -68,7 +69,12 @@ app.delete(
 
 app.post(
   `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
-  API_Editor_SaveUserStateObject_To_Database
+  API_Editor_CurrentEditorState_To_Database
+)
+
+app.post(
+  `${BACKEND_PATH.SHARE_PROJECT}`,
+  API_Editor_ShareProject
 )
 
 app.get(

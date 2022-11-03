@@ -41,6 +41,7 @@ export const BACKEND_PATH = {
   CREATE_USER_PROJECT_FROM_INSPIRATION: '/add_email_reminder',
   GET_USER_PROJECT: '/get_user_project',
   RECALCULATE_STYLES: "/recalculate_styles",
+  SHARE_PROJECT: "/share_project",
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',
