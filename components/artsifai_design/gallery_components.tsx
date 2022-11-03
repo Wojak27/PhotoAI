@@ -67,7 +67,6 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 objectFit: 'contain',
                 width: 'auto',
                 maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-                height: '100%',
                 maxWidth: `auto`,
               }}
               placeholder={'https://via.placeholder.com/350x150'}
