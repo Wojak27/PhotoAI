@@ -8,5 +8,6 @@ export const localizationMigration = {
 }
 
 export const editorStateMigration = {
-    0: (state: PersistedState) => (initialEditorState)
+    0: (state: PersistedState) => (initialEditorState),
+    1: (state:PersistedState) =>(initialEditorState)
 }

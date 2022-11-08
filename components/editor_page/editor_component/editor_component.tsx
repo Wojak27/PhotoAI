@@ -45,6 +45,9 @@ const EditorComponent: React.FC<EditorProps> = ({
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
+
+  const ACTIVE_CANVAS_STATE: DB_ProjectStateType = editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
+
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
 
   const {
@@ -328,6 +331,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 style={{
                   ...canvasStyle,
                   position: 'relative',
+                  backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color ||"white"
                 }}
               >
                 <span className={styles.canvasSizeText}>

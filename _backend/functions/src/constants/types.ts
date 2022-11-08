@@ -205,23 +205,29 @@ export type FIREBASE_TEXT_TYPE = {
     title: {
       type: 'short'
       text: string
-      maxLen: 0
+      maxLen: 20
       required?: boolean
-      color: "#000000"
+      color: string
     }
     description: {
       type: 'short'
       text: string
       maxLen: 30
       required?: boolean
-      color: "#000000"
+      color: string
     }
     overlay: {
       maxLen: 50
       text: string
       is_active: true
       type: 'long',
-      color: "white",
+      color: string,
+    }
+    overlayText:{
+      maxLen:30
+      text:string
+      required?:boolean
+      color: string
     }
     fontfamily: {
       options: {
@@ -232,6 +238,9 @@ export type FIREBASE_TEXT_TYPE = {
       }
       selected: string
       type: 'dropdown'
+    }
+    background: {
+      color:string
     }
   }
   icon: 'MdTextFields'

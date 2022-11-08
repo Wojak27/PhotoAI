@@ -308,7 +308,10 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID!
 
   const onHandleSaveToCart = async () => {
-
+    dispatch({
+      type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+      payload:true
+    })
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
       const newCartState: CartReduxStateType | undefined =
@@ -320,9 +323,17 @@ const ListFooter: React.FC<{}> = ({ }) => {
         return toaster.error("Something went wrong while saving project")
       }
       onShowAddToCartModal()
+      dispatch({
+        type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+        payload:false
+      })
       return setRedux_CartState(newCartState)
     }
     catch (e: any) {
+      dispatch({
+        type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+        payload:false
+      })
       return toaster.error("Something went wrong while saving project")
     }
 
@@ -539,6 +550,7 @@ const AddToCartButton: FC<{
   const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
+  const isAddToButtonLoading = useAppSelector(state=>state.editor.pageState.isElementLoading.isAddToCartLoading)
   return (
     <div
       style={{
@@ -553,18 +565,24 @@ const AddToCartButton: FC<{
         {' '}
         Save for later{' '}
       </a> */}
-      <div className={styles.listFooter} onClick={addToCart}
+      <button className={styles.listFooter} onClick={addToCart}
         style={{
           boxSizing: "border-box",
         }}
+        disabled={isAddToButtonLoading}
       >
         <div className={styles.addToCart}>
+          {
+            isAddToButtonLoading ?
+            <Spinner animation={'border'} />
+            :
           <AddToCartIcon />
+          }
           {price && price[localization.currency]} {price && localization.currency}
           &nbsp;
           Save to cart
         </div>
-      </div>
+      </button>
     </div>
   )
 }

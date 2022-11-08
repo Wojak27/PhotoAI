@@ -22,24 +22,27 @@ interface ImageProps {
   maxCanvasSize?: number
 }
 
-const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasSize }) => {
-  let isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
+const CanvasContainer: React.FC<ImageProps> = ({
+  editorPrintSettings,
+  maxCanvasSize,
+}) => {
+  let isPrint =
+    !!maxCanvasSize || useAppSelector((state) => state.editor.pageState.isPrint)
   const editorState: EditorStateType = useAppSelector(
-    state => state.editor.editorState
+    (state) => state.editor.editorState
   )
-  const editorMode = useAppSelector(state => state.editor.pageState.mode)
-  console.log("Print setttings: ", editorPrintSettings)
+  const editorMode = useAppSelector((state) => state.editor.pageState.mode)
+  console.log('Print setttings: ', editorPrintSettings)
 
   // Prefer print settings when available
-  const CURRENT_CANVAS_SETTINGS = !isPrint ? editorState.ACTIVE_EDITOR_STATE : editorPrintSettings
+  const CURRENT_CANVAS_SETTINGS =
+    editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
 
-  console.log("Active setttings: ", CURRENT_CANVAS_SETTINGS)
-  console.log("Editor setttings: ", editorState.ACTIVE_EDITOR_STATE)
+  console.log('Active setttings: ', CURRENT_CANVAS_SETTINGS)
+  console.log('Editor setttings: ', editorState.ACTIVE_EDITOR_STATE)
   const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
-
-  const isLoading = useAppSelector(
-    state => state.editor.pageState.isLoading
-  )
+  
+  const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
   const [dragEnter, setDragEnter] = useState<boolean>(false)
   const { canvasUnit } = useCanvasUniformSize(
     maxCanvasSize || null,
@@ -51,7 +54,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const inputChange = (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
-    console.log("inputChange")
+    console.log('inputChange')
     onHandleImageDrop(file, true)
   }
   const onImageDrop = (e: any) => {
@@ -59,7 +62,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     // Goes to inputChange
     e.stopPropagation()
     e.preventDefault()
-    console.log("onImageDrop")
+    console.log('onImageDrop')
     inputChange(e.dataTransfer.files[0])
   }
 
@@ -68,7 +71,7 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     // Goes to inputChange
     e.stopPropagation()
     e.preventDefault()
-    console.log("onInputChange")
+    console.log('onInputChange')
     // inputChange(URL.createObjectURL(e.target.files[0]));
     inputChange(e.target.files[0])
   }
@@ -92,10 +95,10 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
   const [canvasLoading, setCanvasLoading] = useState<boolean>(true)
 
   useEffect(() => {
-    if (isLoading !== canvasLoading && isLoading !== true) {
+    if (isLoading !== canvasLoading) {
       setTimeout(() => {
-        setCanvasLoading(p => !p)
-      }, 2000)
+        setCanvasLoading(p=>!p)
+      }, 1000)
     }
   }, [isLoading])
 
@@ -103,88 +106,89 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
-        margin: `${borderSize !== -1 &&
+        margin: `${
+          borderSize !== -1 &&
           borderSize !== 12 &&
           borderSize !== 10 &&
-          canvasUnit * canvasMargin
-          }px`,
+          canvasUnit * canvasMargin || "0"
+        }px`,
       }}
     >
-      {
-        isLoading && !print
-        && (
-          <div
-            id="canvas-loader-container"
-            className={`${styles.loading} ${!print && canvasLoading && styles.active}`}
+      {canvasLoading && !isPrint && (
+        <div
+          id="canvas-loader-container"
+          className={`${styles.loading} ${
+            !isPrint && isLoading && styles.active
+          }`}
+        >
+          {''}
+          <span
+            className={`${styles.loadingText} ${
+              isLoading && !isPrint && styles.active
+            }`}
           >
-            {''}
-            <span
-              className={`${styles.loadingText} ${canvasLoading && !print && styles.active}`}
-            >
-
-              <div style={{ transform: 'rotate(90deg)' }}>
-                <img
-                  src="/loading.svg"
-                  style={{ height: '100%', width: '100%' }}
-                />
-              </div>
-            </span>
-            <div
-              style={{
-                width: '70%',
-                fontSize: '20px',
-                position: 'absolute',
-                bottom: '20%',
+            <div style={{ transform: 'rotate(90deg)' }}>
+              <img
+                src="/loading.svg"
+                style={{ height: '100%', width: '100%' }}
+              />
+            </div>
+          </span>
+          <div
+            style={{
+              width: '70%',
+              fontSize: '20px',
+              position: 'absolute',
+              bottom: '20%',
+            }}
+          >
+            <TextLoop
+              interval={2400}
+              adjustingSpeed={0}
+              fade={true}
+              springConfig={{
+                stiffness: 170,
+                damping: 30,
               }}
             >
-              <TextLoop
-                interval={2400}
-                adjustingSpeed={0}
-                fade={true}
-                springConfig={{
-                  stiffness: 170,
-                  damping: 30,
-                }}
-              >
-                <span>Creating your art</span>
-                <span>Preparing image</span>
-                <span>Just this time</span>
-                <span>It won't be long</span>
-              </TextLoop>
-            </div>
+              <span>Creating your art</span>
+              <span>Preparing image</span>
+              <span>Just this time</span>
+              <span>It won't be long</span>
+            </TextLoop>
           </div>
-        )}
-      {
-        (!CURRENT_CANVAS_SETTINGS || (!CURRENT_CANVAS_SETTINGS?.inspirationID && (editorMode === EDITOR_MODES.INSPIRATION_CREATOR)))
-          && !isPrint ? (
-          <div
-            className={`${css.imageContainer}`}
-            style={{
-
-              backgroundPosition: 'center',
-              backgroundRepeat: ' no-repeat',
-              backgroundSize: 'cover',
-            }}
-            onMouseEnter={onDragEnter}
-            onMouseLeave={onMouseLeave}
-          >
-            <DropArea
-              dragEnter={dragEnter}
-              onImageDrop={onImageDrop}
-              onDragExit={onDragExit}
-              onDragEnter={onDragEnter}
-              onInputChange={onInputChange}
-            />
-          </div>
-        ) : (
-          <div
-            className={`${css.imageContainer}`}
-            style={{
-            }}
-          >
-            <Canvas maxCanvasSize={maxCanvasSize} newEditorPrintSettings={editorPrintSettings} />
-          </div>
-        )}
+        </div>
+      )}
+      {(!CURRENT_CANVAS_SETTINGS ||
+        (!CURRENT_CANVAS_SETTINGS?.inspirationID &&
+          editorMode === EDITOR_MODES.INSPIRATION_CREATOR)) &&
+      !isPrint ? (
+        <div
+          className={`${css.imageContainer}`}
+          style={{
+            backgroundPosition: 'center',
+            backgroundRepeat: ' no-repeat',
+            backgroundSize: 'cover',
+          }}
+          onMouseEnter={onDragEnter}
+          onMouseLeave={onMouseLeave}
+        >
+          <DropArea
+            dragEnter={dragEnter}
+            onImageDrop={onImageDrop}
+            onDragExit={onDragExit}
+            onDragEnter={onDragEnter}
+            onInputChange={onInputChange}
+          />
+        </div>
+      ) : (
+        <div className={`${css.imageContainer}`} style={{}}>
+          <Canvas
+            maxCanvasSize={maxCanvasSize}
+            newEditorPrintSettings={editorPrintSettings}
+          />
+        </div>
+      )}
 
       {!isPrint && (
         <ToastContainer
@@ -192,9 +196,9 @@ const CanvasContainer: React.FC<ImageProps> = ({ editorPrintSettings, maxCanvasS
           autoClose={2000}
           hideProgressBar={true}
           newestOnTop={false}
-          toastStyle={{ color: "#A18F70" }}
-          progressStyle={{ backgroundColor: "#A18F70" }}
-          theme={"dark"}
+          toastStyle={{ color: '#A18F70' }}
+          progressStyle={{ backgroundColor: '#A18F70' }}
+          theme={'dark'}
           limit={1}
           closeOnClick
           rtl={false}
@@ -224,10 +228,7 @@ const DropArea: FC<DropAreaProps> = ({
     <div
       className={`${css.dropContainer}  ${dragEnter ? css.dragEnter : ''}`}
       style={{
-        backgroundColor:
-          dragEnter
-            ? 'rgba(0,0,0,0.3)'
-            : 'rgba(0,0,0,0.5)',
+        backgroundColor: dragEnter ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.5)',
       }}
       onDrop={onImageDrop}
       onDragOver={(e: any) => e.preventDefault()}

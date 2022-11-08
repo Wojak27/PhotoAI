@@ -49,6 +49,8 @@ export const ACTIONS_EDITOR = {
   SET_IMAGE_REMOVED: 'EDITOR/SET_IMAGE_REMOVED',
   SET_PROJECT_ID: 'EDITOR/SET_PROJECT_ID',
   SET_IS_LOADING: 'EDITOR/SET_IS_LOADING',
+  SET_IS_IMAGE_DROP_LOADING: 'EDITOR/SET_IS_IMAGE_DROP_LOADING',
+  SET_IS_ADD_TO_CART_LOADING: 'EDITOR/SET_IS_ADD_TO_CART_LOADING',
   SET_ACTIVE_EDITOR_STATE: 'EDITOR/SET_FIREBASE_STATE',
   UPDATE_ACTIVE_EDITOR_STATE: 'EDITOR/UPDATE_FIREBASE_STATE',
   SET_IMAGE_MOVING_ACTIVE: 'EDITOR/SET_IMAGE_MOVING_ACTIVE',
@@ -107,6 +109,11 @@ export type EditorPageStateType = {
   isDesktop: boolean
   showEmailModal: boolean
   showShareModal: boolean
+  isElementLoading:{
+    canvas:boolean
+    imageDrop:boolean
+    isAddToCartLoading:boolean
+  }
   showInspirationPreviewModal: boolean
   isPrint: boolean
   session: SessionType

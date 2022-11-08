@@ -24,15 +24,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     state => state.editor.editorState?.canvasState
   )
 
-  const CURRENT_EDITOR_SETTINGS = newEditorPrintSettings || useAppSelector(
+  const _printSettings = newEditorPrintSettings || useAppSelector(
     state => state.editor.editorPrintSettings
   )
 
-  const { canvasRef, imageRef, imageContainerRef } = useRefs()
+  const { canvasRef, imageRef } = useRefs()
   const isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
 
-  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, CURRENT_EDITOR_SETTINGS || undefined)
-  const CURRENT_CANVAS_STATE = (CURRENT_EDITOR_SETTINGS || editorState.ACTIVE_EDITOR_STATE)
+  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
+  const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
@@ -223,6 +223,20 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   </svg>}
               </div>
             }
+            {
+              CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
+              <div className='absolute grid place-items-center' style={{
+              zIndex:"11",
+              top:"0",
+              left:"0",
+              right:"0",
+              bottom:"0",
+              fontSize: `${10 * canvasUnit}px`,
+              fontFamily: fontFamily,
+              color:CURRENT_CANVAS_STATE?.texts.options.overlayText.color ||"#000000"
+            }}>
+              {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
+            </div>}
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
@@ -265,6 +279,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 </div>
               </div>
             </CanvasLayer>
+            
 
           </div>
         </div>

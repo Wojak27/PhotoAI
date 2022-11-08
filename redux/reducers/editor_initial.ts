@@ -31,6 +31,11 @@ const initialEditorState: EditorReducerStateType = {
         showShareModal: false,
         showInspirationPreviewModal: false,
         isPrint: false,
+        isElementLoading:{
+            canvas:true, // isLoading should be replaced with this
+            imageDrop:false,
+            isAddToCartLoading:false,
+        },
         session: undefined,
         isLoading: true,
         isDrawerOpen: false,

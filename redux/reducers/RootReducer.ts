@@ -31,6 +31,7 @@ const localizationPersistConfig = {
 const inspirationsPersistConfig = {
   key: 'inspirations',
   storage: storage,
+  version:1,
   migrate: (state: any) => {
     console.log('Migration Running!')
     return Promise.resolve(state)
@@ -40,6 +41,7 @@ const inspirationsPersistConfig = {
 const editorPersistConfig = {
   key: 'editor',
   storage: storage,
+  version:1,
   // @ts-ignore
   migrate: createMigrate(editorStateMigration, { debug: MIGRAION_DEBUG })
 }

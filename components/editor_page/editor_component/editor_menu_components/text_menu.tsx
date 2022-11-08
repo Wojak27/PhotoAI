@@ -8,35 +8,61 @@ import styles from '@styles/Editor.module.scss'
 import { ItemHolderVertical } from './editor_menu_generator'
 import Div from '@components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { onChangeTextActive, onDropdownSelectionChange, onRequiredChanged, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
+import {
+  onChangeTextActive,
+  onDropdownSelectionChange,
+  onRequiredChanged,
+  onSet_Current_Local_EditorState,
+} from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { FIREBASE_TEXT_TYPE } from '@backend_types'
 
 const { Option } = Select
 
 const TextMenu: FC<{}> = () => {
-
   const textsMenuObject = useAppSelector(
-    state => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
+    (state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
   )
   const menuID = 'texts'
+
+  const dispatch = useAppDispatch()
+
+
+  const CURRENT_CANVAS_STATE = useAppSelector(state=>state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const currentBackgroundColor = CURRENT_CANVAS_STATE?.texts?.options?.background?.color
+
+  const handlePickTextBackgroundColor = (color:any) => {
+    console.log("On change", color)
+    if(!CURRENT_CANVAS_STATE) return
+    CURRENT_CANVAS_STATE.texts.options.background ={
+      color: color.hex
+    }
+    dispatch({
+      type:ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      payload:{...CURRENT_CANVAS_STATE}
+    })
+  }
   return (
-    <ItemHolderVertical className={`${styles.textMenu}`}>
+    <ItemHolderVertical className={`${styles.textMenu} flex-row`}>
       <>
         <div className={styles.textsContainer}>
-          <span>{"fontfamily"}</span>
+          <span>{'fontfamily'}</span>
           <Select
             bordered={false}
-            value={textsMenuObject?.options.fontfamily['options'][textsMenuObject.options.fontfamily.selected]?.text}
+            value={
+              textsMenuObject?.options.fontfamily['options'][
+                textsMenuObject.options.fontfamily.selected
+              ]?.text
+            }
             onChange={(item: any) => {
               onDropdownSelectionChange(menuID, item)
             }}
           >
-            {
-              textsMenuObject?.options.fontfamily.options &&
+            {textsMenuObject?.options.fontfamily.options &&
               Object.keys(textsMenuObject?.options.fontfamily.options).map(
                 (item: string, indexd: number) => {
-                  const value = textsMenuObject?.options.fontfamily.options[item]
+                  const value =
+                    textsMenuObject?.options.fontfamily.options[item]
                   return (
                     <Option value={item} key={indexd}>
                       <span
@@ -52,20 +78,56 @@ const TextMenu: FC<{}> = () => {
               )}
           </Select>
         </div>
-        {
-          textsMenuObject &&
-          <EditorTextInput textsMenuObject={textsMenuObject} textsMenuItemKey={"title"} textsMenuItem={textsMenuObject?.options.title} menuID={menuID} />
-        }
-        {
-          textsMenuObject &&
-          <EditorTextInput textsMenuObject={textsMenuObject} textsMenuItemKey={"description"} textsMenuItem={textsMenuObject?.options.description} menuID={menuID} />
-        }
+        {textsMenuObject && (
+          <EditorTextInput
+            textsMenuObject={textsMenuObject}
+            textsMenuItemKey={'title'}
+            textsMenuItem={textsMenuObject?.options.title}
+            menuID={menuID}
+          />
+        )}
+        {textsMenuObject && (
+          <EditorTextInput
+            textsMenuObject={textsMenuObject}
+            textsMenuItemKey={'description'}
+            textsMenuItem={textsMenuObject?.options.description}
+            menuID={menuID}
+          />
+        )}
+        {textsMenuObject && (
+          <EditorTextInput
+            textsMenuObject={textsMenuObject}
+            textsMenuItemKey={'overlayText'}
+            textsMenuItem={textsMenuObject?.options.overlayText || {
+              text:"Test",
+              color:"#000000",
+              required:false,
+              maxLen:30
+            }}
+            menuID={menuID}
+          />
+        )}
       </>
+
+      <div className='my-2'>
+        <span>Text Background Color</span>
+      </div>
+      <ColorPicker
+        color={currentBackgroundColor}
+        onChange={handlePickTextBackgroundColor}
+        onClose={() => {}}
+        show={true}
+      />
     </ItemHolderVertical>
   )
 }
 
-export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMenuItemKey: string, textsMenuItem: any, menuID: string }> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID }) => {
+export const EditorTextInput: FC<{
+  textsMenuObject: FIREBASE_TEXT_TYPE
+  textsMenuItemKey: string
+  textsMenuItem: any
+  menuID: string
+}> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID }) => {
   const popover = {
     position: 'absolute',
     zIndex: '2',
@@ -85,7 +147,7 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
   }
 
   const displayColorPicker: string | boolean = useAppSelector(
-    state => state.editor.editorState.displayColorPickerPopup
+    (state) => state.editor.editorState.displayColorPickerPopup
   )
   const dispatch = useAppDispatch()
 
@@ -103,20 +165,12 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
     dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
   }
 
-  const handleChooseColor: any = (color: string) => {
-    dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
-    // setFirebaseState(key, {
-    //   data: color,
-    //   value: true,
-    // })
-  }
-
 
   return (
     <div
       className={styles.textsContainer}
       style={{
-        fontFamily: textsMenuObject ? textsMenuObject.font_type : "inherit",
+        fontFamily: textsMenuObject ? textsMenuObject.font_type : 'inherit',
       }}
     >
       <span>{textsMenuItemKey}</span>
@@ -129,10 +183,9 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
         }}
       >
         <input
-          className={`${textsMenuItem.type === 'short'
-            ? styles.textShort
-            : styles.textLong
-            }`}
+          className={`${
+            textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
+          }`}
           disabled={
             typeof textsMenuItem.is_active === 'boolean'
               ? !textsMenuItem.is_active
@@ -196,9 +249,17 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
             title="active"
             onChange={(e: any) => {
               if (textsMenuItem.is_active) {
-                onChangeTextActive(menuID, textsMenuItemKey, textsMenuItem.is_active)
+                onChangeTextActive(
+                  menuID,
+                  textsMenuItemKey,
+                  textsMenuItem.is_active
+                )
               } else {
-                onRequiredChanged(menuID, textsMenuItemKey, textsMenuItem.required)
+                onRequiredChanged(
+                  menuID,
+                  textsMenuItemKey,
+                  textsMenuItem.required
+                )
               }
             }}
             checked={
@@ -209,6 +270,7 @@ export const EditorTextInput: FC<{ textsMenuObject: FIREBASE_TEXT_TYPE, textsMen
           />
         )}
       </div>
+      
     </div>
   )
 }

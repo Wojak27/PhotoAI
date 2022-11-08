@@ -17,6 +17,30 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           EDITOR_TEMPLATE: action.payload.backgroundEditorState,
         },
       }
+    case ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING:
+      return{
+        ...state,
+        pageState:{
+          ...state.pageState,
+          isElementLoading:{
+          ...state.pageState.isElementLoading,
+          imageDrop:action.payload
+
+          }
+        }
+      }
+    case ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING:
+      return{
+        ...state,
+        pageState:{
+          ...state.pageState,
+          isElementLoading:{
+          ...state.pageState.isElementLoading,
+          isAddToCartLoading:action.payload
+
+          }
+        }
+      }
     case ACTIONS_EDITOR.ADD_TO_LOCAL_ARRAY:
       return {
         ...state,

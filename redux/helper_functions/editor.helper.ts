@@ -240,7 +240,10 @@ export const onSet_Current_Local_EditorState = (
                 temp[key1].options[props.option1] = {}
                 temp[key1].options[props.option1][props.value] = props.data
             } else {
-                temp[key1].options[props.option1][props.value] = props.data
+                temp[key1].options[props.option1] = {
+                    ...temp[key1].options[props.option1],
+                    [props.value]: props.data
+                }
             }
         } else {
             if (temp[key1]) {
@@ -450,7 +453,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean) => {
+export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean):Promise<boolean> => {
 
     // Just get the image and the editor stat
     // setIsCanvasLoading(true)
@@ -458,40 +461,15 @@ export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: b
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         // Needs to await because the projectID is created there
-        await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
+        try{
+            await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
+            return true
+        }catch(e:any){
+            console.log("Error while uploading image")
+            return false
+        }
     }
-
-    // This will go to the backend
-
-    // console.log('Create promises')
-    // let promises = [Promise.resolve(0)] // The empty promise is to make the promise chain work
-    // // TODO: Run inference on all of the styles
-    // const availStyles: FIREBASE_FOREGROUND_TYPE | undefined =
-    //     getState().editor.editorState.ACTIVE_EDITOR_STATE?.style
-    // if (!availStyles) return
-    // console.log('Run style')
-    // promises.push(API_COMPUTATE_CreateStyleFromImage('style', availStyles.selected, true))
-    // promises.push(API_COMPUTATE_CreateStyleFromImage('background', 'deeplab', true))
-    // await Promise.all(promises)
-    // setTimeout(() => {
-    //     promises = [Promise.resolve(0)]
-    //     Object.keys(availStyles.options).forEach((key: string) => {
-    //         if (
-    //             key !== 'none' &&
-    //             key !== 'color' &&
-    //             key !== availStyles.selected &&
-    //             key !== 'bg'
-    //         ) {
-    //             promises.push(API_COMPUTATE_CreateStyleFromImage('style', key, true))
-    //             if (promises.length === 6) {
-    //                 Promise.all(promises).then(() => {
-    //                     promises = [Promise.resolve(0)]
-    //                 })
-    //             }
-    //         }
-    //     })
-    //     Promise.all(promises)
-    // }, 500)
+    return false
 }
 
 

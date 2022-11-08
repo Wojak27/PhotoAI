@@ -95,20 +95,21 @@ const BackgroundMenu: FC<{}> = () => {
               <span>Aply the outline around the object in the image</span>
             </div>
           </div>
-          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
+          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
+          onClick={() => {
+            event("style_clicked", {
+              category: "Editor engagement",
+              label: "Clicked on style: " + backgroundItems.original[0],
+              title: key + " " + backgroundItems.original[0]
+            });
+            onSelectionBoxClicked(key, "original")
+          }}>
             <ImageHolder
               imageSize={150}
               imageUrl={foregroundItems.none?.value}
-              onClick={() => {
-                event("style_clicked", {
-                  category: "Editor engagement",
-                  label: "Clicked on style: " + backgroundItems.original[0],
-                  title: key + " " + backgroundItems.original[0]
-                });
-                onSelectionBoxClicked(key, backgroundItems.original[0])
-              }}
+              onClick={()=>{}}
               title={""}
-              selected={false}
+              selected={activeEditorState[key]?.selected === "original"}
               computed={false}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
@@ -118,11 +119,7 @@ const BackgroundMenu: FC<{}> = () => {
           </div>
 
 
-          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
-            <ImageHolder
-              imageSize={150}
-              imageUrl={backgroundItems.background1.value}
-              onClick={() => {
+          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl' onClick={() => {
                 event("style_clicked", {
                   category: "Editor engagement",
                   label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
@@ -130,7 +127,11 @@ const BackgroundMenu: FC<{}> = () => {
                 });
                 onImageDropped(key, "background1")
                 // selectionOnClicked(key, child[0])
-              }}
+              }}>
+            <ImageHolder
+              imageSize={150}
+              imageUrl={backgroundItems.background1.value}
+              onClick={()=>{}}
               selected={activeEditorState[key]?.selected === "background1"}
               title={""}
             />

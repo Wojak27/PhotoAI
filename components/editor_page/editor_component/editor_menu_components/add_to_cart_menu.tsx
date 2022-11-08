@@ -1,6 +1,6 @@
 import { FC, useCallback, useEffect, useState } from 'react'
 import { event } from "nextjs-google-analytics";
-import { Select } from 'antd'
+import { Select, Spin } from 'antd'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -13,10 +13,11 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
 import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange } from '@redux/helper_functions/editor.helper';
-import { useAppSelector, useAppDispatch } from '@redux/store';
+import store, { useAppSelector, useAppDispatch } from '@redux/store';
 import { DB_ProjectStateType } from '@backend_types';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
+import { Spinner } from 'react-bootstrap';
 
 const { Option } = Select
 
@@ -36,11 +37,19 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
 
-  const inputChange = (file: any) => {
+  const inputChange = async(file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
-    onHandleImageDrop(file, isInspirationCreator)
+    const imageDropped = await onHandleImageDrop(file, isInspirationCreator)
+    if(imageDropped){
+      // Can stop loading
+      const dispatch = store.dispatch
+      dispatch({
+        type:ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload:false
+      })
+    }
   }
 
 
@@ -78,9 +87,14 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const onDrop = useCallback(acceptedFiles => {
     // Do something with the files
     console.log("On drop triggered: ", acceptedFiles)
+    dispatch({
+      type:ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+      payload:true
+    })
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
+  const isImageDropLoading = useAppSelector(state=>state.editor.pageState.isElementLoading.imageDrop)
   const localUserProjects = session && router.asPath.includes("superduperadmin1337")
     ? useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
     : useAppSelector(state => state.editor.editorState.USER_PROJECTS)
@@ -147,7 +161,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           </Select>
         </div>
         <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }} >
-          <div
+          <button
             {...getRootProps({
               onClick: (event: any) => console.log(event),
               role: 'button',
@@ -166,8 +180,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             onDragStart={onDragEnter}
             onDragExit={onDragExit}
             onDragLeave={onDragExit}
+            disabled={isImageDropLoading}
           >
-            <input {...getInputProps()} />
+            <input {...getInputProps()} disabled={isImageDropLoading} />
             <div
               className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
               style={{
@@ -179,17 +194,26 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }}
               {...getRootProps()}
             >
-              <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+              {
+                isImageDropLoading ? 
+                <Spinner animation={'border'} />:
+                <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+              }
               {
                 dragEnter ?
                   <span>
                     Drop Here!
                   </span> :
-                  <span>
-                    Drop YOUR image here!
+                  <span>{
+                    isImageDropLoading ?
+                    "Creating project":
+                    "Drop YOUR image here!"
+                    }
+
+                    
                   </span>}
             </div>
-          </div>
+          </button>
           <div className='w-full 
        h-full min-h-500px box-border border-dotted
         border-2 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
