@@ -29,6 +29,8 @@ export const FIRESTORE_COLLECTION = {
   LOCALES_TABLE: '/locales',
   ADMIN_INSPIRATION_COLLECTION:
     '/admin_tables/inspirations/inspiration',
+  ADMIN_BACKGROUND_COLLECTION:
+    '/admin_tables/background/backgrounds',
   ADMIN_PUBLIC_GALLERY_PAGE_DRAFT:
     '/admin_tables/pages/public_collection_draft',
   STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',

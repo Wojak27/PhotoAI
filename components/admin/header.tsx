@@ -53,6 +53,10 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       name: 'Emails',
       route: ADMIN_PATHS.EMAIL,
     },
+    {
+      name: 'Background',
+      route: ADMIN_PATHS.BACKGROUND,
+    },
   ]
 
   const onDrawerListClick = (route: string) => {
