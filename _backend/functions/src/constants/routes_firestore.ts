@@ -41,4 +41,5 @@ export const FIREBASE_STORAGE = {
   USER_PROJECTS: "userFiles/userProjects",
   ADMIN_INSPIRATIONS: "adminFiles/inspirations",
   ADMIN_STYLES: "adminFiles/styles",
+  ADMIN_BACKGROUNDS:"adminFiles/backgrounds"
 };

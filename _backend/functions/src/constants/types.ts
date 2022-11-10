@@ -24,6 +24,13 @@ export type DB_ProjectStateType = {
   thumbnail?: string
   price?: PriceType
 }
+
+export type DB_Background_Type = {
+  filePath: string,
+  fileLink: string,
+  isPublic: boolean,
+  fileName:string
+}
 export type ErrorType = {
   error: string
 }

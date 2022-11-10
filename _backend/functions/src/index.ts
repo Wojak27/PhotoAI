@@ -15,7 +15,7 @@ const backend = functions.region("europe-west3").runWith({
   // Ensure the function has enough memory and time
   // to process large files
   timeoutSeconds: 300,
-  memory: "1GB",
+  memory: "1GB"
 }).https.onRequest(app);
 
 export {

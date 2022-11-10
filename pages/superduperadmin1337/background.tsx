@@ -1,23 +1,52 @@
 import Protected from '@admin-components/protected'
-import { useState, useEffect } from 'react'
-import { Button } from '@components/artsifai_design'
-import { useRouter } from 'next/router'
-import { ROUTER_PATH } from '@constants/routes'
-import axios from 'axios'
-import { collection, getDocs, query } from 'firebase/firestore'
-import { getDB } from '@lib/firebase/firebaseConfig'
-import { API_DeleteFinalInspiration_FromID } from '@redux/reducers/admin/inspirations.slice'
-import { DB_ProjectStateType } from '@backend_types'
-import { FIRESTORE_COLLECTION } from '@backend_constants'
-import { InspirationTableItemType } from '@components/admin/all_inspirations_table'
-import { ARTSIFAI_GalleryItemComponent } from '@components/artsifai_design/gallery_components'
+import { useState, useEffect, ChangeEvent, BaseSyntheticEvent } from 'react'
 import AllBackgroundTable from '@components/admin/all_backgrounds_table'
+import axios_ from '@functions/axios'
+import { ADMIN_BACKEND_PATHS } from '@constants/routes'
+import { toaster } from '@functions/functions'
 
 function BackgroundPage() {
 
+  const [currentValue, setCurrentValue] = useState(null)
 
+  function handleChange(evt: BaseSyntheticEvent) {
+    console.log(evt.target.files[0].name)
+    setCurrentValue(evt.target.files[0]);
+  }
+
+  const uploadFile = async()=>{
+    if(!currentValue)return
+    const formData = new FormData()
+    formData.append("svgFile", currentValue)
+    try{
+      await axios_.post(ADMIN_BACKEND_PATHS.UPLOAD_SVG_BACKGROUND, formData)
+      toaster.success("File uploaded")
+    }catch(error:any){
+      toaster.error("Error uploading file")
+    }
+  }
+
+  const toggleFilePublic = async(fileName:string)=>{
+    try{
+      await axios_.get(ADMIN_BACKEND_PATHS.TOGGLE_PUBLIC_BACKGROUND+"/"+fileName)
+      toaster.success("File updated")
+    }catch(error:any){
+      toaster.error("Error toggling file")
+    }
+  }
   return (
     <Protected>
+      {
+        currentValue &&
+        <span>
+          <img
+                      src={URL.createObjectURL(currentValue)}
+                      width="100px"
+                      height="100px"
+                    />
+        <button onClick={uploadFile}>Upload</button>
+        </span>
+      }
       <div
         style={{
           display: 'grid',
@@ -31,9 +60,9 @@ function BackgroundPage() {
 
         <input type="file"
           id="avatar" name="svg"
-          accept="image/svg+xml"></input>
+          accept="image/svg+xml" multiple={false} onChange={(evt) => handleChange(evt)}></input>
       </div>
-      <AllBackgroundTable deleteDialog={() => { }} viewProject={() => { }} />
+      <AllBackgroundTable deleteDialog={() => { }} viewProject={() => { }} publicateToggleCallback={toggleFilePublic} />
     </Protected>
   )
 }

@@ -29,6 +29,8 @@ export const ADMIN_BACKEND_PATHS = {
   UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image',
   RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles',
   GET_INSPIRATION_PROJECT: ADMIN_BASE_PATH + '/get_user_project',
+  UPLOAD_SVG_BACKGROUND: ADMIN_BASE_PATH + '/upload_svg_file',
+  TOGGLE_PUBLIC_BACKGROUND: ADMIN_BASE_PATH + '/public_toggle_background',
 }
 
 export const BACKEND_PATH = {

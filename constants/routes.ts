@@ -67,5 +67,7 @@ export const ADMIN_BACKEND_PATHS = {
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
   CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image',
-  RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles'
+  RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles',
+  UPLOAD_SVG_BACKGROUND: ADMIN_BASE_PATH + '/upload_svg_file',
+  TOGGLE_PUBLIC_BACKGROUND: ADMIN_BASE_PATH + '/public_toggle_background',
 }
