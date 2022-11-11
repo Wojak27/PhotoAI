@@ -44,7 +44,7 @@ function BackgroundPage() {
                       width="100px"
                       height="100px"
                     />
-        <button onClick={uploadFile}>Upload</button>
+        <button onClick={uploadFile} style={{border:"1px solid black"}}>Upload</button>
         </span>
       }
       <div

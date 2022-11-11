@@ -6,6 +6,7 @@ import { Switch, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { collection, getDocs, query } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
+import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
 
 const columns: ColumnsType<BackgroundTableItemType> = [
     {
@@ -78,18 +79,17 @@ export type BackgroundTableItemType = DB_Background_Type & {
 const AllBackgroundTable: React.FC<{  publicateToggleCallback: (backgroundName: string) => void, deleteDialog: (backgroundName: string) => void, viewProject: (id: string) => void }> = ({ publicateToggleCallback, deleteDialog, viewProject }) => {
     const [tableData, setTableData] = useState<BackgroundTableItemType[]>([])
 
-    const getInspirations = async () => {
-        setTableData([])
-        const q = query(
-            collection(
+    const [snapshot, loading, error] = useCollectionData(query(collection(
                 getDB(),
                 FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION
-            )
-        )
-        const querySnapshot = await getDocs(q)
-        querySnapshot.forEach((doc) => {
-            // doc.data() is never undefined for query doc snapshots
-            const data: DB_Background_Type = doc.data() as DB_Background_Type
+            )))
+
+    useEffect(()=>{
+        if(!snapshot) return
+        setTableData([])
+        console.log("fdata: ", snapshot)
+        snapshot.forEach((doc) => {
+            const data: DB_Background_Type = doc as any
             setTableData((p: any) => [
                 ...p,
                 {
@@ -103,10 +103,7 @@ const AllBackgroundTable: React.FC<{  publicateToggleCallback: (backgroundName: 
                 },
             ])
         })
-    }
-    useEffect(() => {
-        getInspirations()
-    }, [])
+    },[snapshot])
 
     return (
         <div style={{

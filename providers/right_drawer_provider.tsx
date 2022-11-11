@@ -86,6 +86,7 @@ function DrawerProvider({
         visible={showDrawer}
         maskStyle={{
           backgroundColor: 'rgba(0,0,0,0.15)',
+          
         }}
         bodyStyle={{ paddingBottom: 80 }}
         extra={

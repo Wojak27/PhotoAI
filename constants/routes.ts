@@ -24,6 +24,7 @@ export const BACKEND_PATH = {
   GET_USER_PROJECT: BACKEND_BASE_PATH + '/get_user_project',
   RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
   COMPUTATIONAL_BACKEND: "/compute/predict",
+  GET_PUBLIC_BACKGROUNDS: BACKEND_BASE_PATH + '/all_backgrounds_background',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',

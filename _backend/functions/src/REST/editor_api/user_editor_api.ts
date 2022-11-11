@@ -239,9 +239,10 @@ export const API_Editor_GetUserProjectPDF_FromID = async (
   }
   return res.status(500).send('Error creating a thumbnail')
 }
+export const API_Editor_Get_Public_Backgrounds= async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
 
-
-
+  return res.status(500).send('Error creating a thumbnail')
+}
 
 export const API_Editor_DuplicateProject_From_ExistingInspiration = async (
   req: any,

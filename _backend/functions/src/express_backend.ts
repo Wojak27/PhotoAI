@@ -16,6 +16,7 @@ import {
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
   API_Editor_CurrentEditorState_To_Database,
+  API_Editor_Get_Public_Backgrounds,
 } from './REST/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -152,6 +153,10 @@ app.get(
   API_ADMIN_Toggle_Public_Background
 )
 
+app.get(
+  `${BACKEND_PATH.GET_PUBLIC_BACKGROUNDS}`,
+  API_Editor_Get_Public_Backgrounds
+)
 
 app.get(
   `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:projectID`,

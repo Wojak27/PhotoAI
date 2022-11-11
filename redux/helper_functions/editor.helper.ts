@@ -12,6 +12,7 @@ import {
     DB_StyleObjectType,
     RESPONSE_TYPE_PROJECT_ADDED,
     CartReduxStateType,
+    DB_Background_Type,
 } from '_backend/functions/src/constants/types'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
@@ -35,6 +36,9 @@ import store, { useAppSelector } from '@redux/store';
 import { API_Editor_CreateProject_And_SaveImage_And_State } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
 import { ACTIONS_EDITOR } from '@redux/actions';
+import { collection, getDocs, query } from 'firebase/firestore';
+import { getDB } from '@lib/firebase/firebaseConfig';
+import { FIRESTORE_COLLECTION } from '@backend_constants';
 
 
 export const onImageDragActivated = (
@@ -380,6 +384,23 @@ export const onImageDropped = (key: any, indexc: any, e?: any) => {
         API_Editor_CreateProject_And_SaveImage_And_State(file, editorState)
         return
     }
+}
+
+export const getEditorBackgrounds = async() =>{
+    const q = query(
+        collection(
+            getDB(),
+            FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION
+        )
+    )
+    const querySnapshot = await getDocs(q)
+    const backgroundImages:{bgUrl:string}[] = []
+    querySnapshot.forEach((doc) => {
+        // doc.data() is never undefined for query doc snapshots
+        const data: DB_Background_Type = doc.data() as DB_Background_Type
+        backgroundImages.push({bgUrl: data.fileLink})
+    })
+    return backgroundImages
 }
 
 export const initEditorSettings = (

@@ -44,6 +44,7 @@ export const BACKEND_PATH = {
   GET_USER_PROJECT: '/get_user_project',
   RECALCULATE_STYLES: "/recalculate_styles",
   SHARE_PROJECT: "/share_project",
+  GET_PUBLIC_BACKGROUNDS: '/all_backgrounds_background',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',

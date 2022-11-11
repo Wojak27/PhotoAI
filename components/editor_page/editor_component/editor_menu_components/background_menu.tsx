@@ -5,7 +5,8 @@ import { ColorPicker } from '@components/ColorPicker'
 // Styles
 import { ImageHolder, ItemHolderList, ItemHolderVertical } from './editor_menu_generator'
 import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
-import { useAppSelector } from '@redux/store';
+import { useAppDispatch, useAppSelector } from '@redux/store';
+import { ACTIONS_EDITOR } from '@redux/actions';
 
 const BackgroundMenu: FC<{}> = () => {
   const key = 'background'
@@ -32,6 +33,7 @@ const BackgroundMenu: FC<{}> = () => {
   if (!(activeEditorState?.background && activeEditorState?.style)) return <></>
   const backgroundItems = activeEditorState.background.options
   const foregroundItems = activeEditorState.style.options
+  const dispatch = useAppDispatch()
 
   return (
     <div style={{ overflow: "hidden" }}>
@@ -125,8 +127,13 @@ const BackgroundMenu: FC<{}> = () => {
                   label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
                   title: key + " " + "api image background"
                 });
-                onImageDropped(key, "background1")
+                // onImageDropped(key, "background1")
                 // selectionOnClicked(key, child[0])
+                dispatch({
+                  type:ACTIONS_EDITOR.SET_DRAWER_OPEN,
+                  payload:true
+                })
+                
               }}>
             <ImageHolder
               imageSize={150}

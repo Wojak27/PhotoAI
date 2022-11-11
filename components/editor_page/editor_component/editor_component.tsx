@@ -26,7 +26,7 @@ import {
   ArtTrashIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
+import { getEditorBackgrounds, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface EditorProps {
@@ -85,16 +85,26 @@ const EditorComponent: React.FC<EditorProps> = ({
   useOutsideAlerter(canvasButtonsRef, () => {
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
+  const [searchImages, setSeachImages] = useState<{bgUrl:string}[]>([])
+
+  const fetchBackgrounds = async() =>{
+    const bg = await getEditorBackgrounds()
+    if(bg.length !== 0){
+      setSeachImages(bg)
+    }
+  }
 
   useEffect(() => {
     if (isDrawerOpen) {
+      if(searchImages.length === 0){
+        fetchBackgrounds()
+      }
       onShowDrawer()
     } else {
       onHideDrawer()
     }
   }, [isDrawerOpen])
 
-  const [searchImages, setSeachImages] = useState<any[]>([])
 
   const backgroundSelectDrawer = async () => {
     onSetDrawerTitle(
@@ -119,13 +129,6 @@ const EditorComponent: React.FC<EditorProps> = ({
           alignItems: 'center',
         }}
       >
-        <InputSearch
-          searchCallback={async (value: string) => {
-            const images: any = await onUnsplashedSearch(value)
-            setSeachImages(images?.data?.results ? images.data.results : [])
-          }}
-          value=""
-        />
         <div
           style={{
             marginTop: '20px',
@@ -138,7 +141,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             gap: '10px',
           }}
         >
-          <div
+          {/* <div
             style={{
               display: 'flex',
               gap: '10px',
@@ -189,15 +192,15 @@ const EditorComponent: React.FC<EditorProps> = ({
             >
               Red
             </Tag>
-          </div>
-          {searchImages.map((e: any) => {
+          </div> */}
+          {searchImages.map((e: {bgUrl:string}) => {
             return (
               <div
                 className={styles.backgroundGalleryContainer}
                 onClick={() => {
                   onSet_Current_Local_EditorState('background', {
                     option1: 'background1',
-                    data: e.urls.regular,
+                    data: e.bgUrl,
                     value: true,
                   })
                   onSelectionBoxClicked('background', 'background1')
@@ -205,7 +208,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 }}
               >
                 <img
-                  src={e.urls.thumb}
+                  src={e.bgUrl}
                   style={{
                     height: '100%',
                     width: '100%',
@@ -466,7 +469,10 @@ const CanvasButton: React.FC<{
 }
 
 import React from 'react'
-import { DB_ProjectStateType } from '@backend_types'
+import { DB_Background_Type, DB_ProjectStateType } from '@backend_types'
+import { collection, getDocs, query } from 'firebase/firestore'
+import { getDB } from '@lib/firebase/firebaseConfig'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 
