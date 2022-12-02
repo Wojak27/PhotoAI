@@ -1,9 +1,16 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC, useContext, useEffect, useState } from 'react'
+import { FC, useContext, useEffect, useRef, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
+import {
+  motion,
+  useViewportScroll,
+  useTransform,
+  useElementScroll,
+  useScroll
+} from "framer-motion";
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
@@ -186,6 +193,11 @@ export const HorizontalScrollGallery: React.FC<{
 }
 
 const MissionTexts: FC<{}> = () => {
+
+  const r = useRef<any>();
+  const [progress, setProgress] = useState(0);
+  const { scrollYProgress } = useScroll({container:r});
+  scrollYProgress.onChange(setProgress);
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
       <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundImage: `url(/pick9.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
@@ -201,31 +213,93 @@ const MissionTexts: FC<{}> = () => {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className='flex flex-column justify-content-end relative h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
-          <div className='grid place-items-center w-full  bg-white p-2'>
-            <h5>
-              Family
-            </h5>
-            <u>Explore</u>
-          </div>
-        </div>
-        <div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
-          <div className='grid place-items-center w-full bg-white p-2'>
-            <h5>
-              Pets
-            </h5>
-            <u>Explore</u>
-          </div>
+      <div className=" h-[500px] overflow-auto relative" ref={r}>
+        <div className='h-[1000px] absolute w-[100px]'></div>
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-4 h-[500px] w-[100%] sticky' style={{top:"0"}}>
+          
 
-        </div>
-        <div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
-          <div className='grid place-items-center bg-white  w-full p-2'>
-            <h5>
-              Landscapes
-            </h5>
-            <u>Explore</u>
-          </div>
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerUp overflow-hidden absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <div className="itemFramerUp absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              height:"500px",
+              backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
+
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerDown overflow-hidden absolute"
+            style={{
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <div className="itemFramerDown absolute"
+            style={{
+              bottom: 0,
+              height:"500px",
+              backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
+        
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerUp overflow-hidden absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <motion.div className="itemFramerUp"
+            style={{
+              top: 0,
+              bottom:0,
+              height:"500px",
+              backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
+
         </div>
       </div>
       <hr className='my-24 mx-8' />

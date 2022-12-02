@@ -464,4 +464,20 @@ input {
   z-index: 1000 !important;
 }
 
+.itemFramerUp {
+  width: 100%;
+  height: 100%;
+  background: red;
+  transform-origin: 50% 100%;
+}
+
+.itemFramerDown {
+  width: 100%;
+  height: 100%;
+  background: red;
+  transform-origin: 0% 0%;
+}
+
+
+
 @import '../node_modules/bootstrap/scss/bootstrap';
