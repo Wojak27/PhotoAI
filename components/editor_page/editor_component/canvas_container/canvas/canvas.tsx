@@ -15,6 +15,7 @@ import { useRefs } from '@providers/ref_provider'
 import { onCanvasRotate, onImageResize } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
 import { DB_ProjectStateType } from '@backend_types';
+import { AVAILABLE_FONTS } from '@constants/projectConstants';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
@@ -65,9 +66,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
   const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
-  const fontFamily = CURRENT_CANVAS_STATE?.texts?.options[
-    "fontfamily"
-  ]?.options[
+  const fontFamily = AVAILABLE_FONTS[
     CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || 0
   ].value
   const defaultSentence = ` The bird is the word `

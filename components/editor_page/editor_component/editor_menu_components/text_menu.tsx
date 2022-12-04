@@ -18,6 +18,7 @@ import { useAppDispatch, useAppSelector } from '@redux/store'
 import { FIREBASE_TEXT_TYPE } from '@backend_types'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
 import { MdAlignHorizontalCenter, MdAlignVerticalCenter } from 'react-icons/md'
+import { AVAILABLE_FONTS } from '@constants/projectConstants'
 
 const { Option } = Select
 
@@ -29,7 +30,7 @@ const TextMenu: FC<{}> = () => {
   )
   const menuID = 'texts'
 
-  const overlayTextObject = useAppSelector((state)=>state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayText)
+  const overlayTextObject = useAppSelector((state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayText)
 
   const dispatch = useAppDispatch()
 
@@ -50,20 +51,23 @@ const TextMenu: FC<{}> = () => {
     })
   }
 
-  
+
   const [justifyContentSwitchState, setJustifyContentSwitchState] = useState<JustifyType>(overlayTextObject?.justifyContent || "center")
-  const [alignItemsSwitchState, setAlignItemsSwitchState] = useState<JustifyType>(overlayTextObject?.alignItems ||"center")
+  const [alignItemsSwitchState, setAlignItemsSwitchState] = useState<JustifyType>(overlayTextObject?.alignItems || "center")
   const [breakLineSwitchState, setBreakLineSwitchState] = useState<"horizontal" | "vertical">(overlayTextObject?.breakLine || "horizontal")
-  useEffect(()=>{
+  useEffect(() => {
     if (!CURRENT_CANVAS_STATE) return
-    CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems = alignItemsSwitchState
-    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent = justifyContentSwitchState
-    CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine = breakLineSwitchState
+    CURRENT_CANVAS_STATE.texts.options.overlayText = {
+      ...CURRENT_CANVAS_STATE.texts.options.overlayText,
+      alignItems: alignItemsSwitchState,
+      justifyContent: justifyContentSwitchState,
+      breakLine: breakLineSwitchState
+    }
     dispatch({
       type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
       payload: { ...CURRENT_CANVAS_STATE }
     })
-  },[justifyContentSwitchState,alignItemsSwitchState,breakLineSwitchState])
+  }, [justifyContentSwitchState, alignItemsSwitchState, breakLineSwitchState])
 
   const getJustifyContentTextIcon = (state: JustifyType): ReactNode => {
     switch (state) {
@@ -105,19 +109,19 @@ const TextMenu: FC<{}> = () => {
           <Select
             bordered={false}
             value={
-              textsMenuObject?.options.fontfamily['options'][
-                textsMenuObject.options.fontfamily.selected
+              AVAILABLE_FONTS[
+                textsMenuObject?.options.fontfamily.selected || "standard"
               ]?.text
             }
             onChange={(item: any) => {
               onDropdownSelectionChange(menuID, item)
             }}
           >
-            {textsMenuObject?.options.fontfamily.options &&
-              Object.keys(textsMenuObject?.options.fontfamily.options).map(
+            {AVAILABLE_FONTS &&
+              Object.keys(AVAILABLE_FONTS).map(
                 (item: string, indexd: number) => {
                   const value =
-                    textsMenuObject?.options.fontfamily.options[item]
+                    AVAILABLE_FONTS[item]
                   return (
                     <Option value={item} key={indexd}>
                       <span
@@ -251,7 +255,7 @@ export const EditorTextInput: FC<{
           style={{
             width: '100%',
             fontFamily:
-              textsMenuObject?.options.fontfamily.options[
+              AVAILABLE_FONTS[
                 textsMenuObject.options.fontfamily.selected
               ].value,
           }}

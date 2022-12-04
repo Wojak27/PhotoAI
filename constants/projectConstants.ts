@@ -8,3 +8,48 @@ export const EDITOR_MODES: EDITOR_MODES_TYPE = {
 export const EDITOR_MODES_LIST: any = Object.values(EDITOR_MODES)
 
 export const SLIDER_COLOR: string = 'rgb(0, 149, 255)'
+
+
+export const AVAILABLE_FONTS: {
+        [key: string]: {
+          text: string
+          value: string
+        }
+      } = {
+        "standard": {
+          text:"Arial",
+          value: "arial"
+        },
+        "PermanentMarker":{
+          text: "PermanentMarker",
+          value:"PermanentMarker"
+        },
+        "RubikMoonrocks":{
+          text: "RubikMoonrocks",
+          value: "RubikMoonrocks"
+        },
+        "ZillaSlab":{
+          text:"ZillaSlab",
+          value:"ZillaSlab"
+        },
+        "Barrio":{
+          text:"Barrio",
+          value:"Barrio"
+        },
+        "LondrinaSketch":{
+          text:"LondrinaSketch",
+          value:"LondrinaSketch"
+        },
+        "Fredericka":{
+          text:"Fredericka",
+          value:"Fredericka"
+        },
+        "Monoton":{
+          text:"Monoton",
+          value:"Monoton"
+        },
+        "TitanOne":{
+          text:"TitanOne",
+          value:"TitanOne"
+        }
+      }
