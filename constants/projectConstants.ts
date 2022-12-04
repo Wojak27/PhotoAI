@@ -51,5 +51,17 @@ export const AVAILABLE_FONTS: {
         "TitanOne":{
           text:"TitanOne",
           value:"TitanOne"
+        },
+        "OiFont":{
+          text:"OiFont",
+          value:"OiFont"
+        },
+        "Fascinate":{
+          text:"Fascinate",
+          value:"Fascinate"
+        },
+        "Plaster":{
+          text:"Plaster",
+          value:"Plaster"
         }
       }
