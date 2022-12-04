@@ -256,7 +256,7 @@ export const EditorTextInput: FC<{
             width: '100%',
             fontFamily:
               AVAILABLE_FONTS[
-                textsMenuObject.options.fontfamily.selected
+                textsMenuObject?.options.fontfamily.selected || "standard"
               ].value,
           }}
           value={textsMenuItem.text}
