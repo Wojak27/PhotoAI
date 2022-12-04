@@ -235,6 +235,9 @@ export type FIREBASE_TEXT_TYPE = {
       text:string
       required?:boolean
       color: string
+      justifyContent:"center" | "flex-start" | "flex-end"
+      alignItems: "center" | "flex-start" | "flex-end"
+      breakLine: "horizontal" | "vertical"
     }
     fontfamily: {
       options: {

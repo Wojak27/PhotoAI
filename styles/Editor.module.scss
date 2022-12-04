@@ -44,11 +44,18 @@ $menu-component-min-height: 40px;
   box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
 }
 
+@media screen and (max-height: 756px){
+  .propertiesContainer{
+    height: 100% !important;
+    background-color: transparent !important;
+  }
+}
+
 .editorContainer {
   display: flex;
   flex: 2;
   height: 100%;
-  min-width: 400px;
+  // min-width: 400px;
   justify-content: flex-start;
 
 
@@ -108,12 +115,13 @@ $menu-component-min-height: 40px;
   max-width: 400px;
   min-width: $properties-min-width;
   justify-content: flex-start;
-  background-color: $artsifai-light-grey !important;
+  // background-color: $artsifai-light-grey !important;
   font-size: 14px;
   transition: ease-in-out 0.5s;
   // box-shadow: 0px 20px 25px 1px rgb(0 0 0 / 41%);
   z-index: 2;
 }
+
 
 .propertiesContainer.active,
 .mobilePropertiesContainer.active {

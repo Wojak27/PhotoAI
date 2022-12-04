@@ -167,11 +167,11 @@ export default function Navbar() {
           )
         })}
       </Drawer>
-      {process.env.NEXT_PUBLIC_ENV !== 'DEV' && (
+      {/* {process.env.NEXT_PUBLIC_ENV !== 'DEV' && (
         <div className={style.error}>
           <b>!!! Website under construction !!!</b>
         </div>
-      )}
+      )} */}
     </div>
   )
 }

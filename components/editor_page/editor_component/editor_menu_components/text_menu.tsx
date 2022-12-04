@@ -1,4 +1,4 @@
-import { FC, useState } from 'react'
+import { FC, ReactNode, useEffect, useState } from 'react'
 import { Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 
@@ -16,8 +16,12 @@ import {
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { FIREBASE_TEXT_TYPE } from '@backend_types'
+import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
+import { MdAlignHorizontalCenter, MdAlignVerticalCenter } from 'react-icons/md'
 
 const { Option } = Select
+
+export type JustifyType = "center" | "flex-start" | "flex-end"
 
 const TextMenu: FC<{}> = () => {
   const textsMenuObject = useAppSelector(
@@ -25,23 +29,74 @@ const TextMenu: FC<{}> = () => {
   )
   const menuID = 'texts'
 
+  const overlayTextObject = useAppSelector((state)=>state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayText)
+
   const dispatch = useAppDispatch()
 
 
-  const CURRENT_CANVAS_STATE = useAppSelector(state=>state.editor.editorState.ACTIVE_EDITOR_STATE)
+
+  const CURRENT_CANVAS_STATE = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const currentBackgroundColor = CURRENT_CANVAS_STATE?.texts?.options?.background?.color
 
-  const handlePickTextBackgroundColor = (color:any) => {
+  const handlePickTextBackgroundColor = (color: any) => {
     console.log("On change", color)
-    if(!CURRENT_CANVAS_STATE) return
-    CURRENT_CANVAS_STATE.texts.options.background ={
+    if (!CURRENT_CANVAS_STATE) return
+    CURRENT_CANVAS_STATE.texts.options.background = {
       color: color.hex
     }
     dispatch({
-      type:ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
-      payload:{...CURRENT_CANVAS_STATE}
+      type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      payload: { ...CURRENT_CANVAS_STATE }
     })
   }
+
+  
+  const [justifyContentSwitchState, setJustifyContentSwitchState] = useState<JustifyType>(overlayTextObject?.justifyContent || "center")
+  const [alignItemsSwitchState, setAlignItemsSwitchState] = useState<JustifyType>(overlayTextObject?.alignItems ||"center")
+  const [breakLineSwitchState, setBreakLineSwitchState] = useState<"horizontal" | "vertical">(overlayTextObject?.breakLine || "horizontal")
+  useEffect(()=>{
+    if (!CURRENT_CANVAS_STATE) return
+    CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems = alignItemsSwitchState
+    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent = justifyContentSwitchState
+    CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine = breakLineSwitchState
+    dispatch({
+      type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      payload: { ...CURRENT_CANVAS_STATE }
+    })
+  },[justifyContentSwitchState,alignItemsSwitchState,breakLineSwitchState])
+
+  const getJustifyContentTextIcon = (state: JustifyType): ReactNode => {
+    switch (state) {
+      case "center":
+        return <AiOutlineAlignCenter size={35} onClick={() => { setJustifyContentSwitchState("flex-end") }} />
+      case "flex-end":
+        return <AiOutlineAlignRight size={35} onClick={() => { setJustifyContentSwitchState("flex-start") }} />
+      case "flex-start":
+        return <AiOutlineAlignLeft size={35} onClick={() => { setJustifyContentSwitchState("center") }} />
+    }
+  }
+
+
+  const getBreakLineTextIcon = (state: "horizontal" | "vertical"): ReactNode => {
+    switch (state) {
+      case "horizontal":
+        return <MdAlignVerticalCenter size={35} onClick={() => { setBreakLineSwitchState("vertical") }} />
+      case "vertical":
+        return <MdAlignHorizontalCenter size={35} onClick={() => { setBreakLineSwitchState("horizontal") }} />
+    }
+  }
+
+  const getAlignItemsTextIcon = (state: JustifyType): ReactNode => {
+    switch (state) {
+      case "center":
+        return <AiOutlineVerticalAlignMiddle size={35} onClick={() => { setAlignItemsSwitchState("flex-end") }} />
+      case "flex-end":
+        return <AiOutlineVerticalAlignBottom size={35} onClick={() => { setAlignItemsSwitchState("flex-start") }} />
+      case "flex-start":
+        return <AiOutlineVerticalAlignTop size={35} onClick={() => { setAlignItemsSwitchState("center") }} />
+    }
+  }
+
   return (
     <ItemHolderVertical className={`${styles.textMenu} flex-row`}>
       <>
@@ -99,12 +154,13 @@ const TextMenu: FC<{}> = () => {
             textsMenuObject={textsMenuObject}
             textsMenuItemKey={'overlayText'}
             textsMenuItem={textsMenuObject?.options.overlayText || {
-              text:"Test",
-              color:"#000000",
-              required:false,
-              maxLen:30
+              text: "Test",
+              color: "#000000",
+              required: false,
+              maxLen: 30
             }}
             menuID={menuID}
+            helperButtons={[getJustifyContentTextIcon(justifyContentSwitchState), getAlignItemsTextIcon(alignItemsSwitchState), getBreakLineTextIcon(breakLineSwitchState)]}
           />
         )}
       </>
@@ -115,7 +171,7 @@ const TextMenu: FC<{}> = () => {
       <ColorPicker
         color={currentBackgroundColor}
         onChange={handlePickTextBackgroundColor}
-        onClose={() => {}}
+        onClose={() => { }}
         show={true}
       />
     </ItemHolderVertical>
@@ -126,8 +182,9 @@ export const EditorTextInput: FC<{
   textsMenuObject: FIREBASE_TEXT_TYPE
   textsMenuItemKey: string
   textsMenuItem: any
-  menuID: string
-}> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID }) => {
+  menuID: string,
+  helperButtons?: ReactNode[]
+}> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID, helperButtons }) => {
   const popover = {
     position: 'absolute',
     zIndex: '2',
@@ -183,9 +240,8 @@ export const EditorTextInput: FC<{
         }}
       >
         <input
-          className={`${
-            textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
-          }`}
+          className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
+            }`}
           disabled={
             typeof textsMenuItem.is_active === 'boolean'
               ? !textsMenuItem.is_active
@@ -216,7 +272,7 @@ export const EditorTextInput: FC<{
             border: '1px solid transparent',
             padding: '0px',
             margin: '0px',
-            transform: 'translateX(-20px)',
+            transform: !!helperButtons ? 'translate(0,0)' : 'translateX(-20px)',
             zIndex: '0',
             background: `${textsMenuItem.color || 'black'}`,
             cursor: 'pointer',
@@ -225,6 +281,9 @@ export const EditorTextInput: FC<{
             setShowColorPicker(true)
           }}
         />
+        {
+          helperButtons ? helperButtons.map((item: any) => item) : ""
+        }
         <Div style={popover} show={showColorPicker}>
           {/* @ts-ignore */}
           <div style={cover} onClick={() => setShowColorPicker(false)} />
@@ -270,7 +329,7 @@ export const EditorTextInput: FC<{
           />
         )}
       </div>
-      
+
     </div>
   )
 }

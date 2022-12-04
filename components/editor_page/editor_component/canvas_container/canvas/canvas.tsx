@@ -225,18 +225,27 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             }
             {
               CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
-              <div className='absolute grid place-items-center' style={{
-              zIndex:"11",
-              top:"0",
-              left:"0",
-              right:"0",
-              bottom:"0",
-              fontSize: `${10 * canvasUnit}px`,
-              fontFamily: fontFamily,
-              color:CURRENT_CANVAS_STATE?.texts.options.overlayText.color ||"#000000"
-            }}>
-              {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
-            </div>}
+              <div style={{
+                zIndex: "11",
+                display: "flex",
+                height: "100%",
+                width: "100%",
+                justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
+                alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
+                fontSize: `${10 * canvasUnit}px`,
+                fontFamily: fontFamily,
+                color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
+              }}>
+                <span style={{
+                  maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
+                  textAlign:
+                    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
+                      CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
+                }}>
+
+                  {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
+                </span>
+              </div>}
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
@@ -279,7 +288,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 </div>
               </div>
             </CanvasLayer>
-            
+
 
           </div>
         </div>

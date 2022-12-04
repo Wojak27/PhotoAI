@@ -128,7 +128,7 @@ const Cart: NextPage = () => {
 
   return (
     <>{
-      (cartCount && cartCount > 0) &&
+      (cartCount && cartCount > 0) ?
       (<Div className={styles.container} show={cartCount && cartCount > 0}>
         <Div className={styles.cartContainer}>
           <Div className={styles.cartPageHeader}>
@@ -185,7 +185,7 @@ const Cart: NextPage = () => {
         <Div className={styles.cartTotalPriceContainer}>
           <div id="my-checkout-container" style={{ width: '100%' }}></div>
         </Div>
-      </Div>)}
+      </Div>):""}
       {
         (!cartCount || cartCount <= 0) &&
         <Div className={styles.container}>
