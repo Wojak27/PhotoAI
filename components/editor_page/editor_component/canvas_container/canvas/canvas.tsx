@@ -67,7 +67,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
   const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
   const fontFamily = AVAILABLE_FONTS[
-    CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || 0
+    CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ].value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
