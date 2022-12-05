@@ -19,6 +19,8 @@ import { FIREBASE_TEXT_TYPE } from '@backend_types'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
 import { MdAlignHorizontalCenter, MdAlignVerticalCenter } from 'react-icons/md'
 import { AVAILABLE_FONTS } from '@constants/projectConstants'
+import { IoCloseOutline } from 'react-icons/io5'
+import { FaMinus } from 'react-icons/fa'
 
 const { Option } = Select
 
@@ -31,6 +33,7 @@ const TextMenu: FC<{}> = () => {
   const menuID = 'texts'
 
   const overlayTextObject = useAppSelector((state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayText)
+  const overlayTextDescriptionObject = useAppSelector((state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayTextDescription)
 
   const dispatch = useAppDispatch()
 
@@ -55,6 +58,9 @@ const TextMenu: FC<{}> = () => {
   const [justifyContentSwitchState, setJustifyContentSwitchState] = useState<JustifyType>(overlayTextObject?.justifyContent || "center")
   const [alignItemsSwitchState, setAlignItemsSwitchState] = useState<JustifyType>(overlayTextObject?.alignItems || "center")
   const [breakLineSwitchState, setBreakLineSwitchState] = useState<"horizontal" | "vertical">(overlayTextObject?.breakLine || "horizontal")
+  const [justifyPosYSwitchState, setJustifyPosYSwitchState] = useState<"top" | "bottom">(overlayTextDescriptionObject?.positionY || "bottom")
+  const [justifyPosXSwitchState, setJustifyPosXSwitchState] = useState<JustifyType>(overlayTextDescriptionObject?.positionX || "center")
+  const [hasLineSwitchState, setHasLineSwitchState] = useState<boolean>(overlayTextDescriptionObject?.hasLines || true)
   useEffect(() => {
     if (!CURRENT_CANVAS_STATE) return
     CURRENT_CANVAS_STATE.texts.options.overlayText = {
@@ -68,6 +74,50 @@ const TextMenu: FC<{}> = () => {
       payload: { ...CURRENT_CANVAS_STATE }
     })
   }, [justifyContentSwitchState, alignItemsSwitchState, breakLineSwitchState])
+
+  useEffect(() => {
+    if (!CURRENT_CANVAS_STATE) return
+    CURRENT_CANVAS_STATE.texts.options.overlayTextDescription = {
+      ...CURRENT_CANVAS_STATE.texts.options.overlayTextDescription,
+      positionY: justifyPosYSwitchState,
+      positionX: justifyPosXSwitchState,
+      hasLines: hasLineSwitchState
+    }
+    dispatch({
+      type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+      payload: { ...CURRENT_CANVAS_STATE }
+    })
+  }, [justifyPosYSwitchState, justifyPosXSwitchState, hasLineSwitchState])
+
+  const getJustifyXIcon = (state: JustifyType): ReactNode => {
+    switch (state) {
+      case "center":
+        return <AiOutlineAlignCenter size={35} onClick={() => { setJustifyPosXSwitchState("flex-end") }} />
+      case "flex-end":
+        return <AiOutlineAlignRight size={35} onClick={() => { setJustifyPosXSwitchState("flex-start") }} />
+      case "flex-start":
+        return <AiOutlineAlignLeft size={35} onClick={() => { setJustifyPosXSwitchState("center") }} />
+    }
+  }
+
+
+  const getJustifyPosYIcon = (state: "bottom" | "top"): ReactNode => {
+    switch (state) {
+      case "top":
+        return <AiOutlineVerticalAlignBottom size={35} onClick={() => { setJustifyPosYSwitchState("bottom") }} />
+      case "bottom":
+        return <AiOutlineVerticalAlignTop size={35} onClick={() => { setJustifyPosYSwitchState("top") }} />
+    }
+  }
+
+  const getHasLineIcon = (state: boolean): ReactNode => {
+    switch (state) {
+      case true:
+        return <FaMinus size={35} onClick={() => { setHasLineSwitchState(false) }} />
+      case false:
+        return <IoCloseOutline size={35} onClick={() => { setHasLineSwitchState(true) }} />
+    }
+  }
 
   const getJustifyContentTextIcon = (state: JustifyType): ReactNode => {
     switch (state) {
@@ -170,7 +220,7 @@ const TextMenu: FC<{}> = () => {
         {textsMenuObject && (
           <EditorTextInput
             textsMenuObject={textsMenuObject}
-            textsMenuItemKey={'Middle Description'}
+            textsMenuItemKey={'overlayTextDescription'}
             allDisabled={!textsMenuObject.options?.overlayText?.required}
             textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
               maxLen:30,
@@ -182,7 +232,7 @@ const TextMenu: FC<{}> = () => {
               hasLines:true
             }}
             menuID={menuID}
-            helperButtons={[<AiOutlineVerticalAlignTop />, <AiOutlineAlignCenter />, <AiOutlineMinus />]}
+            helperButtons={[getJustifyPosYIcon(justifyPosYSwitchState), getJustifyXIcon(justifyPosXSwitchState), getHasLineIcon(hasLineSwitchState)]}
           />
         )}
       </>

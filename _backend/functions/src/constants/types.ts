@@ -245,7 +245,7 @@ export type FIREBASE_TEXT_TYPE = {
       required?:boolean
       color: string
       positionY:"top" | "bottom"
-      positionX:"left" | "right" | "center"
+      positionX:"flex-start" | "flex-end" | "center"
       hasLines:boolean
     }
     fontfamily: {
