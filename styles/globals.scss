@@ -124,6 +124,11 @@ canvas {
 }
 
 @font-face {
+  font-family: PassionOne;
+  src: url(../fonts/PassionOne-Regular.ttf);
+}
+
+@font-face {
   font-family: Arima;
   // src: url(../fonts/SendFlowers-Regular.ttf);
   src: url(../fonts/Arima-VariableFont_wght.ttf);
@@ -531,6 +536,24 @@ input {
   transform-origin: 0% 0%;
 }
 
+.ant-input-group-addon{
+  padding: 0 !important;
+  border:none !important;
+}
 
+.ant-input{
+  font-size: 18px;
+}
+
+.ant-input-group-addon .ant-select{
+  margin:0 !important;
+}
+.ant-select.ant-select-single.ant-select-show-arrow{
+  border: none !important;
+}
+
+.ant-input-group-addon{
+  border-radius: 7px !important;
+}
 
 @import '../node_modules/bootstrap/scss/bootstrap';

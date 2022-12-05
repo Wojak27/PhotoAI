@@ -237,12 +237,33 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               }}>
                 <span style={{
                   maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
+                  lineHeight:`${10 * canvasUnit/2}px`,
                   textAlign:
                     CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
                       CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
                 }}>
 
                   {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
+                <div className='flex align-items-center' style={{
+                    fontSize: `${3 * canvasUnit}px`, 
+                    transform:`translateY(-${1*canvasUnit}px`
+                }}>
+                  <hr style={{
+                    color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000", 
+                    height:`${0.5*canvasUnit}px`, 
+                    width:"100%", 
+                    marginLeft:`${2*canvasUnit}px`,
+                    marginRight:`${2*canvasUnit}px`,
+                    opacity:"1"}}/>
+                  Text
+                  <hr style={{
+                    color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000", 
+                    height:`${0.5*canvasUnit}px`, 
+                    width:"100%", 
+                    marginLeft:`${2*canvasUnit}px`,
+                    marginRight:`${2*canvasUnit}px`,
+                    opacity:"1"}}/>
+                </div>
                 </span>
               </div>}
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>

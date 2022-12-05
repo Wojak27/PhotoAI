@@ -239,6 +239,15 @@ export type FIREBASE_TEXT_TYPE = {
       alignItems: "center" | "flex-start" | "flex-end"
       breakLine: "horizontal" | "vertical"
     }
+    overlayTextDescription:{
+      maxLen:30
+      text:string
+      required?:boolean
+      color: string
+      positionY:"top" | "bottom"
+      positionX:"left" | "right" | "center"
+      hasLines:boolean
+    }
     fontfamily: {
       options: {
         [key: string]: {

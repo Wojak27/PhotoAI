@@ -1,5 +1,5 @@
 import { FC, ReactNode, useEffect, useState } from 'react'
-import { Select } from 'antd'
+import { Input, Radio, Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 
 // Styles
@@ -16,7 +16,7 @@ import {
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { FIREBASE_TEXT_TYPE } from '@backend_types'
-import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
+import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
 import { MdAlignHorizontalCenter, MdAlignVerticalCenter } from 'react-icons/md'
 import { AVAILABLE_FONTS } from '@constants/projectConstants'
 
@@ -167,6 +167,24 @@ const TextMenu: FC<{}> = () => {
             helperButtons={[getJustifyContentTextIcon(justifyContentSwitchState), getAlignItemsTextIcon(alignItemsSwitchState), getBreakLineTextIcon(breakLineSwitchState)]}
           />
         )}
+        {textsMenuObject && (
+          <EditorTextInput
+            textsMenuObject={textsMenuObject}
+            textsMenuItemKey={'Middle Description'}
+            allDisabled={!textsMenuObject.options?.overlayText?.required}
+            textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
+              maxLen:30,
+              text:"Middle text description",
+              required:false,
+              color: "black",
+              positionY: "bottom",
+              positionX: "center",
+              hasLines:true
+            }}
+            menuID={menuID}
+            helperButtons={[<AiOutlineVerticalAlignTop />, <AiOutlineAlignCenter />, <AiOutlineMinus />]}
+          />
+        )}
       </>
 
       <div className='my-2'>
@@ -187,8 +205,9 @@ export const EditorTextInput: FC<{
   textsMenuItemKey: string
   textsMenuItem: any
   menuID: string,
-  helperButtons?: ReactNode[]
-}> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID, helperButtons }) => {
+  helperButtons?: ReactNode[],
+  allDisabled?:boolean
+}> = ({ textsMenuObject, textsMenuItemKey, textsMenuItem, menuID, helperButtons, allDisabled }) => {
   const popover = {
     position: 'absolute',
     zIndex: '2',
@@ -226,6 +245,17 @@ export const EditorTextInput: FC<{
     dispatch({ type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER, payload: false })
   }
 
+  const selectAfter = (
+    <Select defaultValue="14" style={{border:"none"}} disabled={allDisabled}>
+      <Option value="12">12</Option>
+      <Option value="14">14</Option>
+      <Option value="16">16</Option>
+      <Option value="18">18</Option>
+      <Option value="20">20</Option>
+      <Option value="22">22</Option>
+    </Select>
+  );
+
 
   return (
     <div
@@ -238,12 +268,103 @@ export const EditorTextInput: FC<{
       <div
         style={{
           display: 'flex',
+          flexDirection: !!helperButtons ? "column" : "row",
           width: '100%',
           alignItems: 'center',
           gap: '1px',
         }}
       >
-        <input
+        <Div
+          className='flex flex-row'
+          style={{ width: "100%" }}
+          show={!!helperButtons}
+        >
+          {
+            helperButtons && (typeof textsMenuItem.is_active === 'boolean'
+              ? textsMenuItem.is_active
+              : textsMenuItem.required) ?
+              <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
+                {
+                  helperButtons.map((item: any) => item)
+                }
+                {/* <Radio.Button value="optional">Optional</Radio.Button>
+          <Radio.Button value>Required</Radio.Button>
+          <Radio.Button value={false}>Hidden</Radio.Button> */}
+              </div>
+              : ""
+          }
+        </Div>
+        <Div style={popover} show={showColorPicker}>
+          {/* @ts-ignore */}
+          <div style={cover} onClick={() => setShowColorPicker(false)} />
+          <ColorPicker
+            color={textsMenuItem.color}
+            onChange={(e: any) => {
+              onSet_Current_Local_EditorState(menuID, {
+                option1: textsMenuItemKey,
+                data: e.hex,
+                value: 'color',
+              })
+              setShowColorPicker(false)
+            }}
+            onClose={allDisabled ? ()=>{} : () => setShowColorPicker(false)}
+            show={true}
+          />
+        </Div>
+        <Input
+          defaultValue="Type here"
+          addonBefore={
+            <div style={{ display: "flex" }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  display: "block",
+                  padding: 0,
+                  borderRadius: "7px",
+                  border: '1px solid transparent',
+                  background: `${textsMenuItem.color || 'black'}`,
+                  color: `${textsMenuItem.color || 'black'}`,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setShowColorPicker(true)
+                }}
+              >
+              </div>
+              {selectAfter}
+            </div>
+          }
+          addonAfter={
+            <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
+              <Input
+                type="checkbox"
+                disabled={allDisabled}
+                title="active"
+                style={{ height: "20px", width: "20px", accentColor: "grey" }}
+                onChange={(e: any) => {
+                  if (textsMenuItem.is_active) {
+                    onChangeTextActive(
+                      menuID,
+                      textsMenuItemKey,
+                      textsMenuItem.is_active
+                    )
+                  } else {
+                    onRequiredChanged(
+                      menuID,
+                      textsMenuItemKey,
+                      textsMenuItem.required
+                    )
+                  }
+                }}
+                checked={
+                  textsMenuItem.is_active === true
+                    ? textsMenuItem.is_active
+                    : textsMenuItem.required
+                }
+              />
+            </div>
+          }
           className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
             }`}
           disabled={
@@ -268,70 +389,7 @@ export const EditorTextInput: FC<{
             })
           }}
         />
-        <div
-          style={{
-            width: '50px',
-            height: '42px',
-            borderRadius: '8px',
-            border: '1px solid transparent',
-            padding: '0px',
-            margin: '0px',
-            transform: !!helperButtons ? 'translate(0,0)' : 'translateX(-20px)',
-            zIndex: '0',
-            background: `${textsMenuItem.color || 'black'}`,
-            cursor: 'pointer',
-          }}
-          onClick={() => {
-            setShowColorPicker(true)
-          }}
-        />
-        {
-          helperButtons ? helperButtons.map((item: any) => item) : ""
-        }
-        <Div style={popover} show={showColorPicker}>
-          {/* @ts-ignore */}
-          <div style={cover} onClick={() => setShowColorPicker(false)} />
-          <ColorPicker
-            color={textsMenuItem.color}
-            onChange={(e: any) => {
-              onSet_Current_Local_EditorState(menuID, {
-                option1: textsMenuItemKey,
-                data: e.hex,
-                value: 'color',
-              })
-              setShowColorPicker(false)
-            }}
-            onClose={() => setShowColorPicker(false)}
-            show={true}
-          />
-        </Div>
 
-        {true && (
-          <input
-            type="checkbox"
-            title="active"
-            onChange={(e: any) => {
-              if (textsMenuItem.is_active) {
-                onChangeTextActive(
-                  menuID,
-                  textsMenuItemKey,
-                  textsMenuItem.is_active
-                )
-              } else {
-                onRequiredChanged(
-                  menuID,
-                  textsMenuItemKey,
-                  textsMenuItem.required
-                )
-              }
-            }}
-            checked={
-              textsMenuItem.is_active === true
-                ? textsMenuItem.is_active
-                : textsMenuItem.required
-            }
-          />
-        )}
       </div>
 
     </div>

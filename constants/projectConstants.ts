@@ -63,5 +63,9 @@ export const AVAILABLE_FONTS: {
         "Plaster":{
           text:"Plaster",
           value:"Plaster"
+        },
+        "PassionOne":{
+          text:"PassionOne",
+          value:"PassionOne"
         }
       }

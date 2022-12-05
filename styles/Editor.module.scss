@@ -739,24 +739,15 @@ div.textsContainer {
 }
 
 .textShort {
-  border-radius: 7px;
   background-color: $input-background-color;
   color: $input-color;
-  padding: 5px;
-  border: $input-border;
+  border-radius: 7px;
 }
 
 .textLong {
-  border-radius: 7px;
   background-color: $input-background-color;
   color: $input-color;
-  padding: 5px;
-  border: $input-border;
-  max-lines: 3;
-}
-
-.textLong:focus {
-  outline: $input-border-focus;
+  border-radius: 7px;
 }
 
 .textShort:focus {
