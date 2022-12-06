@@ -44,18 +44,9 @@ export const EditorTextInput: FC<{
     )
     const dispatch = useAppDispatch()
 
-    const [showColorPicker, setShowColorPicker] = useState<boolean>(false)
+    const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
 
-    const selectAfter = (
-        <Select defaultValue="14" style={{ border: "none" }} disabled={allDisabled}>
-            <Option value="12">12</Option>
-            <Option value="14">14</Option>
-            <Option value="16">16</Option>
-            <Option value="18">18</Option>
-            <Option value="20">20</Option>
-            <Option value="22">22</Option>
-        </Select>
-    );
+
 
 
     return (
@@ -66,10 +57,10 @@ export const EditorTextInput: FC<{
             }}
         >
             {
-                isSubcomponent ? 
-                <span style={{fontSize:"16px"}}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
-                :
-                <u>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</u>
+                isSubcomponent ?
+                    <span style={{ fontSize: "16px", paddingLeft: "30px" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                    :
+                    <span style={{ fontWeight: "600" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
             }
             <div
                 style={{
@@ -80,26 +71,7 @@ export const EditorTextInput: FC<{
                     gap: '1px',
                 }}
             >
-                <Div
-                    className='flex flex-row'
-                    style={{ width: "100%" }}
-                    show={!!helperButtons}
-                >
-                    {
-                        helperButtons && (typeof textsMenuItem.is_active === 'boolean'
-                            ? textsMenuItem.is_active
-                            : textsMenuItem.required) ?
-                            <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
-                                {
-                                    helperButtons.map((item: any) => item)
-                                }
-                                {/* <Radio.Button value="optional">Optional</Radio.Button>
-          <Radio.Button value>Required</Radio.Button>
-          <Radio.Button value={false}>Hidden</Radio.Button> */}
-                            </div>
-                            : ""
-                    }
-                </Div>
+
                 <Div style={popover} show={showColorPicker}>
                     {/* @ts-ignore */}
                     <div style={cover} onClick={() => setShowColorPicker(false)} />
@@ -117,7 +89,7 @@ export const EditorTextInput: FC<{
                         show={true}
                     />
                 </Div>
-                <span style={{ display: "flex", width:"100%" }}>
+                <span style={{ display: "flex", width: "100%" }}>
                     {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
                     <Input
                         defaultValue="Type here"
@@ -141,7 +113,18 @@ export const EditorTextInput: FC<{
                                     }}
                                 >
                                 </div>
-                                {selectAfter}
+                                {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || 10}
+
+                                    onSelect={(e: any) => {
+                                        console.log("select font: ", e)
+                                        onSet_Current_Local_EditorState(menuID, {
+                                            option1: textsMenuItemKey,
+                                            data: e,
+                                            value: 'fontSize',
+                                        })
+                                    }}
+                                    allDisabled={allDisabled || false}
+                                />}
                             </div>
                         }
                         addonAfter={
@@ -199,9 +182,54 @@ export const EditorTextInput: FC<{
                         }}
                     />
                 </span>
+                <Div
+                    className='flex flex-row'
+                    style={{
+                        width: "100%", paddingLeft: isSubcomponent ? "30px" : "0", paddingTop: "20px",
+                        paddingBottom: isSubcomponent ? "20px" : "auto"
+                    }}
+                    show={!!helperButtons}
+                >
+                    {
+                        helperButtons && (typeof textsMenuItem.is_active === 'boolean'
+                            ? textsMenuItem.is_active
+                            : textsMenuItem.required) ?
+                            <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
+                                {
+                                    helperButtons.map((item: any) => item)
+                                }
+                            </div>
+                            : ""
+                    }
+                </Div>
 
             </div>
 
         </div>
     )
 }
+
+
+const fontsBig = [
+    8, 7, 8, 9, 10, 11, 12, 13, 14
+]
+const fontsSmall = [
+    4, 5, 6, 7, 8, 7, 8, 9, 10
+]
+
+
+export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }: { bigFonts: boolean, currentValue: number, onSelect: (e: any) => void, allDisabled: boolean }) {
+    const sizes = bigFonts ? fontsBig : fontsSmall
+    return (
+        <Select onSelect={onSelect} value={currentValue} defaultValue={bigFonts ? 10 : 6} style={{ border: "none", fontFamily: 'Arial'}} disabled={allDisabled}>
+            {
+                sizes.map((size) => {
+                    return (
+                        <Option value={size}>{size}</Option>
+                    )
+                })
+            }
+        </Select>
+    )
+}
+

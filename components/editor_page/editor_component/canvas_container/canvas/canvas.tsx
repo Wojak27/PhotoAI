@@ -139,6 +139,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       case -1:
       case 12:
       case 13:
+      case 14:
       case 10:
         return true
       default:
@@ -227,7 +228,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 width: "100%",
                 justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
                 alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-                fontSize: `${10 * canvasUnit}px`,
+                fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit}px`,
                 fontFamily: fontFamily,
                 color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
               }}>
@@ -244,7 +245,9 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
                   </span>
                   <div className='flex align-items-center' style={{
-                    fontSize: `${3 * canvasUnit}px`,
+                    fontSize:`${
+                      (CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit
+                    }px`,
                     color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
                     display: "inline-flex",
                     justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
@@ -286,8 +289,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
-                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)`: borderSize === 13 ? "url(/overlay_gradient.svg)" : "none",
-                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` :borderSize === 13 ? "url(/overlay_gradient.svg)" : "none",
+                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)`: borderSize === 13 ? "url(/overlay_gradient.svg)": borderSize === 14 ? "url(/gradient_left.svg)" : "none",
+                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` :borderSize === 13 ? "url(/overlay_gradient.svg)": borderSize === 14 ? "url(/gradient_left.svg)" : "none",
                 maskRepeat: "no-repeat",
                 WebkitMaskRepeat: "no-repeat",
                 WebkitMaskSize: "100%",
@@ -341,7 +344,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           <div
             className={cssText.buttomTextContainer}
             style={{
-              fontSize: `${1.2 * canvasUnit}px`,
+              
               display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
               position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
               bottom: borderSize && noBorder(borderSize) ? '50px' : '0',
@@ -355,11 +358,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           >
             {
               titleText?.required &&
-              <h1 style={{ fontFamily: fontFamily, color: `${titleText?.color}` }}>{titleText?.text}</h1>
+              <div style={{ fontFamily: fontFamily, color: `${titleText?.color}`, fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit}px` }}>{titleText?.text}</div>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}` }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`,fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit}px`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
