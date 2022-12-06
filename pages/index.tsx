@@ -218,7 +218,7 @@ const MissionTexts: FC<{}> = () => {
         <div className='grid grid-cols-1 md:grid-cols-3 gap-4 h-[500px] w-[100%] sticky' style={{top:"0"}}>
           
 
-        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick1_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
             <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
               <h5>
                 Landscapes
@@ -240,13 +240,13 @@ const MissionTexts: FC<{}> = () => {
               top: 0,
               bottom:0,
               height:"500px",
-              backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+              backgroundImage: `url(/pic1_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
 
             }}/>
             </motion.div>
         </motion.div>
 
-        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick2_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
             <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
               <h5>
                 Landscapes
@@ -266,13 +266,13 @@ const MissionTexts: FC<{}> = () => {
             style={{
               bottom: 0,
               height:"500px",
-              backgroundImage: `url(/pick10.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+              backgroundImage: `url(/pick2_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
 
             }}/>
             </motion.div>
         </motion.div>
         
-        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick7.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick3_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
             <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
               <h5>
                 Landscapes
@@ -294,7 +294,7 @@ const MissionTexts: FC<{}> = () => {
               top: 0,
               bottom:0,
               height:"500px",
-              backgroundImage: `url(/pick5.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+              backgroundImage: `url(/pick3_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
 
             }}/>
             </motion.div>
