@@ -82,6 +82,31 @@ const BorderMenu: FC<{}> = () => {
                           </Button>
                         )
                       })}
+                      <Button
+                            type="secondary-small"
+                            style={{
+                              fontFamily: 'AlbertSans',
+                              color:
+                               'white',
+                              border: `1px solid #023047`,
+                              flex: '1',
+                              display: 'grid',
+                              placeItems: 'center',
+                              textAlign: 'center',
+                            }}
+                            onClick={() => {
+                              onSet_Current_Local_EditorState("position", {
+                                option1: keyv,
+                                data: 13,
+                                value: true,
+                              })
+                            }}
+                            active={
+                              activeEditorState?.position.options.borderSize.value === 13
+                            }
+                          >
+                            {"Gradient Bottom"}
+                          </Button>
                   </div>
                 ) : (
                   ""

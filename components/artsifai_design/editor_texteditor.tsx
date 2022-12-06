@@ -1,0 +1,207 @@
+import { FIREBASE_TEXT_TYPE } from "@backend_types"
+import styles from '@styles/Editor.module.scss'
+import { ColorPicker } from "@components/ColorPicker"
+import Div from "@components/layout"
+import { onChangeTextActive, onRequiredChanged, onSet_Current_Local_EditorState } from "@redux/helper_functions/editor.helper"
+import { useAppDispatch, useAppSelector } from "@redux/store"
+import { Input, Select } from "antd"
+import { FC, ReactNode, useState } from "react"
+import { MdSubdirectoryArrowRight } from "react-icons/md"
+import { AVAILABLE_FONTS } from "@constants/projectConstants"
+
+const { Option } = Select
+
+export const EditorTextInput: FC<{
+    textsMenuObject: FIREBASE_TEXT_TYPE
+    textsMenuItemKey: string
+    textsMenuItemTitle?: string
+    textsMenuItem: any
+    menuID: string,
+    helperButtons?: ReactNode[],
+    allDisabled?: boolean,
+    isSubcomponent?: boolean
+}> = ({ textsMenuObject, textsMenuItemTitle, textsMenuItemKey, textsMenuItem, menuID, helperButtons, allDisabled, isSubcomponent }) => {
+    const popover = {
+        position: 'absolute',
+        zIndex: '2',
+        backgroundColor: '#f0f0f0',
+        marginRight: '10px',
+        boxShadow: '0px 10px 20px 10px rgba(0, 0, 0, 0.3)',
+        borderRadius: '8px',
+        padding: '15px 10px',
+        maxWidth: '360px',
+    }
+    const cover = {
+        position: 'fixed',
+        top: '0px',
+        right: '0px',
+        bottom: '0px',
+        left: '0px',
+    }
+
+    const displayColorPicker: string | boolean = useAppSelector(
+        (state) => state.editor.editorState.displayColorPickerPopup
+    )
+    const dispatch = useAppDispatch()
+
+    const [showColorPicker, setShowColorPicker] = useState<boolean>(false)
+
+    const selectAfter = (
+        <Select defaultValue="14" style={{ border: "none" }} disabled={allDisabled}>
+            <Option value="12">12</Option>
+            <Option value="14">14</Option>
+            <Option value="16">16</Option>
+            <Option value="18">18</Option>
+            <Option value="20">20</Option>
+            <Option value="22">22</Option>
+        </Select>
+    );
+
+
+    return (
+        <div
+            className={styles.textsContainer}
+            style={{
+                // fontFamily: textsMenuObject ? textsMenuObject.font_type : 'inherit',
+            }}
+        >
+            {
+                isSubcomponent ? 
+                <span style={{fontSize:"16px"}}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                :
+                <u>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</u>
+            }
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: !!helperButtons ? "column" : "row",
+                    width: '100%',
+                    alignItems: 'center',
+                    gap: '1px',
+                }}
+            >
+                <Div
+                    className='flex flex-row'
+                    style={{ width: "100%" }}
+                    show={!!helperButtons}
+                >
+                    {
+                        helperButtons && (typeof textsMenuItem.is_active === 'boolean'
+                            ? textsMenuItem.is_active
+                            : textsMenuItem.required) ?
+                            <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
+                                {
+                                    helperButtons.map((item: any) => item)
+                                }
+                                {/* <Radio.Button value="optional">Optional</Radio.Button>
+          <Radio.Button value>Required</Radio.Button>
+          <Radio.Button value={false}>Hidden</Radio.Button> */}
+                            </div>
+                            : ""
+                    }
+                </Div>
+                <Div style={popover} show={showColorPicker}>
+                    {/* @ts-ignore */}
+                    <div style={cover} onClick={() => setShowColorPicker(false)} />
+                    <ColorPicker
+                        color={textsMenuItem.color}
+                        onChange={(e: any) => {
+                            onSet_Current_Local_EditorState(menuID, {
+                                option1: textsMenuItemKey,
+                                data: e.hex,
+                                value: 'color',
+                            })
+                            setShowColorPicker(false)
+                        }}
+                        onClose={allDisabled ? () => { } : () => setShowColorPicker(false)}
+                        show={true}
+                    />
+                </Div>
+                <span style={{ display: "flex", width:"100%" }}>
+                    {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
+                    <Input
+                        defaultValue="Type here"
+                        addonBefore={
+                            <div style={{ display: "flex" }}>
+
+                                <div
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        display: "block",
+                                        padding: 0,
+                                        borderRadius: "7px",
+                                        border: '1px solid transparent',
+                                        background: `${textsMenuItem.color || 'black'}`,
+                                        color: `${textsMenuItem.color || 'black'}`,
+                                        cursor: 'pointer',
+                                    }}
+                                    onClick={() => {
+                                        setShowColorPicker(true)
+                                    }}
+                                >
+                                </div>
+                                {selectAfter}
+                            </div>
+                        }
+                        addonAfter={
+                            <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
+                                <Input
+                                    type="checkbox"
+                                    disabled={allDisabled}
+                                    title="active"
+                                    style={{ height: "20px", width: "20px", accentColor: "grey" }}
+                                    onChange={(e: any) => {
+                                        if (textsMenuItem.is_active) {
+                                            onChangeTextActive(
+                                                menuID,
+                                                textsMenuItemKey,
+                                                textsMenuItem.is_active
+                                            )
+                                        } else {
+                                            onRequiredChanged(
+                                                menuID,
+                                                textsMenuItemKey,
+                                                textsMenuItem.required
+                                            )
+                                        }
+                                    }}
+                                    checked={
+                                        textsMenuItem.is_active === true
+                                            ? textsMenuItem.is_active
+                                            : textsMenuItem.required
+                                    }
+                                />
+                            </div>
+                        }
+                        className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
+                            }`}
+                        disabled={
+                            typeof textsMenuItem.is_active === 'boolean'
+                                ? !textsMenuItem.is_active
+                                : !textsMenuItem.required
+                        }
+                        type="text"
+                        style={{
+                            width: '100%',
+                            fontFamily:
+                                AVAILABLE_FONTS[
+                                    textsMenuObject?.options.fontfamily.selected || "standard"
+                                ].value,
+                        }}
+                        value={textsMenuItem.text}
+                        onChange={(e: any) => {
+                            onSet_Current_Local_EditorState(menuID, {
+                                option1: textsMenuItemKey,
+                                data: e.target.value,
+                                value: 'text',
+                            })
+                        }}
+                    />
+                </span>
+
+            </div>
+
+        </div>
+    )
+}

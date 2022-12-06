@@ -525,15 +525,25 @@ input {
 .itemFramerUp {
   width: 100%;
   height: 100%;
-  background: red;
+  opacity: 0;
   transform-origin: 50% 100%;
+  transition: all 1s linear;
+}
+
+.itemFramerUp.inView {
+  opacity: 1;
 }
 
 .itemFramerDown {
   width: 100%;
   height: 100%;
-  background: red;
+  opacity: 0;
   transform-origin: 0% 0%;
+  transition: all 1s linear;
+}
+
+.itemFramerDown.inView {
+  opacity: 1;
 }
 
 .ant-input-group-addon{

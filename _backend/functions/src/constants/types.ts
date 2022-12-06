@@ -152,7 +152,7 @@ export type FIREBASE_POSITION_TYPE = {
       min: -180
     }
     borderSize: {
-      value: 4 | 5 | 7 | 9 | 0 | 12 | 10 | -1
+      value: 4 | 5 | 7 | 9 | 0 | 12 | 10 | -1 | 13
       buttons: {
         big: {
           text: 'Big'
@@ -202,6 +202,9 @@ export type FIREBASE_BACKGROUND_TYPE = {
   icon: 'BsBack'
 }
 
+type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
+type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
+
 export type FIREBASE_TEXT_TYPE = {
   order: 4
   options: {
@@ -215,6 +218,7 @@ export type FIREBASE_TEXT_TYPE = {
       maxLen: 20
       required?: boolean
       color: string
+      fontSize: FontSizesBigType
     }
     description: {
       type: 'short'
@@ -222,6 +226,7 @@ export type FIREBASE_TEXT_TYPE = {
       maxLen: 30
       required?: boolean
       color: string
+      fontSize: FontSizesSmallType
     }
     overlay: {
       maxLen: 50
@@ -238,6 +243,7 @@ export type FIREBASE_TEXT_TYPE = {
       justifyContent:"center" | "flex-start" | "flex-end"
       alignItems: "center" | "flex-start" | "flex-end"
       breakLine: "horizontal" | "vertical"
+      fontSize: FontSizesBigType
     }
     overlayTextDescription:{
       maxLen:30
@@ -247,6 +253,7 @@ export type FIREBASE_TEXT_TYPE = {
       positionY:"top" | "bottom"
       positionX:"flex-start" | "flex-end" | "center"
       hasLines:boolean
+      fontSize: FontSizesSmallType
     }
     fontfamily: {
       options: {

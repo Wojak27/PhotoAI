@@ -1,0 +1,51 @@
+import { motion, useInView } from 'framer-motion';
+import CSS from 'csstype';
+import React, { useRef, useState } from 'react'
+
+export default function ParalaxCard({
+    imagePath, overlayingImagePath, transitionDuration, reversed}:{
+    imagePath:string, overlayingImagePath:string, transitionDuration?:number, reversed?:boolean 
+    // transitionAnimation?:CSS.PropertyValue<Animation>
+}) {
+    const ref = useRef(null)
+    const inView = useInView(ref, {
+        once:false,
+        margin: "0px 120% 0px 0px"
+    });
+
+    const [mouseOver, setMouseOver] = useState<boolean>(false)
+    return (
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]'
+            onMouseOver={(e)=>setMouseOver(true)}
+            onMouseOut={(e)=>setMouseOver(false)}
+            ref={ref}
+            style={{
+                backgroundImage: `url(${imagePath})`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover"
+            }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{ zIndex: "1", bottom: "0" }}>
+                <h5>
+                    Landscapes
+                </h5>
+                <u>Explore</u>
+            </div>
+            <motion.div
+                className={` ${reversed ? "itemFramerUp" : "itemFramerDown"} overflow-hidden absolute ${(inView && !mouseOver) ? "inView" : ""}`}
+                style={{
+                    top: 0,
+                    bottom: 0,
+                    width: "100%",
+                    transitionDuration: transitionDuration ? `${transitionDuration}s` : "1s",
+                    transitionDelay: mouseOver ? "0s" : "initial"
+                }}
+            >
+                <div className={`${reversed ? "itemFramerUp" : "itemFramerDown"} absolute ${(inView && !mouseOver) ? "inView" : ""}`}
+                    style={{
+                        top: 0,
+                        bottom: 0,
+                        height: "500px",
+                        backgroundImage: `url(${overlayingImagePath})`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+                    }} />
+            </motion.div>
+        </motion.div>
+    )
+}

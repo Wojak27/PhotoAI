@@ -138,6 +138,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     switch (borderSize) {
       case -1:
       case 12:
+      case 13:
       case 10:
         return true
       default:
@@ -169,6 +170,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             flex: "18"
           }}
         >
+
           <div
             className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
               } ${canvasState.isResizing && cssText.isResizing}`}
@@ -181,14 +183,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               backgroundColor: isBackgroundColorSelected ? backgroundColor : "none",
               backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
-              backgroundPosition: "center center",
-              maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
-              WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : "none",
-              maskRepeat: "no-repeat",
-              WebkitMaskRepeat: "no-repeat",
-              WebkitMaskSize: "100%",
-              WebkitMaskPosition: "center",
-              maskPosition: "center"
+              backgroundPosition: "center center"
             }}
           >
             {
@@ -225,6 +220,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             {
               CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
               <div style={{
+                padding:`${1*canvasUnit}px`,
                 zIndex: "11",
                 display: "flex",
                 height: "100%",
@@ -237,54 +233,66 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               }}>
                 <span style={{
                   maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                  lineHeight:`${10 * canvasUnit/2}px`,
-                  display:"flex",
-                  flexDirection:CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionY === "top" ? "column-reverse" : "column",
+                  lineHeight: `${10 * canvasUnit * 1.15}px`,
+                  display: "flex",
+                  flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
                   textAlign:
                     CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
                       CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
                 }}>
-                  <span style={{color: CURRENT_CANVAS_STATE.texts.options.overlayText.color || "black"}}>
-                  {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
+                  <span style={{ color: CURRENT_CANVAS_STATE?.texts.options.overlayText?.color || "black" }}>
+                    {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || "Your text here"}
                   </span>
-                <div className='flex align-items-center' style={{
-                    fontSize: `${3 * canvasUnit}px`, 
-                    transform:`translateY(-${1*canvasUnit}px`,
-                    color: CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.color || "black",
-                    display:"inline-flex",
+                  <div className='flex align-items-center' style={{
+                    fontSize: `${3 * canvasUnit}px`,
+                    color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
+                    display: "inline-flex",
                     justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
-                }}>
-                  {
-                    CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.hasLines &&
-                    CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
-                    <hr style={{
-                      color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription.color || "#000000", 
-                      height:`${0.5*canvasUnit}px`, 
-                      width:"100%", 
-                      marginLeft:`${2*canvasUnit}px`,
-                      marginRight:`${2*canvasUnit}px`,
-                      opacity:"1"}}/> :
-                      ""
-                  }
-                  {CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.text || "Description"}
-                  {
-                    CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.hasLines &&
-                    CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-end" ?
-                    <hr style={{
-                      color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription.color || "#000000", 
-                      height:`${0.5*canvasUnit}px`, 
-                      width:"100%", 
-                      marginLeft:`${2*canvasUnit}px`,
-                      marginRight:`${2*canvasUnit}px`,
-                      opacity:"1"}}/>:
-                      ""
-                  }
-                </div>
+                  }}>
+                    {
+                      CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                        CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
+                        <hr style={{
+                          color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                          height: `${0.3 * canvasUnit}px`,
+                          width: "100%",
+                          padding:0,
+                          flexGrow:0,
+                          margin: ` 0  ${2 * canvasUnit}px 0 0`,
+                          opacity: "1"
+                        }} /> :
+                        ""
+                    }
+                    <span style={{lineHeight:"initial", minWidth:"fit-content"}}>
+                      {CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.text || "Description"}
+                    </span>
+                    {
+                      CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                        CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
+                        <hr style={{
+                          color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                          height: `${0.3 * canvasUnit}px`,
+                          width: "100%",
+                          flexGrow:0,
+                          margin: ` 0 ${2 * canvasUnit}px`,
+                          opacity: "1"
+                        }} /> :
+                        ""
+                    }
+                  </div>
                 </span>
               </div>}
+
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
+                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)`: borderSize === 13 ? "url(/overlay_gradient.svg)" : "none",
+                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` :borderSize === 13 ? "url(/overlay_gradient.svg)" : "none",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                WebkitMaskSize: "100%",
+                WebkitMaskPosition: "center",
+                maskPosition: "center"
 
               }}>
 
