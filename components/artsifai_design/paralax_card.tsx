@@ -10,7 +10,7 @@ export default function ParalaxCard({
     const ref = useRef(null)
     const inView = useInView(ref, {
         once:false,
-        margin: "0px 120% 0px 0px"
+        margin: "0px 50% 0px 0px"
     });
 
     const [mouseOver, setMouseOver] = useState<boolean>(false)

@@ -62,7 +62,6 @@ export default function Navbar() {
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
           <span className='flex flex-1 justify-start'></span>
           <span className='scroller'>
-            
             <span>
               {
                 words.map((word) => {
@@ -70,13 +69,18 @@ export default function Navbar() {
                 })
               }
             </span>
-            <div className='absolute shadow-[0_0_10px_15px_rgba(0,0,0,1)] bg-black' style={{ left: "-1", height: "30px", width: "1px" }}></div>
-            <div className='absolute shadow-[0_0_10px_15px_rgba(0,0,0,1)] bg-black' style={{ right: "-1", height: "30px", width: "1px" }}></div>
+            <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ left: "0", height: "30px", width: "1px" }}></div>
+            <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ right: "0", height: "30px", width: "1px" }}></div>
           </span>
           <span className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
             <SE style={{ height: "15px" }} />
-            <b>SWE</b>
-            <b>| &nbsp;SEK</b>
+            {
+              isDesktop ?
+                <>
+                  <b>SWE</b>
+                  <b>| &nbsp;SEK</b>
+                </> : ""
+            }
           </span>
         </span>
       </aside>
@@ -93,26 +97,41 @@ export default function Navbar() {
             }}
             onClick={() => router.push(ROUTER_PATH.HOME)}
           >
-            <img
-              src="/Artsifai_logo.svg"
-              width={70}
-              height={50}
-              style={{
-                backgroundColor: 'white',
-              }}
-            />
-            <span
-              style={{
-                fontFamily: 'SendFlowers',
-                fontSize: '35px',
-              }}
-            >
-              Artsifai
-            </span>
+            {!isDesktop && (
+              <ArtOutlineMenuIcon
+                onClick={showDrawer}
+                style={{
+                  cursor: 'pointer',
+                  paddingLeft: '10px',
+                  fontSize: '40px',
+                }}
+              />
+            )}
+            {
+              isDesktop ?
+                <>
+                  <img
+                    src="/Artsifai_logo.svg"
+                    width={70}
+                    height={50}
+                    style={{
+                      backgroundColor: 'white',
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: 'SendFlowers',
+                      fontSize: '35px',
+                    }}
+                  >
+                    Artsifai
+                  </span>
+                </> : ""
+            }
           </div>
 
           <section className={`${style.navbarMiddle} flex flex-row align-middle`}>
-            {isDesktop && (
+            {isDesktop ? (
               <span className={`${'flex flex-row gap-4 items-center'} ${style.navText}`} style={{
                 fontFamily: "Arial"
               }}>
@@ -129,17 +148,18 @@ export default function Navbar() {
                   )
                 })}
               </span>
-            )}
-            {!isDesktop && (
-              <ArtOutlineMenuIcon
-                onClick={showDrawer}
+            )
+              : <img
+                src="/Artsifai_logo.svg"
+                width={70}
+                height={50}
                 style={{
-                  cursor: 'pointer',
-                  paddingLeft: '10px',
-                  fontSize: '40px',
+                  backgroundColor: 'white',
                 }}
               />
-            )}
+            }
+
+
           </section>
 
           <Div className={`flex flex-1 justify-end`} show={!router.asPath.includes("checkout")}>
