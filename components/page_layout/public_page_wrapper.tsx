@@ -53,7 +53,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
     }
   }, [hasFetchedItems])
   return (
-    <>
+    <div className='flex flex-col min-h-full'>
       <Head>
         <noscript>
           <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
@@ -63,7 +63,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
       {!router.pathname.includes('print') && <Navbar />}
       <main>{children}</main>
       {!router.pathname.includes('print') && <Footer />}
-    </>
+    </div>
   )
 }
 

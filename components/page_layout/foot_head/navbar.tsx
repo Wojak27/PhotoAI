@@ -1,4 +1,5 @@
 import { FC, useState } from 'react'
+import { US, SE, EU } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
 import { Drawer } from 'antd'
 import { CloseButton } from 'react-bootstrap'
@@ -11,10 +12,14 @@ import { ROUTER_PATH } from '@constants/routes'
 import style from '@styles/NavFoot.module.scss'
 import {
   ArtBagIcon,
+  ArtMagicIcon,
   ArtOutlineMenuIcon,
 } from '@components/artsifai_design/artsifai_icons'
 import { useAppSelector } from '@redux/store'
 import Div from '@components/layout'
+import { FiTruck } from 'react-icons/fi'
+import { FaGrinStars, FaTruck } from 'react-icons/fa'
+import { GiPartyPopper } from "react-icons/gi"
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -35,7 +40,7 @@ export default function Navbar() {
       route: ROUTER_PATH.HOME,
     },
     {
-      name: 'Gallery',
+      name: 'Posters',
       route: ROUTER_PATH.GALLERY,
     },
     {
@@ -49,35 +54,73 @@ export default function Navbar() {
     onClose()
   }
 
+  const [words, setWords] = useState([<>Truly personalized art <ArtMagicIcon /></>, <>Delivery in 3-5 days <FiTruck /></>, <>Allways free delivery 🥳🎉</>]);
+
   return (
-    <div
-      style={{
-        // position: 'fixed',
-        zIndex: '100',
-        width: '100vw',
-        backgroundColor: 'white',
-        borderBottom: '1px solid #e5e5e5',
-        position: "sticky"
-      }}
-    >
-      <div
-        style={{
-          paddingLeft: isDesktop ? '20px' : '0',
-          paddingRight: isDesktop ? '20px' : '0',
-          maxWidth: '100%',
-          margin: '0 auto',
-          transition: 'all 0.2s ease-in-out 0s',
-        }}
-      >
-        <div className={style.navbarContainer}>
-          <div className={style.navbarLeft}>
+    <>
+      <aside className='z-40 px-4 text-white bg-black w-content:h-10 relative z-40 flex justify-center py-1'>
+        <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
+          <span className='flex flex-1 justify-start'></span>
+          <span className='scroller'>
+            
+            <span>
+              {
+                words.map((word) => {
+                  return <span>{word}</span>
+                })
+              }
+            </span>
+            <div className='absolute shadow-[0_0_10px_15px_rgba(0,0,0,1)] bg-black' style={{ left: "-1", height: "30px", width: "1px" }}></div>
+            <div className='absolute shadow-[0_0_10px_15px_rgba(0,0,0,1)] bg-black' style={{ right: "-1", height: "30px", width: "1px" }}></div>
+          </span>
+          <span className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
+            <SE style={{ height: "15px" }} />
+            <b>SWE</b>
+            <b>| &nbsp;SEK</b>
+          </span>
+        </span>
+      </aside>
+      <header className={`${style.navbarContainer} sticky z-30 px-2 bg-white border-b border-opacity-50 border-brand-500 -top-0 w-content:px-4`}>
+        <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
+
+          <div
+            className={style.navbarLeft}
+            style={{
+              cursor: 'pointer',
+              display: 'flex',
+              gap: '20px',
+              alignContent: 'center',
+            }}
+            onClick={() => router.push(ROUTER_PATH.HOME)}
+          >
+            <img
+              src="/Artsifai_logo.svg"
+              width={70}
+              height={50}
+              style={{
+                backgroundColor: 'white',
+              }}
+            />
+            <span
+              style={{
+                fontFamily: 'SendFlowers',
+                fontSize: '35px',
+              }}
+            >
+              Artsifai
+            </span>
+          </div>
+
+          <section className={`${style.navbarMiddle} flex flex-row align-middle`}>
             {isDesktop && (
-              <span className={`${'flex flex-row gap-2'} ${style.navText}`}>
+              <span className={`${'flex flex-row gap-4 items-center'} ${style.navText}`} style={{
+                fontFamily: "Arial"
+              }}>
                 {MENU_ITEMS.map((item: MenuItem, index: number) => {
                   return (
                     <span
                       key={index}
-                      className={`${'flex-row'} ${style.navText} ${router.pathname === item.route ? style.active : ''
+                      className={`${router.pathname === item.route ? 'underline' : ''
                         }`}
                       onClick={() => router.push(item.route)}
                     >
@@ -97,43 +140,16 @@ export default function Navbar() {
                 }}
               />
             )}
-          </div>
-          <div
-            className={style.navbarMiddle}
-            style={{
-              cursor: 'pointer',
-              display: 'flex',
-              gap: '20px',
-              alignContent: 'center',
-            }}
-            onClick={() => router.push(ROUTER_PATH.HOME)}
-          >
-            <img
-              src="/Artsifai_logo.svg"
-              width={80}
-              height={60}
-              style={{
-                backgroundColor: 'white',
-              }}
-            />
-            <span
-              style={{
-                fontFamily: 'SendFlowers',
-                color: 'rgb(151 151 151)',
-                fontSize: '40px',
-              }}
-            >
-              Artsifai
-            </span>
-          </div>
-          <Div className={style.navbarRight} show={!router.asPath.includes("checkout")}>
+          </section>
+
+          <Div className={`flex flex-1 justify-end`} show={!router.asPath.includes("checkout")}>
             <Cart
               itemCount={cartCount ? cartCount : 0}
               onClick={() => router.push(ROUTER_PATH.CART)}
             />
           </Div>
-        </div>
-      </div>
+        </nav>
+      </header>
 
       <Drawer
         placement="left"
@@ -172,7 +188,7 @@ export default function Navbar() {
           <b>!!! Website under construction !!!</b>
         </div>
       )} */}
-    </div>
+    </>
   )
 }
 

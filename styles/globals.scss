@@ -546,24 +546,69 @@ input {
   opacity: 1;
 }
 
-.ant-input-group-addon{
+.ant-input-group-addon {
   padding: 0 !important;
-  border:none !important;
-}
-
-.ant-input{
-  font-size: 18px;
-}
-
-.ant-input-group-addon .ant-select{
-  margin:0 !important;
-}
-.ant-select.ant-select-single.ant-select-show-arrow{
   border: none !important;
 }
 
-.ant-input-group-addon{
+.ant-input {
+  font-size: 18px;
+}
+
+.ant-input-group-addon .ant-select {
+  margin: 0 !important;
+}
+
+.ant-select.ant-select-single.ant-select-show-arrow {
+  border: none !important;
+}
+
+.ant-input-group-addon {
   border-radius: 7px !important;
+}
+
+.scroller {
+  height: 20px;
+  width: 300px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.scroller>span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 900px;
+  display: flex;
+  justify-content: space-evenly;
+  animation: slide 15s infinite;
+
+}
+
+.scroller>span>span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap:10px;
+  width: 300px;
+}
+
+@keyframes slide {
+  0% {
+    left: 0;
+  }
+
+  25% {
+    left: -300px;
+  }
+
+  50% {
+    left: -600px;
+  }
+  75% {
+    left: -300px;
+  }
 }
 
 @import '../node_modules/bootstrap/scss/bootstrap';

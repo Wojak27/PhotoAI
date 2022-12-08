@@ -14,14 +14,15 @@ $padding: 20px;
 
 .navbarContainer {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  flex-direction: row;
   align-items: center;
   background-color: rgba(255, 255, 255, 0.9);
   // border-bottom: 1px solid #e5e5e5;
   height: $header-height;
   font-family: $fancy-font;
   font-size: 30px;
-  color: rgb(130, 143, 154);
+  color: rgb(26, 32, 37);
   position: relative;
 }
 
@@ -52,19 +53,19 @@ $padding: 20px;
 }
 
 .navbarLeft {
-  font-family: $regular-font;
   font-size: 15px;
-  position: absolute;
   display: flex;
+  color: $color-primary;
   gap: 0.5em;
+  flex: 1 1 0%;
   // padding-left: $padding;
 }
 
 .navText {
-  color: $color-primary;
   cursor: pointer;
-  font-weight: 600;
   font-size: 18px;
+  background-color: white;
+  padding:0 30px;
 
   &:hover {
     color: $color-primary-hover;
@@ -94,29 +95,7 @@ $padding: 20px;
 }
 
 .navbarMiddle {
-  position: absolute;
-  color: $color-primary;
-  left: 0;
-  right: 0;
-  margin-left: auto;
-  margin-right: auto;
-  width: 100px;
-  transform: translateX(-50px);
-  /* Need a specific value to work */
-}
-
-@media screen and (max-width: 768px) {
-  .navbarMiddle {
-    transform: translateX(0);
-    justify-content: center;
-  }
-
-}
-
-.navbarRight {
-  position: absolute;
-  right: 0;
-  padding-right: $padding;
+  font-family: $regular-font;
 }
 
 .footerContainer {

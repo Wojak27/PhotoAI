@@ -214,11 +214,91 @@ const MissionTexts: FC<{}> = () => {
         </div>
       </div>
       <div className=" h-[500px] overflow-auto relative" ref={r}>
+        <div className='h-[1000px] absolute w-[100px]'></div>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-4 h-[500px] w-[100%] sticky' style={{top:"0"}}>
           
-        <ParalaxCard imagePath={'/pic1_a.png'} overlayingImagePath={'/pick1_b.png'} />
-        <ParalaxCard imagePath={'/pick2_a.png'} overlayingImagePath={'/pick2_b.png'} reversed={true} />
-        <ParalaxCard imagePath={'/pick3_a.png'} overlayingImagePath={'/pick3_b.png'} />
+
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick1_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerUp overflow-hidden absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <div className="itemFramerUp absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              height:"500px",
+              backgroundImage: `url(/pic1_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
+
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick2_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerDown overflow-hidden absolute"
+            style={{
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <div className="itemFramerDown absolute"
+            style={{
+              bottom: 0,
+              height:"500px",
+              backgroundImage: `url(/pick2_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
+        
+        <motion.div className='flex flex-column justify-content-end relative  h-[500px]' style={{ backgroundImage: `url(/pick3_a.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+            <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{zIndex:"1", bottom:"0"}}>
+              <h5>
+                Landscapes
+              </h5>
+              <u>Explore</u>
+            </div>
+          <motion.div
+            className="itemFramerUp overflow-hidden absolute"
+            style={{
+              top: 0,
+              bottom:0,
+              width:"100%",
+              height: progress*100+"%",
+              
+            }}
+            >
+            <motion.div className="itemFramerUp"
+            style={{
+              top: 0,
+              bottom:0,
+              height:"500px",
+              backgroundImage: `url(/pick3_b.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+
+            }}/>
+            </motion.div>
+        </motion.div>
 
         </div>
       </div>
@@ -325,7 +405,6 @@ export default Creation
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
-import ParalaxCard from '@components/artsifai_design/paralax_card';
 
 function Arrow({
   children,
