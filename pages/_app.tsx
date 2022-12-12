@@ -17,7 +17,7 @@ import PublicPageWrapper from '@components/page_layout/public_page_wrapper'
 import store, { persistor } from '@redux/store'
 
 // Styles
-import 'antd/dist/antd.css' // or 'antd/dist/antd.less'
+import 'antd/dist/reset.css' // or 'antd/dist/antd.less'
 import 'react-toastify/dist/ReactToastify.css'
 import '@styles/globals.scss'
 import '@styles/fonts.scss'

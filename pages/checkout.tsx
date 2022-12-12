@@ -60,7 +60,7 @@ const Cart: NextPage = () => {
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
       BACKEND_PATH.GET_KLARNA_IFRAME +
-      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${localizationRedux.purchaseCountry}`
+      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
     )
     var checkoutContainer = document.getElementById('my-checkout-container')
     if (!checkoutContainer) return

@@ -1,8 +1,9 @@
 import { ACTIONS_LOCALIZATION } from '../actions'
-import { LocalizationReducerType } from '@backend_types'
+import { CurrencyType, LocalizationReducerType, LocalizationType } from '@backend_types'
+import store from '@redux/store'
 import { AnyAction } from '@reduxjs/toolkit';
 
-export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", purchaseCountry: "SE" };
+export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK" };
 
 
 export default function localizationReducer(
@@ -22,5 +23,16 @@ export default function localizationReducer(
             }
         default:
             return state
+    }
+}
+
+export const ReduxSlice_Localization = {
+    setCurrency:function(newCurrency:CurrencyType){
+        const dispatch = store.dispatch
+        dispatch({type:ACTIONS_LOCALIZATION.SET_CURRENCY, payload:newCurrency})
+    },
+    setLanguage:function(newLanguage:LocalizationType){
+        const dispatch = store.dispatch
+        dispatch({type:ACTIONS_LOCALIZATION.SET_LANGUAGE, payload:newLanguage})
     }
 }

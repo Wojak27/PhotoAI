@@ -1,7 +1,7 @@
-import { FC, useState } from 'react'
-import { US, SE, EU } from 'country-flag-icons/react/3x2'
+import { FC, ReactNode, useState } from 'react'
+import { US, SE, EU, DE } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
-import { Drawer } from 'antd'
+import { Drawer, Form, Modal, Select } from 'antd'
 import { CloseButton } from 'react-bootstrap'
 
 import { MenuItem } from '@/types/componentTypes'
@@ -20,6 +20,10 @@ import Div from '@components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { FaGrinStars, FaTruck } from 'react-icons/fa'
 import { GiPartyPopper } from "react-icons/gi"
+import { Button } from '@components/artsifai_design'
+import { Currencies, Localizations, LocalizationType } from '@backend_types'
+import { Currency } from 'firebase/analytics'
+import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -56,9 +60,50 @@ export default function Navbar() {
 
   const [words, setWords] = useState([<>Truly personalized art <ArtMagicIcon /></>, <>Delivery in 3-5 days <FiTruck /></>, <>Allways free delivery 🥳🎉</>]);
 
+  type LangCurrDialogType = {
+    show: boolean
+  }
+  const [langCurrDialog, setLangCurrDialog] = useState<LangCurrDialogType>({
+    show: false
+  })
+  const onOpenLanguageCurrencyDialog = () => {
+    setLangCurrDialog(p => {
+      let currentState = p
+      currentState.show = true
+      return { ...currentState }
+    })
+  }
+
+  const localizationReduxState = useAppSelector(state => state.localization)
+
+  function getTextForCurrency(curr: Currency, hideLogo?:boolean): ReactNode {
+    console.log("Currency;", curr)
+    switch (curr) {
+      case "SEK":
+        return <span className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <SE style={{ height: "15px" }} />} &nbsp; SEK</span>
+      default:
+        return <span  className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} &nbsp; EUR</span>
+    }
+  }
+
+  function getTextForLanguage(curr: LocalizationType, hideText?:boolean): ReactNode {
+    switch (curr) {
+      case "de":
+        return <span  className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} /> 
+        {hideText ? "" : <span>&nbsp; Deuch</span>}</span>
+      case "sv":
+        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; Svenska</span>}</span>
+      default:
+        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; English</span>}</span>
+    }
+  }
+
+
+
   return (
     <>
-      <aside className='z-40 px-4 text-white bg-black w-content:h-10 relative z-40 flex justify-center py-1'>
+      <aside className='z-40 px-4 text-white bg-black w-content:h-10 relative flex justify-center py-1'>
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
           <span className='flex flex-1 justify-start'></span>
           <span className='scroller'>
@@ -72,14 +117,15 @@ export default function Navbar() {
             <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ left: "0", height: "30px", width: "1px" }}></div>
             <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ right: "0", height: "30px", width: "1px" }}></div>
           </span>
-          <span className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
-            <SE style={{ height: "15px" }} />
+          <span
+            onClick={onOpenLanguageCurrencyDialog}
+            className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
             {
-              isDesktop ?
-                <>
-                  <b>SWE</b>
-                  <b>| &nbsp;SEK</b>
-                </> : ""
+                getTextForLanguage(localizationReduxState.localization,!isDesktop)
+            }
+            |
+            {
+              getTextForCurrency(localizationReduxState.currency, true)
             }
           </span>
         </span>
@@ -95,7 +141,7 @@ export default function Navbar() {
               gap: '20px',
               alignContent: 'center',
             }}
-            onClick={() => router.push(ROUTER_PATH.HOME)}
+
           >
             {!isDesktop && (
               <ArtOutlineMenuIcon
@@ -109,7 +155,7 @@ export default function Navbar() {
             )}
             {
               isDesktop ?
-                <>
+                <span onClick={() => router.push(ROUTER_PATH.HOME)} className="flex flex-row gap-2 cursor-pointer">
                   <img
                     src="/Artsifai_logo.svg"
                     width={70}
@@ -126,13 +172,13 @@ export default function Navbar() {
                   >
                     Artsifai
                   </span>
-                </> : ""
+                </span> : ""
             }
           </div>
 
           <section className={`${style.navbarMiddle} flex flex-row align-middle`}>
             {isDesktop ? (
-              <span className={`${'flex flex-row gap-4 items-center'} ${style.navText}`} style={{
+              <span className={`${'flex flex-row gap-4 items-center'}`} style={{
                 fontFamily: "Arial"
               }}>
                 {MENU_ITEMS.map((item: MenuItem, index: number) => {
@@ -140,7 +186,7 @@ export default function Navbar() {
                     <span
                       key={index}
                       className={`${router.pathname === item.route ? 'underline' : ''
-                        }`}
+                        }  ${style.navText}`}
                       onClick={() => router.push(item.route)}
                     >
                       {item.name}
@@ -203,6 +249,61 @@ export default function Navbar() {
           )
         })}
       </Drawer>
+      <Modal open={langCurrDialog.show}
+        footer={
+          <span className='flex justify-end'>
+            <Button onClick={() => setLangCurrDialog(p => {
+              p.show = false
+              return { ...p }
+            })}>Close</Button>
+          </span>
+        }
+        width={330}
+        centered onCancel={() => setLangCurrDialog(p => {
+          p.show = false
+          return { ...p }
+        })} title={<div className='text-center w-full'>Localization settings</div>}>
+        <Form
+          labelCol={{ span: 12 }}
+          wrapperCol={{ span: 12 }}
+          layout="horizontal"
+          onValuesChange={() => { }}
+        >
+          <Form.Item label="Currency">
+            <Select
+              onChange={(value: any) => {
+                console.log("cahnged:", value)
+                ReduxSlice_Localization.setCurrency(value)
+              }}
+              defaultValue={getTextForCurrency(localizationReduxState.currency)}
+              style={{ width: 130 }}
+              options={Currencies.map(curr => {
+                return {
+                  value: curr,
+                  label: getTextForCurrency(curr)
+                }
+              })}
+            />
+          </Form.Item>
+          <Form.Item label="Language">
+            <Select
+              onChange={(value: any) => {
+                console.log("cahnged:", value)
+                ReduxSlice_Localization.setLanguage(value)
+              }}
+              defaultValue={getTextForLanguage(localizationReduxState.localization)}
+              style={{ width: 130 }}
+              options={Localizations.map(curr => {
+                return {
+                  value: curr,
+                  label: getTextForLanguage(curr)
+                }
+              })}
+            />
+          </Form.Item>
+        </Form>
+
+      </Modal>
       {/* {process.env.NEXT_PUBLIC_ENV !== 'DEV' && (
         <div className={style.error}>
           <b>!!! Website under construction !!!</b>

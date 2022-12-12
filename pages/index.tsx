@@ -80,6 +80,7 @@ const Creation: NextPage<LandingPageProps> = (props) => {
 
 const Header: React.FC<{}> = () => {
   const isDesktop = useMediaQuery('(min-width: 767px)')
+  const router = useRouter();
   const parallax = useParallax({
     speed: isDesktop ? -50 : 0,
   });
@@ -105,7 +106,7 @@ const Header: React.FC<{}> = () => {
           Find your inspirations!
         </span>
         <br />
-        <u>Shop now</u>
+        <u className='cursor-pointer' onClick={() => router.push(ROUTER_PATH.GALLERY)}>Shop now</u>
       </div>
     </div>
   )
@@ -173,10 +174,31 @@ export const HorizontalScrollGallery: React.FC<{
           display: 'grid',
           placeItems: 'center',
           paddingBottom: '5vh',
-          paddingTop: '5vh',
+          paddingTop: '10vh',
         }}
       >
-        <Button
+        <span className='w-[765px] text-center'>
+
+        <span>
+          Have you ever browsed an online poster store, found a poster you like and wondered:
+        </span>
+        <br />
+        <i>,,Can I make it feel like <u>my own</u>?´´</i>
+        <br />
+        <br />
+        <b>
+          We know that we have 
+        </b>
+        <br />
+        <br />
+        <span>
+          This is why we have created this website. Explore our website just 
+          like a regular store, but keep in mind, that you can edit almost any piece of the poster you like
+          in a way that suits you and you can even <br/> <u>use you own images</u>! 
+        </span>
+        </span>
+
+        {/* <Button
           type="primary"
           onClick={() => router.push(ROUTER_PATH.GALLERY)}
           paddingHorizontal={35}
@@ -186,13 +208,15 @@ export const HorizontalScrollGallery: React.FC<{
           id={'go-to-gallery-btn'}
         >
           Go to Gallery
-        </Button>
+        </Button> */}
       </div>
     </div>
   )
 }
 
 const MissionTexts: FC<{}> = () => {
+
+  const router = useRouter();
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
@@ -205,7 +229,7 @@ const MissionTexts: FC<{}> = () => {
               </b>
             </span>
             <br />
-            <u>Explore inspiration</u>
+            <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">Explore inspirations</u>
           </div>
         </div>
       </div>
@@ -223,7 +247,14 @@ const MissionTexts: FC<{}> = () => {
             About Artsifai
           </h4>
           <div style={{ maxWidth: "700px", padding: "0 20px" }}>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur, minima et. Eaque nihil culpa quasi mollitia modi. Unde velit fuga blanditiis minus ipsum ex. Quo, laborum assumenda. Quae repellendus recusandae animi amet, adipisci provident quibusdam architecto ut sequi similique numquam asperiores aut sunt iusto autem. Vitae perferendis facilis iure ullam fuga, eligendi non aliquam velit accusantium cumque, similique facere illum enim fugit sequi, et consectetur. Repellat aliquid necessitatibus, ducimus, inventore unde veniam est voluptates libero, iusto earum distinctio numquam maxime. Accusantium, amet. Vitae ut nihil sapiente. Eligendi deleniti iusto nostrum consequatur facere, dolorum officiis quod voluptas sunt, accusantium consequuntur nemo aut praesentium soluta earum natus dicta dolorem voluptates atque fuga molestiae maxime corrupti eius voluptatibus. Possimus repellendus officia ullam aliquid blanditiis. Architecto obcaecati assumenda nobis unde accusamus doloribus aspernatur perspiciatis ipsum doloremque vitae error sapiente, ratione officiis necessitatibus enim eius quaerat recusandae adipisci inventore iure! Quae quasi aliquam asperiores possimus ex numquam quam totam iste. Vero eaque illum iure facilis itaque provident. Blanditiis, vitae neque ducimus sunt aliquid ut laudantium obcaecati sapiente temporibus, distinctio eos quaerat tempore dolorem explicabo ipsum nostrum exercitationem odio animi? Quae, molestias soluta! Sint excepturi tempore saepe quo dignissimos. Fugiat dolorem iusto tempore consequatur quisquam illum.
+            At Artsifai, we believe that everyone deserves to have personalized wall art that tells their unique story - whether it's the story of your family, your pets, your favorite travels or anything else.
+            <br />
+            That's why we've created an AI-powered tool that lets you turn your photos into stylish, personalized posters. All you have to do is choose a poster style, drop in your photo, tweak it if you like - and voila! You’ll have personalized wall art that looks great and tells your unique story.
+            <br />
+            Whether you're looking for a gift for someone special or want something stylish for your own home, Artsifai makes it fun and easy to bring truly personal and stylish wall art into your life.
+            <br />
+            <br />
+            If you would like to know more about us follow the link <a href="javascript:;" onClick={() => router.push(ROUTER_PATH.ABOUT)}>here</a>
           </div>
         </div>
       </div>

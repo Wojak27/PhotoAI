@@ -29,7 +29,7 @@ export type DB_Background_Type = {
   filePath: string,
   fileLink: string,
   isPublic: boolean,
-  fileName:string
+  fileName: string
 }
 export type ErrorType = {
   error: string
@@ -235,24 +235,24 @@ export type FIREBASE_TEXT_TYPE = {
       type: 'long',
       color: string,
     }
-    overlayText:{
-      maxLen:30
-      text:string
-      required?:boolean
+    overlayText: {
+      maxLen: 30
+      text: string
+      required?: boolean
       color: string
-      justifyContent:"center" | "flex-start" | "flex-end"
+      justifyContent: "center" | "flex-start" | "flex-end"
       alignItems: "center" | "flex-start" | "flex-end"
       breakLine: "horizontal" | "vertical"
       fontSize: FontSizesBigType
     }
-    overlayTextDescription:{
-      maxLen:30
-      text:string
-      required?:boolean
+    overlayTextDescription: {
+      maxLen: 30
+      text: string
+      required?: boolean
       color: string
-      positionY:"top" | "bottom"
-      positionX:"flex-start" | "flex-end" | "center"
-      hasLines:boolean
+      positionY: "top" | "bottom"
+      positionX: "flex-start" | "flex-end" | "center"
+      hasLines: boolean
       fontSize: FontSizesSmallType
     }
     fontfamily: {
@@ -266,7 +266,7 @@ export type FIREBASE_TEXT_TYPE = {
       type: 'dropdown'
     }
     background: {
-      color:string
+      color: string
     }
   }
   icon: 'MdTextFields'
@@ -337,10 +337,13 @@ export type FIREBASE_ADJUSTMENTS_TYPE = {
   icon: 'FaAdjust'
 }
 
-export type CurrencyType = 'SEK' | 'EUR' | string
+export type CurrencyType = 'SEK' | 'EUR'
+export const Currencies: CurrencyType[] = [
+  'SEK', 'EUR'
+]
 
 export type PriceType = {
-  [key: CurrencyType]: number
+  [key: CurrencyType | string]: number
 }
 
 export type DB_StyleObjectType = {
@@ -354,12 +357,14 @@ export type DB_StyleObjectType = {
   selectedCurrency?: CurrencyType
 }
 
-export type LocalizationType = 'sv'
+export type LocalizationType = 'sv' | 'en' | 'de'
+export const Localizations: LocalizationType[] = [
+  'sv', 'en', 'de'
+]
 
 export type LocalizationReducerType = {
   localization: LocalizationType
   currency: CurrencyType
-  purchaseCountry: 'SE'
 }
 
 // type: 'physical',
