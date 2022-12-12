@@ -12,7 +12,7 @@ import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
-import Div, { Slider } from "@components/layout";
+import Div, { Slider } from "components/layout";
 
 const popover = {
   position: 'absolute',

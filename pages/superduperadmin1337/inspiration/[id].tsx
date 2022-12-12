@@ -3,10 +3,10 @@ import { collection, doc, getDoc, getDocs, query, QuerySnapshot } from 'firebase
 // import { useSession } from 'next-auth/react'
 
 // Local imports
-import Protected from '@admin-components/protected'
+import Protected from 'components/admin/protected'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps } from '@/types/componentTypes'
-import EditorPage from '@components/editor_page/editor_page'
+import EditorPage from 'components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'

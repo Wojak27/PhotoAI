@@ -5,13 +5,13 @@ import { useEffect } from "react"
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps, EditorStateType } from '@/types/componentTypes'
-import EditorPage from '@components/editor_page/editor_page'
+import EditorPage from 'components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
   AddToCartModal,
   EmailReminderModal,
   ShareModal,
-} from '@components/modals/userEditorModals'
+} from 'components/modals/userEditorModals'
 import {
   DB_ProjectStateType,
   FIREBASE_BACKGROUND_TYPE,

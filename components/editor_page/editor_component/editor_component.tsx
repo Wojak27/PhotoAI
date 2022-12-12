@@ -17,14 +17,14 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { useRefs } from '@providers/ref_provider'
 
 import { useDrawerHooks } from '@providers/right_drawer_provider'
-import InputSearch from '@components/artsifai_design/text_input'
+import InputSearch from 'components/artsifai_design/text_input'
 import {
   ArtArrorBackIcon,
   ArtCropRotateIcon,
   ArtMinusIcon,
   ArtPlusIcon,
   ArtTrashIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { getEditorBackgrounds, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'

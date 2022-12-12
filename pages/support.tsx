@@ -1,7 +1,7 @@
 import {
   MaxWidth1200px,
   MaxWidth700px,
-} from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+} from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import React, { useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { VscTools } from 'react-icons/vsc'

@@ -1,4 +1,4 @@
-import Protected from '@admin-components/protected'
+import Protected from 'components/admin/protected'
 import React, {
   useState,
   useEffect,
@@ -7,11 +7,11 @@ import React, {
   ReactChild,
   useCallback,
 } from 'react'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import styles from '@styles/Home.module.scss'
 import useMediaQuery from '@hooks/mediaquery'
 import { useRouter } from 'next/router'
-import { GalleryItemComponent } from '@components/artsifai_design'
+import { GalleryItemComponent } from 'components/artsifai_design'
 import { ADMIN_BACKEND_PATHS, ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
 import {
@@ -29,7 +29,7 @@ import { InspirationGallery as AllInspirationsGallery } from './all_inspirations
 import { updateCurrentCol } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks } from '@providers/modal_provider'
 import { Tabs } from 'antd'
-import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons'
+import { ArtPlusIcon } from 'components/artsifai_design/artsifai_icons'
 import { ModalHooksType } from '@/types/componentTypes'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { useAppDispatch, useAppSelector } from '@redux/store'

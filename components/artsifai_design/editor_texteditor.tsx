@@ -1,7 +1,7 @@
 import { FIREBASE_TEXT_TYPE } from "@backend_types"
 import styles from '@styles/Editor.module.scss'
 import { ColorPicker } from "@components/ColorPicker"
-import Div from "@components/layout"
+import Div from "components/layout"
 import { onChangeTextActive, onRequiredChanged, onSet_Current_Local_EditorState } from "@redux/helper_functions/editor.helper"
 import { useAppDispatch, useAppSelector } from "@redux/store"
 import { Input, Select } from "antd"

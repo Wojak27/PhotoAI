@@ -1,6 +1,6 @@
-import Protected from '@admin-components/protected'
+import Protected from 'components/admin/protected'
 import { useState, useEffect, ChangeEvent, BaseSyntheticEvent } from 'react'
-import AllBackgroundTable from '@components/admin/all_backgrounds_table'
+import AllBackgroundTable from 'components/admin/all_backgrounds_table'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { toaster } from '@functions/functions'

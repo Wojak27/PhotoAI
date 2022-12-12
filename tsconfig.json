@@ -29,6 +29,9 @@
       "@lib/*": [
         "lib/*"
       ],
+      "@lang/*":[
+        "compiled-lang/*"
+      ],
       "@artsifai/*": [
         "components/artsifai_design/*"
       ],

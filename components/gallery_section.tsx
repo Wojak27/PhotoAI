@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useEffect, useState } from 'react'
 import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
-import { Button, GalleryItemComponent } from '@components/artsifai_design'
+import { Button, GalleryItemComponent } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'

@@ -6,7 +6,7 @@ import { ColorPicker } from '@components/ColorPicker'
 import styles from '@styles/Editor.module.scss'
 
 import { ItemHolderVertical } from './editor_menu_generator'
-import Div from '@components/layout'
+import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
   onChangeTextActive,
@@ -21,7 +21,7 @@ import { MdAlignHorizontalCenter, MdAlignVerticalCenter, MdSubdirectoryArrowRigh
 import { AVAILABLE_FONTS } from '@constants/projectConstants'
 import { IoCloseOutline } from 'react-icons/io5'
 import { FaMinus } from 'react-icons/fa'
-import { EditorTextInput } from '@components/artsifai_design/editor_texteditor'
+import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
 
 const { Option } = Select
 

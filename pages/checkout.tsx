@@ -6,21 +6,21 @@ import { Modal } from 'antd'
 import Image from 'next/image'
 
 // Local imports
-import { Button } from '@artsifai'
+import { Button } from 'components/artsifai_design'
 
 // Styles
 import styles from '@styles/Cart.module.scss'
 import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import Link from 'next/link'
-import { FlexRow } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { FlexRow } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import {
   ArtDuplicate,
   ArtEditIcon,
   ArtTrashIcon,
-} from '@components/artsifai_design/artsifai_icons'
-import Div from '@components/layout'
-import { RemoveItem } from '@components/artsifai_design/buttons'
-import Adder from '@components/artsifai_design/adder'
+} from 'components/artsifai_design/artsifai_icons'
+import Div from 'components/layout'
+import { RemoveItem } from 'components/artsifai_design/buttons'
+import Adder from 'components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
 import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
@@ -33,7 +33,7 @@ import {
 } from '@backend_types'
 import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppSelector } from '@redux/store'
-import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
+import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'

@@ -6,8 +6,8 @@ import { useSignInWithGoogle } from 'react-firebase-hooks/auth'
 // styles
 import style from '@styles/SignIn.module.scss'
 import { FC } from 'react'
-import { Button } from '@components/artsifai_design'
-import { ArtLoginIcon } from '@components/artsifai_design/artsifai_icons'
+import { Button } from 'components/artsifai_design'
+import { ArtLoginIcon } from 'components/artsifai_design/artsifai_icons'
 
 const Signin: FC = () => {
   const router = useRouter()

@@ -1,6 +1,6 @@
-import Protected from '@admin-components/protected'
-import { Button } from '@components/artsifai_design/buttons'
-import AdminGalleryPageSection from '@components/gallery_section'
+import Protected from 'components/admin/protected'
+import { Button } from 'components/artsifai_design/buttons'
+import AdminGalleryPageSection from 'components/gallery_section'
 import { makeGalleryPublic, saveGalleryDraft } from '@redux/reducers/admin/inspirations.slice'
 import style from "@styles/Gallery.module.scss"
 import { v4 as uuidv4 } from 'uuid';

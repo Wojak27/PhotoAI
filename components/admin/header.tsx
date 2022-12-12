@@ -12,8 +12,8 @@ import { MenuItem } from '@/types/componentTypes'
 import style1 from '@styles/NavFoot.module.scss'
 import styles from './header.module.css'
 import style from '@styles/Admin.module.scss'
-import { Button } from '@components/artsifai_design'
-import { ArtOutlineMenuIcon, ArtSignOutIcon } from '@components/artsifai_design/artsifai_icons'
+import { Button } from 'components/artsifai_design'
+import { ArtOutlineMenuIcon, ArtSignOutIcon } from 'components/artsifai_design/artsifai_icons'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side

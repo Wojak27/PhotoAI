@@ -10,7 +10,7 @@ import {
   ItemHolderVertical,
 } from './editor_menu_generator'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import { ArtCloudArrowDownIcon } from '@components/artsifai_design/artsifai_icons'
+import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
 import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';

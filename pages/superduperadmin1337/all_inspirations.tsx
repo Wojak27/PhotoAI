@@ -1,6 +1,6 @@
-import Protected from '@admin-components/protected'
+import Protected from 'components/admin/protected'
 import { useState, useEffect } from 'react'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
@@ -11,9 +11,9 @@ import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { DB_ProjectStateType } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
-import AllInspirationsTable, { InspirationTableItemType } from '@components/admin/all_inspirations_table'
+import AllInspirationsTable, { InspirationTableItemType } from 'components/admin/all_inspirations_table'
 import { Select } from 'antd'
-import { ARTSIFAI_GalleryItemComponent } from '@components/artsifai_design/gallery_components'
+import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 const { Option } = Select;
 
 function AllInspirationsPage() {

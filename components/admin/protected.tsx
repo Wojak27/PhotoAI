@@ -1,5 +1,5 @@
-import AccessDenied from '@admin-components/access_denied'
-import Layout from '@admin-components/layout'
+import AccessDenied from 'components/admin/access_denied'
+import Layout from 'components/admin/layout'
 import { useSession } from '@providers/auth_provider'
 
 const Protected: React.FC<{

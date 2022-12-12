@@ -1,13 +1,13 @@
 import { GDPRQuestion, GDPRQuestionsObject, setAcceptGDPR, setDenyGDPR } from '@redux/reducers/GDPR.slice'
 import React, { FC, useEffect, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { MaxWidth1200px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
-import { ArtOutlineCheckCircle } from '@components/artsifai_design/artsifai_icons'
+import { MaxWidth1200px } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { ArtOutlineCheckCircle } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_GDPR } from '@redux/actions'
-import Div from '@components/layout'
+import Div from 'components/layout'
 
 const GDPRProvider = ({ children }: { children: any }) => {
   const hasAccepted = useAppSelector(state => state.gdpr.accepted)

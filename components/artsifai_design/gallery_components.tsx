@@ -93,7 +93,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   }
 
 import React from 'react'
-import Div from '@components/layout'
+import Div from 'components/layout'
 import useMediaQuery from '@hooks/mediaquery'
 import { PriceType } from '@backend_types'
 import Skeleton from 'react-loading-skeleton'

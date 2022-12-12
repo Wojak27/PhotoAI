@@ -2,14 +2,14 @@ import { NextPage } from 'next'
 import styles from '@styles/Home.module.scss'
 
 // Local imports
-import { MaxWidth1200px } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { MaxWidth1200px } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import style from '@styles/About.module.scss'
 import Image from 'next/image'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
-import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from '@components/artsifai_design/artsifai_icons'
+import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from 'components/artsifai_design/artsifai_icons'
 
 const About: NextPage = () => {
   const router = useRouter()

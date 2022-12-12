@@ -1,6 +1,6 @@
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { DB_Background_Type, DB_ProjectStateType, PriceType } from '@backend_types';
-import { Button } from '@components/artsifai_design';
+import { Button } from 'components/artsifai_design';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { Switch, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';

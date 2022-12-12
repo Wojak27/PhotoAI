@@ -1,6 +1,6 @@
 import { ModalHooksType } from "@/types/componentTypes"
-import Protected from "@components/admin/protected"
-import { ArtPlusIcon, ArtReloadIcon, ArtTrashIcon } from "@components/artsifai_design/artsifai_icons"
+import Protected from "components/admin/protected"
+import { ArtPlusIcon, ArtReloadIcon, ArtTrashIcon } from "components/artsifai_design/artsifai_icons"
 import { ADMIN_BACKEND_PATHS } from "@constants/routes"
 import { getFirebaseToken } from "@lib/firebase/firebaseConfig"
 import { useModalHooks } from "@providers/modal_provider"

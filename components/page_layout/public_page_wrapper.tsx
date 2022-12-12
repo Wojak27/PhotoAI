@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import { IntlProvider, FormattedMessage, FormattedNumber } from 'react-intl'
+import en from "@lang/en.json"
+import de from "@lang/de.json"
+import sv from "@lang/sv.json"
 
 // Local imports
 import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 import { API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_ProjectStateType } from '@backend_types'
+import { DB_ProjectStateType, LocalizationType } from '@backend_types'
 import { API_Editor_GetInspirationProjectFromID, API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
+import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
@@ -17,6 +22,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const inspirationArray = useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const dispatch = useAppDispatch()
+  const localization = useAppSelector(state => state.localization)
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {
@@ -51,6 +57,23 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
       fetchLocalProjects()
     }
   }, [hasFetchedItems])
+
+  const loadLocaleData = (locale: LocalizationType):any=> {
+    switch (locale) {
+      case 'de':
+        return de
+      case 'sv':
+        return sv
+      default:
+        return en
+    }
+  }
+  useEffect(()=>{
+    if(router.locale){
+      ReduxSlice_Localization.setLanguage(router.locale as any)
+    }
+  },[])
+
   return (
     <div className='flex flex-col min-h-full'>
       <Head>
@@ -58,10 +81,13 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
         </noscript>
       </Head>
+      <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
+        {!router.pathname.includes('print') && <Navbar />}
+        <main>{children}</main>
+        {!router.pathname.includes('print') && <Footer />}
 
-      {!router.pathname.includes('print') && <Navbar />}
-      <main>{children}</main>
-      {!router.pathname.includes('print') && <Footer />}
+      </IntlProvider>
+
     </div>
   )
 }

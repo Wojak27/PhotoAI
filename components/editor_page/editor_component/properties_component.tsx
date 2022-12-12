@@ -38,9 +38,9 @@ import {
   ArtSaveIcon,
   ArtShareIcon,
   ArtTextIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { Modal } from 'antd'
-import { Button } from '@components/artsifai_design/buttons'
+import { Button } from 'components/artsifai_design/buttons'
 import { ADMIN_PATHS } from '@constants/admin'
 import { Spinner } from 'react-bootstrap'
 import { ROUTER_PATH } from '@constants/routes'

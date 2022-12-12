@@ -14,11 +14,11 @@ import {
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import { ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1200px,
-} from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+} from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import styles from '@styles/Home.module.scss'
@@ -30,7 +30,7 @@ import {
   DocumentSnapshot,
   getDoc,
 } from 'firebase/firestore'
-import { ARTSIFAI_GalleryItemComponent } from '@components/artsifai_design/gallery_components'
+import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import {
   ArtAngleLeftIcon,
   ArtAngleRightIcon,
@@ -38,7 +38,7 @@ import {
   ArtGlobeIcon,
   ArtPlantIcon,
   ArtTruckIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export type LandingPageProps = {
@@ -103,10 +103,21 @@ const Header: React.FC<{}> = () => {
         borderRadius: "10px"
       }}>
         <span style={{ fontSize: "25px" }}>
-          Find your inspirations!
+
+          <FormattedMessage
+            id="landing-2"
+            defaultMessage="Find your inspirations!"
+            description="Landing page presentation text"
+          />
         </span>
         <br />
-        <u className='cursor-pointer' onClick={() => router.push(ROUTER_PATH.GALLERY)}>Shop now</u>
+        <u className='cursor-pointer' onClick={() => router.push(ROUTER_PATH.GALLERY)}>
+          <FormattedMessage
+            id="landing-link-2"
+            defaultMessage="Shop now!"
+            description="Landing page presentation text"
+          />
+        </u>
       </div>
     </div>
   )
@@ -119,7 +130,6 @@ export const HorizontalScrollGallery: React.FC<{
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
   const editFinalInspiration = (item: any) => {
-    console.log('Going to edit inspiration:', item.data.inspirationID)
     router.push(
       // (router.locale ? "/"+router.locale : "") +
       ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID
@@ -179,23 +189,43 @@ export const HorizontalScrollGallery: React.FC<{
       >
         <span className='w-[765px] text-center'>
 
-        <span>
-          Have you ever browsed an online poster store, found a poster you like and wondered:
-        </span>
-        <br />
-        <i>,,Can I make it feel like <u>my own</u>?´´</i>
-        <br />
-        <br />
-        <b>
-          We know that we have 
-        </b>
-        <br />
-        <br />
-        <span>
-          This is why we have created this website. Explore our website just 
-          like a regular store, but keep in mind, that you can edit almost any piece of the poster you like
-          in a way that suits you and you can even <br/> <u>use you own images</u>! 
-        </span>
+          <span>
+            <FormattedMessage
+              defaultMessage="Have you ever browsed an online poster store, found a poster you like and wondered:"
+              description="Inspiration text"
+            />
+          </span>
+          <br />
+          <i>,,<FormattedMessage
+            defaultMessage="Can I make it look like my own"
+            description="Inspiration text"
+          />?´´</i>
+          <br />
+          <br />
+          <b>
+            <FormattedMessage
+              id="landing-1"
+              defaultMessage="We know that we have"
+              description="Inspiration text"
+            />
+
+          </b>
+          <br />
+          <br />
+          <span>
+            <FormattedMessage
+              defaultMessage="This is why we have created this website. Explore our website just
+            like a regular store, but keep in mind, that you can edit almost any piece of the poster you like
+            in a way that suits you and you can even"
+              description="Inspiration text"
+            />
+            <br /> <u>
+              <FormattedMessage
+                defaultMessage="use you own images"
+                description="Inspiration text"
+              />
+            </u>!
+          </span>
         </span>
 
         {/* <Button
@@ -225,11 +255,20 @@ const MissionTexts: FC<{}> = () => {
           <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
             <span style={{ fontSize: "20px" }}>
               <b>
-                Make your own, truly customized art
+                <FormattedMessage
+                  defaultMessage="Make your own, truly customized art"
+                  description="Inspiration text"
+                />
+
               </b>
             </span>
             <br />
-            <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">Explore inspirations</u>
+            <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">
+              <FormattedMessage
+              defaultMessage="Explore inspirations"
+              description="Link to gallery"
+            />
+            </u>
           </div>
         </div>
       </div>
@@ -244,17 +283,43 @@ const MissionTexts: FC<{}> = () => {
       <div className='grid place-items-center'>
         <div className='grid place-items-center' style={{ width: "100%", textAlign: "justify" }}>
           <h4>
-            About Artsifai
+            <FormattedMessage
+              defaultMessage="About Artsifai"
+              description="Landing page content"
+            />
+            
           </h4>
           <div style={{ maxWidth: "700px", padding: "0 20px" }}>
+            <FormattedMessage
+              defaultMessage="
             At Artsifai, we believe that everyone deserves to have personalized wall art that tells their unique story - whether it's the story of your family, your pets, your favorite travels or anything else.
+"
+              description="Landing page texts"
+            />
             <br />
-            That's why we've created an AI-powered tool that lets you turn your photos into stylish, personalized posters. All you have to do is choose a poster style, drop in your photo, tweak it if you like - and voila! You’ll have personalized wall art that looks great and tells your unique story.
+            <FormattedMessage
+              defaultMessage="
+                          That's why we've created an AI-powered tool that lets you turn your photos into stylish, personalized posters. All you have to do is choose a poster style, drop in your photo, tweak it if you like - and voila! You’ll have personalized wall art that looks great and tells your unique story.
+"
+              description="Landing page texts"
+            />
             <br />
-            Whether you're looking for a gift for someone special or want something stylish for your own home, Artsifai makes it fun and easy to bring truly personal and stylish wall art into your life.
+            <FormattedMessage
+              defaultMessage="
+                          Whether you're looking for a gift for someone special or want something stylish for your own home, Artsifai makes it fun and easy to bring truly personal and stylish wall art into your life.
+"
+              description="landing-1"
+            />
             <br />
             <br />
-            If you would like to know more about us follow the link <a href="javascript:;" onClick={() => router.push(ROUTER_PATH.ABOUT)}>here</a>
+            <FormattedMessage
+              defaultMessage="
+              If you would like to know more about us follow the link
+"
+              description="landing-1"
+            />
+            &nbsp;
+            <a href="javascript:;" onClick={() => router.push(ROUTER_PATH.ABOUT)}> here</a>
           </div>
         </div>
       </div>
@@ -350,7 +415,8 @@ export default Creation
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
-import ParalaxCard from '@components/artsifai_design/paralax_card';
+import ParalaxCard from 'components/artsifai_design/paralax_card';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 function Arrow({
   children,

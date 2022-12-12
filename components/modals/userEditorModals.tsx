@@ -8,7 +8,7 @@ import { TextLoop } from 'react-text-loop-next'
 import {
   API_Editor_CurrentEditorState_To_Database,
 } from '@redux/api_endpoints/editor.api.endpoint'
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import {
   ArtBagCheck,
   ArtBagIcon,
@@ -20,7 +20,7 @@ import {
   ArtGrid,
   ArtSaveIcon,
   ArtShareIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import axios_ from '@functions/axios'
@@ -30,8 +30,8 @@ import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.help
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_ProjectStateType } from '@backend_types'
-import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component'
-import Div from '@components/layout'
+import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
+import Div from 'components/layout'
 import { toaster } from '@functions/functions'
 import axios from 'axios'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'

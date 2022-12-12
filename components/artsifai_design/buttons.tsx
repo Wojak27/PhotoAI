@@ -2,7 +2,7 @@ import React, { FC, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
 import { ArtTimes } from './artsifai_icons'
-import Div from '@components/layout'
+import Div from 'components/layout'
 
 export const Button: FC<{
   children: any

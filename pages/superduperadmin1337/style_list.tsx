@@ -1,4 +1,4 @@
-import Protected from '@admin-components/protected'
+import Protected from 'components/admin/protected'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
@@ -22,14 +22,14 @@ import {
   deleteStyle,
   saveStyleName,
 } from '@redux/reducers/admin/inspirations.slice'
-import { ListBody } from '@components/editor_page/editor_component/properties_component'
-import { EditorMenuGenerator } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
-import { Button as ArtButton } from '@artsifai/buttons'
+import { ListBody } from 'components/editor_page/editor_component/properties_component'
+import { EditorMenuGenerator } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { Button as ArtButton } from 'components/artsifai_design/buttons'
 import { toast } from 'react-toastify'
 import {
   ArtEditIcon,
   ArtPlusIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
 import {
   LocalizationReducerType,

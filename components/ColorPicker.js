@@ -1,8 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { CirclePicker } from 'react-color';
 
-import useClickOutside from '../hooks/useClickOutside'
-
 export const ColorPicker = ({ color, onChange, onClose, show }) => {
 
   const close = () => {

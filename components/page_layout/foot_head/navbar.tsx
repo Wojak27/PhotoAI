@@ -14,16 +14,17 @@ import {
   ArtBagIcon,
   ArtMagicIcon,
   ArtOutlineMenuIcon,
-} from '@components/artsifai_design/artsifai_icons'
+} from 'components/artsifai_design/artsifai_icons'
 import { useAppSelector } from '@redux/store'
-import Div from '@components/layout'
+import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { FaGrinStars, FaTruck } from 'react-icons/fa'
 import { GiPartyPopper } from "react-icons/gi"
-import { Button } from '@components/artsifai_design'
+import { Button } from 'components/artsifai_design'
 import { Currencies, Localizations, LocalizationType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
+import { FormattedMessage } from 'react-intl'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -40,15 +41,24 @@ export default function Navbar() {
 
   const MENU_ITEMS: Array<MenuItem> = [
     {
-      name: 'Home',
+      name: <FormattedMessage
+              defaultMessage="Home"
+              description="Navigation link"
+            />,
       route: ROUTER_PATH.HOME,
     },
     {
-      name: 'Posters',
+      name: <FormattedMessage
+              defaultMessage="Posters"
+              description="Navigation link"
+            />,
       route: ROUTER_PATH.GALLERY,
     },
     {
-      name: 'About',
+      name: <FormattedMessage
+              defaultMessage="About"
+              description="Navigation link"
+            />,
       route: ROUTER_PATH.ABOUT,
     },
   ]
@@ -275,7 +285,7 @@ export default function Navbar() {
                 console.log("cahnged:", value)
                 ReduxSlice_Localization.setCurrency(value)
               }}
-              defaultValue={getTextForCurrency(localizationReduxState.currency)}
+              value={localizationReduxState.currency}
               style={{ width: 130 }}
               options={Currencies.map(curr => {
                 return {
@@ -289,9 +299,10 @@ export default function Navbar() {
             <Select
               onChange={(value: any) => {
                 console.log("cahnged:", value)
+                router.push(router.asPath, router.asPath, {locale:value})
                 ReduxSlice_Localization.setLanguage(value)
               }}
-              defaultValue={getTextForLanguage(localizationReduxState.localization)}
+              value={localizationReduxState.localization}
               style={{ width: 130 }}
               options={Localizations.map(curr => {
                 return {

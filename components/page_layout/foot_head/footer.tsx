@@ -1,6 +1,7 @@
 import React from 'react'
 import style from '@styles/NavFoot.module.scss'
 import Link from 'next/link'
+import { FormattedMessage } from 'react-intl'
 
 export default function Footer() {
   return (
@@ -54,21 +55,56 @@ export default function Footer() {
         <div className="container">
           <div className="row">
             <div className="col">
-              <h2 className={style.h2}>FIND OUT MORE</h2>
-              <li>About</li>
-              <li>Sustainability</li>
+              <h2 className={style.h2}>
+                <FormattedMessage
+                  defaultMessage="FIND OUT MORE"
+                  description="FIND OUT MORE link"
+                />
+              </h2>
+              <Link href={'/about'}>
+                <FormattedMessage
+                  defaultMessage="About"
+                  description="Footer about link"
+                />
+              </Link>
+              {/* <li>Sustainability</li>
               <li>Comunity hub</li>
               <li>Careers</li>
-              <li>Reviews</li>
+              <li>Reviews</li> */}
             </div>
             <div className="col">
-              <h2 className={style.h2}>HELP & SUPPORT</h2>
-              <li>Quality</li>
+              <h2 className={style.h2}>
+                <FormattedMessage
+                  defaultMessage="HELP & SUPPORT"
+                  description="HELP & SUPPORT link"
+                /></h2>
+              <li>
+                <Link href={'/support'}>
+                  <FormattedMessage
+                    defaultMessage="Quality"
+                    description="Footer quality link"
+                  />
+                </Link>
+              </li>
               <li>
                 <Link href={'/support'}>FAQ</Link>
               </li>
-              <li>Contact</li>
-              <li>Press</li>
+              <li>
+                <Link href={'/support'}>
+                  <FormattedMessage
+                    defaultMessage="Contact"
+                    description="Footer contact link"
+                  />
+                </Link>
+              </li>
+              <li>
+                <Link href={'/support'}>
+                  <FormattedMessage
+                    defaultMessage="Press"
+                    description="Footer press link"
+                  />
+                </Link>
+              </li>
             </div>
           </div>
         </div>

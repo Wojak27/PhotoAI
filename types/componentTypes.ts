@@ -1,3 +1,4 @@
+import { ReactNode } from "react"
 import { DB_ProjectStateType } from "_backend/functions/src/constants/types"
 
 export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
@@ -94,7 +95,7 @@ export type ImagePainterCallbacks = {
 }
 
 export type MenuItem = {
-  name: string
+  name: string | ReactNode
   icon?: string
   route: string
   submenu?: MenuItem[]

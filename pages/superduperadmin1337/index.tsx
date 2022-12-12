@@ -1,5 +1,5 @@
-import Protected from '@admin-components/protected'
-import { Button } from '@components/artsifai_design'
+import Protected from 'components/admin/protected'
+import { Button } from 'components/artsifai_design'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { useFirebaseToken, useSession } from '@providers/auth_provider'
 import axios from 'axios'

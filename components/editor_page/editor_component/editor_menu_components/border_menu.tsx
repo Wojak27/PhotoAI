@@ -3,7 +3,7 @@ import { Select } from 'antd'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { Button } from '@artsifai'
+import { Button } from 'components/artsifai_design'
 import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'

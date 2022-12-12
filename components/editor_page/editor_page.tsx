@@ -17,7 +17,7 @@ import {
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { useDocument } from 'react-firebase-hooks/firestore';
-import { Button } from '@artsifai'
+import { Button } from 'components/artsifai_design'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
