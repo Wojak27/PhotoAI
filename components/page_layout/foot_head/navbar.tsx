@@ -42,23 +42,23 @@ export default function Navbar() {
   const MENU_ITEMS: Array<MenuItem> = [
     {
       name: <FormattedMessage
-              defaultMessage="Home"
-              description="Navigation link"
-            />,
+        defaultMessage="Home"
+        description="Navigation link"
+      />,
       route: ROUTER_PATH.HOME,
     },
     {
       name: <FormattedMessage
-              defaultMessage="Posters"
-              description="Navigation link"
-            />,
+        defaultMessage="Posters"
+        description="Navigation link"
+      />,
       route: ROUTER_PATH.GALLERY,
     },
     {
       name: <FormattedMessage
-              defaultMessage="About"
-              description="Navigation link"
-            />,
+        defaultMessage="About"
+        description="Navigation link"
+      />,
       route: ROUTER_PATH.ABOUT,
     },
   ]
@@ -68,7 +68,17 @@ export default function Navbar() {
     onClose()
   }
 
-  const [words, setWords] = useState([<>Truly personalized art <ArtMagicIcon /></>, <>Delivery in 3-5 days <FiTruck /></>, <>Allways free delivery 🥳🎉</>]);
+  const [words, setWords] = useState([<><FormattedMessage
+    defaultMessage="Truly personalized art"
+    description="scroll text "
+  /> <ArtMagicIcon /></>, <>
+    <FormattedMessage
+      defaultMessage="Delivery in 3-5 days"
+      description="scroll text "
+    /> <FiTruck /></>, <><FormattedMessage
+      defaultMessage="Allways free delivery 🥳🎉"
+      description="scroll text "
+    /></>]);
 
   type LangCurrDialogType = {
     show: boolean
@@ -86,26 +96,26 @@ export default function Navbar() {
 
   const localizationReduxState = useAppSelector(state => state.localization)
 
-  function getTextForCurrency(curr: Currency, hideLogo?:boolean): ReactNode {
+  function getTextForCurrency(curr: Currency, hideLogo?: boolean): ReactNode {
     console.log("Currency;", curr)
     switch (curr) {
       case "SEK":
-        return <span className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
           {hideLogo ? "" : <SE style={{ height: "15px" }} />} &nbsp; SEK</span>
       default:
-        return <span  className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} &nbsp; EUR</span>
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} &nbsp; EUR</span>
     }
   }
 
-  function getTextForLanguage(curr: LocalizationType, hideText?:boolean): ReactNode {
+  function getTextForLanguage(curr: LocalizationType, hideText?: boolean): ReactNode {
     switch (curr) {
       case "de":
-        return <span  className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} /> 
-        {hideText ? "" : <span>&nbsp; Deuch</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} />
+          {hideText ? "" : <span>&nbsp; Deuch</span>}</span>
       case "sv":
-        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; Svenska</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; Svenska</span>}</span>
       default:
-        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; English</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; English</span>}</span>
     }
   }
 
@@ -131,7 +141,7 @@ export default function Navbar() {
             onClick={onOpenLanguageCurrencyDialog}
             className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
             {
-                getTextForLanguage(localizationReduxState.localization,!isDesktop)
+              getTextForLanguage(localizationReduxState.localization, !isDesktop)
             }
             |
             {
@@ -299,7 +309,7 @@ export default function Navbar() {
             <Select
               onChange={(value: any) => {
                 console.log("cahnged:", value)
-                router.push(router.asPath, router.asPath, {locale:value})
+                router.push(router.asPath, router.asPath, { locale: value })
                 ReduxSlice_Localization.setLanguage(value)
               }}
               value={localizationReduxState.localization}

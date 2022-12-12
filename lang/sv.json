@@ -15,6 +15,10 @@
     "defaultMessage": "På Artsifai tror vi att alla förtjänar att ha personlig väggkonst som berättar sin unika historia - oavsett om det är historien om din familj, dina husdjur, dina favoritresor eller något annat.",
     "description": "Landing page texts"
   },
+  "9PrNtG": {
+    "defaultMessage": "Anpassningsbar konst",
+    "description": "Horizontal scroll header"
+  },
   "DeIgvp": {
     "defaultMessage": "Hjälp och Support",
     "description": "HELP & SUPPORT link"
@@ -34,6 +38,10 @@
   "aRYceO": {
     "defaultMessage": "Kontakta oss",
     "description": "Footer contact link"
+  },
+  "dfDu9+": {
+    "defaultMessage": "Leverans inom 3-5 dagar",
+    "description": "scroll text "
   },
   "dhFBJt": {
     "defaultMessage": "Om oss",
@@ -79,6 +87,10 @@
     "defaultMessage": "Om oss",
     "description": "Footer about link"
   },
+  "rrbGqx": {
+    "defaultMessage": "Alltid fri frakt 🥳🎉",
+    "description": "scroll text "
+  },
   "tC+a7T": {
     "defaultMessage": "Kvalité",
     "description": "Footer quality link"
@@ -90,6 +102,10 @@
   "x8pwbV": {
     "defaultMessage": "Utforska inspirationer",
     "description": "Link to gallery"
+  },
+  "xPzlhv": {
+    "defaultMessage": "Verkligen personlig konst",
+    "description": "scroll text "
   },
   "nav-1": {
     "defaultMessage": "På Artsifai tror vi att alla förtjänar att ha personlig väggkonst som berättar sin unika historia - oavsett om det är historien om din familj, dina husdjur, dina favoritresor eller något annat.",
