@@ -428,30 +428,16 @@ export const LANDING_FUNCTION_UpdateLandingPageDraft = async (
 ) => {
   const promise = new Promise((resolve, reject) => {
     if (
-      !fields.firstCol ||
-      !fields.secondCol ||
-      !fields.thirdCol ||
-      !fields.fourthCol
+      !fields.firstCol 
     ) {
       reject('Not enough columns')
     }
     const colArr = [
-      JSON.parse(fields.firstCol),
-      JSON.parse(fields.secondCol),
-      JSON.parse(fields.thirdCol),
-      JSON.parse(fields.fourthCol),
+      JSON.parse(fields.firstCol)
     ]
 
     const getName = (index: number) => {
-      if (index === 0) {
-        return 'firstCol'
-      } else if (index === 1) {
-        return 'secondCol'
-      } else if (index === 2) {
-        return 'thirdCol'
-      } else {
-        return 'fourthCol'
-      }
+      return 'firstCol'
     }
     const url = isPublic
       ? FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT

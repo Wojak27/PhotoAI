@@ -18,6 +18,7 @@ export type DB_ProjectStateType = {
   last_modified: number
   params?: {
     shouldCompute?: boolean
+    schemaVersion?:number
   }
   origStorageID: string
   isFinal?: boolean
