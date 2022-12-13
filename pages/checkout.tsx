@@ -93,7 +93,9 @@ const Cart: NextPage = () => {
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    getKlarnaCheckout()
+    if(cartItems && Object.keys(cartItems).length > 0){
+      getKlarnaCheckout()
+    }
   }, [cartItems])
 
   const handleDeleteItem = async () => {

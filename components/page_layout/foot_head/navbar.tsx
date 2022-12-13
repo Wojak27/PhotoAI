@@ -230,11 +230,15 @@ export default function Navbar() {
 
           </section>
 
-          <Div className={`flex flex-1 justify-end`} show={!router.asPath.includes("checkout")}>
+          <Div className={`flex flex-1 justify-end`}>
+            {!router.asPath.includes("checkout")
+            ?
             <Cart
               itemCount={cartCount ? cartCount : 0}
               onClick={() => router.push(ROUTER_PATH.CART)}
             />
+            :""
+          }
           </Div>
         </nav>
       </header>

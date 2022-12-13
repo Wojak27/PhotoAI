@@ -21,7 +21,6 @@ const nextConfig = {
     keepAlive: false,
   },
   serverRuntimeConfig: {
-    NODE_OPTIONS: "--http-server-default-timeout=0"
   },
   staticPageGenerationTimeout: 0,
   eslint: {
