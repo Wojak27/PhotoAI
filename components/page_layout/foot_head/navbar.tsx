@@ -90,10 +90,10 @@ export default function Navbar() {
     console.log("Currency;", curr)
     switch (curr) {
       case "SEK":
-        return <span className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>
-          {hideLogo ? "" : <SE style={{ height: "15px" }} />} &nbsp; SEK</span>
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>
       default:
-        return <span  className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} &nbsp; EUR</span>
+        return <span  className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} EUR</span>
     }
   }
 
@@ -103,9 +103,9 @@ export default function Navbar() {
         return <span  className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} /> 
         {hideText ? "" : <span>&nbsp; Deuch</span>}</span>
       case "sv":
-        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; Svenska</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>Svenska</span>}</span>
       default:
-        return <span className={`flex ${hideText ? "": 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; English</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>English</span>}</span>
     }
   }
 
@@ -268,14 +268,15 @@ export default function Navbar() {
             })}>Close</Button>
           </span>
         }
-        width={330}
+        style={{width:"250px", maxWidth:"90%"}}
         centered onCancel={() => setLangCurrDialog(p => {
           p.show = false
           return { ...p }
         })} title={<div className='text-center w-full'>Localization settings</div>}>
         <Form
-          labelCol={{ span: 12 }}
-          wrapperCol={{ span: 12 }}
+          labelCol={{ span: 8 }}
+          wrapperCol={{ offset: 3,span:16 }}
+          
           layout="horizontal"
           onValuesChange={() => { }}
         >
