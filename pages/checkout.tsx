@@ -37,6 +37,7 @@ import { CanvasRenderComponent } from 'components/editor_page/editor_component/e
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'
+import { FormattedMessage } from 'react-intl'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -93,7 +94,7 @@ const Cart: NextPage = () => {
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    if(cartItems && Object.keys(cartItems).length > 0){
+    if (cartItems && Object.keys(cartItems).length > 0) {
       getKlarnaCheckout()
     }
   }, [cartItems])
@@ -131,73 +132,81 @@ const Cart: NextPage = () => {
   return (
     <>{
       (cartCount && cartCount > 0) ?
-      (<Div className={styles.container} show={cartCount && cartCount > 0}>
-        <Div className={styles.cartContainer}>
-          <Div className={styles.cartPageHeader}>
-            <h4>Checkout</h4>
+        (<Div className={styles.container} show={cartCount && cartCount > 0}>
+          <Div className={styles.cartContainer}>
+            <Div className={styles.cartPageHeader}>
+              <h4>Checkout</h4>
+            </Div>
+
+            {!!cartItems && Object.values(cartItems).length &&
+              (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
+                return (
+                  <ItemHolder
+                    {...item}
+                    index={index}
+                    deleteItemModal={() => deleteItemModal(item.product_id)}
+                    item={item}
+                  />
+                )
+              })}
           </Div>
+          <Modal
+            visible={showModal}
+            aria-labelledby="contained-modal-title-vcenter"
+            title={'Delete item'}
+            onCancel={handleCancel}
+            footer={
+              <FlexRow>
+                <Button onClick={handleCancel} type="secondary">
+                  Close
+                </Button>
+                <Button onClick={handleDeleteItem} type="danger-light">
+                  <ArtTrashIcon /> Delete
+                </Button>
+              </FlexRow>
+            }
+          >
+            <p>
+              Are you sure you want to delete this item? This action is not
+              reversible.
+              <br />
+              Your project will be lost forever.
+            </p>
+          </Modal>
 
-          {!!cartItems && Object.values(cartItems).length &&
-            (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
-              return (
-                <ItemHolder
-                  {...item}
-                  index={index}
-                  deleteItemModal={() => deleteItemModal(item.product_id)}
-                  item={item}
-                />
-              )
-            })}
-        </Div>
-        <Modal
-          visible={showModal}
-          aria-labelledby="contained-modal-title-vcenter"
-          title={'Delete item'}
-          onCancel={handleCancel}
-          footer={
-            <FlexRow>
-              <Button onClick={handleCancel} type="secondary">
-                Close
-              </Button>
-              <Button onClick={handleDeleteItem} type="danger-light">
-                <ArtTrashIcon /> Delete
-              </Button>
-            </FlexRow>
-          }
-        >
-          <p>
-            Are you sure you want to delete this item? This action is not
-            reversible.
-            <br />
-            Your project will be lost forever.
-          </p>
-        </Modal>
-
-        <Div className={styles.cartTotalPriceContainer}>
-          <div className="flex flex-col">
-            <span className="text-xl">
-              <span>Total:</span>
-              &nbsp;
-              <span className="font-semibold">
-                {cartTotPrice && cartTotPrice[currency]} {currency}
+          <Div className={styles.cartTotalPriceContainer}>
+            <div className="flex flex-col">
+              <span className="text-xl">
+                <span>Total:</span>
+                &nbsp;
+                <span className="font-semibold">
+                  {cartTotPrice && cartTotPrice[currency]} {currency}
+                </span>
               </span>
-            </span>
-          </div>
-        </Div>
-        <Div className={styles.cartTotalPriceContainer}>
-          <div id="my-checkout-container" style={{ width: '100%' }}></div>
-        </Div>
-      </Div>):""}
+            </div>
+          </Div>
+          <Div className={styles.cartTotalPriceContainer}>
+            <div id="my-checkout-container" style={{ width: '100%' }}></div>
+          </Div>
+        </Div>) : ""}
       {
         (!cartCount || cartCount <= 0) &&
         <Div className={styles.container}>
           <div className={styles.cartContainer} style={{ height: '50vh' }}>
-            <h4>Your cart is empty</h4>
+            <h4>
+              <FormattedMessage
+                defaultMessage="Your cart is empty"
+                description="Cart is empty text"
+              />
+            </h4>
             <span>
               <Link href={ROUTER_PATH.HOME}>
                 <a>
                   &nbsp;
-                  <span>Back to home</span>
+                  <span><FormattedMessage
+                    defaultMessage="Explore inspirations"
+                    description="Link to gallery from the cart page"
+                  /></span>
                 </a>
               </Link>
             </span>

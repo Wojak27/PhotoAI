@@ -4,17 +4,9 @@ import { FC, useContext, useEffect, useRef, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
-import {
-  motion,
-  useViewportScroll,
-  useTransform,
-  useElementScroll,
-  useScroll
-} from "framer-motion";
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
-import { Button } from 'components/artsifai_design'
 import { ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1200px,
@@ -33,11 +25,7 @@ import {
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import {
   ArtAngleLeftIcon,
-  ArtAngleRightIcon,
-  ArtArrorBackIcon,
-  ArtGlobeIcon,
-  ArtPlantIcon,
-  ArtTruckIcon,
+  ArtAngleRightIcon
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 

@@ -18,6 +18,7 @@ import { DB_ProjectStateType } from '@backend_types';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { Spinner } from 'react-bootstrap';
+import { FormattedMessage } from 'react-intl';
 
 const { Option } = Select
 
@@ -127,7 +128,10 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               marginBottom: '10px',
             }}
           >
-            Canvas size:
+            <FormattedMessage
+            defaultMessage="Poster Size:"
+            description="Editor add to cart menu label for poster size"
+          />
           </span>
           <Select
             dropdownStyle={{

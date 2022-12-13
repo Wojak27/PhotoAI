@@ -353,6 +353,7 @@ export type DB_StyleObjectType = {
   fb_id?: string
   value?: string
   active?: boolean
+  thumb?:string
   currencies?: PriceType
   selectedCurrency?: CurrencyType
 }

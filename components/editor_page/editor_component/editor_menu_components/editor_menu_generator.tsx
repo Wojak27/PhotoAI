@@ -17,6 +17,7 @@ import { PriceType, LocalizationReducerType } from '@backend_types'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
+import { FormattedMessage } from 'react-intl'
 
 const { Option } = Select
 
@@ -41,21 +42,30 @@ export function EditorMenuGenerator(
       continue
     } else if (key === 'style') {
       obj = {
-        title: 'Foreground',
+        title: <FormattedMessage
+          defaultMessage="Foreground"
+          description="Editor menus Header text"
+        />,
         icon: value.icon,
         order: value.order,
         children: <ForegroundMenu />,
       }
     } else if (key === 'background') {
       obj = {
-        title: 'Background',
+        title: <FormattedMessage
+          defaultMessage="Foreground"
+          description="Editor menus Header text"
+        />,
         icon: value.icon,
         order: value.order,
         children: <BackgroundMenu />,
       }
     } else if (key === 'texts') {
       obj = {
-        title: 'Text',
+        title: <FormattedMessage
+          defaultMessage="Text"
+          description="Editor menus Header text"
+        />,
         icon: value.icon,
         order: value.order,
         children: <TextMenu />,
@@ -69,14 +79,20 @@ export function EditorMenuGenerator(
       }
     } else if (key === 'position') {
       obj = {
-        title: 'Border',
+        title: <FormattedMessage
+          defaultMessage="Border"
+          description="Editor menus Header text"
+        />,
         icon: value.icon,
         order: value.order,
         children: <BorderMenu />,
       }
     } else if (key === 'adjustments') {
       obj = {
-        title: 'Adjustments',
+        title: <FormattedMessage
+          defaultMessage="Adjustments"
+          description="Editor menus Header text"
+        />,
         icon: value.icon,
         order: value.order,
         children: <AdjustmentsMenu />,

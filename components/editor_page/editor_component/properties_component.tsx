@@ -53,6 +53,7 @@ import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { addInspirationProject_ToLocalArray, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
+import { FormattedMessage } from 'react-intl'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -128,7 +129,10 @@ const ListHeader: FC<{}> = () => {
             justifyContent: "center",
           }}
           onClick={onHandleShare}>
-          Share
+          <FormattedMessage
+            defaultMessage="Share"
+            description="Editor Share button text"
+          />
           &nbsp;
           <ArtShareIcon size={25} />
         </div>
@@ -144,7 +148,10 @@ const ListHeader: FC<{}> = () => {
             justifyContent: "center",
           }}
           onClick={onHandleSave}>
-          Save
+          <FormattedMessage
+            defaultMessage="Save"
+            description="Editor Save button text"
+          />
           &nbsp;
           <ArtSaveIcon size={30} />
         </div>
@@ -584,7 +591,10 @@ const AddToCartButton: FC<{
           }
           {price && price[localization.currency]} {price && localization.currency}
           &nbsp;
-          Save to cart
+          <FormattedMessage
+            defaultMessage="Save to cart"
+            description="Editor Save to cart button text"
+          />
         </div>
       </button>
     </div>
