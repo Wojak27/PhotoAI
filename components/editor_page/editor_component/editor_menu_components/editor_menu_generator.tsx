@@ -125,19 +125,20 @@ export const FlexRow: FC<{ children?: any; props?: any; show?: boolean }> = ({
 
 export const CheckboxHorizontal: FC<{
   defaultValue: boolean
-  text: string
+  text: string | ReactNode
+  id:string
   props?: any
   onChange: (event: any) => void
-}> = ({ defaultValue, text, props, onChange }) => {
+}> = ({ defaultValue, text, props, onChange, id }) => {
   return (
     <div className={styles.checkboxHorizontal} {...props}>
       <input
         type="checkbox"
         defaultChecked={defaultValue}
-        id={text.split(' ').join('-')}
+        id={id}
         onChange={onChange}
       />
-      <label htmlFor={text.split(' ').join('-')}>{text}</label>
+      <label htmlFor={id}>{text}</label>
     </div>
   )
 }

@@ -13,6 +13,7 @@ import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorSt
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
 import Div, { Slider } from "components/layout";
+import { FormattedMessage } from "react-intl";
 
 const popover = {
   position: 'absolute',
@@ -187,7 +188,8 @@ const ForegroundMenu: FC<{}> = () => {
             <>
               <CheckboxHorizontal
                 defaultValue={value.checkbox.value}
-                text={"Use Original Colors"}
+                text={<FormattedMessage defaultMessage="Use Original Colors" description="Style menu checkbox text for using the original Colors" />}
+                id={"use-original-colors"}
                 onChange={(e: any) => {
                   onSet_Current_Local_EditorState(key, {
                     data: !value.checkbox.value,
