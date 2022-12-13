@@ -38,17 +38,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
 
-  const inputChange = async(file: any) => {
+  const inputChange = async (file: any) => {
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
     const imageDropped = await onHandleImageDrop(file, isInspirationCreator)
-    if(imageDropped){
+    if (imageDropped) {
       // Can stop loading
       const dispatch = store.dispatch
       dispatch({
-        type:ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-        payload:false
+        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload: false
       })
     }
   }
@@ -89,13 +89,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     // Do something with the files
     console.log("On drop triggered: ", acceptedFiles)
     dispatch({
-      type:ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-      payload:true
+      type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+      payload: true
     })
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
-  const isImageDropLoading = useAppSelector(state=>state.editor.pageState.isElementLoading.imageDrop)
+  const isImageDropLoading = useAppSelector(state => state.editor.pageState.isElementLoading.imageDrop)
   const localUserProjects = session && router.asPath.includes("superduperadmin1337")
     ? useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
     : useAppSelector(state => state.editor.editorState.USER_PROJECTS)
@@ -129,9 +129,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }}
           >
             <FormattedMessage
-            defaultMessage="Poster Size:"
-            description="Editor add to cart menu label for poster size"
-          />
+              defaultMessage="Poster Size:"
+              description="Editor add to cart menu label for poster size"
+            />
           </span>
           <Select
             dropdownStyle={{
@@ -199,9 +199,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               {...getRootProps()}
             >
               {
-                isImageDropLoading ? 
-                <Spinner animation={'border'} />:
-                <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+                isImageDropLoading ?
+                  <Spinner animation={'border'} /> :
+                  <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
               }
               {
                 dragEnter ?
@@ -210,11 +210,18 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   </span> :
                   <span>{
                     isImageDropLoading ?
-                    "Creating project":
-                    "Drop YOUR image here!"
+                      <FormattedMessage
+                        defaultMessage="Creating project"
+                        description="Editor add to cart menu Drop Image text on image drop"
+                      /> :
+                      <FormattedMessage
+                        defaultMessage="Drop YOUR image here!"
+                        description="Editor add to cart menu Drop Image text"
+                      />
+                    
                     }
 
-                    
+
                   </span>}
             </div>
           </button>

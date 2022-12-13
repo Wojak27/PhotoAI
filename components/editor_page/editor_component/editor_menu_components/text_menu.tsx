@@ -216,7 +216,9 @@ const TextMenu: FC<{}> = () => {
             value={
               AVAILABLE_FONTS[
                 textsMenuObject?.options.fontfamily.selected || "standard"
-              ]?.text
+              ] && AVAILABLE_FONTS[
+                textsMenuObject?.options.fontfamily.selected || "standard"
+              ]?.text || AVAILABLE_FONTS["standard"]?.text
             }
             onChange={(item: any) => {
               onDropdownSelectionChange(menuID, item)
