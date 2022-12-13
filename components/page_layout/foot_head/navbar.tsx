@@ -1,5 +1,5 @@
 import { FC, ReactNode, useState } from 'react'
-import { US, SE, EU, DE } from 'country-flag-icons/react/3x2'
+import { US, SE, EU, DE, PL, GB } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
 import { Drawer, Form, Modal, Select } from 'antd'
 import { CloseButton } from 'react-bootstrap'
@@ -111,11 +111,13 @@ export default function Navbar() {
     switch (curr) {
       case "de":
         return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} />
-          {hideText ? "" : <span>&nbsp; Deuch</span>}</span>
+          {hideText ? "" : <span>Deuch</span>}</span>
       case "sv":
-        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; Svenska</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>Svenska</span>}</span>
+      case "pl":
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><PL style={{ height: "15px" }} /> {hideText ? "" : <span>Polski</span>}</span>
       default:
-        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><EU style={{ height: "15px" }} /> {hideText ? "" : <span>&nbsp; English</span>}</span>
+        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><GB style={{ height: "15px" }} /> {hideText ? "" : <span>English</span>}</span>
     }
   }
 

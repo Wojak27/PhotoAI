@@ -357,9 +357,9 @@ export type DB_StyleObjectType = {
   selectedCurrency?: CurrencyType
 }
 
-export type LocalizationType = 'sv' | 'en' | 'de'
+export type LocalizationType = 'sv' | 'en' | 'de' | 'pl'
 export const Localizations: LocalizationType[] = [
-  'sv', 'en', 'de'
+  'sv', 'en', 'de', 'pl'
 ]
 
 export type LocalizationReducerType = {

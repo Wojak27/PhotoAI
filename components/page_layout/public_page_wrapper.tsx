@@ -5,6 +5,7 @@ import { IntlProvider, FormattedMessage, FormattedNumber } from 'react-intl'
 import en from "@lang/en.json"
 import de from "@lang/de.json"
 import sv from "@lang/sv.json"
+import pl from "@lang/pl.json"
 
 // Local imports
 import Navbar from './foot_head/navbar'
@@ -64,6 +65,8 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
         return de
       case 'sv':
         return sv
+      case 'pl':
+        return pl
       default:
         return en
     }
