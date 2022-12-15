@@ -31,15 +31,14 @@ import {
   ArtPlusIcon,
 } from 'components/artsifai_design/artsifai_icons'
 import { EditText } from 'react-edit-text'
-import {
-  LocalizationReducerType,
-  DB_StyleObjectType,
-} from '_backend/functions/src/constants/types'
+
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { toaster } from '@functions/functions'
 import { onGetOriginalImageFromURL } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
+import { DB_StyleObjectType } from '_backend/functions/src/constants/DB_TYPES'
+import { LocalizationReducerType } from '@backend_types'
 const { Option } = Select
 
 const { Step } = Steps

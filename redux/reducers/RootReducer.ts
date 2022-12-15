@@ -10,8 +10,6 @@ import localizationReducer from './localization.slice';
 import { CartReduxStateType, LocalizationReducerType } from '@backend_types';
 import { editorStateMigration, localizationMigration } from './migrations';
 import { EditorReducerStateType, InspirationsType } from '@redux/actions';
-import { initEditorSettings } from '@redux/helper_functions/editor.helper';
-import initialEditorState from './editor_initial';
 
 const MIGRAION_DEBUG = false;
 

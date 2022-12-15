@@ -1,4 +1,4 @@
-import { CALL_TYPE_PROJECT_ADDED, CartReduxStateType, DB_ProjectStateType, RESPONSE_TYPE_PROJECT_ADDED } from "@backend_types"
+import { CartReduxStateType } from "@backend_types"
 import { BACKEND_PATH } from "@constants/routes"
 import { toaster } from "@functions/functions"
 import { ACTIONS_CART } from "@redux/actions"
@@ -6,6 +6,7 @@ import { setRedux_CartState } from "@redux/reducers/cart.slice"
 import { RootReducerType } from "@redux/reducers/RootReducer"
 import store from "@redux/store"
 import axios, { AxiosResponse } from "axios"
+import { DB_ProjectStateType } from "_backend/functions/src/constants/DB_TYPES"
 
 /**
  * Frontend connector for API_Cart_RemoveItemFromCart

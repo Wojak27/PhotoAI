@@ -1,5 +1,4 @@
 import { FIRESTORE_COLLECTION } from '@backend_constants';
-import { DB_Background_Type, DB_ProjectStateType, PriceType } from '@backend_types';
 import { Button } from 'components/artsifai_design';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { Switch, Table } from 'antd';
@@ -7,6 +6,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { collection, getDocs, query } from 'firebase/firestore';
 import React, { useEffect, useState } from 'react';
 import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
+import { DB_Background_Type } from '_backend/functions/src/constants/DB_TYPES';
 
 const columns: ColumnsType<BackgroundTableItemType> = [
     {

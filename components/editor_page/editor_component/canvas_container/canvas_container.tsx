@@ -12,10 +12,9 @@ import styles from '@styles/Editor.module.scss'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
-import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_ProjectStateType } from '@backend_types'
+import {  useAppSelector } from '@redux/store'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { ACTIONS_EDITOR } from '@redux/actions'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 interface ImageProps {
   editorPrintSettings?: DB_ProjectStateType

@@ -11,8 +11,8 @@ import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
-import { DB_StyleObjectType, FIREBASE_FOREGROUND_COLOR_TYPE, FIREBASE_FOREGROUND_TYPE } from '@backend_types';
 import Div, { Slider } from "components/layout";
+import { DB_FOREGROUND_TYPE, DB_StyleObjectType } from "_backend/functions/src/constants/DB_TYPES";
 
 const popover = {
   position: 'absolute',
@@ -37,7 +37,7 @@ const ForegroundMenu: FC<{}> = () => {
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const key = 'style'
-  const value: FIREBASE_FOREGROUND_TYPE | undefined = CURRENT_CANVAS_STATE?.style
+  const value: DB_FOREGROUND_TYPE | undefined = CURRENT_CANVAS_STATE?.style
   const rotate = CURRENT_CANVAS_STATE?.position.options.rotate
   const valuev = CURRENT_CANVAS_STATE?.texts.options.overlay
   const keyv = 'overlay'

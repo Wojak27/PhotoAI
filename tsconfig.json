@@ -62,6 +62,9 @@
       "@backend_types": [
         "_backend/functions/src/constants/types"
       ],
+      "@db_types":[
+        "_backend/functions/src/constants/DB_TYPES"
+      ],
       "@backend_constants": [
         "_backend/functions/src/constants/routes_firestore"
       ],

@@ -26,8 +26,6 @@ import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
-  DB_CartItemsObjectType,
-  DB_ProjectStateType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
@@ -37,6 +35,7 @@ import { CanvasRenderComponent } from 'components/editor_page/editor_component/e
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'
+import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)

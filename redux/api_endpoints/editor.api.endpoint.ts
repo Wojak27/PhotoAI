@@ -13,15 +13,13 @@ import {
   GenericPropsFunctionType,
 } from '@/types/componentTypes'
 
-import {
-  DB_ProjectStateType, ErrorType,
-} from '_backend/functions/src/constants/types'
-
 import store from '@redux/store'
 import { addInspirationProject_ToLocalArray, addUserImageProject_ToLocalArray, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 import { RootReducerType } from '@redux/reducers/RootReducer';
 import axios_ from '@functions/axios'
+import { ErrorType } from '@backend_types'
+import { DB_ProjectStateType } from '@db_types'
 
 export const API_Editor_CurrentEditorState_To_Database = async (
   id: any,

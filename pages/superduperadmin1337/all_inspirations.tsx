@@ -9,11 +9,11 @@ import { getDB } from '@lib/firebase/firebaseConfig'
 import { API_DeleteFinalInspiration_FromID } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
-import { DB_ProjectStateType } from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import AllInspirationsTable, { InspirationTableItemType } from 'components/admin/all_inspirations_table'
 import { Select } from 'antd'
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 const { Option } = Select;
 
 function AllInspirationsPage() {

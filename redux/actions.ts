@@ -4,7 +4,7 @@ import {
   GenericFunctionType,
 } from '@/types/componentTypes'
 import { User } from 'firebase/auth'
-import { CurrencyType, DB_CartItemType, DB_ProjectStateType } from '_backend/functions/src/constants/types'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 export const ACTIONS_GDPR = {
   SET_ACCEPT: 'GDPR/SET_ACCEPT',

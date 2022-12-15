@@ -1,4 +1,3 @@
-import { FIREBASE_TEXT_TYPE } from "@backend_types"
 import styles from '@styles/Editor.module.scss'
 import { ColorPicker } from "@components/ColorPicker"
 import Div from "components/layout"
@@ -8,11 +7,12 @@ import { Input, Select } from "antd"
 import { FC, ReactNode, useState } from "react"
 import { MdSubdirectoryArrowRight } from "react-icons/md"
 import { AVAILABLE_FONTS } from "@constants/projectConstants"
+import { DB_TEXT_TYPE } from "_backend/functions/src/constants/DB_TYPES"
 
 const { Option } = Select
 
 export const EditorTextInput: FC<{
-    textsMenuObject: FIREBASE_TEXT_TYPE
+    textsMenuObject: DB_TEXT_TYPE
     textsMenuItemKey: string
     textsMenuItemTitle?: string
     textsMenuItem: any

@@ -14,8 +14,8 @@ import cssText from '@styles/TheBird.module.scss'
 import { useRefs } from '@providers/ref_provider'
 import { onCanvasRotate, onImageResize } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
-import { DB_ProjectStateType } from '@backend_types';
 import { AVAILABLE_FONTS } from '@constants/projectConstants';
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(

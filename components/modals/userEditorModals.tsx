@@ -26,15 +26,14 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import axios_ from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
-import { onAdd_CurrentProject_ToCart } from '@redux/helper_functions/editor.helper'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_ProjectStateType } from '@backend_types'
 import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
 import Div from 'components/layout'
 import { toaster } from '@functions/functions'
 import axios from 'axios'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean

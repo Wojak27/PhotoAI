@@ -11,10 +11,11 @@ import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 import { API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_ProjectStateType, LocalizationType } from '@backend_types'
+import {  LocalizationType } from '@backend_types'
 import { API_Editor_GetInspirationProjectFromID, API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()

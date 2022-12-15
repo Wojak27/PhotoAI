@@ -15,7 +15,6 @@ import {
   onSet_Current_Local_EditorState,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { FIREBASE_TEXT_TYPE } from '@backend_types'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
 import { MdAlignHorizontalCenter, MdAlignVerticalCenter, MdSubdirectoryArrowRight } from 'react-icons/md'
 import { AVAILABLE_FONTS } from '@constants/projectConstants'
