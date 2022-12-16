@@ -45,7 +45,7 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
                     temporaryHold: false,
                 })
                 await db
-                    .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+                    .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
                     .doc(styleID)
                     .set({
                         styleID: styleID,
@@ -62,7 +62,7 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
         }
         if (update) {
             await db
-                .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+                .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
                 .doc(styleID)
                 .update(styleObject)
             return res.status(200).send({ message: 'Project updated' })
@@ -81,7 +81,7 @@ export const API_DeleteStyle_From_Firebase = async (req: Request, res: Response)
     const styleID: string = req.params.id
     const db = admin.firestore()
     await DatabaseHandler.deleteDocumentFromCollection(
-        FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
         styleID,
         db
     )

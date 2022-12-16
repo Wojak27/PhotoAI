@@ -39,10 +39,10 @@ const CUT_OFF_TIME_REMINDER = days_remind * hours * minutes * seconds * 1000;
  * 
  */
 const cleanupCarts = async (context: EventContext) => {
-  await sendReminderCart(FIRESTORE_COLLECTION.USER_CART_COLLECTION, CUT_OFF_TIME_REMINDER);
+  await sendReminderCart(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS, CUT_OFF_TIME_REMINDER);
   await deleteCarts(
-    FIRESTORE_COLLECTION.USER_CART_COLLECTION,
-    FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+    FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS,
+    FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
     CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART
   );
   // Create a query against the collection
@@ -67,12 +67,12 @@ const cleanUpEditorSettings = async (context: EventContext) => {
 
   // Delete all user projects that are older than a week
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
-    FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+    FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
     CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART
   );
   // Delete all temporary  inspirations that are older than a week
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
-    FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+    FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
     CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS
   );
 
@@ -116,7 +116,7 @@ export const userEditorProjectProcessing = functions
     timeoutSeconds: 540,
     memory: "1GB",
   })
-  .firestore.document(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION + `/{uid}`)
+  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + `/{uid}`)
   .onCreate(PUBSUB_PROCESS_UserProject);
 
 export const inspirationEditorProjectProcessing = functions
@@ -127,5 +127,5 @@ export const inspirationEditorProjectProcessing = functions
     timeoutSeconds: 540,
     memory: "1GB",
   })
-  .firestore.document(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION + `/{uid}`)
+  .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + `/{uid}`)
   .onCreate(PUBSUB_PROCESS_InspirationProject);

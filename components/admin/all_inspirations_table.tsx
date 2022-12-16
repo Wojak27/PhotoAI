@@ -79,7 +79,7 @@ const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string) => 
         const q = query(
             collection(
                 getDB(),
-                FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
+                FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
             )
         )
         const querySnapshot = await getDocs(q)

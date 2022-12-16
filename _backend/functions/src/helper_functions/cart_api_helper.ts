@@ -110,7 +110,7 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
     cartID = cID
   }
   console.log('create cart', cartID)
-  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(cartID)
+  const cartRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(cartID)
 
   // cretate item
   const newItem: DB_CartItemType = {
@@ -278,19 +278,19 @@ export const createNewEmptyCart = (): CartReduxStateType => {
 
 export const deleteCart = async (uid: string): Promise<any> => {
   const cartRef = await getCartSnapshot(uid);
-  await deleteCartAndContents(cartRef, FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION);
+  await deleteCartAndContents(cartRef, FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS);
   return Promise.resolve();
 };
 
 export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
-  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(uid).get();
+  const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(uid).get();
   return cartRef;
 }
 
 export const getProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
   const db: Firestore = admin.firestore();
-  const projectState = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION).doc(uid).get();
+  const projectState = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS).doc(uid).get();
   if (!projectState.exists) return null
   console.log("Found a document ", projectState);
   return projectState;
@@ -308,7 +308,7 @@ export const EDITOR_doesProjectExistWithID = async (inspirationID: string): Prom
 
 export const getInspirationProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
   const db: Firestore = admin.firestore();
-  const projectState = await db.collection(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION).doc(uid).get();
+  const projectState = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION).doc(uid).get();
   if (!projectState.exists) return null
   console.log("Found a document ", uid);
   return projectState;
@@ -321,7 +321,7 @@ export const doesInspirationExistWithID = async (inspirationID: string): Promise
 
 export const getCartImageThumbnailSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
-  const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION).doc(uid).get();
+  const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS).doc(uid).get();
   return Promise.resolve(thumbRef);
 }
 
@@ -433,7 +433,7 @@ export const getCartItemsFromID = async (
   const promise = new Promise<DB_CartItemsObjectType>(
     async (resolve: any, reject: any) => {
       const snapshot: DocumentSnapshot = await db
-        .collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(cartID).get()
+        .collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(cartID).get()
       if (!snapshot.exists) {
         resolve(null)
         return

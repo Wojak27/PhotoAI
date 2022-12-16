@@ -55,7 +55,7 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
         );
         const thumbnail = response
 
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS, projectID, {
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_REMINDERS, projectID, {
             authorEmail: recipient,
             project_thumbnail: thumbnail,
             link: "https://www.artsifai.com/edit/projectID=" + projectID
@@ -67,7 +67,7 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
 }
 
 
-export const saveConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS + "/{id}").onCreate(async (change, context) => {
+export const saveConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_REMINDERS + "/{id}").onCreate(async (change, context) => {
     // const db: Firestore = admin.firestore();
     // Read the email. document
     // const reminderSnap = await db.collection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS).doc(context.params.id).get()

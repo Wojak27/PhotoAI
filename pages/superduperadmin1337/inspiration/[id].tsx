@@ -57,7 +57,7 @@ export async function getServerSideProps(
     console.log('Project id: ' + projectId)
     docRef = doc(
       getDB(),
-      FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+      FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
       projectId as string
     )
     if (!docRef) {
@@ -70,7 +70,7 @@ export async function getServerSideProps(
     if (!docSnap.exists()) {
       docRef = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
         projectId as string
       )
     }
@@ -83,7 +83,7 @@ export async function getServerSideProps(
 
     docRef = doc(
       getDB(),
-      FIRESTORE_COLLECTION.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
+      FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
       EDITOR_MODES.EDITOR
     )
   }
@@ -104,7 +104,7 @@ export async function getServerSideProps(
   const firebaseEditorSettings: DB_ProjectStateType = docSnap.data() as any
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
     return {

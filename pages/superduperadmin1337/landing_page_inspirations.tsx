@@ -108,22 +108,6 @@ function LandingPageInspirations() {
     let funcData = setDataFirst
     let dataState = dataFirst
     let funcPublic = setFirstColPublic
-    if (col === 'secondCol') {
-      func = setSecondCol
-      funcData = setDataSecond
-      dataState = dataSecond
-      funcPublic = setSecondColPublic
-    } else if (col === 'thirdCol') {
-      func = setThirdCol
-      funcData = setDataThird
-      dataState = dataThird
-      funcPublic = setThirdColPublic
-    } else if (col === 'fourthCol') {
-      func = setFourthCol
-      funcData = setDataFourth
-      dataState = dataFourth
-      funcPublic = setFourthColPublic
-    }
     return [func, funcData, funcPublic, dataState]
   }
 
@@ -177,19 +161,10 @@ function LandingPageInspirations() {
   }
 
   const [firstCol, setFirstCol] = useState<any[]>([])
-  const [secondCol, setSecondCol] = useState<any[]>([])
-  const [thirdCol, setThirdCol] = useState<any[]>([])
-  const [fourthCol, setFourthCol] = useState<any[]>([])
 
   const [firstColPublic, setFirstColPublic] = useState<any[]>([])
-  const [secondColPublic, setSecondColPublic] = useState<any[]>([])
-  const [thirdColPublic, setThirdColPublic] = useState<any[]>([])
-  const [fourthColPublic, setFourthColPublic] = useState<any[]>([])
 
   const [dataFirst, setDataFirst] = useState<any[]>([])
-  const [dataSecond, setDataSecond] = useState<any[]>([])
-  const [dataThird, setDataThird] = useState<any[]>([])
-  const [dataFourth, setDataFourth] = useState<any[]>([])
   const [maxImageSize, setMaxImageSize] = useState<number>(300)
 
   const onSaveLandingPage = async (savePublic?: any): Promise<any> => {
@@ -197,9 +172,6 @@ function LandingPageInspirations() {
       const headers = await getFirebaseToken()
       const formData = new FormData()
       formData.append('firstCol', JSON.stringify(dataFirst))
-      formData.append('secondCol', JSON.stringify(dataSecond))
-      formData.append('thirdCol', JSON.stringify(dataThird))
-      formData.append('fourthCol', JSON.stringify(dataFourth))
       await axios.post(
         ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT,
         formData,
@@ -221,63 +193,19 @@ function LandingPageInspirations() {
     const getInspirations = async () => {
       const firstRow: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/firstCol'
-      )
-      const secondRow: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/secondCol'
-      )
-      const thirdRow: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/thirdCol'
-      )
-      const fourthRow: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION + '/fourthCol'
+        FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.LANDING_PAGE_DRAFT + '/firstCol'
       )
       const firstRowPublic: DocumentReference<DocumentData> = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
-      )
-      const secondRowPublic: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
-      )
-      const thirdRowPublic: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
-      )
-      const fourthRowPublic: DocumentReference<DocumentData> = doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
+        FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
       )
       const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
-      const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
-      const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
-      const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
       const firstRowPublicSnap: DocumentSnapshot = await getDoc(firstRowPublic)
-      const secondRowPublicSnap: DocumentSnapshot = await getDoc(
-        secondRowPublic
-      )
-      const thirdRowPublicSnap: DocumentSnapshot = await getDoc(thirdRowPublic)
-      const fourthRowPublicSnap: DocumentSnapshot = await getDoc(
-        fourthRowPublic
-      )
 
-      const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
+      const rows = [firstRowSnap]
       rows.forEach((row: DocumentSnapshot, colIndex: number) => {
         let func = setFirstCol
         let funcData = setDataFirst
-        if (colIndex === 1) {
-          func = setSecondCol
-          funcData = setDataSecond
-        } else if (colIndex === 2) {
-          func = setThirdCol
-          funcData = setDataThird
-        } else if (colIndex === 3) {
-          func = setFourthCol
-          funcData = setDataFourth
-        }
         if (row.exists()) {
           Object.keys(row.data().inspirations).forEach(
             (key: any, index: number) => {
@@ -294,16 +222,7 @@ function LandingPageInspirations() {
                   maxSize={maxImageSize}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
-                    deleteFromList(
-                      colIndex === 0
-                        ? 'firstCol'
-                        : colIndex === 1
-                          ? 'secondCol'
-                          : colIndex === 2
-                            ? 'thirdCol'
-                            : 'fourthCol',
-                      key
-                    )
+                    deleteFromList('firstCol',key)
                   }
                   buttonType={'warning'}
                 />,
@@ -330,20 +249,10 @@ function LandingPageInspirations() {
         }
       })
       const rowsPublic = [
-        firstRowPublicSnap,
-        secondRowPublicSnap,
-        thirdRowPublicSnap,
-        fourthRowPublicSnap,
+        firstRowPublicSnap
       ]
       rowsPublic.forEach((row: DocumentSnapshot, colIndex: number) => {
         let func = setFirstColPublic
-        if (colIndex === 1) {
-          func = setSecondColPublic
-        } else if (colIndex === 2) {
-          func = setThirdColPublic
-        } else if (colIndex === 3) {
-          func = setFourthColPublic
-        }
         if (row.exists()) {
           Object.keys(row.data().inspirations).forEach(
             (key: any, index: number) => {
@@ -380,15 +289,7 @@ function LandingPageInspirations() {
             ...p,
             <AddMoreButton
               onClick={() =>
-                onShowAllInspirationsDrawer(
-                  colIndex === 0
-                    ? 'firstCol'
-                    : colIndex === 1
-                      ? 'secondCol'
-                      : colIndex === 2
-                        ? 'thirdCol'
-                        : 'fourthCol'
-                )
+                onShowAllInspirationsDrawer('firstCol')
               }
             />,
           ])
@@ -398,9 +299,6 @@ function LandingPageInspirations() {
     }
     if (reload) {
       setFirstCol([])
-      setSecondCol([])
-      setThirdCol([])
-      setFourthCol([])
       getInspirations()
     }
   }, [reload])
@@ -428,9 +326,6 @@ function LandingPageInspirations() {
         <TabPane tab="Landing Page Draft" key="1">
           <PresentationGallery
             firstCol={firstCol}
-            secondCol={secondCol}
-            thirdCol={thirdCol}
-            fourthCol={fourthCol}
             onSaveLandingPageTemplate={onSaveLandingPage}
             onSaveLandingPagePublic={() => {
               onSaveLandingPage(true)
@@ -440,9 +335,6 @@ function LandingPageInspirations() {
         <TabPane tab="Landing Page Public" key="2">
           <PresentationGallery
             firstCol={firstColPublic}
-            secondCol={secondColPublic}
-            thirdCol={thirdColPublic}
-            fourthCol={fourthColPublic}
             isPublic={true}
           />
         </TabPane>
@@ -455,17 +347,11 @@ export const PresentationGallery: React.FC<{
   onSaveLandingPageTemplate?: Function
   onSaveLandingPagePublic?: Function
   firstCol: any[]
-  secondCol: any[]
-  thirdCol: any[]
-  fourthCol: any[]
   isPublic?: boolean
 }> = ({
   onSaveLandingPageTemplate,
   onSaveLandingPagePublic,
   firstCol,
-  secondCol,
-  thirdCol,
-  fourthCol,
   isPublic
 }) => {
 
@@ -500,24 +386,17 @@ export const PresentationGallery: React.FC<{
               </Button>
             </span>
           </div>}
-        <LandingPageGallery firstCol={firstCol} secondCol={secondCol} thirdCol={thirdCol} fourthCol={fourthCol} />
+        <LandingPageGallery firstCol={firstCol}/>
       </div>
     )
   }
 
 export const LandingPageGallery: React.FC<{
   firstCol: any[]
-  secondCol: any[]
-  thirdCol: any[]
-  fourthCol: any[]
 }> = ({
   firstCol,
-  secondCol,
-  thirdCol,
-  fourthCol,
 }) => {
 
-    const isDesktop = useMediaQuery('(min-width: 768px)')
     return (
       <>
         <div className={styles.galleryRow}>
@@ -525,20 +404,6 @@ export const LandingPageGallery: React.FC<{
           >
             {firstCol.map((item: React.ReactNode, index) => item)}
           </div>
-          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
-            {secondCol.map((item: any, index) => item)}
-          </div>
-          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}>
-            {thirdCol.map((item: any, index) => item)}
-          </div>
-          {isDesktop && (
-            <div
-              className={`col-xs-4 col-md-3 ${true && 'hidden-xs hidden-sm'} ${styles.galleryColumn
-                }`}
-            >
-              {fourthCol.map((item: React.ReactNode, index) => item)}
-            </div>
-          )}
         </div>
         <div
           style={{

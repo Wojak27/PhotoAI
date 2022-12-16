@@ -81,7 +81,7 @@ const AllBackgroundTable: React.FC<{  publicateToggleCallback: (backgroundName: 
 
     const [snapshot, loading, error] = useCollectionData(query(collection(
                 getDB(),
-                FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION
+                FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS
             )))
 
     useEffect(()=>{

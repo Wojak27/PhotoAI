@@ -75,7 +75,10 @@ const Header: React.FC<{}> = () => {
   return (
     <div style={{ height: isDesktop ? "100vh" : "70vh", width: "100%", overflow: "hidden" }}>
       {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}>
+      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", position:"relative"}}>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}></div>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/Living_Room.png"})` }}></div>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/Living_Room2.jpg"})` }}></div>
       </div>
       <div style={{
         background: "white",
@@ -323,29 +326,12 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   createFirebaseApp()
   const firstRow: DocumentReference<DocumentData> = doc(
     getDB(),
-    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/firstCol'
+    FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
   )
-  const secondRow: DocumentReference<DocumentData> = doc(
-    getDB(),
-    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/secondCol'
-  )
-  const thirdRow: DocumentReference<DocumentData> = doc(
-    getDB(),
-    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/thirdCol'
-  )
-  const fourthRow: DocumentReference<DocumentData> = doc(
-    getDB(),
-    FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT + '/fourthCol'
-  )
+
   const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
-  const secondRowSnap: DocumentSnapshot = await getDoc(secondRow)
-  const thirdRowSnap: DocumentSnapshot = await getDoc(thirdRow)
-  const fourthRowSnap: DocumentSnapshot = await getDoc(fourthRow)
-  const rows = [firstRowSnap, secondRowSnap, thirdRowSnap, fourthRowSnap]
+  const rows = [firstRowSnap,]
   const firstRowData: any = []
-  const secondRowData: any = []
-  const thirdRowData: any = []
-  const fourthRowData: any = []
   rows.forEach((row: DocumentSnapshot, index: any) => {
     if (row.exists()) {
       row.data().inspirations.forEach((inspiration: any) => {
@@ -353,33 +339,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
         if (data) {
           if (index === 0) {
             firstRowData.push({
-              src: data.thumbnail,
-              price: '59',
-              buttonText: 'My button',
-              id: data.id,
-              data: data,
-            })
-          }
-          if (index === 1) {
-            secondRowData.push({
-              src: data.thumbnail,
-              price: '59',
-              buttonText: 'My button',
-              id: data.id,
-              data: data,
-            })
-          }
-          if (index === 2) {
-            thirdRowData.push({
-              src: data.thumbnail,
-              price: '59',
-              buttonText: 'My button',
-              id: data.id,
-              data: data,
-            })
-          }
-          if (index === 3) {
-            fourthRowData.push({
               src: data.thumbnail,
               price: '59',
               buttonText: 'My button',
@@ -395,9 +354,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   return {
     props: {
       firstRow: firstRowData,
-      secondRow: secondRowData,
-      thirdRow: thirdRowData,
-      fourthRow: fourthRowData,
     }, // will be passed to the page component as props
     revalidate: 60,
   }

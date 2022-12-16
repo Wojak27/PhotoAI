@@ -38,19 +38,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     if (i === EDITOR_MODES.EDITOR) {
       docRef = doc(
         getDB(),
-        FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+        FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
         id as string
       )
     } else if (i.includes('inspirationfinal')) {
       docRef = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
         (id as string).split('final')[0]
       )
     } else if (i.includes('inspiration')) {
       docRef = doc(
         getDB(),
-        FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+        FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
         id as string
       )
     }

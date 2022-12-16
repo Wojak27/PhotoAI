@@ -19,7 +19,7 @@ export const RestSendEmail = async (req: Request, res: Response): Promise<Respon
         const title = fields.title;
         const message = fields.message;
         console.log("fields:", fields)
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SEND_EMAILS, uuidv4(), {
             timestamp: Date.now(),
             to: recipient,
             message: {
@@ -40,7 +40,7 @@ export const RestGetAllEmail = async (req: Request, res: Response): Promise<Resp
     const db: Firestore = admin.firestore();
     const page = parseInt(req.params.page);
     const limit = parseInt(req.query.pageSize as string)
-    return DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, db, limit, page, "timestamp").then((docs: any) => {
+    return DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SEND_EMAILS, db, limit, page, "timestamp").then((docs: any) => {
         return res.status(200).send({ docs: docs })
     }).catch((error: any) => {
         return res.status(500).send({ error: "Something went wrong getting emails" + error })
@@ -51,7 +51,7 @@ export const RestDeleteEmail = async (req: Request, res: Response): Promise<Resp
     const db: Firestore = admin.firestore();
     const id = req.params.id;
     console.log("Delete email:", id)
-    return DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db).then((response: any) => {
+    return DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SEND_EMAILS, id, db).then((response: any) => {
         return res.status(200).send({ message: "ok" })
     }).catch((error: any) => {
         console.log("Error deleting email", error)
@@ -68,8 +68,8 @@ export const RestResendEmail = async (req: Request, res: Response): Promise<Resp
         const title = fields.title;
         const message = fields.message;
         console.log("fields:", fields)
-        await DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, id, db)
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_EMAILS_COLLECTION, uuidv4(), {
+        await DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SEND_EMAILS, id, db)
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SEND_EMAILS, uuidv4(), {
             timestamp: Date.now(),
             to: recipient,
             message: {

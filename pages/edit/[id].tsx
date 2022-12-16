@@ -64,7 +64,7 @@ const getInspirationPaths = async () => {
   const q = query(
     collection(
       getDB(),
-      FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
+      FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
     )
   )
 
@@ -114,7 +114,7 @@ const getInspirationPaths = async () => {
 
 const getUserProjectPaths = async () => {
   const q = query(
-    collection(getDB(), FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION)
+    collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS)
   )
 
   const userProjectPaths: any[] = []
@@ -188,8 +188,8 @@ export async function getStaticProps(
   if (projectID) {
     // project exists, get it from firestore
     const path = isInspiration
-      ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-      : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
+      ? FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+      : FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS
     docRef = doc(getDB(), path, projectID as string)
   } else {
     // project needst to be initiated
@@ -201,7 +201,7 @@ export async function getStaticProps(
     }
     docRef = doc(
       getDB(),
-      FIRESTORE_COLLECTION.DEFAULT_EDITOR_TEMPLATE_COLLECTION,
+      FIRESTORE_COLLECTION.TEMPLATES.DEFAULT_EDITOR_SETTINGS.SETTINGS,
       id as string
     )
   }
@@ -221,7 +221,7 @@ export async function getStaticProps(
 
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
     return {

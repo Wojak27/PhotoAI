@@ -23,7 +23,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
 
 export async function getStaticProps(context: GetStaticPropsContext) {
   createFirebaseApp()
-  const q = query(collection(getDB(), FIRESTORE_COLLECTION.PAGE_GALLERY_FINAL))
+  const q = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION))
   const querySnapshot = await getDocs(q)
   let arr: any = []
   arr = querySnapshot.docs.map((doc: any) => {

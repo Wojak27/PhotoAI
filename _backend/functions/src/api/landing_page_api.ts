@@ -43,12 +43,12 @@ export const RestSaveLandingPagePublic = async (req: Request, res: Response): Pr
   });
 }
 
-export const RestSaveGalleryPageDraft = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_Gallery_SavePageDraft = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
     console.log("Save gallery template", fields);
-    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.ADMIN_PUBLIC_COLLECTION_PAGE_DRAFT)
+    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT)
       .then(() =>
         res.status(200).send({ message: "Gallery template updated" })
       )
@@ -67,7 +67,7 @@ export const RestSaveGalleryPagePublic = async (req: Request, res: Response): Pr
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
     console.log("Save gallery template", fields);
-    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.PAGE_GALLERY_FINAL)
+    return GALLERY_FUNCTION_UpdateGallery(JSON.parse(fields.data), db, FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION)
       .then(() =>
         res.status(200).send({ message: "Gallery template updated" })
       )

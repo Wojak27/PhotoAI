@@ -21,8 +21,8 @@ export const DELETE_FUNCTION_ProjectFromID = async ({
 }: DELETE_PROJECT_FUNCTION_TYPE): Promise<true | ErrorType> => {
   const mode = projectID.split("_")[1] === "inspiration" ? "inspiration_creator" : projectID.split("_")[1]
   let firestorePath = mode === "bg"
-    ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION // if mode is "bg", its a user project
-    : FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION // if mode is "inspiration", its an admin project
+    ? FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS // if mode is "bg", its a user project
+    : FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION // if mode is "inspiration", its an admin project
 
   const storagePath = mode === "bg"
     ? FIREBASE_STORAGE.USER_PROJECTS

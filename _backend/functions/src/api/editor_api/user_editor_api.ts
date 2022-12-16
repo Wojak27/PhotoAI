@@ -164,11 +164,11 @@ export const API_Editor_CloneProject_FromID = async (req: Request, res: Response
     try {
       const clonedProjectID: DB_ProjectStateType | null = await EDITOR_PROJECTS_CloneEditorProject(
         fromFinalInspiration
-          ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-          : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+          ? FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+          : FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
         isInspiration && !finalToUserProject
-          ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-          : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
+          ? FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+          : FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
         fromFinalInspiration
           ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
           : FIREBASE_STORAGE.USER_PROJECTS,
@@ -270,7 +270,7 @@ export const API_Editor_DuplicateProject_From_ExistingInspiration = async (
       fields.editorSettings.replace(projectID, newProjectID)
     )
 
-    const url = FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
+    const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
     await db.doc(url + '/' + newProjectID).set(newProjectSettings)
 
     return res.status(200).send({ id: newProjectID })

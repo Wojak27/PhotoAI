@@ -379,7 +379,7 @@ export const getEditorBackgrounds = async() =>{
     const q = query(
         collection(
             getDB(),
-            FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION
+            FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS
         )
     )
     const querySnapshot = await getDocs(q)

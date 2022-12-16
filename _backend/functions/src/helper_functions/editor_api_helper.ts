@@ -277,8 +277,8 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
 ): Promise<DB_ProjectStateType | string | { id: string }> => {
   const promise = new Promise<DB_ProjectStateType | string | { id: string }>((resolve, reject) => {
     const url = isInspiration
-      ? FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
-      : FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
+      ? FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+      : FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS
     console.log(
       'updateFirebaseProject: ',
       url,
@@ -293,7 +293,7 @@ export const EDITOR_FUNCTION_SaveEditorProject = async (
         // Project exists, update the values
         if (isInspiration) {
           const newSettings = { ...newEditorState, last_modified: Date.now() }
-          const url = FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
+          const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
           db.doc(url + '/' + projectID)
             .set(newSettings)
             .then(() => {
@@ -348,7 +348,7 @@ export const EDITOR_FUNCTION_SaveAsFinalInspiration = async (
   }
 
   // Create the inspiration 
-  await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION, newInspirationID, newEditorSettings, db)
+  await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, newInspirationID, newEditorSettings, db)
 
   // find if the data for inspiration exists
   let relationDocument = await StorageRelationHandler.addNewDependency(origDocumentID, newInspirationID, true)
@@ -441,8 +441,8 @@ export const LANDING_FUNCTION_UpdateLandingPageDraft = async (
       return 'firstCol'
     }
     const url = isPublic
-      ? FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_FINAL_DOCUMENT
-      : FIRESTORE_COLLECTION.ADMIN_LANDING_PAGE_DRAFTS_COLLECTION
+      ? FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL
+      : FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.LANDING_PAGE_DRAFT
     colArr.forEach(async (col: any, index: number) => {
       // Delete the old document
       console.log('For each', url + '/' + getName(index))
@@ -466,8 +466,8 @@ export const getProjectFromID = async (
 
 ): Promise<DB_ProjectStateType | null> => {
   const url = isUserProject
-    ? FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION
-    : FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION
+    ? FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS
+    : FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
 
   const db = admin.firestore()
   const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID, db) as any
@@ -483,7 +483,7 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
     [key: string]: DB_StyleObjectType
   } = projectState.style.options as any
   const db = admin.firestore()
-  const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION).get()
+  const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL).get()
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as any

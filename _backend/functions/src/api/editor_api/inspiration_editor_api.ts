@@ -141,7 +141,7 @@ export const API_ADMIN_Upload_SVG_Background = async (
           isPublic: false,
           fileName: filename
       }
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION,filename,svgObject, db)
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS,filename,svgObject, db)
 
     } catch (error: any) {
       return res.status(500).send(error)
@@ -159,9 +159,9 @@ export const API_ADMIN_Toggle_Public_Background= async (
     const fileName = req.params.fileName
     const db = admin.firestore()
     try{
-        const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION, fileName, db) as any
+        const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
         backgroundDB.isPublic = !backgroundDB.isPublic
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION, fileName, backgroundDB,db)
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB,db)
     }catch (error: any) {
       return res.status(500).send(error)
     }
@@ -230,7 +230,7 @@ export const API_Editor_CreateFinalInspiration_FromID = async (
     }
     const db = admin.firestore()
     let success = await DatabaseHandler.updateDocumentInCollection(
-      FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+      FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
       originalProjectID,
       projectState,
       db
@@ -389,7 +389,7 @@ export const API_CreateStyle_FromObject = async (
           temporaryHold: false,
         })
         await db
-          .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+          .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
           .doc(styleID)
           .set({
             styleID: styleID,
@@ -403,7 +403,7 @@ export const API_CreateStyle_FromObject = async (
     }
     if (update) {
       await db
-        .collection(FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION)
+        .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
         .doc(styleID)
         .update(styleObject)
       return res.status(200).send({ message: 'Project updated' })
@@ -427,7 +427,7 @@ export const API_Style_Delete_From_Database = async (
   const styleID: string = req.params.id
   const db = admin.firestore()
   await DatabaseHandler.deleteDocumentFromCollection(
-    FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION,
+    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
     styleID,
     db
   )
@@ -468,7 +468,7 @@ export const API_Editor_CloneFinalInspiration = async (
   // save settings as a new inspiration
 
   const status = await DatabaseHandler.setDocumentInCollection(
-    FIRESTORE_COLLECTION.ADMIN_INSPIRATION_COLLECTION,
+    FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
     newProjectID,
     projectState,
     db

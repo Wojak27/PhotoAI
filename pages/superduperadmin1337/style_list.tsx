@@ -64,7 +64,7 @@ function style_list() {
 
   useEffect((): void => {
     getCollectionFromFirebase(
-      FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION
+      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
     ).then((styles: any) => {
       styles = styles.map((object: any) => {
         const imageURL: string = object.image
@@ -231,7 +231,7 @@ function style_list() {
       setCropData('#')
       setStyleName('')
       getCollectionFromFirebase(
-        FIRESTORE_COLLECTION.ADMIN_STYLES_ALL_COLLECTION
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
       )
         .then((styles: any) => {
           setStyleList(styles)
@@ -555,7 +555,7 @@ function style_list() {
 
   const getItems = async (): Promise<any> => {
     const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(
-      FIRESTORE_COLLECTION.STYLES_ALL_COLLECTION
+      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
     )
     let styles: any = {}
     let segmentation: any = {}

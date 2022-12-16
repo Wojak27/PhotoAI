@@ -29,7 +29,7 @@ import {
   API_Order_KLARNA_Push
 } from './api/cart_api'
 import {
-  RestSaveGalleryPageDraft,
+  API_Gallery_SavePageDraft,
   RestSaveGalleryPagePublic,
   RestSaveLandingPageDraft,
   RestSaveLandingPagePublic,
@@ -237,7 +237,7 @@ app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT, RestSaveLandingPageDraft);
 app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC, RestSaveLandingPagePublic);
 
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, RestSaveGalleryPageDraft)
+app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, API_Gallery_SavePageDraft)
 
 app.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, RestSaveGalleryPagePublic)
 

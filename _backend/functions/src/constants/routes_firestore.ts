@@ -1,45 +1,54 @@
 // TODO: Change it for the environmental variable
 export const USER_FILES_BUCKET_NAME: string = process.env.USER_FILES_BUCKET_NAME as string;
 export const FIRESTORE_COLLECTION = {
-  USER_CART_COLLECTION: '/user_tables/cart/userCarts',
-  DEFAULT_EDITOR_SETTINGS_COLLECTION:
-    '/templates/defaultEditorSettings/settings',
   DEFAULT_EDITOR_DOCUMENT: 'bg',
   USER_TABLES: {
-    ORDERS:{
-      USER_ORDERS:'user_tables/orders/userOrders' 
+    ORDERS: {
+      USER_ORDERS: 'user_tables/orders/userOrders'
+    },
+    CART: {
+      USER_CARTS: '/user_tables/cart/userCarts'
+    },
+    EDITOR_SETTINGS: {
+      USER_PROJECTS: '/user_tables/editorSettings/userProjects'
     }
   },
-  PAGE_GALLERY_FINAL: '/templates/pages/public_collection',
-  ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
-    '/admin_tables/pages/landing_page_draft',
-  ADMIN_PUBLIC_COLLECTION_PAGE_DRAFT:
-    '/admin_tables/pages/public_collection_draft',
-  ADMIN_LANDING_PAGE_FINAL_DOCUMENT: '/templates/pages/landing_page_final',
-  ADMIN_PUBLIC_COLLECTION_PAGE_FINAL_DOCUMENT:
-    '/templates/pages/public_collections/final',
-  ADMIN_STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
-  ADMIN_STYLES_DRAFT_COLLECTION: '/admin_tables/styles/styles_draft',
-  STYLES_PUBLISHED_COLLECTION: '/templates/styles/styles_published',
-  ADMIN_EMAILS_COLLECTION: '/admin_tables/email/send_emails',
-  AMIND_EMAIL_TEMPLATES_COLLECTION: '/admin_tables/email/email_templates',
-  USER_SAVED_REMIDER_PROJECTS: '/admin_tables/email/saved_project_reminders',
-  ADMIN_TRANSLATIONS_COLLECTION: '/locales',
-  ADMIN_TABLES: 'admin_tables',
-  DEFAULT_EDITOR_TEMPLATE_COLLECTION:
-    '/templates/defaultEditorSettings/settings',
-  USER_PROJECTS_COLLECTION: '/user_tables/editorSettings/userProjects',
-  LOCALES_TABLE: '/locales',
-  ADMIN_INSPIRATION_COLLECTION:
-    '/admin_tables/inspirations/inspiration',
-  ADMIN_BACKGROUND_COLLECTION:
-    '/admin_tables/background/backgrounds',
-  STYLES_ALL_COLLECTION: '/admin_tables/styles/styles_all',
-  STORAGE_PROJECT_RELATION: '/admin_tables/inspirations/storageRelations',
-  ADMIN:{
-    ORDER_MANAGEMENT:{
+
+  ADMIN_TABLES: {
+    _: "/admin_tables",
+    ORDER_MANAGEMENT: {
       ORDERS: "/admin_tables/order_management/orders"
+    },
+    BACKGROUND: {
+      BACKGROUNDS: '/admin_tables/background/backgrounds'
+    },
+    EMAIL: {
+      SAVED_PROJECT_REMINDERS: '/admin_tables/email/saved_project_reminders',
+      SEND_EMAILS:'/admin_tables/email/send_emails'
+    },
+    INSPIRATIONS: {
+      STORAGE_RELATIONS: '/admin_tables/inspirations/storageRelations',
+      INSPIRATION: '/admin_tables/inspirations/inspiration'
+    },
+    STYLES: {
+      STYLES_ALL: '/admin_tables/styles/styles_all'
+    },
+    PAGES: {
+      PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',
+      LANDING_PAGE_DRAFT:'/admin_tables/pages/landing_page_draft'
     }
+  },
+  TEMPLATES: {
+    PAGES: {
+      PUBLIC_COLLECTION: '/templates/pages/public_collection',
+      LANDING_PAGE_FINAL: '/templates/pages/landing_page_final'
+    },
+    DEFAULT_EDITOR_SETTINGS: {
+      SETTINGS: '/templates/defaultEditorSettings/settings'
+    }
+  },
+  LOCALES: {
+    _: '/locales'
   }
 }
 
@@ -47,5 +56,5 @@ export const FIREBASE_STORAGE = {
   USER_PROJECTS: "userFiles/userProjects",
   ADMIN_INSPIRATIONS: "adminFiles/inspirations",
   ADMIN_STYLES: "adminFiles/styles",
-  ADMIN_BACKGROUNDS:"adminFiles/backgrounds"
+  ADMIN_BACKGROUNDS: "adminFiles/backgrounds"
 };
