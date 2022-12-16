@@ -26,7 +26,7 @@ export default function PublicInspirationsPage_ADMIN() {
   useEffect(() => {
     const getDataFromFirebase = async () => {
       const data = await firebase.getCollectionFromFirebase(
-        `${FIRESTORE_COLLECTION.ADMIN_PUBLIC_GALLERY_PAGE_DRAFT}`,
+        `${FIRESTORE_COLLECTION.ADMIN_PUBLIC_COLLECTION_PAGE_DRAFT}`,
         true
       )
       const dataFinal = await firebase.getCollectionFromFirebase(
