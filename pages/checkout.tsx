@@ -26,21 +26,25 @@ import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
+  CartReduxStateType,
   DB_CartItemsObjectType,
   DB_ProjectStateType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
 import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
-import { useAppSelector } from '@redux/store'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'
+import { FormattedMessage } from 'react-intl'
+import { ACTIONS_CART } from '../redux/actions';
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
-  const cartItems: DB_CartItemsObjectType | undefined = useAppSelector((state: RootReducerType) => state.cart.items)
+  const cartItems: DB_CartItemsObjectType | undefined = useAppSelector(state => state.cart.items)
+  const cartReduxObject: CartReduxStateType | undefined = useAppSelector(state => state.cart)
   const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
   const cartCount = useAppSelector(state => state.cart.count)
   const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
@@ -56,6 +60,7 @@ const Cart: NextPage = () => {
   const [showModal, setShowModal] = useState(false)
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
+  const dispatch = useAppDispatch()
 
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
@@ -80,21 +85,50 @@ const Cart: NextPage = () => {
       parentNode.removeChild(scriptsTags[i])
       parentNode.appendChild(newScriptTag)
     }
+    dispatch({
+      type: ACTIONS_CART.ADD_ORDER_ID,
+      payload: {
+        order_id: klarna_response.data.order_id
+      }
+    })
   }
   // TODO: Will need to combine these two functions, not now though
 
 
 
   useEffect(() => {
-    if (!cartItems) return
+    if (!cartItems) {
+      let checkoutContainer = document.getElementById('my-checkout-container')
+      if (!checkoutContainer) return
+      checkoutContainer.innerHTML = ""
+      return
+    }
+    console.log("Cart: ", cartReduxObject)
     if (requestMade.iframe) return
+    if (cartReduxObject.KlarnaOrderID === null) {
+      let checkoutContainer = document.getElementById('my-checkout-container')
+      if (!checkoutContainer) return
+      checkoutContainer.innerHTML = ""
+      return
+    }
     setRequestMade((p) => ({ ...p, iframe: true }))
     console.log('Cart items: ', cartItems)
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    // getKlarnaCheckout()
-  }, [cartItems])
+    if (cartItems && Object.keys(cartItems).length > 0) {
+      getKlarnaCheckout()
+    }
+  }, [])
+  useEffect(() => {
+    if (cartReduxObject.KlarnaOrderID === null) {
+      let checkoutContainer = document.getElementById('my-checkout-container')
+      if (!checkoutContainer) return
+      checkoutContainer.innerHTML = ""
+      return
+    }
+
+  }, [cartReduxObject.KlarnaOrderID])
 
   const handleDeleteItem = async () => {
     setConfirmLoading(true)
@@ -122,80 +156,100 @@ const Cart: NextPage = () => {
     }, 1000)
   }, [cartCount])
 
-  useEffect(() => {
-    console.log(cartItems)
-  }, [cartItems])
-
   return (
     <>{
       (cartCount && cartCount > 0) ?
-      (<Div className={styles.container} show={cartCount && cartCount > 0}>
-        <Div className={styles.cartContainer}>
-          <Div className={styles.cartPageHeader}>
-            <h4>Checkout</h4>
+        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0}>
+          <Div className={styles.cartContainer}>
+            <Div className={styles.cartPageHeader}>
+              <h4>Checkout</h4>
+            </Div>
+
+            {!!cartItems && Object.values(cartItems).length &&
+              (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
+                return (
+                  <ItemHolder
+                    {...item}
+                    key={index}
+                    index={index}
+                    deleteItemModal={() => deleteItemModal(item.product_id)}
+                    item={item}
+                  />
+                )
+              })}
           </Div>
+          <Modal
+            visible={showModal}
+            aria-labelledby="contained-modal-title-vcenter"
+            title={'Delete item'}
+            onCancel={handleCancel}
+            footer={
+              <FlexRow>
+                <Button onClick={handleCancel} type="secondary">
+                  Close
+                </Button>
+                <Button onClick={handleDeleteItem} type="danger-light">
+                  <ArtTrashIcon /> Delete
+                </Button>
+              </FlexRow>
+            }
+          >
+            <p>
+              Are you sure you want to delete this item? This action is not
+              reversible.
+              <br />
+              Your project will be lost forever.
+            </p>
+          </Modal>
 
-          {!!cartItems && Object.values(cartItems).length &&
-            (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
-              return (
-                <ItemHolder
-                  {...item}
-                  index={index}
-                  deleteItemModal={() => deleteItemModal(item.product_id)}
-                  item={item}
-                />
-              )
-            })}
-        </Div>
-        <Modal
-          visible={showModal}
-          aria-labelledby="contained-modal-title-vcenter"
-          title={'Delete item'}
-          onCancel={handleCancel}
-          footer={
-            <FlexRow>
-              <Button onClick={handleCancel} type="secondary">
-                Close
-              </Button>
-              <Button onClick={handleDeleteItem} type="danger-light">
-                <ArtTrashIcon /> Delete
-              </Button>
-            </FlexRow>
-          }
-        >
-          <p>
-            Are you sure you want to delete this item? This action is not
-            reversible.
-            <br />
-            Your project will be lost forever.
-          </p>
-        </Modal>
-
-        <Div className={styles.cartTotalPriceContainer}>
-          <div className="flex flex-col">
-            <span className="text-xl">
-              <span>Total:</span>
-              &nbsp;
-              <span className="font-semibold">
-                {cartTotPrice && cartTotPrice[currency]} {currency}
+          <Div className={styles.cartTotalPriceContainer}>
+            <div className="flex flex-col">
+              <span className="text-xl">
+                <span>Total:</span>
+                &nbsp;
+                <span className="font-semibold">
+                  {cartTotPrice} {currency}
+                </span>
               </span>
-            </span>
-          </div>
-        </Div>
-        <Div className={styles.cartTotalPriceContainer}>
-          <div id="my-checkout-container" style={{ width: '100%' }}></div>
-        </Div>
-      </Div>):""}
+            </div>
+          </Div>
+          <Div className={styles.cartTotalPriceContainer}>
+            <div id="my-checkout-container" style={{ width: '100%' }}></div>
+            {
+              cartReduxObject.KlarnaOrderID ?
+                <></>
+                :
+                <>
+                  <Button type="success" onClick={() => {
+                    getKlarnaCheckout()
+                  }} >
+                    <FormattedMessage
+                      defaultMessage="Place Order"
+                      description="Button for order placement with Klarna"
+                    />
+                  </Button>
+                </>
+            }
+          </Div>
+        </Div>) : ""}
       {
         (!cartCount || cartCount <= 0) &&
         <Div className={styles.container}>
           <div className={styles.cartContainer} style={{ height: '50vh' }}>
-            <h4>Your cart is empty</h4>
+            <h4>
+              <FormattedMessage
+                defaultMessage="Your cart is empty"
+                description="Cart is empty text"
+              />
+            </h4>
             <span>
               <Link href={ROUTER_PATH.HOME}>
                 <a>
                   &nbsp;
-                  <span>Back to home</span>
+                  <span><FormattedMessage
+                    defaultMessage="Explore inspirations"
+                    description="Link to gallery from the cart page"
+                  /></span>
                 </a>
               </Link>
             </span>

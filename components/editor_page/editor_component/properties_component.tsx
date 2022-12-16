@@ -53,6 +53,7 @@ import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { addInspirationProject_ToLocalArray, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
+import { FormattedMessage } from 'react-intl'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -128,7 +129,10 @@ const ListHeader: FC<{}> = () => {
             justifyContent: "center",
           }}
           onClick={onHandleShare}>
-          Share
+          <FormattedMessage
+            defaultMessage="Share"
+            description="Editor Share button text"
+          />
           &nbsp;
           <ArtShareIcon size={25} />
         </div>
@@ -144,7 +148,10 @@ const ListHeader: FC<{}> = () => {
             justifyContent: "center",
           }}
           onClick={onHandleSave}>
-          Save
+          <FormattedMessage
+            defaultMessage="Save"
+            description="Editor Save button text"
+          />
           &nbsp;
           <ArtSaveIcon size={30} />
         </div>
@@ -309,8 +316,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   const onHandleSaveToCart = async () => {
     dispatch({
-      type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
-      payload:true
+      type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+      payload: true
     })
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
@@ -320,19 +327,23 @@ const ListFooter: React.FC<{}> = ({ }) => {
           currentProjectObject: currentProjectState!,
         })
       if (!newCartState) {
+        dispatch({
+          type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+          payload: false
+        })
         return toaster.error("Something went wrong while saving project")
       }
       onShowAddToCartModal()
       dispatch({
-        type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
-        payload:false
+        type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+        payload: false
       })
       return setRedux_CartState(newCartState)
     }
     catch (e: any) {
       dispatch({
-        type:ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
-        payload:false
+        type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+        payload: false
       })
       return toaster.error("Something went wrong while saving project")
     }
@@ -550,7 +561,7 @@ const AddToCartButton: FC<{
   const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
-  const isAddToButtonLoading = useAppSelector(state=>state.editor.pageState.isElementLoading.isAddToCartLoading)
+  const isAddToButtonLoading = useAppSelector(state => state.editor.pageState.isElementLoading.isAddToCartLoading)
   return (
     <div
       style={{
@@ -574,13 +585,16 @@ const AddToCartButton: FC<{
         <div className={styles.addToCart}>
           {
             isAddToButtonLoading ?
-            <Spinner animation={'border'} />
-            :
-          <AddToCartIcon />
+              <Spinner animation={'border'} />
+              :
+              <AddToCartIcon />
           }
           {price && price[localization.currency]} {price && localization.currency}
           &nbsp;
-          Save to cart
+          <FormattedMessage
+            defaultMessage="Save to cart"
+            description="Editor Save to cart button text"
+          />
         </div>
       </button>
     </div>

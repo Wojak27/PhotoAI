@@ -1,5 +1,6 @@
 import { LocalizationReducerType } from "@backend_types";
 import { PersistedState } from "redux-persist";
+import { initialCartState } from "./cart.slice";
 import initialEditorState from "./editor_initial";
 import { initialLocalizationType } from "./localization.slice";
 
@@ -12,3 +13,8 @@ export const editorStateMigration = {
     1: (state:PersistedState) =>(initialEditorState),
     2: (state:PersistedState) =>(initialEditorState)
 }
+
+export const cartMigration = {
+    0: (state: PersistedState) => ({...initialCartState, ...state})
+}
+

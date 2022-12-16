@@ -273,6 +273,7 @@ export const createNewEmptyCart = (): CartReduxStateType => {
     cartID: id,
     items: {},
     totPrice: {},
+    KlarnaOrderID:null,
     count: 0,
     last_modified: Date.now()
   }
@@ -338,6 +339,7 @@ export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, 
     items: cartItems,
     totPrice: totPrice,
     count: cartCount,
+    KlarnaOrderID: null,
     last_modified: Date.now()
   }
   return cartState

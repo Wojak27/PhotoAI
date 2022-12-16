@@ -1,98 +1,116 @@
 {
-   "3sTKgn": {
-     "defaultMessage": "Ganz gleich, ob Sie nach einem Geschenk für jemand Besonderen suchen oder etwas Stilvolles für Ihr eigenes Zuhause wünschen, Artsifai macht es einfach und macht Spaß, wirklich persönliche und stilvolle Wandkunst in Ihr Leben zu bringen.",
-     "Beschreibung": "Landung-1"
-   },
-   "5nwdwy": {
-     "defaultMessage": "Wenn Sie mehr über uns erfahren möchten, folgen Sie dem Link",
-     "Beschreibung": "Landung-1"
-   },
-   "78cYIw": {
-     "defaultMessage": "Haben Sie jemals in einem Online-Poster-Shop gestöbert, ein Poster gefunden, das Ihnen gefällt, und sich gefragt:",
-     "description": "Inspirationstext"
-   },
-   "8b9LqD": {
-     "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
-     "description": "Landingpage-Texte"
-   },
-   "DeIgvp": {
-     "defaultMessage": "HILFE & SUPPORT",
-     "description": "HILFE & SUPPORT-Link"
-   },
-   "Hxt2AP": {
-     "defaultMessage": "Deshalb haben wir ein KI-gestütztes Tool entwickelt, mit dem Sie Ihre Fotos in stilvolle, personalisierte Poster verwandeln können. Sie müssen lediglich einen Posterstil auswählen, Ihr Foto einfügen und es nach Belieben optimieren - und voila! Sie haben eine personalisierte Wandkunst, die großartig aussieht und Ihre einzigartige Geschichte erzählt.",
-     "description": "Landingpage-Texte"
-   },
-   "NgoeoW": {
-     "defaultMessage": "eigene Bilder verwenden",
-     "description": "Inspirationstext"
-   },
-   "R/epRu": {
-     "defaultMessage": "Kann ich es wie mein eigenes aussehen lassen",
-     "description": "Inspirationstext"
-   },
-   "aRYceO": {
-     "defaultMessage": "Kontakt",
-     "description": "Kontaktlink in der Fußzeile"
-   },
-   "dhFBJt": {
-     "defaultMessage": "Über",
-     "description": "Navigationslink"
-   },
-   "eeZHpK": {
-     "defaultMessage": "Deshalb haben wir diese Website erstellt. Erkunden Sie unsere Website wie in einem normalen Geschäft, aber denken Sie daran, dass Sie fast jedes Stück des Posters so bearbeiten können, wie es zu Ihnen passt, und Sie können es sogar ",
-     "description": "Inspirationstext"
-   },
-   "fpSVGB": {
-     "defaultMessage": "Poster",
-     "description": "Navigationslink"
-   },
-   "hs6ckE": {
-     "defaultMessage": "Zuhause",
-     "description": "Navigationslink"
-   },
-   "laShN+": {
-     "defaultMessage": "MEHR ERFAHREN",
-     "description": "MEHR ERFAHREN-Link"
-   },
-   "landing-1": {
-     "defaultMessage": "Wir wissen, dass wir haben",
-     "description": "Inspirationstext"
-   },
-   "landing-2": {
-     "defaultMessage": "Finde deine Inspirationen!",
-     "description": "Zielseiten-Präsentationstext"
-   },
-   "landing-link-2": {
-     "defaultMessage": "Jetzt einkaufen!",
-     "description": "Zielseiten-Präsentationstext"
-   },
-   "mHPh7I": {
-     "defaultMessage": "Über Artsifai",
-     "description": "Zielseiteninhalt"
-   },
-   "mX/HGX": {
-     "defaultMessage": "Drücken",
-     "description": "Presselink Fußzeile"
-   },
-   "ooP1/J": {
-     "defaultMessage": "Über",
-     "description": "Fußzeile über Link"
-   },
-   "tC+a7T": {
-     "defaultMessage": "Qualität",
-     "description": "Footer-Qualitätslink"
-   },
-   "uIBNlm": {
-     "defaultMessage": "Erstellen Sie Ihre eigene, wirklich individuelle Kunst",
-     "description": "Inspirationstext"
-   },
-   "x8pwbV": {
-     "defaultMessage": "Inspirationen entdecken",
-     "description": "Link zur Galerie"
-   },
-   "nav-1": {
-     "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
-     "Beschreibung": "Landung-1"
-   }
+  "3sTKgn": {
+    "defaultMessage": "Ganz gleich, ob Sie nach einem Geschenk für jemand Besonderen suchen oder etwas Stilvolles für Ihr eigenes Zuhause wünschen, Artsifai macht es einfach und macht Spaß, wirklich persönliche und stilvolle Wandkunst in Ihr Leben zu bringen.",
+    "description": "landing-1",
+    "Beschreibung": "Landung-1"
+  },
+  "5nwdwy": {
+    "defaultMessage": "Wenn Sie mehr über uns erfahren möchten, folgen Sie dem Link",
+    "description": "landing-1",
+    "Beschreibung": "Landung-1"
+  },
+  "78cYIw": {
+    "defaultMessage": "Haben Sie jemals in einem Online-Poster-Shop gestöbert, ein Poster gefunden, das Ihnen gefällt, und sich gefragt:",
+    "description": "Inspirationstext"
+  },
+  "8b9LqD": {
+    "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
+    "description": "Landingpage-Texte"
+  },
+  "9PrNtG": {
+    "defaultMessage": "Vorgestellte anpassbare Kunst",
+    "description": "Horizontal scroll header"
+  },
+  "DeIgvp": {
+    "defaultMessage": "HILFE & SUPPORT",
+    "description": "HILFE & SUPPORT-Link"
+  },
+  "Hxt2AP": {
+    "defaultMessage": "Deshalb haben wir ein KI-gestütztes Tool entwickelt, mit dem Sie Ihre Fotos in stilvolle, personalisierte Poster verwandeln können. Sie müssen lediglich einen Posterstil auswählen, Ihr Foto einfügen und es nach Belieben optimieren - und voila! Sie haben eine personalisierte Wandkunst, die großartig aussieht und Ihre einzigartige Geschichte erzählt.",
+    "description": "Landingpage-Texte"
+  },
+  "NgoeoW": {
+    "defaultMessage": "eigene Bilder verwenden",
+    "description": "Inspirationstext"
+  },
+  "R/epRu": {
+    "defaultMessage": "Kann ich es wie mein eigenes aussehen lassen",
+    "description": "Inspirationstext"
+  },
+  "aRYceO": {
+    "defaultMessage": "Kontakt",
+    "description": "Kontaktlink in der Fußzeile"
+  },
+  "dfDu9+": {
+    "defaultMessage": "Lieferung in 3-5 Tagen",
+    "description": "scroll text "
+  },
+  "dhFBJt": {
+    "defaultMessage": "Über",
+    "description": "Navigationslink"
+  },
+  "eeZHpK": {
+    "defaultMessage": "Deshalb haben wir diese Website erstellt. Erkunden Sie unsere Website wie in einem normalen Geschäft, aber denken Sie daran, dass Sie fast jedes Stück des Posters so bearbeiten können, wie es zu Ihnen passt, und Sie können es sogar ",
+    "description": "Inspirationstext"
+  },
+  "fpSVGB": {
+    "defaultMessage": "Poster",
+    "description": "Navigationslink"
+  },
+  "hs6ckE": {
+    "defaultMessage": "Zuhause",
+    "description": "Navigationslink"
+  },
+  "laShN+": {
+    "defaultMessage": "MEHR ERFAHREN",
+    "description": "MEHR ERFAHREN-Link"
+  },
+  "landing-1": {
+    "defaultMessage": "Wir wissen, dass wir haben",
+    "description": "Inspirationstext"
+  },
+  "landing-2": {
+    "defaultMessage": "Finde deine Inspirationen!",
+    "description": "Zielseiten-Präsentationstext"
+  },
+  "landing-link-2": {
+    "defaultMessage": "Jetzt einkaufen!",
+    "description": "Zielseiten-Präsentationstext"
+  },
+  "mHPh7I": {
+    "defaultMessage": "Über Artsifai",
+    "description": "Zielseiteninhalt"
+  },
+  "mX/HGX": {
+    "defaultMessage": "Drücken",
+    "description": "Presselink Fußzeile"
+  },
+  "ooP1/J": {
+    "defaultMessage": "Über",
+    "description": "Fußzeile über Link"
+  },
+  "rrbGqx": {
+    "defaultMessage": "Immer versandkostenfrei 🥳🎉",
+    "description": "scroll text "
+  },
+  "tC+a7T": {
+    "defaultMessage": "Qualität",
+    "description": "Footer-Qualitätslink"
+  },
+  "uIBNlm": {
+    "defaultMessage": "Erstellen Sie Ihre eigene, wirklich individuelle Kunst",
+    "description": "Inspirationstext"
+  },
+  "x8pwbV": {
+    "defaultMessage": "Inspirationen entdecken",
+    "description": "Link zur Galerie"
+  },
+  "xPzlhv": {
+    "defaultMessage": "Wirklich personalisierte Kunst",
+    "description": "scroll text "
+  },
+  "nav-1": {
+    "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
+    "Beschreibung": "Landung-1"
+  }
 }

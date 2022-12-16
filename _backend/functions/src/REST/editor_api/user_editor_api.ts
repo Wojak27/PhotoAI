@@ -21,6 +21,8 @@ import {
 import StorageManagerHelper from '../../misc/firebase_storage'
 import { DB_ProjectStateType, ErrorType } from '../../constants/types'
 import { createUserProjectID } from '../../util/editor_util'
+// import Ajv, {JTDSchemaType} from "ajv/dist/jtd"
+// const ajv = new Ajv()
 
 
 /**

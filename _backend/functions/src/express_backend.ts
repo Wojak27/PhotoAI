@@ -26,7 +26,8 @@ import {
   API_UpdateItemAmount_In_CartObject,
   API_Cart_GetCartItemsFromID,
   API_Cart_RemoveItemFromCart,
-  API_Cart_AddCurrentProjectToCart
+  API_Cart_AddCurrentProjectToCart,
+  API_Order_KLARNA_Push
 } from './REST/cart_api'
 import {
   RestSaveGalleryPageDraft,
@@ -39,6 +40,7 @@ import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestS
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./REST/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
+import { RestGetKlarnaConfirmationIFrame, API_Order_KLARNA_Notification, API_Order_KLARNA_Validation } from './REST/cart_api';
 
 // For cors
 app.use(cors)
@@ -216,6 +218,11 @@ app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:cartID`, API_Cart_GetCartItemsFromID);
 // app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
 app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
+app.get(`${BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME}/:orderID`, RestGetKlarnaConfirmationIFrame)
+
+app.post(`${BACKEND_PATH.KLARNA_PUSH_URL}`, API_Order_KLARNA_Push)
+app.post(`${BACKEND_PATH.KLARNA_NOTIFICATION_URL}`, API_Order_KLARNA_Notification)
+app.post(`${BACKEND_PATH.KLARNA_VALIDATION_URL}`, API_Order_KLARNA_Validation)
 
 // ******************************************** ORDER ********************************************
 
@@ -232,9 +239,9 @@ app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT, RestSaveLandingPageDraft);
 app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC, RestSaveLandingPagePublic);
 
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_PAGE_DRAFT, RestSaveGalleryPageDraft)
+app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, RestSaveGalleryPageDraft)
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_PAGE_PUBLIC, RestSaveGalleryPagePublic)
+app.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, RestSaveGalleryPagePublic)
 
 app.post(ADMIN_BACKEND_PATHS.ADD_TRANSLATION, RestAddTranslation)
 

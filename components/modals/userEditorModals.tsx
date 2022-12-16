@@ -35,6 +35,7 @@ import Div from 'components/layout'
 import { toaster } from '@functions/functions'
 import axios from 'axios'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
+import { FormattedMessage } from 'react-intl'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -104,24 +105,12 @@ export const AddToCartModal: FC<{
           >
             <ArtGrid />
             &nbsp;
-            Go to gallery
+            <FormattedMessage
+                defaultMessage="Continue shopping"
+                description="Added to cart modal bottom"
+              />
           </Button>
-          <Button
-            type="link"
-            style={{ width: "100%" }}
-            disabled={!!thumbnailURL}
-            onClick={() => {
-              router.push({
-                pathname: '/edit/projectID=' + projectID,
-              },
-                undefined,
-                { shallow: true })
-            }}
-          >
-            <ArtEditIcon />
-            &nbsp;
-            {'Continue editing project'}
-          </Button>
+     
 
         </div>
       }
@@ -199,9 +188,6 @@ export const AddToCartModal: FC<{
                 </div>
               )}
             </Div>
-          </div>
-          <div className={style.modalBodyText}>
-            <p>Add this project to your cart to purchase it.</p>
           </div>
         </div>
       </div>

@@ -14,8 +14,8 @@ export const ADMIN_BACKEND_PATHS = {
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
   SEND_EMAIL: ADMIN_BASE_PATH + '/create_email',
   GET_EMAILS: ADMIN_BASE_PATH + '/get_emails',
-  SAVE_GALLERY_PAGE_DRAFT: ADMIN_BASE_PATH + '/save_gallery_template',
-  SAVE_GALLERY_PAGE_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
+  SAVE_GALLERY_TEMPLATE: ADMIN_BASE_PATH + '/save_gallery_template',
+  MAKE_GALLERY_PUBLIC: ADMIN_BASE_PATH + '/make_gallery_public',
   SAVE_LANDING_PAGE_PUBLIC: ADMIN_BASE_PATH + '/save_landing_page_public',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
@@ -56,6 +56,10 @@ export const BACKEND_PATH = {
   // Order related links
   CREATE_ORDER: '/create_order',
   GET_KLARNA_IFRAME: '/get_klarna_iframe',
+  GET_KLARNA_CONFIRMATION_IFRAME: '/get_klarna_confirmation_iframe',
+  KLARNA_PUSH_URL: '/order_confirmation',
+  KLARNA_VALIDATION_URL:'/order_validation',
+  KLARNA_NOTIFICATION_URL:'/order_notification',
   CREATE_PDF: '/create_pdf',
 
   // Other

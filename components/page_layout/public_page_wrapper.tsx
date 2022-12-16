@@ -5,6 +5,7 @@ import { IntlProvider, FormattedMessage, FormattedNumber } from 'react-intl'
 import en from "@lang/en.json"
 import de from "@lang/de.json"
 import sv from "@lang/sv.json"
+import pl from "@lang/pl.json"
 
 // Local imports
 import Navbar from './foot_head/navbar'
@@ -15,20 +16,33 @@ import { DB_ProjectStateType, LocalizationType } from '@backend_types'
 import { API_Editor_GetInspirationProjectFromID, API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
+import { setRedux_CartState } from '@redux/reducers/cart.slice'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
   const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
   const inspirationArray = useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
+  const cartState = useAppSelector(state=>state.cart)
   const dispatch = useAppDispatch()
   const localization = useAppSelector(state => state.localization)
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {
-      API_Cart_GetCartItems().then(() => {
-        setHasFetchedItems(true)
-      })
+      if(!router.asPath.includes("order_confirmation")){
+        API_Cart_GetCartItems().then(() => {
+          setHasFetchedItems(true)
+        })
+      }else{
+        setRedux_CartState({
+          cartID: '',
+          items: {},
+          KlarnaOrderID: cartState.KlarnaOrderID,
+          count: null,
+          totPrice: null,
+          last_modified: 0
+        })
+      }
 
       const fetchLocalProjects = async () => {
         if (projectsArray.length > 0) {
@@ -64,6 +78,8 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
         return de
       case 'sv':
         return sv
+      case 'pl':
+        return pl
       default:
         return en
     }

@@ -21,7 +21,6 @@ const nextConfig = {
     keepAlive: false,
   },
   serverRuntimeConfig: {
-    NODE_OPTIONS: "--http-server-default-timeout=0"
   },
   staticPageGenerationTimeout: 0,
   eslint: {
@@ -34,14 +33,14 @@ const nextConfig = {
     includePaths: [path.join(__dirname, 'styles')],
   },
   i18n: {
-    locales: ['en', 'sv','de'],
+    locales: ['en', 'sv','de', 'pl'],
     defaultLocale: 'en',
     trailingSlash: true,
   },
   domains: [
     {
       domain: 'artsifai.com',
-      locales:['en','de','sv'],
+      locales:['en','de','sv', 'pl'],
       defaultLocale: 'en',
     },
     {

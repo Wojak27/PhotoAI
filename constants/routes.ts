@@ -36,6 +36,7 @@ export const BACKEND_PATH = {
   // Order related links
   CREATE_ORDER: BACKEND_BASE_PATH + '/create_order',
   GET_KLARNA_IFRAME: BACKEND_BASE_PATH + '/get_klarna_iframe',
+  GET_KLARNA_CONFIRMATION_IFRAME: BACKEND_BASE_PATH + '/get_klarna_confirmation_iframe',
   CREATE_PDF: BACKEND_BASE_PATH + '/create_pdf',
 
   // Other

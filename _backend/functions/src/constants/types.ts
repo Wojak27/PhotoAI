@@ -18,6 +18,7 @@ export type DB_ProjectStateType = {
   last_modified: number
   params?: {
     shouldCompute?: boolean
+    schemaVersion?:number
   }
   origStorageID: string
   isFinal?: boolean
@@ -353,13 +354,14 @@ export type DB_StyleObjectType = {
   fb_id?: string
   value?: string
   active?: boolean
+  thumb?:string
   currencies?: PriceType
   selectedCurrency?: CurrencyType
 }
 
-export type LocalizationType = 'sv' | 'en' | 'de'
+export type LocalizationType = 'sv' | 'en' | 'de' | 'pl'
 export const Localizations: LocalizationType[] = [
-  'sv', 'en', 'de'
+  'sv', 'en', 'de', 'pl'
 ]
 
 export type LocalizationReducerType = {
@@ -402,6 +404,7 @@ export type CartItemsObjectType = {
 export type CartReduxStateType = {
   cartID: string
   items: CartItemsObjectType
+  KlarnaOrderID: string | null
   count: number | null
   totPrice: PriceType | null
   last_modified: number,

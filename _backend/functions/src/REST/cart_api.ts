@@ -307,6 +307,42 @@ export const RestCreateOrder = async (req: Request, res: Response): Promise<Resp
   })
 }
 
+
+// /projectID?loc=sv
+export const RestGetKlarnaConfirmationIFrame = async (req: any, result: any) => {
+  console.log('Get klarna iframe')
+  // Create a klarna Iframe based on the cart provided
+  // TODO: Make a function for getting a price for a project
+  // TODO: Make automatic price calc on project update
+  const orderID = req.params.orderID
+
+  try {
+    const res = await axios({
+      method: 'get',
+      url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders/' + orderID,
+      auth: {
+        // TODO: This should be an env variable
+        username: 'PK52042_b380d3113f27',
+        password: 'whRNqi9PGht08Zti',
+      },
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+      },
+    })
+    console.log('REs: ', res)
+    return result.status(200).send({
+      iframe: res.data.html_snippet,
+    })
+  } catch (error: any) {
+    return result.status(500).send({
+      error: "Failed to create Klarna iFrame: " + error
+    })
+  }
+
+}
+
+
 // /projectID?loc=sv
 export const RestGetKlarnaIFrame = async (req: any, result: any) => {
   console.log('Get klarna iframe')
@@ -338,17 +374,25 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
     "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
     "order_lines": purchasedItems,
     "merchant_urls": {
-      "terms": 'https://www.example.com/terms.html',
-      "checkout": 'https://www.example.com/checkout.html',
-      "confirmation": 'https://www.example.com/confirmation.html',
-      "push": 'https://www.example.com/api/push',
+      "terms": process.env.PRINT_DOMAIN + '/terms',
+      "checkout": process.env.PRINT_DOMAIN + '/checkout',
+      "confirmation": process.env.PRINT_DOMAIN + "/" + locale + '/order_confirmation',
+      "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation',
+      "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
+      "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
     },
+    "shipping_countries": ["SE"],
+    "options": {
+      "allow_separate_shipping_address": true,
+      "shipping_details": 'Delivered within 3-5 working days',
+      "enable_discount_module": true,
+    }
   })
 
   try {
     const res = await axios({
       method: 'post',
-      url: 'https://api.playground.klarna.com/checkout/v3/orders',
+      url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
       data: data,
       auth: {
         // TODO: This should be an env variable
@@ -363,6 +407,7 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
     console.log('REs: ', res)
     return result.status(200).send({
       iframe: res.data.html_snippet,
+      order_id: res.data.order_id
     })
   } catch (error: any) {
     return result.status(500).send({
@@ -370,6 +415,44 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
     })
   }
 
+}
+
+export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+  console.log("Got Order Push from Klarna: ")
+  return res.status(200).send({})
+}
+
+export const API_Order_KLARNA_Validation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+  console.log("Got Order Validation from Klarna: ", req.body)
+  if (req.body) {
+    const klarnaOrderID = req.body.order_id
+    try {
+      const res = await axios({
+        method: 'get',
+        url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
+        auth: {
+          // TODO: This should be an env variable
+          username: 'PK52042_b380d3113f27',
+          password: 'whRNqi9PGht08Zti',
+        },
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json;charset=UTF-8',
+        },
+      })
+    } catch (error: any) {
+      console.log("Error Fetching an order with id: ", klarnaOrderID)
+    }
+    console.log("Validated order with Klarna ID: ", klarnaOrderID)
+    console.log("Starting to cook the order: ", klarnaOrderID)
+    // Do the order creation stuff
+  }
+  return res.status(200).send({})
+}
+
+export const API_Order_KLARNA_Notification = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+  console.log("Got Order Notification from Klarna: ", req.body)
+  return res.status(200).send({})
 }
 
 export const RestCreatePDFFromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {

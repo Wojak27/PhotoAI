@@ -8,10 +8,8 @@ import cartReducer from './cart.slice'
 import gdprReducer, { GDPRType } from './GDPR.slice';
 import localizationReducer from './localization.slice';
 import { CartReduxStateType, LocalizationReducerType } from '@backend_types';
-import { editorStateMigration, localizationMigration } from './migrations';
+import { editorStateMigration, localizationMigration, cartMigration } from './migrations';
 import { EditorReducerStateType, InspirationsType } from '@redux/actions';
-import { initEditorSettings } from '@redux/helper_functions/editor.helper';
-import initialEditorState from './editor_initial';
 
 const MIGRAION_DEBUG = false;
 
@@ -46,6 +44,14 @@ const editorPersistConfig = {
   migrate: createMigrate(editorStateMigration, { debug: MIGRAION_DEBUG })
 }
 
+const cartPersistConfig = {
+  key: 'cart',
+  storage: storage,
+  version:1,
+  // @ts-ignore
+  migrate: createMigrate(cartMigration, { debug: MIGRAION_DEBUG })
+}
+
 const gdprPersistConfig = {
   key: 'gdpr',
   storage: storage,
@@ -53,7 +59,7 @@ const gdprPersistConfig = {
 
 const rootReducer = combineReducers({
   // Define a top-level state field named `todos`, handled by `todosReducer`
-  cart: cartReducer,
+  cart: persistReducer(cartPersistConfig, cartReducer),
   inspirations: persistReducer(inspirationsPersistConfig, inspirationsReducer),
   localization: persistReducer(localizationPersistConfig, localizationReducer),
   editor: persistReducer(editorPersistConfig, editorReducer),

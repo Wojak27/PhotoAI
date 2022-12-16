@@ -4,17 +4,9 @@ import { FC, useContext, useEffect, useRef, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
-import {
-  motion,
-  useViewportScroll,
-  useTransform,
-  useElementScroll,
-  useScroll
-} from "framer-motion";
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
-import { Button } from 'components/artsifai_design'
 import { ROUTER_PATH } from '@constants/routes'
 import {
   MaxWidth1200px,
@@ -33,11 +25,7 @@ import {
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import {
   ArtAngleLeftIcon,
-  ArtAngleRightIcon,
-  ArtArrorBackIcon,
-  ArtGlobeIcon,
-  ArtPlantIcon,
-  ArtTruckIcon,
+  ArtAngleRightIcon
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 
@@ -151,7 +139,11 @@ export const HorizontalScrollGallery: React.FC<{
         }}
         className={styles.headerGallery}
       >
-        <h3>Featured customisable art</h3>
+        <h3>
+          <FormattedMessage
+            defaultMessage="Featured customisable art"
+            description="Horizontal scroll header"
+          /></h3>
       </div>
       <div
         style={{ width: "100%" }}
@@ -265,9 +257,9 @@ const MissionTexts: FC<{}> = () => {
             <br />
             <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">
               <FormattedMessage
-              defaultMessage="Explore inspirations"
-              description="Link to gallery"
-            />
+                defaultMessage="Explore inspirations"
+                description="Link to gallery"
+              />
             </u>
           </div>
         </div>
@@ -287,7 +279,7 @@ const MissionTexts: FC<{}> = () => {
               defaultMessage="About Artsifai"
               description="Landing page content"
             />
-            
+
           </h4>
           <div style={{ maxWidth: "700px", padding: "0 20px" }}>
             <FormattedMessage

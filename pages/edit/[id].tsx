@@ -98,6 +98,12 @@ const getInspirationPaths = async () => {
     inspirationPaths.push({
       params: {
         id: 'projectID=' + doc.id,
+        locale: 'pl',
+      },
+    })
+    inspirationPaths.push({
+      params: {
+        id: 'projectID=' + doc.id,
         locale: '',
       },
     })
@@ -136,6 +142,12 @@ const getUserProjectPaths = async () => {
       params: {
         id: 'projectID=' + doc.id,
         locale: 'en',
+      },
+    })
+    userProjectPaths.push({
+      params: {
+        id: 'projectID=' + doc.id,
+        locale: 'pl',
       },
     })
     userProjectPaths.push({
@@ -211,18 +223,6 @@ export async function getStaticProps(
       notFound: true,
     }
   }
-
-  // If everything is fine get the locales
-  const messages = await getDoc(
-    doc(getDB(), 'locales', locale ? (locale as string) : 'en')
-  )
-  if (!messages.exists()) {
-    return {
-      notFound: true,
-    }
-  }
-
-  const loc = messages.data()
 
   let styleRef: any = null
 
@@ -309,7 +309,7 @@ export async function getStaticProps(
       backgroundEditorTemplate: new_Redux_EditorState,
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
-      translations: loc,
+      translations: "",
     }, // will be passed to the page component as props
     revalidate: 1,
   }
