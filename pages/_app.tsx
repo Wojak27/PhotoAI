@@ -25,6 +25,14 @@ import { PersistGate } from 'redux-persist/integration/react'
 import GDPRProvider from '@providers/gdpr_provider'
 import { Provider } from 'react-redux'
 import { ParallaxProvider } from 'react-scroll-parallax'
+import en from "@lang/en.json"
+import de from "@lang/de.json"
+import sv from "@lang/sv.json"
+import pl from "@lang/pl.json"
+import { useEffect } from 'react'
+import { LocalizationType } from '@backend_types'
+import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
+import { IntlProvider } from 'react-intl'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
@@ -47,34 +55,54 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
     (window as any).KlarnaOnsiteService.push({ eventName: 'refresh-placements' });
   }
-  
+  const router = useRouter()
+  const localization = store.getState().localization
+  const loadLocaleData = (locale: LocalizationType): any => {
+    switch (locale) {
+      case 'de':
+        return de
+      case 'sv':
+        return sv
+      case 'pl':
+        return pl
+      default:
+        return en
+    }
+  }
+  useEffect(() => {
+    if (router.locale) {
+      ReduxSlice_Localization.setLanguage(router.locale as any)
+    }
+  }, [])
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <GDPRProvider>
-          <AuthProvider>
-            <ModalProvider>
-              <DrawerProvider>
-                <NextIntlProvider messages={pageProps.messages}>
-                  <NextNProgress />
-                  {Component.auth ? (
-                    <Auth>
-                      <Component {...pageProps} />
-                    </Auth>
-                  ) : (
-                    <PublicPageWrapper>
+        <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
+          <GDPRProvider>
+            <AuthProvider>
+              <ModalProvider>
+                <DrawerProvider>
+                  <NextIntlProvider messages={pageProps.messages}>
+                    <NextNProgress />
+                    {Component.auth ? (
+                      <Auth>
+                        <Component {...pageProps} />
+                      </Auth>
+                    ) : (
+                      <PublicPageWrapper>
                         <ParallaxProvider>
-                      <GoogleAnalytics trackPageViews />
-                      <Component {...pageProps} />
+                          <GoogleAnalytics trackPageViews />
+                          <Component {...pageProps} />
                         </ParallaxProvider>
-                    </PublicPageWrapper>
-                  )}
-                </NextIntlProvider>
-              </DrawerProvider>
-            </ModalProvider>
-          </AuthProvider>
-        </GDPRProvider>
+                      </PublicPageWrapper>
+                    )}
+                  </NextIntlProvider>
+                </DrawerProvider>
+              </ModalProvider>
+            </AuthProvider>
+          </GDPRProvider>
+        </IntlProvider>
       </PersistGate>
     </Provider>
   )
