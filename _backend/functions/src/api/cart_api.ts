@@ -321,8 +321,8 @@ export const RestGetKlarnaConfirmationIFrame = async (req: any, response: any) =
       url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders/' + orderID,
       auth: {
         // TODO: This should be an env variable
-        username: 'PK52042_b380d3113f27',
-        password: 'whRNqi9PGht08Zti',
+        username: process.env.KLARNA_API_USERNAME as string,
+        password: process.env.KLARNA_API_PASS as string,
       },
       headers: {
         'Accept': 'application/json',
