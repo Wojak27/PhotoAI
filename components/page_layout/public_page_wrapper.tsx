@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
-import { IntlProvider, FormattedMessage, FormattedNumber } from 'react-intl'
-import en from "@lang/en.json"
-import de from "@lang/de.json"
-import sv from "@lang/sv.json"
-import pl from "@lang/pl.json"
 
 // Local imports
 import Navbar from './foot_head/navbar'
@@ -26,7 +21,6 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const cartState = useAppSelector(state=>state.cart)
   const dispatch = useAppDispatch()
-  const localization = useAppSelector(state => state.localization)
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {
@@ -73,23 +67,6 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
     }
   }, [hasFetchedItems])
 
-  const loadLocaleData = (locale: LocalizationType):any=> {
-    switch (locale) {
-      case 'de':
-        return de
-      case 'sv':
-        return sv
-      case 'pl':
-        return pl
-      default:
-        return en
-    }
-  }
-  useEffect(()=>{
-    if(router.locale){
-      ReduxSlice_Localization.setLanguage(router.locale as any)
-    }
-  },[])
 
   return (
     <div className='flex flex-col min-h-full'>
@@ -98,12 +75,10 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
         </noscript>
       </Head>
-      <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
         {!router.pathname.includes('print') && <Navbar />}
         <main>{children}</main>
         {!router.pathname.includes('print') && <Footer />}
 
-      </IntlProvider>
 
     </div>
   )
