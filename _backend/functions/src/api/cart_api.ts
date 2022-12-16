@@ -374,11 +374,11 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     "order_lines": purchasedItems,
     "merchant_urls": {
       "terms": process.env.PRINT_DOMAIN + '/terms',
-      "checkout": process.env.PRINT_DOMAIN + '/checkout',
-      "confirmation": process.env.PRINT_DOMAIN + "/" + locale + '/order_confirmation',
-      "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation',
-      "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
-      "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
+      "checkout": process.env.PRINT_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
+      "confirmation": process.env.PRINT_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
+      "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
+      // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
+      // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
     },
     "shipping_countries": ["SE"],
     "options": {
@@ -418,64 +418,80 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
 
 export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   console.log("Got Order Push from Klarna: ")
-  return res.status(200).send({})
-}
-
-export const API_Order_KLARNA_Validation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   console.log("Got Order Validation from Klarna: ", req.body)
-  if (req.body) {
-    // If the req body exists, take the order id and 
-    // Create a new order in the database
-    // This will trigger a cloud function
-    // That will start the order creation (image upscaling, pdf creation)
-    // And later be sent to Gelatto
-    const klarnaOrderID = req.body.order_id
-    const db = admin.firestore()
-    const orderRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(klarnaOrderID)
-    try {
-      const orderResponse = await axios({
-        method: 'get',
-        url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
-        auth: {
-          // TODO: This should be an env variable
-          username: process.env.KLARNA_API_USERNAME as string,
-          password: process.env.KLARNA_API_PASS as string,
-        },
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-      })
-      if (orderResponse.status !== 200) return res.status(404).send({ error: "Order not found in Klarna" })
-      // The order exists
-      // Full content of klarnaOrderData can be found at:
-      // https://developers.klarna.com/api/#order-management-api-get-order
-      const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
-      const newOrderObject: DB_Order_Type = { ...klarnaOrderData, gelattoOrderResponse: null }
-      try {
-        // If succeded, this will inser a new order that will be 
-        // processed by a cloud function triggered by the order creation
-        orderRef.set(newOrderObject)
-      } catch (e) {
-        console.log("Could not create an order object")
-        return res.status(500).send({})
-      }
+  const klarnaOrderID = req.query.klarna_order_id as string
+  if (!klarnaOrderID) return res.status(500).send({})
 
-      console.log("Validated order with Klarna ID: ", klarnaOrderID)
-      return res.status(200).send({ message: "Order agknowlegd" })
-    } catch (error: any) {
-      console.log("Error Fetching an order with id: ", klarnaOrderID)
+  // Create a new order in the database
+  // This will trigger a cloud function
+  // That will start the order creation (image upscaling, pdf creation)
+  // And later be sent to Gelatto
+  const db = admin.firestore()
+  const orderRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(klarnaOrderID)
+  try {
+    const orderResponse = await axios({
+      method: 'get',
+      url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
+      auth: {
+        // TODO: This should be an env variable
+        username: process.env.KLARNA_API_USERNAME as string,
+        password: process.env.KLARNA_API_PASS as string,
+      },
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+      },
+    })
+    if (orderResponse.status !== 200) return res.status(404).send({ error: "Order not found in Klarna" })
+    // The order exists
+    // Full content of klarnaOrderData can be found at:
+    // https://developers.klarna.com/api/#order-management-api-get-order
+    const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
+    const newOrderObject: DB_Order_Type = { ...klarnaOrderData, gelattoOrderResponse: null }
+    try {
+      // If succeded, this will inser a new order that will be 
+      // processed by a cloud function triggered by the order creation
+      orderRef.set(newOrderObject)
+      console.log("Saved order credentials with Klarna ID: ", klarnaOrderID)
+    } catch (e) {
+      console.log("Could not create an order object")
       return res.status(500).send({})
     }
-    // Do the order creation stuff
+
+  } catch (error: any) {
+    console.log("Error Fetching an order with id: ", klarnaOrderID)
+    return res.status(500).send({})
   }
-  return res.status(500).send({})
+  try {
+    await axios({
+      method: 'post',
+      url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID + '/acknowledge',
+      auth: {
+        // TODO: This should be an env variable
+        username: process.env.KLARNA_API_USERNAME as string,
+        password: process.env.KLARNA_API_PASS as string,
+      },
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+      },
+    })
+    console.log("Agknowleged order with Klarna ID: ", klarnaOrderID)
+    return res.status(200).send({ message: "Order agknowlegd" })
+  } catch (e) {
+    return res.status(500).send({})
+
+  }
 }
 
-export const API_Order_KLARNA_Notification = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  console.log("Got Order Notification from Klarna: ", req.body)
-  return res.status(200).send({})
-}
+// const API_Order_KLARNA_Validation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+
+// }
+
+// const API_Order_KLARNA_Notification = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+//   console.log("Got Order Notification from Klarna: ", req.body)
+//   return res.status(200).send({})
+// }
 
 export const RestCreatePDFFromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   console.log('Create PDF')

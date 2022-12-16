@@ -1,7 +1,7 @@
 import { FIREBASE_STORAGE, FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
 import admin from 'firebase-admin'
-import { DB_StorageRelationType } from "../constants/types";
 import { DatabaseHandler } from "./firebase_db";
+import { DB_StorageRelationType } from "../constants/DB_TYPES";
 
 export class StorageRelationHandler {
     static async createNewEntry(originProjectID: string) {

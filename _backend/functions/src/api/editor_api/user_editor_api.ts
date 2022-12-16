@@ -19,8 +19,9 @@ import {
   renderPDFFromID,
 } from '../../helper_functions/inspirationCreation'
 import StorageManagerHelper from '../../misc/firebase_storage'
-import { DB_ProjectStateType, ErrorType } from '../../constants/types'
+import { ErrorType } from '../../constants/types'
 import { createUserProjectID } from '../../util/editor_util'
+import { DB_ProjectStateType } from '../../constants/DB_TYPES'
 // import Ajv, {JTDSchemaType} from "ajv/dist/jtd"
 // const ajv = new Ajv()
 

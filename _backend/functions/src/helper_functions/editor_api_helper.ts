@@ -13,7 +13,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType, DB_StyleObjectType, Editor_Modes, ErrorType, DB_FOREGROUND_TYPE } from '../constants/types'
+import {  Editor_Modes, ErrorType } from '../constants/types'
 import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
@@ -23,6 +23,7 @@ import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { createInspirationProjectID } from '../util/editor_util';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData } from 'firebase-admin/firestore';
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../constants/DB_TYPES';
 
 /**
  * Merges the Editor settings and returns the updated object

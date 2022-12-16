@@ -15,7 +15,6 @@ import {
   CartReduxStateType,
   CartItemsObjectType,
   ErrorType,
-  CanvasSizeText,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";

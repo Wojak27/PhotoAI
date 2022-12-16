@@ -5,10 +5,11 @@ import {
   FIREBASE_STORAGE,
 } from "../constants/routes_firestore";
 import admin from "firebase-admin";
-import { DB_ProjectStateType, ErrorType } from "../constants/types";
+import { ErrorType } from "../constants/types";
 import { getProjectFromID } from "./editor_api_helper";
 import { StorageRelationHandler } from "../misc/storageRelationHandler";
 import { DatabaseHandler } from "../misc/firebase_db";
+import { DB_ProjectStateType } from "../constants/DB_TYPES";
 
 type DELETE_PROJECT_FUNCTION_TYPE = {
   projectID: string, db: Firestore

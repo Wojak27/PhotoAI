@@ -18,9 +18,10 @@ import { DELETE_FUNCTION_ProjectFromID } from '../../helper_functions/delete_pro
 import { Response, Request } from 'express'
 import { renderScreenshotFromID } from '../../helper_functions/inspirationCreation'
 import { DatabaseHandler } from '../../misc/firebase_db'
-import { DB_Background_Type, DB_ProjectStateType, ErrorType } from '../../constants/types'
+import { ErrorType } from '../../constants/types'
 import { createInspirationProjectID } from '../../util/editor_util'
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
+import { DB_Background_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
 
 /**
  * This function shall return a state of the project that has been

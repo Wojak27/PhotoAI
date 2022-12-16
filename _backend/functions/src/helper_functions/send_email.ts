@@ -10,12 +10,13 @@ import {
 
 // Sendgrid Config
 import sgMail from "@sendgrid/mail";
-import { DB_ProjectStateType, ErrorType } from "../constants/types";
+import { ErrorType } from "../constants/types";
 import { renderScreenshotFromID } from "./inspirationCreation";
 import { DatabaseHandler } from "../misc/firebase_db";
 import { createUserProjectID } from "../util/editor_util";
 import { EDITOR_FUNCTION_SaveEditorProject } from "./editor_api_helper";
 import { Cart_SaveProjectSettingsAndReturnCart } from "./cart_api_helper";
+import { DB_ProjectStateType } from "../constants/DB_TYPES";
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";

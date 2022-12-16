@@ -105,7 +105,7 @@ export const userOrderPlacement = functions
     timeoutSeconds: 540,
     memory: "1GB",
   })
-  .firestore.document(FIRESTORE_COLLECTION.USER_ORDERS + `/{uid}`)
+  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
   .onCreate(placeOrder);
 
 export const userEditorProjectProcessing = functions

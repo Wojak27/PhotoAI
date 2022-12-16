@@ -8,7 +8,7 @@ const sendOrderToGilatto = async (orderID: string): Promise<any> => {
   console.log("Sending order to Gilatto ");
   const db: Firestore = admin.firestore();
   const promise = new Promise((resolve, reject) => {
-    db.collection(FIRESTORE_COLLECTION.USER_ORDERS)
+    db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)
       .doc(orderID)
       .onSnapshot(async (doc: DocumentSnapshot) => {
         console.log(`${doc.id} => ${Object.keys((doc.data() as any).items)}`);
