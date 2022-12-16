@@ -17,10 +17,9 @@ import {
   API_Editor_GetUserProjectFromID,
   API_Editor_CurrentEditorState_To_Database,
   API_Editor_Get_Public_Backgrounds,
-} from './REST/editor_api/user_editor_api'
+} from './api/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
-  RestCreateOrder,
   RestCreatePDFFromID,
   RestGetKlarnaIFrame,
   API_UpdateItemAmount_In_CartObject,
@@ -28,19 +27,19 @@ import {
   API_Cart_RemoveItemFromCart,
   API_Cart_AddCurrentProjectToCart,
   API_Order_KLARNA_Push
-} from './REST/cart_api'
+} from './api/cart_api'
 import {
   RestSaveGalleryPageDraft,
   RestSaveGalleryPagePublic,
   RestSaveLandingPageDraft,
   RestSaveLandingPagePublic,
-} from './REST/landing_page_api'
-import { RestAddTranslation } from './REST/translation_api'
-import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./REST/email_api";
-import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./REST/editor_api/inspiration_editor_api";
-import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./REST/editor_api/styles_creation_api";
+} from './api/landing_page_api'
+import { RestAddTranslation } from './api/translation_api'
+import { RestDeleteEmail, RestGetAllEmail, RestResendEmail, RestSendEmail, RestSendTestEmail } from "./api/email_api";
+import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./api/editor_api/inspiration_editor_api";
+import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
-import { RestGetKlarnaConfirmationIFrame, API_Order_KLARNA_Notification, API_Order_KLARNA_Validation } from './REST/cart_api';
+import { RestGetKlarnaConfirmationIFrame, API_Order_KLARNA_Notification, API_Order_KLARNA_Validation } from './api/cart_api';
 
 // For cors
 app.use(cors)
@@ -227,7 +226,6 @@ app.post(`${BACKEND_PATH.KLARNA_VALIDATION_URL}`, API_Order_KLARNA_Validation)
 // ******************************************** ORDER ********************************************
 
 // create order
-app.post(BACKEND_PATH.CREATE_ORDER, RestCreateOrder);
 app.post(`${BACKEND_PATH.CREATE_PDF}/:editorSettingsID`, RestCreatePDFFromID)
 
 

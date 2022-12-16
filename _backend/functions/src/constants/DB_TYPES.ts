@@ -1,4 +1,4 @@
-import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, PriceType } from "./types"
+import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, GELATTO_ORDER_RESPONSE_TYPE, KLARNA_ORDER_OBJECT_TYPE, PriceType } from "./types"
 
 type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
 type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
@@ -331,3 +331,7 @@ export type DB_ADJUSTMENTS_TYPE = {
   icon: 'FaAdjust'
 }
 
+// We keep the original order from 
+export type DB_Order_Type = KLARNA_ORDER_OBJECT_TYPE & {
+  gelattoOrderResponse : GELATTO_ORDER_RESPONSE_TYPE | null
+} 

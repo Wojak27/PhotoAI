@@ -11,15 +11,11 @@ import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import {
   BackgroundRemovalStyleType,
   PriceType,
-  DB_CartItemType,
-  DB_CartItemsObjectType,
-  DB_ProjectStateType,
-  DB_SIZE_MENU_TYPE,
   KlarnaItemsType,
   CartReduxStateType,
   CartItemsObjectType,
-  DB_CartState,
   ErrorType,
+  CanvasSizeText,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
@@ -28,6 +24,7 @@ import { v4 as uuidv4 } from 'uuid';
 // @ts-ignore
 import formidable from "formidable-serverless";
 import { Response } from "express";
+import { DB_CartItemsObjectType, DB_CartItemType, DB_CartState, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from "../constants/DB_TYPES";
 
 
 export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
@@ -289,7 +286,6 @@ export const deleteCart = async (uid: string): Promise<any> => {
 export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
   const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_CART_COLLECTION).doc(uid).get();
-  console.log("doc get items cart", cartRef.get("items"));
   return cartRef;
 }
 
@@ -482,7 +478,7 @@ export const getCartItemsContainer = async (it: DB_CartItemsObjectType, newProje
           type: firebaseState.dropdown!.selected,
           text: firebaseState.dropdown!.options[
             firebaseState.dropdown!.selected
-          ].text,
+          ].text as any,
         },
       }
     }

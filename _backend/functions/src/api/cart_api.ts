@@ -22,14 +22,13 @@ import axios from 'axios'
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
   CartReduxStateType,
-  DB_CartItemsObjectType,
-  DB_CartState,
-  DB_ProjectStateType,
   ErrorType,
+  KLARNA_ORDER_OBJECT_TYPE,
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
 import { Editor_CreateUserProjectID } from '../util/editor_util';
+import { DB_CartItemsObjectType, DB_CartState, DB_Order_Type, DB_ProjectStateType } from '../constants/DB_TYPES';
 
 /**
  * Adds the item to the cart and returns the current state of the cart 
@@ -272,7 +271,7 @@ export const API_UpdateItemAmount_In_CartObject = async (
   })
   return res.status(200).send({ items: tmp })
 }
-
+9
 export const RestGetCartUserProjectThumbnail = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const uid: string = req.params.uid
   console.log('get cart items', uid)
@@ -290,7 +289,7 @@ export const RestCreateOrder = async (req: Request, res: Response): Promise<Resp
   // TODO: write this function so that it creates images after the order is created
   const db = admin.firestore()
   const uid = uuidv4()
-  const companyRef = db.collection(FIRESTORE_COLLECTION.USER_ORDERS).doc(uid)
+  const companyRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(uid)
   var form = new formidable.IncomingForm()
   form.parse(req, async (_err: any, fields: any, _files: any) => {
     const items = JSON.parse(fields.items)
@@ -309,7 +308,7 @@ export const RestCreateOrder = async (req: Request, res: Response): Promise<Resp
 
 
 // /projectID?loc=sv
-export const RestGetKlarnaConfirmationIFrame = async (req: any, result: any) => {
+export const RestGetKlarnaConfirmationIFrame = async (req: any, response: any) => {
   console.log('Get klarna iframe')
   // Create a klarna Iframe based on the cart provided
   // TODO: Make a function for getting a price for a project
@@ -331,11 +330,11 @@ export const RestGetKlarnaConfirmationIFrame = async (req: any, result: any) => 
       },
     })
     console.log('REs: ', res)
-    return result.status(200).send({
+    return response.status(200).send({
       iframe: res.data.html_snippet,
     })
   } catch (error: any) {
-    return result.status(500).send({
+    return response.status(500).send({
       error: "Failed to create Klarna iFrame: " + error
     })
   }
@@ -344,7 +343,7 @@ export const RestGetKlarnaConfirmationIFrame = async (req: any, result: any) => 
 
 
 // /projectID?loc=sv
-export const RestGetKlarnaIFrame = async (req: any, result: any) => {
+export const RestGetKlarnaIFrame = async (req: any, response: any) => {
   console.log('Get klarna iframe')
   // Create a klarna Iframe based on the cart provided
   // TODO: Make a function for getting a price for a project
@@ -356,12 +355,12 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
 
   const [totPrice, purchasedItems] =
     await getPriceAndItemsFromCartIDAndLocalization(cartID, currency)
-  if (!totPrice || !purchasedItems) result.status(200).send({
+  if (!totPrice || !purchasedItems) response.status(200).send({
     error: "Failed to create Klarna iFrame: "
   })
 
   if (totPrice === 0) {
-    return result.status(200).send({
+    return response.status(200).send({
       error: 'Price was 0',
     })
   }
@@ -396,8 +395,8 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
       data: data,
       auth: {
         // TODO: This should be an env variable
-        username: 'PK52042_b380d3113f27',
-        password: 'whRNqi9PGht08Zti',
+        username: process.env.KLARNA_API_USERNAME as string,
+        password: process.env.KLARNA_API_PASS as string,
       },
       headers: {
         'Accept': 'application/json',
@@ -405,12 +404,12 @@ export const RestGetKlarnaIFrame = async (req: any, result: any) => {
       },
     })
     console.log('REs: ', res)
-    return result.status(200).send({
+    return response.status(200).send({
       iframe: res.data.html_snippet,
       order_id: res.data.order_id
     })
   } catch (error: any) {
-    return result.status(500).send({
+    return response.status(500).send({
       error: "Failed to create Klarna iFrame: " + error
     })
   }
@@ -425,29 +424,52 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
 export const API_Order_KLARNA_Validation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   console.log("Got Order Validation from Klarna: ", req.body)
   if (req.body) {
+    // If the req body exists, take the order id and 
+    // Create a new order in the database
+    // This will trigger a cloud function
+    // That will start the order creation (image upscaling, pdf creation)
+    // And later be sent to Gelatto
     const klarnaOrderID = req.body.order_id
+    const db = admin.firestore()
+    const orderRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(klarnaOrderID)
     try {
-      const res = await axios({
+      const orderResponse = await axios({
         method: 'get',
         url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
         auth: {
           // TODO: This should be an env variable
-          username: 'PK52042_b380d3113f27',
-          password: 'whRNqi9PGht08Zti',
+          username: process.env.KLARNA_API_USERNAME as string,
+          password: process.env.KLARNA_API_PASS as string,
         },
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json;charset=UTF-8',
         },
       })
+      if (orderResponse.status !== 200) return res.status(404).send({ error: "Order not found in Klarna" })
+      // The order exists
+      // Full content of klarnaOrderData can be found at:
+      // https://developers.klarna.com/api/#order-management-api-get-order
+      const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
+      const newOrderObject: DB_Order_Type = { ...klarnaOrderData, gelattoOrderResponse: null }
+      try {
+        // If succeded, this will inser a new order that will be 
+        // processed by a cloud function triggered by the order creation
+        orderRef.set(newOrderObject)
+      } catch (e) {
+        console.log("Could not create an order object")
+        return res.status(500).send({})
+      }
+
+      console.log("Validated order with Klarna ID: ", klarnaOrderID)
+      return res.status(200).send({ message: "Order agknowlegd" })
     } catch (error: any) {
       console.log("Error Fetching an order with id: ", klarnaOrderID)
+      return res.status(500).send({})
     }
-    console.log("Validated order with Klarna ID: ", klarnaOrderID)
-    console.log("Starting to cook the order: ", klarnaOrderID)
     // Do the order creation stuff
   }
-  return res.status(200).send({})
+  return res.status(500).send({})
 }
 
 export const API_Order_KLARNA_Notification = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {

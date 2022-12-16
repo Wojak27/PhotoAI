@@ -5,7 +5,11 @@ export const FIRESTORE_COLLECTION = {
   DEFAULT_EDITOR_SETTINGS_COLLECTION:
     '/templates/defaultEditorSettings/settings',
   DEFAULT_EDITOR_DOCUMENT: 'bg',
-  USER_ORDERS: 'user_tables/orders/userOrders',
+  USER_TABLES: {
+    ORDERS:{
+      USER_ORDERS:'user_tables/orders/userOrders' 
+    }
+  },
   PAGE_GALLERY_FINAL: '/templates/pages/public_collection',
   ADMIN_LANDING_PAGE_DRAFTS_COLLECTION:
     '/admin_tables/pages/landing_page_draft',
