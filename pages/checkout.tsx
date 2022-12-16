@@ -27,8 +27,6 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
   CartReduxStateType,
-  DB_CartItemsObjectType,
-  DB_ProjectStateType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
@@ -40,6 +38,7 @@ import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'
 import { FormattedMessage } from 'react-intl'
 import { ACTIONS_CART } from '../redux/actions';
+import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)

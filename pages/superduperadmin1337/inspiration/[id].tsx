@@ -8,17 +8,12 @@ import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 import { EditorProps } from '@/types/componentTypes'
 import EditorPage from 'components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import type { EditorMode } from '@/types/componentTypes'
 import { useSession } from '@providers/auth_provider'
 import { useEffect } from 'react'
-import {
-  BackgroundRemovalStyleType,
-  DB_ProjectStateType,
-  DB_StyleObjectType,
-} from '@backend_types'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch } from '@redux/store'
+import { DB_ProjectStateType, DB_StyleObjectType } from '@db_types'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()

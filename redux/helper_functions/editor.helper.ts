@@ -4,19 +4,6 @@ import { RootReducerType } from '../reducers/RootReducer';
 import { setRedux_CartState } from '@redux/reducers/cart.slice';
 
 import {
-    BackgroundRemovalStyleType,
-    DB_ProjectStateType,
-    FIREBASE_FOREGROUND_TYPE,
-    FIREBASE_SIZE_MENU_TYPE,
-    LocalizationReducerType,
-    DB_StyleObjectType,
-    RESPONSE_TYPE_PROJECT_ADDED,
-    CartReduxStateType,
-    DB_Background_Type,
-} from '_backend/functions/src/constants/types'
-import { EDITOR_MODES } from '@constants/projectConstants'
-import {
-    ADMIN_BACKEND_PATHS,
     BACKEND_PATH,
     ROUTER_PATH,
 } from '@constants/routes'
@@ -39,6 +26,8 @@ import { ACTIONS_EDITOR } from '@redux/actions';
 import { collection, getDocs, query } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
+import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_backend/functions/src/constants/DB_TYPES';
+import { BackgroundRemovalStyleType, CartReduxStateType, LocalizationReducerType } from '@backend_types';
 
 
 export const onImageDragActivated = (
@@ -540,7 +529,7 @@ export const recalculateProjectPrice = () => {
         .ACTIVE_EDITOR_STATE as DB_ProjectStateType
     const dispatch = store.dispatch
     const localization: LocalizationReducerType = store.getState().localization
-    const size: FIREBASE_SIZE_MENU_TYPE | undefined =
+    const size: DB_SIZE_MENU_TYPE | undefined =
         store.getState().editor.editorState.ACTIVE_EDITOR_STATE?.dropdown
     let price = (size && size.options[size.selected]?.price) || 0
     // @ts-ignore

@@ -1,0 +1,333 @@
+import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, PriceType } from "./types"
+
+type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
+type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
+
+export type DB_StorageRelationType = {
+  [key: string]: number | "final"
+}
+
+
+export type DB_SIZE_MENU_TYPE = {
+  type: 'dropdown'
+  icon: 'MdPhotoSizeSelectLarge'
+  required: true
+  selected: CanvasSizeType
+  order: 0
+  options: {
+    medium: {
+      width: 50
+      text: CanvasText
+      value: 0.71428571428
+      height: 70
+      price: number
+    }
+    small: {
+      width: 30
+      text: CanvasText
+      value: 0.75
+      height: 40
+      price: number
+    }
+    large: {
+      height: 100
+      text: CanvasText
+      value: 0.7
+      width: 70
+      price: number
+    }
+  }
+}
+
+export type DB_IMAGE_POSITION_TYPE = {
+  options: {
+    scale: {
+      min: 0.1
+      step: 0.1
+      max: 3
+      value: number
+    }
+    eraser: string
+    position: {
+      left: string
+      top: string
+    }
+    rotate: boolean
+  }
+  type: 'position'
+}
+
+export type DB_FOREGROUND_COLOR_TYPE = {
+  value: string
+}
+
+export type DB_FOREGROUND_TYPE = {
+  icon: 'FaMagic'
+  options: {
+    [key: 'color' | 'none' | string]:
+    | DB_StyleObjectType
+    | DB_FOREGROUND_COLOR_TYPE
+  }
+  selected: string
+  type: 'selection'
+  order: 1
+  checkbox: {
+    text: 'origcolors'
+    value: boolean
+  }
+}
+
+export type DB_POSITION_TYPE = {
+  order: 20
+  icon: 'FaBorderAll'
+  type: 'ranges'
+  options: {
+    rotate: {
+      value: 0
+      step: 1
+      max: 180
+      min: -180
+    }
+    borderSize: {
+      value: 4 | 5 | 7 | 9 | 0 | 12 | 10 | -1 | 13 | 14
+      buttons: {
+        big: {
+          text: 'Big'
+          value: 4
+        }
+        none: {
+          text: 'None'
+          value: 0
+        }
+        cover: {
+          text: 'Cover'
+          value: -1
+        }
+        small: {
+          value: 2
+          text: 'Small'
+        }
+      }
+      max: 4
+      min: 0
+      step: 0.5
+    }
+  }
+}
+
+export type DB_SVG_TYPE = {
+  active: boolean
+  value: string | null
+}
+
+export type DB_BACKGROUND_TYPE = {
+  order: 3
+  selected: string
+  type: 'drop'
+  options: {
+    color: {
+      value: string
+    }
+    original: string
+    none: string
+    deeplab: BackgroundRemovalStyleType
+    background1: {
+      value: string
+    }
+    svgurl: DB_SVG_TYPE
+  }
+  icon: 'BsBack'
+}
+
+
+export type DB_TEXT_TYPE = {
+  order: 4
+  options: {
+    textSize: {
+      value: number
+    }
+    textColor: "#000000"
+    title: {
+      type: 'short'
+      text: string
+      maxLen: 20
+      required?: boolean
+      color: string
+      fontSize: FontSizesBigType
+    }
+    description: {
+      type: 'short'
+      text: string
+      maxLen: 30
+      required?: boolean
+      color: string
+      fontSize: FontSizesSmallType
+    }
+    overlay: {
+      maxLen: 50
+      text: string
+      is_active: true
+      type: 'long',
+      color: string,
+    }
+    overlayText: {
+      maxLen: 30
+      text: string
+      required?: boolean
+      color: string
+      justifyContent: "center" | "flex-start" | "flex-end"
+      alignItems: "center" | "flex-start" | "flex-end"
+      breakLine: "horizontal" | "vertical"
+      fontSize: FontSizesBigType
+    }
+    overlayTextDescription: {
+      maxLen: 30
+      text: string
+      required?: boolean
+      color: string
+      positionY: "top" | "bottom"
+      positionX: "flex-start" | "flex-end" | "center"
+      hasLines: boolean
+      fontSize: FontSizesSmallType
+    }
+    fontfamily: {
+      options: {
+        [key: string]: {
+          text: string
+          value: string
+        }
+      }
+      selected: string
+      type: 'dropdown'
+    }
+    background: {
+      color: string
+    }
+  }
+  icon: 'MdTextFields'
+  font_type: string
+  type: 'texts'
+}
+
+export type DB_ProjectStateType = {
+  inspirationID: string | null
+  projectID: string | null
+  inspirationName: string
+  inspirationThumbnail?: string
+  isInspirationTemplate?: boolean
+  dropdown: DB_SIZE_MENU_TYPE
+  imagePos: DB_IMAGE_POSITION_TYPE
+  background: DB_BACKGROUND_TYPE
+  position: DB_POSITION_TYPE
+  style: DB_FOREGROUND_TYPE
+  texts: DB_TEXT_TYPE
+  adjustments: DB_ADJUSTMENTS_TYPE
+  last_modified: number
+  params?: {
+    shouldCompute?: boolean
+  }
+  origStorageID: string
+  isFinal?: boolean
+  thumbnail?: string
+  price?: PriceType
+}
+
+export type DB_Background_Type = {
+  filePath: string,
+  fileLink: string,
+  isPublic: boolean,
+  fileName: string
+}
+
+export type DB_CartItemType = {
+  product_id: string
+  type: CartProductType
+  amount: number
+}
+
+export type DB_CartState = {
+  cartID: string
+  items: DB_CartItemsObjectType
+  last_modified: number
+}
+
+export type DB_CartItemsObjectType = {
+  [key: string]: DB_CartItemType
+}
+
+
+export type DB_StyleObjectType = {
+  styleID: string
+  styleName: string
+  styleImage?: string
+  fb_id?: string
+  value?: string
+  active?: boolean
+  currencies?: PriceType
+  selectedCurrency?: CurrencyType
+}
+
+
+export type DB_ADJUSTMENTS_TYPE = {
+  type: 'ranges'
+  order: '6'
+  options: {
+    [key: string]: any // To fix some issues
+    opacity: {
+      min: 0
+      max: 100
+      value: 100
+      step: 1
+    }
+    grayscale: {
+      value: 0
+      step: 0.1
+      min: 0
+      max: 100
+    }
+    brightness: {
+      step: 1
+      max: 200
+      min: 0
+      value: 100
+    }
+    blur: {
+      max: 10
+      min: 0
+      value: 0
+      step: 1
+    }
+    invert: {
+      step: 1
+      value: 0
+      max: 100
+      min: 0
+    }
+    saturate: {
+      min: 0
+      step: 1
+      value: 100
+      max: 200
+    }
+    hueRotate: {
+      max: 180
+      value: 1
+      step: 1
+      min: -180
+    }
+    contrast: {
+      step: 1
+      min: 0
+      max: 200
+      value: 100
+    }
+    sepia: {
+      value: 0
+      step: 1
+      min: 0
+      max: 100
+    }
+  }
+  icon: 'FaAdjust'
+}
+

@@ -9,16 +9,15 @@ import { ROUTER_PATH } from '@constants/routes'
 import {
   ItemHolderVertical,
 } from './editor_menu_generator'
-import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
 import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';
-import { DB_ProjectStateType } from '@backend_types';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { Spinner } from 'react-bootstrap';
 import { FormattedMessage } from 'react-intl';
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 
 const { Option } = Select
 
@@ -31,9 +30,7 @@ export type FrameTypesType = {
 const fileTypes = ["JPG", "PNG", "GIF"];
 
 const AddToCartMenu: FC<{}> = ({ }) => {
-  const activeProjectState = useAppSelector(
-    state => state.editor.editorState.ACTIVE_EDITOR_STATE
-  )
+  const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const session = useAuth()
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)

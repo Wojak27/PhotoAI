@@ -2,7 +2,7 @@ import { useWindowSize } from './useWindowSize'
 import useMediaQuery from '@hooks/mediaquery'
 import styles from '@styles/Editor.module.scss'
 import { CanvasUnits, EditorStateType } from '@/types/componentTypes'
-import { DB_ProjectStateType } from '@backend_types'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 
 export default function useCanvasUniformSize(

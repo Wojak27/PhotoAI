@@ -2,10 +2,10 @@ import Header from './header'
 import Footer from './footer'
 import style from '@styles/Admin.module.scss'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_ProjectStateType } from '@backend_types'
 import { API_Editor_GetInspirationProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useEffect } from "react"
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 interface Props {
   children: React.ReactNode

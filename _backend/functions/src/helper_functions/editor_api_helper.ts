@@ -13,7 +13,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import { DB_ProjectStateType, DB_StyleObjectType, Editor_Modes, ErrorType, FIREBASE_FOREGROUND_TYPE } from '../constants/types'
+import { DB_ProjectStateType, DB_StyleObjectType, Editor_Modes, ErrorType, DB_FOREGROUND_TYPE } from '../constants/types'
 import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
@@ -608,7 +608,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
 
     let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
     // TODO: Run inference on all of the styles
-    const availStyles: FIREBASE_FOREGROUND_TYPE = editorState.style
+    const availStyles: DB_FOREGROUND_TYPE = editorState.style
     if (!availStyles) return
     console.log('Run style')
     if (availStyles.selected !== "color") {

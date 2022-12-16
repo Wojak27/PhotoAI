@@ -18,8 +18,6 @@ import {
 import { useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
-import { FaGrinStars, FaTruck } from 'react-icons/fa'
-import { GiPartyPopper } from "react-icons/gi"
 import { Button } from 'components/artsifai_design'
 import { Currencies, Localizations, LocalizationType } from '@backend_types'
 import { Currency } from 'firebase/analytics'

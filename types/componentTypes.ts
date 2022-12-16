@@ -1,5 +1,5 @@
 import { ReactNode } from "react"
-import { DB_ProjectStateType } from "_backend/functions/src/constants/types"
+import { DB_ProjectStateType } from "_backend/functions/src/constants/DB_TYPES"
 
 export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
 export type ModalHooksType = {

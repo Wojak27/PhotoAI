@@ -27,13 +27,13 @@ import { EDITOR_MODES } from '@constants/projectConstants'
 import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
-import { FIREBASE_FOREGROUND_TYPE, FIREBASE_BACKGROUND_TYPE, DB_ProjectStateType } from '@backend_types'
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'
 import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
 import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading, onReturnEditorInitAction } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { DB_BACKGROUND_TYPE, DB_FOREGROUND_TYPE, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 export default function EditorPage({
   backgroundEditorTemplate,
@@ -55,9 +55,9 @@ export default function EditorPage({
     state => state.editor.pageState
   )
   const CURRENT_CANVAS_STATE = editorState.ACTIVE_EDITOR_STATE
-  const firebaseForeground: FIREBASE_FOREGROUND_TYPE | undefined =
+  const firebaseForeground: DB_FOREGROUND_TYPE | undefined =
     CURRENT_CANVAS_STATE?.style
-  const firebaseBackground: FIREBASE_BACKGROUND_TYPE | undefined =
+  const firebaseBackground: DB_BACKGROUND_TYPE | undefined =
     CURRENT_CANVAS_STATE?.background
   const dispatch = useAppDispatch()
   const isDesktop = useIsEditorDesktop(editorState)

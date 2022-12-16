@@ -469,10 +469,7 @@ const CanvasButton: React.FC<{
 }
 
 import React from 'react'
-import { DB_Background_Type, DB_ProjectStateType } from '@backend_types'
-import { collection, getDocs, query } from 'firebase/firestore'
-import { getDB } from '@lib/firebase/firebaseConfig'
-import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 

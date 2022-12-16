@@ -8,7 +8,6 @@ import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
-import { FIREBASE_POSITION_TYPE } from '@backend_types'
 
 const { Option } = Select
 

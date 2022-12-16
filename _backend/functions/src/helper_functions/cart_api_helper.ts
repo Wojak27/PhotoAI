@@ -14,7 +14,7 @@ import {
   DB_CartItemType,
   DB_CartItemsObjectType,
   DB_ProjectStateType,
-  FIREBASE_SIZE_MENU_TYPE,
+  DB_SIZE_MENU_TYPE,
   KlarnaItemsType,
   CartReduxStateType,
   CartItemsObjectType,
@@ -372,7 +372,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
         if (!firebaseState) continue;
         console.log('projectState', firebaseState)
 
-        const size: FIREBASE_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
+        const size: DB_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
         let price = (size && size.options[size.selected]?.price) || 0
         // @ts-ignore
         const selectedStyle: StyleObjectType =

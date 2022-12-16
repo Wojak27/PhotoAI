@@ -12,17 +12,12 @@ import {
   EmailReminderModal,
   ShareModal,
 } from 'components/modals/userEditorModals'
-import {
-  DB_ProjectStateType,
-  FIREBASE_BACKGROUND_TYPE,
-  FIREBASE_FOREGROUND_COLOR_TYPE,
-  FIREBASE_SVG_TYPE,
-  DB_StyleObjectType,
-} from '_backend/functions/src/constants/types'
+
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -267,11 +262,11 @@ export async function getStaticProps(
         ...projectEditorState.style,
         options: {
           ...styles,
-          color: projectEditorState?.style?.options?.color as FIREBASE_FOREGROUND_COLOR_TYPE || null,
+          color: projectEditorState?.style?.options?.color as DB_FOREGROUND_COLOR_TYPE || null,
         },
       },
       background: {
-        ...(docSnap.data().background as FIREBASE_BACKGROUND_TYPE),
+        ...(docSnap.data().background as DB_BACKGROUND_TYPE),
         options: {
           ...docSnap.data().background?.options,
           deeplab: {
@@ -281,7 +276,7 @@ export async function getStaticProps(
             value: new_Redux_EditorState.background?.options?.deeplab?.value || null,
           },
           svgurl: {
-            ...(docSnap.data().background?.options?.svgurl as FIREBASE_SVG_TYPE),
+            ...(docSnap.data().background?.options?.svgurl as DB_SVG_TYPE),
             value: new_Redux_EditorState.background?.options?.svgurl?.value || null,
           },
         },
