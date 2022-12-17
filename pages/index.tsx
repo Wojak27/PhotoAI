@@ -30,13 +30,10 @@ import {
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 export type LandingPageProps = {
-  firstRow: any
-  secondRow: any
-  thirdRow: any
-  fourthRow: any
+  firstRow: GalleryItemType[]
 }
 
-const Creation: NextPage<LandingPageProps> = (props) => {
+export const Creation: NextPage<LandingPageProps> = (props) => {
   return (
     <div className={styles.container}>
       <Head>
@@ -116,7 +113,7 @@ const Header: React.FC<{}> = () => {
 
 
 export const HorizontalScrollGallery: React.FC<{
-  firstRow: any
+  firstRow: GalleryItemType[]
 }> = ({ firstRow }) => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const router = useRouter()
@@ -322,7 +319,7 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export async function getStaticProps(context: GetStaticPropsContext) {
+export const prepareLandingPageData = async ():Promise<DB_ProjectStateType[]>=>{
   createFirebaseApp()
   const firstRow: DocumentReference<DocumentData> = doc(
     getDB(),
@@ -330,8 +327,8 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   )
 
   const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
-  const rows = [firstRowSnap,]
-  const firstRowData: any = []
+  const rows = [firstRowSnap]
+  const firstRowData: any[] = []
   rows.forEach((row: DocumentSnapshot, index: any) => {
     if (row.exists()) {
       row.data().inspirations.forEach((inspiration: any) => {
@@ -339,6 +336,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
         if (data) {
           if (index === 0) {
             firstRowData.push({
+              // @ts-ignore
               src: data.thumbnail,
               price: '59',
               buttonText: 'My button',
@@ -350,6 +348,11 @@ export async function getStaticProps(context: GetStaticPropsContext) {
       })
     }
   })
+  return firstRowData
+}
+
+export async function getStaticProps(context: GetStaticPropsContext) {
+  const firstRowData = await prepareLandingPageData()
 
   return {
     props: {
@@ -365,6 +368,8 @@ export default Creation
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
+import { GalleryItemType } from '../components/artsifai_design/gallery_components';
 
 function Arrow({
   children,

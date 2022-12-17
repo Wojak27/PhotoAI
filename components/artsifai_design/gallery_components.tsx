@@ -48,9 +48,9 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             onClick={() => {
               event("inspiration_clicked", {
                 category: "Engagement",
-                label: "Clicked on inspiration: " + item.data.inspirationName + "with id: " + item.data.inspirationID,
-                inspirationName: item.data.inspirationName,
-                inspirationID: item.data.inspirationID
+                label: "Clicked on inspiration: " + item.data?.inspirationName + "with id: " + item.data.inspirationID,
+                inspirationName: item.data?.inspirationName,
+                inspirationID: item.data?.inspirationID
               });
               inEditorCallback && inEditorCallback(item)
             }
@@ -83,7 +83,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             }}
           >
             <span className={style.itemNameContainer}>
-              {item.data.name || item.data.inspirationName || "No name"}
+              {item.data?.name || item.data?.inspirationName || "No name"}
             </span>
             <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
           </div>

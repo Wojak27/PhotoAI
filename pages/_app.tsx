@@ -83,21 +83,21 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
             <AuthProvider>
               <ModalProvider>
                 <DrawerProvider>
-                  <NextIntlProvider messages={pageProps.messages}>
-                    <NextNProgress />
-                    {Component.auth ? (
-                      <Auth>
-                        <Component {...pageProps} />
-                      </Auth>
-                    ) : (
-                      <PublicPageWrapper>
-                        <ParallaxProvider>
+                  <ParallaxProvider>
+                    <NextIntlProvider messages={pageProps.messages}>
+                      <NextNProgress />
+                      {Component.auth ? (
+                        <Auth>
+                          <Component {...pageProps} />
+                        </Auth>
+                      ) : (
+                        <PublicPageWrapper>
                           <GoogleAnalytics trackPageViews />
                           <Component {...pageProps} />
-                        </ParallaxProvider>
-                      </PublicPageWrapper>
-                    )}
-                  </NextIntlProvider>
+                        </PublicPageWrapper>
+                      )}
+                    </NextIntlProvider>
+                  </ParallaxProvider>
                 </DrawerProvider>
               </ModalProvider>
             </AuthProvider>

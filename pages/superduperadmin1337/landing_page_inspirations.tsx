@@ -33,6 +33,8 @@ import { ArtPlusIcon } from 'components/artsifai_design/artsifai_icons'
 import { ModalHooksType } from '@/types/componentTypes'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import Creation from 'pages'
+import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 
 const { TabPane } = Tabs
 
@@ -160,7 +162,7 @@ function LandingPageInspirations() {
     })
   }
 
-  const [firstCol, setFirstCol] = useState<any[]>([])
+  const [firstCol, setFirstCol] = useState<GalleryItemType[]>([])
 
   const [firstColPublic, setFirstColPublic] = useState<any[]>([])
 
@@ -222,7 +224,7 @@ function LandingPageInspirations() {
                   maxSize={maxImageSize}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
-                    deleteFromList('firstCol',key)
+                    deleteFromList('firstCol', key)
                   }
                   buttonType={'warning'}
                 />,
@@ -234,15 +236,7 @@ function LandingPageInspirations() {
             ...p,
             <AddMoreButton
               onClick={() =>
-                onShowAllInspirationsDrawer(
-                  colIndex === 0
-                    ? 'firstCol'
-                    : colIndex === 1
-                      ? 'secondCol'
-                      : colIndex === 2
-                        ? 'thirdCol'
-                        : 'fourthCol'
-                )
+                onShowAllInspirationsDrawer('firstCol')
               }
             />,
           ])
@@ -269,16 +263,7 @@ function LandingPageInspirations() {
                   maxSize={maxImageSize}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
-                    deleteFromList(
-                      colIndex === 0
-                        ? 'firstCol'
-                        : colIndex === 1
-                          ? 'secondCol'
-                          : colIndex === 2
-                            ? 'thirdCol'
-                            : 'fourthCol',
-                      key
-                    )
+                    deleteFromList('firstCol',key)
                   }
                   buttonType={'warning'}
                 />,
@@ -332,7 +317,12 @@ function LandingPageInspirations() {
             }}
           />
         </TabPane>
-        <TabPane tab="Landing Page Public" key="2">
+        <TabPane tab="Landing Page Preview" key="2">
+          
+            <Creation firstRow={firstCol} />
+          
+        </TabPane>
+        <TabPane tab="Landing Page Public" key="3">
           <PresentationGallery
             firstCol={firstColPublic}
             isPublic={true}
@@ -367,9 +357,10 @@ export const PresentationGallery: React.FC<{
               height: '300px',
               fontSize: '3rem',
             }}
-            className={styles.headerGallery}
+            className={`${styles.headerGallery} flex flex-col`}
           >
             Landing page inspirations{' '}
+            <br />
             <span style={{
               display: 'flex',
               justifyContent: 'center',
@@ -386,7 +377,7 @@ export const PresentationGallery: React.FC<{
               </Button>
             </span>
           </div>}
-        <LandingPageGallery firstCol={firstCol}/>
+        <LandingPageGallery firstCol={firstCol} />
       </div>
     )
   }
@@ -400,7 +391,7 @@ export const LandingPageGallery: React.FC<{
     return (
       <>
         <div className={styles.galleryRow}>
-          <div className={`col-xs-4 col-md-3 ${styles.galleryColumn}`}
+          <div className={`col-xs-4 ${styles.galleryColumn}`}
           >
             {firstCol.map((item: React.ReactNode, index) => item)}
           </div>
