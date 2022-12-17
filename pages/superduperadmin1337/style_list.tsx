@@ -1,6 +1,6 @@
 import Protected from 'components/admin/protected'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
-import { useFirestoreHooks, AuthHooksType } from '@providers/auth_provider'
+import { useFirestoreHooks, AuthType } from '@providers/auth_provider'
 import { useModalHooks } from '@providers/modal_provider'
 import { Button, Modal, Select, Steps } from 'antd'
 import Cropper from 'react-cropper'
@@ -38,15 +38,62 @@ import { toaster } from '@functions/functions'
 import { onGetOriginalImageFromURL } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
 import { DB_StyleObjectType } from '_backend/functions/src/constants/DB_TYPES'
-import { LocalizationReducerType } from '@backend_types'
+import { CurrencyType, LocalizationReducerType } from '@backend_types'
+import { FaTrash } from 'react-icons/fa'
 const { Option } = Select
 
 const { Step } = Steps
 const defaultSrc =
   'https://raw.githubusercontent.com/roadmanfong/react-cropper/master/example/img/child.jpg'
+
+function StyleContainerComponent(props: { style: DB_StyleObjectType, localization: LocalizationReducerType, currency: CurrencyType, onShowEditStyleModal: (e: any) => void }) {
+  return (<div style={{
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    padding: '10px',
+    alignItems: 'center',
+    border: `1px solid ${props.style.currencies ? 'lightgrey' : 'red'}`,
+    width: '100%',
+    height: 'auto',
+    borderRadius: '10%',
+    overflow: 'hidden'
+  }}>
+    <img src={props.style.styleImage} height={200} width={200} style={{
+      borderRadius: '50%',
+      overflow: 'hidden',
+      border: '2px solid black'
+    }} />
+    <div className='flex flex-row p-2 gap-4'>
+      <div>
+        <span><b>STYLE NAME:</b> {props.style.styleName}</span><br/>
+        <span><b>STYLE ID:</b> {props.style.styleID}</span><br />
+        <span><b>
+          Price:{' '}
+        </b>
+          {props.style.currencies && props.style.currencies[props.localization.currency]}
+          {props.currency}
+        </span>
+
+      </div>
+
+      <div style={{
+        display: 'flex',
+        gap: '10px'
+      }}>
+        <ArtButton type="secondary" onClick={() => props.onShowEditStyleModal(props.style)}>
+          <ArtEditIcon size={15} color="white" /> Edit
+        </ArtButton>
+
+      </div>
+    </div>
+  </div>);
+}
+
+
 function style_list() {
   const [styleList, setStyleList] = useState<DB_StyleObjectType[]>([])
-  const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthHooksType =
+  const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
     useFirestoreHooks()
   const [image, setImage] = useState(defaultSrc)
   const [cropData, setCropData] = useState('#')
@@ -116,10 +163,12 @@ function style_list() {
         if (blob.size === 0) {
           setIsLoading(false)
           setIsError('Style does not exist!')
+          setDroppedImage(undefined)
           return
         }
         const styleThumbnail = blob
         setStyledImage(styleThumbnail)
+        setDroppedImage(undefined)
         if (!styleID) {
           setIsError(false)
         }
@@ -128,6 +177,7 @@ function style_list() {
       .catch((err) => {
         setIsError('Style does not exist!')
         setIsLoading(false)
+        setDroppedImage(undefined)
       })
   }
 
@@ -546,7 +596,7 @@ function style_list() {
     cropper,
     styleName,
   ])
-  const firestoreHooks: AuthHooksType = useFirestoreHooks()
+  const firestoreHooks: AuthType = useFirestoreHooks()
   const [items, setItems] = useState<any[]>([])
   const [currentRow, setCurrentRow] = useState<number>(0)
   const editorFirebaseState: any = useAppSelector(
@@ -609,74 +659,21 @@ function style_list() {
   const localization: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
+
   return (
     <Protected>
       <div
         style={{
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
           width: '100%',
         }}
       >
         <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            flexDirection: 'row',
-            gap: '20px',
-            justifyContent: 'center',
-            overflow: 'auto',
-            position: 'relative',
-          }}
+          className='grid grid-cols-4 gap-4 w-full'
         >
           {styleList.length > 0 &&
             styleList.map((style: DB_StyleObjectType) => {
               return (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    padding: '10px',
-                    alignItems: 'center',
-                    border: `5px solid ${style.currencies ? 'lightgrey' : 'red'
-                      }`,
-                    width: 'fit-content',
-                    height: 'auto',
-                    borderRadius: '10%',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <img
-                    src={style.styleImage}
-                    height={200}
-                    width={200}
-                    style={{
-                      borderRadius: '50%',
-                      overflow: 'hidden',
-                      border: '2px solid black',
-                    }}
-                  />
-                  <span>STYLE NAME: {style.styleName}</span>
-                  <span>STYLE ID: {style.styleID}</span>
-                  <span>
-                    Price:{' '}
-                    {style.currencies &&
-                      style.currencies[localization.currency]}
-                    {localization.currency}
-                  </span>
-
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <ArtButton
-                      type="secondary"
-                      onClick={() => onShowEditStyleModal(style)}
-                    >
-                      <ArtEditIcon size={15} color="black" /> Edit
-                    </ArtButton>
-                  </div>
-                </div>
+                <StyleContainerComponent onShowEditStyleModal={onShowEditStyleModal} style={style} currency={localization.currency} localization={localization}></StyleContainerComponent>
               )
             })}
           {styleList.length === 0 && <div>No Styles yet</div>}
@@ -691,53 +688,49 @@ function style_list() {
           />
         </div>
         <div style={{ maxWidth: '400px', minWidth: '350px', height: 'auto' }}>
-          <ListBody
-            callbackClick={(index: number) => {
-              if (currentRow !== index) {
-                setCurrentRow(index)
-              }
-            }}
-            items={items}
-            currentRow={currentRow}
-          />
+
         </div>
       </div>
 
       <Modal
-        visible={!!editingStyleObject}
+        open={!!editingStyleObject}
         onCancel={() => setEditingStyleObject(null)}
         footer={
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
+              justifyContent: 'space-between',
             }}
           >
             <ArtButton
-              type="secondary"
-              onClick={() => {
-                setEditingStyleObject(null)
-              }}
-            >
-              Cancel
-            </ArtButton>
-            <ArtButton
               type="danger"
+              style={{ backgroundColor: "red" }}
               onClick={() => {
                 onDeleteStyle(editingStyleObject!)
               }}
             >
+              <FaTrash size={25} />
               Delete
             </ArtButton>
-            <ArtButton
-              type="primary"
-              onClick={() => {
-                onUpdateStyle(editingStyleObject!)
-              }}
-            >
-              Update
-            </ArtButton>
+            <span>
+              <ArtButton
+                type="link"
+                onClick={() => {
+                  setEditingStyleObject(null)
+                }}
+              >
+                Cancel
+              </ArtButton>
+              <ArtButton
+                type="primary"
+                onClick={() => {
+                  onUpdateStyle(editingStyleObject!)
+                }}
+              >
+                Update
+              </ArtButton>
+            </span>
           </div>
         }
       >
@@ -748,28 +741,122 @@ function style_list() {
             justifyContent: 'center',
             padding: '10px',
             alignItems: 'center',
-            width: 'fit-content',
             height: 'auto',
             borderRadius: '10%',
             overflow: 'hidden',
           }}
         >
-          <img
-            src={editingStyleObject?.styleImage}
-            height={400}
-            width={400}
-            style={{
-              borderRadius: '50%',
-              overflow: 'hidden',
-              border: '2px solid black',
-            }}
-          />
-          <span>STYLE ID: {editingStyleObject?.styleID}</span>
+          {
+            !!droppedImage && !!cropData && isLoading ?
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-evenly',
+                  }}
+                >
+                  <img
+                    src={cropData}
+                    alt="test"
+                    style={{ maxWidth: '400px', maxHeight: '400px' }}
+                  />
+                  {
+                    !!styledImage &&
+                    <img
+                      src={URL.createObjectURL(styledImage)}
+                      alt="test"
+                      style={{ maxWidth: '400px', maxHeight: '400px' }}
+                    />
+                  }
+                </div>
+              </> : ""
+          }
+          {!droppedImage || !!styledImage ?
+            <>
+              <img
+                src={styledImage && URL.createObjectURL(styledImage) || editingStyleObject?.styleImage}
+                height={400}
+                width={400}
+                style={{
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  border: '2px solid black',
+                }}
+              />
+              <span>STYLE ID: {editingStyleObject?.styleID}</span>
+            </> : ""
+          }
           {/* <span>STYLE NAME: {editingStyleObject?.styleName}</span> */}
           <div className="flex-row w-full">
-            <ArtButton type="primary" onClick={() => { }}>
+            {/* <ArtButton type="primary" onClick={() => { }}>
               Upload new image
-            </ArtButton>
+            </ArtButton> */}
+            {!droppedImage && !isLoading ? (
+              <>
+                <h4>Drop the suggested style thumbnail here</h4>
+                <FileUploader
+                  multiple={false}
+                  handleChange={(file: any) => {
+                    setImage(URL.createObjectURL(file))
+                    setDroppedImage(file)
+                    setStyledImage(undefined)
+                  }}
+                  name="file"
+                  types={['JPEG', 'PNG', 'GIF', 'JPG']}
+                />
+              </>
+            ) : !styledImage && (
+              <div>
+                <div style={{ width: '100%' }}>
+
+                  <Cropper
+                    style={{ height: 400, width: '100%' }}
+                    zoomTo={0.5}
+                    aspectRatio={1}
+                    preview=".img-preview"
+                    src={image}
+                    viewMode={1}
+                    minCropBoxHeight={10}
+                    minCropBoxWidth={10}
+                    background={false}
+                    responsive={true}
+                    zoomable={true}
+                    autoCropArea={1}
+                    checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
+                    onInitialized={(instance) => {
+                      setCropper(instance)
+                    }}
+                    guides={true}
+                  />
+                </div>
+                <div>
+                  <div className="box" style={{ width: '50%', float: 'right' }}>
+                    <h4>Preview</h4>
+                    <div
+                      className="img-preview"
+                      style={{ width: '100%', float: 'left', height: '300px' }}
+                    />
+                  </div>
+                  <div
+                    className="box"
+                    style={{ width: '50%', float: 'right', height: '300px' }}
+                  >
+                    <h4>Crop</h4>
+                    <img
+                      style={{ width: '100%', height: 'auto' }}
+                      src={cropData}
+                      alt="cropped"
+                    />
+                  </div>
+                </div>
+                <br style={{ clear: 'both' }} />
+                <button style={{ float: 'right' }} onClick={getCropData}>
+                  Crop Image
+                </button>
+                <ArtButton type="secondary" onClick={() => { handleCreateStyleThumbnail(editingStyleObject?.styleID || "") }}>Process Crop</ArtButton>
+              </div>
+            )}
           </div>
           <div className="flex-row w-full">
             <h5>Style Name:</h5>
@@ -802,13 +889,8 @@ function style_list() {
               onChange={(e: any) => {
                 console.log('Price changed', e.target.value)
                 setEditingStyleObject((p: any) => {
-                  return {
-                    ...p,
-                    currencies: {
-                      ...p.currencies,
-                      [p.selectedCurrency || 'SEK']: parseInt(e.target.value),
-                    },
-                  }
+                  p.currencies[p.selectedCurrency || 'SEK'] = parseInt(e.target.value)
+                  return { ...p }
                 })
               }}
             />
@@ -817,10 +899,8 @@ function style_list() {
               style={{ width: 120 }}
               onChange={(e) => {
                 setEditingStyleObject((p: any) => {
-                  return {
-                    ...p,
-                    selectedCurrency: e,
-                  }
+                  p.selectedCurrency = e
+                  return { ...p }
                 })
               }}
             >
@@ -830,7 +910,7 @@ function style_list() {
           </div>
         </div>
       </Modal>
-    </Protected>
+    </Protected >
   )
 }
 

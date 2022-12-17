@@ -424,7 +424,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
           />
         )
       }
-      <Modal visible={showInspirationModal} title={
+      <Modal open={showInspirationModal} title={
         "Create Inspiration"
       }
         onCancel={

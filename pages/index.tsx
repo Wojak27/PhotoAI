@@ -161,7 +161,7 @@ export const HorizontalScrollGallery: React.FC<{
           }}
         >
           {firstRow.map((item: any, index: number) => (
-            <div style={{ margin: "0 10px" }}>
+            <div style={{ margin: "0 10px" }} key={index}>
               <ARTSIFAI_GalleryItemComponent
                 maxSize={400}
                 item={item}
@@ -182,7 +182,7 @@ export const HorizontalScrollGallery: React.FC<{
           paddingTop: '10vh',
         }}
       >
-        <span className='w-[765px] text-center'>
+        <span className='max-w-[765px] text-center px-4'>
 
           <span>
             <FormattedMessage
@@ -314,7 +314,7 @@ const MissionTexts: FC<{}> = () => {
               description="landing-1"
             />
             &nbsp;
-            <a href="javascript:;" onClick={() => router.push(ROUTER_PATH.ABOUT)}> here</a>
+            <a href="#" onClick={() => router.push(ROUTER_PATH.ABOUT)}> here</a>
           </div>
         </div>
       </div>

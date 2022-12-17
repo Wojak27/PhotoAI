@@ -67,7 +67,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                             Index:
                             &nbsp;
                         </span>
-                        <EditText defaultValue={sectionOrder.toString()} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
+                        <EditText defaultValue={sectionOrder?.toString() ||"0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
                             dispatch({
                                 type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
                                 payload: { sectionId: sectionID, order: parseInt(e.value) }

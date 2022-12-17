@@ -22,7 +22,7 @@ import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { createInspirationProjectID } from '../util/editor_util';
 import { DatabaseHandler } from '../misc/firebase_db';
-import { DocumentData } from 'firebase-admin/firestore';
+import { DocumentData, Query } from 'firebase-admin/firestore';
 import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../constants/DB_TYPES';
 
 /**
@@ -375,7 +375,7 @@ export const EDITOR_FUNCTION_UpdateFinalInspiration = (
   return promise
 }
 
-export async function GENERAL_FUNCTION_DeleteCollection(db: any, collectionPath: any, batchSize: any) {
+export async function GENERAL_FUNCTION_DeleteCollection(db: Firestore, collectionPath: string, batchSize: number) {
   const collectionRef = db.collection(collectionPath)
   const query = collectionRef.orderBy('__name__').limit(batchSize)
 
@@ -384,7 +384,7 @@ export async function GENERAL_FUNCTION_DeleteCollection(db: any, collectionPath:
   })
 }
 
-export async function GENERAL_FUNCTION_DeleteQueryBatch(db: any, query: any, resolve: any) {
+export async function GENERAL_FUNCTION_DeleteQueryBatch(db: Firestore, query: Query<DocumentData>, resolve: any) {
   const snapshot = await query.get()
 
   const batchSize = snapshot.size
@@ -403,7 +403,7 @@ export async function GENERAL_FUNCTION_DeleteQueryBatch(db: any, query: any, res
 
   // Recurse on the next process tick, to avoid
   // exploding the stack.
-  query.nextTick(() => {
+  process.nextTick(() => {
     GENERAL_FUNCTION_DeleteQueryBatch(db, query, resolve)
   })
 }
@@ -415,7 +415,19 @@ export const GALLERY_FUNCTION_UpdateGallery = async (data: any, db: Firestore, p
     await GENERAL_FUNCTION_DeleteCollection(db, url, 100)
     Object.keys(data).forEach(async (key: string) => {
       await db.collection(url).doc(key).delete()
-      await db.collection(url).doc(key).set(data[key])
+      if(data[key]?.inspirations[0]?.inspirationID){
+        // The data is comming from the version 1 of the page
+        const inspirations:any[] = data[key].inspirations
+        const newInspirations:string[] =[]
+        for(let i = 0; i < inspirations.length; i++){
+          const inspirationID = inspirations[i].inspirationID
+          newInspirations.push(inspirationID)
+        }
+        data[key].inspirations = newInspirations
+        await db.collection(url).doc(key).set(data[key])
+      }else{
+        await db.collection(url).doc(key).set(data[key])
+      }
     })
     resolve('Gallery template updated')
   })

@@ -83,7 +83,7 @@ function DrawerProvider({
         title={drawerTitle}
         width={drawerSize}
         onClose={onHideDrawer}
-        visible={showDrawer}
+        open={showDrawer}
         maskStyle={{
           backgroundColor: 'rgba(0,0,0,0.15)',
           

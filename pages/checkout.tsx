@@ -178,7 +178,7 @@ const Cart: NextPage = () => {
               })}
           </Div>
           <Modal
-            visible={showModal}
+            open={showModal}
             aria-labelledby="contained-modal-title-vcenter"
             title={'Delete item'}
             onCancel={handleCancel}

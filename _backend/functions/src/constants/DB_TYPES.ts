@@ -334,4 +334,14 @@ export type DB_ADJUSTMENTS_TYPE = {
 // We keep the original order from 
 export type DB_Order_Type = KLARNA_ORDER_OBJECT_TYPE & {
   gelattoOrderResponse : GELATTO_ORDER_RESPONSE_TYPE | null
-} 
+}
+
+export type DB_Gallery_Subsection = {
+  id:string
+  converImage:string | null
+  hoverImage:string | null
+  name:string
+  nameID?:string // Identifier for translations
+  order:number
+  inspirations:string[]
+}

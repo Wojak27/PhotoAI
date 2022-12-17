@@ -70,7 +70,7 @@ export const AddToCartModal: FC<{
 
   return (
     <Modal
-      visible={showAddToCartModal}
+      open={showAddToCartModal}
       closable={false}
       centered
       onCancel={() => {
@@ -261,7 +261,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
 
   return (
     <Modal
-      visible={showEmailReminderModal}
+      open={showEmailReminderModal}
       closable={false}
       onCancel={() => {
         dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
@@ -378,7 +378,7 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
 
   return (
     <Modal
-      visible={showShareModal}
+      open={showShareModal}
       closable={false}
       onCancel={() => {
         dispatch({ type: ACTIONS_EDITOR.SHOW_SHARE_MODAL, payload: false })

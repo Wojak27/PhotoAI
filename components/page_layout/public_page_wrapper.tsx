@@ -7,17 +7,14 @@ import Navbar from './foot_head/navbar'
 import Footer from './foot_head/footer'
 import { API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import {  LocalizationType } from '@backend_types'
-import { API_Editor_GetInspirationProjectFromID, API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
+import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
   const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
-  const inspirationArray = useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const cartState = useAppSelector(state=>state.cart)
   const dispatch = useAppDispatch()

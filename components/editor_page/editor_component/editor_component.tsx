@@ -141,58 +141,6 @@ const EditorComponent: React.FC<EditorProps> = ({
             gap: '10px',
           }}
         >
-          {/* <div
-            style={{
-              display: 'flex',
-              gap: '10px',
-            }}
-          >
-            <Tag
-              color="magenta"
-              style={{
-                fontSize: '20px',
-                padding: '7px',
-              }}
-            >
-              Magenta
-            </Tag>
-            <Tag
-              color="yellow"
-              style={{
-                fontSize: '20px',
-                padding: '7px',
-              }}
-            >
-              Yellow
-            </Tag>
-            <Tag
-              color="green"
-              style={{
-                fontSize: '20px',
-                padding: '7px',
-              }}
-            >
-              Green
-            </Tag>
-            <Tag
-              color="blue"
-              style={{
-                fontSize: '20px',
-                padding: '7px',
-              }}
-            >
-              Blue
-            </Tag>
-            <Tag
-              color="red"
-              style={{
-                fontSize: '20px',
-                padding: '7px',
-              }}
-            >
-              Red
-            </Tag>
-          </div> */}
           {searchImages.map((e: {bgUrl:string}) => {
             return (
               <div
@@ -404,7 +352,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         }
       </div>
 
-      <Modal visible={showDeleteModal}
+      <Modal open={showDeleteModal}
         title={
           'Delete Project'
         }

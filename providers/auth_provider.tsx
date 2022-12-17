@@ -35,26 +35,16 @@ export type AuthPropsType = {
   required?: boolean
 }
 
-export type AuthHooksType = {
-  useAuth: any
-  useSession: any
-  useFirestore: any
-  getFirebaseToken: any
-  signIn: any
-  signOut: any
-  getDocumentFromFirebase: any
-  getCollectionFromFirebase: any
-}
 
-type AuthType = {
+export type AuthType = {
   useAuth: () => Auth
   useFirestore: () => Firestore
   useSession: () => User | null | undefined
   getFirebaseToken: () => Promise<string> | null
   signIn: () => Promise<void>
   signOut: () => Promise<void>
-  getDocumentFromFirebase: (path: string, options: any) => Promise<any>
-  getCollectionFromFirebase: (path: string, options: any) => Promise<any>
+  getDocumentFromFirebase: (path: string, options?: any) => Promise<any>
+  getCollectionFromFirebase: (path: string, options?: any) => Promise<any>
 }
 
 const AuthContext = createContext({} as AuthType)
@@ -154,9 +144,13 @@ const AuthProvider = ({ children }: { children: any }) => {
     path: string,
     options: any = {},
   ): Promise<any> => {
+    console.log("get Document ",path)
     createFirebaseApp()
     const db = getDB()
     const document = await getDoc(doc(db, path))
+    if(!document.exists()){
+      console.log("Document: ",path, " does not exist")
+    }
     return document.data()
   }
 
@@ -262,12 +256,12 @@ export const useSession = () => {
 }
 
 
-export const useFirestoreHooks = (): AuthHooksType => {
+export const useFirestoreHooks = (): AuthType => {
   const context = useContext(AuthContext)
   if (context === undefined) {
     throw new Error('signIn must be used within a AuthProvider')
   }
-  return { ...context }
+  return context
 }
 
 export default AuthProvider

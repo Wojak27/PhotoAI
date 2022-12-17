@@ -47,7 +47,7 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       route: ADMIN_PATHS.STYLE_LIST,
     },
     {
-      name: 'Landing page inspirations',
+      name: 'Landing page',
       route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
     }, {
       name: 'Emails',
@@ -106,7 +106,7 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
         <Drawer
           placement="left"
           onClose={onClose}
-          visible={visible}
+          open={visible}
           closable={false}
         >
           <div

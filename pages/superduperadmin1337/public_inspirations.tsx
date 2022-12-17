@@ -6,10 +6,13 @@ import style from "@styles/Gallery.module.scss"
 import { v4 as uuidv4 } from 'uuid';
 import { Tabs } from 'antd';
 import { useEffect } from 'react'
-import { AuthHooksType, useFirestoreHooks } from '@providers/auth_provider'
+import { AuthType, useFirestoreHooks } from '@providers/auth_provider'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import { DB_Gallery_Subsection, DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
+import { Gallery_SubsectionComponent } from '../../_backend/functions/src/constants/types';
+import { getGalleryPageData } from '@functions/gallery'
 
 const { TabPane } = Tabs
 
@@ -21,28 +24,20 @@ export default function PublicInspirationsPage_ADMIN() {
     state => state.inspirations.finalGallery
   )
   const dispatch = useAppDispatch()
-  const firebase: AuthHooksType = useFirestoreHooks()
 
   useEffect(() => {
-    const getDataFromFirebase = async () => {
-      const data = await firebase.getCollectionFromFirebase(
-        `${FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT}`,
-        true
-      )
-      const dataFinal = await firebase.getCollectionFromFirebase(
-        `${FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION}`,
-        true
-      )
+    const getGalleryData = async () => {
+      
       dispatch({
         type: ACTIONS_INSPIRATIONS.SET_DRAFT_GALLERY,
-        payload: { gallery: data },
+        payload: { gallery: await getGalleryPageData(FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT) },
       })
       dispatch({
         type: ACTIONS_INSPIRATIONS.SET_GALLERY,
-        payload: { gallery: dataFinal },
+        payload: { gallery: await getGalleryPageData(FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION) },
       })
     }
-    getDataFromFirebase()
+    getGalleryData()
   }, [])
 
   return (

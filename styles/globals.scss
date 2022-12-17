@@ -633,14 +633,23 @@ input {
   0% {
     opacity: 1;
   }
+  17%{
+    opacity: 0;
+  }
   33% {
-    opacity: 1;
+    opacity: 0;
+  }
+  50%{
+    opacity: 0;
   }
   66% {
     opacity: 0;
   }
+  83%{
+    opacity: 1;
+  }
   99%{
-    opacity: 0;
+    opacity: 1;
 
   }
 }
@@ -648,11 +657,20 @@ input {
   0% {
     opacity: 0;
   }
+  17%{
+    opacity: 0;
+  }
   33% {
+    opacity: 0;
+  }
+  50%{
     opacity: 1;
   }
   66% {
     opacity: 1;
+  }
+  83%{
+    opacity: 0;
   }
   99%{
     opacity: 0;
@@ -663,14 +681,23 @@ input {
   0% {
     opacity: 0;
   }
+  17%{
+    opacity: 1;
+  }
   33% {
+    opacity: 1;
+  }
+  50%{
     opacity: 0;
   }
   66% {
-    opacity: 1;
+    opacity: 0;
+  }
+  83%{
+    opacity: 0;
   }
   99%{
-    opacity: 1;
+    opacity: 0;
 
   }
 }
@@ -685,15 +712,18 @@ input {
 }
 
 .paralax-child:nth-child(3) {
-  animation: FadeIn1 4s linear;
+  animation: FadeIn1 9s linear;
+  animation-iteration-count: infinite;
 }
 
 .paralax-child:nth-child(1) {
-  animation: FadeIn2 4s linear;
+  animation: FadeIn2 9s linear;
+  animation-iteration-count: infinite;
 }
 
 .paralax-child:nth-child(2) {
-  animation: FadeIn3 4s linear;
+  animation: FadeIn3 9s linear;
+  animation-iteration-count: infinite;
 }
 
 @import '../node_modules/bootstrap/scss/bootstrap';

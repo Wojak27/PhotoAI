@@ -66,7 +66,7 @@ export default function Navbar() {
     onClose()
   }
 
-  const [words, setWords] = useState([<><FormattedMessage
+  const words = [<><FormattedMessage
     defaultMessage="Truly personalized art"
     description="scroll text "
   /> <ArtMagicIcon /></>, <>
@@ -76,7 +76,7 @@ export default function Navbar() {
     /> <FiTruck /></>, <><FormattedMessage
       defaultMessage="Allways free delivery 🥳🎉"
       description="scroll text "
-    /></>]);
+    /></>];
 
   type LangCurrDialogType = {
     show: boolean
@@ -129,8 +129,8 @@ export default function Navbar() {
           <span className='scroller'>
             <span>
               {
-                words.map((word) => {
-                  return <span>{word}</span>
+                words.map((word,index) => {
+                  return <span key={index}>{word}</span>
                 })
               }
             </span>
@@ -244,7 +244,7 @@ export default function Navbar() {
       <Drawer
         placement="left"
         onClose={onClose}
-        visible={visible}
+        open={visible}
         closable={false}
         width={200}
       >

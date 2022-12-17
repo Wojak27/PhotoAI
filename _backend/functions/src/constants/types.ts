@@ -1,4 +1,4 @@
-import { DB_CartItemType, DB_StyleObjectType } from "./DB_TYPES"
+import { DB_CartItemType, DB_StyleObjectType, DB_ProjectStateType } from './DB_TYPES';
 
 export type ErrorType = {
   error: string
@@ -533,3 +533,12 @@ interface ShippingAddress {
   registrationState?: any;
 }
 
+export type Gallery_SubsectionComponent = {
+  id:string
+  converImage:string | null
+  hoverImage:string | null
+  name:string
+  nameID?:string // Identifier for translations
+  order:number
+  inspirations:DB_ProjectStateType[]
+}
