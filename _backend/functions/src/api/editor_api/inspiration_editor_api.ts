@@ -461,6 +461,7 @@ export const API_Editor_CloneFinalInspiration = async (
     ...projectState,
     last_modified: Date.now(),
     inspirationID: newProjectID,
+    inspirationHoverImage:undefined,
     params: {
       shouldCompute: false,
     },

@@ -1,10 +1,16 @@
-import { FC, useRef, useState } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
-import { CSSProperties } from 'react'
+import { CSSProperties, FC, useRef, useState } from 'react'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
 import styles from '@styles/Home.module.scss'
 import { event } from "nextjs-google-analytics";
+import React from 'react'
+import Div from 'components/layout'
+import useMediaQuery from '@hooks/mediaquery'
+import { PriceType } from '@backend_types'
+import Skeleton from 'react-loading-skeleton'
+import { useEffect } from 'react';
+import { useRouter } from 'next/router';
 
 export type GalleryItemType = {
   src: string, buttonText: string,
@@ -17,6 +23,7 @@ export type GalleryItemType = {
     name: string,
     inspirationName?: string,
     price: PriceType
+    inspirationHoverImage?: string
   },
 }
 
@@ -27,6 +34,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   inEditorCallback?: Function
   buttonType?: ButtonType
   dataTestid?: string
+  showHoverImage?: boolean
 }> = ({
   item,
   maxSize,
@@ -34,16 +42,23 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   inEditorCallback,
   buttonType,
   dataTestid,
+  showHoverImage = false
 }) => {
 
     const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
+    const [isHover, setIsHover] = useState<boolean>(false)
+    useEffect(() => {
+      console.log("isHover", isHover)
+    }, [isHover])
+
+    const router = useRouter()
 
     return (
       <div className='grid place-items-center w-full px-4'>
-        <div className={style.galleryItemContainer}>
+        <div className={style.galleryItemContainer} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)}>
           <div
-            className={style.imageContainer}
-            data-text={inEditorText ? inEditorText : 'Make your own'}
+            className={`${style.imageContainer} ${showHoverImage && !router.asPath.includes("superduperadmin1337") ? "" : style.hoverActive}`}
+            data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
             data-testid={dataTestid}
             onClick={() => {
               event("inspiration_clicked", {
@@ -60,18 +75,26 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               !hasImageLoaded &&
               <Skeleton width={170} height={Math.min(200, maxSize || 200) + "px"} />
             }
-            <img
-              src={item.src}
-              onLoad={() => setHasImageLoaded(true)}
-              style={{
-                objectFit: 'contain',
-                width: 'auto',
-                maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-                maxWidth: `auto`,
-              }}
-              placeholder={'https://via.placeholder.com/350x150'}
-              loading="lazy"
-            />
+            <div className='relative flex flex-row justify-center items-center' >
+              {
+                showHoverImage && !!item.data.inspirationHoverImage &&
+                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center  opacity-0 ${isHover ? "opacity-100" : ""} transition-opacity duration-500`}>
+                  <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height:"100%", width:"100%" }} />
+                </div>
+              }
+              <img
+                src={item.src}
+                onLoad={() => setHasImageLoaded(true)}
+                style={{
+                  objectFit: 'contain',
+                  width: 'auto',
+                  maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                  maxWidth: `auto`,
+                }}
+                placeholder={'https://via.placeholder.com/350x150'}
+                loading="lazy"
+              />
+            </div>
 
           </div>
           <div
@@ -92,11 +115,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
     )
   }
 
-import React from 'react'
-import Div from 'components/layout'
-import useMediaQuery from '@hooks/mediaquery'
-import { PriceType } from '@backend_types'
-import Skeleton from 'react-loading-skeleton'
+
 
 const artNames = [
   'Elated Anger',

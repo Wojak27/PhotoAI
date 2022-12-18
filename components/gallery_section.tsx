@@ -12,6 +12,7 @@ import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem, GalleryItemType } from './artsifai_design/gallery_components'
 import useMediaQuery from '@hooks/mediaquery'
+import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
@@ -168,7 +169,7 @@ export const PresentationGallery: React.FC<{
         setRow([])
         const getInspirations = async () => {
 
-            galleryRedux?.forEach((doc: any) => {
+            galleryRedux?.forEach((doc: DB_ProjectStateType) => {
                 // doc.data() is never undefined for query doc snapshots
                 setRow((p: any) => [
                     ...p,
@@ -176,7 +177,7 @@ export const PresentationGallery: React.FC<{
                         src: doc.thumbnail,
                         price: ' ',
                         buttonText: 'Mybutton',
-                        data: { ...doc, inspirationID: doc.id },
+                        data: { ...doc, inspirationID: doc.inspirationID, inspirationHoverImage:doc.inspirationHoverImage ||undefined },
                     },
                 ])
             })
@@ -250,6 +251,7 @@ export const PresentationGallery: React.FC<{
                         maxSize={maxSize}
                         inEditorText={!isPublic ? inEditorText : "Make own"}
                         inEditorCallback={inEditorCallback}
+                        showHoverImage={!!item.data.inspirationHoverImage || undefined}
                     />
                 ))}
                 {
