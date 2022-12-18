@@ -103,6 +103,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               flexDirection: 'column',
               alignItems: 'start',
               width: '100%',
+              cursor:"pointer"
             }}
           >
             <span className={style.itemNameContainer}>
