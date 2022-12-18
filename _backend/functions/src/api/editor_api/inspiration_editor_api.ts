@@ -22,6 +22,7 @@ import { ErrorType } from '../../constants/types'
 import { createInspirationProjectID } from '../../util/editor_util'
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
 import { DB_Background_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
+import { doesInspirationExistWithID } from '../../helper_functions/cart_api_helper';
 
 /**
  * This function shall return a state of the project that has been
@@ -489,4 +490,65 @@ export const API_Editor_CloneFinalInspiration = async (
       })
   }
   return res.status(500).send({ error: 'Could not clone inspiration' })
+}
+export const API_ADMIN_Upload_Inspiration_HoverImage = async (
+  req: Request,
+  res: Response
+): Promise<any> => {
+  const inspirationID = req.params.projectID
+  console.log('Upload inspiration Hover image')
+  const inspirationExists = doesInspirationExistWithID(inspirationID)
+  if(!inspirationExists) {
+    return res
+        .status(404)
+        .send('Inspiration does not exist')
+  }
+  const form = new formidable.IncomingForm()
+  return form.parse(req, async (err: any, fields: any, files: any) => {
+    if (err) {
+      return res
+        .status(500)
+        .send('Something went wrong while parsing request' + err)
+    }
+    const file = files.image
+
+    if (!file) {
+      return res.status(500).send({ error: 'File not provided' })
+    }
+    const db = admin.firestore()
+    const filename = inspirationID
+    const full_filename = filename + '.png' 
+    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+    let destination = FIREBASE_STORAGE.ADMIN_INSPIRATIONS
+    destination += '/'
+
+    const options = {
+      destination: destination + inspirationID+'/'+full_filename,
+      public: true,
+    }
+    console.log('Uploading file to bucket')
+    const outputPath = file.path
+    //upload image
+    try {
+      let up = await bucket.upload(outputPath, options)
+      await bucket.file(options.destination).setMetadata({
+        temporaryHold: false,
+      })
+      // const svgObject:DB_Background_Type = {
+      //     fileLink: up[0].metadata.mediaLink,
+      //     filePath: up[0].metadata.name,
+      //     isPublic: false,
+      //     fileName: filename
+      // }
+      const inspirationObject:DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, db) as any
+      inspirationObject.inspirationHoverImage = up[0].metadata.mediaLink
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, {...inspirationObject}, db)
+      return res.status(200).send({message:"Hover image uploaded"})
+    } catch (error: any) {
+      return res.status(500).send(error)
+    }
+    
+
+    return res.status(200).send("OK!")
+  })
 }

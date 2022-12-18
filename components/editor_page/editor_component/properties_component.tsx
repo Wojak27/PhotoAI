@@ -1,4 +1,6 @@
 import { useState, FC, useEffect } from 'react'
+import Cropper from 'react-cropper'
+import 'cropperjs/dist/cropper.css'
 
 
 // Local imports
@@ -51,10 +53,13 @@ import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { addInspirationProject_ToLocalArray, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
+import { addInspirationProject_ToLocalArray, onGetOriginalImageFromURL, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { FormattedMessage } from 'react-intl'
+import { FileUploader } from 'react-drag-drop-files'
+import axios_ from '@functions/axios'
+import { ADMIN_BACKEND_PATHS } from '../../../constants/routes';
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -256,6 +261,8 @@ const AdaptivePropertiesComponent: React.FC<{
 }
 
 const FinalInspirationProperties: FC<{ onCloneClicked: () => void, inspirationSettings: DB_ProjectStateType }> = ({ onCloneClicked, inspirationSettings }) => {
+
+  const [showModal, setShowModal] = useState<boolean>(false)
   return (
     <div style={{
       width: "500px",
@@ -291,14 +298,146 @@ const FinalInspirationProperties: FC<{ onCloneClicked: () => void, inspirationSe
         This is a final inspiration which means it cannot be edited, however you can clone it and start a new project
       </span>
       <br />
+      <div className='flex justify-center w-full py-2'>
+        {
+          inspirationSettings.inspirationHoverImage && inspirationSettings.inspirationHoverImage.includes(inspirationSettings.inspirationID!) ?
+            <img height={200} width={200} src={inspirationSettings.inspirationHoverImage} />
+            : <b>
+              <u>
+                !!! There is no hover thumbnail for this inspiration !!!
+              </u>
+            </b>
+        }
+      </div>
       <Button
         onClick={onCloneClicked}
       >
         CREATE NEW PROJECT
       </Button>
+      <Button type='link' onClick={() => { setShowModal(true) }}>
+        {
+          inspirationSettings.inspirationHoverImage && inspirationSettings.inspirationHoverImage.includes(inspirationSettings.inspirationID!) ?
+            "Change hover thumbnail"
+            :
+            "Add hover thumbnail"
+        }
+      </Button>
+      <NewHoverThumbModalComponent inspirationID={inspirationSettings.inspirationID!} onCancel={() => { setShowModal(false) }} onSubmit={() => { setShowModal(false) }} show={showModal} />
     </div>
   )
 }
+
+
+export function NewHoverThumbModalComponent({ inspirationID,onCancel, onSubmit, show }: { inspirationID:string, onCancel: () => void, onSubmit: () => void, show: boolean }) {
+  const [image, setImage] = useState<any>(null)
+  const [croppedImage, setCroppedImage] = useState<any>(null)
+  const [cropData, setCropData] = useState('#')
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const getCropData = () => {
+    if (typeof croppedImage !== 'undefined') {
+      setCropData(croppedImage.getCroppedCanvas().toDataURL())
+    }
+  }
+
+
+  const onAddClicked = async () => {
+    setIsLoading(true)
+    const thumbnailImage = await onGetOriginalImageFromURL(cropData)
+    const formData = new FormData()
+    formData.append('image', thumbnailImage, thumbnailImage.name)
+    try {
+      await axios_.post(ADMIN_BACKEND_PATHS.UPLOAD_INSPIRATION_HOVER_IMAGE+ "/"+inspirationID, formData)
+      toaster.success("Hover image uploaded")
+    } catch (e) {
+      toaster.error("Something went wrong uploading hover image")
+    }
+    setIsLoading(false)
+    onSubmit()
+  }
+  return (
+    <>
+      <Modal centered open={show} title="New hover thumbnail" footer={
+        <span>
+          {
+            !isLoading &&
+            <>
+              <Button type="link" onClick={onCancel}>
+                Cancel
+              </Button>
+              {
+                cropData !== "#" &&
+                <Button onClick={onAddClicked} >
+                  Add Hover Thumbnail
+                </Button>
+              }
+            </>
+          }
+        </span>
+      } >
+        {
+          !image ?
+            "Uplad the new hover image for this inspiration"
+            :
+            <div className='flex flex-col w-full'>
+
+              <Cropper
+                style={{ height: 400, width: '100%' }}
+                zoomTo={0.5}
+                aspectRatio={1}
+                preview=".img-preview"
+                src={image}
+                viewMode={1}
+                minCropBoxHeight={10}
+                minCropBoxWidth={10}
+                background={false}
+                responsive={true}
+                zoomable={true}
+                autoCropArea={1}
+                checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
+                onInitialized={(instance) => {
+                  setCroppedImage(instance)
+                }}
+                guides={true}
+              />
+              <div>
+                <div className="box" style={{ width: '50%', float: 'right' }}>
+                  <h4>Preview</h4>
+                  <div
+                    className="img-preview"
+                    style={{ width: '100%', float: 'left', height: '300px' }}
+                  />
+                </div>
+                <div
+                  className="box"
+                  style={{ width: '50%', float: 'right', height: '300px' }}
+                >
+                  <h4>Crop</h4>
+                  <img
+                    style={{ width: '100%', height: 'auto' }}
+                    src={cropData}
+                    alt="cropped"
+                  />
+                </div>
+              </div>
+              <br style={{ clear: 'both' }} />
+              <button style={{ float: 'right', border: "1px solid black", marginBottom: "10px" }} onClick={getCropData}>
+                Crop Image
+              </button>
+            </div>
+        }
+        <FileUploader
+          multiple={false}
+          handleChange={(file: any) => {
+            setImage(URL.createObjectURL(file))
+          }}
+          name="file"
+          types={['JPEG', 'PNG', 'GIF', 'JPG']}
+        />
+      </Modal>
+    </>
+  )
+}
+
 
 const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useAppDispatch()

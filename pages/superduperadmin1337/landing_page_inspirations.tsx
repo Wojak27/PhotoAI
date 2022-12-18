@@ -35,6 +35,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import Creation from 'pages'
 import { GalleryItemType } from '@components/artsifai_design/gallery_components'
+import { DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 const { TabPane } = Tabs
 
@@ -319,7 +320,23 @@ function LandingPageInspirations() {
         </TabPane>
         <TabPane tab="Landing Page Preview" key="2">
           
-            <Creation firstRow={firstCol} />
+            <Creation firstRow={dataFirst.map((value:DB_ProjectStateType):GalleryItemType=>{
+              let currItem:GalleryItemType = {
+                src: value.inspirationThumbnail as string,
+                buttonText: "Make own",
+                data: {
+                  inspirationID: value.inspirationID as string,
+                  projectID: undefined,
+                  title: value.inspirationName,
+                  description: undefined,
+                  id: value.inspirationID as string,
+                  name: value.inspirationName,
+                  inspirationName: value.inspirationName,
+                  price: value.price!
+                }
+              }
+              return currItem
+            })} />
           
         </TabPane>
         <TabPane tab="Landing Page Public" key="3">

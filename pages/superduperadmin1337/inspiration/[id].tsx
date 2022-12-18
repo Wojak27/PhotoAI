@@ -76,6 +76,7 @@ export async function getServerSideProps(
     }
   } else {
     if (!(id as string).includes(EDITOR_MODES.INSPIRATION_CREATOR)) {
+      console.log("Mode not found for id: ", id)
       return {
         notFound: true,
       }
@@ -83,7 +84,7 @@ export async function getServerSideProps(
 
     docRef = doc(
       getDB(),
-      FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
+      FIRESTORE_COLLECTION.TEMPLATES.DEFAULT_EDITOR_SETTINGS.SETTINGS,
       EDITOR_MODES.EDITOR
     )
   }
@@ -107,6 +108,7 @@ export async function getServerSideProps(
   styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
+    console.log("No styles ref found, return 404")
     return {
       notFound: true,
     }
@@ -140,23 +142,23 @@ export async function getServerSideProps(
   }
 
   // If everything is fine get the locales
-  const messages = await getDoc(
-    doc(getDB(), 'locales', locale ? (locale as string) : 'en')
-  )
-  if (!messages.exists()) {
-    return {
-      notFound: true,
-    }
-  }
+  // const messages = await getDoc(
+  //   doc(getDB(), 'locales', locale ? (locale as string) : 'en')
+  // )
+  // if (!messages.exists()) {
+  //   return {
+  //     notFound: true,
+  //   }
+  // }
 
-  const loc = messages.data()
+  // const loc = messages.data()
 
   return {
     props: {
       backgroundEditorTemplate: firebaseEditorSettings || null,
       projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
-      translations: loc,
+      // translations: loc,
     }, // will be passed to the page component as props
   }
 }

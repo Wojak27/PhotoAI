@@ -108,7 +108,7 @@ export type EditorProps = {
   backgroundEditorTemplate: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
-  translations: any
+  translations?: any
 }
 
 export type PropertiesCallbacksType = {

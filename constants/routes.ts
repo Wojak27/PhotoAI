@@ -72,4 +72,5 @@ export const ADMIN_BACKEND_PATHS = {
   RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles',
   UPLOAD_SVG_BACKGROUND: ADMIN_BASE_PATH + '/upload_svg_file',
   TOGGLE_PUBLIC_BACKGROUND: ADMIN_BASE_PATH + '/public_toggle_background',
+  UPLOAD_INSPIRATION_HOVER_IMAGE: ADMIN_BASE_PATH + '/upload_inspiration_hover_image'
 }
