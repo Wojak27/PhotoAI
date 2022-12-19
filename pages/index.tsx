@@ -72,10 +72,16 @@ const Header: React.FC<{}> = () => {
   return (
     <div style={{ height: isDesktop ? "100vh" : "70vh", width: "100%", overflow: "hidden" }}>
       {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", position:"relative"}}>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/Living_Room.png"})` }}></div>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/Living_Room2.jpg"})` }}></div>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center", backgroundImage: `url(${"/landing_mobile.jpg"})` }}></div>
+      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", position: "relative" }}>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
+          <Image src={"/Living_Room.png"} layout="fill" objectFit='cover' />
+        </div>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
+          <Image src={"/landing_mobile.jpg"} layout="fill" objectFit='cover' />
+        </div>
+        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
+          <Image src={"/Living_Room2.jpg"} layout="fill" objectFit='cover' />
+        </div>
       </div>
       <div style={{
         background: "white",
@@ -242,7 +248,10 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundImage: `url(/pick9.jpg)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+      <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+        <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
+          <Image src={'/pick9.jpg'} layout={"fill"} objectFit="cover" />
+        </div>
         <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
           <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
             <span style={{ fontSize: "20px" }}>
@@ -319,7 +328,7 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export const prepareLandingPageData = async ():Promise<DB_ProjectStateType[]>=>{
+export const prepareLandingPageData = async (): Promise<DB_ProjectStateType[]> => {
   createFirebaseApp()
   const firstRow: DocumentReference<DocumentData> = doc(
     getDB(),
@@ -370,6 +379,7 @@ import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
 import { GalleryItemType } from '../components/artsifai_design/gallery_components';
+import Image from 'next/image';
 
 function Arrow({
   children,

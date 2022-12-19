@@ -1,23 +1,24 @@
 import { motion, useInView } from 'framer-motion';
 import CSS from 'csstype';
 import React, { useRef, useState } from 'react'
+import Image from 'next/image';
 
 export default function ParalaxCard({
-    imagePath, overlayingImagePath, transitionDuration, reversed}:{
-    imagePath:string, overlayingImagePath:string, transitionDuration?:number, reversed?:boolean 
-    // transitionAnimation?:CSS.PropertyValue<Animation>
-}) {
+    imagePath, overlayingImagePath, transitionDuration, reversed }: {
+        imagePath: string, overlayingImagePath: string, transitionDuration?: number, reversed?: boolean
+        // transitionAnimation?:CSS.PropertyValue<Animation>
+    }) {
     const ref = useRef(null)
     const inView = useInView(ref, {
-        once:false,
+        once: false,
         margin: "0px 50% 0px 0px"
     });
 
     const [mouseOver, setMouseOver] = useState<boolean>(false)
     return (
         <motion.div className='flex flex-column justify-content-end relative  h-[500px]'
-            onMouseOver={(e)=>setMouseOver(true)}
-            onMouseOut={(e)=>setMouseOver(false)}
+            onMouseOver={(e) => setMouseOver(true)}
+            onMouseOut={(e) => setMouseOver(false)}
             ref={ref}
             style={{
                 backgroundImage: `url(${imagePath})`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover"
@@ -43,8 +44,11 @@ export default function ParalaxCard({
                         top: 0,
                         bottom: 0,
                         height: "500px",
-                        backgroundImage: `url(${overlayingImagePath})`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
-                    }} />
+                        width:"100%",
+                        backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
+                    }} >
+                    <Image src={overlayingImagePath} layout="fill" objectFit='cover' />
+                </div>
             </motion.div>
         </motion.div>
     )
