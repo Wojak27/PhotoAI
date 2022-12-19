@@ -242,7 +242,7 @@ export const PresentationGallery: React.FC<{
 
             <ARTSIFAI_HoverGalleryItem src='/landing_mobile.jpg' hoverSrc='/Living_Room.png' className='max-h-96 object-cover w-full' isPublic={isPublic} />
             <div
-                className='grid lg:grid-cols-6 gap md:grid-cols-4 grid-cols-2 my-12'
+                className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
             >
                 {row.map((item: GalleryItemType, index) => (
                     <ARTSIFAI_GalleryItemComponent

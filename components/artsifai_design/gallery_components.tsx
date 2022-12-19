@@ -56,54 +56,63 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
     return (
       <div className='grid place-items-center w-full px-4'>
         <div className={style.galleryItemContainer} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)}>
-          <div
-            className={`${style.imageContainer} ${showHoverImage && !router.asPath.includes("superduperadmin1337") ? "" : style.hoverActive}`}
-            data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
-            data-testid={dataTestid}
-            onClick={() => {
-              event("inspiration_clicked", {
-                category: "Engagement",
-                label: "Clicked on inspiration: " + item.data?.inspirationName + "with id: " + item.data.inspirationID,
-                inspirationName: item.data?.inspirationName,
-                inspirationID: item.data?.inspirationID
-              });
-              inEditorCallback && inEditorCallback(item)
-            }
-            }
-          >
-            {
-              !hasImageLoaded &&
-              <Skeleton width={170} height={Math.min(200, maxSize || 200) + "px"} />
-            }
-            <div className='relative flex flex-row justify-center items-center' >
+
+          <div className={`${style.imageContainerWrapper}`}>
+            <div
+              className={`${style.imageContainer} h-full ${showHoverImage && !router.asPath.includes("superduperadmin1337") ? "" : style.hoverActive}`}
+              data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
+              data-testid={dataTestid}
+              onClick={() => {
+                event("inspiration_clicked", {
+                  category: "Engagement",
+                  label: "Clicked on inspiration: " + item.data?.inspirationName + "with id: " + item.data.inspirationID,
+                  inspirationName: item.data?.inspirationName,
+                  inspirationID: item.data?.inspirationID
+                });
+                inEditorCallback && inEditorCallback(item)
+              }
+              }
+            >
+
+              {
+                !hasImageLoaded &&
+                <Skeleton width={170} height={Math.min(200, maxSize || 200) + "px"} />
+              }
+              <div className={`relative flex flex-row justify-center items-center opacity-100 ${showHoverImage && !!item.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
+                boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
+              }} >
+
+                <img
+                  src={item.src}
+                  onLoad={() => setHasImageLoaded(true)}
+                  style={{
+                    objectFit: 'contain',
+                    width: 'auto',
+                    maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                    maxWidth: `auto`,
+                  }}
+                  placeholder={'https://via.placeholder.com/350x150'}
+                  loading="lazy"
+                />
+              </div>
               {
                 showHoverImage && !!item.data.inspirationHoverImage &&
-                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center  opacity-0 ${isHover ? "opacity-100" : ""} transition-opacity duration-500`}>
-                  <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height:"100%", width:"100%" }} />
+                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${isHover ? "opacity-100" : ""} transition-opacity duration-500`}>
+                  <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height: "100%", width: "100%" }} />
                 </div>
               }
-              <img
-                src={item.src}
-                onLoad={() => setHasImageLoaded(true)}
-                style={{
-                  objectFit: 'contain',
-                  width: 'auto',
-                  maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
-                  maxWidth: `auto`,
-                }}
-                placeholder={'https://via.placeholder.com/350x150'}
-                loading="lazy"
-              />
+
             </div>
 
           </div>
+
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'start',
               width: '100%',
-              cursor:"pointer"
+              cursor: "pointer",
             }}
           >
             <span className={style.itemNameContainer}>
@@ -111,6 +120,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             </span>
             <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
           </div>
+
         </div>
       </div>
     )

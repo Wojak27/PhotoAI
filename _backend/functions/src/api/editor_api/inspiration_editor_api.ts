@@ -461,11 +461,11 @@ export const API_Editor_CloneFinalInspiration = async (
     ...projectState,
     last_modified: Date.now(),
     inspirationID: newProjectID,
-    inspirationHoverImage:undefined,
     params: {
       shouldCompute: false,
     },
   }
+  delete projectState.inspirationHoverImage
 
   // save settings as a new inspiration
 
