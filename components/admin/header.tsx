@@ -14,6 +14,11 @@ import styles from './header.module.css'
 import style from '@styles/Admin.module.scss'
 import { Button } from 'components/artsifai_design'
 import { ArtOutlineMenuIcon, ArtSignOutIcon } from 'components/artsifai_design/artsifai_icons'
+import { BiHomeAlt } from 'react-icons/bi'
+import { BsCartCheck, BsGrid3X3Gap, BsGrid3X3GapFill, BsImages } from 'react-icons/bs'
+import { RiPagesFill, RiPagesLine } from 'react-icons/ri'
+import { FaRegImages } from 'react-icons/fa'
+import { MdOutlineSpaceDashboard } from 'react-icons/md'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -31,30 +36,30 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
 
   const MENU_ITEMS: Array<MenuItem> = [
     {
-      name: 'Home',
+      name: <span className='flex items-baseline'><MdOutlineSpaceDashboard /> &nbsp; Dashboard</span>,
       route: ADMIN_BASE_PATH,
     },
     {
-      name: 'Public inspiration gallery',
+      name: <span className='flex items-baseline'><BsGrid3X3Gap /> &nbsp; Public inspiration gallery</span>,
       route: ADMIN_PATHS.PUBLIC_INSPIRATIONS_GALLERY,
     },
     {
-      name: 'All inspirations',
+      name: <span className='flex items-baseline'><BsImages /> &nbsp; All inspirations</span>,
       route: ADMIN_PATHS.ALL_INSPIRATIONS,
     },
     {
-      name: 'Style list',
+      name: <span className='flex items-baseline'><RiPagesFill /> &nbsp; Style List</span>,
       route: ADMIN_PATHS.STYLE_LIST,
     },
     {
-      name: 'Landing page',
+      name: <span className='flex items-baseline'><RiPagesLine /> &nbsp; Landing page</span>,
       route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
     }, {
-      name: 'Orders',
+      name: <span className='flex items-baseline'><BsCartCheck /> &nbsp; Orders</span>,
       route: ADMIN_PATHS.ORDERS,
     },
     {
-      name: 'Background',
+      name: <span className='flex items-baseline'><FaRegImages /> &nbsp; Backgrounds</span>,
       route: ADMIN_PATHS.BACKGROUND,
     },
   ]

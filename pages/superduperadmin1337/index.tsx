@@ -8,6 +8,15 @@ import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { useEffect } from 'react'
 import { useAppDispatch } from '@redux/store'
 // import { getSession } from 'next-auth/react'
+import { getDB } from '../../lib/firebase/firebaseConfig';
+import { FIRESTORE_COLLECTION } from '../../_backend/functions/src/constants/routes_firestore';
+import { collection, query } from '@firebase/firestore'
+import { useCollection } from 'react-firebase-hooks/firestore'
+import { useState } from 'react';
+import { Card } from 'antd'
+import { BiHomeAlt } from 'react-icons/bi'
+import { MdOutlineSpaceDashboard } from 'react-icons/md'
+import { where } from 'firebase/firestore'
 
 function Index(): JSX.Element {
   const {
@@ -72,38 +81,26 @@ function Index(): JSX.Element {
     testDrawer()
   }, [])
 
+  const [orderCountRaw, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
+  const [orderCount, setOrderCount] = useState<number | null>(null)
+  useEffect(() => {
+
+    if (orderCountRaw) {
+      setOrderCount(orderCountRaw.size)
+    }
+
+  }, [orderCountRaw])
+
   return (
     <Protected>
-      This page is only accessible to authenticated users.{' '}
-      <Button type="primary" onClick={() => getHelloWorld()}>
-        Say hi to firebase auth
-      </Button>
-      <Button type="primary" onClick={() => onShowModal()}>
-        Show modal
-      </Button>
-      <Button type="primary" onClick={() => onShowDrawer()}>
-        Show Drawer
-      </Button>
-      <span style={{ marginTop: "50px" }}>
-        Buttons test
-      </span>
-      <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
-        <Button type="primary" onClick={() => { }}>
-          Primary
-        </Button>
-        <Button type="secondary" onClick={() => { }}>
-          Secondary
-        </Button>
-        <Button type="success" onClick={() => { }}>
-          Success
-        </Button>
-        <Button type="warning" onClick={() => { }}>
-          Warning
-        </Button>
-        <Button type="danger" onClick={() => { }}>
-          Danger
-        </Button>
-      </div>
+      <h3 className='flex'><MdOutlineSpaceDashboard /> &nbsp;Dashboard</h3>
+      <Card title="Number of orders" bordered={false} style={{ width: 300 }}>
+        {
+          orderCount
+        }
+
+      </Card>
+
     </Protected>
   )
 }

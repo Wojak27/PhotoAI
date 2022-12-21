@@ -74,13 +74,13 @@ const Header: React.FC<{}> = () => {
       {/** @ts-ignore */}
       <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", position: "relative" }}>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/Living_Room.png"} layout="fill" objectFit='cover' />
+          <Image src={"/Landing_slide.png"} layout="fill" objectFit='cover' />
         </div>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/landing_mobile.jpg"} layout="fill" objectFit='cover' />
+          <Image src={"/Landing_slide2.png"} layout="fill" objectFit='cover' />
         </div>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/Living_Room2.jpg"} layout="fill" objectFit='cover' />
+          <Image src={"/Landing_slide3.png"} layout="fill" objectFit='cover' />
         </div>
       </div>
       <div style={{
