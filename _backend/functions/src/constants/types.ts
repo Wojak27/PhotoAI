@@ -97,7 +97,7 @@ export type CALL_TYPE_PROJECT_ADDED = {
 
 
 export type KLARNA_ORDER_OBJECT_TYPE = {
-  billing_address: Billingaddress;
+  billing_address: BillingAddress;
   captured_amount: number;
   captures: Capture[];
   created_at: string;
@@ -120,7 +120,7 @@ export type KLARNA_ORDER_OBJECT_TYPE = {
   refunds: Refund[];
   remaining_authorized_amount: number;
   selected_shipping_option: SelectedShippingOption;
-  shipping_address: Billingaddress;
+  shipping_address: BillingAddress;
   status: string;
 }
 
@@ -199,7 +199,7 @@ interface Customer {
 }
 
 interface Capture {
-  billing_address: Billingaddress;
+  billing_address: BillingAddress;
   capture_id: string;
   captured_amount: number;
   captured_at: string;
@@ -208,7 +208,7 @@ interface Capture {
   order_lines: Orderline[];
   reference: string;
   refunded_amount: number;
-  shipping_address: Billingaddress;
+  shipping_address: BillingAddress;
   shipping_info: Shippinginfo[];
 }
 
@@ -255,7 +255,7 @@ interface Productidentifiers {
   size: string;
 }
 
-interface Billingaddress {
+export interface BillingAddress {
   attention: string;
   city: string;
   country: string;

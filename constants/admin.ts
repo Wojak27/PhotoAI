@@ -5,6 +5,7 @@ export const ADMIN_PATHS = {
   PUBLIC_INSPIRATIONS_GALLERY: `${ADMIN_BASE_PATH}/public_inspirations`,
   ALL_INSPIRATIONS: `${ADMIN_BASE_PATH}/all_inspirations`,
   CREATE_STYLE: `${ADMIN_BASE_PATH}/create_style`,
+  ORDERS:`${ADMIN_BASE_PATH}/orders`,
   STYLE_LIST: `${ADMIN_BASE_PATH}/style_list`,
   LANDING_PAGE_INSPIRATIONS: `${ADMIN_BASE_PATH}/landing_page_inspirations`,
   EMAIL: `${ADMIN_BASE_PATH}/mail`,

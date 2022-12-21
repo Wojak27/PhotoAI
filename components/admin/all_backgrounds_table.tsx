@@ -62,30 +62,30 @@ const columns: ColumnsType<BackgroundTableItemType> = [
                     {
                         record.isPublic ? "Make private" : "Make public"
                     }
-                    </Button>,
+                </Button>,
             </div>
     },
 ];
 
 
 export type BackgroundTableItemType = DB_Background_Type & {
-    thumbnail:string
+    thumbnail: string
     key: string
     deleteCallback: (fileName: string) => void
-    publicateToggleCallback: (fileName:string) => void
+    publicateToggleCallback: (fileName: string) => void
 }
 
 
-const AllBackgroundTable: React.FC<{  publicateToggleCallback: (backgroundName: string) => void, deleteDialog: (backgroundName: string) => void, viewProject: (id: string) => void }> = ({ publicateToggleCallback, deleteDialog, viewProject }) => {
-    const [tableData, setTableData] = useState<BackgroundTableItemType[]>([])
+const AllBackgroundTable: React.FC<{ publicateToggleCallback: (backgroundName: string) => void, deleteDialog: (backgroundName: string) => void, viewProject: (id: string) => void }> = ({ publicateToggleCallback, deleteDialog, viewProject }) => {
 
     const [snapshot, loading, error] = useCollectionData(query(collection(
-                getDB(),
-                FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS
-            )))
+        getDB(),
+        FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS
+    )))
 
-    useEffect(()=>{
-        if(!snapshot) return
+    const [tableData, setTableData] = useState<BackgroundTableItemType[]>([])
+    useEffect(() => {
+        if (!snapshot) return
         setTableData([])
         console.log("fdata: ", snapshot)
         snapshot.forEach((doc) => {
@@ -99,11 +99,11 @@ const AllBackgroundTable: React.FC<{  publicateToggleCallback: (backgroundName: 
                     isPublic: data.isPublic,
                     fileName: data.fileName,
                     deleteCallback: deleteDialog,
-                    publicateToggleCallback:publicateToggleCallback
+                    publicateToggleCallback: publicateToggleCallback
                 },
             ])
         })
-    },[snapshot])
+    }, [snapshot])
 
     return (
         <div style={{
