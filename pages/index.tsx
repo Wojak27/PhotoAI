@@ -64,15 +64,15 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
 }
 
 const Header: React.FC<{}> = () => {
-  const isDesktop = useMediaQuery('(min-width: 767px)')
+  const isHorizontal =useMediaQuery('((min-width: 767px) and (min-aspect-ratio: 1/1))')
   const router = useRouter();
   const parallax = useParallax({
-    speed: isDesktop ? -50 : 0,
+    speed: isHorizontal ? -50 : 0,
   });
   return (
-    <div style={{ height: isDesktop ? "100vh" : "70vh", width: "100%", overflow: "hidden" }}>
+    <div style={{ height: isHorizontal ? "100vh" : "60vh", width: "100%", overflow: "hidden" }}>
       {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ height: isDesktop ? "100vh" : "50vh", width: "100%", position: "relative" }}>
+      <div ref={parallax.ref} style={{ height: isHorizontal ? "100vh" : "100%", width: "100%", position: "relative" }}>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
           <Image src={"/Landing_slide.png"} layout="fill" objectFit='cover' />
         </div>
@@ -86,15 +86,15 @@ const Header: React.FC<{}> = () => {
       <div style={{
         background: "white",
         padding: 20,
-        position: isDesktop ? "absolute" : "relative",
-        top: isDesktop ? "80%" : "auto",
-        left: isDesktop ? "50%" : "auto",
-        transform: isDesktop ? "translate(-50%,-30%)" : "none",
+        position: isHorizontal ? "absolute" : "relative",
+        top: isHorizontal ? "80%" : "-17%",
+        left: isHorizontal ? "50%" : "auto",
+        transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",
         placeItems: "center",
         paddingRight: "50px",
         paddingLeft: "50px",
-        borderRadius: "10px"
+        borderRadius: isHorizontal ? "10px" : "0"
       }}>
         <span style={{ fontSize: "25px" }}>
 
