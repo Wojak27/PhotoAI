@@ -19,10 +19,7 @@ import {
 } from '@redux/api_endpoints/editor.api.endpoint'
 import {
   CanvasUnits,
-  ChosenEditorType,
-  EditorMode,
   GenericPropsFunctionType,
-  ModalHooksType,
 } from '@/types/componentTypes'
 import Router, { useRouter } from 'next/router'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
@@ -43,7 +40,6 @@ import {
 } from 'components/artsifai_design/artsifai_icons'
 import { Modal } from 'antd'
 import { Button } from 'components/artsifai_design/buttons'
-import { ADMIN_PATHS } from '@constants/admin'
 import { Spinner } from 'react-bootstrap'
 import { ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'

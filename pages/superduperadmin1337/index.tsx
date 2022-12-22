@@ -1,5 +1,6 @@
 import Protected from 'components/admin/protected'
 import { Button } from 'components/artsifai_design'
+import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import { useFirebaseToken, useSession } from '@providers/auth_provider'
 import axios from 'axios'
@@ -19,24 +20,6 @@ import { MdOutlineSpaceDashboard } from 'react-icons/md'
 import { where } from 'firebase/firestore'
 
 function Index(): JSX.Element {
-  const {
-    onHideModal,
-    onShowModal,
-    onSetModalContent,
-    onSetModalTitle,
-    onSetModalFooter,
-    onSetModalSize,
-    onSetBackdrop,
-  } = useModalHooks()
-
-  const {
-    onHideDrawer,
-    onShowDrawer,
-    onSetDrawerContent,
-    onSetDrawerExtra,
-    onSetDrawerSize,
-    onSetDrawerTitle,
-  } = useDrawerHooks()
 
   const getFToken = useFirebaseToken()
   const getHelloWorld = async () => {
@@ -44,41 +27,9 @@ function Index(): JSX.Element {
     console.log('token:', headers)
     axios.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, headers)
   }
-  const dispatch = useAppDispatch()
-
-
-  const testModal = () => {
-    onSetModalTitle('Modal Title')
-    onSetModalContent('Modal Content')
-    onSetBackdrop('static')
-    onSetModalFooter(
-      <Button
-        onClick={() => {
-          onHideModal()
-        }}
-      >
-        Close
-      </Button>
-    )
-  }
-
-  const testDrawer = () => {
-    onSetDrawerTitle('Drawer Title')
-    onSetDrawerContent('Drawer Content')
-    onSetDrawerExtra(
-      <Button
-        onClick={() => {
-          onHideDrawer()
-        }}
-      >
-        Close
-      </Button>
-    )
-  }
 
   useEffect(() => {
-    testModal()
-    testDrawer()
+
   }, [])
 
   const [orderCountRaw, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))

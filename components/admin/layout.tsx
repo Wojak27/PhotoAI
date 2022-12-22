@@ -46,6 +46,19 @@ export default function Layout({ children, drawerButton }: Props) {
     <div className={style.pageContainer}>
       <Header drawerButton={drawerButton} />
       <main style={{ padding: "20px" }}>{children}</main>
+      <ToastContainer
+          position="top-center"
+          autoClose={2000}
+          hideProgressBar={true}
+          newestOnTop={false}
+          toastStyle={{ color: '#A18F70' }}
+          progressStyle={{ backgroundColor: '#A18F70' }}
+          theme={'dark'}
+          limit={1}
+          closeOnClick
+          rtl={false}
+          draggable={false}
+        />
       <Footer />
     </div>
   )

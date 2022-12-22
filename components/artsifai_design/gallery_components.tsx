@@ -127,7 +127,6 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   }
 
 
-
 const artNames = [
   'Elated Anger',
   'Monstrous Compassion',
@@ -211,8 +210,47 @@ export function GalleryRow({
 
 
 
-export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onClick?: React.MouseEventHandler<Element>, disabled?: boolean, style?: CSSProperties, className?: string, isPublic?: boolean }> =
-  ({ src, hoverSrc, onClick, disabled, style, className, isPublic }) => {
+export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onClick?: React.MouseEventHandler<Element>, disabled?: boolean, style?: CSSProperties, className?: string, isPublic?: boolean, updateImagesCallback: (imageUrl: string, isHover: boolean) => void }> =
+  ({ src, hoverSrc, onClick, disabled, style, className, isPublic, updateImagesCallback }) => {
+
+    const fileInputTopRef = useRef(null)
+    const fileInputBottomRef = useRef(null)
+
+    const handleButtonTopClick = (e: any) => {
+      // @ts-ignore
+      fileInputTopRef.current?.click()
+    }
+
+    const handleButtonBottomClick = (e: any) => {
+      // @ts-ignore
+      fileInputBottomRef.current?.click()
+    }
+
+    const handleChangeTop = async (event: any) => {
+      const fileUploaded = event.target.files[0];
+      console.log("file uploaded")
+      const imgUrl = await API_ADMIN_Upload_ImageFile(fileUploaded)
+      updateImagesCallback(imgUrl, false);
+    };
+
+    const handleChangeBottom = async (event: any) => {
+      const fileUploaded = event.target.files[0];
+      console.log("file uploaded")
+      const imgUrl = await API_ADMIN_Upload_ImageFile(fileUploaded);
+      updateImagesCallback(imgUrl, true)
+    };
+
+    const API_ADMIN_Upload_ImageFile = async (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const fileURL = await axios_.post(ADMIN_BACKEND_PATHS.UPLOAD_FILE, formData)
+        return fileURL.data
+      } catch (e: any) {
+        return ""
+      }
+    }
+
 
     return (
       <div className='relative w-full hoverContainer  h-96  transition-all'>
@@ -221,6 +259,29 @@ export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onCl
           <img src={src} className="hoverImage" />
           <img src={hoverSrc} className="hoverImage hoverSrcImage" />
         </div>
+
+        {
+          !isPublic ? 
+          <div className="absolute">
+          <Button onClick={handleButtonTopClick}>
+            Upload a Top image
+          </Button>
+          <input type="file"
+            ref={fileInputTopRef}
+            onChange={handleChangeTop}
+            style={{ display: 'none' }}
+            accept="image/png, image/jpeg"
+          />
+          <Button onClick={handleButtonBottomClick}>
+            Upload a Bottom image
+          </Button>
+          <input type="file"
+            ref={fileInputBottomRef}
+            onChange={handleChangeBottom}
+            style={{ display: 'none' }}
+            accept="image/png, image/jpeg"
+          />
+        </div> :""}
       </div>
     )
   }

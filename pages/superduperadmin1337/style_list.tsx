@@ -22,7 +22,6 @@ import {
   deleteStyle,
   saveStyleName,
 } from '@redux/reducers/admin/inspirations.slice'
-import { ListBody } from 'components/editor_page/editor_component/properties_component'
 import { EditorMenuGenerator } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { Button as ArtButton } from 'components/artsifai_design/buttons'
 import { toast } from 'react-toastify'
@@ -688,7 +687,6 @@ function style_list() {
           />
         </div>
         <div style={{ maxWidth: '400px', minWidth: '350px', height: 'auto' }}>
-
         </div>
       </div>
 

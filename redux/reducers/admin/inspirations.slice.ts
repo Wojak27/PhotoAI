@@ -3,6 +3,8 @@ import store from '@redux/store'
 import axios_ from '@functions/axios'
 import { ACTIONS_INSPIRATIONS, InspirationsType } from '../../actions'
 import { AnyAction } from '@reduxjs/toolkit'
+import { toaster } from '@functions/functions'
+import axios from 'axios'
 
 const initialState: InspirationsType = {
   currentLandingColumn: 'firstCol',
@@ -57,6 +59,36 @@ export default function inspirationsReducer(state = initialState, action: AnyAct
               ...state.templateGallery[action.payload.sectionName]?.inspirations,
               action.payload.inspiration,
             ],
+          },
+        },
+      }
+    case ACTIONS_INSPIRATIONS.SET_GALLERY_HOVER_IMAGE_1:
+      return {
+        ...state,
+        templateGallery: {
+          ...state.templateGallery,
+          [action.payload.sectionName]: {
+            ...state.templateGallery[action.payload.sectionName],
+            hoverImages:{
+            ...state.templateGallery[action.payload.sectionName].hoverImages,
+            src:action.payload.imageName
+
+            }
+          },
+        },
+      }
+    case ACTIONS_INSPIRATIONS.SET_GALLERY_HOVER_IMAGE_2:
+      return {
+        ...state,
+        templateGallery: {
+          ...state.templateGallery,
+          [action.payload.sectionName]: {
+            ...state.templateGallery[action.payload.sectionName],
+            hoverImages:{
+            ...state.templateGallery[action.payload.sectionName].hoverImages,
+            hoverSrc:action.payload.imageName
+
+            }
           },
         },
       }
@@ -140,7 +172,12 @@ export const saveGalleryDraft =
       const state = store.getState()
       const formData = new FormData()
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      await axios_.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, formData)
+      try{
+        await axios_.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, formData)
+        toaster.success("Updated gallery draft")
+      }catch(e){
+        toaster.error("Could not update gallery draft")
+      }
       resolve()
     })
     return promise
@@ -154,11 +191,16 @@ export const makeGalleryPublic =
       const state = store.getState()
       const formData = new FormData()
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      await axios_.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, formData)
-      dispatch({
-        type: ACTIONS_INSPIRATIONS.SET_GALLERY,
-        payload: { gallery: state.inspirations.templateGallery },
-      })
+      try{
+        await axios_.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, formData)
+        toaster.success("Updated public gallery")
+        dispatch({
+          type: ACTIONS_INSPIRATIONS.SET_GALLERY,
+          payload: { gallery: state.inspirations.templateGallery },
+        })
+      }catch(e){
+        toaster.error("Could not update public gallery")
+      }
       resolve()
     }
     )

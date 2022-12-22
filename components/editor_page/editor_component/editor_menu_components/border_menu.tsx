@@ -12,9 +12,7 @@ import { useAppSelector } from '@redux/store'
 const { Option } = Select
 
 const BorderMenu: FC<{}> = () => {
-  const activeEditorState = useAppSelector(
-    state => state.editor.editorState.ACTIVE_EDITOR_STATE
-  )
+  const activeEditorState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const value = activeEditorState?.position
   if (!value) return null
 
@@ -52,6 +50,7 @@ const BorderMenu: FC<{}> = () => {
                         return (
                           <Button
                             type="secondary-small"
+                            key={buttonIndex}
                             style={{
                               fontFamily: 'AlbertSans',
                               color:

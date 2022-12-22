@@ -35,7 +35,6 @@ export type AuthPropsType = {
   required?: boolean
 }
 
-
 export type AuthType = {
   useAuth: () => Auth
   useFirestore: () => Firestore
@@ -159,30 +158,35 @@ const AuthProvider = ({ children }: { children: any }) => {
     asObject: boolean = false,
     options: any = {},
   ): Promise<any[]> => {
-    createFirebaseApp()
-    const q = query(
-      collection(getDB(), path)
-    )
-    const querySnapshot = await getDocs(q)
-    let arr: any = []
-    if (asObject) {
-      arr = querySnapshot.docs.map((doc: any) => {
-        return [
-          doc.id,
-          doc.data(),
-        ]
-      }
+    const promise = new Promise<any[]>(async (resolve,reject)=>{
+      createFirebaseApp()
+      const q = query(
+        collection(getDB(), path)
       )
-      arr = Object.fromEntries(arr)
-      return arr
-    }
+      const querySnapshot = await getDocs(q)
+      console.log("query snapshot", querySnapshot)
+      let arr: any = []
+      if (asObject) {
+        arr = querySnapshot.docs.map((doc) => {
+          return [
+            doc.id,
+            doc.data(),
+          ]
+        }
+        )
+        arr = Object.fromEntries(arr)
+        console.log("arr", arr)
+        return resolve(arr)
+      }
+  
+      querySnapshot.forEach((doc: any) => {
+        // doc.data() is never undefined for query doc snapshots
+        arr.push(doc.data())
+      })
+      return resolve(arr)
 
-    querySnapshot.forEach((doc: any) => {
-      // doc.data() is never undefined for query doc snapshots
-      arr.push(doc.data())
     })
-    return arr
-
+    return promise
   }
 
   return (

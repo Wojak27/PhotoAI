@@ -273,6 +273,7 @@ def perform_inference():
         styled_path = "nothumb_{}_styled_{}.png".format(img_name, params.get("style")) # What is sent to print
         styled_path_crypt = HelperFunctions().encryptValue(styled_path)+".png"
         styled_path_thumb = "thumb_{}_styled_{}.png".format(img_name, params.get("style")) # What user sees in the browser
+        styled_path_thumb_mini = "mini_thumb_{}_styled_{}.png".format(img_name, params.get("style")) # What user sees in the browser
         app.logger.info("Image before path: {}".format(image.shape))
         app.logger.info("Stylized before path: {}".format(styled.shape))
         styled_orig = HelperFunctions().convert_to_original_colors(image.copy(), styled.copy(), app)
@@ -283,25 +284,32 @@ def perform_inference():
         # styled_thumb = resize_img(styled_upscale_x4, 700)
         
         styled_thumb = resize_img(styled, PROCESSED_THUMBNAIL_SIZE)
+        styled_thumb_mini = resize_img(styled, STYLE_THUMB_SIZE)
         if(type(styled_orig) != Boolean):
             # Test a different method of upscaling
             # If we have original colors, save the styled image
             styled_path_orig = "nothumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What is sent to print
-            styled_path_orig_crypt = HelperFunctions().encryptValue(styled_path_orig)
+            styled_path_orig_crypt = HelperFunctions().encryptValue(styled_path_orig)+ ".png"
             styled_path_orig_thumb = "thumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What user sees in the browser
+            styled_path_orig_thumb_mini = "mini_thumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What user sees in the browser
             # styled_orig_upscale_x4 = use_upscaling_x4(styled_orig, Model.ESPCN)
             # styled_orig_thumb = resize_img(styled_orig_upscale_x4, 700)
             # cv2.imwrite(styled_path_orig, styled_orig_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             cv2.imwrite(styled_path_orig, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             styled_orig_thumb = resize_img(styled_orig, PROCESSED_THUMBNAIL_SIZE)
+            styled_orig_thumb_mini = resize_img(styled_orig, STYLE_THUMB_SIZE)
             cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            cv2.imwrite(styled_path_orig_thumb_mini, styled_orig_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb_mini, bucket, projectID, app, mode=mode)
             resurl_orig = HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)
 
         # cv2.imwrite(styled_path, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path_thumb, styled_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        cv2.imwrite(styled_path_thumb_mini, styled_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         app.logger.info("Image saved {}".format(styled_path))
+        HelperFunctions().upload_file_to_firestorage(styled_path_thumb_mini, bucket, projectID, app, mode=mode)
         resurl = HelperFunctions().upload_file_to_firestorage(styled_path_thumb, bucket, projectID, app, mode=mode)
         app.logger.info("Image saved {}".format(styled_orig_thumb))
         if params.get("original_colors") and type(styled_orig) != Boolean:
@@ -319,6 +327,8 @@ def perform_inference():
             os.remove(styled_path_orig) 
             os.remove(styled_path_thumb) 
             os.remove(styled_path_orig_thumb) 
+            os.remove(styled_path_thumb_mini) 
+            os.remove(styled_path_orig_thumb_mini) 
 
         app.logger.info("Image {} uploaded to firestorage".format(styled_path))
         app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))

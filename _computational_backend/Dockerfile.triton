@@ -1,4 +1,4 @@
-FROM nvcr.io/nvidia/tritonserver:22.03-py3
+FROM nvcr.io/nvidia/tritonserver:22.11-py3
 EXPOSE 8000
 EXPOSE 8001
 EXPOSE 8002

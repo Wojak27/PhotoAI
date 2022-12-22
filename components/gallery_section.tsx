@@ -18,9 +18,9 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     const modalHooks: ModalProviderType = useModalHooks()
     const session = useSession()
     const dispatch = useAppDispatch()
-    const sectionName: string = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.name)
-    const sectionOrder: number = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.order)
-    const galleryRedux = useAppSelector(state => state.inspirations.templateGallery[sectionID]?.inspirations)
+    const sectionName: string = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.name)
+    const sectionOrder: number = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.order)
+    const galleryRedux = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
 
     const onShowDeleteDialog = (item: any) => {
         const inspirationID = item.data.inspirationID;
@@ -95,7 +95,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     )
 }
 
-export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
+export const PublicGalleryPageSection: FC<{ data: DB_SubGallery_Type }> = ({ data }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -113,7 +113,7 @@ export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
                     {sectionName}
                 </span>
             </div>
-            <PresentationGallery galleryRedux={data.inspirations} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
+            <PresentationGallery galleryRedux={data.inspirations} hoverImages={data.hoverImages} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
         </>
     )
 }
@@ -123,10 +123,11 @@ export const PresentationGallery: React.FC<{
     subGalleryID: string
     galleryRedux: any
     maxSize?: number
+    hoverImages?: { src: string, hoverSrc: string }
     inEditorText?: string
     inEditorCallback?: Function
     isPublic?: boolean
-}> = ({ subGalleryID, maxSize, inEditorCallback, inEditorText, isPublic, galleryRedux }) => {
+}> = ({ subGalleryID, maxSize, inEditorCallback, hoverImages, inEditorText, isPublic, galleryRedux }) => {
 
     const [row, setRow] = useState<GalleryItemType[]>([])
     const isDesktop = useMediaQuery('(min-width: 767px)')
@@ -236,11 +237,31 @@ export const PresentationGallery: React.FC<{
         })
     }
 
+    const updateHoverImages = (imageUrl: string, isHover: boolean) => {
+        if (isHover) {
+            dispatch({
+                type: ACTIONS_INSPIRATIONS.SET_GALLERY_HOVER_IMAGE_1,
+                payload: {
+                    imageName: imageUrl,
+                    sectionName: subGalleryID,
+                },
+            })
+        } else {
+            dispatch({
+                type: ACTIONS_INSPIRATIONS.SET_GALLERY_HOVER_IMAGE_2,
+                payload: {
+                    imageName: imageUrl,
+                    sectionName: subGalleryID,
+                },
+            })
+        }
+    }
+
 
     return (
         <div style={{ width: isDesktop ? "auto" : "100%" }}>
 
-            <ARTSIFAI_HoverGalleryItem src='/landing_mobile.jpg' hoverSrc='/Living_Room.png' className='max-h-96 object-cover w-full' isPublic={isPublic} />
+            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Living_Room.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages}  />
             <div
                 className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
             >

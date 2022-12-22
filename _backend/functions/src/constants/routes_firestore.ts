@@ -24,7 +24,7 @@ export const FIRESTORE_COLLECTION = {
     },
     EMAIL: {
       SAVED_PROJECT_REMINDERS: '/admin_tables/email/saved_project_reminders',
-      SEND_EMAILS:'/admin_tables/email/send_emails'
+      SEND_EMAILS: '/admin_tables/email/send_emails'
     },
     INSPIRATIONS: {
       STORAGE_RELATIONS: '/admin_tables/inspirations/storageRelations',
@@ -35,7 +35,7 @@ export const FIRESTORE_COLLECTION = {
     },
     PAGES: {
       PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',
-      LANDING_PAGE_DRAFT:'/admin_tables/pages/landing_page_draft'
+      LANDING_PAGE_DRAFT: '/admin_tables/pages/landing_page_draft'
     }
   },
   TEMPLATES: {
@@ -49,12 +49,14 @@ export const FIRESTORE_COLLECTION = {
   },
   LOCALES: {
     _: '/locales'
-  }
+  },
+  FILES: "/admin_tables/other/files"
 }
 
 export const FIREBASE_STORAGE = {
   USER_PROJECTS: "userFiles/userProjects",
   ADMIN_INSPIRATIONS: "adminFiles/inspirations",
   ADMIN_STYLES: "adminFiles/styles",
-  ADMIN_BACKGROUNDS: "adminFiles/backgrounds"
+  ADMIN_BACKGROUNDS: "adminFiles/backgrounds",
+  ADMIN_FILES: "adminFiles/other_files",
 };

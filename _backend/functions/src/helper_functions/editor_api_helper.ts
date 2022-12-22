@@ -24,6 +24,7 @@ import { createInspirationProjectID } from '../util/editor_util';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
 import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../constants/DB_TYPES';
+import axiosRetry from 'axios-retry';
 
 /**
  * Merges the Editor settings and returns the updated object
@@ -429,7 +430,7 @@ export const GALLERY_FUNCTION_UpdateGallery = async (data: any, db: Firestore, p
         await db.collection(url).doc(key).set(data[key])
       }
     })
-    resolve('Gallery template updated')
+    return resolve('Gallery template updated')
   })
   return promise
 }
@@ -659,6 +660,7 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
   const db: Firestore = admin.firestore()
+  axiosRetry(axios, { retries: 3 });
 
   const promise = new Promise((resolve: any, reject: any) => {
     if (!modelName) throw new Error('Model name is not defined')
@@ -704,6 +706,8 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
 
         if (mode === 'style') {
           newState.style.options[modelName].value = response.data.resurl
+          //@ts-ignore
+          newState.style.options[modelName].thumb = "mini_"+response.data.resurl
         }
 
         // SVG border around the segmentation

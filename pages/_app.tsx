@@ -1,4 +1,5 @@
 import type { NextRouter } from 'next/router'
+import { IntlProvider} from 'react-intl'
 import type { AppInitialProps } from 'next/app'
 import type { NextComponentType } from 'next'
 import type { NextPageContext } from 'next'
@@ -14,7 +15,7 @@ import { GoogleAnalytics } from "nextjs-google-analytics";
 import 'react-loading-skeleton/dist/skeleton.css'
 // Local imports
 import PublicPageWrapper from 'components/page_layout/public_page_wrapper'
-import store, { persistor } from '@redux/store'
+import store, { persistor, useAppSelector } from '@redux/store'
 
 // Styles
 import 'antd/dist/reset.css' // or 'antd/dist/antd.less'
@@ -33,6 +34,14 @@ import { useEffect } from 'react'
 import { LocalizationType } from '@backend_types'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { IntlProvider } from 'react-intl'
+
+import en from "@lang/en.json"
+import de from "@lang/de.json"
+import sv from "@lang/sv.json"
+import pl from "@lang/pl.json"
+import { useEffect } from 'react'
+import { LocalizationType } from '@backend_types'
+import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }

@@ -36,6 +36,7 @@ import { useAppDispatch, useAppSelector } from '@redux/store'
 import Creation from 'pages'
 import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 import { DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
+import { toaster } from '@functions/functions'
 
 const { TabPane } = Tabs
 
@@ -181,11 +182,29 @@ function LandingPageInspirations() {
         headers
       )
       if (savePublic) {
-        await axios.post(
-          ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC,
-          formData,
-          headers
-        )
+        try {
+          await axios.post(
+            ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT,
+            formData,
+            headers
+          )
+        } catch (e) {
+          toaster.error("Could not save draft")
+          console.log("Error", e)
+        }
+        try {
+          await axios.post(
+            ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC,
+            formData,
+            headers
+          )
+          toaster.success("Landing page inspirations are public")
+        } catch (e) {
+          toaster.error("Could not save the landing page inspirations")
+          console.log("Error: ", e)
+        }
+      } else {
+        toaster.success("Saved draft")
       }
       resolve()
     })
@@ -264,7 +283,7 @@ function LandingPageInspirations() {
                   maxSize={maxImageSize}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
-                    deleteFromList('firstCol',key)
+                    deleteFromList('firstCol', key)
                   }
                   buttonType={'warning'}
                 />,
@@ -319,25 +338,25 @@ function LandingPageInspirations() {
           />
         </TabPane>
         <TabPane tab="Landing Page Preview" key="2">
-          
-            <Creation firstRow={dataFirst.map((value:DB_ProjectStateType):GalleryItemType=>{
-              let currItem:GalleryItemType = {
-                src: value.inspirationThumbnail as string,
-                buttonText: "Make own",
-                data: {
-                  inspirationID: value.inspirationID as string,
-                  projectID: undefined,
-                  title: value.inspirationName,
-                  description: undefined,
-                  id: value.inspirationID as string,
-                  name: value.inspirationName,
-                  inspirationName: value.inspirationName,
-                  price: value.price!
-                }
+
+          <Creation firstRow={dataFirst.map((value: DB_ProjectStateType): GalleryItemType => {
+            let currItem: GalleryItemType = {
+              src: value.inspirationThumbnail as string,
+              buttonText: "Make own",
+              data: {
+                inspirationID: value.inspirationID as string,
+                projectID: undefined,
+                title: value.inspirationName,
+                description: undefined,
+                id: value.inspirationID as string,
+                name: value.inspirationName,
+                inspirationName: value.inspirationName,
+                price: value.price!
               }
-              return currItem
-            })} />
-          
+            }
+            return currItem
+          })} />
+
         </TabPane>
         <TabPane tab="Landing Page Public" key="3">
           <PresentationGallery
