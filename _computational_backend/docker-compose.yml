@@ -2,7 +2,7 @@ version: "3.9"
 services:
   backend:
     #runtime: nvidia
-    image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v0.4.0"
+    image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v0.4.1"
     # image: "europe-west4-docker.pkg.dev/artsifai-prod/artsifai-prod-images/photo_ai_backend:v0.3.5" # dev for now
     container_name: "photo_ai_backend_c"
     restart: always

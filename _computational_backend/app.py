@@ -89,9 +89,14 @@ styleList = [
     "mosaic_100", 
     "rain_princess",
     "scream", 
+    "water_circle_1",
     "sketch3", 
     "style12_1",
     "style12_jpg",
+    "water_color_circle",
+    "painting",
+    "color_circle13",
+    "color_circle10",
     'style12',
     'style11',
     'style1',
@@ -99,6 +104,7 @@ styleList = [
     "style12jpg",
     "style1_1",
     "style5",
+    "circles_2",
     "style8_noborder",
     ]
 MAX_IMAGE_SIZE = 1536 #px
