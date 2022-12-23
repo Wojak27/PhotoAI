@@ -1,5 +1,4 @@
 import type { NextRouter } from 'next/router'
-import { IntlProvider} from 'react-intl'
 import type { AppInitialProps } from 'next/app'
 import type { NextComponentType } from 'next'
 import type { NextPageContext } from 'next'
@@ -34,14 +33,6 @@ import { useEffect } from 'react'
 import { LocalizationType } from '@backend_types'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { IntlProvider } from 'react-intl'
-
-import en from "@lang/en.json"
-import de from "@lang/de.json"
-import sv from "@lang/sv.json"
-import pl from "@lang/pl.json"
-import { useEffect } from 'react'
-import { LocalizationType } from '@backend_types'
-import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }

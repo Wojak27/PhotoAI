@@ -20,7 +20,7 @@ import { renderScreenshotFromID } from '../../helper_functions/inspirationCreati
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
 import { createInspirationProjectID } from '../../util/editor_util'
-import { DB_Background_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
+import { DB_Background_Type, DB_File_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
 import { doesInspirationExistWithID } from '../../helper_functions/cart_api_helper';
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
 // import sharp from 'sharp'
@@ -143,11 +143,7 @@ export const API_ADMIN_Upload_SVG_Background = async (
         isPublic: false,
         fileName: filename
       }
-<<<<<<< HEAD:_backend/functions/src/api/editor_api/inspiration_editor_api.ts
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS,filename,svgObject, db)
-=======
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION, filename, svgObject, db)
->>>>>>> admin-panel-fix:_backend/functions/src/REST/editor_api/inspiration_editor_api.ts
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, filename, svgObject, db)
 
     } catch (error: any) {
       return res.status(500).send(error)
@@ -182,45 +178,44 @@ export const API_ADMIN_Upload_ImageFile = async (
     //   })
     //   .toFile(file.path)
     const db = admin.firestore()
-<<<<<<< HEAD:_backend/functions/src/api/editor_api/inspiration_editor_api.ts
-    try{
-        const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
-        backgroundDB.isPublic = !backgroundDB.isPublic
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB,db)
-    }catch (error: any) {
-=======
-    const filename = uuidv4() // Rename the original image to format with the same uuid4 as the project
-    const full_filename = filename + '.png'
-    const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
-    let destination = FIREBASE_STORAGE.ADMIN_FILES
-    destination += '/'
-
-    const options = {
-      destination: destination + full_filename,
-      public: true,
-    }
-    console.log('Uploading file to bucket')
-    const outputPath = file.path
-    //upload image
+    const fileName = uuidv4() // Rename the original image to format with the same uuid4 as the project
+    const full_filename = fileName + '.png'
     try {
-      let up = await bucket.upload(outputPath, options)
-      await bucket.file(destination + full_filename).setMetadata({
-        temporaryHold: false,
-      })
-      const fileObject: DB_File_Type = {
-        fileLink: up[0].metadata.mediaLink,
-        filePath: up[0].metadata.name,
-        fileName: filename
-      }
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN.FILES, filename, fileObject, db)
-      return res.status(200).send(fileObject.fileLink)
-
+      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
+      backgroundDB.isPublic = !backgroundDB.isPublic
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB, db)
     } catch (error: any) {
->>>>>>> admin-panel-fix:_backend/functions/src/REST/editor_api/inspiration_editor_api.ts
-      return res.status(500).send(error)
+      const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+      let destination = FIREBASE_STORAGE.ADMIN_FILES
+      destination += '/'
+
+      const options = {
+        destination: destination + full_filename,
+        public: true,
+      }
+      console.log('Uploading file to bucket')
+      const outputPath = file.path
+      //upload image
+      try {
+        let up = await bucket.upload(outputPath, options)
+        await bucket.file(destination + full_filename).setMetadata({
+          temporaryHold: false,
+        })
+        const fileObject: DB_File_Type = {
+          fileLink: up[0].metadata.mediaLink,
+          filePath: up[0].metadata.name,
+          fileName: fileName,
+          timestamp: Date.now()
+        }
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.FILES._, fileName, fileObject, db)
+        return res.status(200).send(fileObject.fileLink)
+
+      } catch (error: any) {
+        return res.status(500).send(error)
+      }
+
+
     }
-
-
   })
 }
 
@@ -231,9 +226,9 @@ export const API_ADMIN_Toggle_Public_Background = async (
   const fileName = req.params.fileName
   const db = admin.firestore()
   try {
-    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION, fileName, db) as any
+    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
     backgroundDB.isPublic = !backgroundDB.isPublic
-    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_BACKGROUND_COLLECTION, fileName, backgroundDB, db)
+    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB, db)
   } catch (error: any) {
     return res.status(500).send(error)
   }
@@ -570,10 +565,10 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
   const inspirationID = req.params.projectID
   console.log('Upload inspiration Hover image')
   const inspirationExists = doesInspirationExistWithID(inspirationID)
-  if(!inspirationExists) {
+  if (!inspirationExists) {
     return res
-        .status(404)
-        .send('Inspiration does not exist')
+      .status(404)
+      .send('Inspiration does not exist')
   }
   const form = new formidable.IncomingForm()
   return form.parse(req, async (err: any, fields: any, files: any) => {
@@ -589,13 +584,13 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
     }
     const db = admin.firestore()
     const filename = inspirationID
-    const full_filename = filename + '.png' 
+    const full_filename = filename + '.png'
     const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
     let destination = FIREBASE_STORAGE.ADMIN_INSPIRATIONS
     destination += '/'
 
     const options = {
-      destination: destination + inspirationID+'/'+full_filename,
+      destination: destination + inspirationID + '/' + full_filename,
       public: true,
     }
     console.log('Uploading file to bucket')
@@ -612,14 +607,14 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
       //     isPublic: false,
       //     fileName: filename
       // }
-      const inspirationObject:DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, db) as any
+      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, db) as any
       inspirationObject.inspirationHoverImage = up[0].metadata.mediaLink
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, {...inspirationObject}, db)
-      return res.status(200).send({message:"Hover image uploaded"})
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, { ...inspirationObject }, db)
+      return res.status(200).send({ message: "Hover image uploaded" })
     } catch (error: any) {
       return res.status(500).send(error)
     }
-    
+
 
     return res.status(200).send("OK!")
   })

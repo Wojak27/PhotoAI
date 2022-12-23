@@ -346,3 +346,10 @@ export type DB_Gallery_Subsection = {
   order:number
   inspirations:string[]
 }
+
+export type DB_File_Type = {
+  fileLink:string
+  fileName:string
+  filePath:string
+  timestamp:number
+}

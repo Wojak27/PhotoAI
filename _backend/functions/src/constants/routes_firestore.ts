@@ -36,6 +36,9 @@ export const FIRESTORE_COLLECTION = {
     PAGES: {
       PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',
       LANDING_PAGE_DRAFT: '/admin_tables/pages/landing_page_draft'
+    },
+    FILES:{
+      _:"/admin_tables/other/files"
     }
   },
   TEMPLATES: {
@@ -50,7 +53,6 @@ export const FIRESTORE_COLLECTION = {
   LOCALES: {
     _: '/locales'
   },
-  FILES: "/admin_tables/other/files"
 }
 
 export const FIREBASE_STORAGE = {

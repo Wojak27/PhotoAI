@@ -6,6 +6,7 @@ import { API_Editor_GetInspirationProjectFromID } from '@redux/api_endpoints/edi
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useEffect } from "react"
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { ToastContainer } from 'react-toastify'
 
 interface Props {
   children: React.ReactNode

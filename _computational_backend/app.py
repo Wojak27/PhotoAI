@@ -40,7 +40,7 @@ except:
 
 print("Is debug: ", is_debug)
 PROCESSED_THUMBNAIL_SIZE = 400
-STYLE_THUMB_SIZE = 100
+STYLE_THUMB_SIZE = os.environ['MINI_THUMBNAIL_SIZE']
 
 logging.info("#################################### Is debug #################################### {}".format(is_debug))
 cred = credentials.Certificate(firebase_credentials_file_path)

@@ -11,6 +11,9 @@ import { PriceType } from '@backend_types'
 import Skeleton from 'react-loading-skeleton'
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { Button } from './buttons'
+import axios_ from '@functions/axios'
+import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 
 export type GalleryItemType = {
   src: string, buttonText: string,

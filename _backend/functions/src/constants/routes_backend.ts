@@ -32,6 +32,7 @@ export const ADMIN_BACKEND_PATHS = {
   UPLOAD_SVG_BACKGROUND: ADMIN_BASE_PATH + '/upload_svg_file',
   TOGGLE_PUBLIC_BACKGROUND: ADMIN_BASE_PATH + '/public_toggle_background',
   UPLOAD_FILE: ADMIN_BASE_PATH + '/upload_file_to_bucket',
+  UPLOAD_INSPIRATION_HOVER_IMAGE: ADMIN_BASE_PATH + '/upload_inspiration_hover_image'
 }
 
 export const BACKEND_PATH = {

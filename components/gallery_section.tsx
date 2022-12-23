@@ -95,7 +95,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     )
 }
 
-export const PublicGalleryPageSection: FC<{ data: DB_SubGallery_Type }> = ({ data }) => {
+export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -261,7 +261,7 @@ export const PresentationGallery: React.FC<{
     return (
         <div style={{ width: isDesktop ? "auto" : "100%" }}>
 
-            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Living_Room.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages}  />
+            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages}  />
             <div
                 className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
             >
