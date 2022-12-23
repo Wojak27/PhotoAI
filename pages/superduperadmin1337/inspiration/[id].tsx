@@ -128,7 +128,7 @@ export async function getServerSideProps(
     } else {
       styles[data.styleID] = {
         ...data,
-        value: firebaseEditorSettings?.style?.options[data.styleID].value || null,
+        value: firebaseEditorSettings?.style?.options[data.styleID]?.value || null,
       }
     }
   }
