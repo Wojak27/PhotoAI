@@ -50,9 +50,6 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
 
     const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
     const [isHover, setIsHover] = useState<boolean>(false)
-    useEffect(() => {
-      console.log("isHover", isHover)
-    }, [isHover])
 
     const router = useRouter()
 

@@ -68,3 +68,10 @@ export const BACKEND_PATH = {
   SEND_TEST_EMAIL: '/send_test_email',
 
 }
+
+const DEBUG_PREFIX = "/debug"
+
+export const DEBUG_PATHS = {
+  START_ORDER_FULLFILLMENT_PROCEDURE: DEBUG_PREFIX + "/fullfill_order",
+  TEST_PDF_CREATION: DEBUG_PREFIX + "/test_pdf_creation"
+}

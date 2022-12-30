@@ -1,5 +1,8 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
 import { DocumentData } from "firebase-admin/firestore";
+import crypto from 'crypto'
+const hash = crypto.createHmac('sha256', "2OJB:#bc{8yNIUq");
+
 
 export class DatabaseHandler {
 
@@ -71,6 +74,20 @@ export class DatabaseHandler {
       return { status: 500, error: e };
     }
   };
+
+  static encryptValue = (message:string) => {
+    let data:any = hash.update(message).digest('base64');
+    data = data.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+
+    if (data) {
+        console.log(data.toString('hex'));
+        return data
+        // Prints:
+        //  6a2da20943931e9834fc12cfe5bb47bbd9ae43489a30726962b576f4e3993e50
+    }else{
+        return null;
+    }
+};
 
 
   static moveDocumentToCollection = async (

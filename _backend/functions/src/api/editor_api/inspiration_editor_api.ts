@@ -184,6 +184,8 @@ export const API_ADMIN_Upload_ImageFile = async (
       const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
       backgroundDB.isPublic = !backgroundDB.isPublic
       await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB, db)
+      // TODO: FIX THIS RETURN
+      return
     } catch (error: any) {
       const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
       let destination = FIREBASE_STORAGE.ADMIN_FILES

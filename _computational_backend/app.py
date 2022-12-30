@@ -276,7 +276,7 @@ def perform_inference():
         return res
     elif(styled is not None):
         app.logger.info("Styled shape: {}".format(styled.shape))
-        styled_path = "nothumb_{}_styled_{}.png".format(img_name, params.get("style")) # What is sent to print
+        styled_path = "nothumb_{}_styled_{}".format(img_name, params.get("style")) # What is sent to print
         styled_path_crypt = HelperFunctions().encryptValue(styled_path)+".png"
         styled_path_thumb = "thumb_{}_styled_{}.png".format(img_name, params.get("style")) # What user sees in the browser
         styled_path_thumb_mini = "mini_thumb_{}_styled_{}.png".format(img_name, params.get("style")) # What user sees in the browser
@@ -294,7 +294,7 @@ def perform_inference():
         if(type(styled_orig) != Boolean):
             # Test a different method of upscaling
             # If we have original colors, save the styled image
-            styled_path_orig = "nothumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What is sent to print
+            styled_path_orig = "nothumb_{}_styled_{}_orig".format(img_name, params.get("style")) # What is sent to print
             styled_path_orig_crypt = HelperFunctions().encryptValue(styled_path_orig)+ ".png"
             styled_path_orig_thumb = "thumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What user sees in the browser
             styled_path_orig_thumb_mini = "mini_thumb_{}_styled_{}_orig.png".format(img_name, params.get("style")) # What user sees in the browser
@@ -343,20 +343,54 @@ def perform_inference():
     else:
         return "Something went wrong", 500
 
-def delete_collection(coll_ref, batch_size):
-    docs = coll_ref.list_documents(page_size=batch_size)
-    deleted = 0
 
-    for doc in docs:
-        print(f'Deleting doc {doc.id} => {doc.get().to_dict()}')
-        doc.delete()
-        deleted = deleted + 1
 
-    if deleted >= batch_size:
-        return delete_collection(coll_ref, batch_size)
+"""
+    Data structure:
+    image: image file
+    projectID: string (project id of the image to upscale)
+    img_name: string (name of the image to save as)
+"""
+@app.route('/upscale', methods=['POST'])
+def upscale_image():
+    logging.info("Upscale image requested")
+    if(request.files.get('image') is None):
+        return "No image file specified", 400
+    try:
+        data = request.form
+        app.logger.info("Received request with params: {}".format(data))
+    except:
+        return "Invalid request", 400
+    
+    if data is None:
+        return "No json data specified", 400
+    if(data.get('projectID') is None):
+        return "No projectID specified", 400
+    if(data.get('img_name') is None):
+        return "No img_name specified", 400
+    img_name = data.get("img_name")
+    projectID = data.get('projectID')
+    image = get_image_from_string(request.files.get('image').read())
+    app.logger.info("Image shape: {}".format(image.shape))
+    upscaled_path = "upscaled_{}".format(img_name.split(".")[0]) # What is sent to print
+    styled_path_crypt = HelperFunctions().encryptValue(upscaled_path)+".png"
+    styled_upscale_x4 = use_upscaling_x4(image, Model.EDSR)
 
-# city_ref = db.collection(u'user_tables/editorSettings/userProjects')
-# delete_collection(city_ref,200)
+    cv2.imwrite(styled_path_crypt, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+    firestorage_url = HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app)
+
+    app.logger.info("Image saved {}".format(styled_path_crypt))
+    res = jsonify({
+        "resurl": firestorage_url,
+    })
+    @res.call_on_close
+    def on_close():
+        os.remove(styled_path_crypt) 
+
+    app.logger.info("Image {} uploaded to firestorage".format(upscaled_path))
+    # return the urls and 200 status code
+    return res
+
 
 if __name__=="__main__":
     port = int(os.environ.get('PORT', 5000))

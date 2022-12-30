@@ -6,6 +6,7 @@ import { validateFirebaseIdToken } from "./helper_functions/expressMiddleware";
 import {
   ADMIN_BACKEND_PATHS,
   BACKEND_PATH,
+  DEBUG_PATHS,
 } from "./constants/routes_backend";
 import {
   API_Editor_CloneProject_FromID,
@@ -37,7 +38,8 @@ import {
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_ImageFile, API_ADMIN_Upload_Inspiration_HoverImage, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./api/editor_api/inspiration_editor_api";
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
-import { RestGetKlarnaConfirmationIFrame} from './api/cart_api';
+import { RestGetKlarnaConfirmationIFrame } from './api/cart_api';
+import { API_Order_Start, API_TestPDF_Creation } from "./api/order_api";
 
 // For cors
 app.use(cors)
@@ -250,17 +252,10 @@ app.post(
   API_ADMIN_Upload_ImageFile
 )
 
-// app.post(ADMIN_BACKEND_PATHS.ADD_TRANSLATION, RestAddTranslation)
 
-
-// app.post(ADMIN_BACKEND_PATHS.SEND_EMAIL, RestSendEmail);
-// app.get(BACKEND_PATH.SEND_TEST_EMAIL, RestSendTestEmail);
-// app.get(ADMIN_BACKEND_PATHS.GET_EMAILS + '/:page', RestGetAllEmail)
-
-// app.delete(ADMIN_BACKEND_PATHS.DELETE_EMAIL + '/:id', RestDeleteEmail)
-// app.post(ADMIN_BACKEND_PATHS.RESEND_EMAIL + '/:id', RestResendEmail)
-
-
+// Debug endpoints
+app.post(DEBUG_PATHS.START_ORDER_FULLFILLMENT_PROCEDURE, API_Order_Start);
+app.post(DEBUG_PATHS.TEST_PDF_CREATION, API_TestPDF_Creation);
 
 export default app;
 

@@ -1,3 +1,4 @@
+import { Readable } from "stream";
 import { USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
 
 import * as gcs from '@google-cloud/storage';
@@ -40,6 +41,24 @@ class StorageManagerHelper {
                 })
                 return Promise.all(promiseArray)
             })
+    }
+    async getFileFromPath(path: string): Promise<Readable | boolean> {
+        try {
+            const ref = this.bucket!.file(path)
+            if (!ref.exists) return false
+            const file = (await ref.get())[0]
+            const stream = file.createReadStream()
+            stream.on('error', function (error) {
+                console.log(`error: ${error.message}`);
+            })
+
+            return stream.on('data', (chunk) => {
+                // console.log(chunk);
+                return stream
+            })
+        } catch (e: any) {
+            return false
+        }
     }
 }
 
