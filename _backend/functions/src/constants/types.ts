@@ -542,3 +542,14 @@ export type Gallery_SubsectionComponent = {
   order:number
   inspirations:DB_ProjectStateType[]
 }
+
+
+export type LogType = "ERROR" | "INFO"
+
+export type LogEntry ={
+  message:string,
+  error:string|null,
+  param?:string,
+  type: LogType
+}
+

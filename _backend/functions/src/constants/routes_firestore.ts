@@ -39,6 +39,9 @@ export const FIRESTORE_COLLECTION = {
     },
     FILES:{
       _:"/admin_tables/other/files"
+    },
+    LOGS:{
+      _:"/admin_tables/logs/default"
     }
   },
   TEMPLATES: {

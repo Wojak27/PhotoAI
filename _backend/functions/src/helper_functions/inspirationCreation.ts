@@ -152,7 +152,7 @@ const renderScreenshotFromID = async (
     });
 };
 
-const renderPDFFromID = async (projectID: string, isInspiration?: boolean): Promise<string | boolean> => {
+const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<string | boolean> => {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;
@@ -178,9 +178,13 @@ const renderPDFFromID = async (projectID: string, isInspiration?: boolean): Prom
   //   console.log("Using local page url")
   //   url = "http://localhost:3000/print/";
   // }
-  await page.goto(url + projectID, {
-    waitUntil: "networkidle2",
-    timeout: 0
+  let printURL = url + projectID 
+  if(pdfStyle){
+    printURL = printURL + `?pdfStyle=${pdfStyle}`
+  }
+  await page.goto(printURL, {
+    waitUntil: ["networkidle2", "load", "domcontentloaded", "networkidle0"],
+    timeout:30000
   }); // visit the printable version of your page
   // await waitTillHTMLRendered(page, 20000)
   console.log("Page loaded");
@@ -195,9 +199,7 @@ const renderPDFFromID = async (projectID: string, isInspiration?: boolean): Prom
       const output = `${prefix}/pdf_${projectID}.pdf`;
       console.log("pdf rendered", output);
       console.log("screenshot rendered", output);
-      let fileURL = isInspiration
-        ? FIREBASE_STORAGE.ADMIN_INSPIRATIONS
-        : FIREBASE_STORAGE.USER_PROJECTS;
+      let fileURL = FIREBASE_STORAGE.USER_PROJECTS;
       fileURL += "/" + projectID
       var filename = `${fileURL}/pdf_${projectID}.pdf`;
       var bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);

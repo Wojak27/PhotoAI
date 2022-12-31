@@ -3,7 +3,6 @@ import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helpe
 import { PUBSUB_PROCESS_InspirationProject, PUBSUB_PROCESS_UserProject } from "./helper_functions/editor_api_helper";
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
-import { sendOrderToGilatto } from "./helper_functions/orders";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
 
 // Use firebase functions:shell to test the functions
@@ -79,13 +78,6 @@ const cleanUpEditorSettings = async (context: EventContext) => {
 
   return;
 };
-
-const placeOrder = async (change: any, context: EventContext) => {
-  // Create a query against the collection
-  await sendOrderToGilatto(context.params.uid);
-  return;
-};
-
 export const cartCleanup = functions
   .region("europe-west3")
   .pubsub.schedule("every 24 hours")
@@ -97,16 +89,16 @@ export const editorSettingsCleanup = functions
   .onRun(cleanUpEditorSettings);
 
 
-export const userOrderPlacement = functions
-  .region("europe-west3")
-  .runWith({
-    // Ensure the function has enough memory and time
-    // to process large files
-    timeoutSeconds: 540,
-    memory: "1GB",
-  })
-  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
-  .onCreate(placeOrder);
+// export const userOrderPlacement = functions
+//   .region("europe-west3")
+//   .runWith({
+//     // Ensure the function has enough memory and time
+//     // to process large files
+//     timeoutSeconds: 540,
+//     memory: "1GB",
+//   })
+//   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
+//   .onCreate(placeOrder);
 
 export const userEditorProjectProcessing = functions
   .region("europe-west3")

@@ -1,7 +1,7 @@
 import React from 'react'
 import { NextPage } from 'next'
 import { GetServerSidePropsContext } from 'next'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, query } from 'firebase/firestore';
 import { useRouter } from 'next/router'
 
 // Local imports
@@ -10,6 +10,7 @@ import EditorComponent from 'components/editor_page/editor_component/editor_comp
 import { EditorMode } from '@/types/componentTypes'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
   const router = useRouter()
@@ -29,6 +30,7 @@ const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   console.log("Context query:", context.query)
   const { id } = context.query
+  let params = context.query
   createFirebaseApp()
 
   let docRef: any = null
@@ -74,10 +76,17 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       notFound: true,
     }
   }
+  const projectSettings =  docSnap.data() as DB_ProjectStateType;
+  if(params?.pdfStyle){
+    projectSettings.style.options[projectSettings.style.selected] = {
+      ...projectSettings.style.options[projectSettings.style.selected],
+      value: params.pdfStyle as string
+    }
+  }
 
   return {
     props: {
-      editorSettings: docSnap.data(),
+      editorSettings: projectSettings,
       mode: EDITOR_MODES.EDITOR,
     }, // will be passed to the page component as props
   }

@@ -15,9 +15,6 @@ import formidable from 'formidable-serverless'
 import { v4 as uuidv4 } from 'uuid'
 import { Firestore } from '@google-cloud/firestore'
 import { Response, Request } from 'express'
-import {
-  renderPDFFromID,
-} from '../../helper_functions/inspirationCreation'
 import StorageManagerHelper from '../../misc/firebase_storage'
 import { ErrorType } from '../../constants/types'
 import { createUserProjectID } from '../../util/editor_util'
@@ -227,24 +224,6 @@ export const API_Editor_ShareProject = async (req: Request, res: Response): Prom
     const response = await EDITOR_FUNCTION_SaveEditorProject(projectID, newEditorState, db) as DB_ProjectStateType
     return res.status(200).send(response.projectID)
   })
-}
-
-export const API_Editor_GetUserProjectPDF_FromID = async (
-  req: Request,
-  res: Response
-) => {
-  const editorSettingsID = req.query.projectID
-  if (!editorSettingsID) return res.status(400).send({ error: "No projectID provided" })
-  console.log('Get inspiration PDF', editorSettingsID)
-  const response = await renderPDFFromID(editorSettingsID as string, true)
-  if (response) {
-    return res.status(200).send(response)
-  }
-  return res.status(500).send('Error creating a thumbnail')
-}
-export const API_Editor_Get_Public_Backgrounds= async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-
-  return res.status(500).send('Error creating a thumbnail')
 }
 
 export const API_Editor_DuplicateProject_From_ExistingInspiration = async (

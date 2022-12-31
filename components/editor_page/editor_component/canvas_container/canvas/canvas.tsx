@@ -17,6 +17,7 @@ import { useAppSelector } from '@redux/store';
 import { AVAILABLE_FONTS } from '@constants/projectConstants';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
+import { useRouter } from 'next/router';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
@@ -31,7 +32,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   )
 
   const { canvasRef, imageRef } = useRefs()
-  const isPrint = !!maxCanvasSize || useAppSelector(state => state.editor.pageState.isPrint)
+  const router = useRouter()
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
   const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
@@ -82,7 +83,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     }
     if (selectedStyle === 'none') return selectedStyleURL!
     if (selectedStyleURL && !originalColors) return selectedStyleURL
-    if (selectedStyleURL && originalColors) {
+    if (selectedStyleURL && originalColors && !router.query?.pdfStyle) {
       return (
         selectedStyleURL.split('.')[0] +
         '_orig.' +

@@ -10,18 +10,15 @@ import {
 } from "./constants/routes_backend";
 import {
   API_Editor_CloneProject_FromID,
-  API_Editor_GetUserProjectPDF_FromID,
   API_Editor_SaveEditedFinalInspirationObject_To_Firebase,
   API_Editor_DuplicateProject_From_ExistingInspiration,
   API_Editor_ShareProject,
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
   API_Editor_CurrentEditorState_To_Database,
-  API_Editor_Get_Public_Backgrounds,
 } from './api/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
-  RestCreatePDFFromID,
   RestGetKlarnaIFrame,
   API_UpdateItemAmount_In_CartObject,
   API_Cart_GetCartItemsFromID,
@@ -95,16 +92,6 @@ app.post(
   API_Editor_CloneProject_FromID
 )
 
-
-// app.get(
-//   `${BACKEND_PATH.GET_PROJECT_THUMBNAIL}/:projectID`,
-//   API_Editor_GetStateThumbnail_And_SaveCurrentState_To_Firebase
-// )
-app.get(
-  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PDF}/:uid`,
-  API_Editor_GetUserProjectPDF_FromID
-)
-
 // Create style
 app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
 
@@ -157,11 +144,6 @@ app.post(
 app.get(
   `${ADMIN_BACKEND_PATHS.TOGGLE_PUBLIC_BACKGROUND}/:fileName`,
   API_ADMIN_Toggle_Public_Background
-)
-
-app.get(
-  `${BACKEND_PATH.GET_PUBLIC_BACKGROUNDS}`,
-  API_Editor_Get_Public_Backgrounds
 )
 
 app.get(
@@ -229,11 +211,6 @@ app.post(`${BACKEND_PATH.KLARNA_PUSH_URL}`, API_Order_KLARNA_Push)
 app.post(`${BACKEND_PATH.KLARNA_NOTIFICATION_URL}`, API_Order_KLARNA_Notification)
 app.post(`${BACKEND_PATH.KLARNA_VALIDATION_URL}`, API_Order_KLARNA_Validation)
 */
-// ******************************************** ORDER ********************************************
-
-// create order
-app.post(`${BACKEND_PATH.CREATE_PDF}/:editorSettingsID`, RestCreatePDFFromID)
-
 
 // ******************************************** ADMIN PANEL ********************************************
 

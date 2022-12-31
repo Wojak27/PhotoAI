@@ -1,4 +1,4 @@
-import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, GELATTO_ORDER_RESPONSE_TYPE, KLARNA_ORDER_OBJECT_TYPE, PriceType } from "./types"
+import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, GELATTO_ORDER_RESPONSE_TYPE, KLARNA_ORDER_OBJECT_TYPE, LogEntry, PriceType } from "./types"
 
 type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
 type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
@@ -352,4 +352,9 @@ export type DB_File_Type = {
   fileName:string
   filePath:string
   timestamp:number
+}
+
+
+export type DB_LogEntry = LogEntry & {
+  timestamp:string|number,
 }

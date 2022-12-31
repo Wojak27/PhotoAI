@@ -13,7 +13,6 @@ import {
   EDITOR_doesProjectExistWithID,
   Cart_SaveProjectSettingsAndReturnCart,
 } from '../helper_functions/cart_api_helper'
-import { renderPDFFromID } from '../helper_functions/inspirationCreation'
 import admin from 'firebase-admin';
 // @ts-ignore
 import formidable from 'formidable-serverless'
@@ -483,24 +482,3 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
 
   }
 }
-/*
-const API_Order_KLARNA_Validation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-
-}
-
-const API_Order_KLARNA_Notification = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  console.log("Got Order Notification from Klarna: ", req.body)
-  return res.status(200).send({})
-}
-*/
-export const RestCreatePDFFromID = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  console.log('Create PDF')
-  const editorSettingsID: string = req.params.editorSettingsID
-  await renderPDFFromID(editorSettingsID, false)
-  return res.status(200).send({
-    status: 'OK!',
-  })
-}
-
-
-// ******** New backend ***************

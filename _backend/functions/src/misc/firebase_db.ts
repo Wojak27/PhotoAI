@@ -1,6 +1,10 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
 import { DocumentData } from "firebase-admin/firestore";
 import crypto from 'crypto'
+import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
+import { LogEntry } from "../constants/types";
+import { DB_LogEntry } from "../constants/DB_TYPES";
+import admin from 'firebase-admin';
 const hash = crypto.createHmac('sha256', "2OJB:#bc{8yNIUq");
 
 
@@ -75,19 +79,19 @@ export class DatabaseHandler {
     }
   };
 
-  static encryptValue = (message:string) => {
-    let data:any = hash.update(message).digest('base64');
+  static encryptValue = (message: string) => {
+    let data: any = hash.update(message).digest('base64');
     data = data.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 
     if (data) {
-        console.log(data.toString('hex'));
-        return data
-        // Prints:
-        //  6a2da20943931e9834fc12cfe5bb47bbd9ae43489a30726962b576f4e3993e50
-    }else{
-        return null;
+      console.log(data.toString('hex'));
+      return data
+      // Prints:
+      //  6a2da20943931e9834fc12cfe5bb47bbd9ae43489a30726962b576f4e3993e50
+    } else {
+      return null;
     }
-};
+  };
 
 
   static moveDocumentToCollection = async (
@@ -196,5 +200,12 @@ export class DatabaseHandler {
     } catch (e: any) {
       return null
     }
+  }
+
+  static createLogEntry = async (logEntry: LogEntry): Promise<void> => {
+    const db: Firestore = admin.firestore();
+    const dateNow = Date.now()
+    const log: DB_LogEntry = { ...logEntry, timestamp: dateNow }
+    DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS._, dateNow.toString(), log, db)
   }
 }
