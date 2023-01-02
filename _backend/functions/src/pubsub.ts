@@ -4,7 +4,7 @@ import { PUBSUB_PROCESS_InspirationProject, PUBSUB_PROCESS_UserProject } from ".
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
-import { PUBSUB_OrderFulfillmentUpdated, PUBSUB_OrderFulfillmentCreated } from "./helper_functions/order_api_helper";
+import { PUBSUB_OrderFulfillmentUpdated, PUBSUB_OrderFulfillmentCreated, PUBSUB_OrderCreated } from "./helper_functions/order_api_helper";
 
 // Use firebase functions:shell to test the functions
 
@@ -56,12 +56,6 @@ const cleanupCarts = async (context: EventContext) => {
  * @returns 
  */
 
-// const cleanUpFiles = async (context: EventContext) => {
-//   // Create a query against the collection
-//   await deleteFilesFromStorage();
-//   return;
-// };
-
 const cleanUpEditorSettings = async (context: EventContext) => {
   // Create a query against the collection
 
@@ -89,23 +83,9 @@ export const editorSettingsCleanup = functions
   .pubsub.schedule("every 24 hours")
   .onRun(cleanUpEditorSettings);
 
-
-// export const userOrderPlacement = functions
-//   .region("europe-west3")
-//   .runWith({
-//     // Ensure the function has enough memory and time
-//     // to process large files
-//     timeoutSeconds: 540,
-//     memory: "1GB",
-//   })
-//   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
-//   .onCreate(placeOrder);
-
 export const userEditorProjectProcessing = functions
   .region("europe-west3")
   .runWith({
-    // Ensure the function has enough memory and time
-    // to process large files
     timeoutSeconds: 540,
     memory: "1GB",
   })
@@ -115,30 +95,30 @@ export const userEditorProjectProcessing = functions
 export const inspirationEditorProjectProcessing = functions
   .region("europe-west3")
   .runWith({
-    // Ensure the function has enough memory and time
-    // to process large files
     timeoutSeconds: 540,
     memory: "1GB",
   })
   .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + `/{uid}`)
   .onCreate(PUBSUB_PROCESS_InspirationProject);
 
-export const orderFulfillment = functions
+
+export const orderCreated = functions
+  .region("europe-west3")
+  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
+  .onCreate(PUBSUB_OrderCreated)
+
+export const orderFulfillmentCreated = functions
   .region("europe-west3")
   .runWith({
-    // Ensure the function has enough memory and time
-    // to process large files
     timeoutSeconds: 540,
     memory: "1GB",
   })
   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
   .onCreate(PUBSUB_OrderFulfillmentCreated);
 
-export const orderFulfillmentComplete = functions
+export const orderFulfillmentUpdate = functions
   .region("europe-west3")
   .runWith({
-    // Ensure the function has enough memory and time
-    // to process large files
     timeoutSeconds: 540,
     memory: "1GB",
   })

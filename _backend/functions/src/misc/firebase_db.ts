@@ -3,7 +3,7 @@ import { DocumentData } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
 import { LogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
-import { DB_LogEntry, DB_OrderFulfillmentType } from '../constants/DB_TYPES';
+import { DB_LogEntry, DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
 import admin from 'firebase-admin';
 import { getOrderFulfillment } from "../helper_functions/order_api_helper";
 
@@ -276,4 +276,16 @@ export class DatabaseHandler {
     DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID, orderFulfillmentData)
     return
   }
+
+  static createUserID = (email: string): string => {
+    return DatabaseHandler.encryptValue(email.replace(/[^a-zA-Z0-9]/g, ""))
+  }
+  static getOrder = async (orderID: string): Promise<DB_Order_Type | null> => {
+    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID)
+    if (!orderDoc) {
+        console.log("No order doc for orderID: " + orderID)
+        return null
+    }
+    return orderDoc as DB_Order_Type
+}
 }

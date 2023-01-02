@@ -97,463 +97,491 @@ export type CALL_TYPE_PROJECT_ADDED = {
 
 
 export type KLARNA_ORDER_OBJECT_TYPE = {
-  billing_address: BillingAddress;
-  captured_amount: number;
-  captures: Capture[];
-  created_at: string;
-  customer: Customer;
-  expires_at: string;
-  fraud_status: string;
-  initial_payment_method: InitialPaymentMethod;
-  klarna_reference: string;
-  locale: string;
-  merchant_data: string;
-  merchant_reference1: string;
-  merchant_reference2: string;
-  order_amount: number;
-  order_id: string;
-  order_lines: Orderline[];
-  original_order_amount: number;
-  purchase_country: string;
-  purchase_currency: string;
-  refunded_amount: number;
-  refunds: Refund[];
-  remaining_authorized_amount: number;
-  selected_shipping_option: SelectedShippingOption;
-  shipping_address: BillingAddress;
-  status: string;
+  billing_address: BillingAddress
+  captured_amount: number
+  captures: Capture[]
+  created_at: string
+  customer: Customer
+  expires_at: string
+  fraud_status: string
+  initial_payment_method: InitialPaymentMethod
+  klarna_reference: string
+  locale: string
+  merchant_data: string
+  merchant_reference1: string
+  merchant_reference2: string
+  order_amount: number
+  order_id: string
+  order_lines: Orderline[]
+  original_order_amount: number
+  purchase_country: string
+  purchase_currency: string
+  refunded_amount: number
+  refunds: Refund[]
+  remaining_authorized_amount: number
+  selected_shipping_option: SelectedShippingOption
+  shipping_address: BillingAddress
+  status: string
 }
 
 interface SelectedShippingOption {
-  carrier: string;
-  carrier_product: CarrierProduct;
-  class: string;
-  id: string;
-  location: Location;
-  method: string;
-  name: string;
-  price: number;
-  selected_addons: SelectedAddon[];
-  tax_amount: number;
-  tax_rate: number;
-  timeslot: Timeslot;
-  tms_reference: string;
-  type: string;
+  carrier: string
+  carrier_product: CarrierProduct
+  class: string
+  id: string
+  location: Location
+  method: string
+  name: string
+  price: number
+  selected_addons: SelectedAddon[]
+  tax_amount: number
+  tax_rate: number
+  timeslot: Timeslot
+  tms_reference: string
+  type: string
 }
 
 interface Timeslot {
-  cutoff: string;
-  end: string;
-  id: string;
-  price: number;
-  start: string;
+  cutoff: string
+  end: string
+  id: string
+  price: number
+  start: string
 }
 
 interface SelectedAddon {
-  external_id: string;
-  price: number;
-  type: string;
-  user_input: string;
+  external_id: string
+  price: number
+  type: string
+  user_input: string
 }
 
 interface Location {
-  address: Address;
-  id: string;
-  name: string;
-  price: number;
+  address: Address
+  id: string
+  name: string
+  price: number
 }
 
 interface Address {
-  city: string;
-  country: string;
-  postal_code: string;
-  region: string;
-  street_address: string;
-  street_address__2: string;
+  city: string
+  country: string
+  postal_code: string
+  region: string
+  street_address: string
+  street_address__2: string
 }
 
 interface CarrierProduct {
-  identifier: string;
-  name: string;
+  identifier: string
+  name: string
 }
 
 interface Refund {
-  credit_invoice: boolean;
-  description: string;
-  order_lines: Orderline[];
-  reference: string;
-  refund_id: string;
-  refunded_amount: number;
-  refunded_at: string;
+  credit_invoice: boolean
+  description: string
+  order_lines: Orderline[]
+  reference: string
+  refund_id: string
+  refunded_amount: number
+  refunded_at: string
 }
 
 interface InitialPaymentMethod {
-  description: string;
-  number_of_installments: number;
-  type: string;
+  description: string
+  number_of_installments: number
+  type: string
 }
 
 interface Customer {
-  date_of_birth: string;
-  national_identification_number: string;
+  date_of_birth: string
+  national_identification_number: string
 }
 
 interface Capture {
-  billing_address: BillingAddress;
-  capture_id: string;
-  captured_amount: number;
-  captured_at: string;
-  description: string;
-  klarna_reference: string;
-  order_lines: Orderline[];
-  reference: string;
-  refunded_amount: number;
-  shipping_address: BillingAddress;
-  shipping_info: Shippinginfo[];
+  billing_address: BillingAddress
+  capture_id: string
+  captured_amount: number
+  captured_at: string
+  description: string
+  klarna_reference: string
+  order_lines: Orderline[]
+  reference: string
+  refunded_amount: number
+  shipping_address: BillingAddress
+  shipping_info: Shippinginfo[]
 }
 
 interface Shippinginfo {
-  return_shipping_company: string;
-  return_tracking_number: string;
-  return_tracking_uri: string;
-  shipping_company: string;
-  shipping_method: string;
-  tracking_number: string;
-  tracking_uri: string;
+  return_shipping_company: string
+  return_tracking_number: string
+  return_tracking_uri: string
+  shipping_company: string
+  shipping_method: string
+  tracking_number: string
+  tracking_uri: string
 }
 
 interface Orderline {
-  image_url: string;
-  merchant_data: string;
-  name: string;
-  product_identifiers: Productidentifiers;
-  product_url: string;
-  quantity: number;
-  quantity_unit: string;
-  reference: string;
-  subscription: Subscription;
-  tax_rate: number;
-  total_amount: number;
-  total_discount_amount: number;
-  total_tax_amount: number;
-  type: string;
-  unit_price: number;
+  image_url: string
+  merchant_data: string
+  name: string
+  product_identifiers: Productidentifiers
+  product_url: string
+  quantity: number
+  quantity_unit: string
+  reference: string
+  subscription: Subscription
+  tax_rate: number
+  total_amount: number
+  total_discount_amount: number
+  total_tax_amount: number
+  type: string
+  unit_price: number
 }
 
 interface Subscription {
-  interval: string;
-  interval_count: number;
-  name: string;
+  interval: string
+  interval_count: number
+  name: string
 }
 
 interface Productidentifiers {
-  brand: string;
-  category_path: string;
-  color: string;
-  global_trade_item_number: string;
-  manufacturer_part_number: string;
-  size: string;
+  brand: string
+  category_path: string
+  color: string
+  global_trade_item_number: string
+  manufacturer_part_number: string
+  size: string
 }
 
 export interface BillingAddress {
-  attention: string;
-  city: string;
-  country: string;
-  email: string;
-  family_name: string;
-  given_name: string;
-  organization_name: string;
-  phone: string;
-  postal_code: string;
-  region: string;
-  street_address: string;
-  street_address2: string;
-  title: string;
+  attention: string
+  city: string
+  country: string
+  email: string
+  family_name: string
+  given_name: string
+  organization_name: string
+  phone: string
+  postal_code: string
+  region: string
+  street_address: string
+  street_address2: string
+  title: string
 }
 
 export interface GELATTO_ORDER_REQUEST_TYPE {
-  orderReferenceId: string;
-  customerReferenceId: string;
-  currency: string;
-  items: GelattoItem[];
-  shipmentMethodUid: string;
-  shippingAddress: ShippingAddress;
-  returnAddress: ReturnAddress;
+  orderType: "order"
+  orderReferenceId: string
+  customerReferenceId: string
+  currency: string
+  items: GelattoItemRequest[]
+  shipmentMethodUid: GelattoShippingMethodType
+  shippingAddress: ShippingAddressRequest
+  returnAddress: ReturnAddressRequest
 }
 
-interface ReturnAddress {
-  companyName: string;
+interface ReturnAddressRequest {
+  companyName: string
 }
 
-interface ShippingAddress {
-  companyName: string;
-  firstName: string;
-  lastName: string;
-  addressLine1: string;
-  addressLine2: string;
-  state: string;
-  city: string;
-  postCode: string;
-  country: string;
-  email: string;
-  phone: string;
+interface ShippingAddressRequest {
+  companyName: string
+  firstName: string
+  lastName: string
+  addressLine1: string
+  addressLine2: string
+  state: string
+  city: string
+  postCode: string
+  country: string
+  email: string
+  phone: string
 }
 
-interface GelattoItem {
-  itemReferenceId: string;
-  productUid: string;
-  files: GelatoFile[];
-  quantity: number;
+export interface GelattoItemRequest {
+  itemReferenceId: string
+  productUid: string
+  files: GelatoFile[]
+  quantity: number
 }
 
 interface GelatoFile {
-  type: string;
-  url: string;
+  type: "default"
+  url: string
 }
 
 export interface GELATTO_ORDER_RESPONSE_TYPE {
-  id: string;
-  clientId: string;
-  orderReferenceId: string;
-  customerReferenceId: string;
-  fulfillmentStatus: string;
-  financialStatus: string;
-  currency: string;
-  shippingAddress: ShippingAddress;
-  items: GelattoItem[];
-  shipment: Shipment;
-  receipts: Receipt[];
-  createdAt: string;
-  refusalReason?: any;
-  channel: string;
-  storeId?: any;
-  orderedByUserId?: any;
-  orderType: string;
-  metadata: any[];
-  billingEntity: BillingEntity;
-  retailCurrency?: any;
-  paymentMethodType?: any;
-  paymentMethodId?: any;
-  orderedAt: string;
-  updatedAt: string;
-  connectedOrderIds: string[];
-  discounts: Discount[];
-  returnAddress: ReturnAddress;
-  iossNumber?: any;
-  refusalReasonCode?: any;
+  id: string
+  clientId: string
+  orderReferenceId: string
+  customerReferenceId: string
+  fulfillmentStatus: string
+  financialStatus: string
+  currency: string
+  shippingAddress: ShippingAddress
+  items: GelattoItemResponse[]
+  shipment: Shipment
+  receipts: Receipt[]
+  createdAt: string
+  refusalReason?: any
+  channel: string
+  storeId?: any
+  orderedByUserId?: any
+  orderType: string
+  metadata: any[]
+  billingEntity: BillingEntity
+  retailCurrency?: any
+  paymentMethodType?: any
+  paymentMethodId?: any
+  orderedAt: string
+  updatedAt: string
+  connectedOrderIds: string[]
+  discounts: Discount[]
+  returnAddress: ReturnAddress
+  iossNumber?: any
+  refusalReasonCode?: any
 }
 
 interface ReturnAddress {
-  id: string;
-  country?: any;
-  addressLine1?: any;
-  addressLine2?: any;
-  city?: any;
-  postCode?: any;
-  state?: any;
-  email?: any;
-  phone?: any;
-  companyName: string;
+  id: string
+  country?: any
+  addressLine1?: any
+  addressLine2?: any
+  city?: any
+  postCode?: any
+  state?: any
+  email?: any
+  phone?: any
+  companyName: string
 }
 
 interface Discount {
-  id: string;
-  type: string;
-  code?: any;
-  discountId: string;
-  title: string;
-  expireAt?: any;
-  status: string;
+  id: string
+  type: string
+  code?: any
+  discountId: string
+  title: string
+  expireAt?: any
+  status: string
 }
 
 interface Receipt {
-  id: string;
-  orderId: string;
-  type: string;
-  currency: string;
-  items: Item2[];
-  createdAt: string;
-  updatedAt: string;
-  receiptNumber: string;
-  billingEntity: BillingEntity;
-  billingTag: string;
-  transactionType: string;
-  productsPriceInitial: number;
-  productsPriceDiscount: number;
-  productsPrice: number;
-  productsPriceVat: number;
-  productsPriceInclVat: number;
-  shippingPriceInitial: number;
-  shippingPriceDiscount: number;
-  shippingPrice: number;
-  shippingPriceVat: number;
-  shippingPriceInclVat: number;
-  packagingPriceInitial: number;
-  packagingPriceDiscount: number;
-  packagingPrice: number;
-  packagingPriceVat: number;
-  packagingPriceInclVat: number;
-  discount: number;
-  discountVat: number;
-  discountInclVat: number;
-  totalInitial: number;
-  total: number;
-  totalVat: number;
-  totalInclVat: number;
+  id: string
+  orderId: string
+  type: string
+  currency: string
+  items: Item2[]
+  createdAt: string
+  updatedAt: string
+  receiptNumber: string
+  billingEntity: BillingEntity
+  billingTag: string
+  transactionType: string
+  productsPriceInitial: number
+  productsPriceDiscount: number
+  productsPrice: number
+  productsPriceVat: number
+  productsPriceInclVat: number
+  shippingPriceInitial: number
+  shippingPriceDiscount: number
+  shippingPrice: number
+  shippingPriceVat: number
+  shippingPriceInclVat: number
+  packagingPriceInitial: number
+  packagingPriceDiscount: number
+  packagingPrice: number
+  packagingPriceVat: number
+  packagingPriceInclVat: number
+  discount: number
+  discountVat: number
+  discountInclVat: number
+  totalInitial: number
+  total: number
+  totalVat: number
+  totalInclVat: number
 }
 
 interface BillingEntity {
-  id: number;
-  companyName: string;
-  companyNumber: string;
-  companyVatNumber: string;
-  companyVatNumbers: any[];
-  countryIsoCode: string;
-  country: string;
-  recipientName: string;
-  addressLine1: string;
-  addressLine2?: any;
-  city: string;
-  postCode: string;
-  stateCode: string;
-  state: string;
-  email: string;
-  phone: string;
-  currencyIsoCode: string;
-  currency: string;
-  status: number;
-  iossNumber?: any;
+  id: number
+  companyName: string
+  companyNumber: string
+  companyVatNumber: string
+  companyVatNumbers: any[]
+  countryIsoCode: string
+  country: string
+  recipientName: string
+  addressLine1: string
+  addressLine2?: any
+  city: string
+  postCode: string
+  stateCode: string
+  state: string
+  email: string
+  phone: string
+  currencyIsoCode: string
+  currency: string
+  status: number
+  iossNumber?: any
 }
 
 interface Item2 {
-  id: string;
-  receiptId: string;
-  orderId?: any;
-  clientId: string;
-  type: string;
-  referenceId: string;
-  title: string;
-  currency: string;
-  priceBase: number;
-  amount: number;
-  priceInitial: number;
-  discount: number;
-  price: number;
-  vat: number;
-  priceInclVat: number;
-  pricePlanId?: string;
-  createdAt: string;
-  updatedAt: string;
+  id: string
+  receiptId: string
+  orderId?: any
+  clientId: string
+  type: string
+  referenceId: string
+  title: string
+  currency: string
+  priceBase: number
+  amount: number
+  priceInitial: number
+  discount: number
+  price: number
+  vat: number
+  priceInclVat: number
+  pricePlanId?: string
+  createdAt: string
+  updatedAt: string
 }
 
 interface Shipment {
-  id: string;
-  orderProductId?: any;
-  shippingAddressId: string;
-  promiseUid: string;
-  packageCount: number;
-  shipmentMethodUid: string;
-  shipmentMethodName: string;
-  isCheapest: boolean;
-  minDeliveryDays: number;
-  maxDeliveryDays: number;
-  minDeliveryDate: string;
-  maxDeliveryDate: string;
-  totalWeight: number;
-  price: number;
-  status?: any;
-  packages: any[];
-  fulfillmentCountry: string;
-  fulfillmentFacilityId: string;
-  retailShippingPriceInclVat?: any;
+  id: string
+  orderProductId?: any
+  shippingAddressId: string
+  promiseUid: string
+  packageCount: number
+  shipmentMethodUid: string
+  shipmentMethodName: string
+  isCheapest: boolean
+  minDeliveryDays: number
+  maxDeliveryDays: number
+  minDeliveryDate: string
+  maxDeliveryDate: string
+  totalWeight: number
+  price: number
+  status?: any
+  packages: any[]
+  fulfillmentCountry: string
+  fulfillmentFacilityId: string
+  retailShippingPriceInclVat?: any
 }
 
-interface GelattoItem {
-  id: string;
-  itemReferenceId: string;
-  productUid: string;
-  storeProductVariantId?: any;
-  storeProductId?: any;
-  files: GelatoFile[];
-  processedFileUrl?: any;
-  quantity: number;
-  options: any[];
-  category: string;
-  productCategoryUid: string;
-  productTypeUid: string;
-  productNameUid: string;
-  productName: string;
-  fulfillmentStatus: string;
-  pageCount?: any;
-  printJobs: any[];
-  eventLog: any[];
-  previews: any[];
-  designId?: any;
-  productFileMimeType: string;
-  finalProductUid: string;
-  metadata: any[];
-  retailPriceInclVat?: any;
-  attributes: Attribute[];
-  itemReferenceName?: any;
-  isIgnored: boolean;
-  price: number;
-  customTrim?: any;
-  fileUrl: string;
+interface GelattoItemResponse {
+  id: string
+  itemReferenceId: string
+  productUid: string
+  storeProductVariantId?: any
+  storeProductId?: any
+  files: GelatoFile[]
+  processedFileUrl?: any
+  quantity: number
+  options: any[]
+  category: string
+  productCategoryUid: string
+  productTypeUid: string
+  productNameUid: string
+  productName: string
+  fulfillmentStatus: string
+  pageCount?: any
+  printJobs: any[]
+  eventLog: any[]
+  previews: any[]
+  designId?: any
+  productFileMimeType: string
+  finalProductUid: string
+  metadata: any[]
+  retailPriceInclVat?: any
+  attributes: Attribute[]
+  itemReferenceName?: any
+  isIgnored: boolean
+  price: number
+  customTrim?: any
+  fileUrl: string
 }
 
 interface Attribute {
-  name: string;
-  title: string;
-  value: string;
-  formattedValue: string;
-}
-
-interface GelatoFile {
-  type: string;
-  url: string;
+  name: string
+  title: string
+  value: string
+  formattedValue: string
 }
 
 interface ShippingAddress {
-  id: string;
-  orderId: string;
-  country: string;
-  firstName: string;
-  lastName: string;
-  companyName: string;
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  postCode: string;
-  state: string;
-  email: string;
-  phone: string;
-  isBusiness: boolean;
-  federalTaxId?: any;
-  stateTaxId?: any;
-  registrationState?: any;
+  id: string
+  orderId: string
+  country: string
+  firstName: string
+  lastName: string
+  companyName: string
+  addressLine1: string
+  addressLine2: string
+  city: string
+  postCode: string
+  state: string
+  email: string
+  phone: string
+  isBusiness: boolean
+  federalTaxId?: any
+  stateTaxId?: any
+  registrationState?: any
 }
 
 export type Gallery_SubsectionComponent = {
-  id:string
-  converImage:string | null
-  hoverImage:string | null
-  name:string
-  nameID?:string // Identifier for translations
-  order:number
-  inspirations:DB_ProjectStateType[]
+  id: string
+  converImage: string | null
+  hoverImage: string | null
+  name: string
+  nameID?: string // Identifier for translations
+  order: number
+  inspirations: DB_ProjectStateType[]
 }
 
 
 export type LogType = "ERROR" | "INFO"
 
-export type LogEntry ={
-  message:string,
-  error:string|null,
-  param?:string,
+export type LogEntry = {
+  message: string,
+  error: string | null,
+  param?: string,
   type: LogType
 }
 
 export type FulfillmentStatusType = "FULFILLED" | "UNFULFILLED" | "FAILED"
 export type ProjectsFulfillmentStatusType = {
-    [key:string]:"PENDING"|"FAILED"|{pdfUrl:string}
-  }
+  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string }
+}
+
+export type GelattoClassicMattePosterVerType =
+  "flat_300x400-mm-12x16-inch_170-gsm-65lb-uncoated_4-0_ver" |
+  "flat_500x700-mm-20x28-inch_170-gsm-65lb-uncoated_4-0_ver" |
+  "flat_700x1000-mm-28x40-inch_170-gsm-65lb-uncoated_4-0_ver"
+
+export type GelattoPremiumMattePosterVerType =
+  "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver" |
+  "flat_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver" |
+  "flat_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver"
+
+export type GelattoMuseumPosterVerType =
+  "flat_300x400-mm-12x16-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver" |
+  "flat_500x700-mm-20x28-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver" |
+  "flat_700x1000-mm-28x40-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver"
+
+export type GelattoClassicMattePosterHorType =
+  "flat_400x300-mm-16x12-inch_170-gsm-65lb-uncoated_4-0_hor" |
+  "flat_700x500-mm-28x20-inch_170-gsm-65lb-uncoated_4-0_hor" |
+  "flat_1000x700-mm-40x28-inch_170-gsm-65lb-uncoated_4-0_hor"
+
+export type GelattoPremiumMattePosterHorType =
+  "flat_400x300-mm-16x12-inch_200-gsm-80lb-uncoated_4-0_hor" |
+  "flat_700x500-mm-28x20-inch_200-gsm-80lb-uncoated_4-0_hor" |
+  "flat_1000x700-mm-40x28-inch_200-gsm-80lb-uncoated_4-0_hor"
+
+export type GelattoMuseumPosterHorType =
+  "flat_400x300-mm-16x12-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor" |
+  "flat_700x500-mm-28x20-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor" |
+  "flat_1000x700-mm-40x28-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor"
+
+export type GelattoShippingMethodType = "normal" | "express"

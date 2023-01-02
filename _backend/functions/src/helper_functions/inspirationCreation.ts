@@ -191,7 +191,7 @@ const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<str
   console.log("creating pdf");
   // generate the PDF 🎉
   return page
-    .pdf({ width: viewportSize.width, height: viewportSize.height, printBackground: true })
+    .pdf({ width: viewportSize.width, height: viewportSize.height, printBackground: true, pageRanges: "1", path: `${projectID}.pdf`, margin: { top: 6, bottom: 6, left: 6, right: 6 } })
     .then(async (res: any) => {
       // const prefix = mode === "DEV" ? "" : "/tmp/";
       const prefix = "/tmp";

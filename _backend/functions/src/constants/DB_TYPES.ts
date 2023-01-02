@@ -332,9 +332,14 @@ export type DB_ADJUSTMENTS_TYPE = {
   icon: 'FaAdjust'
 }
 
+export type OrderStatusType = 'PENDING' | 'FULFILLED' | 'CANCELLED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED' | 'PARTIALLY_FULFILLED' | 'PARTIALLY_CANCELLED' | 'PARTIALLY_FAILED' | 'PARTIALLY_REFUNDED'
+
 // We keep the original order from 
 export type DB_Order_Type = KLARNA_ORDER_OBJECT_TYPE & {
-  gelattoOrderResponse : GELATTO_ORDER_RESPONSE_TYPE | null
+  gelattoOrderResponse : GELATTO_ORDER_RESPONSE_TYPE | null,
+  orderStatus: OrderStatusType,
+  gelattoFullfillmentStatus?: "created" | "uploading" | "passed" | "failed" | "canceled" | "printed" | "shipped"
+  timestamp: number,
 }
 
 export type DB_Gallery_Subsection = {

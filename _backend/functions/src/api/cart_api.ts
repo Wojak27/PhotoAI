@@ -446,7 +446,12 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
     // Full content of klarnaOrderData can be found at:
     // https://developers.klarna.com/api/#order-management-api-get-order
     const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
-    const newOrderObject: DB_Order_Type = { ...klarnaOrderData, gelattoOrderResponse: null }
+    const newOrderObject: DB_Order_Type = 
+    { ...klarnaOrderData, 
+      gelattoOrderResponse: null, 
+      orderStatus: "PENDING",
+      timestamp: Date.now(),
+    }
     try {
       // If succeded, this will inser a new order that will be 
       // processed by a cloud function triggered by the order creation

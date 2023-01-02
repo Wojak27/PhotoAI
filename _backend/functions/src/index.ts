@@ -10,6 +10,7 @@ import {
 
 
 import admin from "firebase-admin";
+import { orderFulfillmentCreated, orderFulfillmentUpdate } from './pubsub';
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
   // Ensure the function has enough memory and time
@@ -23,5 +24,7 @@ export {
   editorSettingsCleanup,
   saveConfirmationEmail,
   userEditorProjectProcessing,
-  inspirationEditorProjectProcessing
+  inspirationEditorProjectProcessing,
+  orderFulfillmentCreated,
+  orderFulfillmentUpdate,
 };

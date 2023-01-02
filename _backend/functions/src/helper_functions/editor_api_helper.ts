@@ -11,7 +11,7 @@ import {
 import FormData from 'form-data';
 import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
-import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
+import { DocumentSnapshot, QueryDocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
 import {  Editor_Modes, ErrorType } from '../constants/types'
 import _ from 'lodash'
@@ -527,10 +527,7 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
   return newState
 }
 
-export const PROCESS_InspirationProject = async (projectID: string) => {
-
-  // Validate if the project should be processed
-  const editorState = await getProjectFromID({ projectID: projectID, isUserProject: false })
+export const PROCESS_InspirationProject = async (editorState:DB_ProjectStateType, projectID: string) => {
 
   // check if should compute
   if (!editorState) return
@@ -543,10 +540,7 @@ export const PROCESS_InspirationProject = async (projectID: string) => {
   return;
 }
 
-export const PROCESS_UserProject = async (projectID: string) => {
-
-  // Validate if the project should be processed
-  const editorState = await getProjectFromID({ projectID: projectID, isUserProject: true })
+export const PROCESS_UserProject = async (editorState:DB_ProjectStateType, projectID:string) => {
 
   // check if should compute
   if (!editorState) return
@@ -561,23 +555,23 @@ export const PROCESS_UserProject = async (projectID: string) => {
 
 
 
-export const PUBSUB_PROCESS_UserProject = async (change: any, context: EventContext) => {
+export const PUBSUB_PROCESS_UserProject = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
   // Create a query against the collection
   // await sendOrderToGilatto(context.params.uid);
-  const editorState = await getProjectFromID({ projectID: context.params.uid, isUserProject: true })
+  const editorState = snapshot.data() as DB_ProjectStateType
   console.log("Request for processing: ", editorState)
   if (!editorState) {
     console.log("No editor state")
     return
   }
   if (editorState.params?.shouldCompute !== true) return
-  return PROCESS_UserProject(context.params.uid)
+  return PROCESS_UserProject(editorState, context.params.uid)
 
 };
 
-export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: EventContext) => {
+export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
   // Create a query against the collection
-  const editorState = await getProjectFromID({ projectID: context.params.uid, isUserProject: false })
+  const editorState = snapshot.data() as DB_ProjectStateType
   console.log("Request for processing: ", editorState)
   if (!editorState) {
     console.log("No editor state")

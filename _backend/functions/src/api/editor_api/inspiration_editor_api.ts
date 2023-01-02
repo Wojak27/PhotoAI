@@ -239,7 +239,9 @@ export const API_Recalculate_InspirationProject_Styles_FromID = async (
   res: Response
 ): Promise<any> => {
   const projectID = req.params.projectID
-  return await PROCESS_InspirationProject(projectID)
+  const editorState = await getProjectFromID({projectID: projectID, isUserProject: false})
+  if (!editorState) return res.status(404).send({error: "Project not found"})
+  return await PROCESS_InspirationProject(editorState, projectID)
 }
 
 export const API_Editor_GetInspirationProjectFromID = async (
