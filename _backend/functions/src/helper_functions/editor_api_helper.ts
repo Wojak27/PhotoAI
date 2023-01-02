@@ -349,7 +349,7 @@ export const EDITOR_FUNCTION_SaveAsFinalInspiration = async (
   }
 
   // Create the inspiration 
-  await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, newInspirationID, newEditorSettings, db)
+  await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, newInspirationID, newEditorSettings)
 
   // find if the data for inspiration exists
   let relationDocument = await StorageRelationHandler.addNewDependency(origDocumentID, newInspirationID, true)
@@ -482,14 +482,19 @@ export const getProjectFromID = async (
     ? FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS
     : FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
 
-  const db = admin.firestore()
-  const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID, db) as any
+  const exists = await DatabaseHandler.doesDocumentExistInCollection(url, projectID)
+  if(!exists){
+    return null
+  }
+  const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID) as any
   // const t = snapshot.get("last_modified")
   const firebaseState: DB_ProjectStateType =
     snapshot as DB_ProjectStateType
 
   return firebaseState
 }
+
+
 
 export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType): Promise<DB_ProjectStateType> => {
   const styles: {
@@ -583,6 +588,7 @@ export const PUBSUB_PROCESS_InspirationProject = async (change: any, context: Ev
   console.log("Inspiration project processed")
   return;
 };
+
 
 export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_ProjectStateType, isInspiration: boolean, projectID: string): Promise<void> => {
   console.log('Create promises')

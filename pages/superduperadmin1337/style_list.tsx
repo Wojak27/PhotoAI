@@ -903,7 +903,7 @@ function style_list() {
               }}
             >
               <Option value="SEK">SEK</Option>
-              <Option value="EUR">EUR</Option>
+              {/* <Option value="EUR">EUR</Option> */}
             </Select>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { PUBSUB_PROCESS_InspirationProject, PUBSUB_PROCESS_UserProject } from ".
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
+import { PUBSUB_OrderFulfillmentUpdated, PUBSUB_OrderFulfillmentCreated } from "./helper_functions/order_api_helper";
 
 // Use firebase functions:shell to test the functions
 
@@ -121,3 +122,25 @@ export const inspirationEditorProjectProcessing = functions
   })
   .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + `/{uid}`)
   .onCreate(PUBSUB_PROCESS_InspirationProject);
+
+export const orderFulfillment = functions
+  .region("europe-west3")
+  .runWith({
+    // Ensure the function has enough memory and time
+    // to process large files
+    timeoutSeconds: 540,
+    memory: "1GB",
+  })
+  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
+  .onCreate(PUBSUB_OrderFulfillmentCreated);
+
+export const orderFulfillmentComplete = functions
+  .region("europe-west3")
+  .runWith({
+    // Ensure the function has enough memory and time
+    // to process large files
+    timeoutSeconds: 540,
+    memory: "1GB",
+  })
+  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
+  .onUpdate(PUBSUB_OrderFulfillmentUpdated);

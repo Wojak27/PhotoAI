@@ -4,7 +4,8 @@ export const FIRESTORE_COLLECTION = {
   DEFAULT_EDITOR_DOCUMENT: 'bg',
   USER_TABLES: {
     ORDERS: {
-      USER_ORDERS: 'user_tables/orders/userOrders'
+      USER_ORDERS: 'user_tables/orders/userOrders',
+      ORDER_FULFILLMENT: 'user_tables/orders/order_fulfillment'
     },
     CART: {
       USER_CARTS: '/user_tables/cart/userCarts'
@@ -16,9 +17,6 @@ export const FIRESTORE_COLLECTION = {
 
   ADMIN_TABLES: {
     _: "/admin_tables",
-    ORDER_MANAGEMENT: {
-      ORDERS: "/admin_tables/order_management/orders"
-    },
     BACKGROUND: {
       BACKGROUNDS: '/admin_tables/background/backgrounds'
     },

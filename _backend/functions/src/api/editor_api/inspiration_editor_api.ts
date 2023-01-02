@@ -118,7 +118,6 @@ export const API_ADMIN_Upload_SVG_Background = async (
     if (!file) {
       return res.status(500).send({ error: 'File not provided' })
     }
-    const db = admin.firestore()
     const filename = uuidv4() // Rename the original image to format with the same uuid4 as the project
     const full_filename = filename + '.svg'
     const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
@@ -143,7 +142,7 @@ export const API_ADMIN_Upload_SVG_Background = async (
         isPublic: false,
         fileName: filename
       }
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, filename, svgObject, db)
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, filename, svgObject)
 
     } catch (error: any) {
       return res.status(500).send(error)
@@ -177,13 +176,12 @@ export const API_ADMIN_Upload_ImageFile = async (
     //     withoutEnlargement: true
     //   })
     //   .toFile(file.path)
-    const db = admin.firestore()
     const fileName = uuidv4() // Rename the original image to format with the same uuid4 as the project
     const full_filename = fileName + '.png'
     try {
-      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
+      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName) as any
       backgroundDB.isPublic = !backgroundDB.isPublic
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB, db)
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
       // TODO: FIX THIS RETURN
       return
     } catch (error: any) {
@@ -209,7 +207,7 @@ export const API_ADMIN_Upload_ImageFile = async (
           fileName: fileName,
           timestamp: Date.now()
         }
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.FILES._, fileName, fileObject, db)
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.FILES._, fileName, fileObject)
         return res.status(200).send(fileObject.fileLink)
 
       } catch (error: any) {
@@ -226,11 +224,10 @@ export const API_ADMIN_Toggle_Public_Background = async (
   res: Response
 ): Promise<any> => {
   const fileName = req.params.fileName
-  const db = admin.firestore()
   try {
-    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, db) as any
+    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName) as any
     backgroundDB.isPublic = !backgroundDB.isPublic
-    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB, db)
+    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
   } catch (error: any) {
     return res.status(500).send(error)
   }
@@ -297,12 +294,10 @@ export const API_Editor_CreateFinalInspiration_FromID = async (
         shouldCompute: false,
       },
     }
-    const db = admin.firestore()
     let success = await DatabaseHandler.updateDocumentInCollection(
       FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
       originalProjectID,
-      projectState,
-      db
+      projectState
     )
     if (success) {
       // Add the storage relation to the relation table and return the id
@@ -494,11 +489,9 @@ export const API_Style_Delete_From_Database = async (
   res: Response
 ): Promise<Response<any | ErrorType>> => {
   const styleID: string = req.params.id
-  const db = admin.firestore()
   await DatabaseHandler.deleteDocumentFromCollection(
     FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
-    styleID,
-    db
+    styleID
   )
   return res.status(200).send({
     message: 'delete style',
@@ -510,7 +503,6 @@ export const API_Editor_CloneFinalInspiration = async (
   res: Response
 ): Promise<Response<string | ErrorType>> => {
   const projectID = req.params.projectID
-  const db = admin.firestore()
   // Copy inspiration from final inpsiration table to tmp table
   // Use the same id as the original
   // No data needed, just the projectID
@@ -540,8 +532,7 @@ export const API_Editor_CloneFinalInspiration = async (
   const status = await DatabaseHandler.setDocumentInCollection(
     FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
     newProjectID,
-    projectState,
-    db
+    projectState
   )
   if (status) {
     const statusRelation = await StorageRelationHandler.addNewDependency(
@@ -584,7 +575,6 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
     if (!file) {
       return res.status(500).send({ error: 'File not provided' })
     }
-    const db = admin.firestore()
     const filename = inspirationID
     const full_filename = filename + '.png'
     const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
@@ -609,9 +599,9 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
       //     isPublic: false,
       //     fileName: filename
       // }
-      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, db) as any
+      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID) as any
       inspirationObject.inspirationHoverImage = up[0].metadata.mediaLink
-      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, { ...inspirationObject }, db)
+      await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, { ...inspirationObject })
       return res.status(200).send({ message: "Hover image uploaded" })
     } catch (error: any) {
       return res.status(500).send(error)

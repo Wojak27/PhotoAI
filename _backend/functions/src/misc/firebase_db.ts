@@ -2,10 +2,10 @@ import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
 import { DocumentData } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
-import { LogEntry } from "../constants/types";
-import { DB_LogEntry } from "../constants/DB_TYPES";
+import { LogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
+import { DB_LogEntry, DB_OrderFulfillmentType } from '../constants/DB_TYPES';
 import admin from 'firebase-admin';
-const hash = crypto.createHmac('sha256', "2OJB:#bc{8yNIUq");
+import { getOrderFulfillment } from "../helper_functions/order_api_helper";
 
 
 export class DatabaseHandler {
@@ -13,9 +13,9 @@ export class DatabaseHandler {
   static setDocumentInCollection = async (
     collection: string,
     documentName: string,
-    documentData: any,
-    db: Firestore
+    documentData: any
   ): Promise<boolean> => {
+    const db: Firestore = admin.firestore();
     if (collection.substring(collection.length - 1) !== "/") {
       collection = collection + "/"
     }
@@ -30,13 +30,32 @@ export class DatabaseHandler {
 
   };
 
+  static getAmountOfDocumentsInCollection = async (
+    collection: string
+  ): Promise<number> => {
+    const db: Firestore = admin.firestore();
+    const col = db.collection(collection)
+    const snapshot = await col.count().get();
+    return snapshot.data().count
+  }
+
+  static doesDocumentExistInCollection = async (
+    collection: string,
+    documentName: string
+  ): Promise<boolean> => {
+    const db: Firestore = admin.firestore();
+    const doc = db.doc(collection + "/" + documentName)
+    const snapshot = await doc.get()
+    return snapshot.exists
+  }
+
   static getDocumentsFromCollection = async (
     collection: string,
-    db: Firestore,
     limit?: number,
     page?: number,
     orderBy?: string,
   ) => {
+    const db: Firestore = admin.firestore();
     const promise = new Promise(async (resolve: any, reject: any) => {
       const col: any = db.collection(collection)
       console.log(`Getting all documents from collection: ${collection}`)
@@ -66,9 +85,9 @@ export class DatabaseHandler {
 
   static deleteDocumentFromCollection = async (
     collection: string,
-    documentName: string,
-    db: Firestore
+    documentName: string
   ) => {
+    const db: Firestore = admin.firestore();
     console.log(`Delete document ${documentName} from collection ${collection}`);
     try {
       await db.collection(collection).doc(documentName).delete()
@@ -80,6 +99,7 @@ export class DatabaseHandler {
   };
 
   static encryptValue = (message: string) => {
+    const hash = crypto.createHmac('sha256', process.env.CRYPTO_HASH as string);
     let data: any = hash.update(message).digest('base64');
     data = data.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 
@@ -97,9 +117,9 @@ export class DatabaseHandler {
   static moveDocumentToCollection = async (
     collectionFrom: string,
     collectionTo: string,
-    documentName: string,
-    db: Firestore
+    documentName: string
   ) => {
+    const db: Firestore = admin.firestore();
     const promise = new Promise(async (resolve: any, reject: any) => {
       console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
       // Get the document from current collection with async await
@@ -132,9 +152,9 @@ export class DatabaseHandler {
   static copyDocumentToCollection = async (
     collectionFrom: string,
     collectionTo: string,
-    documentName: string,
-    db: Firestore
+    documentName: string
   ) => {
+    const db: Firestore = admin.firestore();
     const promise = new Promise(async (resolve: any, reject: any) => {
       console.log(`Move document ${documentName} from collection ${collectionFrom} to collection ${collectionTo}`);
       // Get the document from current collection with async await
@@ -165,29 +185,26 @@ export class DatabaseHandler {
     collection: string,
     documentName: string,
     documentData: any,
-    db: Firestore
   ) => {
-    const promise = new Promise((resolve, reject) => {
-      console.log(`Update document ${documentName} in collection ${collection}`);
-      db.collection(collection).doc(documentName)
-        .update(documentData)
-        .then(() => {
-          resolve({ status: 200 });
-        }
-        )
-        .catch((error: any) => {
-          reject({ status: 500, error: error });
-        }
-        );
-    });
-    return promise;
+    const db: Firestore = admin.firestore();
+    console.log(`Update document ${documentName} in collection ${collection}`);
+    return db.collection(collection).doc(documentName)
+      .update(documentData)
+      .then(() => {
+        return { status: 200 }
+      }
+      )
+      .catch((error: any) => {
+        return { status: 500, error: error }
+      }
+      );
   }
 
   static getDocumentFromCollection = async (
     collection: string,
-    documentName: string,
-    db: Firestore
+    documentName: string
   ): Promise<DocumentData | null> => {
+    const db = admin.firestore()
     console.log(`Get document ${documentName} from collection ${collection}`);
     try {
       const doc = await db.collection(collection).doc(documentName).get()
@@ -203,9 +220,60 @@ export class DatabaseHandler {
   }
 
   static createLogEntry = async (logEntry: LogEntry): Promise<void> => {
-    const db: Firestore = admin.firestore();
     const dateNow = Date.now()
     const log: DB_LogEntry = { ...logEntry, timestamp: dateNow }
-    DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS._, dateNow.toString(), log, db)
+    DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS._, dateNow.toString(), log)
+    return
+  }
+  static updateOrderFulfillmentStatus = async (fulfillmentID: string): Promise<void> => {
+    const orderFulfillment = await getOrderFulfillment(fulfillmentID)
+    if (orderFulfillment) {
+      const orderFulfillmentData: DB_OrderFulfillmentType = { ...orderFulfillment, fulfillmentDate: Date.now() }
+      DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID, orderFulfillmentData)
+    }
+    return
+  }
+  static createOrderFullfillment = async (orderID: string, fulfillmentID: string, productIDs: string[]): Promise<void> => {
+
+    // Check if projects exist
+    let projectsExist = true
+    const tmpProductIDs: ProjectsFulfillmentStatusType = {}
+    // map productIDs to object
+    productIDs.forEach((productID: string) => {
+      tmpProductIDs[productID] = "PENDING"
+    })
+    Object.keys(productIDs).forEach(async (productID: string) => {
+      // TODO: v1.1.0: Filter projects from frames
+      const project = await this.doesDocumentExistInCollection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS, productID)
+      if (!project) {
+        console.log("Fullfillment failed, project does not exist: ", productID)
+        projectsExist = false
+        tmpProductIDs[productID] = "FAILED"
+      }
+    })
+    if (!projectsExist) {
+      // Update fulfillment status to failed
+      const orderFulfillmentFailedData: DB_OrderFulfillmentType =
+      {
+        orderID: orderID,
+        fulfillmentStatus: "FAILED",
+        creationDate: Date.now(),
+        fulfillmentDate: null,
+        projectIDs: tmpProductIDs,
+      }
+      await this.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID, orderFulfillmentFailedData)
+      return
+    }
+
+    const orderFulfillmentData: DB_OrderFulfillmentType =
+    {
+      orderID: orderID,
+      fulfillmentStatus: "UNFULFILLED",
+      creationDate: Date.now(),
+      fulfillmentDate: null,
+      projectIDs: tmpProductIDs,
+    }
+    DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID, orderFulfillmentData)
+    return
   }
 }

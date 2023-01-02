@@ -275,7 +275,7 @@ export interface GELATTO_ORDER_REQUEST_TYPE {
   orderReferenceId: string;
   customerReferenceId: string;
   currency: string;
-  items: Item[];
+  items: GelattoItem[];
   shipmentMethodUid: string;
   shippingAddress: ShippingAddress;
   returnAddress: ReturnAddress;
@@ -299,14 +299,14 @@ interface ShippingAddress {
   phone: string;
 }
 
-interface Item {
+interface GelattoItem {
   itemReferenceId: string;
   productUid: string;
-  files: File[];
+  files: GelatoFile[];
   quantity: number;
 }
 
-interface File {
+interface GelatoFile {
   type: string;
   url: string;
 }
@@ -320,7 +320,7 @@ export interface GELATTO_ORDER_RESPONSE_TYPE {
   financialStatus: string;
   currency: string;
   shippingAddress: ShippingAddress;
-  items: Item[];
+  items: GelattoItem[];
   shipment: Shipment;
   receipts: Receipt[];
   createdAt: string;
@@ -468,13 +468,13 @@ interface Shipment {
   retailShippingPriceInclVat?: any;
 }
 
-interface Item {
+interface GelattoItem {
   id: string;
   itemReferenceId: string;
   productUid: string;
   storeProductVariantId?: any;
   storeProductId?: any;
-  files: File[];
+  files: GelatoFile[];
   processedFileUrl?: any;
   quantity: number;
   options: any[];
@@ -508,7 +508,7 @@ interface Attribute {
   formattedValue: string;
 }
 
-interface File {
+interface GelatoFile {
   type: string;
   url: string;
 }
@@ -553,3 +553,7 @@ export type LogEntry ={
   type: LogType
 }
 
+export type FulfillmentStatusType = "FULFILLED" | "UNFULFILLED" | "FAILED"
+export type ProjectsFulfillmentStatusType = {
+    [key:string]:"PENDING"|"FAILED"|{pdfUrl:string}
+  }
