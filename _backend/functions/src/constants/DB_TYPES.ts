@@ -1,4 +1,4 @@
-import { BackgroundRemovalStyleType, CanvasSizeType, CartProductType, CurrencyType, FulfillmentStatusType, GELATTO_ORDER_RESPONSE_TYPE, KLARNA_ORDER_OBJECT_TYPE, LogEntry, PriceType, ProjectsFulfillmentStatusType } from './types';
+import { BackgroundRemovalStyleType, CanvasSizeText, CanvasSizeType, CartProductType, CurrencyType, FulfillmentStatusType, KLARNA_ORDER_OBJECT_TYPE, LogEntry, PriceType, ProjectsFulfillmentStatusType } from './types';
 
 type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
 type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
@@ -17,21 +17,21 @@ export type DB_SIZE_MENU_TYPE = {
   options: {
     medium: {
       width: 50
-      text: CanvasText
+      text: CanvasSizeText
       value: 0.71428571428
       height: 70
       price: number
     }
     small: {
       width: 30
-      text: CanvasText
+      text: CanvasSizeText
       value: 0.75
       height: 40
       price: number
     }
     large: {
       height: 100
-      text: CanvasText
+      text: CanvasSizeText
       value: 0.7
       width: 70
       price: number
@@ -336,8 +336,7 @@ export type OrderStatusType = 'PENDING' | 'FULFILLED' | 'CANCELLED' | 'FAILED' |
 
 // We keep the original order from 
 export type DB_Order_Type = KLARNA_ORDER_OBJECT_TYPE & {
-  gelattoOrderResponse : GELATTO_ORDER_RESPONSE_TYPE | null,
-  orderStatus: OrderStatusType,
+  gelattoOrderResponse : string | null,
   gelattoFullfillmentStatus?: "created" | "uploading" | "passed" | "failed" | "canceled" | "printed" | "shipped"
   timestamp: number,
 }

@@ -74,4 +74,5 @@ export const ADMIN_BACKEND_PATHS = {
   TOGGLE_PUBLIC_BACKGROUND: ADMIN_BASE_PATH + '/public_toggle_background',
   UPLOAD_INSPIRATION_HOVER_IMAGE: ADMIN_BASE_PATH + '/upload_inspiration_hover_image',
   UPLOAD_FILE: ADMIN_BASE_PATH + '/upload_file_to_bucket',
+  RERUN_ORDER_FULFILLMENT: ADMIN_BASE_PATH + '/rerun_order_fulfillment',
 }

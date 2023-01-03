@@ -1,10 +1,159 @@
 import { Request, Response } from "express"
-import { ErrorType } from '../constants/types';
+import { CurrencyType, EmailItemTypes, ErrorType, KLARNA_ORDER_OBJECT_TYPE, OrderConfirmationEmailType } from '../constants/types';
 // @ts-ignore
 import formidable from "formidable-serverless";
+import { v4 as uuidv4 } from 'uuid'
 
 import { renderPDFFromID } from "../helper_functions/inspirationCreation";
-import { Create_PDF_From_ProjectID } from "../helper_functions/order_api_helper";
+import { Create_PDF_And_Thumb_From_ProjectID } from "../helper_functions/order_api_helper";
+import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
+import axios from "axios";
+import admin from 'firebase-admin';
+import { DB_OrderFulfillmentType, DB_Order_Type } from "../constants/DB_TYPES";
+import { DatabaseHandler } from '../misc/firebase_db';
+
+
+
+export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+    console.log("Got Order Push from Klarna: ")
+    console.log("Got Order Validation from Klarna: ", req.body)
+    const klarnaOrderID = req.query.klarna_order_id as string
+    if (!klarnaOrderID) return res.status(500).send({})
+
+    // Create a new order in the database
+    // This will trigger a cloud function
+    // That will start the order creation (image upscaling, pdf creation)
+    // And later be sent to Gelatto
+    const db = admin.firestore()
+    const orderRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(klarnaOrderID)
+    try {
+        const orderResponse = await axios({
+            method: 'get',
+            url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
+            auth: {
+                // TODO: This should be an env variable
+                username: process.env.KLARNA_API_USERNAME as string,
+                password: process.env.KLARNA_API_PASS as string,
+            },
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        })
+        if (orderResponse.status !== 200) return res.status(404).send({ error: "Order not found in Klarna" })
+        // The order exists
+        // Full content of klarnaOrderData can be found at:
+        // https://developers.klarna.com/api/#order-management-api-get-order
+        const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
+        const newOrderObject: DB_Order_Type =
+        {
+            ...klarnaOrderData,
+            gelattoOrderResponse: null,
+            timestamp: Date.now(),
+        }
+        try {
+            // If succeded, this will inser a new order that will be 
+            // processed by a cloud function triggered by the order creation
+            orderRef.set(newOrderObject)
+            console.log("Saved order credentials with Klarna ID: ", klarnaOrderID)
+        } catch (e) {
+            console.log("Could not create an order object")
+            return res.status(500).send({})
+        }
+        await axios({
+            method: 'post',
+            url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID + '/acknowledge',
+            auth: {
+                // TODO: This should be an env variable
+                username: process.env.KLARNA_API_USERNAME as string,
+                password: process.env.KLARNA_API_PASS as string,
+            },
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        })
+        console.log("Agknowleged order with Klarna ID: ", klarnaOrderID)
+        // Create a new order fulfiment
+        // This will trigger a cloud function
+        // That will start the order creation (image upscaling, pdf creation)
+        // And later be sent to Gelato
+        const projectIDs = klarnaOrderData.order_lines.map((line) => [line.reference, "PENDING"])
+        const fulfilmentDoc: DB_OrderFulfillmentType = {
+            orderID: klarnaOrderData.order_id,
+            creationDate: Date.now(),
+            projectIDs: Object.fromEntries(projectIDs),
+            fulfillmentStatus: "UNFULFILLED",
+        }
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, klarnaOrderID, fulfilmentDoc)
+
+        // Send initial email confirmation to the user
+        // send email to customer
+        const emailBody: OrderConfirmationEmailType = {
+            order_number: klarnaOrderData.order_id,
+            order_date: klarnaOrderData.created_at,
+            order_total: (klarnaOrderData.order_amount / 100).toString(),
+            order_currency: klarnaOrderData.purchase_currency as CurrencyType,
+            first_name: klarnaOrderData.shipping_address.given_name,
+            last_name: klarnaOrderData.shipping_address.family_name,
+            postal_code: klarnaOrderData.shipping_address.postal_code,
+            city: klarnaOrderData.shipping_address.city,
+            country: klarnaOrderData.shipping_address.country,
+            address_line_1: klarnaOrderData.shipping_address.street_address,
+            address_line_2: klarnaOrderData.shipping_address.street_address2,
+            billing_first_name: klarnaOrderData.billing_address.given_name,
+            billing_last_name: klarnaOrderData.billing_address.family_name,
+            billing_address_line_1: klarnaOrderData.billing_address.street_address,
+            billing_address_line_2: klarnaOrderData.billing_address.street_address2,
+            billing_city: klarnaOrderData.billing_address.city,
+            billing_country: klarnaOrderData.billing_address.country,
+            billing_postal_code: klarnaOrderData.billing_address.postal_code,
+            email: klarnaOrderData.shipping_address.email,
+            current_year: new Date().getFullYear(),
+            items: klarnaOrderData.order_lines.map((line) => {
+                return {
+                    name: line.name,
+                    quantity: line.quantity.toString(),
+                    price: (line.unit_price / 100).toString(),
+                    size: line.product_identifiers.size as string,
+                    imageUrl: line.image_url || "",
+                } as EmailItemTypes
+            }) as EmailItemTypes[],
+        }
+
+        // Send email to customer by inserting it to the email table
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, klarnaOrderData.order_id, emailBody)
+        return res.status(200).send({ message: "Order agknowlegd" })
+    } catch (error: any) {
+        console.log("Error Fetching an order with id: ", klarnaOrderID)
+        return res.status(500).send({})
+    }
+}
+
+export const API_Order_Rerun_Fulfillment = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+
+    const orderID = req.params.orderID as string
+    if (!orderID) return res.status(500).send({
+        error: "Order not found",
+    });
+    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID) as DB_Order_Type
+    if (!orderDoc) return res.status(500).send({
+        error: "Order not found",
+    });
+    // Create a new order fulfiment
+
+    const projectIDs = orderDoc.order_lines.map(line => [line.reference, "PENDING"])
+    const fulfilmentDoc: DB_OrderFulfillmentType = {
+        orderID: orderDoc.order_id,
+        creationDate: Date.now(),
+        projectIDs: Object.fromEntries(projectIDs),
+        fulfillmentStatus: "UNFULFILLED",
+    }
+    const uuid = uuidv4()
+    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, uuid, fulfilmentDoc)
+    return res.status(200).send({ message: "Order rerun" })
+}
+
 
 export const API_Order_Start = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     if (process.env.MODE !== "DEV") {
@@ -16,10 +165,14 @@ export const API_Order_Start = async (req: Request, res: Response): Promise<Resp
             error: "Project not found",
         });
         const projectID = fields.projectID
-        const pdfURL = await Create_PDF_From_ProjectID(projectID)
+        const projectImages = await Create_PDF_And_Thumb_From_ProjectID(projectID)
+        if (typeof (projectImages) === "boolean") return res.status(500).send({
+            error: "Project not found",
+        });
         console.log("Save gallery template", fields);
         return res.status(200).send({
-            resurl: pdfURL
+            resurl: projectImages.pdfUrl,
+            thumbURL: projectImages.thumbnailUrl
         });
     })
 }
@@ -37,7 +190,7 @@ export const API_TestPDF_Creation = async (req: Request, res: Response): Promise
         });
         const projectID = fields.projectID
         const pdfStyle = fields.pdfStyle
-        const pdfURL = await renderPDFFromID(projectID,pdfStyle)
+        const pdfURL = await renderPDFFromID(projectID, pdfStyle)
         console.log("Save gallery template", fields);
         return res.status(200).send({
             resurl: pdfURL

@@ -22,7 +22,7 @@ export const API_Cart_GetKlarnaConfirmationIFrame = async (orderID: string): Pro
 const OrderConfirmation: NextPage = () => {
     const router = useRouter()
     useEffect(() => {
-        const orderID = store.getState().cart.KlarnaOrderID
+        const orderID = router.query.klarna_order_id as string
         if (!orderID) {
             router.push("/")
         }

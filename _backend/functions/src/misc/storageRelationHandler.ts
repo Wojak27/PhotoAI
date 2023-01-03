@@ -5,22 +5,20 @@ import { DB_StorageRelationType } from "../constants/DB_TYPES";
 
 export class StorageRelationHandler {
     static async createNewEntry(originProjectID: string) {
-        const db = admin.firestore()
         await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, {
             [originProjectID]: Date.now()
-        }, db)
+        })
     }
     static async addNewDependency(originProjectID: string, newProjectID: string, asFinalInspiration?: boolean) {
-        const db = admin.firestore()
         try {
             // Get the current relation
-            let relationDocument: DB_StorageRelationType | null = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, db)
+            let relationDocument: DB_StorageRelationType | null = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID)
             if (relationDocument) {
                 relationDocument = {
                     ...relationDocument,
                     [newProjectID]: asFinalInspiration ? "final" : Date.now()
                 }
-                await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, relationDocument, db)
+                await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, relationDocument)
                 console.log(`Added relation: ${newProjectID} to ${originProjectID}`)
                 return true
             }
@@ -33,21 +31,20 @@ export class StorageRelationHandler {
     }
 
     static async removeDependency(originProjectID: string, projectIDToRemove: string): Promise<boolean> {
-        const db = admin.firestore()
         /**
          * Add file removal mechanism
          */
         try {
             // Get the current relation
-            let relationDocument: DB_StorageRelationType | null = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, db)
+            let relationDocument: DB_StorageRelationType | null = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID)
             if (relationDocument) {
                 delete relationDocument[projectIDToRemove]
                 if (!!Object.keys(relationDocument).length && Object.keys(relationDocument).length > 0) {
                     console.log(`Removed relation: ${projectIDToRemove} from ${originProjectID}`)
-                    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, relationDocument, db)
+                    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, relationDocument)
                     return true
                 }
-                await DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID, db)
+                await DatabaseHandler.deleteDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.STORAGE_RELATIONS, originProjectID)
                 // No relations to the document, delete files
                 const isOriginalInspiration = originProjectID.includes("inspiration")
                 const urlPath = isOriginalInspiration

@@ -24,7 +24,6 @@ import {
   API_Cart_GetCartItemsFromID,
   API_Cart_RemoveItemFromCart,
   API_Cart_AddCurrentProjectToCart,
-  API_Order_KLARNA_Push
 } from './api/cart_api'
 import {
   API_Gallery_SavePageDraft,
@@ -36,7 +35,7 @@ import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggl
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
 import { RestGetKlarnaConfirmationIFrame } from './api/cart_api';
-import { API_Order_Start, API_TestPDF_Creation } from "./api/order_api";
+import { API_Order_KLARNA_Push, API_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment } from './api/order_api';
 
 // For cors
 app.use(cors)
@@ -229,6 +228,9 @@ app.post(
   API_ADMIN_Upload_ImageFile
 )
 
+// ********************************** ORDER FULFILLMENT ******************************************************
+
+app.get(`${ADMIN_BACKEND_PATHS.RERUN_ORDER_FULFILLMENT}/:orderID`, API_Order_Rerun_Fulfillment)
 
 // Debug endpoints
 app.post(DEBUG_PATHS.START_ORDER_FULLFILLMENT_PROCEDURE, API_Order_Start);

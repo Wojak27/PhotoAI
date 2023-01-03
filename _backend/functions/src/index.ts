@@ -1,6 +1,6 @@
 import * as functions from "firebase-functions";
 import app from "./express_backend";
-import { saveConfirmationEmail } from "./helper_functions/send_email";
+import { saveConfirmationEmail, orderConfirmationEmail } from './helper_functions/send_email';
 import 'source-map-support/register'
 import {
   editorSettingsCleanup,
@@ -23,6 +23,7 @@ export {
   backend,
   editorSettingsCleanup,
   saveConfirmationEmail,
+  orderConfirmationEmail,
   userEditorProjectProcessing,
   inspirationEditorProjectProcessing,
   orderFulfillmentCreated,

@@ -118,9 +118,5 @@ export const orderFulfillmentCreated = functions
 
 export const orderFulfillmentUpdate = functions
   .region("europe-west3")
-  .runWith({
-    timeoutSeconds: 540,
-    memory: "1GB",
-  })
   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
   .onUpdate(PUBSUB_OrderFulfillmentUpdated);

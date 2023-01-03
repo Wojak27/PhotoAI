@@ -13,16 +13,15 @@ import admin from 'firebase-admin'
 //@ts-ignore
 import formidable from 'formidable-serverless'
 import { v4 as uuidv4 } from 'uuid'
-import { Firestore } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from '../../helper_functions/delete_project'
 import { Response, Request } from 'express'
-import { renderScreenshotFromID } from '../../helper_functions/inspirationCreation'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
 import { createInspirationProjectID } from '../../util/editor_util'
 import { DB_Background_Type, DB_File_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
 import { doesInspirationExistWithID } from '../../helper_functions/cart_api_helper';
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
+import { renderThumbnailFromID } from '../../helper_functions/inspirationCreation'
 // import sharp from 'sharp'
 
 /**
@@ -350,7 +349,7 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
   console.log('Get inspiration thumbnail', projectID)
   const isAdminInspiration = req.isUser ? false : true
   console.log('Query details, ', req.query)
-  const response = await renderScreenshotFromID(
+  const response = await renderThumbnailFromID(
     projectID,
     isAdminInspiration,
     aspectRatio
@@ -409,9 +408,8 @@ export const API_DeleteInspiration_FromID = async (
   const projectID = req.params.projectID
   console.log('Params:', req.params)
   console.log('Delete project')
-  const db: Firestore = admin.firestore()
 
-  return DELETE_FUNCTION_ProjectFromID({ projectID: projectID, db: db })
+  return DELETE_FUNCTION_ProjectFromID({ projectID: projectID})
     .then(() => {
       return res.status(200).send('Project deleted')
     })

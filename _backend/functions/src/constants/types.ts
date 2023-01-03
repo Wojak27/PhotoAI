@@ -27,7 +27,7 @@ export type CanvasSizeText = '50 x 70cm' | '30 x 40cm' | '70 x 100cm'
 
 export type CurrencyType = 'SEK' | 'EUR'
 export const Currencies: CurrencyType[] = [
-  'SEK', 'EUR'
+  'SEK'
 ]
 
 export type PriceType = {
@@ -54,18 +54,18 @@ export type LocalizationReducerType = {
 // total_discount_amount: 0,
 // total_tax_amount: 4545,
 
-export type KlarnaItemsType = {
-  type: string
-  reference: string
-  name: string
-  quantity: number
-  quantity_unit: string
-  unit_price: number
-  tax_rate: number
-  total_amount: number
-  total_discount_amount: number
-  total_tax_amount: number
-}
+// export type KlarnaItemsType = {
+//   type: string
+//   reference: string
+//   name: string
+//   quantity: number
+//   quantity_unit: string
+//   unit_price: number
+//   tax_rate: number
+//   total_amount: number
+//   total_discount_amount: number
+//   total_tax_amount: number
+// }
 
 export type BackgroundRemovalStyleType = DB_StyleObjectType & {
   active: boolean
@@ -112,7 +112,7 @@ export type KLARNA_ORDER_OBJECT_TYPE = {
   merchant_reference2: string
   order_amount: number
   order_id: string
-  order_lines: Orderline[]
+  order_lines: KlarnaOrderItemType[]
   original_order_amount: number
   purchase_country: string
   purchase_currency: string
@@ -180,7 +180,7 @@ interface CarrierProduct {
 interface Refund {
   credit_invoice: boolean
   description: string
-  order_lines: Orderline[]
+  order_lines: KlarnaOrderItemType[]
   reference: string
   refund_id: string
   refunded_amount: number
@@ -205,7 +205,7 @@ interface Capture {
   captured_at: string
   description: string
   klarna_reference: string
-  order_lines: Orderline[]
+  order_lines: KlarnaOrderItemType[]
   reference: string
   refunded_amount: number
   shipping_address: BillingAddress
@@ -222,22 +222,22 @@ interface Shippinginfo {
   tracking_uri: string
 }
 
-interface Orderline {
-  image_url: string
-  merchant_data: string
+export type KlarnaOrderItemType = {
+  type: string
   name: string
   product_identifiers: Productidentifiers
   product_url: string
   quantity: number
   quantity_unit: string
   reference: string
-  subscription: Subscription
   tax_rate: number
   total_amount: number
   total_discount_amount: number
   total_tax_amount: number
-  type: string
   unit_price: number
+  image_url?: string
+  merchant_data?: string
+  subscription?: Subscription
 }
 
 interface Subscription {
@@ -248,11 +248,11 @@ interface Subscription {
 
 interface Productidentifiers {
   brand: string
-  category_path: string
-  color: string
-  global_trade_item_number: string
-  manufacturer_part_number: string
   size: string
+  category_path?: string
+  color?: string
+  global_trade_item_number?: string
+  manufacturer_part_number?: string
 }
 
 export interface BillingAddress {
@@ -271,15 +271,15 @@ export interface BillingAddress {
   title: string
 }
 
-export interface GELATTO_ORDER_REQUEST_TYPE {
+export interface GELATO_ORDER_REQUEST_TYPE {
   orderType: "order"
   orderReferenceId: string
   customerReferenceId: string
   currency: string
-  items: GelattoItemRequest[]
-  shipmentMethodUid: GelattoShippingMethodType
+  items: GelatoItemRequest[]
+  shipmentMethodUid: GelatoShippingMethodType
   shippingAddress: ShippingAddressRequest
-  returnAddress: ReturnAddressRequest
+  returnAddress?: ReturnAddressRequest
 }
 
 interface ReturnAddressRequest {
@@ -287,20 +287,20 @@ interface ReturnAddressRequest {
 }
 
 interface ShippingAddressRequest {
-  companyName: string
+  companyName?: string
   firstName: string
   lastName: string
   addressLine1: string
-  addressLine2: string
-  state: string
+  addressLine2?: string
+  state?: string
   city: string
   postCode: string
   country: string
   email: string
-  phone: string
+  phone?: string
 }
 
-export interface GelattoItemRequest {
+export interface GelatoItemRequest {
   itemReferenceId: string
   productUid: string
   files: GelatoFile[]
@@ -312,7 +312,7 @@ interface GelatoFile {
   url: string
 }
 
-export interface GELATTO_ORDER_RESPONSE_TYPE {
+export interface GELATO_ORDER_RESPONSE_TYPE {
   id: string
   clientId: string
   orderReferenceId: string
@@ -321,7 +321,7 @@ export interface GELATTO_ORDER_RESPONSE_TYPE {
   financialStatus: string
   currency: string
   shippingAddress: ShippingAddress
-  items: GelattoItemResponse[]
+  items: GelatoItemResponse[]
   shipment: Shipment
   receipts: Receipt[]
   createdAt: string
@@ -469,7 +469,7 @@ interface Shipment {
   retailShippingPriceInclVat?: any
 }
 
-interface GelattoItemResponse {
+interface GelatoItemResponse {
   id: string
   itemReferenceId: string
   productUid: string
@@ -551,37 +551,71 @@ export type LogEntry = {
 
 export type FulfillmentStatusType = "FULFILLED" | "UNFULFILLED" | "FAILED"
 export type ProjectsFulfillmentStatusType = {
-  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string }
+  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string, thumbnailUrl: string }
 }
 
-export type GelattoClassicMattePosterVerType =
+export type GelatoClassicMattePosterVerType =
   "flat_300x400-mm-12x16-inch_170-gsm-65lb-uncoated_4-0_ver" |
   "flat_500x700-mm-20x28-inch_170-gsm-65lb-uncoated_4-0_ver" |
   "flat_700x1000-mm-28x40-inch_170-gsm-65lb-uncoated_4-0_ver"
 
-export type GelattoPremiumMattePosterVerType =
+export type GelatoPremiumMattePosterVerType =
   "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver" |
   "flat_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver" |
   "flat_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver"
 
-export type GelattoMuseumPosterVerType =
+export type GelatoMuseumPosterVerType =
   "flat_300x400-mm-12x16-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver" |
   "flat_500x700-mm-20x28-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver" |
   "flat_700x1000-mm-28x40-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_ver"
 
-export type GelattoClassicMattePosterHorType =
+export type GelatoClassicMattePosterHorType =
   "flat_400x300-mm-16x12-inch_170-gsm-65lb-uncoated_4-0_hor" |
   "flat_700x500-mm-28x20-inch_170-gsm-65lb-uncoated_4-0_hor" |
   "flat_1000x700-mm-40x28-inch_170-gsm-65lb-uncoated_4-0_hor"
 
-export type GelattoPremiumMattePosterHorType =
+export type GelatoPremiumMattePosterHorType =
   "flat_400x300-mm-16x12-inch_200-gsm-80lb-uncoated_4-0_hor" |
   "flat_700x500-mm-28x20-inch_200-gsm-80lb-uncoated_4-0_hor" |
   "flat_1000x700-mm-40x28-inch_200-gsm-80lb-uncoated_4-0_hor"
 
-export type GelattoMuseumPosterHorType =
+export type GelatoMuseumPosterHorType =
   "flat_400x300-mm-16x12-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor" |
   "flat_700x500-mm-28x20-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor" |
   "flat_1000x700-mm-40x28-inch_250-gsm-100lb-uncoated-offwhite-archival_4-0_hor"
 
-export type GelattoShippingMethodType = "normal" | "express"
+export type GelatoShippingMethodType = "normal" | "express"
+
+
+export type EmailItemTypes = {
+    name: string,
+    quantity: string,
+    price: string,
+    size: CanvasSizeText
+    imageUrl: string,
+    total?: string,
+}
+
+export type OrderConfirmationEmailType = {
+    first_name: string,
+    last_name: string,
+    address_line_1: string,
+    address_line_2?: string,
+    postal_code: string,
+    city: string,
+    country: string,
+    order_number: string,
+    items: EmailItemTypes[],
+    order_total: string,
+    order_currency: CurrencyType,
+    order_date: string,
+    billing_first_name: string,
+    billing_last_name: string,
+    billing_address_line_1: string,
+    billing_address_line_2?: string,
+    billing_postal_code: string,
+    billing_city: string,
+    billing_country: string,
+    current_year: number,
+    email: string,
+}

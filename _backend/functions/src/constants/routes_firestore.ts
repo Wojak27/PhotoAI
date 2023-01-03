@@ -5,7 +5,8 @@ export const FIRESTORE_COLLECTION = {
   USER_TABLES: {
     ORDERS: {
       USER_ORDERS: 'user_tables/orders/userOrders',
-      ORDER_FULFILLMENT: 'user_tables/orders/order_fulfillment'
+      ORDER_FULFILLMENT: 'user_tables/orders/order_fulfillment',
+      GELATO_ORDERS: 'user_tables/orders/gelato_orders',
     },
     CART: {
       USER_CARTS: '/user_tables/cart/userCarts'
@@ -22,7 +23,9 @@ export const FIRESTORE_COLLECTION = {
     },
     EMAIL: {
       SAVED_PROJECT_REMINDERS: '/admin_tables/email/saved_project_reminders',
-      SEND_EMAILS: '/admin_tables/email/send_emails'
+      SEND_EMAILS: '/admin_tables/email/send_emails',
+      ORDER_CONFIRMATION: '/admin_tables/email/order_confirmation',
+      PROJECT_REMINDER: '/admin_tables/email/project_reminder',
     },
     INSPIRATIONS: {
       STORAGE_RELATIONS: '/admin_tables/inspirations/storageRelations',

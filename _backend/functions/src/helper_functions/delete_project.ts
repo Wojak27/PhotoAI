@@ -1,4 +1,3 @@
-import { Firestore } from "@google-cloud/firestore";
 import {
   FIRESTORE_COLLECTION,
   USER_FILES_BUCKET_NAME,
@@ -12,12 +11,11 @@ import { DatabaseHandler } from "../misc/firebase_db";
 import { DB_ProjectStateType } from "../constants/DB_TYPES";
 
 type DELETE_PROJECT_FUNCTION_TYPE = {
-  projectID: string, db: Firestore
+  projectID: string
 }
 
 export const DELETE_FUNCTION_ProjectFromID = async ({
   projectID,
-  db,
 }: DELETE_PROJECT_FUNCTION_TYPE): Promise<true | ErrorType> => {
   const mode = projectID.split("_")[1] === "inspiration" ? "inspiration_creator" : projectID.split("_")[1]
   let firestorePath = mode === "bg"
@@ -29,7 +27,7 @@ export const DELETE_FUNCTION_ProjectFromID = async ({
     : FIREBASE_STORAGE.ADMIN_INSPIRATIONS
   const projectSettings: DB_ProjectStateType = await getProjectFromID({ projectID: projectID, isUserProject: mode === "bg" }) as any
   try {
-    await DatabaseHandler.deleteDocumentFromCollection(firestorePath, projectID, db)
+    await DatabaseHandler.deleteDocumentFromCollection(firestorePath, projectID)
     console.log("Document successfully deleted!", firestorePath);
   } catch (error: any) {
     console.error("Error removing document: ", error);

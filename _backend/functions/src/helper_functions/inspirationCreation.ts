@@ -83,7 +83,7 @@ const getBrowser = async (
 };
 
 
-const renderScreenshotFromID = async (
+export const renderThumbnailFromID = async (
   editorSettingID: string,
   isInspiration: boolean = false,
   aspectRatio: number = 1,
@@ -116,7 +116,8 @@ const renderScreenshotFromID = async (
     })
     .then(async (res: any) => {
       console.log("screenshot rendered", res);
-      const prefix = mode === "debug" ? "" : "/tmp/";
+
+      const prefix = mode === "DEV" ? "" : "/tmp/";
       fs.writeFileSync(`${prefix}thumb_${editorSettingID}.jpg`, res);
 
       const output = `${prefix}thumb_${editorSettingID}.jpg`;
@@ -152,7 +153,7 @@ const renderScreenshotFromID = async (
     });
 };
 
-const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<string | boolean> => {
+export const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<string | false> => {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;
@@ -191,10 +192,9 @@ const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<str
   console.log("creating pdf");
   // generate the PDF 🎉
   return page
-    .pdf({ width: viewportSize.width, height: viewportSize.height, printBackground: true, pageRanges: "1", path: `${projectID}.pdf`, margin: { top: 6, bottom: 6, left: 6, right: 6 } })
+    .pdf({ width: viewportSize.width, height: viewportSize.height, printBackground: true, pageRanges: "1", margin: { top: 6, bottom: 6, left: 6, right: 6 } })
     .then(async (res: any) => {
-      // const prefix = mode === "DEV" ? "" : "/tmp/";
-      const prefix = "/tmp";
+      const prefix = mode === "DEV" ? "" : "/tmp/";
       fs.writeFileSync(`${prefix}/pdf_${projectID}.pdf`, res);
       const output = `${prefix}/pdf_${projectID}.pdf`;
       console.log("pdf rendered", output);
@@ -265,4 +265,3 @@ const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<str
 //   }
 // };
 
-export { renderPDFFromID, renderScreenshotFromID };

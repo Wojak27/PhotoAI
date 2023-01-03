@@ -14,14 +14,14 @@ import { collection, query } from 'firebase/firestore';
 import { getDB } from '../../lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '../../_backend/functions/src/constants/routes_firestore';
 import { DB_Order_Type } from '../../_backend/functions/src/constants/DB_TYPES';
-import { BillingAddress, GELATTO_ORDER_RESPONSE_TYPE } from "@backend_types"
+import { BillingAddress, GELATO_ORDER_RESPONSE_TYPE } from "@backend_types"
 import { timeSince } from "@functions/functions"
+import axios_ from "@functions/axios"
+import { toaster } from '../../helper_functions/functions';
+
+
 
 function Orders() {
-
-    const newEmailModal: ModalHooksType = useModalHooks()
-    const deleteEmailModal: ModalHooksType = useModalHooks()
-    const resendEmailModal: ModalHooksType = useModalHooks()
 
     interface DataType {
         key: string;
@@ -30,12 +30,21 @@ function Orders() {
         created_at: string;
         originalAmount: number;
         purchaseCurrency: string,
-        purchaseCountry:string,
+        purchaseCountry: string,
         orderLines: any
-        locale:string
+        locale: string
         shipping_reference: BillingAddress
-        gelattoResponse: GELATTO_ORDER_RESPONSE_TYPE
+        gelattoResponse: GELATO_ORDER_RESPONSE_TYPE
 
+    }
+
+    const onRerunOrder = async (order_id: string) => {
+        const submited = await API_Order_Rerun_Fulfillment(order_id)
+        if (submited) {
+            toaster.success("Order rerun submited")
+        } else {
+            toaster.error("Order rerun submission failed")
+        }
     }
 
     const columns: ColumnsType<DataType> = [
@@ -54,7 +63,7 @@ function Orders() {
             title: 'Created',
             dataIndex: 'created_at',
             key: 'created_at',
-            render:text=><span>{text ? timeSince(Date.parse(text)) + " ago" : "NaN"}</span>
+            render: text => <span>{text ? timeSince(Date.parse(text)) + " ago" : "NaN"}</span>
         },
         {
             title: 'Original Amount',
@@ -66,7 +75,7 @@ function Orders() {
             dataIndex: 'purchaseCurrency',
             key: 'purchaseCurrency',
         },
-         {
+        {
             title: 'Purchase country',
             dataIndex: 'purchaseCountry',
             key: 'purchaseCountry',
@@ -97,19 +106,30 @@ function Orders() {
             ),
         },
         {
+            title: 'Order rerun',
+            dataIndex: "shipping_reference",
+            key: 'Gelatto order rerun',
+            render: (_: any, record: any) => (
+                <Space size="middle">
+                    <Button onClick={() => onRerunOrder(record.order_id)}>Recreate Order </Button>
+                </Space>
+            ),
+        },
+        {
             title: 'Gelatto response',
             dataIndex: "gelattoResponse",
             key: 'gelattoResponse',
             render: (_: any, record: any) => (
                 <Space size="middle">
                     {
-                        _ ? 
-                        <Button onClick={() => { }}>Show details</Button>
-                        : "No response"
+                        _ ?
+                            <Button onClick={() => { }}>Show details</Button>
+                            : "No response"
                     }
                 </Space>
             ),
         },
+
     ];
 
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
@@ -135,7 +155,7 @@ function Orders() {
                     orderLines: data.order_lines,
                     shipping_reference: data.shipping_address,
                     gelattoResponse: data.gelattoOrderResponse,
-                    locale:data.locale
+                    locale: data.locale
                 },
             ])
         })
@@ -151,10 +171,17 @@ function Orders() {
 
     return (
         <Protected>
-            <Table columns={columns} dataSource={tableData} loading={loading} pagination={pagination} onChange={()=>{}} />
-            <Button type="primary" icon={<ArtPlusIcon />} size={'large'} shape="circle" style={{ position: "fixed", right: "50px", bottom: "50px" }} onClick={()=>{}} />
+            <Table columns={columns} dataSource={tableData} loading={loading} pagination={pagination} onChange={() => { }} />
         </Protected>
     )
+}
+
+export const API_Order_Rerun_Fulfillment = async (order_id: string): Promise<boolean> => {
+    const response = await axios_.get(ADMIN_BACKEND_PATHS.RERUN_ORDER_FULFILLMENT+ "/" + order_id)
+    if (response.status === 200) {
+        return true
+    }
+    return false
 }
 
 

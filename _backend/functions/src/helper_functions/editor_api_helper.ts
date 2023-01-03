@@ -13,7 +13,7 @@ import { Firestore, QuerySnapshot } from '@google-cloud/firestore'
 import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot, QueryDocumentSnapshot } from 'firebase-functions/v1/firestore'
 import StorageManagerHelper from '../misc/firebase_storage'
-import {  Editor_Modes, ErrorType } from '../constants/types'
+import { Editor_Modes, ErrorType } from '../constants/types'
 import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
@@ -86,8 +86,7 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
 
         if (!editorSettings.last_modified || editorSettings.last_modified < cutoff) {
           return DELETE_FUNCTION_ProjectFromID({
-            projectID: doc.id,
-            db: db,
+            projectID: doc.id
           }).then(() => {
             return "DELETED"
           })
@@ -416,17 +415,17 @@ export const GALLERY_FUNCTION_UpdateGallery = async (data: any, db: Firestore, p
     await GENERAL_FUNCTION_DeleteCollection(db, url, 100)
     Object.keys(data).forEach(async (key: string) => {
       await db.collection(url).doc(key).delete()
-      if(data[key]?.inspirations[0]?.inspirationID){
+      if (data[key]?.inspirations[0]?.inspirationID) {
         // The data is comming from the version 1 of the page
-        const inspirations:any[] = data[key].inspirations
-        const newInspirations:string[] =[]
-        for(let i = 0; i < inspirations.length; i++){
+        const inspirations: any[] = data[key].inspirations
+        const newInspirations: string[] = []
+        for (let i = 0; i < inspirations.length; i++) {
           const inspirationID = inspirations[i].inspirationID
           newInspirations.push(inspirationID)
         }
         data[key].inspirations = newInspirations
         await db.collection(url).doc(key).set(data[key])
-      }else{
+      } else {
         await db.collection(url).doc(key).set(data[key])
       }
     })
@@ -442,7 +441,7 @@ export const LANDING_FUNCTION_UpdateLandingPageDraft = async (
 ) => {
   const promise = new Promise((resolve, reject) => {
     if (
-      !fields.firstCol 
+      !fields.firstCol
     ) {
       reject('Not enough columns')
     }
@@ -483,7 +482,7 @@ export const getProjectFromID = async (
     : FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
 
   const exists = await DatabaseHandler.doesDocumentExistInCollection(url, projectID)
-  if(!exists){
+  if (!exists) {
     return null
   }
   const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID) as any
@@ -527,7 +526,7 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
   return newState
 }
 
-export const PROCESS_InspirationProject = async (editorState:DB_ProjectStateType, projectID: string) => {
+export const PROCESS_InspirationProject = async (editorState: DB_ProjectStateType, projectID: string) => {
 
   // check if should compute
   if (!editorState) return
@@ -540,7 +539,7 @@ export const PROCESS_InspirationProject = async (editorState:DB_ProjectStateType
   return;
 }
 
-export const PROCESS_UserProject = async (editorState:DB_ProjectStateType, projectID:string) => {
+export const PROCESS_UserProject = async (editorState: DB_ProjectStateType, projectID: string) => {
 
   // check if should compute
   if (!editorState) return
@@ -707,7 +706,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
         if (mode === 'style') {
           newState.style.options[modelName].value = response.data.resurl
           //@ts-ignore
-          newState.style.options[modelName].thumb = "mini_"+response.data.resurl
+          newState.style.options[modelName].thumb = "mini_" + response.data.resurl
         }
 
         // SVG border around the segmentation

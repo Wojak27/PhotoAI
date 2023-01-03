@@ -22,12 +22,11 @@ import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
   CartReduxStateType,
   ErrorType,
-  KLARNA_ORDER_OBJECT_TYPE,
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
 import { Editor_CreateUserProjectID } from '../util/editor_util';
-import { DB_CartItemsObjectType, DB_CartState, DB_Order_Type, DB_ProjectStateType } from '../constants/DB_TYPES';
+import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType } from '../constants/DB_TYPES';
 
 /**
  * Adds the item to the cart and returns the current state of the cart 
@@ -372,9 +371,9 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
     "order_lines": purchasedItems,
     "merchant_urls": {
-      "terms": process.env.PRINT_DOMAIN + '/terms',
-      "checkout": process.env.PRINT_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
-      "confirmation": process.env.PRINT_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
+      "terms": process.env.FRONTEND_DOMAIN + '/terms',
+      "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
+      "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
       "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
       // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
       // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
@@ -413,77 +412,4 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     })
   }
 
-}
-
-export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  console.log("Got Order Push from Klarna: ")
-  console.log("Got Order Validation from Klarna: ", req.body)
-  const klarnaOrderID = req.query.klarna_order_id as string
-  if (!klarnaOrderID) return res.status(500).send({})
-
-  // Create a new order in the database
-  // This will trigger a cloud function
-  // That will start the order creation (image upscaling, pdf creation)
-  // And later be sent to Gelatto
-  const db = admin.firestore()
-  const orderRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(klarnaOrderID)
-  try {
-    const orderResponse = await axios({
-      method: 'get',
-      url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID,
-      auth: {
-        // TODO: This should be an env variable
-        username: process.env.KLARNA_API_USERNAME as string,
-        password: process.env.KLARNA_API_PASS as string,
-      },
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-    })
-    if (orderResponse.status !== 200) return res.status(404).send({ error: "Order not found in Klarna" })
-    // The order exists
-    // Full content of klarnaOrderData can be found at:
-    // https://developers.klarna.com/api/#order-management-api-get-order
-    const klarnaOrderData: KLARNA_ORDER_OBJECT_TYPE = orderResponse.data
-    const newOrderObject: DB_Order_Type = 
-    { ...klarnaOrderData, 
-      gelattoOrderResponse: null, 
-      orderStatus: "PENDING",
-      timestamp: Date.now(),
-    }
-    try {
-      // If succeded, this will inser a new order that will be 
-      // processed by a cloud function triggered by the order creation
-      orderRef.set(newOrderObject)
-      console.log("Saved order credentials with Klarna ID: ", klarnaOrderID)
-    } catch (e) {
-      console.log("Could not create an order object")
-      return res.status(500).send({})
-    }
-
-  } catch (error: any) {
-    console.log("Error Fetching an order with id: ", klarnaOrderID)
-    return res.status(500).send({})
-  }
-  try {
-    await axios({
-      method: 'post',
-      url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID + '/acknowledge',
-      auth: {
-        // TODO: This should be an env variable
-        username: process.env.KLARNA_API_USERNAME as string,
-        password: process.env.KLARNA_API_PASS as string,
-      },
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-    })
-    console.log("Agknowleged order with Klarna ID: ", klarnaOrderID)
-    return res.status(200).send({ message: "Order agknowlegd" })
-  } catch (e) {
-    return res.status(500).send({})
-
-  }
 }

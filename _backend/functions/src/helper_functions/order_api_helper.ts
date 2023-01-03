@@ -5,13 +5,14 @@ import axiosRetry from 'axios-retry';
 import { DatabaseHandler } from '../misc/firebase_db';
 import axios from "axios";
 import FormData from 'form-data';
-import { renderPDFFromID } from './inspirationCreation';
+import { renderPDFFromID, renderThumbnailFromID } from './inspirationCreation';
 import { DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
 import { Change, EventContext } from 'firebase-functions/lib/v1/cloud-functions';
 import { Schema_DB_OrderFulfillment } from '../constants/json_validators';
 import Ajv from 'ajv';
 import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
-import { ProjectsFulfillmentStatusType, GELATTO_ORDER_REQUEST_TYPE, GelattoItemRequest } from '../constants/types';
+import { ProjectsFulfillmentStatusType, GELATO_ORDER_REQUEST_TYPE, GelatoItemRequest, CanvasSizeType, OrderConfirmationEmailType, CurrencyType, EmailItemTypes } from '../constants/types';
+import { GELATTO_ITEMS } from '../constants/constants_backend';
 
 export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
     const order: DB_Order_Type = snapshot.data() as DB_Order_Type
@@ -30,7 +31,7 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
     return
 }
 
-export const Create_PDF_From_ProjectID = async (projectID: string): Promise<string | boolean> => {
+export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
     axiosRetry(axios)
     if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
     // Get the project from the database
@@ -90,11 +91,15 @@ export const Create_PDF_From_ProjectID = async (projectID: string): Promise<stri
     }
 }
 
-const createPDF = async (projectID: string, imageUrl?: string) => {
+const createPDF = async (projectID: string, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
+        const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
+        let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
+        const thumbnailUrl = await renderThumbnailFromID(projectID, false, aspectRatio)
         DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })
-        return pdfUrl
+        if (pdfUrl === false || !thumbnailUrl) return false
+        return { pdfUrl: pdfUrl, thumbnailUrl: thumbnailUrl }
     } catch (e: any) {
         let errorText = e.message; // error under useUnknownInCatchVariables 
         DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: errorText, type: "ERROR" })
@@ -139,10 +144,11 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
     // All of the projects exist, create the pdfs
     const tmpProjects = orderFulfillmentDoc.projectIDs
     const pdfPromises = Object.keys(orderFulfillmentDoc.projectIDs).map(async (projectID: string) => {
-        const pdfUrl = await Create_PDF_From_ProjectID(projectID)
-        if (pdfUrl && typeof (pdfUrl) === "string") {
+        const projectImages = await Create_PDF_And_Thumb_From_ProjectID(projectID)
+        if (projectImages && typeof (projectImages) !== "boolean") {
             tmpProjects[projectID] = {
-                pdfUrl: pdfUrl
+                pdfUrl: projectImages.pdfUrl,
+                thumbnailUrl: projectImages.thumbnailUrl
             }
             return { projectID: projectID, status: "SUCCESS" }
         }
@@ -191,39 +197,119 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
     }
     if (orderFulfillmentDoc.fulfillmentStatus === "FULFILLED") {
         // Get the order document
-        const orderObj: DB_Order_Type = await DatabaseHandler.getOrder(orderFulfillmentDoc.orderID) as any
+        let orderObj: DB_Order_Type = await DatabaseHandler.getOrder(orderFulfillmentDoc.orderID) as any
+
+        // Update thumbnail urls in order document
+        orderObj = {
+            ...orderObj,
+            order_lines: orderObj.order_lines.map(orderLine => {
+                return {
+                    ...orderLine,
+                    image_url: (orderFulfillmentDoc.projectIDs[orderLine.reference] as any).thumbnailUrl
+                }
+            })
+        }
 
         // Create Gelatto order object
-        const gelattoOrder: GELATTO_ORDER_REQUEST_TYPE = {
+        const gelattoOrderBody: GELATO_ORDER_REQUEST_TYPE = {
+            orderType: "order",
             orderReferenceId: orderFulfillmentDoc.orderID,
             customerReferenceId: DatabaseHandler.createUserID(orderObj.shipping_address.email),
             currency: orderObj.purchase_currency,
-            items: Object.entries(orderFulfillmentDoc.projectIDs).map(project=>{
+            items: orderObj.order_lines.map(project => {
                 return {
-                    itemReferenceId: project[0],
-                    productUid: project[0],
-                    files: [{type:"default", url: (project[1] as any).pdfUrl}],
-                    quantity: 1,
-                } as GelattoItemRequest
+                    itemReferenceId: project.reference,
+                    productUid: getGelatoProductUID(project.product_identifiers.size as CanvasSizeType),
+                    files: [{ type: "default", url: (orderFulfillmentDoc.projectIDs[project.reference] as any).pdfUrl }],
+                    quantity: project.quantity,
+                } as GelatoItemRequest
             }),
-            // items: [{
-            //     itemReferenceId: orderObj.order_id,
-            //     productUid: string,
-            //     // files: [{type:"default", url: orderFulfillmentDoc.projectIDs[orderFulfillmentDoc.projectIDs[0]].pdfUrl}}],
-            //     quantity: number,
-            // }],
-            shipmentMethodUid: "",
-            shippingAddress: "",
-            returnAddress: "",
+            shipmentMethodUid: "normal",
+            shippingAddress: {
+                firstName: orderObj.shipping_address.given_name,
+                lastName: orderObj.shipping_address.family_name,
+                addressLine1: orderObj.shipping_address.street_address,
+                addressLine2: orderObj.shipping_address.street_address2,
+                city: orderObj.shipping_address.city,
+                postCode: orderObj.shipping_address.postal_code,
+                country: orderObj.shipping_address.country,
+                email: orderObj.shipping_address.email,
+            },
         }
-        // TODO: Send order request to Gelatto
+        axiosRetry(axios, { retries: 3, retryDelay: axiosRetry.exponentialDelay })
+        const gelattoResponse = await axios.post(process.env.GELATO_API_URL + "/v4/orders" as string, gelattoOrderBody, {
+            headers: {
+                "Content-Type": "application/json",
+                "X-API-KEY": process.env.GELATO_API_KEY
+            }
+        })
+        if (gelattoResponse.status !== 200) {
+            console.log("Gelatto order request failed")
+            orderObj.gelattoFullfillmentStatus = "failed"
+            await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
+            return
+        }
         console.log("Order fulfillment fulfilled")
-
-        // TODO: Send email to user
         // Update the order document
+        orderObj.gelattoFullfillmentStatus = "created"
+        orderObj.gelattoOrderResponse = orderObj.order_id
+        await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
+
+        // Create gelato order object
+        await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.GELATO_ORDERS, orderObj.order_id, gelattoResponse.data())
+
+        // send email to customer
+        const emailBody: OrderConfirmationEmailType = {
+            order_number: orderObj.order_id,
+            order_date: orderObj.created_at,
+            order_total: (orderObj.order_amount / 100).toString(),
+            order_currency: orderObj.purchase_currency as CurrencyType,
+            first_name: orderObj.shipping_address.given_name,
+            last_name: orderObj.shipping_address.family_name,
+            postal_code: orderObj.shipping_address.postal_code,
+            city: orderObj.shipping_address.city,
+            country: orderObj.shipping_address.country,
+            address_line_1: orderObj.shipping_address.street_address,
+            address_line_2: orderObj.shipping_address.street_address2,
+            billing_first_name: orderObj.billing_address.given_name,
+            billing_last_name: orderObj.billing_address.family_name,
+            billing_address_line_1: orderObj.billing_address.street_address,
+            billing_address_line_2: orderObj.billing_address.street_address2,
+            billing_city: orderObj.billing_address.city,
+            billing_country: orderObj.billing_address.country,
+            billing_postal_code: orderObj.billing_address.postal_code,
+            email: orderObj.shipping_address.email,
+            current_year: new Date().getFullYear(),
+            items: orderObj.order_lines.map((line) => {
+                return {
+                    name: line.name,
+                    quantity: line.quantity.toString(),
+                    price: (line.unit_price / 100).toString(),
+                    size: line.product_identifiers.size as string,
+                    imageUrl: line.image_url || "",
+                } as EmailItemTypes
+            }) as EmailItemTypes[],
+        }
+
+        // Send email to customer by inserting it to the email table
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, orderObj.order_id, emailBody)
+
+
         return
     }
 
     return;
 };
 
+export const getGelatoProductUID = (size: CanvasSizeType) => {
+    switch (size) {
+        case "large":
+            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.LARGE
+        case "medium":
+            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.MEDIUM
+        case "small":
+            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.SMALL
+        default:
+            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.SMALL
+    }
+}

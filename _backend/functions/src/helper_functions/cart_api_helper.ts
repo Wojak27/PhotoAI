@@ -11,10 +11,10 @@ import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import {
   BackgroundRemovalStyleType,
   PriceType,
-  KlarnaItemsType,
   CartReduxStateType,
   CartItemsObjectType,
   ErrorType,
+  KlarnaOrderItemType,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
@@ -256,7 +256,7 @@ export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEdi
   console.log("Deleting items: ", doc);
   for (let editorSettingsID in doc.get("items")) {
     console.log("Deleting editorSettingsID: ", editorSettingsID);
-    DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID, db: admin.firestore() });
+    DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID});
 
   }
   return Promise.resolve(doc.ref.delete());
@@ -343,8 +343,8 @@ export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, 
 export const getPriceAndItemsFromCartIDAndLocalization = async (
   cartID: string,
   currency: string
-): Promise<[number | null, KlarnaItemsType[] | null]> => {
-  const promise = new Promise<[number | null, KlarnaItemsType[] | null]>(
+): Promise<[number | null, KlarnaOrderItemType[] | null]> => {
+  const promise = new Promise<[number | null, KlarnaOrderItemType[] | null]>(
     async (resolve: any, reject: any) => {
       console.log('Get prices')
       const cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
@@ -354,7 +354,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
         return
       }
       let totPrice = 0
-      const klarnaItemsList: KlarnaItemsType[] = []
+      const klarnaItemsList: KlarnaOrderItemType[] = []
       for (let i = 0; i < cartState.length; i++) {
         const cartItem: DB_CartItemType = cartState[i]
         const projectID = cartItem.product_id
@@ -392,6 +392,12 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
           quantity_unit: 'pcs',
           unit_price: price * 100,
           tax_rate: taxProcentage * 10000,
+          image_url: firebaseState.inspirationThumbnail,
+          product_identifiers: {
+            size: size!.options[size.selected]!.text,
+            brand:"Artsifai",
+          },
+          product_url: `https://artsifai.com/edit/s?projectID=${firebaseState.inspirationID}`,
           total_amount: cartItem.amount * price * 100,
           total_discount_amount: 0,
           total_tax_amount: ((cartItem.amount * price) - ((cartItem.amount * price) / (1 + taxProcentage))) * 100,
