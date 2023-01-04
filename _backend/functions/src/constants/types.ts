@@ -542,7 +542,7 @@ export type Gallery_SubsectionComponent = {
 
 export type LogType = "ERROR" | "INFO"
 
-export type LogEntry = {
+export type DefaultLogEntry = {
   message: string,
   error: string | null,
   param?: string,

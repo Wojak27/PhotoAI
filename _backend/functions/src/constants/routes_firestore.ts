@@ -42,7 +42,8 @@ export const FIRESTORE_COLLECTION = {
       _:"/admin_tables/other/files"
     },
     LOGS:{
-      _:"/admin_tables/logs/default"
+      _:"/admin_tables/logs/default",
+      GELATO:"/admin_tables/logs/gelato",
     }
   },
   TEMPLATES: {

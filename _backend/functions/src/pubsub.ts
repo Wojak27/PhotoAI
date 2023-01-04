@@ -1,10 +1,8 @@
 import * as functions from "firebase-functions";
 import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helper";
-import { PUBSUB_PROCESS_InspirationProject, PUBSUB_PROCESS_UserProject } from "./helper_functions/editor_api_helper";
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
-import { PUBSUB_OrderFulfillmentUpdated, PUBSUB_OrderFulfillmentCreated, PUBSUB_OrderCreated } from "./helper_functions/order_api_helper";
 
 // Use firebase functions:shell to test the functions
 
@@ -82,41 +80,3 @@ export const editorSettingsCleanup = functions
   .region("europe-west3")
   .pubsub.schedule("every 24 hours")
   .onRun(cleanUpEditorSettings);
-
-export const userEditorProjectProcessing = functions
-  .region("europe-west3")
-  .runWith({
-    timeoutSeconds: 540,
-    memory: "1GB",
-  })
-  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + `/{uid}`)
-  .onCreate(PUBSUB_PROCESS_UserProject);
-
-export const inspirationEditorProjectProcessing = functions
-  .region("europe-west3")
-  .runWith({
-    timeoutSeconds: 540,
-    memory: "1GB",
-  })
-  .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + `/{uid}`)
-  .onCreate(PUBSUB_PROCESS_InspirationProject);
-
-
-export const orderCreated = functions
-  .region("europe-west3")
-  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS + `/{uid}`)
-  .onCreate(PUBSUB_OrderCreated)
-
-export const orderFulfillmentCreated = functions
-  .region("europe-west3")
-  .runWith({
-    timeoutSeconds: 540,
-    memory: "1GB",
-  })
-  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
-  .onCreate(PUBSUB_OrderFulfillmentCreated);
-
-export const orderFulfillmentUpdate = functions
-  .region("europe-west3")
-  .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
-  .onUpdate(PUBSUB_OrderFulfillmentUpdated);

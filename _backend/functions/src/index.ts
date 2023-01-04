@@ -4,13 +4,11 @@ import { saveConfirmationEmail, orderConfirmationEmail } from './helper_function
 import 'source-map-support/register'
 import {
   editorSettingsCleanup,
-  inspirationEditorProjectProcessing,
-  userEditorProjectProcessing,
 } from "./pubsub";
 
 
 import admin from "firebase-admin";
-import { orderFulfillmentCreated, orderFulfillmentUpdate } from './pubsub';
+import { userEditorProjectProcessing, inspirationEditorProjectProcessing, orderFulfillmentCreated, orderFulfillmentUpdate } from "./firestore_functions";
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
   // Ensure the function has enough memory and time

@@ -6,7 +6,7 @@ import { DatabaseHandler } from '../misc/firebase_db';
 import axios from "axios";
 import FormData from 'form-data';
 import { renderPDFFromID, renderThumbnailFromID } from './inspirationCreation';
-import { DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
+import { DB_GelatoLogEntry, DB_OrderFulfillmentType, DB_Order_Type, DB_ProjectStateType } from '../constants/DB_TYPES';
 import { Change, EventContext } from 'firebase-functions/lib/v1/cloud-functions';
 import { Schema_DB_OrderFulfillment } from '../constants/json_validators';
 import Ajv from 'ajv';
@@ -148,26 +148,44 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
             },
         }
         axiosRetry(axios, { retries: 3, retryDelay: axiosRetry.exponentialDelay })
-        const gelattoResponse = await axios.post(process.env.GELATO_API_URL + "/v4/orders" as string, gelattoOrderBody, {
-            headers: {
-                "Content-Type": "application/json",
-                "X-API-KEY": process.env.GELATO_API_KEY
+        console.log("Sending order fulfillment request to Gelatto")
+        console.log("Gelatto order body: ", gelattoOrderBody)
+        try {
+            const gelattoResponse = await axios.post(process.env.GELATO_API_URL + "/v4/orders" as string, gelattoOrderBody, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-API-KEY": process.env.GELATO_API_KEY
+                }
+            })
+            if (gelattoResponse.status !== 200) {
+                console.log("Gelatto order request failed")
+                orderObj.gelattoFullfillmentStatus = "failed"
+                await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
+                return
             }
-        })
-        if (gelattoResponse.status !== 200) {
-            console.log("Gelatto order request failed")
+            console.log("Order fulfillment fulfilled")
+            // Update the order document
+            orderObj.gelattoFullfillmentStatus = "created"
+            orderObj.gelattoOrderResponse = orderObj.order_id
+            await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
+
+            // Create gelato order object
+            await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.GELATO_ORDERS, orderObj.order_id, gelattoResponse.data())
+        } catch (e: any) {
+            console.log("Gelatto order request failed", e?.message || e)
+            // Log the error with gelato request
+            const errorLog: DB_GelatoLogEntry = {
+                order_id: orderObj.order_id,
+                error: e?.message || e,
+                timestamp: Date.now(),
+                status: "failed",
+                request_body: gelattoOrderBody
+            }
             orderObj.gelattoFullfillmentStatus = "failed"
             await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
+            await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO, orderObj.order_id, errorLog)
             return
         }
-        console.log("Order fulfillment fulfilled")
-        // Update the order document
-        orderObj.gelattoFullfillmentStatus = "created"
-        orderObj.gelattoOrderResponse = orderObj.order_id
-        await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
-
-        // Create gelato order object
-        await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.GELATO_ORDERS, orderObj.order_id, gelattoResponse.data())
 
         // send email to customer
         const emailBody: OrderConfirmationEmailType = {
@@ -280,19 +298,18 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
             await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
             return false
         }
-        return createPDF(projectID, res.data.resurl)
+        return createPDF(projectID, projectSettings, res.data.resurl)
 
     } else {
-        return createPDF(projectID)
+        return createPDF(projectID, projectSettings)
     }
 }
 
 
 
-const createPDF = async (projectID: string, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
+const createPDF = async (projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
-        const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
         let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
         const thumbnailUrl = await renderThumbnailFromID(projectID, false, aspectRatio)
         DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })

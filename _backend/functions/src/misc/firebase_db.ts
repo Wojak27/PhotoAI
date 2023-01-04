@@ -2,8 +2,8 @@ import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
 import { DocumentData } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
-import { LogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
-import { DB_LogEntry, DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
+import { DefaultLogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
+import { DB_DefaultLogEntry, DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
 import admin from 'firebase-admin';
 import { getOrderFulfillment } from "../helper_functions/order_api_helper";
 
@@ -219,9 +219,9 @@ export class DatabaseHandler {
     }
   }
 
-  static createLogEntry = async (logEntry: LogEntry): Promise<void> => {
+  static createLogEntry = async (logEntry: DefaultLogEntry): Promise<void> => {
     const dateNow = Date.now()
-    const log: DB_LogEntry = { ...logEntry, timestamp: dateNow }
+    const log: DB_DefaultLogEntry = { ...logEntry, timestamp: dateNow }
     DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS._, dateNow.toString(), log)
     return
   }

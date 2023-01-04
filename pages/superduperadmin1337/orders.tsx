@@ -9,7 +9,7 @@ import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
 import { FilterValue, SorterResult } from "antd/lib/table/interface"
 import axios from "axios"
 import { FC, useEffect, useState } from "react"
-import { useCollection } from 'react-firebase-hooks/firestore';
+import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
 import { collection, query } from 'firebase/firestore';
 import { getDB } from '../../lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '../../_backend/functions/src/constants/routes_firestore';
@@ -133,6 +133,12 @@ function Orders() {
     ];
 
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
+    const [gelatoLogs, loadingGelato, errorGelato] = useCollectionData(query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO)))
+
+    useEffect(() => {
+        console.log("gelatoLogs: ", gelatoLogs)
+    }, [gelatoLogs])
+
     console.log("orders: ", orders)
 
     const [tableData, setTableData] = useState<DataType[]>([])
