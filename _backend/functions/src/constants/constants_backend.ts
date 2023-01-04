@@ -2,6 +2,9 @@ import { CurrencyType } from "./types";
 
 export const DB_Allowed_Currencies: CurrencyType[] = ["SEK"]
 
+export const INCH_FOR_MM = 0.03937007874
+export const PRINT_DPI = 150
+
 export const GELATTO_ITEMS = {
     VERTICAL: {
         CLASSIC_MATE: {

@@ -2,12 +2,14 @@ import admin from "firebase-admin";
 import fs from "fs";
 import puppeteer, { Browser } from "puppeteer";
 import { getProjectFromID } from './editor_api_helper';
+import { INCH_FOR_MM, PRINT_DPI } from '../constants/constants_backend';
 
 
 import {
   FIREBASE_STORAGE,
   USER_FILES_BUCKET_NAME,
 } from "../constants/routes_firestore";
+import { timeout } from "../util/util";
 
 // let mode = process.env.MODE;
 let thumbnailSize = 600;
@@ -19,9 +21,10 @@ export type ViewPortSizeType = {
 }
 
 const getViewPortSize = async (
-  screenshot: boolean = false,
-  aspectRatio: number = 1
-): Promise<ViewPortSizeType | boolean> => {
+  screenshot: boolean,
+  aspectRatio: number,
+  maxSize?: number
+): Promise<ViewPortSizeType | false> => {
   if (screenshot) {
     let height = thumbnailSize;
     let width = thumbnailSize;
@@ -34,41 +37,55 @@ const getViewPortSize = async (
     }
     return { height: height, width: width, devicePixelRatio: 1 };
   } else {
-    let height = 1000;
+    if (!maxSize) return false
+    let height = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI*0.85);
     let width = Math.floor(height * aspectRatio);
     if (aspectRatio !== 1) {
       if (aspectRatio > 1) {
         height = Math.floor(height / aspectRatio);
-        width = 1000
-      } 
+        width = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI*0.85)
+      }
     }
 
     return { height: height, width: width, devicePixelRatio: 1 };
   }
 };
 
+const getPDFSize = (widthCM: number, heightCM: number, aspectRatio: number, margin: number = 4): { widthMM: string, heightMM: string } => {
+  let pdfWidthMM = widthCM * 10 + margin * 2;
+  let pdfHeightMM = heightCM * 10 + margin * 2;
+  if (aspectRatio !== 1) {
+    if (aspectRatio > 1) {
+      const tmp = pdfHeightMM;
+      pdfHeightMM = Math.floor(pdfWidthMM);
+      pdfWidthMM = Math.floor(tmp);
+    }
+  }
+  return { widthMM: pdfWidthMM + "mm", heightMM: pdfHeightMM + "mm" };
+}
+
 const getBrowser = async (
   screenshot: boolean,
-  aspectRatio: number = 1,
-  pdfMinSize?: number,
-): Promise<[Browser, ViewPortSizeType] | boolean> => {
-  const viewportSize = await getViewPortSize(screenshot, aspectRatio);
+  aspectRatio: number,
+  size?: number
+): Promise<[Browser, ViewPortSizeType] | false> => {
+  const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
-    headless: true,
-    args: [
-      "--headless",
-      "--disable-gpu",
-      "--full-memory-crash-report",
-      "--unlimited-storage",
-      "--font-render-hinting=none",
-      "--no-sandbox",
-      "--no-zygote",
-      "--disable-setuid-sandbox",
-      "--disable-dev-shm-usage",
-      "--single-process",
-      `--window-size=${viewportSize.width},${viewportSize.height}`,
-    ],
+    headless: false,
+    // args: [
+    //   "--headless",
+    //   "--disable-gpu",
+    //   "--full-memory-crash-report",
+    //   "--unlimited-storage",
+    //   "--font-render-hinting=none",
+    //   "--no-sandbox",
+    //   "--no-zygote",
+    //   "--disable-setuid-sandbox",
+    //   "--disable-dev-shm-usage",
+    //   "--single-process",
+    //   `--window-size=${viewportSize.width},${viewportSize.height}`,
+    // ],
     defaultViewport: {
       width: viewportSize.width,
       height: viewportSize.height,
@@ -149,47 +166,52 @@ export const renderThumbnailFromID = async (
     });
 };
 
-export const renderPDFFromID = async (projectID: string, pdfStyle?:string): Promise<string | false> => {
+export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Promise<string | false> => {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;
-  let pdfMinSize = 50;
+  let pdfHeightCM = 40;
+  let pdfWidthCM = 30;
   const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
   if (!projectSettings) return false // Project does not exist, return
 
   if (projectSettings?.dropdown?.options[projectSettings.dropdown.selected]) {
     aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value
+    pdfHeightCM = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.height
+    pdfWidthCM = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.width
     // The standard selectable size does not change, thus width is always the smallest
-    pdfMinSize = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.width
     if (projectSettings?.imagePos?.options?.rotate === true) {
       aspectRatio = 1 / aspectRatio
     }
   }
+  const { heightMM, widthMM } = getPDFSize(pdfWidthCM, pdfHeightCM, aspectRatio)
 
-  const browserReturn = await getBrowser(false, aspectRatio, pdfMinSize);
+
+  const browserReturn = await getBrowser(false, aspectRatio, pdfHeightCM > pdfWidthCM ? pdfWidthCM * 10 : pdfHeightCM * 10);
   if (typeof (browserReturn) === "boolean") return false
-  const [browser, viewportSize] = browserReturn
+  const [browser, _] = browserReturn
   const page = await browser.newPage(); // open a page in the browser
   let url = process.env.PRINT_DOMAIN + "/print/"
 
-  let printURL = url + projectID 
-  if(pdfStyle){
+  let printURL = url + projectID
+  if (pdfStyle) {
     printURL = printURL + `?pdfStyle=${pdfStyle}`
   }
   await page.goto(printURL, {
-    waitUntil: ["networkidle2", "load", "domcontentloaded", "networkidle0"],
-    timeout:30000
+    waitUntil: [ "networkidle0"],
   }); // visit the printable version of your page
-  
+
+  // await timeout(15000)
+
   console.log("Page loaded");
   console.log("creating pdf");
   // generate the PDF 🎉
   return page
-    .pdf({ width: viewportSize.width, height: viewportSize.height, printBackground: true, pageRanges: "1", margin: { top: 6, bottom: 6, left: 6, right: 6 }, })
+    .pdf({ width: widthMM, height: heightMM, printBackground: true, pageRanges: "1", margin: { top: "6mm", bottom: "6mm", left: "6mm", right: "6mm" }})
     .then(async (res: any) => {
       const prefix = "/tmp/";
-      fs.writeFileSync(`${prefix}/pdf_${projectID}.pdf`, res);
-      const output = `${prefix}/pdf_${projectID}.pdf`;
+      fs.writeFileSync(`${prefix}pdf_${projectID}.pdf`, res);
+      const output = `${prefix}pdf_${projectID}.pdf`;
       console.log("pdf rendered", output);
       console.log("screenshot rendered", output);
       let fileURL = FIREBASE_STORAGE.USER_PROJECTS;
@@ -211,7 +233,6 @@ export const renderPDFFromID = async (projectID: string, pdfStyle?:string): Prom
       await bucket.file(filename).setMetadata({
         temporaryHold: false,
       });
-      // console.log(up[0].metadata.selfLink); //get link
       await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
       console.log("browser closed");
       if (up.length > 0) {
