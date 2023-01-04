@@ -17,7 +17,6 @@ import { useState } from 'react';
 import { Card } from 'antd'
 import { BiHomeAlt } from 'react-icons/bi'
 import { MdOutlineSpaceDashboard } from 'react-icons/md'
-import { where } from 'firebase/firestore'
 
 function Index(): JSX.Element {
 

@@ -9,7 +9,6 @@ import {
   FIREBASE_STORAGE,
   USER_FILES_BUCKET_NAME,
 } from "../constants/routes_firestore";
-import { timeout } from "../util/util";
 
 // let mode = process.env.MODE;
 let thumbnailSize = 600;
@@ -72,20 +71,8 @@ const getBrowser = async (
   const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
-    headless: false,
-    // args: [
-    //   "--headless",
-    //   "--disable-gpu",
-    //   "--full-memory-crash-report",
-    //   "--unlimited-storage",
-    //   "--font-render-hinting=none",
-    //   "--no-sandbox",
-    //   "--no-zygote",
-    //   "--disable-setuid-sandbox",
-    //   "--disable-dev-shm-usage",
-    //   "--single-process",
-    //   `--window-size=${viewportSize.width},${viewportSize.height}`,
-    // ],
+    // headless:false, // for debugging
+    headless: true,
     defaultViewport: {
       width: viewportSize.width,
       height: viewportSize.height,
@@ -247,35 +234,3 @@ export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Pro
       return false;
     });
 };
-
-// const waitTillHTMLRendered = async (page: any, waitFor: number = 1000, timeout: number = 30000) => {
-//   const checkDurationMsecs = waitFor;
-//   const maxChecks = timeout / checkDurationMsecs;
-//   let lastHTMLSize = 0;
-//   let checkCounts = 1;
-//   let countStableSizeIterations = 0;
-//   const minStableSizeIterations = 3;
-
-//   while (checkCounts++ <= maxChecks) {
-//     let html = await page.content();
-//     let currentHTMLSize = html.length;
-
-//     let bodyHTMLSize = await page.evaluate(() => document.body.innerHTML.length);
-
-//     console.log('last: ', lastHTMLSize, ' <> curr: ', currentHTMLSize, " body html size: ", bodyHTMLSize);
-
-//     if (lastHTMLSize != 0 && currentHTMLSize == lastHTMLSize)
-//       countStableSizeIterations++;
-//     else
-//       countStableSizeIterations = 0; //reset the counter
-
-//     if (countStableSizeIterations >= minStableSizeIterations) {
-//       console.log("Page rendered fully..");
-//       break;
-//     }
-
-//     lastHTMLSize = currentHTMLSize;
-//     await page.waitForTimeout(checkDurationMsecs);
-//   }
-// };
-
