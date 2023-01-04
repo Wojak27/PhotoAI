@@ -584,17 +584,7 @@ export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentS
 
 
 export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_ProjectStateType, isInspiration: boolean, projectID: string): Promise<void> => {
-  console.log('Create promises')
-  /**
-   * 
-   * 
-   * 
-   * FIX THE IMAGE!!!!!
-   * 
-   * 
-   * 
-   * 
-   */
+
   const origImagePath = (editorState.style.options.none as DB_StyleObjectType).fb_id
   if (!origImagePath) return
   const ref = admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath)
@@ -659,7 +649,7 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
   const db: Firestore = admin.firestore()
-  axiosRetry(axios, { retries: 3 });
+  axiosRetry(axios, { retries: 5, shouldResetTimeout: true });
 
   const promise = new Promise((resolve: any, reject: any) => {
     if (!modelName) throw new Error('Model name is not defined')

@@ -394,10 +394,10 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
           tax_rate: taxProcentage * 10000,
           image_url: firebaseState.inspirationThumbnail,
           product_identifiers: {
-            size: size!.options[size.selected]!.text,
+            size: size.selected,
             brand:"Artsifai",
           },
-          product_url: `https://artsifai.com/edit/s?projectID=${firebaseState.inspirationID}`,
+          product_url: `${process.env.FRONTEND_DOMAIN}/edit/s?projectID=${firebaseState.inspirationID}`,
           total_amount: cartItem.amount * price * 100,
           total_discount_amount: 0,
           total_tax_amount: ((cartItem.amount * price) - ((cartItem.amount * price) / (1 + taxProcentage))) * 100,

@@ -31,95 +31,6 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
     return
 }
 
-export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
-    axiosRetry(axios)
-    if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
-    // Get the project from the database
-    const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
-
-    if (!projectSettings) return false // Project does not exist, return
-    // Determine if the image is using a style on top or color
-    if (projectSettings.style.selected !== "color") {
-        // Get the files location (could be the original inspiration files or user images)
-        let storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectID
-        if (projectSettings.params?.shouldCompute === false) {
-            storageLocation = FIREBASE_STORAGE.ADMIN_INSPIRATIONS + "/" + projectSettings.origStorageID
-        }
-        // TODO: Add option for original image printout
-        // If the selected style is not color, upscale the image
-
-        const storageHelper = new StorageManagerHelper()
-        // Get the originally sized image encrypted name
-        let tmpList = (projectSettings.style.options[projectSettings.style.selected].value!).split("/")
-        let tmpName: string = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
-        if (projectSettings.style.checkbox.value === true) {
-            tmpName = tmpName.split(".png")[0] + "_orig.png"
-        }
-        let encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
-        // Handle cases for encrypted names with .png (bug from before)
-        let file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        if (!file) {
-            encryptedName = encryptedName.replace(".png", "")
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (!file) {
-            tmpName = tmpName.split(".png")[0] // this should give us the original image name
-            encryptedName = DatabaseHandler.encryptValue(tmpName)
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (!file) {
-            encryptedName = encryptedName + ".png"
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (typeof (file) === "boolean") return false
-        // file exists, create a pdf
-        const formData = new FormData()
-        formData.append("image", file, encryptedName)
-        formData.append("projectID", projectID)
-        formData.append("img_name", tmpName.replace(".png", "") + ".png")
-        const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
-        console.log("Image upscaled")
-        if (!res.data) {
-            console.log("No data provided from the upscaling")
-            DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
-            return false
-        }
-        return createPDF(projectID, res.data.resurl)
-
-    } else {
-        return createPDF(projectID)
-    }
-}
-
-const createPDF = async (projectID: string, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
-    try {
-        const pdfUrl = await renderPDFFromID(projectID, imageUrl)
-        const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
-        let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
-        const thumbnailUrl = await renderThumbnailFromID(projectID, false, aspectRatio)
-        DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })
-        if (pdfUrl === false || !thumbnailUrl) return false
-        return { pdfUrl: pdfUrl, thumbnailUrl: thumbnailUrl }
-    } catch (e: any) {
-        let errorText = e.message; // error under useUnknownInCatchVariables 
-        DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: errorText, type: "ERROR" })
-        return false
-    }
-}
-
-
-// get current order fullfilment document
-export const getOrderFulfillment = async (fulfillmentID: string): Promise<DB_OrderFulfillmentType | null> => {
-    const snapshot = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID)
-    if (!snapshot) {
-        console.log("No order fulfillment doc")
-        return null
-    }
-    const firebaseState: DB_OrderFulfillmentType = snapshot as DB_OrderFulfillmentType
-    return firebaseState
-}
-
-
 export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
     console.log("Processing order fulfillment: " + context.params.uid)
     // Create a query against the collection
@@ -313,3 +224,97 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
             return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.SMALL
     }
 }
+
+
+
+export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
+    axiosRetry(axios)
+    if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
+    // Get the project from the database
+    const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
+
+    if (!projectSettings) return false // Project does not exist, return
+    // Determine if the image is using a style on top or color
+    if (projectSettings.style.selected !== "color") {
+        // Get the files location (could be the original inspiration files or user images)
+        let storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectID
+        if (projectSettings.params?.shouldCompute === false) {
+            storageLocation = FIREBASE_STORAGE.ADMIN_INSPIRATIONS + "/" + projectSettings.origStorageID
+        }
+        // TODO: Add option for original image printout
+        // If the selected style is not color, upscale the image
+
+        const storageHelper = new StorageManagerHelper()
+        // Get the originally sized image encrypted name
+        let tmpList = (projectSettings.style.options[projectSettings.style.selected].value!).split("/")
+        let tmpName: string = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
+        if (projectSettings.style.checkbox.value === true) {
+            tmpName = tmpName.split(".png")[0] + "_orig.png"
+        }
+        let encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
+        // Handle cases for encrypted names with .png (bug from before)
+        let file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        if (!file) {
+            encryptedName = encryptedName.replace(".png", "")
+            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        }
+        if (!file) {
+            tmpName = tmpName.split(".png")[0] // this should give us the original image name
+            encryptedName = DatabaseHandler.encryptValue(tmpName)
+            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        }
+        if (!file) {
+            encryptedName = encryptedName + ".png"
+            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        }
+        if (typeof (file) === "boolean") return false
+        // file exists, create a pdf
+        const formData = new FormData()
+        formData.append("image", file, encryptedName)
+        formData.append("projectID", projectID)
+        formData.append("img_name", tmpName.replace(".png", "") + ".png")
+        const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
+        console.log("Image upscaled")
+        if (!res.data) {
+            console.log("No data provided from the upscaling")
+            await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
+            return false
+        }
+        return createPDF(projectID, res.data.resurl)
+
+    } else {
+        return createPDF(projectID)
+    }
+}
+
+
+
+const createPDF = async (projectID: string, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
+    try {
+        const pdfUrl = await renderPDFFromID(projectID, imageUrl)
+        const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
+        let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
+        const thumbnailUrl = await renderThumbnailFromID(projectID, false, aspectRatio)
+        DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })
+        if (pdfUrl === false || !thumbnailUrl) return false
+        return { pdfUrl: pdfUrl, thumbnailUrl: thumbnailUrl }
+    } catch (e: any) {
+        let errorText = e.message; // error under useUnknownInCatchVariables 
+        DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: errorText, type: "ERROR" })
+        return false
+    }
+}
+
+
+
+// get current order fullfilment document
+export const getOrderFulfillment = async (fulfillmentID: string): Promise<DB_OrderFulfillmentType | null> => {
+    const snapshot = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, fulfillmentID)
+    if (!snapshot) {
+        console.log("No order fulfillment doc")
+        return null
+    }
+    const firebaseState: DB_OrderFulfillmentType = snapshot as DB_OrderFulfillmentType
+    return firebaseState
+}
+
