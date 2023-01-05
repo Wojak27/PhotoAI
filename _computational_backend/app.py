@@ -40,7 +40,7 @@ except:
 
 print("Is debug: ", is_debug)
 PROCESSED_THUMBNAIL_SIZE = 400
-STYLE_THUMB_SIZE = os.environ['MINI_THUMBNAIL_SIZE']
+STYLE_THUMB_SIZE = int(os.environ['MINI_THUMBNAIL_SIZE'])
 
 logging.info("#################################### Is debug #################################### {}".format(is_debug))
 cred = credentials.Certificate(firebase_credentials_file_path)
@@ -301,7 +301,7 @@ def perform_inference():
             # styled_orig_upscale_x4 = use_upscaling_x4(styled_orig, Model.ESPCN)
             # styled_orig_thumb = resize_img(styled_orig_upscale_x4, 700)
             # cv2.imwrite(styled_path_orig, styled_orig_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
-            cv2.imwrite(styled_path_orig, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            cv2.imwrite(styled_path_orig_crypt, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             styled_orig_thumb = resize_img(styled_orig, PROCESSED_THUMBNAIL_SIZE)
             styled_orig_thumb_mini = resize_img(styled_orig, STYLE_THUMB_SIZE)
             cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
@@ -311,7 +311,7 @@ def perform_inference():
             resurl_orig = HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)
 
         # cv2.imwrite(styled_path, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
-        cv2.imwrite(styled_path, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        cv2.imwrite(styled_path_crypt, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path_thumb, styled_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path_thumb_mini, styled_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         app.logger.info("Image saved {}".format(styled_path))
@@ -329,8 +329,8 @@ def perform_inference():
         def on_close():
             HelperFunctions().upload_file_to_firestorage(styled_path, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
             HelperFunctions().upload_file_to_firestorage(styled_path_orig, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
-            os.remove(styled_path) 
-            os.remove(styled_path_orig) 
+            os.remove(styled_path_crypt) 
+            os.remove(styled_path_orig_crypt) 
             os.remove(styled_path_thumb) 
             os.remove(styled_path_orig_thumb) 
             os.remove(styled_path_thumb_mini) 

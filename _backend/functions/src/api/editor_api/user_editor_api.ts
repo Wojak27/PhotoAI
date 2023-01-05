@@ -157,38 +157,6 @@ export const API_Editor_CloneUserProject = async (
   return res.status(500).send({ error: 'Could not clone inspiration' })
 }
 
-export const Editor_CreateUserProject_FromInspiration = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  // const db: Firestore = admin.firestore()
-
-  // //clone the inspiration file and images to a new location
-  // const form = new formidable.IncomingForm()
-  // return form.parse(req, async (err: any, fields: any, files: any) => {
-  //   try {
-  //     const currentProjectID = form.currentProjectObject.inspirationID as DB_ProjectStateType
-  //     const clonedProject: DB_ProjectStateType | null = await cloneEditorSettings(
-  //       FIRESTORE_COLLECTION.ADMIN_FINAL_INSPIRATIONS_COLLECTION,
-  //       FIRESTORE_COLLECTION.USER_PROJECTS_COLLECTION,
-  //       FIREBASE_STORAGE.ADMIN_INSPIRATIONS,
-  //       FIREBASE_STORAGE.USER_PROJECTS,
-  //       currentProjectID,
-  //       '_bg',
-  //       true
-  //     )
-  //     const clonedProjectID = clonedProject?.projectID;
-
-  //     // update the settings in the cloned project
-  //     const form = new formidable.IncomingForm()
-  //     return form.parse(req, async (err: any, fields: any, files: any) => {
-  //       await updateFirebaseProject(clonedProjectID as string, inpiration, db)
-  //       res.status(200).send({ clonedProjectID: clonedProject })
-  //     })
-  //   } catch (err: any) {
-  //   }
-  // })
-  return res.status(500)
-}
-
-
 export const API_Editor_SaveCurrentEditorState_To_Database = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
   const db = admin.firestore()
