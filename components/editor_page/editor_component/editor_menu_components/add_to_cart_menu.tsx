@@ -151,8 +151,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   // @ts-ignore
                   const value: any = activeProjectState?.dropdown.options[key].value
                   return (
-                    <Option value={key} key={indexd}>
-                      {value.text}
+                    <Option value={key} key={indexd} title={`${value.text} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`}>
+                      
                     </Option>
                   )
                 }

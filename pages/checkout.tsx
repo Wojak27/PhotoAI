@@ -60,6 +60,7 @@ const Cart: NextPage = () => {
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
   const dispatch = useAppDispatch()
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
 
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
@@ -84,12 +85,13 @@ const Cart: NextPage = () => {
       parentNode.removeChild(scriptsTags[i])
       parentNode.appendChild(newScriptTag)
     }
-    dispatch({
-      type: ACTIONS_CART.ADD_ORDER_ID,
-      payload: {
-        order_id: klarna_response.data.order_id
-      }
-    })
+    setIsCheckoutOpen(true)
+    // dispatch({
+    //   type: ACTIONS_CART.ADD_ORDER_ID,
+    //   payload: {
+    //     order_id: klarna_response.data.order_id
+    //   }
+    // })
   }
   // TODO: Will need to combine these two functions, not now though
 
@@ -104,30 +106,30 @@ const Cart: NextPage = () => {
     }
     console.log("Cart: ", cartReduxObject)
     if (requestMade.iframe) return
-    if (cartReduxObject.KlarnaOrderID === null) {
-      let checkoutContainer = document.getElementById('my-checkout-container')
-      if (!checkoutContainer) return
-      checkoutContainer.innerHTML = ""
-      return
-    }
+    // if (cartReduxObject.KlarnaOrderID === null) {
+    //   let checkoutContainer = document.getElementById('my-checkout-container')
+    //   if (!checkoutContainer) return
+    //   checkoutContainer.innerHTML = ""
+    //   return
+    // }
     setRequestMade((p) => ({ ...p, iframe: true }))
     console.log('Cart items: ', cartItems)
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
-    if (cartItems && Object.keys(cartItems).length > 0) {
-      getKlarnaCheckout()
-    }
+    // if (cartItems && Object.keys(cartItems).length > 0) {
+    //   getKlarnaCheckout()
+    // }
   }, [])
-  useEffect(() => {
-    if (cartReduxObject.KlarnaOrderID === null) {
-      let checkoutContainer = document.getElementById('my-checkout-container')
-      if (!checkoutContainer) return
-      checkoutContainer.innerHTML = ""
-      return
-    }
+  // useEffect(() => {
+  //   if (cartReduxObject.KlarnaOrderID === null) {
+  //     let checkoutContainer = document.getElementById('my-checkout-container')
+  //     if (!checkoutContainer) return
+  //     checkoutContainer.innerHTML = ""
+  //     return
+  //   }
 
-  }, [cartReduxObject.KlarnaOrderID])
+  // }, [cartReduxObject.KlarnaOrderID])
 
   const handleDeleteItem = async () => {
     setConfirmLoading(true)
@@ -212,22 +214,22 @@ const Cart: NextPage = () => {
               </span>
             </div>
           </Div>
-          <Div className={styles.cartTotalPriceContainer}>
+          <Div className={styles.cartTotalPriceContainer} style={{flexDirection:"column"}}>
             <div id="my-checkout-container" style={{ width: '100%' }}></div>
             {
-              cartReduxObject.KlarnaOrderID ?
+              isCheckoutOpen ?
                 <></>
                 :
-                <>
+                <div style={{width:"100%", textAlign:"center"}}>
                   <Button type="success" onClick={() => {
                     getKlarnaCheckout()
                   }} >
                     <FormattedMessage
-                      defaultMessage="Place Order"
+                      defaultMessage="Go to Checkout"
                       description="Button for order placement with Klarna"
                     />
                   </Button>
-                </>
+                </div>
             }
           </Div>
         </Div>) : ""}

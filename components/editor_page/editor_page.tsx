@@ -24,7 +24,6 @@ import styles from '@styles/Editor.module.scss'
 
 import { useSession } from '@providers/auth_provider'
 import { EDITOR_MODES } from '@constants/projectConstants'
-import { useModalHooks } from '@providers/modal_provider'
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'

@@ -7,7 +7,7 @@ import {
 } from '@backend_types'
 import { AnyAction } from '@reduxjs/toolkit'
 
-export const initialCartState: CartReduxStateType = { count: 0, items: {}, cartID: '', KlarnaOrderID: null, totPrice: {}, last_modified: 0 }
+export const initialCartState: CartReduxStateType = { count: 0, items: {}, cartID: '', totPrice: {}, last_modified: 0 }
 
 export default function cartReducer(
   state:CartReduxStateType = initialCartState,
@@ -19,7 +19,7 @@ export default function cartReducer(
         ...state,
         items: action.payload,
         count: Object.keys(action.payload).length,
-        KlarnaOrderID: null
+        // KlarnaOrderID: null
       }
     case ACTIONS_CART.LOAD_CART:
       return {
@@ -29,11 +29,11 @@ export default function cartReducer(
         cartID: action.payload.cartID,
         totPrice: action.payload.totalPrice,
       }
-    case ACTIONS_CART.ADD_ORDER_ID:
-      return {
-        ...state,
-        KlarnaOrderID: action.payload.order_id
-      }
+    // case ACTIONS_CART.ADD_ORDER_ID:
+    //   return {
+    //     ...state,
+    //     KlarnaOrderID: action.payload.order_id
+    //   }
     default:
       return state
   }

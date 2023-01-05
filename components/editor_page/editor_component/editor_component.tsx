@@ -77,8 +77,8 @@ const EditorComponent: React.FC<EditorProps> = ({
   } = useDrawerHooks()
 
   const hasMoved =
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left !== '0px' ||
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top !== '0px'
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left !== '0%' ||
+    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top !== '0%'
   const hasRotated = editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 

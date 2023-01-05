@@ -11,8 +11,7 @@ import css from '@styles/Canvas.module.scss'
 import styles from '@styles/Editor.module.scss'
 import { EditorStateType, GenericFunctionType } from '@/types/componentTypes'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
-import { onHandleImageDrop } from '@redux/helper_functions/editor.helper'
-import {  useAppSelector } from '@redux/store'
+import { useAppSelector } from '@redux/store'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 
@@ -40,9 +39,8 @@ const CanvasContainer: React.FC<ImageProps> = ({
   console.log('Active setttings: ', CURRENT_CANVAS_SETTINGS)
   console.log('Editor setttings: ', editorState.ACTIVE_EDITOR_STATE)
   const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
-  
+
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
-  const [dragEnter, setDragEnter] = useState<boolean>(false)
   const { canvasUnit } = useCanvasUniformSize(
     maxCanvasSize || null,
     editorState,
@@ -50,53 +48,12 @@ const CanvasContainer: React.FC<ImageProps> = ({
   )
   const canvasMargin = 4
 
-  const inputChange = (file: any) => {
-    // What happens when user uploads an image
-    setDragEnter(false)
-    console.log('inputChange')
-    onHandleImageDrop(file, true)
-  }
-  const onImageDrop = (e: any) => {
-    // What happens if user drag and drops an image
-    // Goes to inputChange
-    e.stopPropagation()
-    e.preventDefault()
-    console.log('onImageDrop')
-    inputChange(e.dataTransfer.files[0])
-  }
-
-  const onInputChange = (e: any) => {
-    // What happens if user inputs an image through the input
-    // Goes to inputChange
-    e.stopPropagation()
-    e.preventDefault()
-    console.log('onInputChange')
-    // inputChange(URL.createObjectURL(e.target.files[0]));
-    inputChange(e.target.files[0])
-  }
-
-  // const [isShowingLoading, setIsShowingLoading] = useState<boolean>(false)
-  // useEffect(() => {
-  //   const invalid = CURRENT_CANVAS_SETTINGS?.style.options[CURRENT_CANVAS_SETTINGS.style.selected].value &&
-  //     CURRENT_CANVAS_SETTINGS?.background.options.deeplab.active
-  //   if (invalid) {
-  //     setIsShowingLoading(true)
-  //   } else {
-  //     setTimeout(() => {
-  //       setIsShowingLoading(false)
-  //     }, 1000)
-  //   }
-  // }, [CURRENT_CANVAS_SETTINGS])
-
-  const onDragEnter = () => setDragEnter(true)
-  const onDragExit = () => setDragEnter(false)
-  const onMouseLeave = () => setDragEnter(false)
   const [canvasLoading, setCanvasLoading] = useState<boolean>(true)
 
   useEffect(() => {
     if (isLoading !== canvasLoading) {
       setTimeout(() => {
-        setCanvasLoading(p=>!p)
+        setCanvasLoading(p => !p)
       }, 1000)
     }
   }, [isLoading])
@@ -105,26 +62,23 @@ const CanvasContainer: React.FC<ImageProps> = ({
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
-        margin: `${
-          borderSize !== -1 &&
+        margin: `${borderSize !== -1 &&
           borderSize !== 12 &&
           borderSize !== 10 &&
           canvasUnit * canvasMargin || "0"
-        }px`,
+          }px`,
       }}
     >
       {canvasLoading && !isPrint && (
         <div
           id="canvas-loader-container"
-          className={`${styles.loading} ${
-            !isPrint && isLoading && styles.active
-          }`}
+          className={`${styles.loading} ${!isPrint && isLoading && styles.active
+            }`}
         >
           {''}
           <span
-            className={`${styles.loadingText} ${
-              isLoading && !isPrint && styles.active
-            }`}
+            className={`${styles.loadingText} ${isLoading && !isPrint && styles.active
+              }`}
           >
             <div style={{ transform: 'rotate(90deg)' }}>
               <img
@@ -161,7 +115,7 @@ const CanvasContainer: React.FC<ImageProps> = ({
       {(!CURRENT_CANVAS_SETTINGS ||
         (!CURRENT_CANVAS_SETTINGS?.inspirationID &&
           editorMode === EDITOR_MODES.INSPIRATION_CREATOR)) &&
-      !isPrint ? (
+        !isPrint ? (
         <div
           className={`${css.imageContainer}`}
           style={{
@@ -169,19 +123,10 @@ const CanvasContainer: React.FC<ImageProps> = ({
             backgroundRepeat: ' no-repeat',
             backgroundSize: 'cover',
           }}
-          onMouseEnter={onDragEnter}
-          onMouseLeave={onMouseLeave}
         >
-          <DropArea
-            dragEnter={dragEnter}
-            onImageDrop={onImageDrop}
-            onDragExit={onDragExit}
-            onDragEnter={onDragEnter}
-            onInputChange={onInputChange}
-          />
         </div>
       ) : (
-        <div className={`${css.imageContainer}`} style={{}}>
+        <div className={`${css.imageContainer}`}>
           <Canvas
             maxCanvasSize={maxCanvasSize}
             newEditorPrintSettings={editorPrintSettings}

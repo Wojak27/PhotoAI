@@ -78,7 +78,7 @@ export type CartItemsObjectType = {
 export type CartReduxStateType = {
   cartID: string
   items: CartItemsObjectType
-  KlarnaOrderID: string | null
+  // KlarnaOrderID: string | null
   count: number | null
   totPrice: PriceType | null
   last_modified: number,

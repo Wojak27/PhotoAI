@@ -151,10 +151,11 @@ export const onDragElement = (
         }
         // set the element's new position:
         if (imageContainerRef) {
+            console.log("new position: ",  (imageContainerRef.current.offsetTop - pos2)/imageContainerRef.current.offsetHeight + '%', (imageContainerRef.current.offsetLeft - pos1 )/imageContainerRef.current.offsetWidth+ '%')
             imageContainerRef.current.style.top =
-                imageContainerRef.current.offsetTop - pos2 + 'px'
+                (imageContainerRef.current.offsetTop - pos2)/imageContainerRef.current.offsetHeight *100 + '%'
             imageContainerRef.current.style.left =
-                imageContainerRef.current.offsetLeft - pos1 + 'px'
+                (imageContainerRef.current.offsetLeft - pos1 )/imageContainerRef.current.offsetWidth *100+ '%'
         }
     }
 
@@ -167,7 +168,7 @@ export const onDragElement = (
         document.ontouchmove = null
         evCache = new Array()
         updateImagePosition(
-            imageContainerRef.current.style.left,
+            imageContainerRef.current.style.left ,
             imageContainerRef.current.style.top
         )
         dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
