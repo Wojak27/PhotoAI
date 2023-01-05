@@ -139,9 +139,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               activeProjectState &&
               activeProjectState.dropdown &&
               activeProjectState.dropdown.selected &&
-              activeProjectState.dropdown['options'][
-                activeProjectState.dropdown.selected
-              ].text
+                `${activeProjectState.dropdown.selected} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`
             }
             onChange={(item: any) => {
               onDropdownSelectionChange("dropdown", item)
@@ -149,11 +147,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           >
             {activeProjectState?.dropdown &&
               Object.keys(activeProjectState.dropdown.options).map(
-                (item: string, indexd: number) => {
+                (key: string, indexd: number) => {
                   // @ts-ignore
-                  const value: any = activeProjectState?.dropdown.options[item].value
+                  const value: any = activeProjectState?.dropdown.options[key].value
                   return (
-                    <Option value={item} key={indexd}>
+                    <Option value={key} key={indexd}>
                       {value.text}
                     </Option>
                   )
