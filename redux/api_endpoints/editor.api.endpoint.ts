@@ -6,7 +6,7 @@ import {
 } from '@constants/routes'
 
 import _ from 'lodash'
-import { loadImage, toaster } from '@functions/functions'
+import { toaster } from '@functions/functions'
 import axios from "axios"
 import {
   EditorStateType,
@@ -21,38 +21,35 @@ import axios_ from '@functions/axios'
 import { ErrorType } from '@backend_types'
 import { DB_ProjectStateType } from '@db_types'
 
-export const API_Editor_CurrentEditorState_To_Database = async (
-  id: any,
-  state: any,
+export const API_Editor_SaveCurrentEditorState_To_Database = async (
+  id: string,
+  state: DB_ProjectStateType,
   isFinal: boolean
 ) => {
-  const promise = new Promise<any>(async (resolve, reject) => {
-    const getState: Function = store.getState
-    const mode = getState().editor.pageState.mode
+  const getState: Function = store.getState
+  const mode = getState().editor.pageState.mode
 
-    const formData = new FormData()
-    formData.append('editorSettings', JSON.stringify(state))
-    if (isFinal === true) {
-      console.log('Make final inspiration')
-      formData.append('isFinalInspiration', 'true')
-    }
-    const url =
-      mode === EDITOR_MODES.INSPIRATION_CREATOR
-        ? ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION + '/' + id
-        : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
-    let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
+  const formData = new FormData()
+  formData.append('editorSettings', JSON.stringify(state))
+  if (isFinal === true) {
+    console.log('Make final inspiration')
+    formData.append('isFinalInspiration', 'true')
+  }
+  const url =
+    mode === EDITOR_MODES.INSPIRATION_CREATOR
+      ? ADMIN_BACKEND_PATHS.UPDATE_INSPIRATION + '/' + id
+      : BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE + '/' + id
+  let headers = { headers: { 'Content-Type': 'multipart/form-data' } }
 
-    axios_
-      .post(url, formData, headers)
-      .then((res: any) => {
-        console.log('saveUserStateToFirebase', res)
-        return resolve(res)
-      })
-      .catch((err: any) => {
-        return reject(err)
-      })
-  })
-  return promise
+  axios_
+    .post(url, formData, headers)
+    .then((res: any) => {
+      console.log('saveUserStateToFirebase', res)
+      return res
+    })
+    .catch((err: any) => {
+      return err
+    })
 }
 
 export const API_Editor_ShareProject = async (): Promise<string | null> => {

@@ -29,7 +29,6 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
         setRedux_CartState({
           cartID: '',
           items: {},
-          KlarnaOrderID: cartState.KlarnaOrderID,
           count: null,
           totPrice: null,
           last_modified: 0

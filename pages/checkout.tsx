@@ -39,6 +39,7 @@ import { toaster } from '@functions/functions'
 import { FormattedMessage } from 'react-intl'
 import { ACTIONS_CART } from '../redux/actions';
 import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import axios from 'axios'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -214,13 +215,13 @@ const Cart: NextPage = () => {
               </span>
             </div>
           </Div>
-          <Div className={styles.cartTotalPriceContainer} style={{flexDirection:"column"}}>
+          <Div className={styles.cartTotalPriceContainer} style={{ flexDirection: "column" }}>
             <div id="my-checkout-container" style={{ width: '100%' }}></div>
             {
               isCheckoutOpen ?
                 <></>
                 :
-                <div style={{width:"100%", textAlign:"center"}}>
+                <div style={{ width: "100%", textAlign: "center" }}>
                   <Button type="success" onClick={() => {
                     getKlarnaCheckout()
                   }} >
@@ -278,8 +279,6 @@ const ItemHolder: FC<
     const router = useRouter()
     console.log('Thumb:', thumbnailURL)
 
-    const activeEditorState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
-
     const isDesktop = useMediaQuery('(min-width: 768px)')
     const currency = useAppSelector(
       (state: RootReducerType) => state.localization.currency
@@ -301,6 +300,12 @@ const ItemHolder: FC<
         getProject()
       }
     }, [])
+
+    async function duplicateProject(projectID:string){
+      const newProjectID = await API_Editor_CloneProject_FromID(projectID)
+      if(!newProjectID) return toaster.error('Could not duplicate project')
+      return router.push('edit/projectID=' + newProjectID + "?duplicate=true")
+    }
 
     return (
       <Div key={index} className={styles.cartItemContainer}>
@@ -351,8 +356,7 @@ const ItemHolder: FC<
                       }}
                     >
                       <div className="flex w-full justify-center md:justify-start">
-                        <b>Size: </b>
-                        {/* <span> &nbsp; {size.text} </span> */}
+                        <b>Size:</b>&nbsp;<span style={{textTransform:"capitalize"}}> {size.type} {size.text}</span>
                       </div>
                       <div className="flex w-full justify-center md:justify-start">
                         Amount:&nbsp;{' '}
@@ -375,7 +379,7 @@ const ItemHolder: FC<
                       <Button
                         type="secondary"
                         style={{ width: '400px', maxWidth: '100%' }}
-                        onClick={() => router.push('edit/projectID=' + projectID)}
+                        onClick={() => duplicateProject(projectID)}
                       >
                         <ArtDuplicate /> &nbsp; Duplicate
                       </Button>
@@ -398,3 +402,13 @@ const ItemHolder: FC<
   }
 
 export default Cart
+
+
+export async function API_Editor_CloneProject_FromID(projectID:string):Promise<string|false>{
+  try{
+    const newProjectID = await axios.get(BACKEND_PATH.CLONE_USER_PROJECT +"/"+ projectID)
+    return newProjectID.data
+  }catch(e){
+    return false
+  }
+}

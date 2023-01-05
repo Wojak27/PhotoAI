@@ -17,9 +17,8 @@ import { DELETE_FUNCTION_ProjectFromID } from '../../helper_functions/delete_pro
 import { Response, Request } from 'express'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
-import { createInspirationProjectID } from '../../util/editor_util'
+import { createInspirationProjectID, doesInspirationExistWithID } from '../../util/editor_util'
 import { DB_Background_Type, DB_File_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
-import { doesInspirationExistWithID } from '../../helper_functions/cart_api_helper';
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
 import { renderThumbnailFromID } from '../../helper_functions/inspirationCreation'
 // import sharp from 'sharp'

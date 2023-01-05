@@ -25,6 +25,7 @@ export const BACKEND_PATH = {
   RECALCULATE_STYLES: BACKEND_BASE_PATH + "/recalculate_styles",
   COMPUTATIONAL_BACKEND: "/compute/predict",
   GET_PUBLIC_BACKGROUNDS: BACKEND_BASE_PATH + '/all_backgrounds_background',
+  CLONE_USER_PROJECT: BACKEND_BASE_PATH + '/clone_user_project',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: BACKEND_BASE_PATH + '/add_to_cart',
@@ -67,7 +68,6 @@ export const ADMIN_BACKEND_PATHS = {
   CLONE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/edit_final_inspiration',
   DELETE_EMAIL: ADMIN_BASE_PATH + '/delete_email',
   RESEND_EMAIL: ADMIN_BASE_PATH + '/resend_email',
-  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image',
   RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles',
   UPLOAD_SVG_BACKGROUND: ADMIN_BASE_PATH + '/upload_svg_file',

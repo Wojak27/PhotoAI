@@ -253,8 +253,8 @@ export async function getStaticProps(
   if (isInspiration) {
     new_Redux_EditorState = {
       ...projectEditorState,
-      inspirationID: isInspiration ? projectID : null,
-      projectID: !isInspiration ? projectID : null,
+      inspirationID: projectID,
+      projectID: null,
       adjustments: projectEditorState.adjustments || null,
       inspirationName: projectEditorState.inspirationName || "",
       texts: projectEditorState.texts || null,
@@ -290,10 +290,9 @@ export async function getStaticProps(
       notFound: true
     }
   }
-  const pageMode = projectID.includes('_inspiration')
+  const pageMode = isInspiration
     ? EDITOR_MODES.INSPIRATION_TEMPLATE
     : EDITOR_MODES.EDITOR
-  let editorSettings = new_Redux_EditorState
   if (pageMode === EDITOR_MODES.INSPIRATION_TEMPLATE && !new_Redux_EditorState.inspirationID) {
     // this fixes compatibility issues with older projects
     new_Redux_EditorState["inspirationID"] = projectID;

@@ -49,7 +49,7 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
         let aspectRatio = projectObject.dropdown.options[projectObject.dropdown.selected].width / projectObject.dropdown.options[projectObject.dropdown.selected].height
         aspectRatio = projectObject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
         const cartID = fields.cartID
-        await EDITOR_FUNCTION_SaveEditorProject(projectID, projectObject, db)
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, projectObject, db, false)
         const response: any = await renderThumbnailFromID(
             projectID,
             false,

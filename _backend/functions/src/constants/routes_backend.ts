@@ -22,10 +22,8 @@ export const ADMIN_BACKEND_PATHS = {
   CLONE_FINAL_INSPIRATION: ADMIN_BASE_PATH + '/edit_final_inspiration',
   SAVE_FROM_EXISTING_INSPIRATION:
     ADMIN_BASE_PATH + '/save_from_existing_inspiration',
-  SAVE_UPDATED_INSPIRATION: ADMIN_BASE_PATH + '/save_updated_inspiration',
   ADD_TRANSLATION: ADMIN_BASE_PATH + '/add_translation',
   GET_INSPIRATION_PDF: ADMIN_BASE_PATH + '/get_inspiration_pdf',
-  CLONE_PROJECT_FROM_ID: ADMIN_BASE_PATH + '/clone_final_inspiration',
   UPLOAD_IMAGE_AND_CREATE_PROJECT: ADMIN_BASE_PATH + '/upload_image',
   RECALCULATE_INSPIRATION_STYLES: ADMIN_BASE_PATH + '/recalculate_inspiration_styles',
   GET_INSPIRATION_PROJECT: ADMIN_BASE_PATH + '/get_user_project',
@@ -48,6 +46,7 @@ export const BACKEND_PATH = {
   RECALCULATE_STYLES: "/recalculate_styles",
   SHARE_PROJECT: "/share_project",
   GET_PUBLIC_BACKGROUNDS: '/all_backgrounds_background',
+  CLONE_USER_PROJECT: '/clone_user_project',
 
   // Cart urls
   ADD_TO_CART_PRODUCT: '/add_to_cart',

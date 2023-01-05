@@ -9,13 +9,12 @@ import {
   DEBUG_PATHS,
 } from "./constants/routes_backend";
 import {
-  API_Editor_CloneProject_FromID,
-  API_Editor_SaveEditedFinalInspirationObject_To_Firebase,
   API_Editor_DuplicateProject_From_ExistingInspiration,
   API_Editor_ShareProject,
   API_Editor_CreateProject_And_SaveImage_And_State,
   API_Editor_GetUserProjectFromID,
-  API_Editor_CurrentEditorState_To_Database,
+  API_Editor_SaveCurrentEditorState_To_Database,
+  API_Editor_CloneUserProject,
 } from './api/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
@@ -59,6 +58,11 @@ app.post(
   API_Editor_CreateProject_And_SaveImage_And_State
 )
 
+app.get(
+  BACKEND_PATH.CLONE_USER_PROJECT + '/:projectID',
+  API_Editor_CloneUserProject
+)
+
 app.delete(
   `${ADMIN_BACKEND_PATHS.DELETE_FINAL_INSPIRATION}/:projectID`,
   API_DeleteInspiration_FromID
@@ -68,7 +72,7 @@ app.delete(
 
 app.post(
   `${BACKEND_PATH.SAVE_USER_PROJECT_TO_FIRESTORE}/:projectID`,
-  API_Editor_CurrentEditorState_To_Database
+  API_Editor_SaveCurrentEditorState_To_Database
 )
 
 app.post(
@@ -84,11 +88,6 @@ app.get(
 app.get(
   `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT}/:projectID`,
   API_Editor_GetInspirationProjectFromID
-)
-
-app.post(
-  `${ADMIN_BACKEND_PATHS.CLONE_PROJECT_FROM_ID}/:projectID`,
-  API_Editor_CloneProject_FromID
 )
 
 // Create style
@@ -172,10 +171,6 @@ app.post(
   API_Editor_DuplicateProject_From_ExistingInspiration
 )
 
-app.post(
-  ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID',
-  API_Editor_SaveEditedFinalInspirationObject_To_Firebase
-)
 
 // ****************************************** CART ******************************************
 

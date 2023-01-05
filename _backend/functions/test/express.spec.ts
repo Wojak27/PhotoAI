@@ -226,7 +226,6 @@ describe('Cloud Functions', () => {
 
 // app.post(ADMIN_BACKEND_PATHS.SAVE_FROM_EXISTING_INSPIRATION + '/:projectID', RestSaveFromExistingInspiration)
 
-// app.post(ADMIN_BACKEND_PATHS.SAVE_UPDATED_INSPIRATION + '/:projectID', RestSaveEditedFinalInspiration)
 
 // // ****************************************** CART ******************************************
 

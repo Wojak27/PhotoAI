@@ -11,7 +11,7 @@ import styles from '@styles/Editor.module.scss'
 import { EditorMenuGenerator } from './editor_menu_components/editor_menu_generator'
 import {
   API_Editor_GetInspirationThumbnail_FromID,
-  API_Editor_CurrentEditorState_To_Database,
+  API_Editor_SaveCurrentEditorState_To_Database,
   API_Editor_CreateFinalInspiration_FromID,
   API_Editor_CloneFinalInspiration,
   API_Editor_GetInspirationProjectFromID,
@@ -47,7 +47,7 @@ import { EditText } from 'react-edit-text'
 import { PriceType, LocalizationReducerType, CartReduxStateType } from '_backend/functions/src/constants/types'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { toaster } from '@functions/functions'
-import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint'
+import { API_Cart_AddCurrentProjectToCart, API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { addInspirationProject_ToLocalArray, onGetOriginalImageFromURL, onShowAddToCartModal } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
@@ -324,7 +324,7 @@ const FinalInspirationProperties: FC<{ onCloneClicked: () => void, inspirationSe
 }
 
 
-export function NewHoverThumbModalComponent({ inspirationID,onCancel, onSubmit, show }: { inspirationID:string, onCancel: () => void, onSubmit: () => void, show: boolean }) {
+export function NewHoverThumbModalComponent({ inspirationID, onCancel, onSubmit, show }: { inspirationID: string, onCancel: () => void, onSubmit: () => void, show: boolean }) {
   const [image, setImage] = useState<any>(null)
   const [croppedImage, setCroppedImage] = useState<any>(null)
   const [cropData, setCropData] = useState('#')
@@ -342,7 +342,7 @@ export function NewHoverThumbModalComponent({ inspirationID,onCancel, onSubmit, 
     const formData = new FormData()
     formData.append('image', thumbnailImage, thumbnailImage.name)
     try {
-      await axios_.post(ADMIN_BACKEND_PATHS.UPLOAD_INSPIRATION_HOVER_IMAGE+ "/"+inspirationID, formData)
+      await axios_.post(ADMIN_BACKEND_PATHS.UPLOAD_INSPIRATION_HOVER_IMAGE + "/" + inspirationID, formData)
       toaster.success("Hover image uploaded")
     } catch (e) {
       toaster.error("Something went wrong uploading hover image")
@@ -438,29 +438,42 @@ export function NewHoverThumbModalComponent({ inspirationID,onCancel, onSubmit, 
 const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useAppDispatch()
   const mode = useAppSelector(state => state.editor.pageState.mode)
-  const showEmailSignupModal = () =>
-    dispatch({
-      type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
-      payload: true,
-    })
   const router = useRouter()
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     await API_Editor_GetInspirationThumbnail_FromID(router.asPath.includes("inspiration_creator") ? false : true)
   }
-  const currentProjectState = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
-  const projectID: string | undefined = currentProjectState?.projectID || currentProjectState?.inspirationID!
+  const activeEditorState = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const projectID: string | undefined = activeEditorState?.projectID || activeEditorState?.inspirationID!
 
   const onHandleSaveToCart = async () => {
+    if (!activeEditorState) return
     dispatch({
       type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
       payload: true
     })
+    console.log("saving activeEditorState", activeEditorState)
+    if (activeEditorState.projectID && !router.query.duplicate) {
+      try {
+        await API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, false)
+        await API_Cart_GetCartItems()
+      } catch (e) {
+        console.log(e)
+        return toaster.error("Could not save changes")
+      }
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+        payload: false
+      })
+      toaster.success("Please add an image to the canvas before saving to cart")
+      router.push("/checkout")
+      return
+    }
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
       const newCartState: CartReduxStateType | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
-          currentProjectObject: currentProjectState!,
+          currentProjectObject: activeEditorState!,
         })
       if (!newCartState) {
         dispatch({
@@ -486,7 +499,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   }
 
-  const activeEditorState: DB_ProjectStateType | null = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const thumbnailURL = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE?.thumbnail
   )
@@ -551,7 +563,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
             seePreview={() => {
               const isFinal = !Router.asPath.includes("inspiration_creator")
               console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
-              API_Editor_CurrentEditorState_To_Database(projectID, activeEditorState, isFinal).then(() => {
+              if (!activeEditorState) return
+              API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();
                 setShowInspirationModal(true)
               })
@@ -698,6 +711,7 @@ const AddToCartButton: FC<{
   const price: PriceType | undefined = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
   const isAddToButtonLoading = useAppSelector(state => state.editor.pageState.isElementLoading.isAddToCartLoading)
+  const router = useRouter()
   return (
     <div
       style={{
@@ -727,10 +741,16 @@ const AddToCartButton: FC<{
           }
           {price && price[localization.currency]} {price && localization.currency}
           &nbsp;
-          <FormattedMessage
-            defaultMessage="Save to cart"
-            description="Editor Save to cart button text"
-          />
+          {
+            router.asPath.includes('_bg') && !router.query.duplicate ?
+              <FormattedMessage
+                defaultMessage="Save changes"
+                description="Editor Update user project"
+              /> :
+              <FormattedMessage
+                defaultMessage="Add to cart"
+                description="Editor Save to cart button text"
+              />}
         </div>
       </button>
     </div>

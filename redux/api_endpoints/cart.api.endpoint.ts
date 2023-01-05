@@ -57,8 +57,8 @@ export const API_Cart_GetCartItems = async () => {
 }
 
 export const API_Cart_AddCurrentProjectToCart = async (
-    { currentProjectID, currentProjectObject }:
-        { currentProjectID: string | null, currentProjectObject: DB_ProjectStateType }):
+    { currentProjectID, currentProjectObject,duplicate }:
+        { currentProjectID: string | null, currentProjectObject: DB_ProjectStateType, duplicate?: boolean }):
     Promise<CartReduxStateType | undefined> => {
 
     const rootState: RootReducerType = store.getState()
@@ -74,6 +74,9 @@ export const API_Cart_AddCurrentProjectToCart = async (
     }
     if (currentProjectID) {
         formData.append("currentProjectID", currentProjectID)
+    }
+    if (duplicate) {
+        formData.append("duplicate", "true")
     }
     formData.append("currentProjectObject", JSON.stringify(currentProjectObject))
     let requestData: CartReduxStateType;

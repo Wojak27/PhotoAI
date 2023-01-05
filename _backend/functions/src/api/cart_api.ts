@@ -2,21 +2,17 @@ import { DocumentSnapshot } from 'firebase-functions/v1/firestore'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore'
 import {
   getCartItemsFromID,
-  getCartImageThumbnailSnapshot,
   getCartItemsLengthFromID,
   getPriceAndItemsFromCartIDAndLocalization,
   getCartSnapshot,
   createNewEmptyCart,
   getCartReduxStateFrom_DB_State,
   isProjectIDValid,
-  doesInspirationExistWithID,
-  EDITOR_doesProjectExistWithID,
   Cart_SaveProjectSettingsAndReturnCart,
 } from '../helper_functions/cart_api_helper'
 import admin from 'firebase-admin';
 // @ts-ignore
 import formidable from 'formidable-serverless'
-import { v4 as uuidv4 } from 'uuid'
 import axios from 'axios'
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
@@ -25,7 +21,7 @@ import {
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
-import { Editor_CreateUserProjectID } from '../util/editor_util';
+import { Editor_CreateUserProjectID, doesInspirationExistWithID, doesUserProjectExistWithID } from '../util/editor_util';
 import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType } from '../constants/DB_TYPES';
 
 /**
@@ -119,10 +115,11 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
    */
   const form = new formidable.IncomingForm()
 
-  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string }, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?:boolean }, _files: any) => {
     const projectID: string = fields.currentProjectID;
     const cartID: string | null = fields.cartID || null;
     const projectSettings: DB_ProjectStateType = JSON.parse(fields.currentProjectObject) as DB_ProjectStateType
+    const duplicate = fields.duplicate || false
 
     if (!projectID || !projectSettings) {
       return res.status(401).send({ error: "Missing parameters" })
@@ -144,7 +141,7 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
 
       // Check if the inspiration exists
       pID = projectID
-      const doesProjectExistOnID = EDITOR_doesProjectExistWithID(pID)
+      const doesProjectExistOnID = await doesUserProjectExistWithID(pID)
       if (!doesProjectExistOnID) return res.status(403).send({ error: "Project does not exist " + projectID })
     } else {
       // Project made from original inspiration
@@ -156,7 +153,7 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
       pID = Editor_CreateUserProjectID()
       if (!doesInspirationExistOnID) return res.status(403).send({ error: "Inspiration does not exist " + pID })
     }
-    return Cart_SaveProjectSettingsAndReturnCart(pID, projectSettings, db, cartID, res)
+    return Cart_SaveProjectSettingsAndReturnCart(pID, projectSettings, db, cartID, res, duplicate)
   })
 }
 
@@ -269,41 +266,6 @@ export const API_UpdateItemAmount_In_CartObject = async (
   })
   return res.status(200).send({ items: tmp })
 }
-9
-export const RestGetCartUserProjectThumbnail = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  const uid: string = req.params.uid
-  console.log('get cart items', uid)
-  const cartSnapshot: DocumentSnapshot = await getCartImageThumbnailSnapshot(
-    uid
-  )
-  if (!cartSnapshot.exists) return res.status(200).send(false)
-  const items = cartSnapshot.get('thumbnail')
-
-  return res.status(200).send({ thumbnail: items })
-}
-
-export const RestCreateOrder = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
-  console.log('create order')
-  // TODO: write this function so that it creates images after the order is created
-  const db = admin.firestore()
-  const uid = uuidv4()
-  const companyRef = db.collection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS).doc(uid)
-  var form = new formidable.IncomingForm()
-  form.parse(req, async (_err: any, fields: any, _files: any) => {
-    const items = JSON.parse(fields.items)
-    await companyRef.set({
-      id: uid,
-      items: items,
-      total: Object.keys(items).length,
-      userEmail: req.body.userEmail ? req.body.userEmail : null,
-      last_modified: Date.now(),
-    })
-  })
-  return res.status(200).send({
-    id: uid,
-  })
-}
-
 
 // /projectID?loc=sv
 export const RestGetKlarnaConfirmationIFrame = async (req: any, response: any) => {

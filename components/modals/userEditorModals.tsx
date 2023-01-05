@@ -5,9 +5,6 @@ import { Input, Modal } from 'antd'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import stylesEditor from '@styles/Editor.module.scss'
 import { TextLoop } from 'react-text-loop-next'
-import {
-  API_Editor_CurrentEditorState_To_Database,
-} from '@redux/api_endpoints/editor.api.endpoint'
 import { Button } from 'components/artsifai_design'
 import {
   ArtBagCheck,

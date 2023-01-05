@@ -149,9 +149,9 @@ export default function useCanvasUniformSize(
     canvasWidth: canvasWidth,
     canvasHeight: canvasHeight,
     canvasUnit:
-      isWidth1 && isWidth2
-        ? (canvasWidth as number) / 100
-        : (canvasHeight as number) / 100,
+      canvasHeight > canvasWidth
+        ? (canvasHeight as number) / 100
+        : (canvasWidth as number) / 100,
     canvasAspectRatio: canvasAspectRatio,
     canvasPhysicalWidth: isRotated ? origHeight : origWidth,
     canvasPhysicalHeight: !isRotated ? origHeight : origWidth,

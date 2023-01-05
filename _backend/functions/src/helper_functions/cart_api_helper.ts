@@ -24,6 +24,7 @@ import { v4 as uuidv4 } from 'uuid';
 import formidable from "formidable-serverless";
 import { Response } from "express";
 import { DB_CartItemsObjectType, DB_CartItemType, DB_CartState, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from "../constants/DB_TYPES";
+import { doesInspirationExistWithID, doesUserProjectExistWithID } from "../util/editor_util";
 
 
 export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
@@ -34,7 +35,7 @@ export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
     let lastProjectStringSlice = projectID.slice(projectID.length - 1 - "_inspiration".length, projectID.length);
     if (lastProjectStringSlice.length !== 2) return false
     if (lastProjectStringSlice[1] !== "_inspiration") return false
-    const exists = await doesInspirationExistWithID(projectID)
+    const exists = await doesUserProjectExistWithID(projectID)
     if (!exists) return false
   } else {
     // check if the mach was on the last parts of the ID
@@ -99,6 +100,8 @@ export const getSnapshot = async (collection: string, CUT_OFF_TIME: number): Pro
  * Adds item to cart
  * 
  * If cart does not exist it will be created
+ * 
+ * If given projectID exists in cart, price will be updated
  * @param product_id 
  * @param cID 
  * @returns 
@@ -137,7 +140,7 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
 }
 
 export const Cart_SaveProjectSettingsAndReturnCart = async (
-  projectID: string, projectSettings: DB_ProjectStateType, db: Firestore, cartID: string | null, res: Response<CartReduxStateType | ErrorType>)
+  projectID: string, projectSettings: DB_ProjectStateType, db: Firestore, cartID: string | null, res: Response<CartReduxStateType | ErrorType>, duplicate?: boolean)
   : Promise<Response<CartReduxStateType | ErrorType>> => {
   // Save the project with the settings from request
   try {
@@ -176,24 +179,10 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
 
 export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, newProjectState: DB_ProjectStateType, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
 
-  // let cartRef
-  // try {
-  //   cartRef = await getCartSnapshot(cartID)
-  //   console.log("Cart exists: ", cartID)
-  // } catch (e) {
-  //   console.log("Error gettings cart: " + cartID)
-  //   return res.status(200).send(createNewEmptyCart())
-  // }
-
-  // Get the cart table in Firebase
-  // if cart document exists, return it
-  // if (cartRef.exists) {
-  // const dbCartState: DB_CartState = cartRef.data() as DB_CartState
   const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject, newProjectState)
 
   return res.status(200).send(new_Redux_CartState)
-  // }
-  // return res.status(200).send(createNewEmptyCart())
+
 }
 
 export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartID?: string, cartObject?: DB_CartItemsObjectType }): Promise<number | null> => {
@@ -212,7 +201,7 @@ export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartI
     if (cartItem.type === "project") {
       items += cartItem.amount;
     }
-    // add another one for frames
+    // TODO: add another one for frames
   }
   return items
 }
@@ -248,10 +237,6 @@ export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjec
   return promise
 }
 
-
-
-
-
 export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEditorSettings: string): Promise<any> => {
   console.log("Deleting items: ", doc);
   for (let editorSettingsID in doc.get("items")) {
@@ -269,60 +254,15 @@ export const createNewEmptyCart = (): CartReduxStateType => {
     cartID: id,
     items: {},
     totPrice: {},
-    KlarnaOrderID:null,
     count: 0,
     last_modified: Date.now()
   }
 }
 
-
-export const deleteCart = async (uid: string): Promise<any> => {
-  const cartRef = await getCartSnapshot(uid);
-  await deleteCartAndContents(cartRef, FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS);
-  return Promise.resolve();
-};
-
 export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
   const db: Firestore = admin.firestore();
   const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(uid).get();
   return cartRef;
-}
-
-export const getProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
-  const db: Firestore = admin.firestore();
-  const projectState = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS).doc(uid).get();
-  if (!projectState.exists) return null
-  console.log("Found a document ", projectState);
-  return projectState;
-}
-/**
- *  Checks wether the projectID is valid and then
- *  if it exists in the DB 
- * @returns {boolean}
- * @param projectID : Literally any project ID, the check is only for the validity
- */
-export const EDITOR_doesProjectExistWithID = async (inspirationID: string): Promise<boolean> => {
-  const projectDocument = await getProjectSnapshot(inspirationID)
-  return !!projectDocument
-}
-
-export const getInspirationProjectSnapshot = async (uid: string): Promise<DocumentSnapshot | null> => {
-  const db: Firestore = admin.firestore();
-  const projectState = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION).doc(uid).get();
-  if (!projectState.exists) return null
-  console.log("Found a document ", uid);
-  return projectState;
-}
-
-export const doesInspirationExistWithID = async (inspirationID: string): Promise<boolean> => {
-  const projectDocument = await getInspirationProjectSnapshot(inspirationID)
-  return !!projectDocument
-}
-
-export const getCartImageThumbnailSnapshot = async (uid: string): Promise<DocumentSnapshot> => {
-  const db: Firestore = admin.firestore();
-  const thumbRef: DocumentSnapshot = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS).doc(uid).get();
-  return Promise.resolve(thumbRef);
 }
 
 export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
@@ -334,7 +274,6 @@ export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, 
     items: cartItems,
     totPrice: totPrice,
     count: cartCount,
-    KlarnaOrderID: null,
     last_modified: Date.now()
   }
   return cartState

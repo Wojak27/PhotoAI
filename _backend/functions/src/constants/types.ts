@@ -619,3 +619,11 @@ export type OrderConfirmationEmailType = {
     current_year: number,
     email: string,
 }
+
+export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED" | "NOT DELETED, FINAL INSPIRATION"
+
+
+export type GetProjectFromID_Type = {
+  projectID: string,
+  isUserProject: boolean,
+}
