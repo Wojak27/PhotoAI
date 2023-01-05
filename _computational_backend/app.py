@@ -327,8 +327,8 @@ def perform_inference():
         })
         @res.call_on_close
         def on_close():
-            HelperFunctions().upload_file_to_firestorage(styled_path, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
-            HelperFunctions().upload_file_to_firestorage(styled_path_orig, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
+            HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
+            HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
             os.remove(styled_path_crypt) 
             os.remove(styled_path_orig_crypt) 
             os.remove(styled_path_thumb) 
