@@ -37,12 +37,12 @@ const getViewPortSize = async (
     return { height: height, width: width, devicePixelRatio: 1 };
   } else {
     if (!maxSize) return false
-    let height = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI*0.85);
+    let height = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI * 0.85);
     let width = Math.floor(height * aspectRatio);
     if (aspectRatio !== 1) {
       if (aspectRatio > 1) {
         height = Math.floor(height / aspectRatio);
-        width = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI*0.85)
+        width = Math.floor(maxSize * INCH_FOR_MM * PRINT_DPI * 0.85)
       }
     }
 
@@ -72,7 +72,7 @@ const getBrowser = async (
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
     // headless:false, // for debugging
-    headless: true,
+    headless: false,
     defaultViewport: {
       width: viewportSize.width,
       height: viewportSize.height,
@@ -185,7 +185,7 @@ export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Pro
     printURL = printURL + `?pdfStyle=${pdfStyle}`
   }
   await page.goto(printURL, {
-    waitUntil: [ "networkidle0"],
+    waitUntil: ["networkidle0"],
   }); // visit the printable version of your page
 
   // await timeout(15000)
@@ -194,7 +194,7 @@ export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Pro
   console.log("creating pdf");
   // generate the PDF 🎉
   return page
-    .pdf({ width: widthMM, height: heightMM, printBackground: true, pageRanges: "1", margin: { top: "6mm", bottom: "6mm", left: "6mm", right: "6mm" }})
+    .pdf({ width: widthMM, height: heightMM, printBackground: true, pageRanges: "1", margin: { top: "6mm", bottom: "6mm", left: "6mm", right: "6mm" } })
     .then(async (res: any) => {
       const prefix = "/tmp/";
       fs.writeFileSync(`${prefix}pdf_${projectID}.pdf`, res);

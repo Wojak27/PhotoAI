@@ -41,12 +41,12 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
          * 
          * The above includes the admins
          */
-        console.log(`${doc.id}`)
+        console.log(`checking: ${doc.id}`)
         const editorSettings: DB_ProjectStateType = doc.data() as DB_ProjectStateType
 
         // Prevent automatic deletion of final inspirations
 
-        if (editorSettings.isFinal) return "OT DELETED, FINAL INSPIRATION"
+        if (editorSettings.isFinal && !doc.id.includes("_bg")) return "NOT DELETED, FINAL INSPIRATION"
         /**
          * User has own files, if time is not valid anymore, delete
          */

@@ -452,7 +452,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       payload: true
     })
     console.log("saving activeEditorState", activeEditorState)
-    if (activeEditorState.projectID && router.asPath.includes("projectID") && !router.query.duplicate) {
+    if (activeEditorState.projectID && router.asPath.includes("_bg") && !router.query.duplicate) {
       try {
         await API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, false)
         await API_Cart_GetCartItems()

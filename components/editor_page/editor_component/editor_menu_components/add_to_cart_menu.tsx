@@ -18,6 +18,7 @@ import { ACTIONS_EDITOR } from '@redux/actions';
 import { Spinner } from 'react-bootstrap';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
+import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 
 const { Option } = Select
 
@@ -31,6 +32,7 @@ const fileTypes = ["JPG", "PNG", "GIF"];
 
 const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
@@ -139,7 +141,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               activeProjectState &&
               activeProjectState.dropdown &&
               activeProjectState.dropdown.selected &&
-                `${activeProjectState.dropdown.selected} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`
+              `${activeProjectState.dropdown.selected} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`
             }
             onChange={(item: any) => {
               onDropdownSelectionChange("dropdown", item)
@@ -152,114 +154,115 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   const value: any = activeProjectState?.dropdown.options[key].value
                   return (
                     <Option value={key} key={indexd} title={`${value.text} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`}>
-                      
+
                     </Option>
                   )
                 }
               )}
           </Select>
         </div>
-        <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }} >
-          <button
-            {...getRootProps({
-              onClick: (event: any) => console.log(event),
-              role: 'button',
-              'aria-label': 'drag and drop area',
-            })}
-            className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
-            style={{
-              width: "100%",
-              backgroundColor: "#023047",
-              color: "white",
-              opacity: dragEnter ? "0.7" : "1",
-              cursor: "pointer",
-            }}
-            onDrop={onImageDrop}
-            onDragOver={onDragEnter}
-            onDragStart={onDragEnter}
-            onDragExit={onDragExit}
-            onDragLeave={onDragExit}
-            disabled={isImageDropLoading}
-          >
-            <input {...getInputProps()} disabled={isImageDropLoading} />
-            <div
-              className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
+        {!router.asPath.includes("_bg") &&
+          <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }} >
+            <button
+              {...getRootProps({
+                onClick: (event: any) => console.log(event),
+                role: 'button',
+                'aria-label': 'drag and drop area',
+              })}
+              className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
               style={{
-                height: "50px",
                 width: "100%",
                 backgroundColor: "#023047",
                 color: "white",
-                pointerEvents: "none"
+                opacity: dragEnter ? "0.7" : "1",
+                cursor: "pointer",
               }}
-              {...getRootProps()}
+              onDrop={onImageDrop}
+              onDragOver={onDragEnter}
+              onDragStart={onDragEnter}
+              onDragExit={onDragExit}
+              onDragLeave={onDragExit}
+              disabled={isImageDropLoading}
             >
-              {
-                isImageDropLoading ?
-                  <Spinner animation={'border'} /> :
-                  <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
-              }
-              {
-                dragEnter ?
-                  <span>
-                    Drop Here!
-                  </span> :
-                  <span>{
-                    isImageDropLoading ?
-                      <FormattedMessage
-                        defaultMessage="Creating project"
-                        description="Editor add to cart menu Drop Image text on image drop"
-                      /> :
-                      <FormattedMessage
-                        defaultMessage="Drop YOUR image here!"
-                        description="Editor add to cart menu Drop Image text"
-                      />
-                    
+              <input {...getInputProps()} disabled={isImageDropLoading} />
+              <div
+                className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
+                style={{
+                  height: "50px",
+                  width: "100%",
+                  backgroundColor: "#023047",
+                  color: "white",
+                  pointerEvents: "none"
+                }}
+                {...getRootProps()}
+              >
+                {
+                  isImageDropLoading ?
+                    <Spinner animation={'border'} /> :
+                    <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+                }
+                {
+                  dragEnter ?
+                    <span>
+                      Drop Here!
+                    </span> :
+                    <span>{
+                      isImageDropLoading ?
+                        <FormattedMessage
+                          defaultMessage="Creating project"
+                          description="Editor add to cart menu Drop Image text on image drop"
+                        /> :
+                        <FormattedMessage
+                          defaultMessage="Drop YOUR image here!"
+                          description="Editor add to cart menu Drop Image text"
+                        />
+
                     }
 
 
-                  </span>}
+                    </span>}
+              </div>
+            </button>
+            <div className='w-full 
+       h-full min-h-500px box-border 
+        border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
+              style={{
+                backgroundColor: "rgba(255,255,255,0.2)",
+                borderColor: "white",
+                justifyContent: "flex-start",
+                flex: "8"
+              }}
+            >
+              {
+                !router.asPath.includes("superduperadmin1337") &&
+                <>
+                  <MiniGalleryHolder
+                    urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
+                    onClick={() => onClick(templateProject!)}
+                    isOriginal={true}
+                    isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
+                </>
+              }
+              {
+                localUserProjects &&
+                localUserProjects.map((item) => {
+                  return (
+                    <MiniGalleryHolder urlImg={item.style?.options.none.value || ""} onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
+                      CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
+                      CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
+
+                  )
+                })
+              }
+
             </div>
-          </button>
-          <div className='w-full 
-       h-full min-h-500px box-border border-dotted
-        border-2 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
-            style={{
-              backgroundColor: "rgba(255,255,255,0.2)",
-              borderColor: "white",
-              flex: "8"
-            }}
-          >
-            {
-              localUserProjects &&
-              localUserProjects.map((item) => {
-                return (
-                  <div style={{
-                    borderRadius: "20px",
-                    margin: "5px",
-                    cursor: "pointer",
-                    height: "100px", width: "100px", display: "grid", placeItems: "center", overflow: "hidden"
-                  }}
-                    className={`
-                  mini-gallery-holder
-                  ${(router.asPath.includes("superduperadmin1337") ?
-                        CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
-                        CURRENT_EDITOR_SETTINGS?.projectID === item.projectID) && "active"
-                      }`}
-                    onClick={() => onClick(item)}
-                  >
-                    <img src={item.style?.options.none.value}
-                      style={{ objectFit: "cover" }}
-                      height={100}
-                      width={100} />
-                  </div>
-                )
-              })
-            }
-          </div>
-        </div>
+          </div>}
       </>
     </ItemHolderVertical >
   )
 }
+
+
+
 
 export default AddToCartMenu

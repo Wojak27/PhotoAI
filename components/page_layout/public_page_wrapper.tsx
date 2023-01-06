@@ -16,8 +16,8 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
   const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
-  const cartState = useAppSelector(state=>state.cart)
   const dispatch = useAppDispatch()
+  
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {

@@ -464,11 +464,11 @@ input {
 
 .mini-gallery-holder {
   border: 3px solid white;
+  position: relative;
 }
 
 .mini-gallery-holder.active {
   border: 3px solid black;
-  position: relative;
 }
 
 .mini-gallery-holder.active::after {

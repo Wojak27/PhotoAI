@@ -172,6 +172,7 @@ export const PresentationGallery: React.FC<{
 
             galleryRedux?.forEach((doc: DB_ProjectStateType) => {
                 // doc.data() is never undefined for query doc snapshots
+                if(!doc) return
                 setRow((p: any) => [
                     ...p,
                     {

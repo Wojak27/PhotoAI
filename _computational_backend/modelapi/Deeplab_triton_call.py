@@ -88,19 +88,27 @@ def run_inference(image, model_name='deeplab', url='127.0.0.1:8001', model_versi
     #     'car', 'cat', 'chair', 'cow', 'diningtable', 'dog', 'horse', 'motorbike',
     #     'person', 'pottedplant', 'sheep', 'sofa', 'train', 'tv'
     # ])
-    zeros[resdata == 2] = 1 # bicycle
+    # zeros[resdata == 0] = 1 # background
+    # zeros[resdata == 1] = 1 # aeroplane
+    # zeros[resdata == 2] = 1 # bicycle
     zeros[resdata == 3] = 1 # bird
-    zeros[resdata == 4] = 1 # boat
-    zeros[resdata == 5] = 1 # bottle 
-    zeros[resdata == 7] = 1 # car 
+    # zeros[resdata == 4] = 1 # boat
+    # zeros[resdata == 5] = 1 # bottle
+    # zeros[resdata == 6] = 1 # bus 
+    # zeros[resdata == 7] = 1 # car 
     zeros[resdata == 8] = 1 # cat 
+    # zeros[resdata == 9] = 1 # chair
+    # zeros[resdata == 10] = 1 # cow
     # zeros[resdata == 11] = 1 # diningtable
     zeros[resdata == 12] = 1 # dog
     zeros[resdata == 13] = 1 # horse
-    zeros[resdata == 14] = 1 # horse
+    # zeros[resdata == 14] = 1 # motorbike
     zeros[resdata == 15] = 1 # person
-    zeros[resdata == 16] = 1
-    zeros[resdata == 17] = 1 # sheep
+    zeros[resdata == 16] = 1 # pottedplant
+    # zeros[resdata == 17] = 1 # sheep
+    # zeros[resdata == 18] = 1 # sofa
+    # zeros[resdata == 19] = 1 # train
+    # zeros[resdata == 20] = 1 # tv
     resdata = zeros
     return resdata
 
@@ -146,12 +154,17 @@ def post_process(image, app=None):
     image = image.resize(target_size,Image.BILINEAR)
     image = np.copy(np.asarray(image))
     image *= 255
-    dilatation_size = 2
+    dilatation_size = 8
     blur_size = (dilatation_size*5,dilatation_size*5)
     # Options: cv.MORPH_RECT, cv.MORPH_CROSS, cv.MORPH_ELLIPSE
     dilatation_type = cv2.MORPH_ELLIPSE
-    element = cv2.getStructuringElement(dilatation_type,(2*dilatation_size + 1, 2*dilatation_size+1),(dilatation_size, dilatation_size))
+    element = cv2.getStructuringElement(dilatation_type,(4*dilatation_size + 1, 4*dilatation_size+1),(dilatation_size, dilatation_size))
     image = np.asarray(image)
+    image = cv2.erode(image, element)
+    image = cv2.erode(image, element)
+    image = cv2.erode(image, element)
+    image = cv2.dilate(image, element)
+    image = cv2.dilate(image, element)
     image = cv2.dilate(image, element)
     image = cv2.blur(image, blur_size)
     return [image, outputVector]

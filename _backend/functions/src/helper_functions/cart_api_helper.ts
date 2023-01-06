@@ -191,7 +191,12 @@ export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartI
   if (cartObject) {
     cartState = Object.values(cartObject);
   } else {
-    cartState = Object.values(await getCartItemsFromID(cartID as string)) as DB_CartItemType[];
+    const cartObj = await getCartItemsFromID(cartID as string)
+    if (!cartObj) {
+      cartState = []
+    } else {
+      cartState = Object.values(cartObj) as DB_CartItemType[];
+    }
 
   }
   if (!cartState) return null;
@@ -213,7 +218,12 @@ export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjec
     if (!!cartObject) {
       cartState = Object.values(cartObject.items) as DB_CartItemType[]
     } else {
-      cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
+      const cartObj = await getCartItemsFromID(cartID as string)
+      if (!cartObj) {
+        cartState = []
+      } else {
+        cartState = Object.values(cartObj) as DB_CartItemType[];
+      }
     }
     if (!cartState) return resolve(null);
     let price = 0;
@@ -241,7 +251,7 @@ export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEdi
   console.log("Deleting items: ", doc);
   for (let editorSettingsID in doc.get("items")) {
     console.log("Deleting editorSettingsID: ", editorSettingsID);
-    DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID});
+    DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID });
 
   }
   return Promise.resolve(doc.ref.delete());
@@ -286,7 +296,13 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
   const promise = new Promise<[number | null, KlarnaOrderItemType[] | null]>(
     async (resolve: any, reject: any) => {
       console.log('Get prices')
-      const cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
+      let cartState: DB_CartItemType[];
+      const cartObj = await getCartItemsFromID(cartID as string)
+      if (!cartObj) {
+        cartState = []
+      } else {
+        cartState = Object.values(cartObj) as DB_CartItemType[];
+      }
       if (!cartState) {
         console.log('Cart not found')
         resolve([null, null])
@@ -334,7 +350,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
           image_url: firebaseState.inspirationThumbnail,
           product_identifiers: {
             size: size.selected,
-            brand:"Artsifai",
+            brand: "Artsifai",
           },
           product_url: `${process.env.FRONTEND_DOMAIN}/edit/s?projectID=${firebaseState.inspirationID}`,
           total_amount: cartItem.amount * price * 100,
@@ -353,46 +369,35 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
 export const getCartItemsLengthFromID = async (
   cartID: string
 ): Promise<number | null> => {
-  const promise = new Promise<number | null>(
-    async (resolve: any, reject: any) => {
-      const cartState = Object.values(await getCartItemsFromID(cartID)) as DB_CartItemType[]
-      if (!cartState) {
-        resolve(null)
-      }
-      let totAmount = 0
-      cartState.forEach((item: DB_CartItemType) => {
-        totAmount += item.amount
-      })
-      resolve(totAmount)
-    }
-  )
-  return promise
+  const cartObj = await getCartItemsFromID(cartID)
+  const cartState = !!cartObj ? Object.values(cartObj) as DB_CartItemType[] : null
+  if (!cartState) {
+    return null
+  }
+  let totAmount = 0
+  cartState.forEach((item: DB_CartItemType) => {
+    totAmount += item.amount
+  })
+  return totAmount
 }
 
 // export const documentExistsOnPath()
 
 export const getCartItemsFromID = async (
   cartID: string,
-): Promise<DB_CartItemsObjectType> => {
+): Promise<DB_CartItemsObjectType | null> => {
   const db = admin.firestore()
-  const promise = new Promise<DB_CartItemsObjectType>(
-    async (resolve: any, reject: any) => {
-      const snapshot: DocumentSnapshot = await db
-        .collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(cartID).get()
-      if (!snapshot.exists) {
-        resolve(null)
-        return
-      };
-      const data = snapshot.data() as any;
-      if (!data) {
-        resolve(null)
-        return
-      };
-      const cartState: DB_CartItemsObjectType = data.items
-      return resolve(cartState)
-    }
-  )
-  return promise
+  const snapshot: DocumentSnapshot = await db
+    .collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(cartID).get()
+  if (!snapshot.exists) {
+    return null
+  };
+  const data = snapshot.data() as any;
+  if (!data) {
+    return null
+  };
+  const cartState: DB_CartItemsObjectType = data.items
+  return cartState
 }
 
 export const getCartItemsContainer = async (it: DB_CartItemsObjectType, newProjectState?: DB_ProjectStateType): Promise<CartItemsObjectType> => {

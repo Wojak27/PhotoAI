@@ -3,6 +3,7 @@ import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helpe
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
+import { getMillisecondsFromTimeObject } from "./util/util";
 
 // Use firebase functions:shell to test the functions
 
@@ -12,23 +13,15 @@ import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functi
  */
 // Cut off time. Child nodes older than this will be deleted.
 
-// The time is in miliseconds
-const days_remind = 1;
-// const days_removed = 2;
-const hours = 24;
-const minutes = 60;
-const seconds = 60;
-
 // This is a week, should be held in the DB in the future (soon)
-// const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = days_removed * hours * minutes * seconds * 1000;
-const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = 7 * 24 * 60 * 60 * 1000;
+const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:0})
+// const CUT_OFF_TIME_SEND_REMINDER = getMillisecondsFromTimeObject({days:1})
 
 // This is a day. The temporary inspirations will not be kept for longer than needed
-// const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = days_removed * 24 * 60 * 60 * 1000;
-const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = 1 * 24 * 60 * 60 * 1000;
+const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = getMillisecondsFromTimeObject({days:1})
 
 // This should be 2 or 3 days
-const CUT_OFF_TIME_REMINDER = days_remind * hours * minutes * seconds * 1000;
+const CUT_OFF_TIME_REMINDER_CART = getMillisecondsFromTimeObject({days:7})
 
 /**
  * This database triggered function will check for child nodes that are older than the
@@ -37,7 +30,7 @@ const CUT_OFF_TIME_REMINDER = days_remind * hours * minutes * seconds * 1000;
  * 
  */
 const cleanupCarts = async (context: EventContext) => {
-  await sendReminderCart(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS, CUT_OFF_TIME_REMINDER);
+  await sendReminderCart(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS, CUT_OFF_TIME_REMINDER_CART);
   await deleteCarts(
     FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS,
     FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
@@ -56,8 +49,12 @@ const cleanupCarts = async (context: EventContext) => {
 
 const cleanUpEditorSettings = async (context: EventContext) => {
   // Create a query against the collection
-
+  console.log("Cleaning up editor settings", context.params.id)
   // Delete all user projects that are older than a week
+  console.log("Cleaning up editor settings", context.params.id)
+
+  // TODO: Send a reminder notification to the user that the project will be deleted in 48 hours
+
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
     FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
     CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART

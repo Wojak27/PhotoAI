@@ -38,17 +38,20 @@ export const DELETE_FUNCTION_ProjectFromID = async ({
   const options = {
     prefix: destination,
   };
-
-  console.log("Deleting project", destination);
-  if (!projectSettings.origStorageID || projectSettings.origStorageID !== projectID) {
-    //delete project files if the project uses different files
-    // That means that the files will only contain the thumbnail or pdf
-    await bucket.deleteFiles(options).catch((error: any) => ({ error: "Couldn't delete project " + projectID }));
-    console.log(`Deleted project ${projectID} from collection ${firestorePath} and files from path ${options} `);
+  try{
+    console.log("Deleting project", destination);
+    if (!projectSettings.origStorageID || projectSettings.origStorageID !== projectID) {
+      //delete project files if the project uses different files
+      // That means that the files will only contain the thumbnail or pdf
+      await bucket.deleteFiles(options).catch((error: any) => ({ error: "Couldn't delete project " + projectID }));
+      console.log(`Deleted project ${projectID} from collection ${firestorePath} and files from path ${options} `);
+    }
+  
+    // Delete the relation to the files
+    await StorageRelationHandler.removeDependency(projectSettings.origStorageID, projectID)
+    console.log(`Deleted project ${projectID} from collection ${firestorePath}, no files have been deleted`);
+  }catch(e){
+    console.error("Error removing files, possibly not exist", e);
   }
-
-  // Delete the relation to the files
-  await StorageRelationHandler.removeDependency(projectSettings.origStorageID, projectID)
-  console.log(`Deleted project ${projectID} from collection ${firestorePath}, no files have been deleted`);
   return true
 };

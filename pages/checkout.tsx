@@ -160,7 +160,7 @@ const Cart: NextPage = () => {
 
   return (
     <>{
-      (cartCount && cartCount > 0) ?
+      (cartCount && cartCount > 0 && Object.values(cartItems).length > 0) ?
         (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
@@ -235,7 +235,7 @@ const Cart: NextPage = () => {
           </Div>
         </Div>) : ""}
       {
-        (!cartCount || cartCount <= 0) &&
+        (!cartCount || cartCount <= 0 || Object.values(cartItems).length === 0) &&
         <Div className={styles.container}>
           <div className={styles.cartContainer} style={{ height: '50vh' }}>
             <h4>

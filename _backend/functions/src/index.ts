@@ -2,9 +2,7 @@ import * as functions from "firebase-functions";
 import app from "./express_backend";
 import { saveConfirmationEmail, orderConfirmationEmail } from './helper_functions/send_email';
 import 'source-map-support/register'
-import {
-  editorSettingsCleanup,
-} from "./pubsub";
+import { editorSettingsCleanup, cartCleanup } from './pubsub';
 
 
 import admin from "firebase-admin";
@@ -20,6 +18,7 @@ const backend = functions.region("europe-west3").runWith({
 export {
   backend,
   editorSettingsCleanup,
+  cartCleanup,
   saveConfirmationEmail,
   orderConfirmationEmail,
   userEditorProjectProcessing,
