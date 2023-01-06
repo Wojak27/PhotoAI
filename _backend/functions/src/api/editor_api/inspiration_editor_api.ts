@@ -177,7 +177,7 @@ export const API_ADMIN_Upload_ImageFile = async (
     const fileName = uuidv4() // Rename the original image to format with the same uuid4 as the project
     const full_filename = fileName + '.png'
     try {
-      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName) as any
+      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, {documentName:fileName}) as any
       backgroundDB.isPublic = !backgroundDB.isPublic
       await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
       // TODO: FIX THIS RETURN
@@ -223,7 +223,7 @@ export const API_ADMIN_Toggle_Public_Background = async (
 ): Promise<any> => {
   const fileName = req.params.fileName
   try {
-    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName) as any
+    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, {documentName:fileName}) as any
     backgroundDB.isPublic = !backgroundDB.isPublic
     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
   } catch (error: any) {
@@ -598,7 +598,7 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
       //     isPublic: false,
       //     fileName: filename
       // }
-      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID) as any
+      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, {documentName:inspirationID}) as any
       inspirationObject.inspirationHoverImage = up[0].metadata.mediaLink
       await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, { ...inspirationObject })
       return res.status(200).send({ message: "Hover image uploaded" })

@@ -1,11 +1,12 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
-import { DocumentData } from "firebase-admin/firestore";
+import { DocumentData, WhereFilterOp } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
 import { DefaultLogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
 import { DB_DefaultLogEntry, DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
 import admin from 'firebase-admin';
 import { getOrderFulfillment } from "../helper_functions/order_api_helper";
+import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
 
 
 export class DatabaseHandler {
@@ -30,13 +31,30 @@ export class DatabaseHandler {
 
   };
 
-  static getAmountOfDocumentsInCollection = async (
-    collection: string
+  static getCollectionCount = async (
+    collection: string,
+    queries?: QueryConditionType[]
   ): Promise<number> => {
     const db: Firestore = admin.firestore();
-    const col = db.collection(collection)
+    let col = db.collection(collection)
+    if (!!queries) {
+      col = queries.reduce((res, query) => res.where(query.field, query.operator, query.value), col as any) as any
+    }
     const snapshot = await col.count().get();
     return snapshot.data().count
+  }
+
+  static getCollectionIDs = async function (collection: string,
+    queries?: QueryConditionType[]): Promise<string[]> {
+    const db: Firestore = admin.firestore();
+    let col = db.collection(collection)
+    if (!!queries) {
+      // chain the queries
+      col = queries.reduce((res, query) => res.where(query.field, query.operator, query.value), col as any) as any
+
+    }
+    const snapshot = await col.get();
+    return snapshot.docs.map((doc) => doc.id);
   }
 
   static doesDocumentExistInCollection = async (
@@ -51,36 +69,17 @@ export class DatabaseHandler {
 
   static getDocumentsFromCollection = async (
     collection: string,
-    limit?: number,
-    page?: number,
-    orderBy?: string,
-  ) => {
+  ): Promise<{ id: string, snapshot: QueryDocumentSnapshot }[] | false> => {
     const db: Firestore = admin.firestore();
-    const promise = new Promise(async (resolve: any, reject: any) => {
-      const col: any = db.collection(collection)
-      console.log(`Getting all documents from collection: ${collection}`)
-      if (limit && page && orderBy) {
-        console.log(`Getting all documents from collection: ${collection}, page: ${page}, limit:${limit}, startAt: ${page * limit}`);
-        const startAtDocumentSnapshot = await col.orderBy(orderBy, "desc").limit(page * limit + 1).get()
-        const startAtDocument = startAtDocumentSnapshot.docs[startAtDocumentSnapshot.docs.length - 1]
-        col.orderBy(orderBy, "desc").startAt(startAtDocument).limit(limit).get().then(async (snapShot: any) => {
-          const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
-          console.log(res.length)
-          const total = (await col.get()).docs.length
-          resolve({ res: res, total: total })
-        }).catch((error: any) => {
-          reject(error)
-        })
-      } else {
-        col.get().then((snapShot: any) => {
-          const res = snapShot.docs.map((doc: any) => { return { id: doc.id, data: doc.data() } })
-          resolve(res)
-        }).catch((error: any) => {
-          reject(error)
-        })
-      }
-    });
-    return promise;
+    const col = db.collection(collection)
+    try {
+      const snapShot = await col.get()
+      const res = snapShot.docs.map((doc) => { return { id: doc.id, snapshot: doc } })
+      return res
+    } catch (error: any) {
+      console.log("Error getting documents: ", error)
+      return false
+    }
   }
 
   static deleteDocumentFromCollection = async (
@@ -202,20 +201,36 @@ export class DatabaseHandler {
 
   static getDocumentFromCollection = async (
     collection: string,
-    documentName: string
+    { documentName,
+      queries }:
+      {
+        documentName?: string,
+        queries?: QueryConditionType[]
+      }
   ): Promise<DocumentData | null> => {
     const db = admin.firestore()
-    console.log(`Get document ${documentName} from collection ${collection}`);
-    try {
-      const doc = await db.collection(collection).doc(documentName).get()
-      if (doc && doc.exists) {
-        return doc.data() as DocumentData;
-      } else {
-        return null;
+    if (documentName) {
+      console.log(`Get document ${documentName} from collection ${collection}`);
+      try {
+        const doc = await db.collection(collection).doc(documentName).get()
+        if (doc && doc.exists) {
+          return doc.data() as DocumentData;
+        } else {
+          return null;
+        }
+
+      } catch (e: any) {
+        return null
+      }
+    } else {
+      if (!queries) {
+        return null
       }
 
-    } catch (e: any) {
-      return null
+      let col = db.collection(collection)
+      col = queries.reduce((res, query) => res.where(query.field, query.operator, query.value), col as any) as any
+      return (await col.get()).docs[0]?.data() as DocumentData
+
     }
   }
 
@@ -281,11 +296,18 @@ export class DatabaseHandler {
     return DatabaseHandler.encryptValue(email.replace(/[^a-zA-Z0-9]/g, ""))
   }
   static getOrder = async (orderID: string): Promise<DB_Order_Type | null> => {
-    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID)
+    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, {documentName: orderID})
     if (!orderDoc) {
-        console.log("No order doc for orderID: " + orderID)
-        return null
+      console.log("No order doc for orderID: " + orderID)
+      return null
     }
     return orderDoc as DB_Order_Type
+  }
 }
+
+
+export type QueryConditionType = {
+  field: string,
+  operator: WhereFilterOp,
+  value: any
 }

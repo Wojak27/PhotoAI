@@ -2,7 +2,7 @@ import * as functions from "firebase-functions";
 import app from "./express_backend";
 import { saveConfirmationEmail, orderConfirmationEmail } from './helper_functions/send_email';
 import 'source-map-support/register'
-import { editorSettingsCleanup, cartCleanup } from './pubsub';
+import { editorSettingsCleanup, cartCleanup, migrations } from './pubsub';
 
 
 import admin from "firebase-admin";
@@ -25,4 +25,5 @@ export {
   inspirationEditorProjectProcessing,
   orderFulfillmentCreated,
   orderFulfillmentUpdate,
+  // migrations
 };

@@ -63,10 +63,6 @@ export const BACKEND_PATH = {
   KLARNA_VALIDATION_URL:'/order_validation',
   KLARNA_NOTIFICATION_URL:'/order_notification',
   CREATE_PDF: '/create_pdf',
-
-  // Other
-  SEND_TEST_EMAIL: '/send_test_email',
-
 }
 
 const DEBUG_PREFIX = "/debug"

@@ -25,6 +25,7 @@ import formidable from "formidable-serverless";
 import { Response } from "express";
 import { DB_CartItemsObjectType, DB_CartItemType, DB_CartState, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from "../constants/DB_TYPES";
 import { doesInspirationExistWithID, doesUserProjectExistWithID } from "../util/editor_util";
+import { DatabaseHandler } from '../misc/firebase_db';
 
 
 export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
@@ -202,6 +203,7 @@ export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartI
   if (!cartState) return null;
   let items = 0;
   for (let i = 0; i < cartState.length; i++) {
+    
     const cartItem: DB_CartItemType = cartState[i];
     if (cartItem.type === "project") {
       items += cartItem.amount;
@@ -275,12 +277,42 @@ export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> =>
   return cartRef;
 }
 
+export async function validateCartState(cartState:DB_CartState):Promise<DB_CartState|null>{
+  const cartItems = cartState.items
+  const newCartItems: DB_CartItemsObjectType = {}
+  Object.keys(cartItems).forEach(async(key)=>{
+    const cartItem = cartItems[key]
+    if(cartItem.type === "project"){
+      const projectExists = await getProjectFromID({projectID:cartItem.product_id, isUserProject:true})
+      if(projectExists){
+        newCartItems[key] = cartItem
+      }
+    }
+    // For frames etc
+    newCartItems[key] = cartItem
+  })
+  if(Object.keys(newCartItems).length === 0){
+    return null
+  }
+
+  const updatedCartState:DB_CartState = {
+    cartID: cartState.cartID,
+    items: newCartItems,
+    last_modified: cartState.last_modified
+  }
+
+  await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS, cartState.cartID, updatedCartState)
+  return updatedCartState
+}
+
 export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
-  const cartCount: number | null = await getCartCountFromIDOrObject({ cartObject: dbCartState.items })
-  const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: dbCartState.cartID, cartObject: dbCartState }) || {}
-  const cartItems: CartItemsObjectType = await getCartItemsContainer(dbCartState.items, newProjectState) || 0
+  const updatedDBCartState = await validateCartState(dbCartState)
+  if(!updatedDBCartState) return createNewEmptyCart()
+  const cartCount: number | null = await getCartCountFromIDOrObject({ cartObject: updatedDBCartState.items })
+  const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: updatedDBCartState.cartID, cartObject: updatedDBCartState }) || {}
+  const cartItems: CartItemsObjectType = await getCartItemsContainer(updatedDBCartState.items, newProjectState) || 0
   const cartState: CartReduxStateType = {
-    cartID: dbCartState.cartID,
+    cartID: updatedDBCartState.cartID,
     items: cartItems,
     totPrice: totPrice,
     count: cartCount,

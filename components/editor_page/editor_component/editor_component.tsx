@@ -238,13 +238,13 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   return (
     <div
-      className={`${styles.editorContainer} ${print && styles.print}`}
+      className={`${styles.editorContainer} ${(print || !!editorPrintSettings) && styles.print}`}
       style={{
-        // padding: print ? "0" : isDesktop ? '0px' : `${styles.editorContainerPaddingH} 0`,
         boxSizing: isDesktop ? 'border-box' : 'content-box',
         flex: isDesktop ? '0 1 auto' : '1 1',
         paddingBottom: print ? "0" : isDesktop ? '0px' : `60px`,
         // margin: print ? "0" : isDesktop ? '150px' : `auto`,
+        paddingTop: print ? "0" : isDesktop ? '0px' : `2em`,
         width: isDesktop
           ? !print
             ? canvasHeight * (1 / 0.75)

@@ -44,8 +44,8 @@ $menu-component-min-height: 40px;
   box-shadow: inset 5px 5px 10px 4px rgba(0, 0, 0, 0.119);
 }
 
-@media screen and (max-height: 756px){
-  .propertiesContainer{
+@media screen and (max-height: 756px) {
+  .propertiesContainer {
     height: 100% !important;
     background-color: transparent !important;
   }
@@ -70,7 +70,6 @@ $menu-component-min-height: 40px;
   .editorContainer {
     background-color: inherit !important;
     position: sticky;
-    top: -200px;
     z-index: 2;
     margin-bottom: 150px !important;
     box-shadow: inset 5px 5px 10px 10px rgb(0 0 0 / 12%);

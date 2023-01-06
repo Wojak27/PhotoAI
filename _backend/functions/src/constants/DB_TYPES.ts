@@ -3,7 +3,7 @@ import { BackgroundRemovalStyleType, CanvasSizeText, CanvasSizeType, CartProduct
 type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
 type FontSizesSmallType = 4 | 5 | 6 | 7 | 8 | 9 | 10
 
-export type DB_StorageRelationType = {
+export type DB_StorageRelationType_v1 = {
   [key: string]: number | "final"
 }
 
@@ -379,4 +379,10 @@ export type DB_OrderFulfillmentType = {
   creationDate:number,
   fulfillmentDate?: number|null,
   projectIDs: ProjectsFulfillmentStatusType,
+}
+
+export type DB_StorageRelationType = {
+  origProjectID: string,
+  linkedProjectID: string,
+  timestamp: number | "final",
 }

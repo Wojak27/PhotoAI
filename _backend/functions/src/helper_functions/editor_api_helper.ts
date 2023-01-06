@@ -46,7 +46,11 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
 
         // Prevent automatic deletion of final inspirations
 
-        if (editorSettings.isFinal && !doc.id.includes("_bg")) return "NOT DELETED, FINAL INSPIRATION"
+        if (editorSettings.isFinal && !doc.id.includes("_bg")) {
+
+          console.log("NOT DELETED, FINAL INSPIRATION")
+          return
+        }
         /**
          * User has own files, if time is not valid anymore, delete
          */
@@ -55,12 +59,15 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
           return DELETE_FUNCTION_ProjectFromID({
             projectID: doc.id
           }).then(() => {
-            return "DELETED"
+            console.log("DELETED Project: ", doc.id)
+            return
           })
         }
-        return "NOT DELETED, VALID TIME"
+        console.log("NOT DELETED, VALID TIME")
+        return
       })
     })
+  console.log("Editor settings cleanup finished")
   return "FUNCTION FINISHED"
 }
 
@@ -265,7 +272,7 @@ export async function getProjectFromID(
   if (!exists) {
     return null
   }
-  const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, projectID) as any
+  const snapshot: DocumentData = await DatabaseHandler.getDocumentFromCollection(url, { documentName: projectID }) as any
   // const t = snapshot.get("last_modified")
   const firebaseState: DB_ProjectStateType =
     snapshot as DB_ProjectStateType
@@ -378,15 +385,6 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   stream.on('data', (chunk) => {
     // console.log(chunk);
   })
-  // const blob = await streamToBlob(stream)
-  // const imageFile: File = new File(
-  //   blob,
-  //   'image.png',
-  //   {
-  //     type: blob.type,
-  //     lastModified: new Date().getTime()
-  //   }
-  // )
   const promise = new Promise<void>(async (resolve: any, reject_: any) => {
 
     let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
@@ -429,7 +427,7 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
   const db: Firestore = admin.firestore()
-  axiosRetry(axios, { retries: 5, shouldResetTimeout: true, retryDelay: axiosRetry.exponentialDelay });
+  axiosRetry(axios, { retries: 5 });
 
   const promise = new Promise((resolve: any, reject: any) => {
     if (!modelName) throw new Error('Model name is not defined')

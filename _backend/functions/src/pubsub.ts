@@ -4,6 +4,7 @@ import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
 import { getMillisecondsFromTimeObject } from "./util/util";
+import { runMigrations } from "./helper_functions/migrations";
 
 // Use firebase functions:shell to test the functions
 
@@ -14,7 +15,7 @@ import { getMillisecondsFromTimeObject } from "./util/util";
 // Cut off time. Child nodes older than this will be deleted.
 
 // This is a week, should be held in the DB in the future (soon)
-const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:0})
+const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({hours:1})
 // const CUT_OFF_TIME_SEND_REMINDER = getMillisecondsFromTimeObject({days:1})
 
 // This is a day. The temporary inspirations will not be kept for longer than needed
@@ -77,3 +78,8 @@ export const editorSettingsCleanup = functions
   .region("europe-west3")
   .pubsub.schedule("every 24 hours")
   .onRun(cleanUpEditorSettings);
+
+export const migrations = functions
+  .region("europe-west3")
+  .pubsub.schedule("every 24 hours")
+  .onRun(runMigrations);

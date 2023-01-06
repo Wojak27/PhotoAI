@@ -20,7 +20,8 @@
                 ".next/**/*.js",
                 ".next/*.js",
                 "_backend/functions/lib/**/*.js",
-                "_backend/functions/node_modules/**/*.js"
+                "_backend/functions/node_modules/**/*.js",
+                "**/node_modules/**"
             ]
         },
         {
@@ -30,7 +31,8 @@
             "command": "npm run dev-frontend-backend",
             "skipFiles": [
                 "node_modules/**/*.js",
-                "lib/**/*.js"
+                "lib/**/*.js",
+                "**/node_modules/**"
             ]
         },
         {

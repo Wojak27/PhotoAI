@@ -21,7 +21,7 @@ export type ViewPortSizeType = {
 
 const getViewPortSize = async (
   screenshot: boolean,
-  aspectRatio: number,
+  aspectRatio: number = 1,
   maxSize?: number
 ): Promise<ViewPortSizeType | false> => {
   if (screenshot) {
@@ -72,7 +72,10 @@ const getBrowser = async (
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
     // headless:false, // for debugging
-    headless: false,
+    headless: true,
+    args: [
+        `--window-size=${viewportSize.width},${viewportSize.height}`,
+      ],
     defaultViewport: {
       width: viewportSize.width,
       height: viewportSize.height,
@@ -103,7 +106,6 @@ export const renderThumbnailFromID = async (
     waitUntil: "networkidle2",
     timeout: 0
   }); // visit the printable version of your page
-  // await waitTillHTMLRendered(page, 5000)
   console.log("Page loaded");
   console.log("creating screenshot");
   // generate the Screenshot 🎉

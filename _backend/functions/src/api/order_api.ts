@@ -144,7 +144,7 @@ export const API_Order_Rerun_Fulfillment = async (req: Request, res: Response): 
     if (!orderID) return res.status(500).send({
         error: "Order not found",
     });
-    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID) as DB_Order_Type
+    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, {documentName:orderID}) as DB_Order_Type
     if (!orderDoc) return res.status(500).send({
         error: "Order not found",
     });

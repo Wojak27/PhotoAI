@@ -32,7 +32,7 @@ var expect = chai.expect;
 
 
 // Sinon is a library used for mocking or verifying function calls in JavaScript.
-// const sinon = require('sinon');
+import sinon from 'sinon';
 
 // Require firebase-admin so we can stub out some of its methods.
 // const admin = require('firebase-admin');
