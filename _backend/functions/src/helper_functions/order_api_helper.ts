@@ -256,8 +256,11 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
     if (projectSettings.style.selected !== "color") {
         // Get the files location (could be the original inspiration files or user images)
         let storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectID
-        if (projectSettings.params?.shouldCompute === false) {
+        if (projectSettings.params?.shouldCompute === false && !projectSettings.origStorageID.includes("_bg")) {
             storageLocation = FIREBASE_STORAGE.ADMIN_INSPIRATIONS + "/" + projectSettings.origStorageID
+        }
+        if(projectSettings.params?.shouldCompute === false && projectSettings.origStorageID.includes("_bg")){
+            storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectSettings.origStorageID
         }
         // TODO: Add option for original image printout
         // If the selected style is not color, upscale the image
