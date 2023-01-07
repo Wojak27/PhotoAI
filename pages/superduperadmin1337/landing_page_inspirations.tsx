@@ -252,16 +252,16 @@ function LandingPageInspirations() {
               funcData((p: any) => [...p, { ...item, id: key }])
             }
           )
-          func((p: any) => [
-            ...p,
-            <AddMoreButton
-              onClick={() =>
-                onShowAllInspirationsDrawer('firstCol')
-              }
-            />,
-          ])
         }
       })
+      setFirstCol((p: any) => [
+        ...p,
+        <AddMoreButton
+          onClick={() =>
+            onShowAllInspirationsDrawer('firstCol')
+          }
+        />,
+      ])
       const rowsPublic = [
         firstRowPublicSnap
       ]

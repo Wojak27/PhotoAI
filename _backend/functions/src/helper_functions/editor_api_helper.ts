@@ -16,7 +16,7 @@ import { CRON_DELETE_PROJECT_RETURN_TYPE, Editor_Modes, ErrorType, GetProjectFro
 import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
-import axios from 'axios'
+import axios, { AxiosError, AxiosRequestConfig } from 'axios'
 import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
@@ -385,114 +385,109 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   stream.on('data', (chunk) => {
     // console.log(chunk);
   })
-  const promise = new Promise<void>(async (resolve: any, reject_: any) => {
 
-    let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
-    // TODO: Run inference on all of the styles
-    const availStyles: DB_FOREGROUND_TYPE = editorState.style
-    if (!availStyles) return
-    console.log('Run style')
-    if (availStyles.selected !== "color") {
+  let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
+  // TODO: Run inference on all of the styles
+  const availStyles: DB_FOREGROUND_TYPE = editorState.style
+  if (!availStyles) return
+  console.log('Run style')
+  if (availStyles.selected !== "color") {
+    promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
+      editorState, availStyles.selected, "style"
+    ))
+  }
+  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  // await Promise.all(promises)
+  // promises = [Promise.resolve(0)]
+  Object.keys(availStyles.options).forEach((key: string) => {
+    if (
+      key !== 'none' &&
+      key !== 'color' &&
+      key !== availStyles.selected &&
+      key !== 'bg'
+    ) {
       promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
-        editorState, availStyles.selected, "style"
+        editorState, key, "style"
       ))
-    }
-    promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-    // await Promise.all(promises)
-    // promises = [Promise.resolve(0)]
-    Object.keys(availStyles.options).forEach((key: string) => {
-      if (
-        key !== 'none' &&
-        key !== 'color' &&
-        key !== availStyles.selected &&
-        key !== 'bg'
-      ) {
-        promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
-          editorState, key, "style"
-        ))
-        if (promises.length === 6) {
-          Promise.all(promises).then(() => {
-            promises = [Promise.resolve(0)]
-          })
-        }
+      if (promises.length === 6) {
+        Promise.all(promises).then(() => {
+          promises = [Promise.resolve(0)]
+        })
       }
-    })
-    resolve(await Promise.all(promises))
+    }
   })
-  return promise
+  await Promise.all(promises)
+  return
 }
 
 export type ProcessingModes = "style" | "background"
 
 
-export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes) => {
+export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> => {
   const db: Firestore = admin.firestore()
-  axiosRetry(axios, { retries: 5 });
+  axiosRetry(axios, { retries: 5, onRetry:(retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>)=>console.log("Retrying computational request ", retryCount, " Axios error: ", error.message) },);
 
-  const promise = new Promise((resolve: any, reject: any) => {
-    if (!modelName) throw new Error('Model name is not defined')
-    if (!mode) throw new Error('Key is not defined')
-    if (mode === 'style' && modelName === 'none') {
-      return resolve()
-    }
-    if (modelName === 'none') {
-      return resolve()
-    }
+  if (!modelName) throw new Error('Model name is not defined')
+  if (!mode) throw new Error('Key is not defined')
+  if (mode === 'style' && modelName === 'none') {
+    return
+  }
+  if (modelName === 'none') {
+    return
+  }
 
-    const formData = new FormData()
-    formData.append(
-      'image',
-      imageFile,
-      'image_name'
-    )
-    formData.append('projectID', projectID)
-    let params: any = {}
-    if (mode === 'background') {
-      params = {
-        segmentation: modelName,
+  const formData = new FormData()
+  formData.append(
+    'image',
+    imageFile,
+    'image_name'
+  )
+  formData.append('projectID', projectID)
+  let params: any = {}
+  if (mode === 'background') {
+    params = {
+      segmentation: modelName,
+    }
+  } else if (mode === 'style') {
+    params = {
+      style: modelName,
+    }
+  }
+  params['mode'] = mode
+  formData.append('params', JSON.stringify(params))
+  return axios
+    .post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data"
+      },
+    })
+    .then(async (response: any) => {
+      const newState = editorState
+
+      if (mode === "background") {
+        newState.background.options.deeplab.value = response.data.resurl
       }
-    } else if (mode === 'style') {
-      params = {
-        style: modelName,
+
+      if (mode === 'style') {
+        newState.style.options[modelName].value = response.data.resurl
+        //@ts-ignore
+        newState.style.options[modelName].thumb = "mini_" + response.data.resurl
       }
-    }
-    params['mode'] = mode
-    formData.append('params', JSON.stringify(params))
-    axios
-      .post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        },
-      })
-      .then(async (response: any) => {
-        const newState = editorState
 
-        if (mode === "background") {
-          newState.background.options.deeplab.value = response.data.resurl
-        }
-
-        if (mode === 'style') {
-          newState.style.options[modelName].value = response.data.resurl
-          //@ts-ignore
-          newState.style.options[modelName].thumb = "mini_" + response.data.resurl
-        }
-
-        // SVG border around the segmentation
-        if (response.data.svgurl) {
-          newState.background.options.svgurl.value = response.data.svgurl
-        }
-        EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-          .then((response: any) => {
-            console.log("response: ", response)
-            resolve(response)
-          })
-          .catch((error: any) => reject(error))
-        resolve()
-      })
-      .catch((e: any) => {
-        console.log("Could not process style: ", modelName, e)
-        return reject('Something went wrong')
-      })
-  })
-  return promise
+      // SVG border around the segmentation
+      if (response.data.svgurl) {
+        newState.background.options.svgurl.value = response.data.svgurl
+      }
+      try {
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
+        console.log("Saved computed project: ")
+      } catch (e) {
+        console.log("Could not save project: ", e)
+      }
+      return
+    })
+    .catch((e: any) => {
+      console.log("Could not process style: ", modelName, e)
+      return 'Something went wrong'
+    })
 }
