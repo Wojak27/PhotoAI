@@ -215,6 +215,8 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
     // It contains all of the order details in the body
     console.log("Gelato update", req.body)
     const gelatoUpdate: GelatoStatusUpdateType = req.body as GelatoStatusUpdateType
+    // TODO: Make a function for each of the statuses
+    if (gelatoUpdate.object !== "orderStatus") return res.status(200).send({ message: "Not an order status update" })
 
     // TODO: Update the order in the database
     const orderID = gelatoUpdate.orderReferenceId
@@ -223,15 +225,46 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
         error: "Order not found",
     });
     orderDoc.gelattoFullfillmentStatus = gelatoUpdate.fulfillmentStatus
-    await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID, orderDoc)
-    if(gelatoUpdate.fulfillmentStatus === "shipped"){
+    if (gelatoUpdate.fulfillmentStatus === "shipped") {
+        // Capture the order. You can either capture the full amount or a part of it. If you can only capture part it, you can do more captures later.
+        // This call shall be used when the order is fulfilled, i.e. when the goods are shipped to the customer. You only get paid when the order has been captured.
+        try {
+            const captureOrderResponse = await axios({
+                method: 'post',
+                url: process.env.KLARNA_BASE_URL + "/ordermanagement/v1/orders/" + orderDoc.order_id + "/captures",
+                data: {
+                    "captured_amount": orderDoc.order_amount,
+                    "description": "Order shipped",
+                    "reference": gelatoUpdate.orderId
+                },
+                auth: {
+                    // TODO: This should be an env variable
+                    username: process.env.KLARNA_API_USERNAME as string,
+                    password: process.env.KLARNA_API_PASS as string,
+                },
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            })
+
+            if (captureOrderResponse.status !== 201) {
+                console.log("Error capturing order", captureOrderResponse.data)
+                // TODO: Send email to admin
+            }
+        } catch (e) {
+            console.log("Error capturing order", e)
+            return res.status(500).send({ message: "Error capturing order" })
+        }
         // Send email to customer by inserting it to the email table
         console.log("Sending email to customer, order shipped")
     }
-    if(gelatoUpdate.fulfillmentStatus === "canceled" || gelatoUpdate.fulfillmentStatus === "failed"){
+    if (gelatoUpdate.fulfillmentStatus === "canceled" || gelatoUpdate.fulfillmentStatus === "failed") {
         // Send email to admin about the cancellation
         console.log("Sending email to admin, order ", gelatoUpdate.fulfillmentStatus)
     }
+
+    await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID, orderDoc)
 
 
     console.log("Gelato update", req.query)

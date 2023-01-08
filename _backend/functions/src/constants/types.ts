@@ -588,36 +588,36 @@ export type GelatoShippingMethodType = "normal" | "express"
 
 
 export type EmailItemTypes = {
-    name: string,
-    quantity: string,
-    price: string,
-    size: CanvasSizeText
-    imageUrl: string,
-    total?: string,
+  name: string,
+  quantity: string,
+  price: string,
+  size: CanvasSizeText
+  imageUrl: string,
+  total?: string,
 }
 
 export type OrderConfirmationEmailType = {
-    first_name: string,
-    last_name: string,
-    address_line_1: string,
-    address_line_2?: string,
-    postal_code: string,
-    city: string,
-    country: string,
-    order_number: string,
-    items: EmailItemTypes[],
-    order_total: string,
-    order_currency: CurrencyType,
-    order_date: string,
-    billing_first_name: string,
-    billing_last_name: string,
-    billing_address_line_1: string,
-    billing_address_line_2?: string,
-    billing_postal_code: string,
-    billing_city: string,
-    billing_country: string,
-    current_year: number,
-    email: string,
+  first_name: string,
+  last_name: string,
+  address_line_1: string,
+  address_line_2?: string,
+  postal_code: string,
+  city: string,
+  country: string,
+  order_number: string,
+  items: EmailItemTypes[],
+  order_total: string,
+  order_currency: CurrencyType,
+  order_date: string,
+  billing_first_name: string,
+  billing_last_name: string,
+  billing_address_line_1: string,
+  billing_address_line_2?: string,
+  billing_postal_code: string,
+  billing_city: string,
+  billing_country: string,
+  current_year: number,
+  email: string,
 }
 
 export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED" | "NOT DELETED, FINAL INSPIRATION"
@@ -629,28 +629,81 @@ export type GetProjectFromID_Type = {
 }
 
 export interface GelatoStatusUpdateType {
-    id:                string;
-    object:            string;
-    orderReferenceId:  string;
-    orderId:           string;
-    storeId:           null;
-    fulfillmentStatus: GelatoStatusType;
-    comment:           string;
-    items:             GelatoItem[];
+  id: string;
+  object: string;
+  orderReferenceId: string;
+  orderId: string;
+  storeId: null;
+  fulfillmentStatus: GelatoStatusType;
+  comment: string;
+  items: GelatoItem[];
 }
 
 export interface GelatoItem {
-    itemReferenceId:   string;
-    fulfillmentStatus: string;
-    fulfillments:      GelatoFulfillment[];
+  itemReferenceId: string;
+  fulfillmentStatus: string;
+  fulfillments: GelatoFulfillment[];
 }
 
 export interface GelatoFulfillment {
-    trackingCode:             string;
-    trackingUrl:              string;
-    shipmentMethodName:       string;
-    shipmentMethodUid:        string;
-    fulfillmentCountry:       string;
-    fulfillmentStateProvince: string;
-    fulfillmentFacilityId:    string;
+  trackingCode: string;
+  trackingUrl: string;
+  shipmentMethodName: string;
+  shipmentMethodUid: string;
+  fulfillmentCountry: string;
+  fulfillmentStateProvince: string;
+  fulfillmentFacilityId: string;
+}
+
+
+export interface KlarnaCaptureType {
+  captured_amount: number;
+  description: GelatoStatusType;
+  order_lines?: OrderLine[];
+  reference: string;
+  shipping_delay: number;
+  shipping_info: ShippingInfo[];
+}
+
+export interface OrderLine {
+  image_url: string;
+  merchant_data: string;
+  name: string;
+  product_identifiers: ProductIdentifiers;
+  product_url: string;
+  quantity: number;
+  quantity_unit: string;
+  reference: string;
+  subscription?: KlarnaSubscription;
+  tax_rate: number;
+  total_amount: number;
+  total_discount_amount: number;
+  total_tax_amount: number;
+  type: string;
+  unit_price: number;
+}
+
+export interface ProductIdentifiers {
+  brand: string;
+  category_path: string;
+  color: string;
+  global_trade_item_number: string;
+  manufacturer_part_number: string;
+  size: string;
+}
+
+export interface KlarnaSubscription {
+  interval: string;
+  interval_count: number;
+  name: string;
+}
+
+export interface ShippingInfo {
+  return_shipping_company: string;
+  return_tracking_number: string;
+  return_tracking_uri: string;
+  shipping_company: string;
+  shipping_method: string;
+  tracking_number: string;
+  tracking_uri: string;
 }
