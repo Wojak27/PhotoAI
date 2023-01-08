@@ -425,7 +425,11 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> => {
   const db: Firestore = admin.firestore()
-  axiosRetry(axios, { retries: 5, onRetry:(retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>)=>console.log("Retrying computational request ", retryCount, " Axios error: ", error.message) },);
+  axiosRetry(axios, {
+    retries: 5,
+    onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
+    retryCondition: (error: AxiosError<unknown, any>) => true
+  },);
 
   if (!modelName) throw new Error('Model name is not defined')
   if (!mode) throw new Error('Key is not defined')

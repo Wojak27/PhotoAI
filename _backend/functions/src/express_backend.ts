@@ -34,7 +34,7 @@ import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggl
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder } from "./helper_functions/send_email";
 import { RestGetKlarnaConfirmationIFrame } from './api/cart_api';
-import { API_Order_KLARNA_Push, API_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment } from './api/order_api';
+import { API_Order_KLARNA_Push, API_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
 
 // For cors
 app.use(cors)
@@ -201,6 +201,7 @@ app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
 app.get(`${BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME}/:orderID`, RestGetKlarnaConfirmationIFrame)
 
 app.post(`${BACKEND_PATH.KLARNA_PUSH_URL}`, API_Order_KLARNA_Push)
+app.post(`${BACKEND_PATH.GELATO_ORDER_UPDATES}`, API_Order_Gelato_Updates)
 /*
 app.post(`${BACKEND_PATH.KLARNA_NOTIFICATION_URL}`, API_Order_KLARNA_Notification)
 app.post(`${BACKEND_PATH.KLARNA_VALIDATION_URL}`, API_Order_KLARNA_Validation)

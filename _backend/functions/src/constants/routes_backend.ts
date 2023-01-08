@@ -63,6 +63,7 @@ export const BACKEND_PATH = {
   KLARNA_VALIDATION_URL:'/order_validation',
   KLARNA_NOTIFICATION_URL:'/order_notification',
   CREATE_PDF: '/create_pdf',
+  GELATO_ORDER_UPDATES: '/gelato_order_updates',
 }
 
 const DEBUG_PREFIX = "/debug"

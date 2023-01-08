@@ -9,7 +9,7 @@ import { getProjectFromID } from "./editor_api_helper";
 
 export async function runMigrations(context: EventContext) {
     await addRelationData()
-    await deleteOldRelationFormat()
+    // await deleteOldRelationFormat()
 
 }
 

@@ -1,4 +1,4 @@
-import { DB_CartItemType, DB_StyleObjectType, DB_ProjectStateType } from './DB_TYPES';
+import { DB_CartItemType, DB_StyleObjectType, DB_ProjectStateType, GelatoStatusType } from './DB_TYPES';
 
 export type ErrorType = {
   error: string
@@ -626,4 +626,31 @@ export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIM
 export type GetProjectFromID_Type = {
   projectID: string,
   isUserProject: boolean,
+}
+
+export interface GelatoStatusUpdateType {
+    id:                string;
+    object:            string;
+    orderReferenceId:  string;
+    orderId:           string;
+    storeId:           null;
+    fulfillmentStatus: GelatoStatusType;
+    comment:           string;
+    items:             GelatoItem[];
+}
+
+export interface GelatoItem {
+    itemReferenceId:   string;
+    fulfillmentStatus: string;
+    fulfillments:      GelatoFulfillment[];
+}
+
+export interface GelatoFulfillment {
+    trackingCode:             string;
+    trackingUrl:              string;
+    shipmentMethodName:       string;
+    shipmentMethodUid:        string;
+    fulfillmentCountry:       string;
+    fulfillmentStateProvince: string;
+    fulfillmentFacilityId:    string;
 }
