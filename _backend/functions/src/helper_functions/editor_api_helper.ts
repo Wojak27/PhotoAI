@@ -24,6 +24,12 @@ import { DocumentData, Query } from 'firebase-admin/firestore';
 import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../constants/DB_TYPES';
 import axiosRetry from 'axios-retry';
 
+axiosRetry(axios, {
+    retries: 2,
+    onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
+    retryCondition: (error: AxiosError<unknown, any>) => true
+  },)
+
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
   cutoffIN: number
@@ -364,7 +370,7 @@ export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentS
     return
   }
   if (editorState.params?.shouldCompute !== true) return
-  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, context.params.uid)
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, editorState.projectID!)
   console.log("Inspiration project processed")
   return;
 };
@@ -425,11 +431,6 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> => {
   const db: Firestore = admin.firestore()
-  axiosRetry(axios, {
-    retries: 5,
-    onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
-    retryCondition: (error: AxiosError<unknown, any>) => true
-  },);
 
   if (!modelName) throw new Error('Model name is not defined')
   if (!mode) throw new Error('Key is not defined')
@@ -464,6 +465,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
       headers: {
         "Content-Type": "multipart/form-data"
       },
+      timeout: 60000
     })
     .then(async (response: any) => {
       const newState = editorState

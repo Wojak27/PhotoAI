@@ -19,7 +19,6 @@ export default function Footer() {
             width: '100%',
             padding: '0 20px',
             maxWidth: '1000px',
-            margin: '50px',
             height: '1px',
             borderTop: '1px solid #ccc',
           }}

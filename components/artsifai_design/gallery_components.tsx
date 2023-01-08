@@ -16,7 +16,8 @@ import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 
 export type GalleryItemType = {
-  src: string, buttonText: string,
+  src: string, 
+  buttonText: string,
   data: {
     inspirationID: string,
     projectID?: string,
@@ -26,7 +27,7 @@ export type GalleryItemType = {
     name: string,
     inspirationName?: string,
     price: PriceType
-    inspirationHoverImage?: string
+    inspirationHoverImage?: string | null
   },
 }
 

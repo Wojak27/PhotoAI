@@ -17,7 +17,11 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
+import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
+import { HorizontalScrollGallery } from 'pages'
+import { GalleryItemType } from '@components/artsifai_design/gallery_components'
+import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
+import { FormattedMessage } from 'react-intl'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -49,6 +53,18 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
+      {
+        props.scrollGalleryInspirations.length > 0 &&
+        <MaxWidth1500px styleContainer={{ marginTop: "5em", marginBottom: "5em", textAlign: "center" }}>
+          <h3>
+            <FormattedMessage
+              defaultMessage="More from that collection"
+              description="Mini gallery in editor title"
+            />
+          </h3>
+          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
+        </MaxWidth1500px>
+      }
       <AddToCartModal
         showAddToCartModal={showAddToCartModal}
         thumbnailURL={thumbnailURL}
@@ -284,6 +300,37 @@ export async function getStaticProps(
       last_modified: Date.now()
     }
   }
+  let scrollGalleryInspirations: GalleryItemType[] = []
+  if (isInspiration) {
+    // Fetch inspirations from the same section
+    const inspirationRef = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION), where("inspirations", "array-contains", projectID))
+    const querySnapshot = await getDocs(inspirationRef);
+    // doc.data() is never undefined for query doc snapshots
+    const document = querySnapshot.docs[0]
+    const sectionInspirations: DB_Gallery_Subsection = document.data() as DB_Gallery_Subsection
+    // get inspiration data
+    for (const inspirationID of sectionInspirations?.inspirations) {
+      if (inspirationID === projectID) continue
+      const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
+      if (inspirationRef.exists()) {
+        const inspirationData = inspirationRef.data() as DB_ProjectStateType
+        scrollGalleryInspirations.push({
+          src: inspirationData.inspirationThumbnail as string,
+          buttonText: "Make own",
+          data: {
+            inspirationID: inspirationData.inspirationID as string,
+            title: inspirationData.inspirationName as string,
+            id: inspirationData.inspirationID as string,
+            name: inspirationData.inspirationName as string,
+            inspirationName: inspirationData.inspirationName as string,
+            price: inspirationData.price!,
+            inspirationHoverImage: inspirationData.inspirationHoverImage as string || null,
+          }
+        })
+      }
+
+    }
+  }
 
   if (!new_Redux_EditorState) {
     return {
@@ -304,6 +351,7 @@ export async function getStaticProps(
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
       translations: "",
+      scrollGalleryInspirations: scrollGalleryInspirations
     }, // will be passed to the page component as props
     revalidate: 1,
   }

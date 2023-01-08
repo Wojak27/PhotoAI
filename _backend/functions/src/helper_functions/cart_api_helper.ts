@@ -203,7 +203,7 @@ export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartI
   if (!cartState) return null;
   let items = 0;
   for (let i = 0; i < cartState.length; i++) {
-    
+
     const cartItem: DB_CartItemType = cartState[i];
     if (cartItem.type === "project") {
       items += cartItem.amount;
@@ -277,21 +277,21 @@ export const getCartSnapshot = async (uid: string): Promise<DocumentSnapshot> =>
   return cartRef;
 }
 
-export async function validateCartState(cartState:DB_CartState):Promise<DB_CartState|null>{
+export async function validateCartState(cartState: DB_CartState): Promise<DB_CartState | null> {
   const cartItems = cartState.items
   const newCartItems: DB_CartItemsObjectType = {}
-  Object.keys(cartItems).forEach(async(key)=>{
+  for (let key in cartItems) {
     const cartItem = cartItems[key]
-    if(cartItem.type === "project"){
-      const projectExists = await getProjectFromID({projectID:cartItem.product_id, isUserProject:true})
-      if(projectExists){
+    if (cartItem.type === "project") {
+      const projectExists = await getProjectFromID({ projectID: cartItem.product_id, isUserProject: true })
+      if (projectExists) {
         newCartItems[key] = cartItem
       }
     }
     // For frames etc
     newCartItems[key] = cartItem
-  })
-  if(Object.keys(newCartItems).length === 0){
+  }
+  if (Object.keys(newCartItems).length === 0) {
     return null
   }
 

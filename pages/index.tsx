@@ -52,7 +52,7 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
         <div style={{ width: "1700px", maxWidth: "100%" }}>
           <Header />
           <MaxWidth1200px classNameBackground='bg-white' >
-            <HorizontalScrollGallery {...props} />
+            <HorizontalScrollGalleryIndexPage {...props} />
           </MaxWidth1200px>
           <MaxWidth1200px classNameBackground='bg-white'>
             <MissionTexts />
@@ -64,7 +64,7 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
 }
 
 const Header: React.FC<{}> = () => {
-  const isHorizontal =useMediaQuery('((min-width: 767px) and (min-aspect-ratio: 1/1))')
+  const isHorizontal = useMediaQuery('((min-width: 767px) and (min-aspect-ratio: 1/1))')
   const router = useRouter();
   const parallax = useParallax({
     speed: isHorizontal ? -50 : 0,
@@ -118,7 +118,7 @@ const Header: React.FC<{}> = () => {
 }
 
 
-export const HorizontalScrollGallery: React.FC<{
+export const HorizontalScrollGalleryIndexPage: React.FC<{
   firstRow: GalleryItemType[]
 }> = ({ firstRow }) => {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -241,6 +241,43 @@ export const HorizontalScrollGallery: React.FC<{
     </div>
   )
 }
+
+export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> = ({ firstRow }) => {
+  const router = useRouter()
+  const editFinalInspiration = (item: any) => {
+    router.push(
+      ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID
+    )
+  }
+  return <>
+    {
+      firstRow.length > 0 &&
+      <ScrollMenu
+        LeftArrow={LeftArrow}
+        RightArrow={RightArrow}
+        options={{
+          ratio: 0.9,
+          rootMargin: "5px",
+          threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
+        }}
+      >
+        {firstRow.map((item: any, index: number) => (
+          <div style={{ margin: "0 10px" }} key={index}>
+            <ARTSIFAI_GalleryItemComponent
+              maxSize={400}
+              item={item}
+              key={index}
+              inEditorCallback={editFinalInspiration}
+              dataTestid="index_page_gallery_item"
+            />
+          </div>
+        ))}
+      </ScrollMenu>
+
+    }
+  </>
+}
+
 
 const MissionTexts: FC<{}> = () => {
 

@@ -1,5 +1,3 @@
-import store from "@redux/store"
-import axios from "axios";
 import { NextPage } from "next"
 import { useEffect } from "react";
 import { useRouter } from 'next/router';
@@ -10,7 +8,7 @@ import { BACKEND_PATH } from "@constants/routes";
 export const API_Cart_GetKlarnaConfirmationIFrame = async (orderID: string): Promise<string | boolean> => {
     try {
 
-        const klarnaIframeRequest = await axios_.get(BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME  + `/${orderID}`)
+        const klarnaIframeRequest = await axios_.get(BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME + `/${orderID}`)
         return klarnaIframeRequest.data.iframe
     } catch (e) {
         console.log("Error occured while fetching Iframe")
@@ -19,11 +17,13 @@ export const API_Cart_GetKlarnaConfirmationIFrame = async (orderID: string): Pro
 
 }
 
-const OrderConfirmation: NextPage = () => {
+const OrderConfirmation: NextPage = (props) => {
+    console.log("props", props)
     const router = useRouter()
     useEffect(() => {
         console.log("router", router)
-        const orderID = router.query.klarna_order_id as string
+        const url = new URL(window.location.href)
+        const orderID = url.searchParams.get("klarna_order_id")
         if (!orderID) {
             router.push("/")
         }
@@ -51,7 +51,6 @@ const OrderConfirmation: NextPage = () => {
             setRedux_CartState({
                 cartID: '',
                 items: {},
-                KlarnaOrderID: null,
                 count: null,
                 totPrice: null,
                 last_modified: 0

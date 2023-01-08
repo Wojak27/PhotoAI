@@ -147,17 +147,30 @@ export const MaxWidth1500px: FC<{
   children?: any
   props?: any
   color?: string
-}> = ({ children, props }) => {
+  styleContainer?: any
+  backgroundImage?: boolean
+  classNameBackground?: any
+  classNameContainer?: any
+}> = ({ children, props, color, styleContainer, backgroundImage, classNameBackground }) => {
   return (
     <div
+      className={classNameBackground}
       style={{
         width: '100%',
-        backgroundColor: props?.color ? props.color : 'white',
-        display: 'inherit',
+        display: "flex",
+        zIndex: color ? '1' : '0',
         justifyContent: 'center',
+        backgroundColor: color ? color : 'inherit',
+        backgroundImage: backgroundImage ? 'url(/background_pattern.png)' : '',
+        backgroundSize: '100px',
+        backgroundBlendMode: 'lighten',
       }}
     >
-      <div className={styles.maxWidth1500px} {...props}>
+      <div
+        className={`${styles.maxWidth1500px} ${styles.classNameContainer}`}
+        {...props}
+        style={{ ...styleContainer, width: '1500px', maxWidth: "100% !important" }}
+      >
         {children}
       </div>
     </div>

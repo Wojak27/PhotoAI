@@ -301,9 +301,9 @@ const ItemHolder: FC<
       }
     }, [])
 
-    async function duplicateProject(projectID:string){
+    async function duplicateProject(projectID: string) {
       const newProjectID = await API_Editor_CloneProject_FromID(projectID)
-      if(!newProjectID) return toaster.error('Could not duplicate project')
+      if (!newProjectID) return toaster.error('Could not duplicate project')
       return router.push('edit/projectID=' + newProjectID + "?duplicate=true")
     }
 
@@ -327,7 +327,7 @@ const ItemHolder: FC<
             }
             {
               !!project && type === "project" &&
-              <CanvasRenderComponent maxCanvasSize={isDesktop ? 200 : 300} editorPrintSettings={project} />
+              <CanvasRenderComponent maxCanvasSize={isDesktop ? 250 : 300} editorPrintSettings={project} />
             }
           </div>
         </div>
@@ -356,16 +356,27 @@ const ItemHolder: FC<
                       }}
                     >
                       <div className="flex w-full justify-center md:justify-start">
-                        <b>Size:</b>&nbsp;<span style={{textTransform:"capitalize"}}> {size.type} {size.text}</span>
+                        <b>Size:</b>&nbsp;<span style={{ textTransform: "capitalize" }}> {size.type} {size.text}</span>
                       </div>
                       <div className="flex w-full justify-center md:justify-start">
-                        Amount:&nbsp;{' '}
-                        <Adder
-                          onUpdate={(new_value: number) =>
-                            handleItemAmountUpdate(new_value)
-                          }
-                          value={itemAmount}
-                        />
+                        <b><FormattedMessage
+                          defaultMessage="Foreground"
+                          description="Cart item foreground"
+                        />:
+                          {/** @ts-ignore */}
+                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.options[project.style.selected].styleName || project.style.options[project.style.selected].value}</span>
+                      </div>
+                      <div className="flex w-full justify-center md:justify-start">
+                        <b><FormattedMessage
+                          defaultMessage="Background"
+                          description="Cart item background"
+                        />:
+                          {/** @ts-ignore */}
+                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.background.options.deeplab.active ? project.background.selected : <FormattedMessage
+                          id="none-text"
+                          defaultMessage="None"
+                          description="None text"
+                        />}</span>
                       </div>
                     </div>
                     <div className="flex flex-col  md:w-4/12 w-full items-center">
@@ -404,11 +415,11 @@ const ItemHolder: FC<
 export default Cart
 
 
-export async function API_Editor_CloneProject_FromID(projectID:string):Promise<string|false>{
-  try{
-    const newProjectID = await axios.get(BACKEND_PATH.CLONE_USER_PROJECT +"/"+ projectID)
+export async function API_Editor_CloneProject_FromID(projectID: string): Promise<string | false> {
+  try {
+    const newProjectID = await axios.get(BACKEND_PATH.CLONE_USER_PROJECT + "/" + projectID)
     return newProjectID.data
-  }catch(e){
+  } catch (e) {
     return false
   }
 }
