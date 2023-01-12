@@ -20,7 +20,9 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     const dispatch = useAppDispatch()
     const sectionName: string = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.name)
     const sectionOrder: number = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.order)
-    const galleryRedux = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
+    const galleryInspirations = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
+    const hoverImages = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.hoverImages)
+
 
     const onShowDeleteDialog = (item: any) => {
         const inspirationID = item.data.inspirationID;
@@ -90,7 +92,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                 }
 
             </div>
-            <PresentationGallery galleryRedux={galleryRedux} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} />
+            <PresentationGallery galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
         </>
     )
 }
