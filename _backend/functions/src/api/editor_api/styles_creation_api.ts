@@ -10,17 +10,21 @@ import { v4 as uuidv4 } from 'uuid'
 import { Response, Request } from 'express'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
+import { DB_StyleObjectType } from '../../constants/DB_TYPES';
 
 export const API_CreateStyle_FromObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const form = new formidable.IncomingForm()
     return form.parse(req, async (err: any, f: any, files: any) => {
         const file = files.image
         const fields = { ...f }
-        console.log('Fields style object: ', fields)
-        console.log('Fields style object: ', JSON.parse(fields.styleObject))
-        const styleObject = JSON.parse(fields.styleObject)
+        const styleObject:DB_StyleObjectType = JSON.parse(fields.styleObject)
         const styleID = styleObject.styleID
         const styleName = styleObject.styleName
+        if(!styleObject.currencies){
+            styleObject.currencies = {
+                "SEK": 100
+            }
+        }
         const update = fields.update
         if (err || !styleID || !styleName) {
             return res.status(500).send(err)

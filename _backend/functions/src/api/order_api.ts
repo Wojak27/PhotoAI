@@ -24,7 +24,7 @@ import { DatabaseHandler } from '../misc/firebase_db';
  */
 export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     console.log("Got Order Push from Klarna: ")
-    console.log("Got Order Validation from Klarna: ", req.body)
+    // console.log("Got Order Validation from Klarna: ", req.body)
     const klarnaOrderID = req.query.klarna_order_id as string
     if (!klarnaOrderID) return res.status(500).send({})
 
@@ -213,7 +213,7 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
     // We will update the order in the database
     // And send an email to the customer
     // It contains all of the order details in the body
-    console.log("Gelato update", req.body)
+    // console.log("Gelato update", req.body)
     const gelatoUpdate: GelatoStatusUpdateType = req.body as GelatoStatusUpdateType
     // TODO: Make a function for each of the statuses
     if (gelatoUpdate.object !== "orderStatus") return res.status(200).send({ message: "Not an order status update" })
@@ -249,7 +249,7 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
             })
 
             if (captureOrderResponse.status !== 201) {
-                console.log("Error capturing order", captureOrderResponse.data)
+                // console.log("Error capturing order", captureOrderResponse.data)
                 // TODO: Send email to admin
             }
         } catch (e) {
@@ -267,7 +267,7 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
     await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderID, orderDoc)
 
 
-    console.log("Gelato update", req.query)
+    // console.log("Gelato update", req.query)
 
     return res.status(200).send({ message: "Order updated" })
 }
@@ -287,7 +287,7 @@ export const API_Order_Start = async (req: Request, res: Response): Promise<Resp
         if (typeof (projectImages) === "boolean") return res.status(500).send({
             error: "Project not found",
         });
-        console.log("Save gallery template", fields);
+        // console.log("Save gallery template", fields);
         return res.status(200).send({
             resurl: projectImages.pdfUrl,
             thumbURL: projectImages.thumbnailUrl
@@ -309,7 +309,7 @@ export const API_TestPDF_Creation = async (req: Request, res: Response): Promise
         const projectID = fields.projectID
         const pdfStyle = fields.pdfStyle
         const pdfURL = await renderPDFFromID(projectID, pdfStyle)
-        console.log("Save gallery template", fields);
+        // console.log("Save gallery template", fields);
         return res.status(200).send({
             resurl: pdfURL
         });

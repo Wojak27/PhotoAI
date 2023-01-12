@@ -242,7 +242,7 @@ export const API_UpdateItemAmount_In_CartObject = async (
   const cartRef: DocumentSnapshot = await getCartSnapshot(uid)
   if (!cartRef.exists) return res.status(500).send('Cart not found')
   let tmp: DB_CartItemsObjectType = cartRef.get('items')
-  console.log('tmp:', tmp)
+  // console.log('tmp:', tmp)
 
   var form = new formidable.IncomingForm()
   form.parse(req, async (_err: any, fields: any, _files: any) => {
@@ -289,7 +289,7 @@ export const RestGetKlarnaConfirmationIFrame = async (req: any, response: any) =
         'Content-Type': 'application/json;charset=UTF-8',
       },
     })
-    console.log('REs: ', res)
+    // console.log('REs: ', res)
     return response.status(200).send({
       iframe: res.data.html_snippet,
     })
@@ -363,7 +363,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
         'Content-Type': 'application/json;charset=UTF-8',
       },
     })
-    console.log('REs: ', res)
+    // console.log('REs: ', res)
     return response.status(200).send({
       iframe: res.data.html_snippet,
       order_id: res.data.order_id

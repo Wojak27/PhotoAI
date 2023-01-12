@@ -11,6 +11,13 @@ __pycache__/
 firebase_backend/*.log
 *.jpg
 *.jpeg
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.png
+*.svg
+*.pnm
 firebase_backend/my-local-*
 firebase_backend/firebase-export*
 

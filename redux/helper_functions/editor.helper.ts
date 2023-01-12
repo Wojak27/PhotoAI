@@ -28,6 +28,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_backend/functions/src/constants/DB_TYPES';
 import { BackgroundRemovalStyleType, CartReduxStateType, LocalizationReducerType } from '@backend_types';
+import { DB_StyleObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 
 export const onImageDragActivated = (
@@ -151,11 +152,11 @@ export const onDragElement = (
         }
         // set the element's new position:
         if (imageContainerRef) {
-            console.log("new position: ",  (imageContainerRef.current.offsetTop - pos2)/imageContainerRef.current.offsetHeight + '%', (imageContainerRef.current.offsetLeft - pos1 )/imageContainerRef.current.offsetWidth+ '%')
+            console.log("new position: ", (imageContainerRef.current.offsetTop - pos2) / imageContainerRef.current.offsetHeight + '%', (imageContainerRef.current.offsetLeft - pos1) / imageContainerRef.current.offsetWidth + '%')
             imageContainerRef.current.style.top =
-                (imageContainerRef.current.offsetTop - pos2)/imageContainerRef.current.offsetHeight *100 + '%'
+                (imageContainerRef.current.offsetTop - pos2) / imageContainerRef.current.offsetHeight * 100 + '%'
             imageContainerRef.current.style.left =
-                (imageContainerRef.current.offsetLeft - pos1 )/imageContainerRef.current.offsetWidth *100+ '%'
+                (imageContainerRef.current.offsetLeft - pos1) / imageContainerRef.current.offsetWidth * 100 + '%'
         }
     }
 
@@ -168,7 +169,7 @@ export const onDragElement = (
         document.ontouchmove = null
         evCache = new Array()
         updateImagePosition(
-            imageContainerRef.current.style.left ,
+            imageContainerRef.current.style.left,
             imageContainerRef.current.style.top
         )
         dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
@@ -202,7 +203,6 @@ export const onSet_Current_Local_EditorState = (
         require?: boolean
     }
 ) => {
-    recalculateProjectPrice()
     const getState: RootReducerType = store.getState()
     const dispatch = store.dispatch
     const editorState = getState.editor.editorState.ACTIVE_EDITOR_STATE
@@ -258,6 +258,7 @@ export const onSet_Current_Local_EditorState = (
     }
     console.log("updated state", temp)
     dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
+    recalculateProjectPrice()
 }
 
 
@@ -376,7 +377,7 @@ export const onImageDropped = (key: any, indexc: any, e?: any) => {
     }
 }
 
-export const getEditorBackgrounds = async() =>{
+export const getEditorBackgrounds = async () => {
     const q = query(
         collection(
             getDB(),
@@ -384,11 +385,11 @@ export const getEditorBackgrounds = async() =>{
         )
     )
     const querySnapshot = await getDocs(q)
-    const backgroundImages:{bgUrl:string}[] = []
+    const backgroundImages: { bgUrl: string }[] = []
     querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
         const data: DB_Background_Type = doc.data() as DB_Background_Type
-        backgroundImages.push({bgUrl: data.fileLink})
+        backgroundImages.push({ bgUrl: data.fileLink })
     })
     return backgroundImages
 }
@@ -464,7 +465,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean):Promise<boolean> => {
+export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean): Promise<boolean> => {
 
     // Just get the image and the editor stat
     // setIsCanvasLoading(true)
@@ -472,10 +473,10 @@ export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: b
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         // Needs to await because the projectID is created there
-        try{
+        try {
             await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
             return true
-        }catch(e:any){
+        } catch (e: any) {
             console.log("Error while uploading image")
             return false
         }

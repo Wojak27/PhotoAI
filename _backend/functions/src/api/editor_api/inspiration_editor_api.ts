@@ -103,7 +103,6 @@ export const API_ADMIN_Upload_SVG_Background = async (
   req: Request,
   res: Response
 ): Promise<any> => {
-  console.log('Upload image')
   const form = new formidable.IncomingForm()
   return form.parse(req, async (err: any, fields: any, files: any) => {
     if (err) {
@@ -126,7 +125,6 @@ export const API_ADMIN_Upload_SVG_Background = async (
       destination: destination + full_filename,
       public: true,
     }
-    console.log('Uploading file to bucket')
     const outputPath = file.path
     //upload image
     try {
@@ -155,7 +153,6 @@ export const API_ADMIN_Upload_ImageFile = async (
   req: Request,
   res: Response
 ): Promise<any> => {
-  console.log('Upload image')
   const form = new formidable.IncomingForm()
   return form.parse(req, async (err: any, fields: any, files: any) => {
     if (err) {
@@ -191,7 +188,6 @@ export const API_ADMIN_Upload_ImageFile = async (
         destination: destination + full_filename,
         public: true,
       }
-      console.log('Uploading file to bucket')
       const outputPath = file.path
       //upload image
       try {
@@ -344,16 +340,12 @@ export const API_Editor_GetInspirationThumbnail_FromID = async (
   aspectRatio = inspirationProject.imagePos.options.rotate
     ? 1 / aspectRatio
     : aspectRatio
-  console.log('Get query params', req.query, aspectRatio)
-  console.log('Get inspiration thumbnail', projectID)
   const isAdminInspiration = req.isUser ? false : true
-  console.log('Query details, ', req.query)
   const response = await renderThumbnailFromID(
     projectID,
     isAdminInspiration,
     aspectRatio
   )
-  console.log('Get inspiration thumbnail response', response)
   const inspirationSettings: DB_ProjectStateType | null =
     await getProjectFromID({ projectID: projectID, isUserProject: false })
 
@@ -405,7 +397,6 @@ export const API_DeleteInspiration_FromID = async (
   res: Response
 ): Promise<Response<any | ErrorType>> => {
   const projectID = req.params.projectID
-  console.log('Params:', req.params)
   console.log('Delete project')
 
   return DELETE_FUNCTION_ProjectFromID({ projectID: projectID})
@@ -423,8 +414,6 @@ export const API_CreateStyle_FromObject = async (
   return form.parse(req, async (err: any, f: any, files: any) => {
     const imageFile = files.image
     const fields = { ...f }
-    console.log('Fields style object: ', fields)
-    console.log('Fields style object: ', JSON.parse(fields.styleObject))
     const styleObject = JSON.parse(fields.styleObject)
     const styleID = styleObject.styleID
     const styleName = styleObject.styleName

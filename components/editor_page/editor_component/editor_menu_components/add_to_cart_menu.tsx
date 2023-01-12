@@ -19,6 +19,7 @@ import { Spinner } from 'react-bootstrap';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
+import useIsEditorDesktop from '@hooks/useIsEditorDesktop';
 
 const { Option } = Select
 
@@ -32,6 +33,8 @@ const fileTypes = ["JPG", "PNG", "GIF"];
 
 const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const editorState = useAppSelector(state => state.editor.editorState)
+  const isDesktop = useIsEditorDesktop(editorState)
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
 
@@ -223,14 +226,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     </span>}
               </div>
             </button>
-            <div className='w-full 
-       h-full min-h-500px box-border 
-        border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
+            <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
               style={{
                 backgroundColor: "rgba(255,255,255,0.2)",
                 borderColor: "white",
                 justifyContent: "flex-start",
-                flex: "8"
+                flex: "8",
+                minHeight: isDesktop ? "auto" : "300px",
               }}
             >
               {

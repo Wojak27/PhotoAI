@@ -13,7 +13,7 @@ export async function runMigrations(context: EventContext) {
 
 }
 
-async function deleteOldRelationFormat() {
+export async function deleteOldRelationFormat() {
     // Get all the documents in the collection
     // For each document, get the data
     // For each data entry, create a new document with the new format

@@ -250,7 +250,6 @@ export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjec
 }
 
 export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEditorSettings: string): Promise<any> => {
-  console.log("Deleting items: ", doc);
   for (let editorSettingsID in doc.get("items")) {
     console.log("Deleting editorSettingsID: ", editorSettingsID);
     DELETE_FUNCTION_ProjectFromID({ projectID: editorSettingsID });
@@ -352,7 +351,6 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
           }
         )
         if (!firebaseState) continue;
-        console.log('projectState', firebaseState)
 
         const size: DB_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
         let price = (size && size.options[size.selected]?.price) || 0
