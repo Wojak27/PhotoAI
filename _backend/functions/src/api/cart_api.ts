@@ -47,7 +47,6 @@ export const API_Cart_AddItemToCart = async (req: Request, res: Response<CartRed
   // TODO: write this function
   const cartID: string = req.params.cartID || ""
   const db = admin.firestore()
-  console.log('add_to_cart: ', cartID)
   const cartRef = await db.collection(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS).doc(cartID).get()
   if (!cartRef.exists) {
     // Create a new cart and add items if the cart does not exist

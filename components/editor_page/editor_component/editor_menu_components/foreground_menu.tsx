@@ -68,7 +68,6 @@ const ForegroundMenu: FC<{}> = () => {
   )
 
   const handleShowColorPicker = (picker_id: string) => {
-    console.log('handle show picker : ', picker_id)
     dispatch({
       type: ACTIONS_EDITOR.SET_DISPLAY_COLOR_PICKER,
       payload: picker_id,

@@ -80,14 +80,12 @@ export default function EditorPage({
     ? useDocument(doc(getDB(), FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + CURRENT_CANVAS_STATE.projectID))
     : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
   useEffect(() => {
-    console.log("snap: ", snapshot?.data(), " loading: ", loading, " error: ", error)
     if (!snapshot) return
     if (snapshot && !(snapshot?.data())) return
     const data: DB_ProjectStateType = snapshot.data() as any
     if (!data.inspirationID) {
       return
     }
-    console.log("Updating snapshot: ", data)
     dispatch({
       type: ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES,
       payload: data
@@ -100,19 +98,14 @@ export default function EditorPage({
       projectOrInspirationID: projectOrInspirationID,
       session: session
     })
-    console.log("Editor init action:", action)
-    //TODO: Fix the actions for the new editor
     switch (action) {
       case "bg_inspiration_change":
         {
-          console.log("bg_inspiration_change")
           // if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
-          //   console.log("No local firebase state")
           //   dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
           //   initEditor({ downloadOriginalImage: false })
           //   return
           // }
-          // console.log("dispatch(onHandleInspirationChange(firebaseLocalState, firebaseInitialState))")
           // dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
           initEditor({ downloadOriginalImage: false })
           // onHandle_Merge_EditorStates(activeEditorState, backgroundEditorTemplate)
@@ -120,13 +113,11 @@ export default function EditorPage({
         }
       case "bg_load":
         {
-          console.log("bg_load")
           initEditor({ downloadOriginalImage: false })
           return
         }
       case "inspiration_init_new":
         {
-          console.log("inspiration_init_new")
           if (router.asPath.includes("inspiration_creator?projectID")) return // redirect for the updated url with the projectID
           initEditor({ downloadOriginalImage: false })
           dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
@@ -134,13 +125,11 @@ export default function EditorPage({
         }
       case "inspiration_load":
         {
-          console.log("inspiration_load")
           dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
           initEditor({ downloadOriginalImage: true })
           return
         }
       default:
-        console.log("Do nothing: ", action)
         return
     }
 
@@ -167,22 +156,6 @@ export default function EditorPage({
   }, [editorState?.canvasState?.isMovingActive])
 
   useEffect(() => {
-    console.log(
-      'firebaseForeground: ',
-      firebaseForeground,
-      ' firebaseBackground: ',
-      firebaseBackground
-    )
-    console.log(
-      'SetLoadingFalse: ',
-      (firebaseForeground?.selected === 'color' ||
-        (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
-          firebaseForeground?.options[firebaseForeground?.selected]?.value?.length || 0 >
-          0)) &&
-      (!firebaseBackground?.options.deeplab.active ||
-        firebaseBackground.options.deeplab.value)
-    )
-
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&

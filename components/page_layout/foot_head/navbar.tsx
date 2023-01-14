@@ -95,7 +95,6 @@ export default function Navbar() {
   const localizationReduxState = useAppSelector(state => state.localization)
 
   function getTextForCurrency(curr: Currency, hideLogo?: boolean): ReactNode {
-    console.log("Currency;", curr)
     switch (curr) {
       case "SEK":
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
@@ -297,7 +296,6 @@ export default function Navbar() {
           <Form.Item label="Currency">
             <Select
               onChange={(value: any) => {
-                console.log("cahnged:", value)
                 ReduxSlice_Localization.setCurrency(value)
               }}
               value={localizationReduxState.currency}
@@ -313,7 +311,6 @@ export default function Navbar() {
           <Form.Item label="Language">
             <Select
               onChange={(value: any) => {
-                console.log("cahnged:", value)
                 router.push(router.asPath, router.asPath, { locale: value })
                 ReduxSlice_Localization.setLanguage(value)
               }}

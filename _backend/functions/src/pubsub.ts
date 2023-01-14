@@ -51,9 +51,6 @@ const cleanupCarts = async (context: EventContext) => {
 const cleanUpEditorSettings = async (context: EventContext) => {
   // Create a query against the collection
   console.log("Cleaning up editor settings", context.params.id)
-  // Delete all user projects that are older than a week
-  console.log("Cleaning up editor settings", context.params.id)
-
   // TODO: Send a reminder notification to the user that the project will be deleted in 48 hours
 
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(

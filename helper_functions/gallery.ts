@@ -13,7 +13,6 @@ export const getGalleryPageData = async (collectionPath: string) => {
         return [doc.id, doc.data()]
     }) as any
     let galleryComponentData: { [key: string]: Gallery_SubsectionComponent } = {}
-    console.log("Gallery data:", data)
     for (let a = 0; a < data.length; a++) {
         const subGalleryData: DB_Gallery_Subsection = data[a][1]
         let newSubgalleryObject: Gallery_SubsectionComponent = { ...subGalleryData, inspirations: [] }
@@ -23,10 +22,8 @@ export const getGalleryPageData = async (collectionPath: string) => {
                 newSubgalleryObject.inspirations.push(inspirationID)
                 continue
             }
-            console.log("Get inspiration: ", inspirationID)
             const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspirationID)
             const inspiration: DB_ProjectStateType = (await getDoc(q)).data() as any
-            console.log("Inspiration data:", inspiration)
             newSubgalleryObject.inspirations.push(inspiration)
         }
         galleryComponentData[data[a][0]] = newSubgalleryObject

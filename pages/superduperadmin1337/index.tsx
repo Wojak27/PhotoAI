@@ -23,7 +23,6 @@ function Index(): JSX.Element {
   const getFToken = useFirebaseToken()
   const getHelloWorld = async () => {
     const headers: any = await getFToken()
-    console.log('token:', headers)
     axios.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, headers)
   }
 

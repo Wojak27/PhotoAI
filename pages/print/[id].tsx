@@ -28,7 +28,6 @@ const PrintPage: NextPage<{ editorSettings: any }> = ({ editorSettings }) => {
 }
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  console.log("Context query:", context.query)
   const { id } = context.query
   let params = context.query
   createFirebaseApp()

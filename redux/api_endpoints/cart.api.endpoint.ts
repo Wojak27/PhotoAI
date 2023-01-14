@@ -85,7 +85,6 @@ export const API_Cart_AddCurrentProjectToCart = async (
             post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData, { timeout: 0 })
         requestData = response.data as CartReduxStateType
     } catch (error: any) {
-        console.log("Error:", error)
         toaster.error("Could not add project to cart")
         return
     }
@@ -112,7 +111,6 @@ export const API_Cart_AddItemToCart = async ({ product_id }: { product_id: strin
         setRedux_CartState(newCartState)
 
     } catch (e: any) {
-        console.log("Error", e)
         toaster.error("Couldn't add item")
     }
 }

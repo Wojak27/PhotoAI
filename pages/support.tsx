@@ -170,7 +170,6 @@ export default function Support() {
     setSupportIssue(id)
   }
   const handleSubmitEmail = (values: EmailContentType) => {
-    console.log('Success:', values)
   }
 
   const onFormFinished = (values: EmailContentType) => {

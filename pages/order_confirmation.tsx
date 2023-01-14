@@ -11,17 +11,14 @@ export const API_Cart_GetKlarnaConfirmationIFrame = async (orderID: string): Pro
         const klarnaIframeRequest = await axios_.get(BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME + `/${orderID}`)
         return klarnaIframeRequest.data.iframe
     } catch (e) {
-        console.log("Error occured while fetching Iframe")
         return false
     }
 
 }
 
 const OrderConfirmation: NextPage = (props) => {
-    console.log("props", props)
     const router = useRouter()
     useEffect(() => {
-        console.log("router", router)
         const url = new URL(window.location.href)
         const orderID = url.searchParams.get("klarna_order_id")
         if (!orderID) {

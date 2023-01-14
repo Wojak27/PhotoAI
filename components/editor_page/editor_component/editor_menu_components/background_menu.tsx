@@ -143,8 +143,8 @@ const BackgroundMenu: FC<{}> = () => {
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
-              <h6>Use Shuttershock</h6>
-              <span>Find a background you like with Shuttershock!</span>
+              <h6>Background image</h6>
+              <span>Find a background you like!</span>
             </div>
           </div>
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl pb-4'>

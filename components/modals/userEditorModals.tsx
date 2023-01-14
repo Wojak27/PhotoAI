@@ -222,7 +222,6 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   }
 
   const onSaveFail = (error: any) => {
-    console.log("Error setting a reminder:", error)
     toaster.error("Could not save project")
     setLoading(false)
     setTimeout(() => {
@@ -231,7 +230,6 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   }
   const onSubmitEmail: SubmitHandler<FormValues> = (data) => {
     setLoading(true)
-    console.log(data)
     const formData = new FormData()
     if (activeProjectID) {
       // Already a user project, just save

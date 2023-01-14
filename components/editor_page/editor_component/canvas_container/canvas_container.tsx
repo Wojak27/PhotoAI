@@ -30,14 +30,11 @@ const CanvasContainer: React.FC<ImageProps> = ({
     (state) => state.editor.editorState
   )
   const editorMode = useAppSelector((state) => state.editor.pageState.mode)
-  console.log('Print setttings: ', editorPrintSettings)
 
   // Prefer print settings when available
   const CURRENT_CANVAS_SETTINGS =
     editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
 
-  console.log('Active setttings: ', CURRENT_CANVAS_SETTINGS)
-  console.log('Editor setttings: ', editorState.ACTIVE_EDITOR_STATE)
   const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
 
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
@@ -65,7 +62,7 @@ const CanvasContainer: React.FC<ImageProps> = ({
         margin: `${borderSize !== -1 &&
           borderSize !== 12 &&
           borderSize !== 10 &&
-          canvasUnit * canvasMargin || "0"
+          Math.round(canvasUnit * canvasMargin) || "0"
           }px`,
       }}
     >

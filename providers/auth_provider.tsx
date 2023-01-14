@@ -143,12 +143,10 @@ const AuthProvider = ({ children }: { children: any }) => {
     path: string,
     options: any = {},
   ): Promise<any> => {
-    console.log("get Document ",path)
     createFirebaseApp()
     const db = getDB()
     const document = await getDoc(doc(db, path))
     if(!document.exists()){
-      console.log("Document: ",path, " does not exist")
     }
     return document.data()
   }
@@ -164,7 +162,6 @@ const AuthProvider = ({ children }: { children: any }) => {
         collection(getDB(), path)
       )
       const querySnapshot = await getDocs(q)
-      console.log("query snapshot", querySnapshot)
       let arr: any = []
       if (asObject) {
         arr = querySnapshot.docs.map((doc) => {
@@ -175,7 +172,6 @@ const AuthProvider = ({ children }: { children: any }) => {
         }
         )
         arr = Object.fromEntries(arr)
-        console.log("arr", arr)
         return resolve(arr)
       }
   

@@ -87,7 +87,6 @@ const AllBackgroundTable: React.FC<{ publicateToggleCallback: (backgroundName: s
     useEffect(() => {
         if (!snapshot) return
         setTableData([])
-        console.log("fdata: ", snapshot)
         snapshot.forEach((doc) => {
             const data: DB_Background_Type = doc as any
             setTableData((p: any) => [

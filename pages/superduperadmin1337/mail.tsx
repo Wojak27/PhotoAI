@@ -221,7 +221,6 @@ function Mail() {
                 newEmailModal.onHideModal()
                 getMessages()
             }).catch((error: any) => {
-                console.log("Error sending email:", error)
             })
         })
         return promise

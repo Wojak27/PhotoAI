@@ -116,7 +116,6 @@ export const EditorTextInput: FC<{
                                 {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || 10}
 
                                     onSelect={(e: any) => {
-                                        console.log("select font: ", e)
                                         onSet_Current_Local_EditorState(menuID, {
                                             option1: textsMenuItemKey,
                                             data: e,

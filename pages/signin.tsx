@@ -39,7 +39,6 @@ const Signin: FC = () => {
   }
 
   const errorGoogle = (response: any) => {
-    console.log(response)
   }
 
   return (

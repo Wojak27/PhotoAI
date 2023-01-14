@@ -32,7 +32,6 @@ export const API_Editor_SaveCurrentEditorState_To_Database = async (
   const formData = new FormData()
   formData.append('editorSettings', JSON.stringify(state))
   if (isFinal === true) {
-    console.log('Make final inspiration')
     formData.append('isFinalInspiration', 'true')
   }
   const url =
@@ -44,7 +43,6 @@ export const API_Editor_SaveCurrentEditorState_To_Database = async (
   axios_
     .post(url, formData, headers)
     .then((res: any) => {
-      console.log('saveUserStateToFirebase', res)
       return res
     })
     .catch((err: any) => {
@@ -92,7 +90,6 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   currentEditorState: DB_ProjectStateType,
   isInspiration?: boolean
 ): Promise<DB_ProjectStateType | void> => {
-  console.log('saveImageToFirebaseStorage', file)
   const formData = new FormData()
   formData.append('image', file, file.name)
   formData.append('mode', isInspiration ? 'inspiration' : 'bg')
@@ -164,7 +161,6 @@ export const API_Editor_GetUserProjectFromID = async (projectID: string): Promis
     const projectSettings = response.data as DB_ProjectStateType
     return projectSettings
   } catch (e) {
-    console.log("Could not get project from id:", e)
     return null
   }
 }
@@ -178,7 +174,6 @@ export const API_Editor_GetInspirationProjectFromID = async (projectID: string):
     }
     return null
   } catch (e) {
-    console.log("Could not get project from id:", e)
     return null
   }
 }

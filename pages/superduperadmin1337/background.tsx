@@ -10,7 +10,6 @@ function BackgroundPage() {
   const [currentValue, setCurrentValue] = useState(null)
 
   function handleChange(evt: BaseSyntheticEvent) {
-    console.log(evt.target.files[0].name)
     setCurrentValue(evt.target.files[0]);
   }
 

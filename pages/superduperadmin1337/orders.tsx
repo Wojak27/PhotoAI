@@ -136,16 +136,12 @@ function Orders() {
     const [gelatoLogs, loadingGelato, errorGelato] = useCollectionData(query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO)))
 
     useEffect(() => {
-        console.log("gelatoLogs: ", gelatoLogs)
     }, [gelatoLogs])
-
-    console.log("orders: ", orders)
 
     const [tableData, setTableData] = useState<DataType[]>([])
     useEffect(() => {
         if (!orders) return
         setTableData([])
-        console.log("fdata: ", orders)
         orders.forEach((doc) => {
             const data: DB_Order_Type = doc.data() as any
             setTableData((p: any) => [

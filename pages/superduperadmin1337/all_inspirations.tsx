@@ -68,7 +68,6 @@ function AllInspirationsPage() {
   }
 
   const onHandleTableSelectionChange = (value: string) => {
-    console.log(`selected ${value}`);
   };
 
   return (

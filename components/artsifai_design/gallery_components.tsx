@@ -229,14 +229,12 @@ export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onCl
 
     const handleChangeTop = async (event: any) => {
       const fileUploaded = event.target.files[0];
-      console.log("file uploaded")
       const imgUrl = await API_ADMIN_Upload_ImageFile(fileUploaded)
       updateImagesCallback(imgUrl, false);
     };
 
     const handleChangeBottom = async (event: any) => {
       const fileUploaded = event.target.files[0];
-      console.log("file uploaded")
       const imgUrl = await API_ADMIN_Upload_ImageFile(fileUploaded);
       updateImagesCallback(imgUrl, true)
     };

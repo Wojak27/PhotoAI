@@ -15,7 +15,6 @@ export type AxiosType = {
 
 const axios_: AxiosType = {
     get: async (url: string, _headers?: any) => {
-        console.log("get", url, _headers);
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
             if (headers) {
@@ -37,7 +36,6 @@ const axios_: AxiosType = {
                 catch (error: any) {
                     const errorCode = error.code;
                     const errorMessage = error.message;
-                    console.log(`Error: ${errorCode} - ${errorMessage}`);
                     // auth.signOut()
                     resolve(error);
                     toaster.error(`Request failed: ${errorCode}`);
@@ -48,11 +46,9 @@ const axios_: AxiosType = {
         return promise;
     },
     post: async (url: string, data: any, _headers?: any) => {
-        console.log("post", url, data, _headers);
         const promise = new Promise(async (resolve: any, reject: any) => {
             const headers = await getFirebaseToken();
             if (headers) {
-                console.log("has headers");
                 const h = { headers: { ...headers.headers, timeout: 300, ..._headers } };
                 resolve(ax.post(url, data, h));
             }
@@ -70,7 +66,6 @@ const axios_: AxiosType = {
                 catch (error: any) {
                     const errorCode = error.code;
                     const errorMessage = error.message;
-                    console.log(`Error: ${errorCode} - ${errorMessage}`);
                     // auth.signOut()
                     resolve(error);
                 }
@@ -99,7 +94,6 @@ const axios_: AxiosType = {
                 } catch (error: any) {
                     const errorCode = error.code;
                     const errorMessage = error.message;
-                    console.log(`Error: ${errorCode} - ${errorMessage}`);
                     // auth.signOut()
                     resolve(error);
                 }

@@ -45,7 +45,6 @@ export default function PublicInspirationsPage_ADMIN() {
       <Tabs
         defaultActiveKey="1"
         onChange={() => {
-          console.log('on tab change')
         }}
       >
         <TabPane tab="Draft" key="1">

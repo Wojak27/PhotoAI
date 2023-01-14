@@ -50,11 +50,9 @@ export async function getServerSideProps(
   createFirebaseApp()
 
   let docRef: any = null
-  console.log('Contextr query: ' + context.query)
   if (projectId) {
     // TODO: Fix this for inspirations
     // project exists, get it from firestore
-    console.log('Project id: ' + projectId)
     docRef = doc(
       getDB(),
       FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
@@ -76,7 +74,6 @@ export async function getServerSideProps(
     }
   } else {
     if (!(id as string).includes(EDITOR_MODES.INSPIRATION_CREATOR)) {
-      console.log("Mode not found for id: ", id)
       return {
         notFound: true,
       }
@@ -108,7 +105,6 @@ export async function getServerSideProps(
   styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
-    console.log("No styles ref found, return 404")
     return {
       notFound: true,
     }
@@ -118,7 +114,6 @@ export async function getServerSideProps(
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data: DB_StyleObjectType = style.data() as DB_StyleObjectType
-    console.log('Current doc: ', data)
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = {
         ...data,

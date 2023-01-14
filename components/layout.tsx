@@ -39,7 +39,6 @@ export type SliderProps = {
 }
 
 export function Slider({ min, max, step, defaultValue, onChange, title, value }: SliderProps) {
-    console.log("title: ", title, " default: ", defaultValue, " value: ", value, typeof defaultValue === "number" && defaultValue !== value)
     return (
         <div className='flex flex-col w-full'>
             <div className='flex w-full justify-start items-center gap-2'>

@@ -194,8 +194,6 @@ const AdaptivePropertiesComponent: React.FC<{
     return <FinalInspirationProperties onCloneClicked={() => onCloneClicked()} inspirationSettings={editorState.ACTIVE_EDITOR_STATE} />
   }
 
-  console.log(canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth)
-
   return (
     <div
       className={`${isDesktop ? styles.propertiesContainer : styles.mobilePropertiesContainer} ${show && styles.active}`}
@@ -451,13 +449,11 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
       payload: true
     })
-    console.log("saving activeEditorState", activeEditorState)
     if (activeEditorState.projectID && router.asPath.includes("_bg") && !router.query.duplicate) {
       try {
         await API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, false)
         await API_Cart_GetCartItems()
       } catch (e) {
-        console.log(e)
         return toaster.error("Could not save changes")
       }
       dispatch({
@@ -513,12 +509,10 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   const [textValue, setTextValue] = useState<string>(activeEditorState?.inspirationName || "")
   const onInspirationNameChange = (e: any) => {
-    console.log("Set ")
     setTextValue(e.target.value)
     clearTimeout(timeoutHandle);
 
     timeoutHandle = window.setTimeout(() => {
-      console.log("Timooiuadsgndsoi")
       dispatch({ type: ACTIONS_EDITOR.UPDATE_INSPIRATION_NAME, payload: textValue })
     }, 2000)
 
@@ -562,7 +556,6 @@ const ListFooter: React.FC<{}> = ({ }) => {
           <CreateInspirationButton
             seePreview={() => {
               const isFinal = !Router.asPath.includes("inspiration_creator")
-              console.log("includes inspiration creator: ", Router.asPath.includes("inspiration_creator"), "is Final: ", isFinal)
               if (!activeEditorState) return
               API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, isFinal).then(() => {
                 propertiesCallbacks.seeInspirationPreview!();

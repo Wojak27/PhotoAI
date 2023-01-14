@@ -558,7 +558,6 @@ function style_list() {
   }
   const onEditStyle = (id: string, name: string) => {
     styleList?.forEach((item: DB_StyleObjectType) => {
-      console.log('item: ', item, ' id: ', id)
       if (item.styleID === id) {
         setEditingStyleObject(item)
         return
@@ -885,7 +884,6 @@ function style_list() {
                   : 'not_set'
               }
               onChange={(e: any) => {
-                console.log('Price changed', e.target.value)
                 setEditingStyleObject((p: any) => {
                   p.currencies[p.selectedCurrency || 'SEK'] = parseInt(e.target.value)
                   return { ...p }

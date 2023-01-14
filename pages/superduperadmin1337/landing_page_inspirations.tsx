@@ -190,7 +190,6 @@ function LandingPageInspirations() {
           )
         } catch (e) {
           toaster.error("Could not save draft")
-          console.log("Error", e)
         }
         try {
           await axios.post(
@@ -201,7 +200,6 @@ function LandingPageInspirations() {
           toaster.success("Landing page inspirations are public")
         } catch (e) {
           toaster.error("Could not save the landing page inspirations")
-          console.log("Error: ", e)
         }
       } else {
         toaster.success("Saved draft")

@@ -43,7 +43,6 @@ const TextMenu: FC<{}> = () => {
   const currentBackgroundColor = CURRENT_CANVAS_STATE?.texts?.options?.background?.color
 
   const handlePickTextBackgroundColor = (color: any) => {
-    console.log("On change", color)
     if (!CURRENT_CANVAS_STATE) return
     CURRENT_CANVAS_STATE.texts.options.background = {
       color: color.hex
