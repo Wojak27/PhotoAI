@@ -27,20 +27,33 @@ const GDPRProvider = ({ children }: { children: any }) => {
   const router = useRouter()
 
   useEffect(() => {
-    if (!(hasAccepted === false)) return
+    console.log("hasAccepted", hasAccepted)
+    if ((hasAccepted === true)) return
     if (router.pathname.includes("print")) return
     setTimeout(() => {
       setShowModal(true)
-    }, 3000)
+    }, 1000)
 
   }, [hasAccepted])
+
+  function isPageExcluded() {
+    const excludedPages = [
+      "/gdpr_policy",
+      "/print",
+    ]
+    for (let i = 0; i < excludedPages.length; i++) {
+      if (router.pathname.includes(excludedPages[i])) {
+        return true
+      }
+    }
+    return false
+  }
 
   return (
     <>
       {children}
       {
-        !(hasAccepted === false) &&
-        <GDPRComponent onDeny={onDeny} onAccept={onAccept} show={showModal} />
+        <GDPRComponent onDeny={onDeny} onAccept={onAccept} show={isPageExcluded() ? false : showModal} />
       }
     </>
   )

@@ -335,9 +335,9 @@ $gdpr-container-height-mobile: 250px;
 
 @media screen and (max-width:768px) {
 
-  .gdprContainer:hover {
-    height: 80vh !important;
-  }
+  // .gdprContainer:hover {
+  //   height: 80vh !important;
+  // }
 
 }
 
@@ -411,9 +411,9 @@ $gdpr-container-height-mobile: 250px;
       justify-content: center;
     }
 
-    .gdprContainer:hover {
-      height: 100vh;
-    }
+    // .gdprContainer:hover {
+    //   height: 100vh;
+    // }
 
   }
 
@@ -421,9 +421,9 @@ $gdpr-container-height-mobile: 250px;
     bottom: $gdpr-bottom-open;
   }
 
-  &:hover {
-    height: $gdpr-height-open-expanded;
-  }
+  // &:hover {
+  //   height: $gdpr-height-open-expanded;
+  // }
 
   .gdprTextContainer {
     transition: height 0.5s linear;

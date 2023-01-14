@@ -48,12 +48,12 @@ export default function gdprReducer(
     case ACTIONS_GDPR.SET_ACCEPT:
       return {
         ...state,
-        accept: true
+        accepted: true
       }
     case ACTIONS_GDPR.SET_DENY:
       return {
         ...state,
-        accept: false
+        accepted: false
 
       }
     case ACTIONS_GDPR.QUESTION_CHANGED:
