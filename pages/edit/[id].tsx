@@ -54,7 +54,7 @@ const Editor: NextPage<EditorProps> = (props) => {
     <div>
       <EditorPage {...props} />
       {
-        props.scrollGalleryInspirations.length > 0 &&
+        props.scrollGalleryInspirations!.length > 0 &&
         <MaxWidth1500px styleContainer={{ marginTop: "5em", marginBottom: "5em", textAlign: "center" }}>
           <h3>
             <FormattedMessage
@@ -62,7 +62,7 @@ const Editor: NextPage<EditorProps> = (props) => {
               description="Mini gallery in editor title"
             />
           </h3>
-          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
+          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations!} />
         </MaxWidth1500px>
       }
       <AddToCartModal

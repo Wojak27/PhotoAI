@@ -103,7 +103,6 @@ export const onDragElement = (
                 break
             }
         }
-        console.log("ev cache: ", evCache)
         // If two pointers are down, check for pinch gestures
         if (evCache.length == 2) {
             const firebaseState: DB_ProjectStateType | null = getState.editor.editorState.ACTIVE_EDITOR_STATE
@@ -116,12 +115,9 @@ export const onDragElement = (
             const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
             const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
             let curDiff = (cOld - cNew) / (cNew + cOld)
-            console.log("curr Diff", curDiff)
             let newScale =
                 (curDiff) * (firebaseState && firebaseState?.imagePos?.options?.scale?.value || 1) +
                 (firebaseState && firebaseState.imagePos?.options?.scale?.value || 1)
-            console.log("new scale:", newScale)
-            console.log("Firebase state: ", firebaseState, !!firebaseState?.imagePos?.options?.scale?.value)
             if (
                 firebaseState && (firebaseState.imagePos.options.scale.min <= newScale) &&
                 (newScale <= firebaseState.imagePos.options.scale.max)
@@ -155,7 +151,6 @@ export const onDragElement = (
         }
         // set the element's new position:
         if (imageContainerRef) {
-            console.log("new position: ", (imageContainerRef.current.offsetTop - pos2) / imageContainerRef.current.offsetHeight + '%', (imageContainerRef.current.offsetLeft - pos1) / imageContainerRef.current.offsetWidth + '%')
             imageContainerRef.current.style.top =
                 (imageContainerRef.current.offsetTop - pos2) / imageContainerRef.current.offsetHeight * 100 + '%'
             imageContainerRef.current.style.left =
@@ -233,7 +228,7 @@ export const onSet_Current_Local_EditorState = (
         }
     } else if (props.option1 && props.value) {
         if (typeof props.value === 'string') {
-            if (typeof temp[key1].options[props.option1] === 'string') {
+            if (typeof temp[key1]?.options[props.option1] === 'string') {
                 temp[key1].options[props.option1] = {}
                 temp[key1].options[props.option1][props.value] = props.data
             } else {
@@ -259,13 +254,12 @@ export const onSet_Current_Local_EditorState = (
     } else {
         temp[key1] = props.data
     }
-    console.log("updated state", temp)
     dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
     recalculateProjectPrice()
 }
 
 
-export const onImageResize = (value: number | boolean, save?: boolean) => {
+export const onImageResize = (value: number | boolean) => {
     return onSet_Current_Local_EditorState('imagePos', {
         option1: 'scale',
         data: value,
@@ -273,9 +267,33 @@ export const onImageResize = (value: number | boolean, save?: boolean) => {
     })
 }
 
+export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectRatio: number) => {
+    console.log("onResetScaleAspectRatio", imgAspectRatio, containerAspectRatio)
+    if (imgAspectRatio > containerAspectRatio) {
+        onImageResize(imgAspectRatio / containerAspectRatio)
+    } else {
+        onImageResize(containerAspectRatio / imgAspectRatio)
+    }
+    return
+}
+export const onResetScaleRef = (imageContainerRef: any) => {
+    console.log("onResetScale", imageContainerRef)
+    if (imageContainerRef.current.firstChild?.firstChild?.naturalWidth && imageContainerRef.current.firstChild?.firstChild?.naturalHeight) {
+        const imgAspectRatio = imageContainerRef.current.firstChild?.firstChild?.naturalWidth / imageContainerRef.current.firstChild?.firstChild?.naturalHeight
+        const containerAspectRatio = imageContainerRef.current.offsetWidth / imageContainerRef.current.offsetHeight
+        if (imgAspectRatio > containerAspectRatio) {
+            onImageResize(imgAspectRatio / containerAspectRatio)
+        } else {
+            onImageResize(containerAspectRatio / imgAspectRatio)
+        }
+        return
+    }
+    console.log("onResetScale to 1")
+    onImageResize(1)
+}
 export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
     onImageDragActivated(canvasRef, imageContainerRef, true)
-    onImageResize(1, true)
+    onResetScaleRef(imageContainerRef)
 }
 
 export const onCanvasRotate = () => {
@@ -310,7 +328,6 @@ export const onReturnEditorInitAction = ({
     projectOrInspirationID?: string | boolean
     session?: User | null
 }): EditorInitAction => {
-    console.log('Get editor init action: ', mode, projectOrInspirationID, session)
     if (!projectOrInspirationID) {
         if (mode !== 'inspiration_creator')
             return {
@@ -371,7 +388,6 @@ export const onGetOriginalImageFromURL = async (url: string) => {
 }
 
 export const onImageDropped = (key: any, indexc: any, e?: any) => {
-    console.log('ondrop change', key, indexc)
     const editorState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (e && editorState) {
         const file = e
@@ -402,7 +418,6 @@ export const initEditorSettings = (
     firebaseState: DB_ProjectStateType,
     inpirationFirebaseState: DB_ProjectStateType,
 ) => {
-    console.log('Init editor settings')
     const dispatch = store.dispatch
     dispatch({
         type: ACTIONS_EDITOR.INIT_EDITOR,
@@ -472,7 +487,6 @@ export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: b
 
     // Just get the image and the editor stat
     // setIsCanvasLoading(true)
-    console.log('Handle image drop, ACTIONS_EDITOR.SET_IMAGE_DROPED')
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         // Needs to await because the projectID is created there
@@ -480,7 +494,6 @@ export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: b
             await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
             return true
         } catch (e: any) {
-            console.log("Error while uploading image")
             return false
         }
     }
@@ -542,16 +555,12 @@ export const recalculateProjectPrice = () => {
         firebaseState.style?.options[firebaseState.style.selected]
     const bgrmStyle: BackgroundRemovalStyleType =
         firebaseState.background?.options.deeplab!
-    console.log('price: ', price)
     if (selectedStyle?.currencies) {
         price += selectedStyle.currencies[localization.currency]
-        console.log('price: ', price)
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
         price += bgrmStyle.currencies![localization.currency]
-        console.log('price: ', price)
     }
-    console.log('Updated price: ', price)
     if (price === 0) return
     dispatch({
         type: ACTIONS_EDITOR.UPDATE_PRICE,

@@ -109,7 +109,7 @@ export type EditorProps = {
   backgroundEditorTemplate: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
-  scrollGalleryInspirations:GalleryItemType[]
+  scrollGalleryInspirations?:GalleryItemType[]
   translations?: any
 }
 

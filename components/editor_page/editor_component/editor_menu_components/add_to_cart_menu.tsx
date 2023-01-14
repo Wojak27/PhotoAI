@@ -11,7 +11,7 @@ import {
 } from './editor_menu_generator'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
-import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
@@ -20,6 +20,8 @@ import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop';
+import { useRefs } from '@providers/ref_provider';
+import { onImageResize } from '../../../../redux/helper_functions/editor.helper';
 
 const { Option } = Select
 
@@ -29,7 +31,11 @@ export type FrameTypesType = {
 }
 
 
-const fileTypes = ["JPG", "PNG", "GIF"];
+const fileTypes = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/jpg': ['.jpg', '.jpeg'],
+}
 
 const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
@@ -39,6 +45,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const session = useAuth()
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
+  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
   const inputChange = async (file: any) => {
     // What happens when user uploads an image
@@ -52,6 +59,15 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: false
       })
+      const imageConatiner = new Image()
+      imageConatiner.src = URL.createObjectURL(file)
+      imageConatiner.onload = () => {
+        console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
+        console.log("Image loaded", (imageContainerRef as any).current.clientHeight)
+        const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
+        const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
+        onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
+      }
     }
   }
 
@@ -69,16 +85,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
   }
 
-  const onInputChange = (e: any) => {
-    console.log("On input change: ", e)
-    e.stopPropagation()
-    e.preventDefault()
-    // What happens if user inputs an image through the input
-    // Goes to inputChange
-    // inputChange(URL.createObjectURL(e.target.files[0]));
-    inputChange(e.target.files[0])
-  }
-
   const [dragEnter, setDragEnter] = useState<boolean>(false)
 
   const onDragEnter = () => setDragEnter(true)
@@ -89,7 +95,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const onDrop = useCallback(acceptedFiles => {
     // Do something with the files
-    console.log("On drop triggered: ", acceptedFiles)
     dispatch({
       type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
       payload: true
@@ -118,7 +123,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
   }
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop })
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
 
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
@@ -165,7 +170,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           </Select>
         </div>
         {!router.asPath.includes("_bg") &&
-          <div className='w-full h-full scrolling-auto rounded-xl overflow-hidden' style={{ flex: "8" }} >
+          <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
             <button
               {...getRootProps({
                 onClick: (event: any) => console.log(event),

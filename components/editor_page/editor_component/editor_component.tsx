@@ -230,7 +230,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     onImageDragActivated(
       canvasRef,
       imageContainerRef,
-      true
     )
     return
   }, [])
@@ -361,7 +360,6 @@ const EditorComponent: React.FC<EditorProps> = ({
             <button
               className="btn btn-danger"
               onClick={() => {
-                console.log("On delete project")
                 onStartNewInspirationProject()
                 setShowDeleteModal(false)
               }}

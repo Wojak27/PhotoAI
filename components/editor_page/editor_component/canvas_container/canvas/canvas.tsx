@@ -12,7 +12,6 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 // Styles
 import cssText from '@styles/TheBird.module.scss'
 import { useRefs } from '@providers/ref_provider'
-import { onCanvasRotate, onImageResize } from '@redux/helper_functions/editor.helper';
 import { useAppSelector } from '@redux/store';
 import { AVAILABLE_FONTS } from '@constants/projectConstants';
 import { FormattedMessage } from 'react-intl';
@@ -31,7 +30,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     state => state.editor.editorPrintSettings
   )
 
-  const { canvasRef, imageRef } = useRefs()
+  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
   const router = useRouter()
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
@@ -92,47 +91,6 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     }
     return selectedStyleURL!
   }
-  const [isImageLoaded, setIsImageLoaded] = useState<boolean>(false)
-
-  const onImgLoad = (onLoad?: boolean): void => {
-    if (imageRef) {
-
-      // get image aspect ratio
-      // @ts-ignore
-      const img = imageRef.current
-      const imgWidth = img?.naturalWidth
-      const imgHeight = img?.naturalHeight
-      const imgAspectRatio = imgWidth / imgHeight
-      console.log("OnImgLoad", imgAspectRatio, canvasAspectRatio) //OnImgLoad 0.75 1.3333333333333333
-      if (!editorState.ACTIVE_EDITOR_STATE) return
-      if (!editorState.ACTIVE_EDITOR_STATE.imagePos) return
-      if (onLoad && !isImageLoaded) {
-        if (imgAspectRatio > 1 && canvasAspectRatio < 1 && !editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
-          console.log("Rotate to horizontal")
-          onCanvasRotate()
-          setIsImageLoaded(true)
-        } else if (imgAspectRatio < 1 && canvasAspectRatio > 1 && editorState.ACTIVE_EDITOR_STATE.imagePos.options.rotate) {
-          console.log("Rotate to vertical")
-          onCanvasRotate()
-        }
-      }
-      const imgContainerWidth: number = parseFloat(window.getComputedStyle(img).getPropertyValue("width").split("px")[0])
-      const imgContainerHeight: number = parseFloat(window.getComputedStyle(img).getPropertyValue("height"))
-      const isImageAspectRatioGreaterThanCanvasAspectRatio = imgAspectRatio > imgContainerWidth / imgContainerHeight
-      const containerAspectRatio = imgContainerWidth / imgContainerHeight
-      const scale = isImageAspectRatioGreaterThanCanvasAspectRatio ? (imgAspectRatio / containerAspectRatio) : 1 + (1 - (imgAspectRatio / containerAspectRatio))
-      if (typeof (scale) === "number" && onImageResize) {
-        onImageResize(scale)
-      }
-    }
-  }
-
-  useEffect(() => {
-    onImgLoad()
-  }, [canvasAspectRatio,
-    titleText?.required, descriptionText?.required
-  ])
-
 
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
@@ -182,13 +140,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             style={{
               border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize * canvasUnit) : 0}px solid ${'black'}`,
               overflow: 'hidden',
-              borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
-              width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
-              height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.max(canvasHeight, canvasWidth) / 2 + "px" : "100%"}`,
-              backgroundColor: isBackgroundColorSelected ? backgroundColor : "none",
-              backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+              width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
+              height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
+              backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "black",
+              backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
-              backgroundPosition: "center center"
+              backgroundPosition: "center center",
+
             }}
           >
             {
@@ -196,18 +154,14 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               <div
                 className={cssText.contentBg}
                 style={{
-                  fontSize: `${fontSize * canvasUnit}px`,
-                  backgroundColor: isBackgroundColorSelected ? backgroundColor : "transparent",
+                  fontSize: `${Math.round(fontSize * canvasUnit)}px`,
+                  backgroundColor: "transparent",
                   backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none.value})` : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
                   color: textColor,
-                  cursor: editorState.canvasState.isMovingActive
-                    ? editorState.canvasState.isMoving
-                      ? 'grabbing'
-                      : 'grab'
-                    : 'default',
+
                   touchAction: 'none',
                   left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
                   top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
@@ -225,20 +179,20 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             {
               CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
               <div style={{
-                padding: `${1 * canvasUnit}px`,
+                padding: `${Math.round(1 * canvasUnit)}px`,
                 zIndex: "11",
                 display: "flex",
                 height: "100%",
                 width: "100%",
                 justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
                 alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-                fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit}px`,
+                fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
                 fontFamily: fontFamily,
                 color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
               }}>
                 <span style={{
                   maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                  lineHeight: `${10 * canvasUnit * 1.15}px`,
+                  lineHeight: `${Math.round(10 * canvasUnit * 1.15)}px`,
                   display: "flex",
                   flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
                   textAlign:
@@ -251,7 +205,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   {
                     CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?
                       <div className='flex align-items-center' style={{
-                        fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit
+                        fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit)
                           }px`,
                         color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
                         display: "inline-flex",
@@ -262,11 +216,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                             CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
                             <hr style={{
                               color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                              height: `${0.3 * canvasUnit}px`,
+                              height: `${Math.round(0.3 * canvasUnit)}px`,
                               width: "100%",
                               padding: 0,
                               flexGrow: 0,
-                              margin: ` 0  ${2 * canvasUnit}px 0 0`,
+                              margin: ` 0  ${Math.round(2 * canvasUnit)}px 0 0`,
                               opacity: "1"
                             }} /> :
                             ""
@@ -279,10 +233,10 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                             CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
                             <hr style={{
                               color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                              height: `${0.3 * canvasUnit}px`,
+                              height: `${Math.round(0.3 * canvasUnit)}px`,
                               width: "100%",
                               flexGrow: 0,
-                              margin: ` 0 ${2 * canvasUnit}px`,
+                              margin: ` 0 ${Math.round(2 * canvasUnit)}px`,
                               opacity: "1"
                             }} /> :
                             ""
@@ -310,16 +264,19 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   src={getImageforID()}
                   alt="image canvas"
                   className={cssText.img}
-                  onLoadedData={() => onImgLoad(true)}
+                  // onLoadedData={() => onImgLoad(true)}
                   ref={imageRef}
                   style={{
                     display: selectedStyle === "color" ? "none" : "block",
+                    cursor: editorState.canvasState.isMoving
+                      ? 'grabbing'
+                      : 'grab',
                   }}
                 />
                 <div
                   className={cssText.content}
                   style={{
-                    fontSize: `${fontSize * canvasUnit}px`,
+                    fontSize: `${Math.round(fontSize * canvasUnit)}px`,
                     width: "100%",
                     height: "100%",
                     backgroundColor: foregroundColor,
@@ -354,7 +311,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
               display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
               position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
-              bottom: borderSize && noBorder(borderSize) ? '50px' : '0',
+              bottom: borderSize && noBorder(borderSize) ? '7%' : '0',
               left: "0px",
               right: "0px",
               zIndex: 10,
@@ -365,11 +322,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           >
             {
               titleText?.required &&
-              <div style={{ fontFamily: fontFamily, color: `${titleText?.color}`, fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit}px` }}>{titleText?.text}</div>
+              <div style={{ fontFamily: fontFamily, color: `${titleText?.color}`, fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit)}px` }}>{titleText?.text}</div>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit}px`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
@@ -417,8 +374,8 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
       ref={imageContainerRef}
       id="image-canvas"
       style={{
-        fontSize: `${fontSize * canvasUnit}px`,
-        backgroundColor: selectedStyle === "color" ? selectedStyleURL?.value : color,
+        fontSize: `${Math.round(fontSize * canvasUnit)}px`,
+        // backgroundColor: selectedStyle === "color" ? selectedStyleURL?.value : color,
         color: textColor,
         cursor: editorState.canvasState.isMovingActive
           ? editorState.canvasState.isMoving
