@@ -21,7 +21,6 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop';
 import { useRefs } from '@providers/ref_provider';
-import { onImageResize } from '../../../../redux/helper_functions/editor.helper';
 
 const { Option } = Select
 

@@ -67,9 +67,6 @@ function AllInspirationsPage() {
     )
   }
 
-  const onHandleTableSelectionChange = (value: string) => {
-  };
-
   return (
     <Protected>
       <div
