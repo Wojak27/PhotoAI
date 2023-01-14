@@ -39,6 +39,9 @@ export const onImageDragActivated = (
     if (canvasRef?.current && imageContainerRef) {
         onDragElement(canvasRef.current, imageContainerRef)
     }
+    if (reset) {
+        updateImagePosition("0%", "0%")
+    }
 }
 
 export const onDragElement = (
