@@ -60,12 +60,19 @@ export default function Footer() {
                   description="FIND OUT MORE link"
                 />
               </h2>
-              <Link href={'/about'}>
-                <FormattedMessage
-                  defaultMessage="About"
-                  description="Footer about link"
-                />
-              </Link>
+              <li>
+                <a href={'/about'}>
+                  <FormattedMessage
+                    defaultMessage="About"
+                    description="Footer about link"
+                  />
+                </a>
+              </li>
+              <li>
+                <Link href={'/sitemap.xml'}>
+                  Sitemap
+                </Link>
+              </li>
               {/* <li>Sustainability</li>
               <li>Comunity hub</li>
               <li>Careers</li>

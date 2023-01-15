@@ -725,4 +725,28 @@ input {
   animation-iteration-count: infinite;
 }
 
+.about-us-header {
+  font-family: $regular-font;
+  color: rgb(41, 41, 41);
+}
+
+.about-us-description {
+  font-family: $regular-font;
+  width: 700px;
+  text-align: justify;
+  font-size: large;
+  max-width: 100%;
+  padding: 1em;
+}
+
+.about-us-footer {
+  font-family: $regular-font;
+  background-color: $artsifai-light-grey;
+  color: $color-primary;
+}
+
+a{
+  color: $color-primary !important;
+}
+
 @import '../node_modules/bootstrap/scss/bootstrap';

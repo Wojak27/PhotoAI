@@ -10,207 +10,162 @@ import Image from 'next/image'
 import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ArtGlobeIcon, ArtPlantIcon, ArtTruckIcon } from 'components/artsifai_design/artsifai_icons'
+import { FormattedMessage } from 'react-intl'
+import { FiInstagram, FiTruck } from 'react-icons/fi'
+import { FaLeaf, FaTruck } from 'react-icons/fa'
+import { TiLeaf } from 'react-icons/ti'
+import { SiGumtree } from 'react-icons/si'
 
 const About: NextPage = () => {
   const router = useRouter()
   return (
     <div className={style.container}>
-      <MaxWidth1200px color='lightgrey'>
-        <div style={{
-          position: "relative"
-        }}>
+      <MaxWidth1200px color='#E5E5E5'>
+        <div className='h-[auto] flex'>
           <Image
             src="/about_us_image.png"
-            width={1000}
+            objectFit='cover'
+            width={1200}
             height={650}
           />
-          <h1 style={{
-            position: "absolute",
-            top: "20%",
-            left: "20%",
-            fontFamily: "Redressed",
-            color: "gray"
-          }}>About us</h1>
         </div>
       </MaxWidth1200px>
-      <MaxWidth1200px color={"grey"}>
-        <div className={style.gridHeader} style={{
-          height: "200px",
+      <MaxWidth1200px>
+        <div className={`${style.gridHeader} about-us-header`} style={{
+          height: "150px",
         }}>
           <h3 style={{
-            fontFamily: "Redressed",
-            color: "white",
             fontSize: "40px",
             padding: "50px",
-            textAlign: "center"
+            textAlign: "center",
           }}>
-            Our mission is to bring joy and connect people through truly personal art
+            <FormattedMessage
+              id="about_us_header"
+              defaultMessage="About Artsifai"
+              description="About us header"
+            />
           </h3>
         </div>
       </MaxWidth1200px>
-      <MaxWidth1200px >
-        <div className={styles.missionContainer}>
-          <div className={styles.missionItem} style={{
-            backgroundColor: "white",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "50px"
-          }}>
-            <img
-              src={
-                '/pic2.jpg'
-              }
-              style={{
-                boxShadow: "0px 0px 20px rgba(0,0,0,0.5)",
-              }}
-              object-fit="contain"
-              className={styles.gridImg}
-              alt="darter"
-            />
+      <MaxWidth1200px styleContainer={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
+
+        <br />
+        <div className='about-us-description'>
+          <FormattedMessage
+            id="about_us_description_1"
+            defaultMessage="We’re a small company based in beautiful Norrköping, Sweden. Artsifai began with our love for creating personalized gifts for family and friends from photos of special moments together. Many times, we would spend hours designing our creations in design programs or put them together manually (yep, good old arts and crafts projects 😉). "
+            description="About us description 1" />
+        </div>
+        <br />
+        <br />
+        <div className='about-us-description'>
+          <FormattedMessage
+            id='about_us_description_2'
+            defaultMessage="When we moved into our first home, we wanted to make our wall art personal, but also be able to choose from styles we truly liked. In the process, Artsifai was born. With Artsifai, we want to give everyone the creative freedom to easily and quickly turn their memories of special moments into truly personalized, beautiful wall art."
+            description="About us description 2" />
+        </div>
+        <br />
+        <div className='about-us-description' style={{ textAlign: "center" }}>
+          <a href='/gallery' style={{color:"black"}}>
+          <FormattedMessage
+            id='about_us_gallery_link'
+            defaultMessage='See our gallery of inspiration here!'
+            description="About us gallery link" />
+          </a>
+        </div>
+        <br />
+        <br />
+        <div className='about-us-description' style={{ textAlign: "center" }}>
+          <FormattedMessage
+            id='about_us_description_3'
+            defaultMessage='We’re so happy you found us - Let’s keep in touch on Instagram!'
+            description="About us description 3" />
+        </div>
+        <br />
+        <div style={{ display: "inline-flex", alignItems: "center", gap: "1em" }}>
+          <FiInstagram size={40} />
+          <a href="https://instagram.com/artsifai?igshid=YmMyMTA2M2Y=" target="_blank" rel="noreferrer">
+            <FormattedMessage
+              id='about_us_description_4'
+              defaultMessage='@artsifai'
+              description="About us description 4" />
+          </a>
+        </div>
+        <br />
+        <br />
+        <hr style={{ color: "grey", width: "100%", maxWidth: "1000px" }} />
+        <h3>
+          <FormattedMessage
+            id='about_us_description_5'
+            defaultMessage='Company information'
+            description="About us description 5" />
+        </h3>
+        <br />
+        <div className='text-center'>
+          <h4>
+            Artsifai AB
+          </h4>
+          <div>
+            Org. nr: 559375-7577
           </div>
-          <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-            <h2>
-              Our Story
-            </h2>
+          <br />
+          <br />
+          <div>
+            <FormattedMessage
+              id='about_us_description_6'
+              defaultMessage='Do you have any feedback or questions?'
+              description="About us description 6" />
             <br />
-            <br />
+            <FormattedMessage
+              id='about_us_description_7'
+              defaultMessage=' Let us know '
+              description="About us description 7" />
+
+            &nbsp;
             <span>
-              It all started with countless little photo projects for holiday gifts, birthdays, weddings, etc. and many hours spent editing images manually. When we moved into our first home, we wanted to make our wall art personal, but also be able to chose from styles we truly liked. In the process, Artsifai was born.
+              <a href="/support">
+                <FormattedMessage
+                  id='about_us_description_8'
+                  defaultMessage='here'
+                  description="About us description 8" />
+              </a>
             </span>
-          </div>
-          <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-            <h2>
-              About us
-            </h2>
-            <br />
-            <br />
-            <span>
-              We love art and we love tech. We are inspired by Scandinavian minimalistic design and proudly based in Norrköping, Sweden.
-            </span>
-          </div>
-          <div className={styles.missionItem} style={{
-            backgroundColor: "white",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "50px"
-          }}>
-            <img
-
-              src={
-                '/norrkoping2.jpg'
-              }
-              style={{
-                boxShadow: "0px 0px 20px rgba(0,0,0,0.5)",
-              }}
-              object-fit="contain"
-              className={styles.gridImg}
-              alt="darter"
-            />
-          </div>
-          <div className={styles.missionItem} style={{
-            backgroundColor: "white",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "50px"
-          }}>
-            <img
-              src={
-                '/norrkoping1.jpg'
-              }
-              style={{
-                boxShadow: "0px 0px 20px rgba(0,0,0,0.5)",
-              }}
-              object-fit="cover"
-              className={styles.gridImg}
-              alt="darter"
-            />
-          </div>
-          <div className={`${styles.missionItem} ${styles.brown} ${styles.text}`}>
-            <h2>
-              About us
-            </h2>
-            <br />
-            <br />
-            <span>
-              We love art and we love tech. Artsifai is inspired by the idea of
-
-            </span>
-          </div>
-
-          <div
-            className={`${styles.missionItem} ${styles.blue} ${styles.text} ${styles.wide}`}
-            style={{ placeContent: "center", width: "100%" }}
-          >
-            <div style={{
-              backgroundColor: "white",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "300px"
-
-            }}>
-              <Button
-                onClick={() => router.push("/gallery")}
-                type="primary"
-              >
-                Go to gallery
-              </Button>
-            </div>
-            <div style={{
-              display: "flex",
-              justifyContent: "space-evenly",
-              gap: "120px",
-              width: "100%",
-              flexWrap: "wrap"
-            }}>
-              <div style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: 'center',
-                gap: "35px"
-              }}>
-                <ArtPlantIcon size={50} />
-                <i style={{ maxWidth: "200px", textAlign: "center" }}>
-                  Fully climate compensated production and shipping, read more here
-                </i>
-              </div>
-              <div style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: 'center',
-                gap: "35px"
-              }}>
-                <ArtTruckIcon size={50} />
-                <i style={{ maxWidth: "200px", textAlign: "center" }}>
-                  Always free shipping
-
-                </i>
-              </div>
-              <div style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: 'center',
-                gap: "35px"
-              }}>
-                <ArtGlobeIcon size={50} />
-                <i style={{ maxWidth: "200px", textAlign: "center" }}>
-                  Designed in Sweden, printed by one of our partners closes to you
-                </i>
-              </div>
-
-            </div>
+            , <FormattedMessage
+              id='about_us_description_9'
+              defaultMessage='we love to hear from you!'
+              description="About us description 9" />
 
           </div>
         </div>
-      </MaxWidth1200px>
-    </div>
+        <br />
+        <br />
+        <div className="grid grid-cols-1 md:grid-cols-3 h-56 mb-10 gap-2 w-full">
+          <div className='about-us-footer flex flex-col items-center justify-center gap-5 p-3'>
+            <SiGumtree size={70} />
+            <FormattedMessage
+              id='about_us_footer_1'
+              defaultMessage='FSC certified premium paper'
+              description="About us footer 1" />
+          </div>
+          <div className='about-us-footer flex flex-col items-center justify-center gap-5 p-3'>
+            <FiTruck size={70} />
+            <FormattedMessage
+              id='about_us_footer_2'
+              defaultMessage='Always free shipping'
+              description="About us footer 2" />
+          </div>
+          <div className='about-us-footer flex flex-col items-center  justify-center gap-3 p-3'>
+            <TiLeaf size={70} />
+            <span className='px-10 text-center'>
+              <FormattedMessage
+                id='about_us_footer_3'
+                defaultMessage='Printed close to you to minimize transport emissions'
+                description="About us footer 3" />
+            </span>
+          </div>
+        </div>
+      </MaxWidth1200px >
+    </div >
   )
 }
 

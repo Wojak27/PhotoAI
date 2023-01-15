@@ -76,7 +76,7 @@ const Editor: NextPage<EditorProps> = (props) => {
   )
 }
 
-const getInspirationPaths = async () => {
+export const getInspirationPaths = async () => {
   const q = query(
     collection(
       getDB(),
