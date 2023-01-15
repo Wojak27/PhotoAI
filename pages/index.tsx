@@ -292,9 +292,9 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      <div className='h-96 mb-8 w-full' style={{ position: "relative", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+      <div className='h-96 md:h-[700px] mb-8 w-full' style={{ position: "relative", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
-          <Image src={'/pick9.jpg'} layout={"fill"} objectFit="cover" />
+          <Image src={'/20230106_Gallery Page_Header_People.png'} layout={"fill"} objectFit="cover" />
         </div>
         <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
           <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
@@ -319,9 +319,9 @@ const MissionTexts: FC<{}> = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-[100%] ">
 
-        <ParalaxCard imagePath={'/pic1_a.png'} overlayingImagePath={'/pick1_b.png'} />
-        <ParalaxCard imagePath={'/pick2_a.png'} overlayingImagePath={'/pick2_b.png'} reversed={true} />
-        <ParalaxCard imagePath={'/pick3_a.png'} overlayingImagePath={'/pick3_b.png'} />
+        <ParalaxCard imagePath={'/pick3_a.png'} overlayingImagePath={'/pick3_a.png'} />
+        <ParalaxCard imagePath={'/pick2_a.png'} overlayingImagePath={'/pick2_a.png'} reversed={true} />
+        <ParalaxCard imagePath={'/pick1_a.png'} overlayingImagePath={'/pick1_a.png'} />
 
       </div>
       <hr className='my-24 mx-8' />

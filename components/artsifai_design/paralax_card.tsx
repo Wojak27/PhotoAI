@@ -16,7 +16,7 @@ export default function ParalaxCard({
 
     const [mouseOver, setMouseOver] = useState<boolean>(false)
     return (
-        <motion.div className='flex flex-column justify-content-end relative  h-[500px]'
+        <motion.div className='flex flex-column justify-content-end relative  h-[400px]'
             onMouseOver={(e) => setMouseOver(true)}
             onMouseOut={(e) => setMouseOver(false)}
             ref={ref}
@@ -43,7 +43,7 @@ export default function ParalaxCard({
                     style={{
                         top: 0,
                         bottom: 0,
-                        height: "500px",
+                        height: "400px",
                         width:"100%",
                         backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
                     }} >
