@@ -22,6 +22,9 @@ import { HorizontalScrollGallery } from 'pages'
 import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
 import { GalleryItemType } from '@backend_types'
+import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
+import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
+import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -264,16 +267,51 @@ export async function getStaticProps(
     }
   }
 
+  let basePriceRef: any = null
+
+  basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
+  
+  if (!basePriceRef) {
+    return {
+      notFound: true,
+    }
+  }
+  const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
+  let basePriceObject: BasePriceObjectType = {}
+  basePriceSnap.forEach((doc) => {
+    const data = doc.data() as any
+    basePriceObject[doc.id] = data
+  })
+
   const projectEditorState = docSnap.data() as DB_ProjectStateType
 
   if (isInspiration) {
     new_Redux_EditorState = {
       ...projectEditorState,
       inspirationID: projectID,
+      dropdown:{
+        ...projectEditorState.dropdown,
+        selected: "small",
+        options:{
+          small:{
+            ...projectEditorState.dropdown.options.small,
+            price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL]
+          },
+          medium:{
+            ...projectEditorState.dropdown.options.medium,
+            price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM]
+          },
+          large:{
+            ...projectEditorState.dropdown.options.large,
+            price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE]
+          }
+        }
+      },
       projectID: null,
       adjustments: projectEditorState.adjustments || null,
       inspirationName: projectEditorState.inspirationName || "",
       texts: projectEditorState.texts || null,
+      price: getProjectPriceFromState(projectEditorState, styles, basePriceObject,{size:"small"}),
       style: {
         ...projectEditorState.style,
         options: {

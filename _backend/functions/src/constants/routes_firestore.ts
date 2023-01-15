@@ -2,6 +2,9 @@
 export const USER_FILES_BUCKET_NAME: string = process.env.USER_FILES_BUCKET_NAME as string;
 export const FIRESTORE_COLLECTION = {
   DEFAULT_EDITOR_DOCUMENT: 'bg',
+  BASE_PRICES: {
+    _: "/basePrices",
+  },
   USER_TABLES: {
     ORDERS: {
       USER_ORDERS: 'user_tables/orders/userOrders',

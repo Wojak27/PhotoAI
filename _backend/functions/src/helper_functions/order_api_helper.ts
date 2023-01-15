@@ -235,15 +235,16 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
 export const getGelatoProductUID = (size: CanvasSizeType) => {
     switch (size) {
         case "large":
-            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.LARGE
+            return GELATTO_ITEMS.VERTICAL.PREMIUM_MATE.LARGE
         case "medium":
-            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.MEDIUM
+            return GELATTO_ITEMS.VERTICAL.PREMIUM_MATE.MEDIUM
         case "small":
-            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.SMALL
+            return GELATTO_ITEMS.VERTICAL.PREMIUM_MATE.SMALL
         default:
-            return GELATTO_ITEMS.VERTICAL.CLASSIC_MATE.SMALL
+            return GELATTO_ITEMS.VERTICAL.PREMIUM_MATE.SMALL
     }
 }
+
 
 
 

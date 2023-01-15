@@ -1,12 +1,12 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
-import { DocumentData, WhereFilterOp } from "firebase-admin/firestore";
+import { DocumentData,  WhereFilterOp } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
 import { DefaultLogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
 import { DB_DefaultLogEntry, DB_OrderFulfillmentType, DB_Order_Type } from '../constants/DB_TYPES';
 import admin from 'firebase-admin';
 import { getOrderFulfillment } from "../helper_functions/order_api_helper";
-import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
+import { QueryDocumentSnapshot } from "firebase-functions/v1/firestore";
 
 
 export class DatabaseHandler {

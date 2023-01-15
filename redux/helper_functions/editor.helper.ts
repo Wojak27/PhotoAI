@@ -27,7 +27,7 @@ import { collection, getDocs, query } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_backend/functions/src/constants/DB_TYPES';
-import { BackgroundRemovalStyleType, CartReduxStateType, LocalizationReducerType } from '@backend_types';
+import { BackgroundRemovalStyleType, CartReduxStateType, Currencies, CurrencyType, LocalizationReducerType } from '@backend_types';
 import { DB_StyleObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 
@@ -549,22 +549,27 @@ export const recalculateProjectPrice = () => {
     const localization: LocalizationReducerType = store.getState().localization
     const size: DB_SIZE_MENU_TYPE | undefined =
         store.getState().editor.editorState.ACTIVE_EDITOR_STATE?.dropdown
-    let price = (size && size.options[size.selected]?.price) || 0
+    let price = Object.assign({},(size && size.options[size.selected]?.price)) || {}
     // @ts-ignore
     const selectedStyle: DB_StyleObjectType =
         firebaseState.style?.options[firebaseState.style.selected]
     const bgrmStyle: BackgroundRemovalStyleType =
         firebaseState.background?.options.deeplab!
     if (selectedStyle?.currencies) {
-        price += selectedStyle.currencies[localization.currency]
+        for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
+            if (!(Currencies.includes(key))) continue
+            price[key] += selectedStyle.currencies[key]
+        }
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
-        price += bgrmStyle.currencies![localization.currency]
+        for (const [key, _] of Object.entries(bgrmStyle.currencies) as [CurrencyType, number][]) {
+            if (!(Currencies.includes(key))) continue
+            price[key] += bgrmStyle.currencies[key]
+        }
     }
-    if (price === 0) return
     dispatch({
         type: ACTIONS_EDITOR.UPDATE_PRICE,
-        payload: { price: { [localization.currency]: price } },
+        payload: { price: price },
     })
 }
 

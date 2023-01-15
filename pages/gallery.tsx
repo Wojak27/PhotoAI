@@ -22,7 +22,9 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
 
 export async function getStaticProps(context: GetStaticPropsContext) {
   let arr: any = await getGalleryPageData(FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION)
+  if(!arr) arr = {}
   console.log('arr', arr)
+  
   return {
     props: {
       galleryData: arr,

@@ -507,3 +507,50 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
       return 'Something went wrong'
     })
 }
+
+/**
+ * 
+ * 
+// Try it out
+
+import axios from 'axios';
+
+const executeQueue = async () => {
+    let activePromises = 0;
+    let retryPromises: {promise:Promise<any>, retries:number, timeout:number}[] = [];
+    let fulfilledPromises = 0;
+    const initialTimeout = 1000;
+    const backoffFactor = 2;
+    while (fulfilledPromises < 10) {
+        if (activePromises < 2) {
+            let promise = axios.get(`https://jsonplaceholder.typicode.com/todos/${fulfilledPromises}`);
+            activePromises++;
+            try {
+                await promise;
+                activePromises--;
+                fulfilledPromises++;
+            } catch (error) {
+                activePromises--;
+                retryPromises.push({promise, retries:1, timeout:initialTimeout});
+            }
+        }
+        if (activePromises === 0 && retryPromises.length > 0) {
+            let {promise, retries, timeout} = retryPromises.shift();
+            activePromises++;
+            try {
+                await promise;
+                activePromises--;
+                fulfilledPromises++;
+            } catch (error) {
+                activePromises--;
+                if (retries < 5) {
+                    retryPromises.push({promise, retries:retries+1, timeout: timeout*backoffFactor});
+                    await new Promise(resolve => setTimeout(resolve, timeout));
+                }
+            }
+        }
+    }
+    console.log('All promises fulfilled');
+}
+executeQueue();
+ */

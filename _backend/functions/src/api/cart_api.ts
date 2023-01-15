@@ -22,7 +22,8 @@ import {
 } from '../constants/types'
 import { Request, Response } from 'express'
 import { Editor_CreateUserProjectID, doesInspirationExistWithID, doesUserProjectExistWithID } from '../util/editor_util';
-import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType } from '../constants/DB_TYPES';
+import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType, BasePriceObjectType, DB_StyleObjectType } from '../constants/DB_TYPES';
+import { DatabaseHandler } from '../misc/firebase_db';
 
 /**
  * Adds the item to the cart and returns the current state of the cart 
@@ -114,7 +115,7 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
    */
   const form = new formidable.IncomingForm()
 
-  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?:boolean }, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?: boolean }, _files: any) => {
     const projectID: string = fields.currentProjectID;
     const cartID: string | null = fields.cartID || null;
     const projectSettings: DB_ProjectStateType = JSON.parse(fields.currentProjectObject) as DB_ProjectStateType
@@ -311,66 +312,92 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
   const locale = req.query.locale
   const currency = req.query.currency
   const purchaseCountry = req.query.country
+  const basePriceList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.BASE_PRICES._)
 
-  const [totPrice, purchasedItems] =
-    await getPriceAndItemsFromCartIDAndLocalization(cartID, currency)
-  if (!totPrice || !purchasedItems) response.status(200).send({
-    error: "Failed to create Klarna iFrame: "
+  if (!basePriceList || basePriceList.length === 0) return response.status(200).send({
+    error: 'No base price list found',
   })
-
-  if (totPrice === 0) {
-    return response.status(200).send({
-      error: 'Price was 0',
-    })
-  }
-  // TODO: Make the purchase country and currency automatic, SEK for now
-  const data = JSON.stringify({
-    "purchase_country": purchaseCountry,
-    "purchase_currency": currency,
-    "locale": locale,
-    "order_amount": totPrice! * 100,
-    "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
-    "order_lines": purchasedItems,
-    "merchant_urls": {
-      "terms": process.env.FRONTEND_DOMAIN + '/terms',
-      "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
-      "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
-      "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
-      // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
-      // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
-    },
-    "shipping_countries": ["SE"],
-    "options": {
-      "allow_separate_shipping_address": true,
-      "shipping_details": 'Delivered within 3-5 working days',
-      "enable_discount_module": true,
+  // basePriceList[0].snapshot.data()
+  let basePriceObject: BasePriceObjectType = {}
+  basePriceList.forEach((doc: any) => {
+    basePriceObject = {
+      ...basePriceObject,
+      [doc.id]: doc.snapshot.data()
     }
   })
 
-  try {
-    const res = await axios({
-      method: 'post',
-      url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
-      data: data,
-      auth: {
-        // TODO: This should be an env variable
-        username: process.env.KLARNA_API_USERNAME as string,
-        password: process.env.KLARNA_API_PASS as string,
-      },
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-    })
-    // console.log('REs: ', res)
-    return response.status(200).send({
-      iframe: res.data.html_snippet,
-      order_id: res.data.order_id
-    })
-  } catch (error: any) {
-    return response.status(500).send({
-      error: "Failed to create Klarna iFrame: " + error
-    })
-  }
+  const stylesList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+  if (!stylesList || stylesList.length === 0) return response.status(200).send({
+    error: 'No styles found',
+  })
+  let stylesObject: { [key: string]: DB_StyleObjectType } = {}
+  stylesList.forEach((doc: any) => {
+    stylesObject = {
+      ...stylesObject,
+      [doc.id]: doc.snapshot.data()
+    }
+  })
 
-}
+
+
+    const [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
+    if (!totPrice || !purchasedItems) response.status(200).send({
+      error: "Failed to create Klarna iFrame: "
+    })
+
+    if (totPrice === 0) {
+      return response.status(200).send({
+        error: 'Price was 0',
+      })
+    }
+    // TODO: Make the purchase country and currency automatic, SEK for now
+    const data = JSON.stringify({
+      "purchase_country": purchaseCountry,
+      "purchase_currency": currency,
+      "locale": locale,
+      "order_amount": totPrice! * 100,
+      "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
+      "order_lines": purchasedItems,
+      "merchant_urls": {
+        "terms": process.env.FRONTEND_DOMAIN + '/terms',
+        "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
+        "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
+        "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
+        // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
+        // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
+      },
+      "shipping_countries": ["SE"],
+      "options": {
+        "allow_separate_shipping_address": true,
+        "shipping_details": 'Delivered within 3-5 working days',
+        "enable_discount_module": true,
+      }
+    })
+
+    try {
+      const res = await axios({
+        method: 'post',
+        url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
+        data: data,
+        auth: {
+          // TODO: This should be an env variable
+          username: process.env.KLARNA_API_USERNAME as string,
+          password: process.env.KLARNA_API_PASS as string,
+        },
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json;charset=UTF-8',
+        },
+      })
+      // console.log('REs: ', res)
+      return response.status(200).send({
+        iframe: res.data.html_snippet,
+        order_id: res.data.order_id
+      })
+    } catch (error: any) {
+      return response.status(500).send({
+        error: "Failed to create Klarna iFrame: " + error
+      })
+    }
+
+  }

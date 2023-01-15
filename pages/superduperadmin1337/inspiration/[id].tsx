@@ -13,7 +13,9 @@ import { useEffect } from 'react'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch } from '@redux/store'
-import { DB_ProjectStateType, DB_StyleObjectType } from '@db_types'
+import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '@db_types'
+import { PAPER_TYPES } from '_backend/functions/src/constants/constants_backend'
+import { getProjectPriceFromState } from '_backend/functions/src/util/util'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -99,7 +101,7 @@ export async function getServerSideProps(
     }
   }
 
-  const firebaseEditorSettings: DB_ProjectStateType = docSnap.data() as any
+  const inspirationSettings: DB_ProjectStateType = docSnap.data() as any
   let styleRef: any = null
 
   styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
@@ -117,22 +119,54 @@ export async function getServerSideProps(
     if (data.styleID === 'deeplab') {
       segmentation['deeplab'] = {
         ...data,
-        value: firebaseEditorSettings?.background?.options.deeplab?.value || null,
-        active: firebaseEditorSettings?.background?.options.deeplab?.active || null,
+        value: inspirationSettings?.background?.options.deeplab?.value || null,
+        active: inspirationSettings?.background?.options.deeplab?.active || null,
       }
     } else {
       styles[data.styleID] = {
         ...data,
-        value: firebaseEditorSettings?.style?.options[data.styleID]?.value || null,
+        value: inspirationSettings?.style?.options[data.styleID]?.value || null,
       }
     }
   }
-  firebaseEditorSettings.style!.options = {
+  inspirationSettings.style!.options = {
     ...styles,
   }
 
-  firebaseEditorSettings.background!.options = {
-    ...firebaseEditorSettings.background!.options,
+  let basePriceRef: any = null
+
+  basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
+
+  if (!basePriceRef) {
+    return {
+      notFound: true,
+    }
+  }
+  const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
+  let basePriceObject: BasePriceObjectType = {}
+  basePriceSnap.forEach((doc) => {
+    const data = doc.data() as any
+    basePriceObject[doc.id] = data
+  })
+  inspirationSettings.dropdown.selected = "small"
+  inspirationSettings.dropdown.options = {
+    small: {
+      ...inspirationSettings.dropdown.options.small,
+      price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL]
+    },
+    medium: {
+      ...inspirationSettings.dropdown.options.medium,
+      price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM]
+    },
+    large: {
+      ...inspirationSettings.dropdown.options.large,
+      price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE]
+    }
+  }
+  inspirationSettings.price = getProjectPriceFromState(inspirationSettings, styles, basePriceObject,{size:"small"}),
+
+  inspirationSettings.background!.options = {
+    ...inspirationSettings.background!.options,
     ...segmentation,
   }
 
@@ -150,7 +184,7 @@ export async function getServerSideProps(
 
   return {
     props: {
-      backgroundEditorTemplate: firebaseEditorSettings || null,
+      backgroundEditorTemplate: inspirationSettings || null,
       projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
       // translations: loc,

@@ -1,4 +1,8 @@
-export function timeout(ms:number) {
+import { BasePriceObjectType, DB_ProjectStateType, DB_SIZE_MENU_TYPE, DB_StyleObjectType } from "../constants/DB_TYPES";
+import { PAPER_TYPES } from "../constants/constants_backend";
+import { BackgroundRemovalStyleType, CanvasSizeType, CurrencyType, PriceType, Currencies } from '../constants/types';
+
+export function timeout(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
 };
 
@@ -9,7 +13,7 @@ export function timeout(ms:number) {
 //
 // The function will return the number of milliseconds in the given time
 // only one of the parameters can be defined
-export function getMillisecondsFromTimeObject(timeObject: {days?:number, hours?:number, minutes?:number, seconds?:number}) {
+export function getMillisecondsFromTimeObject(timeObject: { days?: number, hours?: number, minutes?: number, seconds?: number }) {
     let milliseconds = 0;
     if (timeObject.days) {
         milliseconds += timeObject.days * 24 * 60 * 60 * 1000;
@@ -26,3 +30,51 @@ export function getMillisecondsFromTimeObject(timeObject: {days?:number, hours?:
     return milliseconds;
 }
 
+
+export const getBasePriceID = (size: CanvasSizeType, paper?: "premium" | "classic" | "museum") => {
+    switch (size) {
+        case "large":
+            return PAPER_TYPES.PREMIUM.LARGE
+        case "medium":
+            return PAPER_TYPES.PREMIUM.MEDIUM
+        case "small":
+            return PAPER_TYPES.PREMIUM.SMALL
+        default:
+            return PAPER_TYPES.PREMIUM.SMALL
+    }
+}
+
+// Can't have firebase admin import if used in nextjs
+// https://www.reddit.com/r/Firebase/comments/sbhg4b/firebase_and_nextjs_middleware_for_authentication/
+// https://github.com/firebase/firebase-admin-node/issues/1855#issuecomment-1362105996
+
+export const getProjectPriceFromState = (projectState: DB_ProjectStateType, style_list_object: { [key: string]: DB_StyleObjectType }, base_price_object: BasePriceObjectType,
+    params?: {
+        size?: CanvasSizeType | undefined,
+    }
+): PriceType => {
+    const size: DB_SIZE_MENU_TYPE | undefined = projectState.dropdown
+    let selectedSize: CanvasSizeType = params?.size || size.selected
+    let price: PriceType = Object.assign({},base_price_object[getBasePriceID(selectedSize)])
+    // @ts-ignore
+    const selectedStyle: DB_StyleObjectType =
+        style_list_object[projectState.style.selected]
+
+    const bgrmStyle: BackgroundRemovalStyleType =
+        projectState.background?.options.deeplab!
+
+    if (selectedStyle?.currencies) {
+        for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
+            if (!(Currencies.includes(key))) continue
+            price[key] += selectedStyle.currencies[key]
+        }
+
+    }
+    if (bgrmStyle.active && style_list_object["deeplab"]?.currencies && style_list_object["deeplab"].currencies) {
+        for (const [key, _] of Object.entries(style_list_object["deeplab"].currencies) as [CurrencyType, number][]) {
+            if (!(Currencies.includes(key))) continue
+            price[key] += style_list_object["deeplab"].currencies[key]
+        }
+    }
+    return price
+}

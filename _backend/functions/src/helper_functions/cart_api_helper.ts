@@ -9,7 +9,6 @@ import {
 import { DocumentSnapshot } from "firebase-functions/v1/firestore";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import {
-  BackgroundRemovalStyleType,
   PriceType,
   CartReduxStateType,
   CartItemsObjectType,
@@ -23,9 +22,11 @@ import { v4 as uuidv4 } from 'uuid';
 // @ts-ignore
 import formidable from "formidable-serverless";
 import { Response } from "express";
-import { DB_CartItemsObjectType, DB_CartItemType, DB_CartState, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from "../constants/DB_TYPES";
+import { BasePriceObjectType, DB_CartItemsObjectType, DB_CartItemType, DB_CartState, DB_ProjectStateType, DB_SIZE_MENU_TYPE, DB_StyleObjectType } from '../constants/DB_TYPES';
 import { doesInspirationExistWithID, doesUserProjectExistWithID } from "../util/editor_util";
 import { DatabaseHandler } from '../misc/firebase_db';
+import { CurrencyType } from '../constants/types';
+import { getProjectPriceFromState } from "../util/util";
 
 
 export const isProjectIDValid = async (projectID: string): Promise<boolean> => {
@@ -294,7 +295,7 @@ export async function validateCartState(cartState: DB_CartState): Promise<DB_Car
     return null
   }
 
-  const updatedCartState:DB_CartState = {
+  const updatedCartState: DB_CartState = {
     cartID: cartState.cartID,
     items: newCartItems,
     last_modified: cartState.last_modified
@@ -306,7 +307,7 @@ export async function validateCartState(cartState: DB_CartState): Promise<DB_Car
 
 export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
   const updatedDBCartState = await validateCartState(dbCartState)
-  if(!updatedDBCartState) return createNewEmptyCart()
+  if (!updatedDBCartState) return createNewEmptyCart()
   const cartCount: number | null = await getCartCountFromIDOrObject({ cartObject: updatedDBCartState.items })
   const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: updatedDBCartState.cartID, cartObject: updatedDBCartState }) || {}
   const cartItems: CartItemsObjectType = await getCartItemsContainer(updatedDBCartState.items, newProjectState) || 0
@@ -322,11 +323,12 @@ export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, 
 
 export const getPriceAndItemsFromCartIDAndLocalization = async (
   cartID: string,
-  currency: string
+  currency: CurrencyType,
+  style_list_object: { [key: string]: DB_StyleObjectType },
+  base_price_object: BasePriceObjectType,
 ): Promise<[number | null, KlarnaOrderItemType[] | null]> => {
   const promise = new Promise<[number | null, KlarnaOrderItemType[] | null]>(
     async (resolve: any, reject: any) => {
-      console.log('Get prices')
       let cartState: DB_CartItemType[];
       const cartObj = await getCartItemsFromID(cartID as string)
       if (!cartObj) {
@@ -353,20 +355,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
         if (!firebaseState) continue;
 
         const size: DB_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
-        let price = (size && size.options[size.selected]?.price) || 0
-        // @ts-ignore
-        const selectedStyle: StyleObjectType =
-          firebaseState.style?.options[firebaseState.style.selected]
-
-        const bgrmStyle: BackgroundRemovalStyleType =
-          firebaseState.background?.options.deeplab!
-
-        if (selectedStyle?.currencies) {
-          price += selectedStyle.currencies[currency]
-        }
-        if (bgrmStyle.active && bgrmStyle.currencies) {
-          price += bgrmStyle.currencies![currency]
-        }
+        const price = getProjectPriceFromState(firebaseState, style_list_object, base_price_object)[currency]
 
         const taxProcentage = getTaxProcentage('SE')
         klarnaItemsList.push({
@@ -487,3 +476,5 @@ export const getTaxProcentage = (purchaseCountry: string) => {
       return 0.25
   }
 }
+
+

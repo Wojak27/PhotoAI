@@ -20,21 +20,21 @@ export type DB_SIZE_MENU_TYPE = {
       text: CanvasSizeText
       value: 0.71428571428
       height: 70
-      price: number
+      price?: PriceType
     }
     small: {
       width: 30
       text: CanvasSizeText
       value: 0.75
       height: 40
-      price: number
+      price?: PriceType
     }
     large: {
       height: 100
       text: CanvasSizeText
       value: 0.7
       width: 70
-      price: number
+      price?: PriceType
     }
   }
 }
@@ -266,6 +266,14 @@ export type DB_StyleObjectType = {
   active?: boolean
   currencies?: PriceType
   selectedCurrency?: CurrencyType
+}
+
+export type DB_BasePriceType = {
+  [key in CurrencyType]: number
+}
+
+export type BasePriceObjectType = {
+  [key: string]: DB_BasePriceType
 }
 
 

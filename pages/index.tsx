@@ -1,9 +1,21 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC, useContext, useEffect, useRef, useState } from 'react'
+import { FC, useContext, useEffect,  useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
+
+
+import { VisibilityContext } from "react-horizontal-scrolling-menu";
+import ParalaxCard from 'components/artsifai_design/paralax_card';
+import { FormattedMessage} from 'react-intl';
+import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
+import Image from 'next/image';
+import { GalleryItemType } from '@backend_types';
+import { PriceType } from '../_backend/functions/src/constants/types';
+import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
+
+
 
 // Local imports
 import useMediaQuery from '@hooks/mediaquery'
@@ -15,19 +27,14 @@ import {
 // Styles
 import styles from '@styles/Home.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import {
-  doc,
-  DocumentData,
-  DocumentReference,
-  DocumentSnapshot,
-  getDoc,
-} from 'firebase/firestore'
+
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import {
   ArtAngleLeftIcon,
   ArtAngleRightIcon
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { getProjectPriceFromState } from '_backend/functions/src/util/util';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -365,29 +372,67 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export const prepareLandingPageData = async (): Promise<DB_ProjectStateType[]> => {
+export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   createFirebaseApp()
-  const firstRow: DocumentReference<DocumentData> = doc(
+
+  let basePriceRef: any = null
+
+  basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
+
+  if (!basePriceRef) {
+    return []
+  }
+  const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
+  let basePriceObject: BasePriceObjectType = {}
+  basePriceSnap.forEach((doc) => {
+    const data = doc.data() as any
+    basePriceObject[doc.id] = data
+  })
+
+  let styleRef: any = null
+
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+
+  if (!styleRef) {
+    return []
+  }
+  const stylesObject: {
+    [key: string]: DB_StyleObjectType
+  } = {}
+  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
+  styleSnap.forEach((doc) => {
+    const data = doc.data() as any
+    stylesObject[doc.id] = data
+  })
+  const firstRow = doc(
     getDB(),
     FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
   )
 
-  const firstRowSnap: DocumentSnapshot = await getDoc(firstRow)
+  const firstRowSnap = await getDoc(firstRow)
   const rows = [firstRowSnap]
-  const firstRowData: any[] = []
-  rows.forEach((row: DocumentSnapshot, index: any) => {
+  const firstRowData: GalleryItemType[] = []
+  rows.forEach((row, index: any) => {
     if (row.exists()) {
-      row.data().inspirations.forEach((inspiration: any) => {
-        const data = inspiration
-        if (data) {
+      row.data().inspirations.forEach((inspiration: DB_ProjectStateType) => {
+        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, {...basePriceObject},{size:"small"})
+        if (inspiration) {
           if (index === 0) {
             firstRowData.push({
               // @ts-ignore
-              src: data.thumbnail,
-              price: '59',
+              src: inspiration.inspirationThumbnail ,
               buttonText: 'My button',
-              id: data.id,
-              data: data,
+              data: {
+                inspirationID: inspiration.inspirationID!,
+                projectID: "",
+                title: inspiration.inspirationName,
+                description: inspiration.inspirationName,
+                id: inspiration.inspirationID!,
+                name: inspiration.inspirationName,
+                inspirationName: inspiration.inspirationName,
+                price: price,
+                inspirationHoverImage: inspiration.inspirationHoverImage || null,
+              }
             })
           }
         }
@@ -398,6 +443,8 @@ export const prepareLandingPageData = async (): Promise<DB_ProjectStateType[]> =
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
+
+
   const firstRowData = await prepareLandingPageData()
 
   return {
@@ -409,14 +456,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
 }
 
 export default Creation
-
-
-import { VisibilityContext } from "react-horizontal-scrolling-menu";
-import ParalaxCard from 'components/artsifai_design/paralax_card';
-import { FormattedMessage, useIntl } from 'react-intl';
-import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
-import Image from 'next/image';
-import { GalleryItemType } from '@backend_types';
 
 function Arrow({
   children,
