@@ -14,6 +14,7 @@ import { useRouter } from 'next/router';
 import { Button } from './buttons'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
+import Image from 'next/image'
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
@@ -236,11 +237,11 @@ export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onCl
 
 
     return (
-      <div className='relative w-full hoverContainer  h-96  transition-all'>
+      <div className='relative w-full hoverContainer h-44 md:h-96   transition-all'>
         <div onClick={onClick} style={{ ...style }} className={`${className} hoverImages`}>
           <h2 className='absolute bottom-40 w-full text-center'>Oh Hai!</h2>
-          <img src={src} className="hoverImage" />
-          <img src={hoverSrc} className="hoverImage hoverSrcImage" />
+          <Image src={src} className="hoverImage" layout='fill' height={300} objectFit='cover'/>
+          <Image src={hoverSrc} className="hoverImage hoverSrcImage" layout='fill' objectFit='cover' height={300} />
         </div>
 
         {

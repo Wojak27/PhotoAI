@@ -13,6 +13,7 @@ import Ajv from 'ajv';
 import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
 import { ProjectsFulfillmentStatusType, GELATO_ORDER_REQUEST_TYPE, GelatoItemRequest, CanvasSizeType, OrderConfirmationEmailType, CurrencyType, EmailItemTypes } from '../constants/types';
 import { GELATTO_ITEMS } from '../constants/constants_backend';
+import internal from 'stream';
 
 export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
     const orderObj: DB_Order_Type = snapshot.data() as DB_Order_Type
@@ -265,31 +266,41 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
         }
         // TODO: Add option for original image printout
         // If the selected style is not color, upscale the image
-
+        let file:boolean|internal.Readable = false
+        let encryptedName:string|boolean = ""
+        let tmpName = ""
         const storageHelper = new StorageManagerHelper()
         // Get the originally sized image encrypted name
-        let tmpList = (projectSettings.style.options[projectSettings.style.selected].value!).split("/")
-        let tmpName: string = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
-        if (projectSettings.style.checkbox.value === true) {
-            tmpName = tmpName.split(".png")[0] + "_orig.png"
-        }
-        let encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
-        // Handle cases for encrypted names with .png (bug from before)
-        let file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        if (!file) {
-            encryptedName = encryptedName.replace(".png", "")
+        if(projectSettings.style.selected !== "none"){
+            let tmpList = (projectSettings.style.options[projectSettings.style.selected].value!).split("/")
+            tmpName = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
+            if (projectSettings.style.checkbox.value === true) {
+                tmpName = tmpName.split(".png")[0] + "_orig.png"
+            }
+            encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
+            // Handle cases for encrypted names with .png (bug from before)
             file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+            if (!file) {
+                encryptedName = encryptedName.replace(".png", "")
+                file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+            }
+            if (!file) {
+                tmpName = tmpName.split(".png")[0] // this should give us the original image name
+                encryptedName = DatabaseHandler.encryptValue(tmpName)
+                file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+            }
+            if (!file) {
+                encryptedName = encryptedName + ".png"
+                file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+            }
+        }else{
+            file = await storageHelper.getFileFromPath((projectSettings.style.options["none"] as any).fb_id)   
+            if(!!file){
+                encryptedName = "none.png"
+                tmpName = "none.png"
+            } 
         }
-        if (!file) {
-            tmpName = tmpName.split(".png")[0] // this should give us the original image name
-            encryptedName = DatabaseHandler.encryptValue(tmpName)
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (!file) {
-            encryptedName = encryptedName + ".png"
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (typeof (file) === "boolean") return false
+        if (typeof (file) === "boolean" || typeof (encryptedName) === "boolean") return false
         // file exists, create a pdf
         const formData = new FormData()
         formData.append("image", file, encryptedName)

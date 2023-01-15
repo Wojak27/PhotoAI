@@ -223,8 +223,18 @@ export async function GALLERY_FUNCTION_UpdateGallery(data: any, db: Firestore, p
         }
         data[key].inspirations = newInspirations
         await db.collection(url).doc(key).set(data[key])
-      } else {
+      }else if (data[key]?.inspirations[0]?.src) {
+        // The data is comming from the version 2 of the page
+        const inspirations: any[] = data[key].inspirations
+        const newInspirations: string[] = []
+        for (let i = 0; i < inspirations.length; i++) {
+          const inspirationID = inspirations[i].data.inspirationID
+          newInspirations.push(inspirationID)
+        }
+        data[key].inspirations = newInspirations
         await db.collection(url).doc(key).set(data[key])
+      } else {
+        return reject('Invalid data')
       }
     })
     return resolve('Gallery template updated')

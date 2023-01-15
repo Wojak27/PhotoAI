@@ -142,7 +142,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               overflow: 'hidden',
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
-              backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "black",
+              backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
               backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",

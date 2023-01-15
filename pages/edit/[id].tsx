@@ -307,28 +307,30 @@ export async function getStaticProps(
     const querySnapshot = await getDocs(inspirationRef);
     // doc.data() is never undefined for query doc snapshots
     const document = querySnapshot.docs[0]
-    const sectionInspirations: DB_Gallery_Subsection = document.data() as DB_Gallery_Subsection
+    const sectionInspirations: DB_Gallery_Subsection = document?.data() as DB_Gallery_Subsection
     // get inspiration data
-    for (const inspirationID of sectionInspirations?.inspirations) {
-      if (inspirationID === projectID) continue
-      const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
-      if (inspirationRef.exists()) {
-        const inspirationData = inspirationRef.data() as DB_ProjectStateType
-        scrollGalleryInspirations.push({
-          src: inspirationData.inspirationThumbnail as string,
-          buttonText: "Make own",
-          data: {
-            inspirationID: inspirationData.inspirationID as string,
-            title: inspirationData.inspirationName as string,
-            id: inspirationData.inspirationID as string,
-            name: inspirationData.inspirationName as string,
-            inspirationName: inspirationData.inspirationName as string,
-            price: inspirationData.price!,
-            inspirationHoverImage: inspirationData.inspirationHoverImage as string || null,
-          }
-        })
+    if(sectionInspirations?.inspirations?.length > 0){
+      for (const inspirationID of sectionInspirations?.inspirations) {
+        if (inspirationID === projectID) continue
+        const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
+        if (inspirationRef.exists()) {
+          const inspirationData = inspirationRef.data() as DB_ProjectStateType
+          scrollGalleryInspirations.push({
+            src: inspirationData.inspirationThumbnail as string,
+            buttonText: "Make own",
+            data: {
+              inspirationID: inspirationData.inspirationID as string,
+              title: inspirationData.inspirationName as string,
+              id: inspirationData.inspirationID as string,
+              name: inspirationData.inspirationName as string,
+              inspirationName: inspirationData.inspirationName as string,
+              price: inspirationData.price!,
+              inspirationHoverImage: inspirationData.inspirationHoverImage as string || null,
+            }
+          })
+        }
+  
       }
-
     }
   }
 

@@ -134,7 +134,7 @@ export default function inspirationsReducer(state = initialState, action: AnyAct
           [action.payload.sectionId]: {
             ...state.templateGallery[action.payload.sectionId],
             inspirations: state.templateGallery[action.payload.sectionId]?.inspirations.filter(
-              (inspiration: any) => inspiration.inspirationID !== action.payload.inspirationId
+              (inspiration: any) => inspiration.data.id !== action.payload.inspirationId && inspiration.data.inspirationID !== action.payload.inspirationId
             ),
           },
         },
@@ -171,6 +171,7 @@ export const saveGalleryDraft =
     const promise = new Promise(async (resolve: any, reject: any) => {
       const state = store.getState()
       const formData = new FormData()
+      
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
       try{
         await axios_.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, formData)

@@ -361,7 +361,7 @@ const ItemHolder: FC<
                           description="Cart item foreground"
                         />:
                           {/** @ts-ignore */}
-                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.options[project.style.selected].styleName || project.style.options[project.style.selected].value}</span>
+                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.selected !== "color" ? project.style.selected !== "none" ? project.style.options[project.style.selected].styleName : "Original" : project.style.options[project.style.selected].value}</span>
                       </div>
                       <div className="flex w-full justify-center md:justify-start">
                         <b><FormattedMessage

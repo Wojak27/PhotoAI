@@ -71,7 +71,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                             Index:
                             &nbsp;
                         </span>
-                        <EditText defaultValue={sectionOrder?.toString() ||"0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
+                        <EditText defaultValue={sectionOrder?.toString() || "0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
                             dispatch({
                                 type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
                                 payload: { sectionId: sectionID, order: parseInt(e.value) }
@@ -134,8 +134,6 @@ export const PresentationGallery: React.FC<{
 
     const [row, setRow] = useState<GalleryItemType[]>([])
     const isDesktop = useMediaQuery('(min-width: 767px)')
-    const [data, setData] = useState<any[]>([])
-    const [subGallery, setSubGallery] = useState<any[]>([])
     const dispatch = useAppDispatch()
     const router = useRouter()
     const session = useSession()
@@ -175,7 +173,7 @@ export const PresentationGallery: React.FC<{
 
             galleryRedux?.forEach((doc: GalleryItemType) => {
                 // doc.data() is never undefined for query doc snapshots
-                if(!doc) return
+                if (!doc) return
                 setRow((p: any) => [
                     ...p,
                     doc
@@ -187,52 +185,34 @@ export const PresentationGallery: React.FC<{
     }, [galleryRedux])
 
 
-    const addInspirationToColumnHelper = (item: GalleryItemType, currentCol: any) => {
-        onHideDrawer()
-        item.data.id = item.data.inspirationID ? item.data.inspirationID : item.data.projectID
-        setData((p: any) => {
-            setSubGallery((p: any) => {
-                return [
-                    ...p.slice(0, p.length - 1),
-                    <GalleryItemComponent
-                        item={{
-                            src: item.src,
-                            buttonText: 'My button',
-                            data: item.data,
-                        }}
-                        key={p.length}
-                        maxSize={maxSize}
-                        inEditorText={'Delete from list'}
-                        inEditorCallback={() => deleteFromList(currentCol, item.data.inspirationID ? item.data.inspirationID : item.data.projectID || "")}
-                        buttonType={'warning'}
-                    />,
-                    p[p.length - 1],
-                ]
-            })
+    const addInspirationToColumnHelper = (inspirationData: { src: string, buttonText: string, data: DB_ProjectStateType }, currentCol: any) => {
+        const inspiration = inspirationData.data
+        console.log("addInspirationToColumnHelper", inspiration, currentCol)
+        const item: GalleryItemType = {
+            src: inspiration.inspirationThumbnail || "",
+            buttonText: "Make own",
+            data: {
+                inspirationID: inspiration.inspirationID || "",
+                projectID: "",
+                title: inspiration.inspirationName || "",
+                description: "",
+                id: inspiration.inspirationID || "",
+                name: inspiration.inspirationName || "",
+                inspirationName: inspiration.inspirationName || "",
+                price: inspiration.price || {
+                    "SEK": 200
+                },
+                inspirationHoverImage: inspiration.inspirationHoverImage || null
+            }
+        }
 
-            return [...p, item.data]
-        })
+        onHideDrawer()
         dispatch({
             type: ACTIONS_INSPIRATIONS.ADD_INSPIRATION_TO_GALLERY,
             payload: {
-                inspiration: item.data,
+                inspiration: item,
                 sectionName: subGalleryID,
             },
-        })
-    }
-
-
-    const deleteFromList = (column: string, id: string): void => {
-        let foundIndex = 0
-        setData((p: any) => {
-            foundIndex = p.findIndex((e: any) => e.id === id)
-            foundIndex === -1 ? 0 : foundIndex
-            const sp = p.splice(foundIndex, 1)
-            setSubGallery((p: any) => {
-                const sp = p.splice(foundIndex, 1)
-                return [...p]
-            })
-            return [...p]
         })
     }
 
@@ -260,7 +240,7 @@ export const PresentationGallery: React.FC<{
     return (
         <div style={{ width: isDesktop ? "auto" : "100%" }}>
 
-            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages}  />
+            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
             <div
                 className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
             >
@@ -271,7 +251,7 @@ export const PresentationGallery: React.FC<{
                         maxSize={maxSize}
                         inEditorText={!isPublic ? inEditorText : "Make own"}
                         inEditorCallback={inEditorCallback}
-                        showHoverImage={!!item.data.inspirationHoverImage || undefined}
+                        showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
                     />
                 ))}
                 {
