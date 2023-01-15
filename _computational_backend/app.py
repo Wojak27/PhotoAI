@@ -371,6 +371,7 @@ def upscale_image():
     img_name = data.get("img_name")
     projectID = data.get('projectID')
     image = get_image_from_string(request.files.get('image').read())
+    image = resize_img(image, MAX_IMAGE_SIZE)
     app.logger.info("Image shape: {}".format(image.shape))
     upscaled_path = "upscaled_{}".format(img_name.split(".")[0]) # What is sent to print
     styled_path_crypt = HelperFunctions().encryptValue(upscaled_path)+".png"
