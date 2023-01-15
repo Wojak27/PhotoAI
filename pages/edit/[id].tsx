@@ -19,9 +19,9 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
 import { HorizontalScrollGallery } from 'pages'
-import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
+import { GalleryItemType } from '@backend_types'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 

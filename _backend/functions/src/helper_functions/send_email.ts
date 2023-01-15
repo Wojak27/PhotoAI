@@ -17,12 +17,13 @@ import { EDITOR_FUNCTION_SaveEditorProject } from "./editor_api_helper";
 import { Cart_SaveProjectSettingsAndReturnCart } from "./cart_api_helper";
 import { DB_ProjectStateType } from "../constants/DB_TYPES";
 import { renderThumbnailFromID } from "./inspirationCreation";
+import { uniqueId } from "lodash";
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";
 const API_KEY = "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";
 // const TEMPLATE_ID = functions.config().sendgrid.template;
-const PROJECT_SAVED_CONFIRMATION_TEMPLATE = "d-73afa37a3fa94246be231b0e54ac057f"; 
+const PROJECT_SAVED_CONFIRMATION_TEMPLATE = "d-73afa37a3fa94246be231b0e54ac057f";
 const ORDER_CONFIRMATION_TEMPLATE = "d-80cb179ea20f42e3aef6731e4bfdcd1f";
 // const PROJECT_REMINDER_TEMPLATE = "d-aac07f8d12b84e8bb44c356ff494220a";
 
@@ -118,6 +119,8 @@ export const saveConfirmationEmail = functions.region("europe-west3").firestore.
 })
 
 
+
+
 export const orderConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION + "/{id}").onCreate(async (change, context) => {
     const emailBody = change.data() as OrderConfirmationEmailType;
 
@@ -161,6 +164,7 @@ export const orderConfirmationEmail = functions.region("europe-west3").firestore
             "billing_city": emailBody.billing_city,
             "billing_postal_code": emailBody.billing_postal_code,
             "billing_country": emailBody.billing_country,
+            "items": emailBody.items,
         }
     }
 
@@ -230,4 +234,42 @@ export const sendTestEmail = async (req: Request, res: Response): Promise<Respon
     //     console.log("Failed to send the email: ", error)
     //     return res.status(500).send({ error: error })
     // })
+}
+
+const testOrderJson = {
+    address_line_1: "Bråddgatan 1",
+    address_line_2: "",
+    billing_address_line_1: "Bråddgatan 1",
+    billing_address_line_2: "",
+    billing_city: "Norrköping",
+    billing_country: "SE",
+    billing_first_name: "Karol",
+    billing_last_name: "Wojtulewicz",
+    billing_postal_code: "602 22",
+    city: "Norrköping",
+    country: "SE",
+    current_year: 2023,
+    email: "wojaczek27@gmail.com",
+    first_name: "Karol",
+    items: [
+        {
+            imageUrl: "https://storage.googleapis.com/download/storage/v1/b/artsifai-demo.appspot.com/o/adminFiles%2Finspirations%2F6874132a-25de-4924-a264-086b6603e046_inspiration%2Fthumb_6874132a-25de-4924-a264-086b6603e046_inspiration.jpg?generation=1671765781477017&alt=media",
+            name: "Portimao Flat",
+            price: "200",
+            quantity: "1",
+            size: "medium"
+        }
+    ],
+    last_name: "Wojtulewicz",
+    order_currency: "SEK",
+    order_date: "2023-01-14T22:22:29.000Z",
+    order_number: "3aead9c2-408f-48cc-9ac8-bea914d03c7c",
+    order_total: "200",
+    postal_code: "602 22"
+}
+
+export const API_TEST_SEND_ORDER_CONFIRMATION_EMAIL = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+
+    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, uniqueId(), testOrderJson)
+    return res.status(200).send("Test order email sent")
 }

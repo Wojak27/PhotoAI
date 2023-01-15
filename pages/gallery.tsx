@@ -4,8 +4,6 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 
 // Styles
 import styles from '@styles/Gallery.module.scss'
-import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { collection, getDocs, query } from 'firebase/firestore'
 import { PublicGalleryPageSection } from 'components/gallery_section'
 import { getGalleryPageData } from '@functions/gallery'
 
@@ -24,6 +22,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
 
 export async function getStaticProps(context: GetStaticPropsContext) {
   let arr: any = await getGalleryPageData(FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION)
+  console.log('arr', arr)
   return {
     props: {
       galleryData: arr,

@@ -415,8 +415,8 @@ import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
-import { GalleryItemType } from '../components/artsifai_design/gallery_components';
 import Image from 'next/image';
+import { GalleryItemType } from '@backend_types';
 
 function Arrow({
   children,

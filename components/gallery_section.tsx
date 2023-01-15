@@ -10,9 +10,10 @@ import { EditText } from 'react-edit-text';
 import { useSession } from '@providers/auth_provider'
 import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem, GalleryItemType } from './artsifai_design/gallery_components'
+import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem } from './artsifai_design/gallery_components'
 import useMediaQuery from '@hooks/mediaquery'
 import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
+import { GalleryItemType } from '@backend_types'
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
@@ -172,17 +173,12 @@ export const PresentationGallery: React.FC<{
         setRow([])
         const getInspirations = async () => {
 
-            galleryRedux?.forEach((doc: DB_ProjectStateType) => {
+            galleryRedux?.forEach((doc: GalleryItemType) => {
                 // doc.data() is never undefined for query doc snapshots
                 if(!doc) return
                 setRow((p: any) => [
                     ...p,
-                    {
-                        src: doc.thumbnail,
-                        price: ' ',
-                        buttonText: 'Mybutton',
-                        data: { ...doc, inspirationID: doc.inspirationID, inspirationHoverImage:doc.inspirationHoverImage ||undefined },
-                    },
+                    doc
                 ])
             })
         }

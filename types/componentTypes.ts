@@ -1,6 +1,6 @@
 import { ReactNode } from "react"
 import { DB_ProjectStateType } from "_backend/functions/src/constants/DB_TYPES"
-import { GalleryItemType } from "@components/artsifai_design/gallery_components"
+import { GalleryItemType } from "@backend_types"
 
 export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
 export type ModalHooksType = {

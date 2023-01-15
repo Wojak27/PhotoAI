@@ -13,14 +13,12 @@ import {
   ArtBellRingingIcon,
   ArtClipboardCheckIcon,
   ArtClipboardIcon,
-  ArtEditIcon,
   ArtGrid,
   ArtSaveIcon,
   ArtShareIcon,
 } from 'components/artsifai_design/artsifai_icons'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import axios_ from '@functions/axios'
 import { BACKEND_PATH } from '@constants/routes'
 import { useRouter } from 'next/router'
 import { ACTIONS_EDITOR } from '@redux/actions'
@@ -32,6 +30,7 @@ import axios from 'axios'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { FormattedMessage } from 'react-intl'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { ViberShareButton, FacebookShareButton, WhatsappShareButton, ViberIcon, WhatsappIcon, FacebookIcon } from 'react-share'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -41,12 +40,6 @@ export const AddToCartModal: FC<{
 
   const dispatch = useAppDispatch()
   const activeProjectSettings = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
-
-  // useEffect(() => {
-  //   if (showAddToCartModal) {
-  //     onAdd_CurrentProject_ToCart()
-  //   }
-  // }, [showAddToCartModal])
 
   const [thumbnailLoaded, setThumbnailLoaded] = useState<boolean>(false)
 
@@ -102,11 +95,11 @@ export const AddToCartModal: FC<{
             <ArtGrid />
             &nbsp;
             <FormattedMessage
-                defaultMessage="Continue shopping"
-                description="Added to cart modal bottom"
-              />
+              defaultMessage="Continue shopping"
+              description="Added to cart modal bottom"
+            />
           </Button>
-     
+
 
         </div>
       }
@@ -432,6 +425,17 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
             }}
             value={sharableLink}
           />
+        </div>
+        <div className='w-full flex flex-row justify-center gap-3 my-3'>
+          <ViberShareButton url={sharableLink}>
+            <ViberIcon size={32} round={true} />
+          </ViberShareButton>
+          <WhatsappShareButton url={sharableLink} >
+            <WhatsappIcon size={32} round={true} />
+          </WhatsappShareButton>
+          <FacebookShareButton url={sharableLink} >
+            <FacebookIcon size={32} round={true} />
+          </FacebookShareButton>
         </div>
       </div>
     </Modal>

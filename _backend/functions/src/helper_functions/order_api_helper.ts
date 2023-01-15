@@ -15,8 +15,8 @@ import { ProjectsFulfillmentStatusType, GELATO_ORDER_REQUEST_TYPE, GelatoItemReq
 import { GELATTO_ITEMS } from '../constants/constants_backend';
 
 export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
-    const order: DB_Order_Type = snapshot.data() as DB_Order_Type
-    let projects = order.order_lines.map((line) => [line.reference, "PENDING"])
+    const orderObj: DB_Order_Type = snapshot.data() as DB_Order_Type
+    let projects = orderObj.order_lines.map((line) => [line.reference, "PENDING"])
     const projectsObj: ProjectsFulfillmentStatusType = Object.fromEntries(projects)
     // Create a fulfillment object
     const fulfillment: DB_OrderFulfillmentType = {
@@ -26,6 +26,41 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         fulfillmentDate: null,
         projectIDs: projectsObj,
     }
+    // send email to customer
+    const emailBody: OrderConfirmationEmailType = {
+        order_number: orderObj.order_id,
+        order_date: orderObj.created_at,
+        order_total: (orderObj.order_amount / 100).toString(),
+        order_currency: orderObj.purchase_currency as CurrencyType,
+        first_name: orderObj.shipping_address.given_name,
+        last_name: orderObj.shipping_address.family_name,
+        postal_code: orderObj.shipping_address.postal_code,
+        city: orderObj.shipping_address.city,
+        country: orderObj.shipping_address.country,
+        address_line_1: orderObj.shipping_address.street_address,
+        address_line_2: orderObj.shipping_address.street_address2,
+        billing_first_name: orderObj.billing_address.given_name,
+        billing_last_name: orderObj.billing_address.family_name,
+        billing_address_line_1: orderObj.billing_address.street_address,
+        billing_address_line_2: orderObj.billing_address.street_address2,
+        billing_city: orderObj.billing_address.city,
+        billing_country: orderObj.billing_address.country,
+        billing_postal_code: orderObj.billing_address.postal_code,
+        email: orderObj.shipping_address.email,
+        current_year: new Date().getFullYear(),
+        items: orderObj.order_lines.map((line) => {
+            return {
+                name: line.name,
+                quantity: line.quantity.toString(),
+                price: (line.unit_price / 100).toString(),
+                size: line.product_identifiers.size as string,
+                imageUrl: line.image_url || "",
+            } as EmailItemTypes
+        }) as EmailItemTypes[],
+    }
+
+    // Send email to customer by inserting it to the email table
+    await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, orderObj.order_id, emailBody)
     // Add the fulfillment object to the database
     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, snapshot.id, fulfillment)
     return
@@ -187,41 +222,7 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
             return
         }
 
-        // send email to customer
-        const emailBody: OrderConfirmationEmailType = {
-            order_number: orderObj.order_id,
-            order_date: orderObj.created_at,
-            order_total: (orderObj.order_amount / 100).toString(),
-            order_currency: orderObj.purchase_currency as CurrencyType,
-            first_name: orderObj.shipping_address.given_name,
-            last_name: orderObj.shipping_address.family_name,
-            postal_code: orderObj.shipping_address.postal_code,
-            city: orderObj.shipping_address.city,
-            country: orderObj.shipping_address.country,
-            address_line_1: orderObj.shipping_address.street_address,
-            address_line_2: orderObj.shipping_address.street_address2,
-            billing_first_name: orderObj.billing_address.given_name,
-            billing_last_name: orderObj.billing_address.family_name,
-            billing_address_line_1: orderObj.billing_address.street_address,
-            billing_address_line_2: orderObj.billing_address.street_address2,
-            billing_city: orderObj.billing_address.city,
-            billing_country: orderObj.billing_address.country,
-            billing_postal_code: orderObj.billing_address.postal_code,
-            email: orderObj.shipping_address.email,
-            current_year: new Date().getFullYear(),
-            items: orderObj.order_lines.map((line) => {
-                return {
-                    name: line.name,
-                    quantity: line.quantity.toString(),
-                    price: (line.unit_price / 100).toString(),
-                    size: line.product_identifiers.size as string,
-                    imageUrl: line.image_url || "",
-                } as EmailItemTypes
-            }) as EmailItemTypes[],
-        }
 
-        // Send email to customer by inserting it to the email table
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, orderObj.order_id, emailBody)
 
 
         return
@@ -259,7 +260,7 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
         if (projectSettings.params?.shouldCompute === false && !projectSettings.origStorageID.includes("_bg")) {
             storageLocation = FIREBASE_STORAGE.ADMIN_INSPIRATIONS + "/" + projectSettings.origStorageID
         }
-        if(projectSettings.params?.shouldCompute === false && projectSettings.origStorageID.includes("_bg")){
+        if (projectSettings.params?.shouldCompute === false && projectSettings.origStorageID.includes("_bg")) {
             storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectSettings.origStorageID
         }
         // TODO: Add option for original image printout
@@ -329,7 +330,7 @@ const createPDF = async (projectID: string, projectSettings: DB_ProjectStateType
 
 // get current order fullfilment document
 export const getOrderFulfillment = async (fulfillmentID: string): Promise<DB_OrderFulfillmentType | null> => {
-    const snapshot = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, {documentName:fulfillmentID})
+    const snapshot = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, { documentName: fulfillmentID })
     if (!snapshot) {
         console.log("No order fulfillment doc")
         return null

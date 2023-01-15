@@ -1,4 +1,22 @@
-import { DB_CartItemType, DB_StyleObjectType, DB_ProjectStateType, GelatoStatusType } from './DB_TYPES';
+import { DB_CartItemType, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
+
+export type GalleryItemType = {
+  src: string, 
+  buttonText: string,
+  data: {
+    inspirationID: string,
+    projectID?: string,
+    title?: string,
+    description?: string,
+    id?: number | string,
+    name: string,
+    inspirationName?: string,
+    price: PriceType
+    inspirationHoverImage?: string | null
+  },
+}
+
+
 
 export type ErrorType = {
   error: string
@@ -535,8 +553,8 @@ export type Gallery_SubsectionComponent = {
   hoverImage: string | null
   name: string
   nameID?: string // Identifier for translations
-  order: number
-  inspirations: DB_ProjectStateType[]
+  order?: number
+  inspirations: GalleryItemType[]
 }
 
 

@@ -34,9 +34,9 @@ import { ModalHooksType } from '@/types/componentTypes'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import Creation from 'pages'
-import { GalleryItemType } from '@components/artsifai_design/gallery_components'
 import { DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { toaster } from '@functions/functions'
+import { GalleryItemType } from '@backend_types'
 
 const { TabPane } = Tabs
 

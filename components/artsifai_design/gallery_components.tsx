@@ -7,29 +7,13 @@ import { event } from "nextjs-google-analytics";
 import React from 'react'
 import Div from 'components/layout'
 import useMediaQuery from '@hooks/mediaquery'
-import { PriceType } from '@backend_types'
+import { GalleryItemType, PriceType } from '@backend_types'
 import Skeleton from 'react-loading-skeleton'
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Button } from './buttons'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
-
-export type GalleryItemType = {
-  src: string, 
-  buttonText: string,
-  data: {
-    inspirationID: string,
-    projectID?: string,
-    title?: string,
-    description?: string,
-    id?: number | string,
-    name: string,
-    inspirationName?: string,
-    price: PriceType
-    inspirationHoverImage?: string | null
-  },
-}
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
