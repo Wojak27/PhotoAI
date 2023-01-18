@@ -140,6 +140,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             style={{
               border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize * canvasUnit) : 0}px solid ${'black'}`,
               overflow: 'hidden',
+              borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",

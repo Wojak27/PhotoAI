@@ -71,8 +71,8 @@ const getBrowser = async (
   const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
-    // headless:false, // for debugging
-    headless: true,
+    headless:false, // for debugging
+    // headless: true,
     args: [
         `--window-size=${viewportSize.width},${viewportSize.height}`,
       ],
@@ -188,6 +188,7 @@ export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Pro
   }
   await page.goto(printURL, {
     waitUntil: ["networkidle0"],
+    timeout: 0
   }); // visit the printable version of your page
 
   // await timeout(15000)
