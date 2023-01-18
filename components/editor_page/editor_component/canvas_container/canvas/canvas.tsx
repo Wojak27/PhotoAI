@@ -130,6 +130,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           style={{
             display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
             justifyContent: "center",
+            position: 'relative',
             flex: "18"
           }}
         >
@@ -147,6 +148,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
+              maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
+              WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              WebkitMaskSize: "100%",
+              WebkitMaskPosition: "center",
+              maskPosition: "center"
 
             }}
           >
@@ -177,87 +185,12 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   </svg>}
               </div>
             }
-            {
-              CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
-              <div style={{
-                padding: `${Math.round(1 * canvasUnit)}px`,
-                zIndex: "11",
-                display: "flex",
-                height: "100%",
-                width: "100%",
-                justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
-                alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-                fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
-                fontFamily: fontFamily,
-                color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
-              }}>
-                <span style={{
-                  maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                  lineHeight: `${Math.round(10 * canvasUnit * 1.15)}px`,
-                  display: "flex",
-                  flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
-                  textAlign:
-                    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
-                      CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
-                }}>
-                  <span style={{ color: CURRENT_CANVAS_STATE?.texts.options.overlayText?.color || "black" }}>
-                    {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
-                  </span>
-                  {
-                    CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?
-                      <div className='flex align-items-center' style={{
-                        fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit)
-                          }px`,
-                        color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
-                        display: "inline-flex",
-                        justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
-                      }}>
-                        {
-                          CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
-                            CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
-                            <hr style={{
-                              color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                              height: `${Math.round(0.3 * canvasUnit)}px`,
-                              width: "100%",
-                              padding: 0,
-                              flexGrow: 0,
-                              margin: ` 0  ${Math.round(2 * canvasUnit)}px 0 0`,
-                              opacity: "1"
-                            }} /> :
-                            ""
-                        }
-                        <span style={{ lineHeight: "initial", minWidth: "fit-content" }}>
-                          {CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.text || <FormattedMessage defaultMessage="Your description here" description="Default text for the description on canvas" />}
-                        </span>
-                        {
-                          CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
-                            CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
-                            <hr style={{
-                              color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                              height: `${Math.round(0.3 * canvasUnit)}px`,
-                              width: "100%",
-                              flexGrow: 0,
-                              margin: ` 0 ${Math.round(2 * canvasUnit)}px`,
-                              opacity: "1"
-                            }} /> :
-                            ""
-                        }
-                      </div>
-                      : ""
-                  }
-                </span>
-              </div>}
+
 
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
-                maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
-                WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
-                maskRepeat: "no-repeat",
-                WebkitMaskRepeat: "no-repeat",
-                WebkitMaskSize: "100%",
-                WebkitMaskPosition: "center",
-                maskPosition: "center"
+
 
               }}>
 
@@ -303,6 +236,81 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
 
           </div>
+          {
+            CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
+            <div style={{
+              padding: `${Math.round(1 * canvasUnit)}px`,
+              zIndex: "11",
+              position: "absolute",
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              display: "flex",
+              height: "100%",
+              width: "100%",
+              justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
+              alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
+              fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
+              fontFamily: fontFamily,
+              color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
+            }}>
+              <span style={{
+                maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
+                lineHeight: `${Math.round(10 * canvasUnit * 1.15)}px`,
+                display: "flex",
+                flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
+                textAlign:
+                  CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
+                    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
+              }}>
+                <span style={{ color: CURRENT_CANVAS_STATE?.texts.options.overlayText?.color || "black" }}>
+                  {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
+                </span>
+                {
+                  CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?
+                    <div className='flex align-items-center' style={{
+                      fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit)
+                        }px`,
+                      color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
+                      display: "inline-flex",
+                      justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
+                    }}>
+                      {
+                        CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                          CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
+                          <hr style={{
+                            color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                            height: `${Math.round(0.3 * canvasUnit)}px`,
+                            width: "100%",
+                            padding: 0,
+                            flexGrow: 0,
+                            margin: ` 0  ${Math.round(2 * canvasUnit)}px 0 0`,
+                            opacity: "1"
+                          }} /> :
+                          ""
+                      }
+                      <span style={{ lineHeight: "initial", minWidth: "fit-content" }}>
+                        {CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.text || <FormattedMessage defaultMessage="Your description here" description="Default text for the description on canvas" />}
+                      </span>
+                      {
+                        CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                          CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
+                          <hr style={{
+                            color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                            height: `${Math.round(0.3 * canvasUnit)}px`,
+                            width: "100%",
+                            flexGrow: 0,
+                            margin: ` 0 ${Math.round(2 * canvasUnit)}px`,
+                            opacity: "1"
+                          }} /> :
+                          ""
+                      }
+                    </div>
+                    : ""
+                }
+              </span>
+            </div>}
         </div>
         {
           (titleText?.required) &&

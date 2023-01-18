@@ -130,7 +130,7 @@ export const EditorTextInput: FC<{
                             <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
                                 <Input
                                     type="checkbox"
-                                    disabled={allDisabled}
+                                    // disabled={allDisabled}
                                     title="active"
                                     style={{ height: "20px", width: "20px", accentColor: "grey" }}
                                     onChange={(e: any) => {
@@ -210,17 +210,17 @@ export const EditorTextInput: FC<{
 
 
 const fontsBig = [
-    8, 7, 8, 9, 10, 11, 12, 13, 14
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 ]
 const fontsSmall = [
-    4, 5, 6, 7, 8, 7, 8, 9, 10
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 ]
 
 
 export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }: { bigFonts: boolean, currentValue: number, onSelect: (e: any) => void, allDisabled: boolean }) {
     const sizes = bigFonts ? fontsBig : fontsSmall
     return (
-        <Select onSelect={onSelect} value={currentValue} defaultValue={bigFonts ? 10 : 6} style={{ border: "none", fontFamily: 'Arial'}} disabled={allDisabled}>
+        <Select onSelect={onSelect} value={currentValue} defaultValue={bigFonts ? 10 : 6} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
             {
                 sizes.map((size) => {
                     return (

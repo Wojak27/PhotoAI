@@ -9,10 +9,7 @@ import { ItemHolderVertical } from './editor_menu_generator'
 import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
-  onChangeTextActive,
   onDropdownSelectionChange,
-  onRequiredChanged,
-  onSet_Current_Local_EditorState,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
@@ -161,6 +158,7 @@ const TextMenu: FC<{}> = () => {
             textsMenuItemKey={'title'}
             textsMenuItemTitle={"Bottom Text"}
             textsMenuItem={textsMenuObject?.options.title}
+            allDisabled={!textsMenuObject?.options?.title.required}
             menuID={menuID}
           />
         )}
@@ -170,6 +168,7 @@ const TextMenu: FC<{}> = () => {
             isSubcomponent={true}
             textsMenuItemTitle={"Description"}
             textsMenuItemKey={'description'}
+            allDisabled={!textsMenuObject?.options?.description.required}
             textsMenuItem={textsMenuObject?.options.description}
             menuID={menuID}
           />
@@ -179,6 +178,7 @@ const TextMenu: FC<{}> = () => {
             textsMenuObject={textsMenuObject}
             textsMenuItemTitle={"Canvas Text"}  
             textsMenuItemKey={'overlayText'}
+            allDisabled={!textsMenuObject?.options?.overlayText.required}
             textsMenuItem={textsMenuObject?.options.overlayText || {
               text: "Test",
               color: "#000000",
@@ -195,6 +195,7 @@ const TextMenu: FC<{}> = () => {
             textsMenuItemTitle={"Description"}
             isSubcomponent={true}
             textsMenuItemKey={'overlayTextDescription'}
+            allDisabled={!textsMenuObject?.options?.overlayTextDescription.required}
             textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
               maxLen:30,
               text:"Middle text description",
