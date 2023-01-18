@@ -11,6 +11,7 @@ import axios from "axios";
 import admin from 'firebase-admin';
 import { DB_OrderFulfillmentType, DB_Order_Type } from "../constants/DB_TYPES";
 import { DatabaseHandler } from '../misc/firebase_db';
+import { getProjectFromID } from "../helper_functions/editor_api_helper";
 
 
 /**
@@ -68,6 +69,18 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
             console.log("Could not create an order object")
             return res.status(500).send({})
         }
+        for(const line of klarnaOrderData.order_lines) {
+            const projectID = line.reference
+            const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
+            if (!projectSettings) {
+                console.log("Could not find project with ID: ", projectID)
+                return res.status(500).send({})
+            }
+            // Set projects isPurchased to true
+            projectSettings.isPurchased = true
+            await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS, projectID, projectSettings)
+        }
+            
         await axios({
             method: 'post',
             url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID + '/acknowledge',
@@ -273,7 +286,7 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
 }
 
 
-export const API_Order_Start = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_TEST_Order_Start = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     if (process.env.MODE !== "DEV") {
         return res.status(403).send({ message: "Not available" })
     }

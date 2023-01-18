@@ -1,5 +1,5 @@
 import * as functions from "firebase-functions";
-import { deleteCarts, sendReminderCart } from "./helper_functions/cart_api_helper";
+import { deleteCarts } from "./helper_functions/cart_api_helper";
 import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import { EventContext } from "firebase-functions/v1";
 import { EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from "./helper_functions/editor_api_helper"
@@ -15,14 +15,12 @@ import { runMigrations } from "./helper_functions/migrations";
 // Cut off time. Child nodes older than this will be deleted.
 
 // This is a week, should be held in the DB in the future (soon)
-const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({hours:1})
+const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:30})
 // const CUT_OFF_TIME_SEND_REMINDER = getMillisecondsFromTimeObject({days:1})
 
 // This is a day. The temporary inspirations will not be kept for longer than needed
 const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = getMillisecondsFromTimeObject({days:1})
-
-// This should be 2 or 3 days
-const CUT_OFF_TIME_REMINDER_CART = getMillisecondsFromTimeObject({days:7})
+const CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT = getMillisecondsFromTimeObject({days:30})
 
 /**
  * This database triggered function will check for child nodes that are older than the
@@ -31,7 +29,6 @@ const CUT_OFF_TIME_REMINDER_CART = getMillisecondsFromTimeObject({days:7})
  * 
  */
 const cleanupCarts = async (context: EventContext) => {
-  await sendReminderCart(FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS, CUT_OFF_TIME_REMINDER_CART);
   await deleteCarts(
     FIRESTORE_COLLECTION.USER_TABLES.CART.USER_CARTS,
     FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
@@ -55,12 +52,12 @@ const cleanUpEditorSettings = async (context: EventContext) => {
 
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
     FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
-    CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART
+    {cutoffIN_Default:CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT}
   );
   // Delete all temporary  inspirations that are older than a week
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
     FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
-    CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS
+    {cutoffIN_Default:CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT}
   );
 
 

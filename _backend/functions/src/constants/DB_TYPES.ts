@@ -224,6 +224,7 @@ export type DB_ProjectStateType = {
   adjustments: DB_ADJUSTMENTS_TYPE
   last_modified: number
   inspirationHoverImage?:string
+  isPurchased?: boolean
   params?: {
     shouldCompute?: boolean
   }

@@ -25,18 +25,19 @@ import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../
 import axiosRetry from 'axios-retry';
 
 axiosRetry(axios, {
-    retries: 2,
-    onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
-    retryCondition: (error: AxiosError<unknown, any>) => true
-  },)
+  retries: 2,
+  onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
+  retryCondition: (error: AxiosError<unknown, any>) => true
+},)
 
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
-  cutoffIN: number
+  cutoffTimes: { cutoffIN_Default: number, cutoffIN_Purchased: number }
 ): Promise<CRON_DELETE_PROJECT_RETURN_TYPE> => {
   const db: Firestore = admin.firestore()
   const now: number = Date.now()
-  const cutoff = now - cutoffIN
+  const cutoff_DEFAULT = now - cutoffTimes.cutoffIN_Default
+  const cutoff_PURCHASED = now - cutoffTimes.cutoffIN_Purchased
   await db.collection(collectionEditorSettings)
     .get()
     .then((querySnapshot: QuerySnapshot) => {
@@ -61,7 +62,13 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
          * User has own files, if time is not valid anymore, delete
          */
 
-        if (!editorSettings.last_modified || editorSettings.last_modified < cutoff) {
+        if (doc.id.includes("_bg") && editorSettings.isPurchased && (editorSettings.last_modified > cutoff_PURCHASED)) {
+
+          console.log("NOT DELETED, FINAL INSPIRATION")
+          return
+        }
+
+        if (!editorSettings.last_modified || editorSettings.last_modified < cutoff_DEFAULT) {
           return DELETE_FUNCTION_ProjectFromID({
             projectID: doc.id
           }).then(() => {
