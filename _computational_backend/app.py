@@ -376,9 +376,15 @@ def upscale_image():
     upscaled_path = "upscaled_{}".format(img_name.split(".")[0]) # What is sent to print
     styled_path_crypt = HelperFunctions().encryptValue(upscaled_path)+".png"
     # styled_upscale_x4 = use_upscaling_x4(image, Model.EDSR)
+    image = cv2.fastNlMeansDenoisingColored(image, None, 15, 15, 5, 7)
+    # Sharpening filter (optional, not working well)
+    # kernel = np.array([[0, -1, 0],
+    #                [-1, 5,-1],
+    #                [0, -1, 0]])
+    # image = cv2.filter2D(src=image, ddepth=-1, kernel=kernel)
     styled_upscale_x4 = use_upscaling_x4(image, Model.ESPCN)
 
-    cv2.imwrite(styled_path_crypt, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+    cv2.imwrite(styled_path_crypt, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 100])
     firestorage_url = HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app)
 
     app.logger.info("Image saved {}".format(styled_path_crypt))

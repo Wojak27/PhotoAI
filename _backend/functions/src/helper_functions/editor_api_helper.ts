@@ -481,8 +481,7 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
     .post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
       headers: {
         "Content-Type": "multipart/form-data"
-      },
-      timeout: 60000
+      }
     })
     .then(async (response: any) => {
       const newState = editorState

@@ -254,7 +254,11 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
     // Get the project from the database
     const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
 
-    if (!projectSettings) return false // Project does not exist, return
+    if (!projectSettings) {
+        // Project does not exist, return
+        console.log("Project does not exist")
+        return false
+    } 
     // Determine if the image is using a style on top or color
     if (projectSettings.style.selected !== "color") {
         // Get the files location (could be the original inspiration files or user images)
@@ -314,10 +318,10 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
             await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
             return false
         }
-        return createPDF(projectID, projectSettings, res.data.resurl)
+        return await createPDF(projectID, projectSettings, res.data.resurl)
 
     } else {
-        return createPDF(projectID, projectSettings)
+        return await createPDF(projectID, projectSettings)
     }
 }
 

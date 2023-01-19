@@ -71,11 +71,21 @@ const getBrowser = async (
   const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
-    headless:false, // for debugging
+    headless: false, // for debugging
     // headless: true,
     args: [
-        `--window-size=${viewportSize.width},${viewportSize.height}`,
-      ],
+      "--headless",
+      "--disable-gpu",
+      "--full-memory-crash-report",
+      "--unlimited-storage",
+      "--font-render-hinting=none",
+      "--no-sandbox",
+      "--no-zygote",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--single-process",
+      `--window-size=${viewportSize.width},${viewportSize.height}`,
+    ],
     defaultViewport: {
       width: viewportSize.width,
       height: viewportSize.height,
