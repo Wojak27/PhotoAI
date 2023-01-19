@@ -74,7 +74,7 @@ export default function Navbar() {
       defaultMessage="Delivery in 3-5 days"
       description="scroll text "
     /> <FiTruck /></>, <><FormattedMessage
-      defaultMessage="Allways free delivery 🥳🎉"
+      defaultMessage="Always free delivery 🥳🎉"
       description="scroll text "
     /></>];
 

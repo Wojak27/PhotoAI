@@ -1,6 +1,6 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC, useContext, useEffect,  useState } from 'react'
+import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { useParallax } from "react-scroll-parallax"
@@ -8,7 +8,7 @@ import { useParallax } from "react-scroll-parallax"
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
-import { FormattedMessage} from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/image';
 import { GalleryItemType } from '@backend_types';
@@ -35,6 +35,8 @@ import {
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getProjectPriceFromState } from '_backend/functions/src/util/util';
+import { MdOutlineAddPhotoAlternate, MdOutlineStyle, MdPhotoSizeSelectLarge } from 'react-icons/md';
+import { RiImageEditLine } from 'react-icons/ri';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -81,13 +83,13 @@ const Header: React.FC<{}> = () => {
       {/** @ts-ignore */}
       <div ref={parallax.ref} style={{ height: isHorizontal ? "100vh" : "100%", width: "100%", position: "relative" }}>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/Landing_slide.png"} layout="fill" objectFit='cover' priority={true} />
+          <Image src={"/Landing_slide.jpg"} layout="fill" objectFit='cover' priority={true} />
         </div>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/Landing_slide2.png"} layout="fill" objectFit='cover' />
+          <Image src={"/Landing_slide2.jpg"} layout="fill" objectFit='cover' />
         </div>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/Landing_slide3.png"} layout="fill" objectFit='cover' />
+          <Image src={"/Landing_slide3.jpg"} layout="fill" objectFit='cover' />
         </div>
       </div>
       <div style={{
@@ -196,13 +198,13 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
 
           <span>
             <FormattedMessage
-              defaultMessage="Have you ever browsed an online poster store, found a poster you like and wondered:"
+              defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
               description="Inspiration text"
             />
           </span>
           <br />
           <i>,,<FormattedMessage
-            defaultMessage="Can I make it look like my own"
+            defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
             description="Inspiration text"
           />?´´</i>
           <br />
@@ -219,14 +221,12 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           <br />
           <span>
             <FormattedMessage
-              defaultMessage="This is why we have created this website. Explore our website just
-            like a regular store, but keep in mind, that you can edit almost any piece of the poster you like
-            in a way that suits you and you can even"
+              defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
               description="Inspiration text"
             />
             <br /> <u>
               <FormattedMessage
-                defaultMessage="use you own images"
+                defaultMessage="truly personalized art!"
                 description="Inspiration text"
               />
             </u>!
@@ -294,7 +294,7 @@ const MissionTexts: FC<{}> = () => {
     <div className='w-full' style={{ maxWidth: "100%" }}>
       <div className='h-96 md:h-[700px] mb-8 w-full' style={{ position: "relative", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
-          <Image src={'/20230106_Gallery Page_Header_People.png'} layout={"fill"} objectFit="cover" />
+          <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
         </div>
         <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
           <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
@@ -319,9 +319,27 @@ const MissionTexts: FC<{}> = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-[100%] ">
 
-        <ParalaxCard imagePath={'/pick3_a.png'} overlayingImagePath={'/pick3_a.png'} />
-        <ParalaxCard imagePath={'/pick2_a.png'} overlayingImagePath={'/pick2_a.png'} reversed={true} />
-        <ParalaxCard imagePath={'/pick1_a.png'} overlayingImagePath={'/pick1_a.png'} />
+        <ParalaxCard imagePath={'/pick3_a.jpg'} overlayingImagePath={'/pick3_a.jpg'} text={
+          <FormattedMessage
+            id="landing-cat-nature"
+            defaultMessage="Nature"
+            description="Landing category Nature"
+          />
+        } />
+        <ParalaxCard imagePath={'/pick2_a.jpg'} overlayingImagePath={'/pick2_a.jpg'} reversed={true} text={
+          <FormattedMessage
+            id="landing-cat-animals"
+            defaultMessage="Animals"
+            description="Landing category Animals"
+          />
+        } />
+        <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
+          <FormattedMessage
+            id="landing-cat-people"
+            defaultMessage="People"
+            description="Landing category People"
+          />
+        } />
 
       </div>
       <hr className='my-24 mx-8' />
@@ -329,42 +347,68 @@ const MissionTexts: FC<{}> = () => {
         <div className='grid place-items-center' style={{ width: "100%", textAlign: "justify" }}>
           <h4>
             <FormattedMessage
-              defaultMessage="About Artsifai"
+              defaultMessage="How it works"
               description="Landing page content"
             />
+            <br />
+            <br />
 
           </h4>
           <div style={{ maxWidth: "700px", padding: "0 20px" }}>
-            <FormattedMessage
-              defaultMessage="
-            At Artsifai, we believe that everyone deserves to have personalized wall art that tells their unique story - whether it's the story of your family, your pets, your favorite travels or anything else.
-"
-              description="Landing page texts"
-            />
-            <br />
-            <FormattedMessage
-              defaultMessage="
-                          That's why we've created an AI-powered tool that lets you turn your photos into stylish, personalized posters. All you have to do is choose a poster style, drop in your photo, tweak it if you like - and voila! You’ll have personalized wall art that looks great and tells your unique story.
-"
-              description="Landing page texts"
-            />
-            <br />
-            <FormattedMessage
-              defaultMessage="
-                          Whether you're looking for a gift for someone special or want something stylish for your own home, Artsifai makes it fun and easy to bring truly personal and stylish wall art into your life.
-"
-              description="landing-1"
-            />
+            <div className='flex flex-col items-center'>
+              <MdOutlineStyle size={50} style={{ width: "min-content" }} />
+              <br />
+              &nbsp;
+              <FormattedMessage
+                defaultMessage="Choose a poster inspiration you like "
+                description="Landing page texts"
+              />
+            </div>
             <br />
             <br />
-            <FormattedMessage
-              defaultMessage="
-              If you would like to know more about us follow the link
-"
-              description="landing-1"
-            />
-            &nbsp;
-            <a href="#" onClick={() => router.push(ROUTER_PATH.ABOUT)}> here</a>
+            <div className='flex flex-col items-center'>
+              <MdOutlineAddPhotoAlternate size={50} />
+              &nbsp;
+              <br />
+              <span>
+                <FormattedMessage
+                  defaultMessage="Upload your own image"
+                  description="Landing page texts"
+                />
+              </span>
+              <span>
+                <FormattedMessage
+                  defaultMessage="(works perfectly with photos taken with your phone)"
+                  description="Landing page texts 2"
+                />
+              </span>
+            </div>
+            <br />
+            <br />
+            <div className='flex flex-col items-center'>
+              <RiImageEditLine size={50} />
+              <br />
+              &nbsp;
+              <FormattedMessage
+                defaultMessage="Tweak it if you like to make it perfect for you"
+                description="landing-1"
+              />
+            </div>
+            <br />
+            <br />
+            <div className='flex flex-col items-center'>
+              <MdPhotoSizeSelectLarge size={50} />
+              <br />
+              &nbsp;
+              <FormattedMessage
+                defaultMessage="Choose your poster size, et voila!"
+                description="landing-2"
+              />
+            </div>
+            <br />
+            <br />
+            <br />
+            <br />
           </div>
         </div>
       </div>
@@ -415,12 +459,12 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   rows.forEach((row, index: any) => {
     if (row.exists()) {
       row.data().inspirations.forEach((inspiration: DB_ProjectStateType) => {
-        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, {...basePriceObject},{size:"small"})
+        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, { size: "small" })
         if (inspiration) {
           if (index === 0) {
             firstRowData.push({
               // @ts-ignore
-              src: inspiration.inspirationThumbnail ,
+              src: inspiration.inspirationThumbnail,
               buttonText: 'My button',
               data: {
                 inspirationID: inspiration.inspirationID!,

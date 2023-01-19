@@ -1,11 +1,11 @@
 import { motion, useInView } from 'framer-motion';
 import CSS from 'csstype';
-import React, { useRef, useState } from 'react'
+import React, { ReactNode, useRef, useState } from 'react'
 import Image from 'next/image';
 
 export default function ParalaxCard({
-    imagePath, overlayingImagePath, transitionDuration, reversed }: {
-        imagePath: string, overlayingImagePath: string, transitionDuration?: number, reversed?: boolean
+    imagePath, overlayingImagePath, transitionDuration, reversed, text }: {
+        imagePath: string, overlayingImagePath: string, transitionDuration?: number, reversed?: boolean, text?:ReactNode
         // transitionAnimation?:CSS.PropertyValue<Animation>
     }) {
     const ref = useRef(null)
@@ -25,7 +25,7 @@ export default function ParalaxCard({
             }}>
             <div className='grid place-items-center w-full  bg-white p-2 overflow-hidden relative ' style={{ zIndex: "1", bottom: "0" }}>
                 <h5>
-                    Landscapes
+                    {text ? text : "Landscapes"}
                 </h5>
                 <u>Explore</u>
             </div>
