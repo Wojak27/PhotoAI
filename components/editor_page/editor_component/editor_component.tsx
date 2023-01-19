@@ -294,7 +294,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 >
                   <div className={styles.popupButtonsRowSubContainer}>
 
-                    <CanvasButton
+                    {/* <CanvasButton
                       isDesktop={isDesktop}
                       size={40}
                       backgroundColor={hasRotated ? '#023047' : 'white'}
@@ -304,7 +304,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                         size={20}
                         color={hasRotated ? 'white' : 'black'}
                       />
-                    </CanvasButton>
+                    </CanvasButton> */}
                     {isPointerMouse && (
                       // Plus and minus
                       <>
@@ -338,9 +338,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                         )
                       }}
                     >
-                      <ArtArrorBackIcon
+                      <AiOutlineCompress
                         size={20}
-                        color={hasMoved ? 'white' : 'white'}
+                        color={'white'}
                       />
                     </CanvasButton>
                   </div>
@@ -416,6 +416,7 @@ const CanvasButton: React.FC<{
 
 import React from 'react'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { AiOutlineCompress } from 'react-icons/ai'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 

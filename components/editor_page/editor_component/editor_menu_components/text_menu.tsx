@@ -13,11 +13,13 @@ import {
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
-import { MdAlignHorizontalCenter, MdAlignVerticalCenter, MdSubdirectoryArrowRight } from 'react-icons/md'
+import { MdAlignHorizontalCenter, MdAlignVerticalCenter, MdSubdirectoryArrowRight, MdTableRows, MdViewColumn } from 'react-icons/md'
 import { AVAILABLE_FONTS } from '@constants/projectConstants'
 import { IoCloseOutline } from 'react-icons/io5'
 import { FaMinus } from 'react-icons/fa'
 import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
+import { TbLayoutAlignBottom, TbLayoutAlignCenter, TbLayoutAlignLeft, TbLayoutAlignMiddle, TbLayoutAlignRight, TbLayoutAlignTop } from 'react-icons/tb'
+import { BiBorderTop } from 'react-icons/bi'
 
 const { Option } = Select
 
@@ -56,7 +58,7 @@ const TextMenu: FC<{}> = () => {
   const [breakLineSwitchState, setBreakLineSwitchState] = useState<"horizontal" | "vertical">(overlayTextObject?.breakLine || "horizontal")
   const [justifyPosYSwitchState, setJustifyPosYSwitchState] = useState<"top" | "bottom">(overlayTextDescriptionObject?.positionY || "bottom")
   const [justifyPosXSwitchState, setJustifyPosXSwitchState] = useState<JustifyType>(overlayTextDescriptionObject?.positionX || "center")
-  const [hasLineSwitchState, setHasLineSwitchState] = useState<boolean>(overlayTextDescriptionObject?.hasLines || true)
+  const [hasLineSwitchState, setHasLineSwitchState] = useState<boolean>(typeof (overlayTextDescriptionObject?.hasLines) === "boolean" ? overlayTextDescriptionObject?.hasLines : true)
   useEffect(() => {
     if (!CURRENT_CANVAS_STATE) return
     CURRENT_CANVAS_STATE.texts.options.overlayText = {
@@ -88,11 +90,11 @@ const TextMenu: FC<{}> = () => {
   const getJustifyXIcon = (state: JustifyType): ReactNode => {
     switch (state) {
       case "center":
-        return <AiOutlineAlignCenter size={35} onClick={() => { setJustifyPosXSwitchState("flex-end") }} />
+        return <TbLayoutAlignCenter size={35} onClick={() => { setJustifyPosXSwitchState("flex-end") }} />
       case "flex-end":
-        return <AiOutlineAlignRight size={35} onClick={() => { setJustifyPosXSwitchState("flex-start") }} />
+        return <TbLayoutAlignRight size={35} onClick={() => { setJustifyPosXSwitchState("flex-start") }} />
       case "flex-start":
-        return <AiOutlineAlignLeft size={35} onClick={() => { setJustifyPosXSwitchState("center") }} />
+        return <TbLayoutAlignLeft size={35} onClick={() => { setJustifyPosXSwitchState("center") }} />
     }
   }
 
@@ -100,9 +102,9 @@ const TextMenu: FC<{}> = () => {
   const getJustifyPosYIcon = (state: "bottom" | "top"): ReactNode => {
     switch (state) {
       case "top":
-        return <AiOutlineVerticalAlignBottom size={35} onClick={() => { setJustifyPosYSwitchState("bottom") }} />
+        return <TbLayoutAlignBottom size={35} onClick={() => { setJustifyPosYSwitchState("bottom") }} />
       case "bottom":
-        return <AiOutlineVerticalAlignTop size={35} onClick={() => { setJustifyPosYSwitchState("top") }} />
+        return <TbLayoutAlignTop  size={35} onClick={() => { setJustifyPosYSwitchState("top") }} />
     }
   }
 
@@ -118,11 +120,11 @@ const TextMenu: FC<{}> = () => {
   const getJustifyContentTextIcon = (state: JustifyType): ReactNode => {
     switch (state) {
       case "center":
-        return <AiOutlineAlignCenter size={35} onClick={() => { setJustifyContentSwitchState("flex-end") }} />
+        return <TbLayoutAlignCenter size={35} onClick={() => { setJustifyContentSwitchState("flex-end") }} />
       case "flex-end":
-        return <AiOutlineAlignRight size={35} onClick={() => { setJustifyContentSwitchState("flex-start") }} />
+        return <TbLayoutAlignRight size={35} onClick={() => { setJustifyContentSwitchState("flex-start") }} />
       case "flex-start":
-        return <AiOutlineAlignLeft size={35} onClick={() => { setJustifyContentSwitchState("center") }} />
+        return <TbLayoutAlignLeft size={35} onClick={() => { setJustifyContentSwitchState("center") }} />
     }
   }
 
@@ -130,20 +132,20 @@ const TextMenu: FC<{}> = () => {
   const getBreakLineTextIcon = (state: "horizontal" | "vertical"): ReactNode => {
     switch (state) {
       case "horizontal":
-        return <MdAlignVerticalCenter size={35} onClick={() => { setBreakLineSwitchState("vertical") }} />
+        return <MdViewColumn size={35} onClick={() => { setBreakLineSwitchState("vertical") }} />
       case "vertical":
-        return <MdAlignHorizontalCenter size={35} onClick={() => { setBreakLineSwitchState("horizontal") }} />
+        return <MdTableRows size={35} onClick={() => { setBreakLineSwitchState("horizontal") }} />
     }
   }
 
   const getAlignItemsTextIcon = (state: JustifyType): ReactNode => {
     switch (state) {
       case "center":
-        return <AiOutlineVerticalAlignMiddle size={35} onClick={() => { setAlignItemsSwitchState("flex-end") }} />
+        return <TbLayoutAlignMiddle size={35} onClick={() => { setAlignItemsSwitchState("flex-end") }} />
       case "flex-end":
-        return <AiOutlineVerticalAlignBottom size={35} onClick={() => { setAlignItemsSwitchState("flex-start") }} />
+        return <TbLayoutAlignBottom size={35} onClick={() => { setAlignItemsSwitchState("flex-start") }} />
       case "flex-start":
-        return <AiOutlineVerticalAlignTop size={35} onClick={() => { setAlignItemsSwitchState("center") }} />
+        return <TbLayoutAlignTop size={35} onClick={() => { setAlignItemsSwitchState("center") }} />
     }
   }
 

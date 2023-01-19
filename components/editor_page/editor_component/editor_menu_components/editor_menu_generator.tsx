@@ -301,18 +301,19 @@ export const ImageHolder: FC<{
             }}
             onClick={onClick}
           >
-            <Image
-              src={imageUrl ? imageUrl : '/b.jpg'}
+            {
+              imageUrl ?
+              <img
+              src={imageUrl}
               height={imageSize || 200}
               width={imageSize || 200}
-              quality={1}
-              priority={true}
               style={{
                 boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
+                objectFit: 'cover',
               }}
-              layout={'fill'}
-              objectFit={'cover'}
-            />
+            /> :
+            ""
+          }
             {selected && (
               <ArtOutlineCheckIcon
                 color={'white'}

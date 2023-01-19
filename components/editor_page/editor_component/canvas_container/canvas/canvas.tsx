@@ -139,7 +139,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
               } ${canvasState.isResizing && cssText.isResizing}`}
             style={{
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize * canvasUnit) : 0}px solid ${'black'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(1 * canvasUnit) : borderSize === 9 ? Math.round(2 * canvasUnit) : Math.round(borderSize/2 * canvasUnit) : 0}px solid ${'black'}`,
               overflow: 'hidden',
               borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
@@ -249,7 +249,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               display: "flex",
               height: "100%",
               width: "100%",
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize * canvasUnit) : 0}px solid ${'transparent'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize/2 * canvasUnit) : 0}px solid ${'transparent'}`,
               justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
               fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
@@ -319,15 +319,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             className={cssText.buttomTextContainer}
             style={{
 
-              display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
+              display: 'flex',
               position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
-              bottom: borderSize && noBorder(borderSize) ? '7%' : '0',
+              bottom: borderSize && noBorder(borderSize) ? '4%' : '0',
               left: "0px",
               right: "0px",
               zIndex: 10,
               flex: "2",
               textAlign: 'center',
-              justifyContent: "center",
+              justifyContent: "flex-end",
               alignItems: "center",
               background: borderSize && noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
             }}

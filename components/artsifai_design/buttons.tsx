@@ -45,7 +45,7 @@ export const Button: FC<{
         case 'danger':
           return mouseOver ? styles.colorDangerHover : styles.colorDanger
         case 'success':
-          return mouseOver ? styles.colorSuccessHover : styles.colorSuccess
+          return "#8A9A5B"
         case 'warning':
           return mouseOver ? styles.colorWarningHover : styles.colorWarning
         case 'info':

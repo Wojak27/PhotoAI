@@ -1,5 +1,6 @@
 import { useWindowSize } from "./useWindowSize";
 import useCanvasUniformSize from "./useCanvasUniformSize";
+import store from "@redux/store";
 
 export default function useIsEditorDesktop(editorState: any, print?:any):boolean {
   if(print){
@@ -10,6 +11,6 @@ export default function useIsEditorDesktop(editorState: any, print?:any):boolean
     const canvasButtonOffset = 50;
     const minPropertiesWidth = 400;
     const offset = 10;
-  const isDesktop:boolean = ((windowWidth || 1) - ((minPropertiesWidth || 1) + canvasWidth + canvasButtonOffset + offset))>0;
-  return isDesktop;
+  const isDesktop:boolean = ((windowWidth || 1) - (minPropertiesWidth + canvasWidth + canvasButtonOffset + offset))>0;
+  return canvasWidth ? isDesktop : store.getState()?.editor?.pageState?.isDesktop || false;
 }

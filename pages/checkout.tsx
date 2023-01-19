@@ -20,7 +20,6 @@ import {
 } from 'components/artsifai_design/artsifai_icons'
 import Div from 'components/layout'
 import { RemoveItem } from 'components/artsifai_design/buttons'
-import Adder from 'components/artsifai_design/adder'
 import useMediaQuery from '@hooks/mediaquery'
 import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
@@ -31,15 +30,15 @@ import {
   PriceType,
 } from '@backend_types'
 import { API_Cart_GetCartItems, API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
-import { useAppDispatch, useAppSelector } from '@redux/store'
+import { useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
-import Skeleton, { SkeletonTheme } from 'react-loading-skeleton'
+import Skeleton from 'react-loading-skeleton'
 import { toaster } from '@functions/functions'
 import { FormattedMessage } from 'react-intl'
-import { ACTIONS_CART } from '../redux/actions';
 import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import axios from 'axios'
+import { BsEmojiHeartEyes } from 'react-icons/bs'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -160,7 +159,7 @@ const Cart: NextPage = () => {
             </Div>
 
             {!!cartItems && Object.values(cartItems).length &&
-              (Object.values(cartItems) as CartItemContainerType[]).map((item: CartItemContainerType, index: number) => {
+              (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
                 return (
                   <ItemHolder
                     {...item}
@@ -197,7 +196,20 @@ const Cart: NextPage = () => {
           </Modal>
 
           <Div className={styles.cartTotalPriceContainer}>
-            <div className="flex flex-col">
+            <div className="flex flex-row justify-end items-end">
+              <span className='text-gray-300'>
+                <span>
+                  <FormattedMessage
+                    id="tax"
+                    defaultMessage="Tax"
+                    description="Tax text" />
+                </span>
+                &nbsp;
+                <span>
+                  {(cartTotPrice as any) * 0.2} {currency}
+                </span>
+              </span>
+              &nbsp;
               <span className="text-xl">
                 <span>Total:</span>
                 &nbsp;
@@ -214,13 +226,15 @@ const Cart: NextPage = () => {
                 <></>
                 :
                 <div style={{ width: "100%", textAlign: "center" }}>
-                  <Button type="success" onClick={() => {
+                  <Button round={true} type='success' onClick={() => {
                     getKlarnaCheckout()
                   }} >
                     <FormattedMessage
-                      defaultMessage="Go to Checkout"
+                      defaultMessage="Place Order"
                       description="Button for order placement with Klarna"
                     />
+                    &nbsp;
+                    <BsEmojiHeartEyes size={25} />
                   </Button>
                 </div>
             }
@@ -255,7 +269,7 @@ const Cart: NextPage = () => {
 }
 
 const ItemHolder: FC<
-  { index: number|string; deleteItemModal: any; item: CartItemContainerType } & CartItemContainerType
+  { index: number | string; deleteItemModal: any; item: CartItemContainerType } & CartItemContainerType
 > = ({
   product_id: projectID,
   amount,
@@ -361,9 +375,9 @@ const ItemHolder: FC<
                         <b><FormattedMessage
                           defaultMessage="ID:"
                           description="Cart item ID"
-                        /></b> 
+                        /></b>
                         &nbsp;
-                          {/** @ts-ignore */}
+                        {/** @ts-ignore */}
                         <span className='text-ellipsis overflow-hidden'>
                           {projectID.split('-')[projectID.split('-').length - 1]}
                         </span>
