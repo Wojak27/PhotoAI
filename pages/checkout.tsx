@@ -30,7 +30,7 @@ import {
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
-import { API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
+import { API_Cart_GetCartItems, API_Cart_RemoveItemFromCart } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { CanvasRenderComponent } from 'components/editor_page/editor_component/editor_component'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
@@ -60,7 +60,6 @@ const Cart: NextPage = () => {
   const [showModal, setShowModal] = useState(false)
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
-  const dispatch = useAppDispatch()
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
 
   const getKlarnaCheckout = async () => {
@@ -87,12 +86,6 @@ const Cart: NextPage = () => {
       parentNode.appendChild(newScriptTag)
     }
     setIsCheckoutOpen(true)
-    // dispatch({
-    //   type: ACTIONS_CART.ADD_ORDER_ID,
-    //   payload: {
-    //     order_id: klarna_response.data.order_id
-    //   }
-    // })
   }
   // TODO: Will need to combine these two functions, not now though
 
@@ -113,6 +106,7 @@ const Cart: NextPage = () => {
     //   return
     // }
     setRequestMade((p) => ({ ...p, iframe: true }))
+    API_Cart_GetCartItems()
     // TODO: Recalculate the price when (ex: ) the user adds a frame to the cart
     // TODO: Fix the issues with the cart id creation
     // TODO: Fix the state of the cart
@@ -170,8 +164,8 @@ const Cart: NextPage = () => {
                 return (
                   <ItemHolder
                     {...item}
-                    key={index}
-                    index={index}
+                    key={item.product_id}
+                    index={item.product_id}
                     deleteItemModal={() => deleteItemModal(item.product_id)}
                     item={item}
                   />
@@ -261,7 +255,7 @@ const Cart: NextPage = () => {
 }
 
 const ItemHolder: FC<
-  { index: number; deleteItemModal: any; item: any } & CartItemContainerType
+  { index: number|string; deleteItemModal: any; item: CartItemContainerType } & CartItemContainerType
 > = ({
   product_id: projectID,
   amount,
@@ -365,15 +359,14 @@ const ItemHolder: FC<
                       </div>
                       <div className="flex w-full justify-center md:justify-start">
                         <b><FormattedMessage
-                          defaultMessage="Background"
-                          description="Cart item background"
-                        />:
+                          defaultMessage="ID:"
+                          description="Cart item ID"
+                        /></b> 
+                        &nbsp;
                           {/** @ts-ignore */}
-                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.background.options.deeplab.active ? project.background.selected : <FormattedMessage
-                          id="none-text"
-                          defaultMessage="None"
-                          description="None text"
-                        />}</span>
+                        <span className='text-ellipsis overflow-hidden'>
+                          {projectID.split('-')[projectID.split('-').length - 1]}
+                        </span>
                       </div>
                     </div>
                     <div className="flex flex-col  md:w-4/12 w-full items-center">

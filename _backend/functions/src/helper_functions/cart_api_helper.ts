@@ -287,6 +287,7 @@ export async function validateCartState(cartState: DB_CartState): Promise<DB_Car
       if (projectExists) {
         newCartItems[key] = cartItem
       }
+      continue
     }
     // For frames etc
     newCartItems[key] = cartItem

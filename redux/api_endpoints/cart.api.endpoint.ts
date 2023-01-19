@@ -38,6 +38,7 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
     try {
         const response = await axios.get<CartReduxStateType>(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
         const newCartState: CartReduxStateType = response.data
+        console.log("newCartState", newCartState)
         setRedux_CartState(newCartState)
     } catch (e: any) {
         toaster.error("Couldn get cart")

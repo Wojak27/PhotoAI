@@ -249,6 +249,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               display: "flex",
               height: "100%",
               width: "100%",
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize * canvasUnit) : 0}px solid ${'transparent'}`,
               justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
               fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
@@ -326,6 +327,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               zIndex: 10,
               flex: "2",
               textAlign: 'center',
+              justifyContent: "center",
+              alignItems: "center",
               background: borderSize && noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
             }}
           >

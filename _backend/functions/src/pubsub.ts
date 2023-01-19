@@ -15,12 +15,12 @@ import { runMigrations } from "./helper_functions/migrations";
 // Cut off time. Child nodes older than this will be deleted.
 
 // This is a week, should be held in the DB in the future (soon)
-const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:30})
+const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:parseInt(process.env.CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART as string)})
 // const CUT_OFF_TIME_SEND_REMINDER = getMillisecondsFromTimeObject({days:1})
 
 // This is a day. The temporary inspirations will not be kept for longer than needed
-const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = getMillisecondsFromTimeObject({days:1})
-const CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT = getMillisecondsFromTimeObject({days:30})
+const CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS = getMillisecondsFromTimeObject({days:parseInt(process.env.CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS as string)})
+const CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT = getMillisecondsFromTimeObject({days:parseInt(process.env.CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT as string)})
 
 /**
  * This database triggered function will check for child nodes that are older than the
