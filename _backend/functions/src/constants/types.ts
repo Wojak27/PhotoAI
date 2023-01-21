@@ -609,7 +609,7 @@ export type EmailItemTypes = {
   name: string,
   quantity: string,
   price: string,
-  size: CanvasSizeText
+  size: CanvasSizeText | string
   imageUrl: string,
   total?: string,
 }
@@ -625,6 +625,7 @@ export type OrderConfirmationEmailType = {
   order_number: string,
   items: EmailItemTypes[],
   order_total: string,
+  order_tax: string,
   order_currency: CurrencyType,
   order_date: string,
   billing_first_name: string,

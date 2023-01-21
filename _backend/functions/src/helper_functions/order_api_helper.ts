@@ -27,6 +27,19 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         fulfillmentDate: null,
         projectIDs: projectsObj,
     }
+
+    const order_lines: EmailItemTypes[] = []
+    for(let i = 0; i < orderObj.order_lines.length; i++){
+        const line = orderObj.order_lines[i]
+        const url = await renderThumbnailFromID(line.reference, false)
+        order_lines.push({
+                name: line.name,
+                quantity: line.quantity.toString(),
+                price: (line.unit_price / 100).toString(),
+                size: line.product_identifiers.size as string,
+                imageUrl: url || "",
+            })
+    }
     // send email to customer
     const emailBody: OrderConfirmationEmailType = {
         order_number: orderObj.order_id,
@@ -39,6 +52,7 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         city: orderObj.shipping_address.city,
         country: orderObj.shipping_address.country,
         address_line_1: orderObj.shipping_address.street_address,
+        order_tax: (orderObj.captured_amount*0.2 / 100).toString(),
         address_line_2: orderObj.shipping_address.street_address2,
         billing_first_name: orderObj.billing_address.given_name,
         billing_last_name: orderObj.billing_address.family_name,
@@ -49,15 +63,7 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         billing_postal_code: orderObj.billing_address.postal_code,
         email: orderObj.shipping_address.email,
         current_year: new Date().getFullYear(),
-        items: orderObj.order_lines.map((line) => {
-            return {
-                name: line.name,
-                quantity: line.quantity.toString(),
-                price: (line.unit_price / 100).toString(),
-                size: line.product_identifiers.size as string,
-                imageUrl: line.image_url || "",
-            } as EmailItemTypes
-        }) as EmailItemTypes[],
+        items: order_lines,
     }
 
     // Send email to customer by inserting it to the email table

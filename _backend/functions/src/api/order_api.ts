@@ -138,8 +138,9 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
                     price: (line.unit_price / 100).toString(),
                     size: line.product_identifiers.size as string,
                     imageUrl: line.image_url || "",
-                } as EmailItemTypes
+                } as EmailItemTypes;
             }) as EmailItemTypes[],
+            order_tax: (klarnaOrderData.order_amount*0.2 / 100).toString(),
         }
 
         // Send email to customer by inserting it to the email table

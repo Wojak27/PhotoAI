@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useState } from 'react'
+import React, { FC, ReactNode, useCallback, useEffect, useState } from 'react'
 import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
 import { Button, GalleryItemComponent } from 'components/artsifai_design'
@@ -59,41 +59,45 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     }
     return (
         <>
-            <div className={style.sectionHeader}>
-                <EditText defaultValue={sectionName} readonly={isPublic} onSave={(e: any) => {
-                    dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } })
-                }} />
-                &nbsp;
-                {
-                    !isPublic &&
-                    <>
-                        <span style={{ fontFamily: "Arial", fontSize: "20px" }}>
-                            Index:
-                            &nbsp;
-                        </span>
-                        <EditText defaultValue={sectionOrder?.toString() || "0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
-                            dispatch({
-                                type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
-                                payload: { sectionId: sectionID, order: parseInt(e.value) }
-                            })
-                        }} />
-                        {
-                            session &&
-                            <Button type="danger" onClick={() => {
-                                dispatch({
-                                    type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY, payload: {
-                                        sectionId: sectionID
-                                    }
-                                })
-                            }
-                            }>
-                                Delete
-                            </Button>}
-                    </>
-                }
 
-            </div>
-            <PresentationGallery galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
+            <PresentationGallery
+                titleComponent={
+                    <div className={style.sectionHeader} style={{color:"black"}}>
+                        <EditText defaultValue={sectionName} readonly={isPublic} onSave={(e: any) => {
+                            dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } })
+                        }} />
+                        &nbsp;
+                        {
+                            !isPublic &&
+                            <>
+                                <span style={{ fontFamily: "Arial", fontSize: "20px" }}>
+                                    Index:
+                                    &nbsp;
+                                </span>
+                                <EditText defaultValue={sectionOrder?.toString() || "0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
+                                    dispatch({
+                                        type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
+                                        payload: { sectionId: sectionID, order: parseInt(e.value) }
+                                    })
+                                }} />
+                                {
+                                    session &&
+                                    <Button type="danger" onClick={() => {
+                                        dispatch({
+                                            type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY, payload: {
+                                                sectionId: sectionID
+                                            }
+                                        })
+                                    }
+                                    }>
+                                        Delete
+                                    </Button>}
+                            </>
+                        }
+
+                    </div>
+                }
+                galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
         </>
     )
 }
@@ -111,12 +115,19 @@ export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
 
     return (
         <>
-            <div className={style.sectionHeader}>
-                <span>
-                    {sectionName}
-                </span>
-            </div>
-            <PresentationGallery galleryRedux={data.inspirations} hoverImages={data.hoverImages} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
+
+            <PresentationGallery titleComponent={
+                <div className={`${style.sectionHeader}`}
+                style={{
+                    fontFamily:"Redressed",
+                    fontSize:"3em",
+                }}
+                >
+                    <span>
+                        {sectionName}
+                    </span>
+                </div>
+            } galleryRedux={data.inspirations} hoverImages={data.hoverImages} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
         </>
     )
 }
@@ -124,13 +135,14 @@ export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
 
 export const PresentationGallery: React.FC<{
     subGalleryID: string
+    titleComponent: ReactNode
     galleryRedux: any
     maxSize?: number
     hoverImages?: { src: string, hoverSrc: string }
     inEditorText?: string
     inEditorCallback?: Function
     isPublic?: boolean
-}> = ({ subGalleryID, maxSize, inEditorCallback, hoverImages, inEditorText, isPublic, galleryRedux }) => {
+}> = ({ subGalleryID, maxSize, inEditorCallback, hoverImages, inEditorText, isPublic, galleryRedux, titleComponent }) => {
 
     const [row, setRow] = useState<GalleryItemType[]>([])
     const isDesktop = useMediaQuery('(min-width: 767px)')
@@ -241,6 +253,7 @@ export const PresentationGallery: React.FC<{
         <div style={{ width: isDesktop ? "auto" : "100%" }}>
 
             <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
+            {titleComponent}
             <div
                 className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
             >
