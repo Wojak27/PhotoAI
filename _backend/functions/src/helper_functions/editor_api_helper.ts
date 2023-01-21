@@ -21,7 +21,7 @@ import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
-import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '../constants/DB_TYPES';
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType } from '../constants/DB_TYPES';
 import axiosRetry from 'axios-retry';
 
 axiosRetry(axios, {
@@ -32,16 +32,17 @@ axiosRetry(axios, {
 
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
-  cutoffTimes: { cutoffIN_Default: number, cutoffIN_Purchased: number }
+  cutoffTimes: { cutoffIN_Default: number, cutoffIN_Purchased: number, cutoffReminder:number }
 ): Promise<CRON_DELETE_PROJECT_RETURN_TYPE> => {
   const db: Firestore = admin.firestore()
   const now: number = Date.now()
   const cutoff_DEFAULT = now - cutoffTimes.cutoffIN_Default
   const cutoff_PURCHASED = now - cutoffTimes.cutoffIN_Purchased
+  const cutoff_REMINDER = now - cutoffTimes.cutoffReminder
   await db.collection(collectionEditorSettings)
     .get()
     .then((querySnapshot: QuerySnapshot) => {
-      return querySnapshot.forEach((doc: DocumentSnapshot) => {
+      return querySnapshot.forEach(async(doc: DocumentSnapshot) => {
         /**
          * This is an important module, since it deletes files periodically
          * We should not allow anyone to delete a project themselves, we handle that automatically
@@ -75,6 +76,15 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
             console.log("DELETED Project: ", doc.id)
             return
           })
+        }
+
+        if(editorSettings.email && editorSettings.last_modified < cutoff_REMINDER){
+          console.log("SENDING REMINDER")
+          await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.PROJECT_REMINDER, doc.id, {
+            link: "artsifai.com/editor/e?projectID=" + doc.id,
+            authorEmail: editorSettings.email,
+            project_thumbnail: editorSettings.thumbnail,
+          } as DB_ReminderEmailType)
         }
         console.log("NOT DELETED, VALID TIME")
         return

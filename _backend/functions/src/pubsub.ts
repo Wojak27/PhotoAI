@@ -16,6 +16,8 @@ import { runMigrations } from "./helper_functions/migrations";
 
 // This is a week, should be held in the DB in the future (soon)
 const CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART = getMillisecondsFromTimeObject({days:parseInt(process.env.CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART as string)})
+const CUT_OFF_TIME_PROJECT_REMINDER = getMillisecondsFromTimeObject({days:parseInt(process.env.CUT_OFF_TIME_PROJECT_REMINDER as string)})
+
 // const CUT_OFF_TIME_SEND_REMINDER = getMillisecondsFromTimeObject({days:1})
 
 // This is a day. The temporary inspirations will not be kept for longer than needed
@@ -52,12 +54,12 @@ const cleanUpEditorSettings = async (context: EventContext) => {
 
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
     FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS,
-    {cutoffIN_Default:CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT}
+    {cutoffIN_Default:CUT_OFF_TIME_DELETE_USER_PROJECTS_AND_CART, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT, cutoffReminder:CUT_OFF_TIME_PROJECT_REMINDER}
   );
   // Delete all temporary  inspirations that are older than a week
   await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(
     FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION,
-    {cutoffIN_Default:CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT}
+    {cutoffIN_Default:CUT_OFF_TIME_DELETE_TEMPORARY_INSPIRATIONS, cutoffIN_Purchased:CUT_OFF_TIME_DELETE_PURCHASED_USER_PROJECT, cutoffReminder:CUT_OFF_TIME_PROJECT_REMINDER}
   );
 
 

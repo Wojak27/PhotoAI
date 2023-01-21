@@ -1,0 +1,48 @@
+{
+    "first_name": "Karol",
+    "project_thumbnail": "https://blog.hootsuite.com/wp-content/uploads/2020/02/Image-copyright.png",
+    "project_link": "https://www.artsifai.com/edit/projectID=39e4bffc-e81b-49b0-aff1-755a6849d19a_bg",
+    "order_number": "test-order-number",
+    "items": [
+        {
+            "name": "Item 1",
+            "size": "40x30",
+            "price": "200",
+            "order_currency": "SEK",
+            "imageUrl": "https://cdn.pixabay.com/photo/2012/10/26/01/34/air-force-63027__340.jpg"
+        },
+        {
+            "name": "item 2",
+            "size": "40x30",
+            "price": "200",
+            "order_currency": "SEK",
+            "imageUrl": "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
+        }
+    ],
+    "email": "test@test.com",
+    "last_name": "Wojtulewicz",
+    "current_year": "2023",
+    "billing_country": "dsds",
+    "city": "Norrköping",
+    "country": "sweden",
+    "address_line_1": "address 1",
+    "address_line_2": "address 2",
+    "billing_first_name": "Karol",
+    "billing_last_name": "Wojtulewicz",
+    "billing_city": "Norrköping",
+    "billing_address_line_1": "address 1",
+    "billing_address_line_2": "address 2",
+    "order_total": "400",
+    "order_tax": "80",
+    "order_currency": "SEK",
+    "tracking": [
+        {
+            "url": "https://www.test.com",
+            "number": "Tracking number"
+        },
+        {
+            "url": "test",
+            "number": "Tracking number"
+        }
+    ]
+}

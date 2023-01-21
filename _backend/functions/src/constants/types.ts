@@ -639,6 +639,10 @@ export type OrderConfirmationEmailType = {
   email: string,
 }
 
+export type OrderSentEmailType = OrderConfirmationEmailType & {
+  tracking: {url:string, number:string}[],
+}
+
 export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED" | "NOT DELETED, FINAL INSPIRATION"
 
 

@@ -10,12 +10,12 @@ import {
 
 // Sendgrid Config
 import sgMail from "@sendgrid/mail";
-import { ErrorType, OrderConfirmationEmailType } from "../constants/types";
+import { ErrorType, OrderConfirmationEmailType, OrderSentEmailType } from '../constants/types';
 import { DatabaseHandler } from "../misc/firebase_db";
 import { createUserProjectID } from "../util/editor_util";
 import { EDITOR_FUNCTION_SaveEditorProject } from "./editor_api_helper";
 import { Cart_SaveProjectSettingsAndReturnCart } from "./cart_api_helper";
-import { DB_ProjectStateType } from "../constants/DB_TYPES";
+import { DB_ProjectStateType, DB_ReminderEmailType } from "../constants/DB_TYPES";
 import { renderThumbnailFromID } from "./inspirationCreation";
 import { uniqueId } from "lodash";
 
@@ -25,7 +25,8 @@ const API_KEY = "SG.liMNvEE9RxqrJ5PGbu5DCA.Q6w2vnm9ZsZvyEKQq3xxNHT7YNYHwa-NFDB4u
 // const TEMPLATE_ID = functions.config().sendgrid.template;
 const PROJECT_SAVED_CONFIRMATION_TEMPLATE = "d-73afa37a3fa94246be231b0e54ac057f";
 const ORDER_CONFIRMATION_TEMPLATE = "d-80cb179ea20f42e3aef6731e4bfdcd1f";
-// const PROJECT_REMINDER_TEMPLATE = "d-aac07f8d12b84e8bb44c356ff494220a";
+const ORDER_SENT_TEMPLATE = "d-d494737d1fb14723a1f66fdbe13a1ce0";
+const PROJECT_REMINDER_TEMPLATE = "d-aac07f8d12b84e8bb44c356ff494220a";
 
 sgMail.setApiKey(API_KEY)
 
@@ -47,18 +48,17 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
             projectID = createUserProjectID()
         }
         const projectObject: DB_ProjectStateType = JSON.parse(fields.editorSettings) as DB_ProjectStateType;
-        let aspectRatio = projectObject.dropdown.options[projectObject.dropdown.selected].width / projectObject.dropdown.options[projectObject.dropdown.selected].height
-        aspectRatio = projectObject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
         const cartID = fields.cartID
-        await EDITOR_FUNCTION_SaveEditorProject(projectID, projectObject, db, false)
         const response: any = await renderThumbnailFromID(
             projectID,
             false,
-            aspectRatio,
         );
         const thumbnail = response
+        projectObject.thumbnail = thumbnail
+        projectObject.email = recipient
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, {...projectObject}, db, false)
 
-        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_REMINDERS, projectID, {
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_CONFIRMATION, projectID, {
             authorEmail: recipient,
             project_thumbnail: thumbnail,
             link: "https://www.artsifai.com/edit/projectID=" + projectID
@@ -70,13 +70,13 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
 }
 
 
-export const saveConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_REMINDERS + "/{id}").onCreate(async (change, context) => {
+export const projectReminderEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.PROJECT_REMINDER + "/{id}").onCreate(async (change, context) => {
     // const db: Firestore = admin.firestore();
     // Read the email. document
     // const reminderSnap = await db.collection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS).doc(context.params.id).get()
 
     // Raw data
-    const email = change.data() || {};
+    const email = change.data() as DB_ReminderEmailType;
     // const email = reminderSnap.data() || {};
 
     console.log("Email: ", email);
@@ -93,18 +93,125 @@ export const saveConfirmationEmail = functions.region("europe-west3").firestore.
         ],
         "from": {
             "email": 'info@artsifai.com',
-            "name": 'Info Artsifai.com'
+            "name": 'Artsifai'
         },
         "replyTo": {
             "email": 'karol.wojtulewicz@artsifai.com',
             "name": 'Info Artsifai.com'
         },
-        "subject": "Artsifai: Project Saved",
+        "subject": "Project Saved",
+        "templateId": PROJECT_REMINDER_TEMPLATE,
+        // @ts-ignore
+        "dynamic_template_data": {
+            "project_thumbnail": email.project_thumbnail,
+            "project_link": email.link
+        }
+    }
+
+    sgMail.send(msg).then((res: any) => {
+        console.log("Successfully sent the email with response: ", res)
+        return Promise.resolve(res)
+    }).catch((error: any) => {
+        console.log("Failed to send the email: ", error)
+        return Promise.reject(error)
+    })
+
+})
+
+export const savedProjectConfirmationEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_CONFIRMATION + "/{id}").onCreate(async (change, context) => {
+    // const db: Firestore = admin.firestore();
+    // Read the email. document
+    // const reminderSnap = await db.collection(FIRESTORE_COLLECTION.USER_SAVED_REMIDER_PROJECTS).doc(context.params.id).get()
+
+    // Raw data
+    const email = change.data() as DB_ReminderEmailType;
+    // const email = reminderSnap.data() || {};
+
+    console.log("Email: ", email);
+
+    const msg = {
+        "personalizations": [
+            {
+                "to": [
+                    {
+                        "email": email.authorEmail
+                    },
+                ],
+            }
+        ],
+        "from": {
+            "email": 'info@artsifai.com',
+            "name": 'Artsifai'
+        },
+        "replyTo": {
+            "email": 'karol.wojtulewicz@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "subject": "Your project is waiting!",
         "templateId": PROJECT_SAVED_CONFIRMATION_TEMPLATE,
         // @ts-ignore
         "dynamic_template_data": {
             "project_thumbnail": email.project_thumbnail,
             "project_link": email.link
+        }
+    }
+
+    sgMail.send(msg).then((res: any) => {
+        console.log("Successfully sent the email with response: ", res)
+        return Promise.resolve(res)
+    }).catch((error: any) => {
+        console.log("Failed to send the email: ", error)
+        return Promise.reject(error)
+    })
+
+})
+
+
+export const orderSentEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_SENT + "/{id}").onCreate(async (change, context) => {
+    const emailBody = change.data() as OrderSentEmailType;
+
+    console.log("Email: ", emailBody);
+
+    const msg = {
+        "personalizations": [
+            {
+                "to": [
+                    {
+                        "email": emailBody.email
+                    },
+                ],
+            }
+        ],
+        "from": {
+            "email": 'info@artsifai.com',
+            "name": 'Artsifai'
+        },
+        "replyTo": {
+            "email": 'karol.wojtulewicz@artsifai.com',
+            "name": 'Info Artsifai.com'
+        },
+        "subject": "Your order is on the way!",
+        "templateId": ORDER_SENT_TEMPLATE,
+        "dynamic_template_data": {
+            "order_number": emailBody.order_number,
+            "first_name": emailBody.first_name,
+            "last_name": emailBody.last_name,
+            "address_line_1": emailBody.address_line_1,
+            "address_line_2": emailBody.address_line_2 || "",
+            "city": emailBody.city,
+            "postal_code": emailBody.postal_code,
+            "country": emailBody.country,
+            "email": emailBody.email,
+            "order_total": emailBody.order_total,
+            "order_currency": emailBody.order_currency,
+            "order_date": emailBody.order_date,
+            "billing_address_line_1": emailBody.billing_address_line_1,
+            "billing_address_line_2": emailBody.billing_address_line_2 || "",
+            "billing_city": emailBody.billing_city,
+            "billing_postal_code": emailBody.billing_postal_code,
+            "billing_country": emailBody.billing_country,
+            "items": emailBody.items,
+            "tracking": emailBody.tracking,
         }
     }
 
@@ -138,13 +245,13 @@ export const orderConfirmationEmail = functions.region("europe-west3").firestore
         ],
         "from": {
             "email": 'info@artsifai.com',
-            "name": 'Info Artsifai.com'
+            "name": 'Artsifai'
         },
         "replyTo": {
             "email": 'karol.wojtulewicz@artsifai.com',
             "name": 'Info Artsifai.com'
         },
-        "subject": "Artsifai: Project Saved",
+        "subject": "Thank you for your order",
         "templateId": ORDER_CONFIRMATION_TEMPLATE,
         "dynamic_template_data": {
             "order_number": emailBody.order_number,
@@ -192,7 +299,7 @@ export const sendTestEmail = async (req: Request, res: Response): Promise<Respon
         ],
         "from": {
             "email": 'info@artsifai.com',
-            "name": 'Info Artsifai.com'
+            "name": 'Artsifai'
         },
         "replyTo": {
             "email": 'karol.wojtulewicz@artsifai.com',

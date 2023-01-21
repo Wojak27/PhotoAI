@@ -1,5 +1,5 @@
 import { Request, Response } from "express"
-import { CurrencyType, EmailItemTypes, ErrorType, GelatoStatusUpdateType, KLARNA_ORDER_OBJECT_TYPE, OrderConfirmationEmailType } from '../constants/types';
+import { CurrencyType, EmailItemTypes, ErrorType, GelatoStatusUpdateType, KLARNA_ORDER_OBJECT_TYPE, OrderConfirmationEmailType, OrderSentEmailType } from '../constants/types';
 // @ts-ignore
 import formidable from "formidable-serverless";
 import { v4 as uuidv4 } from 'uuid'
@@ -272,6 +272,45 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
         }
         // Send email to customer by inserting it to the email table
         console.log("Sending email to customer, order shipped")
+
+        const orderSentEmail:OrderSentEmailType = {
+            order_number: orderDoc.order_id,
+            order_date: orderDoc.created_at,
+            order_total: (orderDoc.order_amount / 100).toString(),
+            order_currency: orderDoc.purchase_currency as CurrencyType,
+            first_name: orderDoc.shipping_address.given_name,
+            last_name: orderDoc.shipping_address.family_name,
+            postal_code: orderDoc.shipping_address.postal_code,
+            city: orderDoc.shipping_address.city,
+            country: orderDoc.shipping_address.country,
+            address_line_1: orderDoc.shipping_address.street_address,
+            address_line_2: orderDoc.shipping_address.street_address2,
+            billing_first_name: orderDoc.billing_address.given_name,
+            billing_last_name: orderDoc.billing_address.family_name,
+            billing_address_line_1: orderDoc.billing_address.street_address,
+            billing_address_line_2: orderDoc.billing_address.street_address2,
+            billing_city: orderDoc.billing_address.city,
+            billing_country: orderDoc.billing_address.country,
+            billing_postal_code: orderDoc.billing_address.postal_code,
+            email: orderDoc.shipping_address.email,
+            current_year: new Date().getFullYear(),
+            items: orderDoc.order_lines.map((line) => {
+                return {
+                    name: line.name,
+                    quantity: line.quantity.toString(),
+                    price: (line.unit_price / 100).toString(),
+                    size: line.product_identifiers.size as string,
+                    imageUrl: line.image_url || "",
+                } as EmailItemTypes;
+            }) as EmailItemTypes[],
+            order_tax: (orderDoc.order_amount*0.2 / 100).toString(),
+            tracking: gelatoUpdate.items.map((item) => {
+                return {
+                    url: item.fulfillments[0].trackingUrl,
+                    number: item.fulfillments[0].trackingCode
+                } as {url: string, number: string}})
+        }
+        await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_SENT, orderID, orderSentEmail)
     }
     if (gelatoUpdate.fulfillmentStatus === "canceled" || gelatoUpdate.fulfillmentStatus === "failed") {
         // Send email to admin about the cancellation

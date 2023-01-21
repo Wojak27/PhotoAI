@@ -25,10 +25,11 @@ export const FIRESTORE_COLLECTION = {
       BACKGROUNDS: '/admin_tables/background/backgrounds'
     },
     EMAIL: {
-      SAVED_PROJECT_REMINDERS: '/admin_tables/email/saved_project_reminders',
+      SAVED_PROJECT_CONFIRMATION: '/admin_tables/email/saved_project_reminders',
       SEND_EMAILS: '/admin_tables/email/send_emails',
       ORDER_CONFIRMATION: '/admin_tables/email/order_confirmation',
       PROJECT_REMINDER: '/admin_tables/email/project_reminder',
+      ORDER_SENT: '/admin_tables/email/order_sent',
     },
     INSPIRATIONS: {
       STORAGE_RELATIONS: '/admin_tables/inspirations/storageRelations',

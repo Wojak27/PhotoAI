@@ -232,6 +232,7 @@ export type DB_ProjectStateType = {
   isFinal?: boolean
   thumbnail?: string
   price?: PriceType
+  email?: string
 }
 
 export type DB_Background_Type = {
@@ -394,4 +395,11 @@ export type DB_StorageRelationType = {
   origProjectID: string,
   linkedProjectID: string,
   timestamp: number | "final",
+}
+
+
+export type DB_ReminderEmailType = {
+  link: string,
+  authorEmail: string,
+  project_thumbnail: string,
 }
