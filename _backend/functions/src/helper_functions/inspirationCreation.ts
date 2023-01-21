@@ -50,7 +50,7 @@ const getViewPortSize = async (
   }
 };
 
-const getPDFSize = (widthCM: number, heightCM: number, aspectRatio: number, margin: number = 4): { widthMM: string, heightMM: string } => {
+function getPDFSize(widthCM: number, heightCM: number, aspectRatio: number, margin: number = 4): { widthMM: string, heightMM: string }{
   let pdfWidthMM = widthCM * 10 + margin * 2;
   let pdfHeightMM = heightCM * 10 + margin * 2;
   if (aspectRatio !== 1) {
@@ -63,11 +63,11 @@ const getPDFSize = (widthCM: number, heightCM: number, aspectRatio: number, marg
   return { widthMM: pdfWidthMM + "mm", heightMM: pdfHeightMM + "mm" };
 }
 
-const getBrowser = async (
+async function getBrowser(
   screenshot: boolean,
   aspectRatio: number,
   size?: number
-): Promise<[Browser, ViewPortSizeType] | false> => {
+): Promise<[Browser, ViewPortSizeType] | false>{
   const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
@@ -96,11 +96,11 @@ const getBrowser = async (
 };
 
 
-export const renderThumbnailFromID = async (
+export async function renderThumbnailFromID(
   editorSettingID: string,
   isInspiration: boolean = false,
   aspectRatio: number = 1,
-): Promise<string | null> => {
+): Promise<string | null>{
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create screenshot");
   const browserReturn = await getBrowser(true, aspectRatio);
@@ -165,7 +165,7 @@ export const renderThumbnailFromID = async (
     });
 };
 
-export const renderPDFFromID = async (projectID: string, pdfStyle?: string): Promise<string | false> => {
+export async function renderPDFFromID(projectID: string, pdfStyle?: string): Promise<string | false>{
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;

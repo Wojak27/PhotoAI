@@ -53,6 +53,7 @@ export const getProjectPriceFromState = (projectState: DB_ProjectStateType, styl
         size?: CanvasSizeType | undefined,
     }
 ): PriceType => {
+    if(!projectState?.dropdown) return {"SEK":500}
     const size: DB_SIZE_MENU_TYPE | undefined = projectState.dropdown
     let selectedSize: CanvasSizeType = params?.size || size.selected
     let price: PriceType = Object.assign({},base_price_object[getBasePriceID(selectedSize)])

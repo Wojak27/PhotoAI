@@ -30,6 +30,7 @@ const columns: ColumnsType<InspirationTableItemType> = [
         dataIndex: 'inspirationID',
         key: 'inspirationID',
         fixed: 'left',
+        sorter: (a, b) => a.inspirationID.localeCompare(b.inspirationID),
     },
     {
         title: 'Is Final',
@@ -121,6 +122,7 @@ const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string) => 
                 <Table
                     columns={columns}
                     dataSource={tableData}
+                    sortDirections={['descend', 'ascend']}
                 />
             </div>
 

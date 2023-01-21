@@ -254,7 +254,7 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
 
 
 
-export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
+export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean>{
     axiosRetry(axios)
     if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
     // Get the project from the database
@@ -333,7 +333,7 @@ export const Create_PDF_And_Thumb_From_ProjectID = async (projectID: string): Pr
 
 
 
-const createPDF = async (projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> => {
+async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean>{
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
         let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
