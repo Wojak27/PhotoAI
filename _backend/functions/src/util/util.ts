@@ -70,7 +70,7 @@ export const getProjectPriceFromState = (projectState: DB_ProjectStateType, styl
         }
 
     }
-    if (bgrmStyle.active && style_list_object["deeplab"]?.currencies && style_list_object["deeplab"].currencies) {
+    if (bgrmStyle?.active && style_list_object["deeplab"]?.currencies && style_list_object["deeplab"].currencies) {
         for (const [key, _] of Object.entries(style_list_object["deeplab"].currencies) as [CurrencyType, number][]) {
             if (!(Currencies.includes(key))) continue
             price[key] += style_list_object["deeplab"].currencies[key]
