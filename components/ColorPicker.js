@@ -8,7 +8,31 @@ export const ColorPicker = ({ color, onChange, onClose, show }) => {
     onClose(color)
   }
 
-  const colors = ["#f44336", "#e91e63", "#9c27b0", "#673ab7", "#0057b7", "#2196f3", "#03a9f4", "#00bcd4", "#009688", "#4caf50", "#8bc34a", "#cddc39", "#ffeb3b", "#ffc107", "#ff9800", "#ff5722", "#5F9EA0", "#5F8575", "	#F08080", "#607d8b", "#E4D00A", "#ffffff", "#000000", "#f0f0f0"]
+  const colors = [
+    "#000000",
+    "#FFFFFF",
+    "#737373",
+    "#D3D2CE",
+    "#A18C9E",
+    "#DFDAE2",
+    "#5C7997",
+    "#1F5197",
+    "#99A7AE",
+    "#738398",
+    "#C6D0DB",
+    "#2D392E",
+    "#5D6A5F",
+    "#BCC0BA",
+    "#C2C5B9",
+    "#EBB86A",
+    "#F8D59A",
+    "#D2B99B",
+    "#BB8A6B",
+    "#582B2C",
+    "#7F3235",
+    "#D1C0BA",
+    "#B5A58E",
+    "#F1EBDE"]
 
   return (
     <>

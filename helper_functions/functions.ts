@@ -1,6 +1,7 @@
 import axios_ from '@functions/axios';
 import { ADMIN_BACKEND_PATHS, BACKEND_PATH } from '@constants/routes'
 import { toast } from 'react-toastify';
+import { ReactNode } from 'react';
 
 export function isTouchDevice() {
   if (typeof window === 'undefined') {
@@ -42,14 +43,14 @@ export function loadImage(URL: string, retries = 5): Promise<any> {
 
 
 export type ToasterType = {
-  error: (text: string) => void
-  success: (text: string) => void
-  warning: (text: string) => void
-  info: (text: string) => void
+  error: (text: ReactNode) => void
+  success: (text: ReactNode) => void
+  warning: (text: ReactNode) => void
+  info: (text: ReactNode) => void
 }
 
 export const toaster: ToasterType = {
-  error: (text: string) => {
+  error: (text: ReactNode) => {
     toast.error(text, {
       position: 'top-center',
       autoClose: 3000,
@@ -60,7 +61,7 @@ export const toaster: ToasterType = {
       progress: undefined,
     })
   },
-  success: (text: string) => {
+  success: (text: ReactNode) => {
     toast.success(text, {
       position: 'top-center',
       autoClose: 3000,
@@ -72,7 +73,7 @@ export const toaster: ToasterType = {
     })
 
   },
-  warning: (text: string) => {
+  warning: (text: ReactNode) => {
     toast.warning(text, {
       position: 'top-center',
       autoClose: 3000,
@@ -83,7 +84,7 @@ export const toaster: ToasterType = {
       progress: undefined,
     })
   },
-  info: (text: string) => {
+  info: (text: ReactNode) => {
     toast.info(text, {
       position: 'top-center',
       autoClose: 3000,

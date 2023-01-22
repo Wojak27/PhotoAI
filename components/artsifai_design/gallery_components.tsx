@@ -15,6 +15,7 @@ import { Button } from './buttons'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import Image from 'next/image'
+import { FormattedMessage } from 'react-intl'
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
@@ -104,7 +105,13 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             <span className={style.itemNameContainer}>
               {item.data?.name || item.data?.inspirationName || "No name"}
             </span>
-            <span className={style.priceContainer}>From {item?.data?.price?.SEK}&nbsp;kr</span>
+            <span className={style.priceContainer}>
+              <FormattedMessage
+                description={'From'}
+                defaultMessage={'From'}
+              />
+              &nbsp;
+              {item?.data?.price?.SEK}&nbsp;kr</span>
           </div>
 
         </div>

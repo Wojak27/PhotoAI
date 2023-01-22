@@ -57,7 +57,7 @@ const Editor: NextPage<EditorProps> = (props) => {
     <div>
       <EditorPage {...props} />
       {
-        props.scrollGalleryInspirations!.length > 0 &&
+        props.scrollGalleryInspirations?.length || 0  > 0 &&
         <MaxWidth1500px styleContainer={{ marginTop: "5em", marginBottom: "5em", textAlign: "center" }}>
           <h3>
             <FormattedMessage

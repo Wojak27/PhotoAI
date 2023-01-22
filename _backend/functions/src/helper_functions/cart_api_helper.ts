@@ -360,7 +360,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
 
         const taxProcentage = getTaxProcentage('SE')
         klarnaItemsList.push({
-          name: firebaseState.inspirationName || 'test',
+          name: firebaseState.inspirationName +" "+ firebaseState?.dropdown.options[firebaseState.dropdown.selected].text || 'test',
           type: 'physical',
           reference: projectID,
           quantity: cartItem.amount,

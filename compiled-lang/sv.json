@@ -1,86 +1,656 @@
 {
-  "3sTKgn": [
+  "+Q8xnY": [
     {
       "type": 0,
-      "value": "Oavsett om du letar efter en present till någon speciell eller vill ha något stilrent till ditt eget hem, gör Artsifai det roligt och enkelt att ta med verkligt personlig och snygg väggkonst in i ditt liv."
+      "value": "Teckensnittsfamilj"
     }
   ],
-  "5nwdwy": [
+  "/nlqvS": [
     {
       "type": 0,
-      "value": "Om du vill veta mer om oss följ länken"
+      "value": "Påminnelse inställd"
     }
   ],
-  "78cYIw": [
+  "0FKx5Q": [
     {
       "type": 0,
-      "value": "Har du någon gång bläddrat i en affischbutik på nätet, hittat en affisch du gillar och undrat:"
+      "value": "Kopierat"
     }
   ],
-  "8b9LqD": [
+  "0scgjJ": [
     {
       "type": 0,
-      "value": "På Artsifai tror vi att alla förtjänar att ha personlig väggkonst som berättar sin unika historia - oavsett om det är historien om din familj, dina husdjur, dina favoritresor eller något annat."
+      "value": "Bakgrundsbild"
+    }
+  ],
+  "1XTBVv": [
+    {
+      "type": 0,
+      "value": "Lägg till en bild på duken innan du sparar i kundvagnen"
+    }
+  ],
+  "2+vnPE": [
+    {
+      "type": 0,
+      "value": "Släpp DIN bild här!"
+    }
+  ],
+  "2/nqN9": [
+    {
+      "type": 0,
+      "value": "Vi uppskattar alltid feedback om hur vi kan göra vår tjänst bättre och leverera den bästa upplevelsen till våra kunder. Skicka oss ett meddelande med en beskrivning av problemet via vårt kontaktformulär så undersöker vi det så snart som vi kan. Tack!"
+    }
+  ],
+  "3qRKw3": [
+    {
+      "type": 0,
+      "value": "Vi strävar alltid efter att se till att din konst är väl skyddad under frakt. Våra affischer är därför förpackade i ett kraftigt kartongrör eller en robust pappförpackning, beroende på produktionsplatsen och lokala bestämmelser."
+    }
+  ],
+  "4kgopB": [
+    {
+      "type": 0,
+      "value": "Kopiera länken och dela den med vänner!"
+    }
+  ],
+  "4xo2UX": [
+    {
+      "type": 0,
+      "value": "Inga problem! Vi skickar alltid fakturor via Klarna till den e-post som medföljde beställningen och inkluderar aldrig en faktura i paketet. För att göra överraskningen ännu bättre rekommenderar vi att du uppger din mailadress, så att all betalning och spårningsinformation kommer till dig."
+    }
+  ],
+  "4z+jdj": [
+    {
+      "type": 0,
+      "value": "Använd färg"
+    }
+  ],
+  "53nGuQ": [
+    {
+      "type": 0,
+      "value": "Affischstorlek:"
+    }
+  ],
+  "5fnVe2": [
+    {
+      "type": 0,
+      "value": "Min affisch är en gåva. Är det möjligt att inte inkludera fakturan i förpackningen?"
+    }
+  ],
+  "5qRFq/": [
+    {
+      "type": 0,
+      "value": "Ta bort"
+    }
+  ],
+  "6PdOcy": [
+    {
+      "type": 0,
+      "value": "Avbryt"
+    }
+  ],
+  "81wlkS": [
+    {
+      "type": 0,
+      "value": "Vad gör jag om min affisch kommer skadad eller felaktig?"
+    }
+  ],
+  "84rjKQ": [
+    {
+      "type": 0,
+      "value": "När du har lagt din beställning kommer vi att lämna över den till en av våra tryckpartners nära dig. För närvarande är det tyvärr inte längre möjligt att göra ändringar eller annullera din beställning."
+    }
+  ],
+  "8MMe7B": [
+    {
+      "type": 0,
+      "value": "Från"
+    }
+  ],
+  "8WA3Sc": [
+    {
+      "type": 0,
+      "value": "Nedre text"
     }
   ],
   "9PrNtG": [
     {
       "type": 0,
-      "value": "Anpassningsbar konst"
+      "value": "Utvald anpassningsbar konst"
+    }
+  ],
+  "9fxHGW": [
+    {
+      "type": 0,
+      "value": "Gräns"
+    }
+  ],
+  "ATldDb": [
+    {
+      "type": 0,
+      "value": "Spara till senare"
+    }
+  ],
+  "ArI4kh": [
+    {
+      "type": 0,
+      "value": "Hur paketeras beställningar?"
+    }
+  ],
+  "At3J5Q": [
+    {
+      "type": 0,
+      "value": "Människor"
+    }
+  ],
+  "B62i0+": [
+    {
+      "type": 0,
+      "value": "Ta bort bakgrund"
+    }
+  ],
+  "BnW1WV": [
+    {
+      "type": 0,
+      "value": "Utforska inspirationer"
+    }
+  ],
+  "C0S/sy": [
+    {
+      "type": 0,
+      "value": "Justeringar"
+    }
+  ],
+  "Cxv7EN": [
+    {
+      "type": 0,
+      "value": "Välj förgrund"
+    }
+  ],
+  "DbkEz6": [
+    {
+      "type": 0,
+      "value": "Ditt projekt kommer att gå förlorat för alltid."
     }
   ],
   "DeIgvp": [
     {
       "type": 0,
-      "value": "Hjälp och Support"
+      "value": "HJÄLP & SUPPORT"
     }
   ],
-  "Hxt2AP": [
+  "E8A62E": [
     {
       "type": 0,
-      "value": "Det är därför vi har skapat ett AI-drivet verktyg som låter dig förvandla dina foton till snygga, personliga affischer. Allt du behöver göra är att välja en affischstil, lägga in ditt foto, justera det om du vill - och voila! Du får personlig väggkonst som ser bra ut och berättar din unika historia."
+      "value": "Använd disposition"
     }
   ],
-  "NgoeoW": [
+  "ES8Tuk": [
     {
       "type": 0,
-      "value": "använda dina egna bilder"
+      "value": "Använd originalbilden som bakgrund"
     }
   ],
-  "R/epRu": [
+  "EUAqzl": [
     {
       "type": 0,
-      "value": "Kan jag få det att se ut som mitt eget"
+      "value": "Arstifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton och ger dig de olika stilval som du vanligtvis bara får i större affischbutiker där konsten inte kan anpassas."
+    }
+  ],
+  "EoqnN+": [
+    {
+      "type": 0,
+      "value": "Så fungerar det"
+    }
+  ],
+  "FRooWr": [
+    {
+      "type": 0,
+      "value": "Ja, absolut! Vi skalar alltid upp dina bilder för att optimera dem även för stora utskrifter. För bästa resultat rekommenderar vi att du använder ett foto där huvudpersonen eller föremålet du vill ha på affischen är i fokus och inte suddigt eller extremt under/överexponerad."
+    }
+  ],
+  "Ft+kWl": [
+    {
+      "type": 0,
+      "value": "Totalt:"
+    }
+  ],
+  "GNsBVX": [
+    {
+      "type": 0,
+      "value": "Är du säker på att du vill ta bort det här objektet? Denna åtgärd kan inte ångras."
+    }
+  ],
+  "GRMohU": [
+    {
+      "type": 0,
+      "value": "(fungerar perfekt med foton tagna med din telefon)"
+    }
+  ],
+  "GlMKRl": [
+    {
+      "type": 0,
+      "value": "från den senaste ändringen"
+    }
+  ],
+  "HYAdb0": [
+    {
+      "type": 0,
+      "value": "Använd bilders originalfärg med stilen"
+    }
+  ],
+  "Hs/rgo": [
+    {
+      "type": 0,
+      "value": "Förgrund"
+    }
+  ],
+  "IU1NZ4": [
+    {
+      "type": 0,
+      "value": "ID:"
+    }
+  ],
+  "IxfLTD": [
+    {
+      "type": 0,
+      "value": "Alltid gratis leverans 🥳🎉"
+    }
+  ],
+  "J6rzgh": [
+    {
+      "type": 0,
+      "value": "Välj en affischinspiration du gillar"
+    }
+  ],
+  "JHZOko": [
+    {
+      "type": 0,
+      "value": "Djur"
+    }
+  ],
+  "JHx/td": [
+    {
+      "type": 0,
+      "value": "Gradient Botten"
+    }
+  ],
+  "Jh9rRS": [
+    {
+      "type": 0,
+      "value": "Kan jag returnera min affisch?"
+    }
+  ],
+  "JuKsZN": [
+    {
+      "type": 0,
+      "value": "Något gick fel när projektet sparades"
+    }
+  ],
+  "JyEqln": [
+    {
+      "type": 0,
+      "value": "Vad gör Artsifai's affischer speciella?"
+    }
+  ],
+  "K506qm": [
+    {
+      "type": 0,
+      "value": "Vi levererar för närvarande endast till adresser inom Sverige men planerar att lägga till fler länder snart."
+    }
+  ],
+  "KYWgF3": [
+    {
+      "type": 0,
+      "value": "Fortsätt handla"
+    }
+  ],
+  "LEUpfB": [
+    {
+      "type": 0,
+      "value": "Din text här"
+    }
+  ],
+  "LHMJnX": [
+    {
+      "type": 0,
+      "value": "Jag har problem med en funktion på webbplatsen. Vad kan jag göra?"
+    }
+  ],
+  "LgrXnD": [
+    {
+      "type": 0,
+      "value": "Använd originalbild"
+    }
+  ],
+  "MGhoaU": [
+    {
+      "type": 0,
+      "value": "Språk"
+    }
+  ],
+  "OGLBPx": [
+    {
+      "type": 0,
+      "value": "Ta bort projekt"
+    }
+  ],
+  "OhhQT7": [
+    {
+      "type": 0,
+      "value": "Gå till kassan"
+    }
+  ],
+  "Ou5bIm": [
+    {
+      "type": 0,
+      "value": "Skatt"
+    }
+  ],
+  "PXFM2A": [
+    {
+      "type": 0,
+      "value": "Vi vet att vi har"
+    }
+  ],
+  "QnOu+j": [
+    {
+      "type": 0,
+      "value": "Hitta dina inspirationer!"
+    }
+  ],
+  "Qto5+i": [
+    {
+      "type": 0,
+      "value": "Spara ändringar"
+    }
+  ],
+  "R93pJ2": [
+    {
+      "type": 0,
+      "value": "Har du någonsin letat efter vackra affischer, hittat en stil du gillar och undrat:"
+    }
+  ],
+  "RIC5Ii": [
+    {
+      "type": 0,
+      "value": "Välj bakgrundsfärg"
+    }
+  ],
+  "UiKbh1": [
+    {
+      "type": 0,
+      "value": "Hitta en bakgrund du gillar!"
+    }
+  ],
+  "Uohh/7": [
+    {
+      "type": 0,
+      "value": "Storlek"
+    }
+  ],
+  "UvYcCp": [
+    {
+      "type": 0,
+      "value": "Beskrivning av nedre text"
+    }
+  ],
+  "VD9ol2": [
+    {
+      "type": 0,
+      "value": "Duplicera"
+    }
+  ],
+  "VRhYtp": [
+    {
+      "type": 0,
+      "value": "Det kommer att bli"
+    }
+  ],
+  "WC0DTr": [
+    {
+      "type": 0,
+      "value": "Kontakta oss inom två veckor efter leverans via vårt kontaktformulär nedan så hjälper vi dig. Se till att bifoga en bild på skadan eller felet i din affisch."
+    }
+  ],
+  "WhMjT1": [
+    {
+      "type": 0,
+      "value": "Det gick inte att spara ändringarna"
+    }
+  ],
+  "XHnvl/": [
+    {
+      "type": 0,
+      "value": "Lutning vänster"
+    }
+  ],
+  "XuT2Tz": [
+    {
+      "type": 0,
+      "value": "Spara"
+    }
+  ],
+  "YBV+f6": [
+    {
+      "type": 0,
+      "value": "Ta bort objekt"
+    }
+  ],
+  "YRDBqH": [
+    {
+      "type": 0,
+      "value": "Vi erbjuder för närvarande inga presentkort men planerar att göra det snart!"
+    }
+  ],
+  "ZOe8sn": [
+    {
+      "type": 0,
+      "value": "Beskrivning av arbetsytan"
     }
   ],
   "aRYceO": [
     {
       "type": 0,
-      "value": "Kontakta oss"
+      "value": "Kontakt"
     }
   ],
-  "dfDu9+": [
+  "about_us_description_1": [
     {
       "type": 0,
-      "value": "Leverans inom 3-5 dagar"
+      "value": "Vi är ett litet företag baserat i vackra Norrköping, Sverige. Artsifai började med vår kärlek till att skapa personliga presenter till familj och vänner från foton av speciella ögonblick tillsammans. Många gånger ägnade vi timmar åt att designa våra skapelser i design program eller sätt ihop dem manuellt (japp, gamla goda konsthantverksprojekt 😉)."
+    }
+  ],
+  "about_us_description_2": [
+    {
+      "type": 0,
+      "value": "När vi flyttade in i vårt första hem ville vi göra vår väggkonst personlig, men också kunna välja bland stilar som vi verkligen gillade. I processen föddes Artsifai. Med Artsifai vill vi ge alla den kreativa friheten att enkelt och snabbt förvandla sina minnen från speciella ögonblick till verkligt personlig, vacker väggkonst."
+    }
+  ],
+  "about_us_description_3": [
+    {
+      "type": 0,
+      "value": "Vi är så glada att du hittade oss - låt oss hålla kontakten på Instagram!"
+    }
+  ],
+  "about_us_description_4": [
+    {
+      "type": 0,
+      "value": "@artsifai"
+    }
+  ],
+  "about_us_description_5": [
+    {
+      "type": 0,
+      "value": "Företagsinformation"
+    }
+  ],
+  "about_us_description_6": [
+    {
+      "type": 0,
+      "value": "Har du feedback eller frågor?"
+    }
+  ],
+  "about_us_description_7": [
+    {
+      "type": 0,
+      "value": "Meddela oss"
+    }
+  ],
+  "about_us_description_8": [
+    {
+      "type": 0,
+      "value": "här"
+    }
+  ],
+  "about_us_description_9": [
+    {
+      "type": 0,
+      "value": "vi älskar att höra från dig!"
+    }
+  ],
+  "about_us_footer_1": [
+    {
+      "type": 0,
+      "value": "FSC-certifierat premiumpapper"
+    }
+  ],
+  "about_us_footer_2": [
+    {
+      "type": 0,
+      "value": "Alltid fri frakt"
+    }
+  ],
+  "about_us_footer_3": [
+    {
+      "type": 0,
+      "value": "Tryckt nära dig för att minimera transportutsläpp"
+    }
+  ],
+  "about_us_gallery_link": [
+    {
+      "type": 0,
+      "value": "Se vårt inspirationsgalleri här!"
+    }
+  ],
+  "about_us_header": [
+    {
+      "type": 0,
+      "value": "Om Artsifai"
+    }
+  ],
+  "bQgv00": [
+    {
+      "type": 0,
+      "value": "Justera det om du vill göra det perfekt för dig"
+    }
+  ],
+  "bhEhXe": [
+    {
+      "type": 0,
+      "value": "Färg"
+    }
+  ],
+  "bywvWW": [
+    {
+      "type": 0,
+      "value": "Lokaliseringsinställningar"
+    }
+  ],
+  "c8qN5E": [
+    {
+      "type": 0,
+      "value": "Erbjuder du presentkort?"
+    }
+  ],
+  "cCAKyV": [
+    {
+      "type": 0,
+      "value": "Din beskrivning här"
+    }
+  ],
+  "dB86RA": [
+    {
+      "type": 0,
+      "value": "Mer från den samlingen"
     }
   ],
   "dhFBJt": [
     {
       "type": 0,
-      "value": "Om oss"
+      "value": "Om"
     }
   ],
-  "eeZHpK": [
+  "editor.overlay": [
     {
       "type": 0,
-      "value": "Det är därför vi har skapat denna webbplats. Utforska vår webbplats precis som en vanlig butik, men kom ihåg att du kan redigera nästan vilken del av affischen du gillar på ett sätt som passar dig och du kan till och med"
+      "value": "Textöverlagring"
+    }
+  ],
+  "editor.rotate": [
+    {
+      "type": 0,
+      "value": "Rotera bild"
+    }
+  ],
+  "editor.style": [
+    {
+      "type": 0,
+      "value": "Stil"
+    }
+  ],
+  "ekPdT/": [
+    {
+      "type": 0,
+      "value": "Vilket räknasrier levererar Artsifai till?"
+    }
+  ],
+  "es7f0Q": [
+    {
+      "type": 0,
+      "value": "Text"
+    }
+  ],
+  "euHANc": [
+    {
+      "type": 0,
+      "value": "Tänk om jag kunde tillämpa den här stilen på mina egna foton och göra affischen riktigt personlig?"
+    }
+  ],
+  "eyHtyF": [
+    {
+      "type": 0,
+      "value": "Redigera"
+    }
+  ],
+  "fEp1Cr": [
+    {
+      "type": 0,
+      "value": "Textbakgrundsfärg"
     }
   ],
   "fpSVGB": [
     {
       "type": 0,
-      "value": "Posters"
+      "value": "Affischer"
+    }
+  ],
+  "gohITM": [
+    {
+      "type": 0,
+      "value": "Gå till kassan"
+    }
+  ],
+  "hHNj31": [
+    {
+      "type": 0,
+      "value": "Avbryt"
+    }
+  ],
+  "hhSLGM": [
+    {
+      "type": 0,
+      "value": "Kan jag använda bilder tagna med min telefon?"
     }
   ],
   "hs6ckE": [
@@ -89,70 +659,220 @@
       "value": "Hem"
     }
   ],
+  "htzR58": [
+    {
+      "type": 0,
+      "value": "Valuta"
+    }
+  ],
+  "iDNpm9": [
+    {
+      "type": 0,
+      "value": "Vilken typ av papper är affischen tryckt på?"
+    }
+  ],
+  "iOxA7R": [
+    {
+      "type": 0,
+      "value": "Ställ in påminnelse"
+    }
+  ],
+  "jGDa1t": [
+    {
+      "type": 0,
+      "value": "För alla frågor relaterade till din betalning, vänligen kontakta vår betalningsleverantör Klarna direkt."
+    }
+  ],
+  "juVJvc": [
+    {
+      "type": 0,
+      "value": "Ladda upp din egen bild"
+    }
+  ],
+  "k/jmrG": [
+    {
+      "type": 0,
+      "value": "Text på arbetsytan"
+    }
+  ],
+  "kC19SY": [
+    {
+      "type": 0,
+      "value": "Kopiera länk"
+    }
+  ],
+  "kkw5Qs": [
+    {
+      "type": 0,
+      "value": "Dela projekt"
+    }
+  ],
+  "koMTlE": [
+    {
+      "type": 0,
+      "value": "Bakgrund"
+    }
+  ],
   "laShN+": [
     {
       "type": 0,
-      "value": "LÄS MER HÄR"
+      "value": "LÄS MER"
     }
   ],
-  "landing-1": [
+  "lbyV++": [
     {
       "type": 0,
-      "value": "Vi har gjort det"
+      "value": "Applicera konturen runt objektet i bilden"
     }
   ],
-  "landing-2": [
+  "ls04YY": [
     {
       "type": 0,
-      "value": "Hitta dina inspirationer!"
+      "value": "verkligen personlig konst!"
     }
   ],
-  "landing-link-2": [
+  "lu2frV": [
     {
       "type": 0,
-      "value": "Handla nu!"
-    }
-  ],
-  "mHPh7I": [
-    {
-      "type": 0,
-      "value": "Om Artsifai"
+      "value": "Tyvärr, eftersom våra affischer är specialtryckta baserat på din personliga bild, accepterar vi inte returer eftersom vi inte kan sälja varan vidare."
     }
   ],
   "mX/HGX": [
     {
       "type": 0,
-      "value": "Press"
+      "value": "Tryck"
     }
   ],
-  "nav-1": [
+  "myA2eG": [
     {
       "type": 0,
-      "value": "På Artsifai tror vi att alla förtjänar att ha personlig väggkonst som berättar sin unika historia - oavsett om det är historien om din familj, dina husdjur, dina favoritresor eller något annat."
+      "value": "Förgrund"
+    }
+  ],
+  "n50dGf": [
+    {
+      "type": 0,
+      "value": "Alla våra affischer är tryckta på matt premiumpapper (200 g/m2) för att säkerställa att de håller länge. Vårt papper är hållbart och FSC-certifierat."
     }
   ],
   "ooP1/J": [
     {
       "type": 0,
-      "value": "Om oss"
+      "value": "Om"
     }
   ],
-  "rrbGqx": [
+  "pACZ0p": [
     {
       "type": 0,
-      "value": "Alltid fri frakt 🥳🎉"
+      "value": "Det är därför vi skapade den här webbplatsen. Den låter dig välja mellan många olika stilar att applicera på dina bilder, justera dem superenkelt och skriva ut dem som en högkvalitativ affisch - allt på ett ställe. Vårda dina minnen av speciella ögonblick och förvandla dem till"
+    }
+  ],
+  "pFrnzU": [
+    {
+      "type": 0,
+      "value": "Använd originalfärger"
+    }
+  ],
+  "pb0TVV": [
+    {
+      "type": 0,
+      "value": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!"
+    }
+  ],
+  "qu5Eoi": [
+    {
+      "type": 0,
+      "value": "giltig i en vecka"
+    }
+  ],
+  "qz9XeG": [
+    {
+      "type": 0,
+      "value": "Avbryt"
+    }
+  ],
+  "rJmKL/": [
+    {
+      "type": 0,
+      "value": "Lägg till i kundvagn"
+    }
+  ],
+  "rUrCNc": [
+    {
+      "type": 0,
+      "value": "Jag har problem med eller frågor om min betalning."
+    }
+  ],
+  "rnGgZ2": [
+    {
+      "type": 0,
+      "value": "Ange en giltig e-postadress"
     }
   ],
   "tC+a7T": [
     {
       "type": 0,
-      "value": "Kvalité"
+      "value": "Kvalitet"
+    }
+  ],
+  "tW6MkQ": [
+    {
+      "type": 0,
+      "value": "Dela"
+    }
+  ],
+  "tp080F": [
+    {
+      "type": 0,
+      "value": "Kan jag avbryta min beställningr eller göra ändringar efter att jag har lagt min beställning?"
     }
   ],
   "uIBNlm": [
     {
       "type": 0,
       "value": "Gör din egen, verkligt skräddarsydda konst"
+    }
+  ],
+  "uJVrOS": [
+    {
+      "type": 0,
+      "value": "Handla nu!"
+    }
+  ],
+  "uSRvIQ": [
+    {
+      "type": 0,
+      "value": "Natur"
+    }
+  ],
+  "upMQ/O": [
+    {
+      "type": 0,
+      "value": "Välj din affischstorlek, et voila!"
+    }
+  ],
+  "uuDYV4": [
+    {
+      "type": 0,
+      "value": "Korg"
+    }
+  ],
+  "vzSKJW": [
+    {
+      "type": 0,
+      "value": "Är du säker på att du vill ta bort det här projektet?"
+    }
+  ],
+  "w1kyFp": [
+    {
+      "type": 0,
+      "value": "Skapar projekt"
+    }
+  ],
+  "w7eQhc": [
+    {
+      "type": 0,
+      "value": "Din varukorg är tom"
     }
   ],
   "x8pwbV": [

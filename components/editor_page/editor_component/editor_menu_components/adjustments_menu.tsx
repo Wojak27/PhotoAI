@@ -25,7 +25,7 @@ const AdjustmentsMenu: FC<{}> = () => {
 
                 <Slider
                   defaultValue={valuev.value}
-                  title={keyv}
+                  title={keyv.charAt(0).toUpperCase() + keyv.slice(1)}
                   value={canvasState?.adjustments?.options[keyv].value}
                   onChange={(e: any) => {
                     onSet_Current_Local_EditorState(key, {

@@ -53,7 +53,7 @@ export function EditorMenuGenerator(
     } else if (key === 'background') {
       obj = {
         title: <FormattedMessage
-          defaultMessage="Foreground"
+          defaultMessage="Background"
           description="Editor menus Header text"
         />,
         icon: value.icon,

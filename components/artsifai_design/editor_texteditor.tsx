@@ -14,7 +14,7 @@ const { Option } = Select
 export const EditorTextInput: FC<{
     textsMenuObject: DB_TEXT_TYPE
     textsMenuItemKey: string
-    textsMenuItemTitle?: string
+    textsMenuItemTitle?: ReactNode
     textsMenuItem: any
     menuID: string,
     helperButtons?: ReactNode[],

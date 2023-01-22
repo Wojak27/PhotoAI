@@ -16,10 +16,6 @@ export const AVAILABLE_FONTS: {
           value: string
         }
       } = {
-        "standard": {
-          text:"Arial",
-          value: "arial"
-        },
         "PermanentMarker":{
           text: "PermanentMarker",
           value:"PermanentMarker"
@@ -52,20 +48,32 @@ export const AVAILABLE_FONTS: {
           text:"TitanOne",
           value:"TitanOne"
         },
-        "OiFont":{
-          text:"OiFont",
-          value:"OiFont"
-        },
         "Fascinate":{
           text:"Fascinate",
           value:"Fascinate"
         },
         "Plaster":{
-          text:"Plaster",
+          text:"Plaster", 
           value:"Plaster"
         },
         "PassionOne":{
           text:"PassionOne",
           value:"PassionOne"
+        },
+        "HandWriting":{
+          text:"HandWriting",
+          value:"HandWriting"
+        },
+        "Amattic":{
+          text:"Amatic",
+          value:"Amatic"
+        },
+        "standard":{
+          text:"NunitoSans",
+          value:"NunitoSans"
+        },
+        "Typewriter":{
+          text:"Typewriter",
+          value:"Typewriter"
         }
       }

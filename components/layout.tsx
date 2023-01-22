@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { ReactNode } from 'react'
 import { Slider as S } from 'antd'
 import css_consts from '@styles/ArtsifaiDesign.module.scss'
 
@@ -34,7 +34,7 @@ export type SliderProps = {
     defaultValue?: number
     onChange: (value: number) => void
     style?: any
-    title?: string
+    title?: ReactNode
     value: number
 }
 

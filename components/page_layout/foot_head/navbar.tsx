@@ -100,7 +100,7 @@ export default function Navbar() {
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
           {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>
       default:
-        return <span  className={`flex ${hideLogo ? "": 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} EUR</span>
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} EUR</span>
     }
   }
 
@@ -128,7 +128,7 @@ export default function Navbar() {
           <span className='scroller'>
             <span>
               {
-                words.map((word,index) => {
+                words.map((word, index) => {
                   return <span key={index}>{word}</span>
                 })
               }
@@ -229,13 +229,13 @@ export default function Navbar() {
 
           <Div className={`flex flex-1 justify-end`}>
             {!router.asPath.includes("checkout")
-            ?
-            <Cart
-              itemCount={cartCount ? cartCount : 0}
-              onClick={() => router.push(ROUTER_PATH.CART)}
-            />
-            :""
-          }
+              ?
+              <Cart
+                itemCount={cartCount ? cartCount : 0}
+                onClick={() => router.push(ROUTER_PATH.CART)}
+              />
+              : ""
+            }
           </Div>
         </nav>
       </header>
@@ -278,22 +278,29 @@ export default function Navbar() {
             <Button onClick={() => setLangCurrDialog(p => {
               p.show = false
               return { ...p }
-            })}>Close</Button>
+            })}>
+              <FormattedMessage defaultMessage={'Cancel'} description={"Cancel button"} />
+
+            </Button>
           </span>
         }
-        style={{width:"250px", maxWidth:"90%"}}
+        style={{ width: "250px", maxWidth: "90%" }}
         centered onCancel={() => setLangCurrDialog(p => {
           p.show = false
           return { ...p }
-        })} title={<div className='text-center w-full'>Localization settings</div>}>
+        })} title={<div className='text-center w-full'>
+          <FormattedMessage defaultMessage={'Localization settings'} description={"Localization settings"} />
+        </div>}>
         <Form
           labelCol={{ span: 8 }}
-          wrapperCol={{ offset: 3,span:16 }}
-          
+          wrapperCol={{ offset: 3, span: 16 }}
+
           layout="horizontal"
           onValuesChange={() => { }}
         >
-          <Form.Item label="Currency">
+          <Form.Item label={
+            <FormattedMessage defaultMessage={'Currency'} description={"Currency"} />
+          }>
             <Select
               onChange={(value: any) => {
                 ReduxSlice_Localization.setCurrency(value)
@@ -308,7 +315,9 @@ export default function Navbar() {
               })}
             />
           </Form.Item>
-          <Form.Item label="Language">
+          <Form.Item label={
+            <FormattedMessage defaultMessage={'Language'} description={"Language"} />
+          }>
             <Select
               onChange={(value: any) => {
                 router.push(router.asPath, router.asPath, { locale: value })

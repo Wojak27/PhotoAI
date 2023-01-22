@@ -42,7 +42,7 @@ const ForegroundMenu: FC<{}> = () => {
   const rotate = CURRENT_CANVAS_STATE?.position.options.rotate
   const valuev = CURRENT_CANVAS_STATE?.texts.options.overlay
   const keyv = 'overlay'
-  const keyvTitle = 'Text overlay'
+  const keyvTitle = <FormattedMessage defaultMessage={'Text Overlay'} id={'editor.overlay'} />
   const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
   const dispatch = useAppDispatch()
 
@@ -82,7 +82,12 @@ const ForegroundMenu: FC<{}> = () => {
         <Slider
           defaultValue={0}
           value={rotate?.value || 0}
-          title={"Rotate image"}
+          title={
+            <FormattedMessage
+              defaultMessage={'Rotate image'}
+              id={'editor.rotate'}
+            />
+          }
           onChange={(e: any) => {
             onSet_Current_Local_EditorState('position', {
               option1: 'rotate',
@@ -96,7 +101,11 @@ const ForegroundMenu: FC<{}> = () => {
         />
       </div>
       <div className={styles.textsContainer}>
-        <span>Pick style</span>
+        <span>
+          <FormattedMessage
+            defaultMessage={'Pick Foreground'}
+            description={'Pick Foreground description'}
+            /></span>
       </div>
       <div
         style={{
@@ -140,7 +149,10 @@ const ForegroundMenu: FC<{}> = () => {
             color={value.options["color"].value}
             selected={value.selected !== 'color'}
             title={
-              "Style"
+              <FormattedMessage
+                defaultMessage={'Style'}
+                id={'editor.style'}
+              />
             }
             currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
           />}
@@ -165,7 +177,12 @@ const ForegroundMenu: FC<{}> = () => {
               }}
               showColorPicker={false}
               selected={value.selected === 'color'}
-              title={'color'}
+              title={
+                <FormattedMessage
+                  defaultMessage={'Color'}
+                  description={'Color text'}
+                />
+              }
             >
               {/* <span>
                     <br />
@@ -197,7 +214,7 @@ const ForegroundMenu: FC<{}> = () => {
                 }}
               />
               <div style={{ fontSize: "16px" }}>
-                Use images original color with the style
+                <FormattedMessage defaultMessage="Use images original color with the style" description="Style menu checkbox text for using the original Colors" />
               </div>
               &nbsp;
             </>

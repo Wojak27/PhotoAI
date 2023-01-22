@@ -89,7 +89,10 @@ export const AddToCartModal: FC<{
           >
             {thumbnailLoaded ? <ArtBagCheck /> : <ArtBagIcon />}
             &nbsp;
-            {'Go to checkout'}
+            <FormattedMessage
+              defaultMessage="Go to checkout"
+              description="Added to cart modal bottom"
+            />
           </Button>
           <Button
             type="primary"
@@ -278,14 +281,21 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
               })
             }}
           >
-            Cancel
+            <FormattedMessage
+              defaultMessage={'Cancel'}
+              description={'Cancel'}
+            />
           </Button>
           <button
             type="submit"
             form="hook-form"
             className={`${styles.submitButton}`}
           >
-            {copyButtonPressed ? 'Reminder set' : 'Set reminder'}
+            {copyButtonPressed ? <FormattedMessage
+              defaultMessage={"Reminder set"}
+              description={"reminder set"} /> : <FormattedMessage
+              defaultMessage={"Set reminder"}
+              description={"set reminder"} />}
             &nbsp;
             {copyButtonPressed ? (
               <ArtBellRingingIcon size={25} />
@@ -312,7 +322,11 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
           <h4 className='w-full flex justify-center'>
-            Save for later &nbsp; <ArtSaveIcon size={30} />
+            <FormattedMessage
+              defaultMessage={'Save for later'}
+              description={'Save for later'}
+            />
+            &nbsp; <ArtSaveIcon size={30} />
           </h4>
         </div>
         <div className={style.modalBody}>
@@ -324,7 +338,11 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
           }
           <div className={style.modalBodyText}>
             <br />
-            <p>Write your email and set reminder to come back later!</p>
+            <p><FormattedMessage
+              defaultMessage={'Write your email and set reminder to come back later!'}
+              description={'Write your email and set reminder to come back later!'}
+            />
+            </p>
           </div>
           <form
             id="hook-form"
@@ -346,7 +364,12 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
               {...register('email', { required: true })}
             />
             {errors.email && (
-              <span className={'error'}>Use correct email format</span>
+              <span className={'error'}>
+                <FormattedMessage
+                  defaultMessage={'Please enter a valid email'}
+                  description={'Please enter a valid email'}
+                />
+              </span>
             )}
           </form>
         </div>
@@ -398,7 +421,17 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
             Cancel
           </Button>
           <Button type="primary" fontSize={18} onClick={handleOnCopyPressed}>
-            {copyButtonPressed ? 'Copied' : 'Copy link'}
+            {copyButtonPressed ?
+              <FormattedMessage
+                defaultMessage={'Copied'}
+                description={'Copied'}
+              />
+              :
+              <FormattedMessage
+                defaultMessage={'Copy link'}
+                description={'Copy link'}
+              />
+            }
             &nbsp;
             {copyButtonPressed ? (
               <ArtClipboardCheckIcon size={25} />
@@ -413,7 +446,10 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
         <div className={style.modalHeader}>
           <div className='flex flex-row w-full justify-center items-center' style={{ fontSize: "30px", fontWeight: "500" }}>
             <span>
-              Share Project
+              <FormattedMessage
+                defaultMessage={'Share Project'}
+                description={'Share Project'}
+              />
               &nbsp;
             </span>
             <ArtShareIcon size={30} />
@@ -422,9 +458,23 @@ export const ShareModal: FC<{ showShareModal: boolean }> = ({
         <div className={style.modalBody}>
           <div className={style.modalBodyText}>
             <p>
-              Copy the link and share it with friends!
+              <FormattedMessage
+                defaultMessage={'Copy the link and share it with friends!'}
+                description={'Share this link with friends'} />
               <br />
-              It will be <u>valid for a week </u> from the latest change
+              <FormattedMessage
+                defaultMessage={'It will be '}
+                description={'It will be '} />
+              &nbsp;
+              <u>
+                <FormattedMessage
+                  defaultMessage={'valid for a week'}
+                  description={'valid for a week'} />
+              </u>
+              &nbsp;
+              <FormattedMessage
+                defaultMessage={'from the latest change'}
+                description={'from the latest change'} />
             </p>
           </div>
           <Input

@@ -353,7 +353,9 @@ const EditorComponent: React.FC<EditorProps> = ({
 
       <Modal open={showDeleteModal}
         title={
-          'Delete Project'
+          <FormattedMessage
+            defaultMessage={'Delete Project'}
+            description={'Delete Project'} />
         }
         footer={
           <div>
@@ -367,13 +369,18 @@ const EditorComponent: React.FC<EditorProps> = ({
               Delete
             </button>
             <button className="btn btn-secondary" onClick={() => setShowDeleteModal(false)}>
-              Cancel
+              <FormattedMessage
+                defaultMessage={'Cancel'}
+                description={'Cancel'} />
             </button>
           </div>
         }
       >
         <div>
-          <p>Are you sure you want to delete this project?</p>
+          <p>
+            <FormattedMessage
+              defaultMessage={'Are you sure you want to delete this project?'}
+              description={'Are you sure you want to delete this project?'} /></p>
         </div>
       </Modal>
     </div>
@@ -417,6 +424,7 @@ const CanvasButton: React.FC<{
 import React from 'react'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { AiOutlineCompress } from 'react-icons/ai'
+import { FormattedMessage } from 'react-intl'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 

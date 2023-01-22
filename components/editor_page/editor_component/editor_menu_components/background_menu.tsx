@@ -7,6 +7,7 @@ import { ImageHolder, ItemHolderList, ItemHolderVertical } from './editor_menu_g
 import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { ACTIONS_EDITOR } from '@redux/actions';
+import { FormattedMessage } from 'react-intl';
 
 const BackgroundMenu: FC<{}> = () => {
   const key = 'background'
@@ -63,7 +64,12 @@ const BackgroundMenu: FC<{}> = () => {
           selected={backgroundItems.deeplab.active}
         />
         <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start" }}>
-          <h5>Remove background</h5>
+          <h5>
+            <FormattedMessage
+              defaultMessage={'Remove background'}
+              description={'Remove background'}
+              />
+            </h5>
           <span>You need to remove image background to use the options below</span>
         </div>
       </div>
@@ -93,8 +99,17 @@ const BackgroundMenu: FC<{}> = () => {
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
-              <h6>Apply outline</h6>
-              <span>Aply the outline around the object in the image</span>
+              <h6>
+                <FormattedMessage
+                  defaultMessage={'Apply outline'}
+                  description={'Apply outline'}
+                  />
+                </h6>
+              <span>
+                <FormattedMessage
+                  defaultMessage={'Apply the outline around the object in the image'}
+                  description={'Apply the outline around the object in the image'}
+                  /></span>
             </div>
           </div>
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
@@ -115,8 +130,16 @@ const BackgroundMenu: FC<{}> = () => {
               computed={false}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
-              <h6>Use Original Image</h6>
-              <span>Use the original image as background</span>
+              <h6>
+                <FormattedMessage
+                  defaultMessage={'Use original image'}
+                  description={'Use original image'}
+                  /></h6>
+              <span>
+                <FormattedMessage
+                  defaultMessage={'Use the original image as background'}
+                  description={'Use the original image as background'}
+                  /></span>
             </div>
           </div>
 
@@ -143,8 +166,16 @@ const BackgroundMenu: FC<{}> = () => {
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
-              <h6>Background image</h6>
-              <span>Find a background you like!</span>
+              <h6>
+                <FormattedMessage
+                  defaultMessage={'Background image'}
+                  description={'Background image'}
+                  /></h6>
+              <span>
+                <FormattedMessage
+                  defaultMessage={'Find a background you like!'}
+                  description={'Find a background you like!'}
+                  /></span>
             </div>
           </div>
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl pb-4'>
@@ -173,8 +204,16 @@ const BackgroundMenu: FC<{}> = () => {
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
-              <h6>Use color</h6>
-              <span>Pick background color</span>
+              <h6>
+                <FormattedMessage
+                  defaultMessage={'Use color'}
+                  description={'Use color'}
+                  /></h6>
+              <span>
+                <FormattedMessage
+                  defaultMessage={'Pick background color'}
+                  description={'Pick background color'}
+                  /></span>
             </div>
           </div>
           <ColorPicker

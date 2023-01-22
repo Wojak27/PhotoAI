@@ -1,116 +1,591 @@
 {
-  "3sTKgn": {
-    "defaultMessage": "Ganz gleich, ob Sie nach einem Geschenk für jemand Besonderen suchen oder etwas Stilvolles für Ihr eigenes Zuhause wünschen, Artsifai macht es einfach und macht Spaß, wirklich persönliche und stilvolle Wandkunst in Ihr Leben zu bringen.",
-    "description": "landing-1",
-    "Beschreibung": "Landung-1"
+  "+Q8xnY": {
+    "defaultMessage": "Font Family",
+    "description": "editor - font family"
   },
-  "5nwdwy": {
-    "defaultMessage": "Wenn Sie mehr über uns erfahren möchten, folgen Sie dem Link",
-    "description": "landing-1",
-    "Beschreibung": "Landung-1"
+  "/nlqvS": {
+    "defaultMessage": "Reminder set",
+    "description": "reminder set"
   },
-  "78cYIw": {
-    "defaultMessage": "Haben Sie jemals in einem Online-Poster-Shop gestöbert, ein Poster gefunden, das Ihnen gefällt, und sich gefragt:",
-    "description": "Inspirationstext"
+  "0FKx5Q": {
+    "defaultMessage": "Copied",
+    "description": "Copied"
   },
-  "8b9LqD": {
-    "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
-    "description": "Landingpage-Texte"
+  "0scgjJ": {
+    "defaultMessage": "Background image",
+    "description": "Background image"
+  },
+  "1XTBVv": {
+    "defaultMessage": "Please add an image to the canvas before saving to cart",
+    "description": "Please add an image to the canvas before saving to cart"
+  },
+  "2+vnPE": {
+    "defaultMessage": "Drop YOUR image here!",
+    "description": "Editor add to cart menu Drop Image text"
+  },
+  "2/nqN9": {
+    "defaultMessage": "We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!",
+    "description": "We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!"
+  },
+  "3qRKw3": {
+    "defaultMessage": "We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations.",
+    "description": "We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations."
+  },
+  "4kgopB": {
+    "defaultMessage": "Copy the link and share it with friends!",
+    "description": "Share this link with friends"
+  },
+  "4xo2UX": {
+    "defaultMessage": "No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you.",
+    "description": "No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you."
+  },
+  "4z+jdj": {
+    "defaultMessage": "Use color",
+    "description": "Use color"
+  },
+  "53nGuQ": {
+    "defaultMessage": "Poster Size:",
+    "description": "Editor add to cart menu label for poster size"
+  },
+  "5fnVe2": {
+    "defaultMessage": "My poster is a gift. Is it possible not to include the invoice in the packaging?",
+    "description": "My poster is a gift. Is it possible not to include the invoice in the packaging?"
+  },
+  "5qRFq/": {
+    "defaultMessage": "Delete",
+    "description": "Delete button text"
+  },
+  "6PdOcy": {
+    "defaultMessage": "Cancel",
+    "description": "Cancel"
+  },
+  "81wlkS": {
+    "defaultMessage": "What do I do if my poster arrives damaged or faulty?",
+    "description": "What do I do if my poster arrives damaged or faulty?"
+  },
+  "84rjKQ": {
+    "defaultMessage": "Once you have placed your order, we will hand it over to one of our printing partners close to you. At this point, it is unfortunately no longer possible to make changes or cancel your order.",
+    "description": "Once you have placed your order, we will hand it over to one of our printing partners close to you. At this point, it is unfortunately no longer possible to make changes or cancel your order."
+  },
+  "8MMe7B": {
+    "defaultMessage": "From",
+    "description": "From"
+  },
+  "8WA3Sc": {
+    "defaultMessage": "Bottom Text",
+    "description": "editor - bottom text"
   },
   "9PrNtG": {
-    "defaultMessage": "Vorgestellte anpassbare Kunst",
+    "defaultMessage": "Featured customisable art",
     "description": "Horizontal scroll header"
   },
+  "9fxHGW": {
+    "defaultMessage": "Border",
+    "description": "Editor menus Header text"
+  },
+  "ATldDb": {
+    "defaultMessage": "Save for later",
+    "description": "Save for later"
+  },
+  "ArI4kh": {
+    "defaultMessage": "How are orders packaged?",
+    "description": "How are orders packaged?"
+  },
+  "At3J5Q": {
+    "defaultMessage": "People",
+    "description": "Landing category People"
+  },
+  "B62i0+": {
+    "defaultMessage": "Remove background",
+    "description": "Remove background"
+  },
+  "BnW1WV": {
+    "defaultMessage": "Explore inspirations",
+    "description": "Link to gallery from the cart page"
+  },
+  "C0S/sy": {
+    "defaultMessage": "Adjustments",
+    "description": "Editor menus Header text"
+  },
+  "Cxv7EN": {
+    "defaultMessage": "Pick Foreground",
+    "description": "Pick Foreground description"
+  },
+  "DbkEz6": {
+    "defaultMessage": "Your project will be lost forever.",
+    "description": "Delete item modal text"
+  },
   "DeIgvp": {
-    "defaultMessage": "HILFE & SUPPORT",
-    "description": "HILFE & SUPPORT-Link"
+    "defaultMessage": "HELP & SUPPORT",
+    "description": "HELP & SUPPORT link"
   },
-  "Hxt2AP": {
-    "defaultMessage": "Deshalb haben wir ein KI-gestütztes Tool entwickelt, mit dem Sie Ihre Fotos in stilvolle, personalisierte Poster verwandeln können. Sie müssen lediglich einen Posterstil auswählen, Ihr Foto einfügen und es nach Belieben optimieren - und voila! Sie haben eine personalisierte Wandkunst, die großartig aussieht und Ihre einzigartige Geschichte erzählt.",
-    "description": "Landingpage-Texte"
+  "E8A62E": {
+    "defaultMessage": "Apply outline",
+    "description": "Apply outline"
   },
-  "NgoeoW": {
-    "defaultMessage": "eigene Bilder verwenden",
-    "description": "Inspirationstext"
+  "ES8Tuk": {
+    "defaultMessage": "Use the original image as background",
+    "description": "Use the original image as background"
   },
-  "R/epRu": {
-    "defaultMessage": "Kann ich es wie mein eigenes aussehen lassen",
-    "description": "Inspirationstext"
+  "EUAqzl": {
+    "defaultMessage": "Arstifai makes it easy and fun to create truly personal posters from your photos and gives you the variety of style choices you typically only get in larger poster stores where the art cannot be personalized.",
+    "description": "Arstifai makes it easy and fun to create truly personal posters from your photos and gives you the variety of style choices you typically only get in larger poster stores where the art cannot be personalized."
+  },
+  "EoqnN+": {
+    "defaultMessage": "How it works",
+    "description": "Landing page content"
+  },
+  "FRooWr": {
+    "defaultMessage": "Yes, absolutely! We always upscale your images to optimize them also for large prints. For best results, we recommend using a photo where the main person or object you want on the poster is in focus and not blurred or extremely under/overexposed.",
+    "description": "Yes, absolutely! We always upscale your images to optimize them also for large prints. For best results, we recommend using a photo where the main person or object you want on the poster is in focus and not blurred or extremely under/overexposed."
+  },
+  "Ft+kWl": {
+    "defaultMessage": "Total:",
+    "description": "Total text"
+  },
+  "GNsBVX": {
+    "defaultMessage": "Are you sure you want to delete this item? This action is not reversible.",
+    "description": "Delete item modal text"
+  },
+  "GRMohU": {
+    "defaultMessage": "(works perfectly with photos taken with your phone)",
+    "description": "Landing page texts 2"
+  },
+  "GlMKRl": {
+    "defaultMessage": "from the latest change",
+    "description": "from the latest change"
+  },
+  "HYAdb0": {
+    "defaultMessage": "Use images original color with the style",
+    "description": "Style menu checkbox text for using the original Colors"
+  },
+  "Hs/rgo": {
+    "defaultMessage": "Foreground",
+    "description": "Editor menus Header text"
+  },
+  "IU1NZ4": {
+    "defaultMessage": "ID:",
+    "description": "Cart item ID"
+  },
+  "IxfLTD": {
+    "defaultMessage": "Always free delivery 🥳🎉",
+    "description": "scroll text "
+  },
+  "J6rzgh": {
+    "defaultMessage": "Choose a poster inspiration you like",
+    "description": "Landing page texts"
+  },
+  "JHZOko": {
+    "defaultMessage": "Animals",
+    "description": "Landing category Animals"
+  },
+  "JHx/td": {
+    "defaultMessage": "Gradient Bottom",
+    "description": "Gradient Bottom"
+  },
+  "Jh9rRS": {
+    "defaultMessage": "Can I return my poster?",
+    "description": "Can I return my poster?"
+  },
+  "JuKsZN": {
+    "defaultMessage": "Something went wrong while saving project",
+    "description": "Something went wrong while saving project"
+  },
+  "JyEqln": {
+    "defaultMessage": "What makes Artsifai’s posters special?",
+    "description": "What makes Artsifai’s posters special?"
+  },
+  "K506qm": {
+    "defaultMessage": "We currently only deliver to addresses within Sweden but plan to add more countries soon.",
+    "description": "We currently only deliver to addresses within Sweden but plan to add more countries soon."
+  },
+  "KYWgF3": {
+    "defaultMessage": "Continue shopping",
+    "description": "Added to cart modal bottom"
+  },
+  "LEUpfB": {
+    "defaultMessage": "Your text here",
+    "description": "Default text for the text on canvas"
+  },
+  "LHMJnX": {
+    "defaultMessage": "I’m having troubles with a feature on the website. What can I do?",
+    "description": "I’m having troubles with a feature on the website. What can I do?"
+  },
+  "LgrXnD": {
+    "defaultMessage": "Use original image",
+    "description": "Use original image"
+  },
+  "MGhoaU": {
+    "defaultMessage": "Language",
+    "description": "Language"
+  },
+  "OGlBPx": {
+    "defaultMessage": "Delete Project",
+    "description": "Delete Project"
+  },
+  "OhhQT7": {
+    "defaultMessage": "Go to Checkout",
+    "description": "Button for order placement with Klarna"
+  },
+  "PXFM2A": {
+    "defaultMessage": "We know that we have",
+    "description": "Inspiration text"
+  },
+  "QnOu+j": {
+    "defaultMessage": "Find your inspirations!",
+    "description": "Landing page presentation text"
+  },
+  "Qto5+i": {
+    "defaultMessage": "Save changes",
+    "description": "Editor Update user project"
+  },
+  "R93pJ2": {
+    "defaultMessage": "Have you ever been looking for beautiful posters, found a style you like and wondered:",
+    "description": "Inspiration text"
+  },
+  "RIC5Ii": {
+    "defaultMessage": "Pick background color",
+    "description": "Pick background color"
+  },
+  "UiKbh1": {
+    "defaultMessage": "Find a background you like!",
+    "description": "Find a background you like!"
+  },
+  "UvYcCp": {
+    "defaultMessage": "Bottom Text Description",
+    "description": "editor - bottom text description"
+  },
+  "VD9ol2": {
+    "defaultMessage": "Duplicate",
+    "description": "Cart item duplicate button"
+  },
+  "VRhYtp": {
+    "defaultMessage": "It will be",
+    "description": "It will be "
+  },
+  "WC0DTr": {
+    "defaultMessage": "Please contact us within two weeks of delivery through our contact form below and we’ll help you. Make sure to attach a picture of the damage or fault in your poster.",
+    "description": "Please contact us within two weeks of delivery through our contact form below and we’ll help you. Make sure to attach a picture of the damage or fault in your poster."
+  },
+  "WhMjT1": {
+    "defaultMessage": "Could not save changes",
+    "description": "Could not save changes"
+  },
+  "XHnvl/": {
+    "defaultMessage": "Gradient Left",
+    "description": "Gradient Left"
+  },
+  "XuT2Tz": {
+    "defaultMessage": "Save",
+    "description": "Editor Save button text"
+  },
+  "YBV+f6": {
+    "defaultMessage": "Delete item",
+    "description": "Delete item modal title"
+  },
+  "YRDBqH": {
+    "defaultMessage": "We do not currently offer gift cards but plan to do so very soon!",
+    "description": "We do not currently offer gift cards but plan to do so very soon!"
+  },
+  "ZOe8sn": {
+    "defaultMessage": "Canvas Text Description",
+    "description": "editor - top text description"
   },
   "aRYceO": {
-    "defaultMessage": "Kontakt",
-    "description": "Kontaktlink in der Fußzeile"
+    "defaultMessage": "Contact",
+    "description": "Footer contact link"
+  },
+  "about_us_description_1": {
+    "defaultMessage": "We’re a small company based in beautiful Norrköping, Sweden. Artsifai began with our love for creating personalized gifts for family and friends from photos of special moments together. Many times, we would spend hours designing our creations in design programs or put them together manually (yep, good old arts and crafts projects 😉).",
+    "description": "About us description 1"
+  },
+  "about_us_description_2": {
+    "defaultMessage": "When we moved into our first home, we wanted to make our wall art personal, but also be able to choose from styles we truly liked. In the process, Artsifai was born. With Artsifai, we want to give everyone the creative freedom to easily and quickly turn their memories of special moments into truly personalized, beautiful wall art.",
+    "description": "About us description 2"
+  },
+  "about_us_description_3": {
+    "defaultMessage": "We’re so happy you found us - Let’s keep in touch on Instagram!",
+    "description": "About us description 3"
+  },
+  "about_us_description_4": {
+    "defaultMessage": "@artsifai",
+    "description": "About us description 4"
+  },
+  "about_us_description_5": {
+    "defaultMessage": "Company information",
+    "description": "About us description 5"
+  },
+  "about_us_description_6": {
+    "defaultMessage": "Do you have any feedback or questions?",
+    "description": "About us description 6"
+  },
+  "about_us_description_7": {
+    "defaultMessage": "Let us know",
+    "description": "About us description 7"
+  },
+  "about_us_description_8": {
+    "defaultMessage": "here",
+    "description": "About us description 8"
+  },
+  "about_us_description_9": {
+    "defaultMessage": "we love to hear from you!",
+    "description": "About us description 9"
+  },
+  "about_us_footer_1": {
+    "defaultMessage": "FSC certified premium paper",
+    "description": "About us footer 1"
+  },
+  "about_us_footer_2": {
+    "defaultMessage": "Always free shipping",
+    "description": "About us footer 2"
+  },
+  "about_us_footer_3": {
+    "defaultMessage": "Printed close to you to minimize transport emissions",
+    "description": "About us footer 3"
+  },
+  "about_us_gallery_link": {
+    "defaultMessage": "See our gallery of inspiration here!",
+    "description": "About us gallery link"
+  },
+  "about_us_header": {
+    "defaultMessage": "About Artsifai",
+    "description": "About us header"
+  },
+  "bQgv00": {
+    "defaultMessage": "Tweak it if you like to make it perfect for you",
+    "description": "landing-1"
+  },
+  "bhEhXe": {
+    "defaultMessage": "Color",
+    "description": "Color text"
+  },
+  "bywvWW": {
+    "defaultMessage": "Localization settings",
+    "description": "Localization settings"
+  },
+  "c8qN5E": {
+    "defaultMessage": "Do you offer gift cards?",
+    "description": "Do you offer gift cards?"
+  },
+  "cCAKyV": {
+    "defaultMessage": "Your description here",
+    "description": "Default text for the description on canvas"
+  },
+  "dB86RA": {
+    "defaultMessage": "More from that collection",
+    "description": "Mini gallery in editor title"
   },
   "dfDu9+": {
-    "defaultMessage": "Lieferung in 3-5 Tagen",
+    "defaultMessage": "Delivery in 3-5 days",
     "description": "scroll text "
   },
   "dhFBJt": {
-    "defaultMessage": "Über",
-    "description": "Navigationslink"
+    "defaultMessage": "About",
+    "description": "Navigation link"
   },
-  "eeZHpK": {
-    "defaultMessage": "Deshalb haben wir diese Website erstellt. Erkunden Sie unsere Website wie in einem normalen Geschäft, aber denken Sie daran, dass Sie fast jedes Stück des Posters so bearbeiten können, wie es zu Ihnen passt, und Sie können es sogar ",
-    "description": "Inspirationstext"
+  "editor.overlay": {
+    "defaultMessage": "Text Overlay"
+  },
+  "editor.rotate": {
+    "defaultMessage": "Rotate image"
+  },
+  "editor.style": {
+    "defaultMessage": "Style"
+  },
+  "ekPdT/": {
+    "defaultMessage": "Which countries does Artsifai deliver to?",
+    "description": "Which countries does Artsifai deliver to?"
+  },
+  "es7f0Q": {
+    "defaultMessage": "Text",
+    "description": "Editor menus Header text"
+  },
+  "euHANc": {
+    "defaultMessage": "What if I could apply this style to my own photos and make the poster truly personal?",
+    "description": "Inspiration text"
+  },
+  "eyHtyF": {
+    "defaultMessage": "Edit",
+    "description": "Cart item edit button"
+  },
+  "fEp1Cr": {
+    "defaultMessage": "Text Background Color",
+    "description": "editor - text background color"
   },
   "fpSVGB": {
-    "defaultMessage": "Poster",
-    "description": "Navigationslink"
+    "defaultMessage": "Posters",
+    "description": "Navigation link"
+  },
+  "gohITM": {
+    "defaultMessage": "Go to checkout",
+    "description": "Added to cart modal bottom"
+  },
+  "hHNj31": {
+    "defaultMessage": "Cancel",
+    "description": "Cancel button text"
+  },
+  "hhSLGM": {
+    "defaultMessage": "Can I use photos taken with my phone?",
+    "description": "Can I use photos taken with my phone?"
   },
   "hs6ckE": {
-    "defaultMessage": "Zuhause",
-    "description": "Navigationslink"
+    "defaultMessage": "Home",
+    "description": "Navigation link"
+  },
+  "htzR58": {
+    "defaultMessage": "Currency",
+    "description": "Currency"
+  },
+  "iDNpm9": {
+    "defaultMessage": "What kind of paper is the poster printed on?",
+    "description": "What kind of paper is the poster printed on?"
+  },
+  "iOxA7R": {
+    "defaultMessage": "Set reminder",
+    "description": "set reminder"
+  },
+  "jGDa1t": {
+    "defaultMessage": "For all questions related to your payment, please contact our payment provider Klarna directly.",
+    "description": "For all questions related to your payment, please contact our payment provider Klarna directly."
+  },
+  "juVJvc": {
+    "defaultMessage": "Upload your own image",
+    "description": "Landing page texts"
+  },
+  "k/jmrG": {
+    "defaultMessage": "Canvas Text",
+    "description": "editor - top text"
+  },
+  "kC19SY": {
+    "defaultMessage": "Copy link",
+    "description": "Copy link"
+  },
+  "kkw5Qs": {
+    "defaultMessage": "Share Project",
+    "description": "Share Project"
+  },
+  "koMTlE": {
+    "defaultMessage": "Background",
+    "description": "Editor menus Header text"
   },
   "laShN+": {
-    "defaultMessage": "MEHR ERFAHREN",
-    "description": "MEHR ERFAHREN-Link"
+    "defaultMessage": "FIND OUT MORE",
+    "description": "FIND OUT MORE link"
   },
-  "landing-1": {
-    "defaultMessage": "Wir wissen, dass wir haben",
-    "description": "Inspirationstext"
+  "lbyV++": {
+    "defaultMessage": "Apply the outline around the object in the image",
+    "description": "Apply the outline around the object in the image"
   },
-  "landing-2": {
-    "defaultMessage": "Finde deine Inspirationen!",
-    "description": "Zielseiten-Präsentationstext"
+  "ls04YY": {
+    "defaultMessage": "truly personalized art!",
+    "description": "Inspiration text"
   },
-  "landing-link-2": {
-    "defaultMessage": "Jetzt einkaufen!",
-    "description": "Zielseiten-Präsentationstext"
-  },
-  "mHPh7I": {
-    "defaultMessage": "Über Artsifai",
-    "description": "Zielseiteninhalt"
+  "lu2frV": {
+    "defaultMessage": "Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item.",
+    "description": "Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item."
   },
   "mX/HGX": {
-    "defaultMessage": "Drücken",
-    "description": "Presselink Fußzeile"
+    "defaultMessage": "Press",
+    "description": "Footer press link"
+  },
+  "myA2eG": {
+    "defaultMessage": "Foreground",
+    "description": "Cart item foreground"
+  },
+  "n50dGf": {
+    "defaultMessage": "All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified.",
+    "description": "All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified."
   },
   "ooP1/J": {
-    "defaultMessage": "Über",
-    "description": "Fußzeile über Link"
+    "defaultMessage": "About",
+    "description": "Footer about link"
   },
-  "rrbGqx": {
-    "defaultMessage": "Immer versandkostenfrei 🥳🎉",
-    "description": "scroll text "
+  "pACZ0p": {
+    "defaultMessage": "This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into",
+    "description": "Inspiration text"
+  },
+  "pFrnzU": {
+    "defaultMessage": "Use Original Colors",
+    "description": "Style menu checkbox text for using the original Colors"
+  },
+  "pb0TVV": {
+    "defaultMessage": "Write your email and set reminder to come back later!",
+    "description": "Write your email and set reminder to come back later!"
+  },
+  "qu5Eoi": {
+    "defaultMessage": "valid for a week",
+    "description": "valid for a week"
+  },
+  "qz9XeG": {
+    "defaultMessage": "Cancel",
+    "description": "Cancel button"
+  },
+  "rJmKL/": {
+    "defaultMessage": "Add to cart",
+    "description": "Editor Save to cart button text"
+  },
+  "rUrCNc": {
+    "defaultMessage": "I have a problem with or questions about my payment.",
+    "description": "I have a problem with or questions about my payment."
+  },
+  "rnGgZ2": {
+    "defaultMessage": "Please enter a valid email",
+    "description": "Please enter a valid email"
   },
   "tC+a7T": {
-    "defaultMessage": "Qualität",
-    "description": "Footer-Qualitätslink"
+    "defaultMessage": "Quality",
+    "description": "Footer quality link"
+  },
+  "tW6MkQ": {
+    "defaultMessage": "Share",
+    "description": "Editor Share button text"
+  },
+  "tax": {
+    "defaultMessage": "Tax",
+    "description": "Tax text"
+  },
+  "tp080F": {
+    "defaultMessage": "Can I cancel my order or make changes after placing my order?",
+    "description": "Can I cancel my order or make changes after placing my order?"
   },
   "uIBNlm": {
-    "defaultMessage": "Erstellen Sie Ihre eigene, wirklich individuelle Kunst",
-    "description": "Inspirationstext"
+    "defaultMessage": "Make your own, truly customized art",
+    "description": "Inspiration text"
+  },
+  "uJVrOS": {
+    "defaultMessage": "Shop now!",
+    "description": "Landing page presentation text"
+  },
+  "uSRvIQ": {
+    "defaultMessage": "Nature",
+    "description": "Landing category Nature"
+  },
+  "upMQ/O": {
+    "defaultMessage": "Choose your poster size, et voila!",
+    "description": "landing-2"
+  },
+  "uuDYV4": {
+    "defaultMessage": "Cart",
+    "description": "Cart page header"
+  },
+  "vzSKJW": {
+    "defaultMessage": "Are you sure you want to delete this project?",
+    "description": "Are you sure you want to delete this project?"
+  },
+  "w1kyFp": {
+    "defaultMessage": "Creating project",
+    "description": "Editor add to cart menu Drop Image text on image drop"
+  },
+  "w7eQhc": {
+    "defaultMessage": "Your cart is empty",
+    "description": "Cart is empty text"
   },
   "x8pwbV": {
-    "defaultMessage": "Inspirationen entdecken",
-    "description": "Link zur Galerie"
+    "defaultMessage": "Explore inspirations",
+    "description": "Link to gallery"
   },
   "xPzlhv": {
-    "defaultMessage": "Wirklich personalisierte Kunst",
+    "defaultMessage": "Truly personalized art",
     "description": "scroll text "
-  },
-  "nav-1": {
-    "defaultMessage": "Wir bei Artsifai glauben, dass jeder es verdient hat, personalisierte Wandkunst zu haben, die seine einzigartige Geschichte erzählt - sei es die Geschichte Ihrer Familie, Ihrer Haustiere, Ihrer Lieblingsreisen oder irgendetwas anderem.",
-    "Beschreibung": "Landung-1"
   }
 }

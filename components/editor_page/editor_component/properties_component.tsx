@@ -454,13 +454,17 @@ const ListFooter: React.FC<{}> = ({ }) => {
         await API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, false)
         await API_Cart_GetCartItems()
       } catch (e) {
-        return toaster.error("Could not save changes")
+        return toaster.error(<FormattedMessage
+          defaultMessage={"Could not save changes"}
+          description={"Could not save changes"} />)
       }
       dispatch({
         type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
         payload: false
       })
-      toaster.success("Please add an image to the canvas before saving to cart")
+      toaster.success(<FormattedMessage
+        defaultMessage={"Please add an image to the canvas before saving to cart"}
+        description={"Please add an image to the canvas before saving to cart"} />)
       router.push("/checkout")
       return
     }
@@ -476,7 +480,9 @@ const ListFooter: React.FC<{}> = ({ }) => {
           type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
           payload: false
         })
-        return toaster.error("Something went wrong while saving project")
+        return toaster.error(<FormattedMessage
+          defaultMessage={"Something went wrong while saving project"}
+          description={"Something went wrong while saving project"} />)
       }
       onShowAddToCartModal()
       dispatch({
@@ -490,7 +496,9 @@ const ListFooter: React.FC<{}> = ({ }) => {
         type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
         payload: false
       })
-      return toaster.error("Something went wrong while saving project")
+      return toaster.error(<FormattedMessage
+          defaultMessage={"Something went wrong while saving project"}
+          description={"Something went wrong while saving project"} />)
     }
 
   }

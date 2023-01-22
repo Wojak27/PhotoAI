@@ -218,7 +218,7 @@ export default function Support() {
         <div className="supportHeader">
           <div className="flex-column"></div>
           <VscTools color="black" size={200} />
-          <h1>F&Q and contact</h1>
+          <h1>FAQ and contact</h1>
         </div>
 
         <span>

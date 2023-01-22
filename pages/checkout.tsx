@@ -155,7 +155,12 @@ const Cart: NextPage = () => {
         (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
-              <h4>Checkout</h4>
+              <h4>
+                <FormattedMessage
+                  defaultMessage={"Cart"}
+                  description={"Cart page header"}
+                />
+              </h4>
             </Div>
 
             {!!cartItems && Object.values(cartItems).length &&
@@ -174,24 +179,42 @@ const Cart: NextPage = () => {
           <Modal
             open={showModal}
             aria-labelledby="contained-modal-title-vcenter"
-            title={'Delete item'}
+            title={
+              <FormattedMessage
+                defaultMessage={"Delete item"}
+                description={"Delete item modal title"}
+              />
+            }
             onCancel={handleCancel}
             footer={
               <FlexRow>
                 <Button onClick={handleCancel} type="secondary">
-                  Close
+                  <FormattedMessage
+                    defaultMessage={"Cancel"}
+                    description={"Cancel button text"}
+                  />
                 </Button>
                 <Button onClick={handleDeleteItem} type="danger-light">
-                  <ArtTrashIcon /> Delete
+                  <ArtTrashIcon /> 
+                  <FormattedMessage
+                    defaultMessage={"Delete"}
+                    description={"Delete button text"}
+                  />
                 </Button>
               </FlexRow>
             }
           >
             <p>
-              Are you sure you want to delete this item? This action is not
-              reversible.
+              <FormattedMessage
+                defaultMessage={"Are you sure you want to delete this item? This action is not reversible."}
+                description={"Delete item modal text"}  
+              />
               <br />
-              Your project will be lost forever.
+              <FormattedMessage
+                defaultMessage={"Your project will be lost forever."}
+                description={"Delete item modal text"}
+              />
+              
             </p>
           </Modal>
 
@@ -200,7 +223,6 @@ const Cart: NextPage = () => {
               <span className='text-gray-300'>
                 <span>
                   <FormattedMessage
-                    id="tax"
                     defaultMessage="Tax"
                     description="Tax text" />
                 </span>
@@ -211,7 +233,13 @@ const Cart: NextPage = () => {
               </span>
               &nbsp;
               <span className="text-xl">
-                <span>Total:</span>
+                <span>
+                  <FormattedMessage
+                    defaultMessage={"Total:"
+                    }
+                    description="Total text"
+                  />
+                </span>
                 &nbsp;
                 <span className="font-semibold">
                   {cartTotPrice} {currency}
@@ -230,7 +258,7 @@ const Cart: NextPage = () => {
                     getKlarnaCheckout()
                   }} >
                     <FormattedMessage
-                      defaultMessage="Place Order"
+                      defaultMessage="Go to Checkout"
                       description="Button for order placement with Klarna"
                     />
                     &nbsp;
@@ -361,7 +389,12 @@ const ItemHolder: FC<
                       }}
                     >
                       <div className="flex w-full justify-center md:justify-start">
-                        <b>Size:</b>&nbsp;<span style={{ textTransform: "capitalize" }}> {size.type} {size.text}</span>
+                        <b>
+                          <FormattedMessage
+                            defaultMessage="Size"
+                            description="Cart item size"
+                          />:
+                          </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {size.type} {size.text}</span>
                       </div>
                       <div className="flex w-full justify-center md:justify-start">
                         <b><FormattedMessage
@@ -389,14 +422,22 @@ const ItemHolder: FC<
                         style={{ width: '400px', maxWidth: '100%' }}
                         onClick={() => router.push('edit/projectID=' + projectID)}
                       >
-                        <ArtEditIcon /> &nbsp; Edit
+                        <ArtEditIcon /> &nbsp; 
+                        <FormattedMessage
+                          defaultMessage="Edit"
+                          description="Cart item edit button"
+                        />
                       </Button>
                       <Button
                         type="secondary"
                         style={{ width: '400px', maxWidth: '100%' }}
                         onClick={() => duplicateProject(projectID)}
                       >
-                        <ArtDuplicate /> &nbsp; Duplicate
+                        <ArtDuplicate /> &nbsp; 
+                        <FormattedMessage
+                          defaultMessage="Duplicate"
+                          description="Cart item duplicate button"
+                        />
                       </Button>
                     </div>
                     <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">

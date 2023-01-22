@@ -108,7 +108,6 @@ const Header: React.FC<{}> = () => {
         <span style={{ fontSize: "25px" }}>
 
           <FormattedMessage
-            id="landing-2"
             defaultMessage="Find your inspirations!"
             description="Landing page presentation text"
           />
@@ -116,7 +115,6 @@ const Header: React.FC<{}> = () => {
         <br />
         <u className='cursor-pointer' onClick={() => router.push(ROUTER_PATH.GALLERY)}>
           <FormattedMessage
-            id="landing-link-2"
             defaultMessage="Shop now!"
             description="Landing page presentation text"
           />
@@ -211,7 +209,6 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           <br />
           <b>
             <FormattedMessage
-              id="landing-1"
               defaultMessage="We know that we have"
               description="Inspiration text"
             />
@@ -321,21 +318,18 @@ const MissionTexts: FC<{}> = () => {
 
         <ParalaxCard imagePath={'/pick3_a.jpg'} overlayingImagePath={'/pick3_a.jpg'} text={
           <FormattedMessage
-            id="landing-cat-nature"
             defaultMessage="Nature"
             description="Landing category Nature"
           />
         } />
         <ParalaxCard imagePath={'/pick2_a.jpg'} overlayingImagePath={'/pick2_a.jpg'} reversed={true} text={
           <FormattedMessage
-            id="landing-cat-animals"
             defaultMessage="Animals"
             description="Landing category Animals"
           />
         } />
         <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
           <FormattedMessage
-            id="landing-cat-people"
             defaultMessage="People"
             description="Landing category People"
           />

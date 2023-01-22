@@ -8,6 +8,7 @@ import { Slider } from '../../../layout'
 import { ItemHolderVertical } from './editor_menu_generator'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
+import { FormattedMessage } from 'react-intl'
 
 const { Option } = Select
 
@@ -103,7 +104,10 @@ const BorderMenu: FC<{}> = () => {
                               activeEditorState?.position.options.borderSize.value === 13
                             }
                           >
-                            {"Gradient Bottom"}
+                            <FormattedMessage
+                              defaultMessage={'Gradient Bottom'}
+                              description={'Gradient Bottom'}
+                              />
                           </Button>
                           <Button
                             type="secondary-small"
@@ -128,7 +132,10 @@ const BorderMenu: FC<{}> = () => {
                               activeEditorState?.position.options.borderSize.value === 14
                             }
                           >
-                            {"Gradient Left"}
+                            <FormattedMessage
+                              defaultMessage={'Gradient Left'}
+                              description={'Gradient Left'}
+                              />
                           </Button>
                   </div>
                 ) : (

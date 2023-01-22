@@ -56,7 +56,7 @@ const OrderConfirmation: NextPage = (props) => {
     }, [])
 
 
-    return <div><div id="my-checkout-container" style={{ width: '100%' }}></div></div>
+    return <div><div id="my-checkout-container" style={{ width: '100%', minHeight:"70vh" }}></div></div>
 }
 
 export default OrderConfirmation
