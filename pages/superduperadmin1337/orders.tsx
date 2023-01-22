@@ -1,14 +1,8 @@
-import { ModalHooksType } from "@/types/componentTypes"
 import Protected from "components/admin/protected"
-import { ArtPlusIcon, ArtReloadIcon, ArtTrashIcon } from "components/artsifai_design/artsifai_icons"
 import { ADMIN_BACKEND_PATHS } from "@constants/routes"
-import { getFirebaseToken } from "@lib/firebase/firebaseConfig"
-import { useModalHooks } from "@providers/modal_provider"
-import { Button, Form, Input, List, Space, Table, Tag } from "antd"
+import { Button, Space, Table} from "antd"
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
-import { FilterValue, SorterResult } from "antd/lib/table/interface"
-import axios from "axios"
-import { FC, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
 import { collection, query } from 'firebase/firestore';
 import { getDB } from '../../lib/firebase/firebaseConfig';
@@ -63,7 +57,9 @@ function Orders() {
             title: 'Created',
             dataIndex: 'created_at',
             key: 'created_at',
-            render: text => <span>{text ? timeSince(Date.parse(text)) + " ago" : "NaN"}</span>
+            render: text => <span>{text ? timeSince(Date.parse(text)) + " ago" : "NaN"}</span>,
+            sorter: (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at),
+            defaultSortOrder: 'descend',
         },
         {
             title: 'Original Amount',
@@ -162,18 +158,10 @@ function Orders() {
             ])
         })
     }, [orders])
-    const [pagination, setPagination] = useState<TablePaginationConfig>({
-        current: 1,
-        pageSize: 10,
-    });
-
-    const layout = {
-        labelCol: { span: 2 },
-    };
 
     return (
         <Protected>
-            <Table columns={columns} dataSource={tableData} loading={loading} pagination={pagination} onChange={() => { }} />
+            <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]}/>
         </Protected>
     )
 }

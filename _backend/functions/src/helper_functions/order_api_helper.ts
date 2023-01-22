@@ -29,16 +29,16 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
     }
 
     const order_lines: EmailItemTypes[] = []
-    for(let i = 0; i < orderObj.order_lines.length; i++){
+    for (let i = 0; i < orderObj.order_lines.length; i++) {
         const line = orderObj.order_lines[i]
         const url = await renderThumbnailFromID(line.reference, false)
         order_lines.push({
-                name: line.name,
-                quantity: line.quantity.toString(),
-                price: (line.unit_price / 100).toString(),
-                size: line.product_identifiers.size as string,
-                imageUrl: url || "",
-            })
+            name: line.name,
+            quantity: line.quantity.toString(),
+            price: (line.unit_price / 100).toString(),
+            size: line.product_identifiers.size as string,
+            imageUrl: url || "",
+        })
     }
     // send email to customer
     const emailBody: OrderConfirmationEmailType = {
@@ -52,7 +52,7 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         city: orderObj.shipping_address.city,
         country: orderObj.shipping_address.country,
         address_line_1: orderObj.shipping_address.street_address,
-        order_tax: (orderObj.captured_amount*0.2 / 100).toString(),
+        order_tax: (orderObj.captured_amount * 0.2 / 100).toString(),
         address_line_2: orderObj.shipping_address.street_address2,
         billing_first_name: orderObj.billing_address.given_name,
         billing_last_name: orderObj.billing_address.family_name,
@@ -96,7 +96,8 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
     }
     // All of the projects exist, create the pdfs
     const tmpProjects = orderFulfillmentDoc.projectIDs
-    const pdfPromises = Object.keys(orderFulfillmentDoc.projectIDs).map(async (projectID: string) => {
+    const pdfResults:({ projectID:string, status: string }|{ pdfUrl: string, thumbnailUrl: string })[] = []
+    for (const projectID in tmpProjects) {
         const projectImages = await Create_PDF_And_Thumb_From_ProjectID(projectID)
         if (projectImages && typeof (projectImages) !== "boolean") {
             tmpProjects[projectID] = {
@@ -109,8 +110,7 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
             tmpProjects[projectID] = "FAILED"
             return { projectID: projectID, status: "FAILED" }
         }
-    })
-    const pdfResults = await Promise.all(pdfPromises)
+    }
     // Check if all of the pdfs were created
     const failedProjects = pdfResults.filter((result: any) => result.status === "FAILED")
     if (failedProjects.length > 0) {
@@ -254,7 +254,7 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
 
 
 
-export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean>{
+export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> {
     axiosRetry(axios)
     if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
     // Get the project from the database
@@ -264,7 +264,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
         // Project does not exist, return
         console.log("Project does not exist")
         return false
-    } 
+    }
     // Determine if the image is using a style on top or color
     if (projectSettings.style.selected !== "color") {
         // Get the files location (could be the original inspiration files or user images)
@@ -277,12 +277,12 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
         }
         // TODO: Add option for original image printout
         // If the selected style is not color, upscale the image
-        let file:boolean|internal.Readable = false
-        let encryptedName:string|boolean = ""
+        let file: boolean | internal.Readable = false
+        let encryptedName: string | boolean = ""
         let tmpName = ""
         const storageHelper = new StorageManagerHelper()
         // Get the originally sized image encrypted name
-        if(projectSettings.style.selected !== "none"){
+        if (projectSettings.style.selected !== "none") {
             let tmpList = (projectSettings.style.options[projectSettings.style.selected].value!).split("/")
             tmpName = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
             if (projectSettings.style.checkbox.value === true) {
@@ -304,12 +304,12 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
                 encryptedName = encryptedName + ".png"
                 file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
             }
-        }else{
-            file = await storageHelper.getFileFromPath((projectSettings.style.options["none"] as any).fb_id)   
-            if(!!file){
+        } else {
+            file = await storageHelper.getFileFromPath((projectSettings.style.options["none"] as any).fb_id)
+            if (!!file) {
                 encryptedName = "none.png"
                 tmpName = "none.png"
-            } 
+            }
         }
         if (typeof (file) === "boolean" || typeof (encryptedName) === "boolean") return false
         // file exists, create a pdf
@@ -333,7 +333,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
 
 
 
-async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean>{
+async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> {
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
         let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1

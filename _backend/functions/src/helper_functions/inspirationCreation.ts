@@ -50,7 +50,7 @@ const getViewPortSize = async (
   }
 };
 
-function getPDFSize(widthCM: number, heightCM: number, aspectRatio: number, margin: number = 4): { widthMM: string, heightMM: string }{
+function getPDFSize(widthCM: number, heightCM: number, aspectRatio: number, margin: number = 4): { widthMM: string, heightMM: string } {
   let pdfWidthMM = widthCM * 10 + margin * 2;
   let pdfHeightMM = heightCM * 10 + margin * 2;
   if (aspectRatio !== 1) {
@@ -67,7 +67,7 @@ async function getBrowser(
   screenshot: boolean,
   aspectRatio: number,
   size?: number
-): Promise<[Browser, ViewPortSizeType] | false>{
+): Promise<[Browser, ViewPortSizeType] | false> {
   const viewportSize = await getViewPortSize(screenshot, aspectRatio, size);
   if (typeof (viewportSize) === "boolean") return false
   const browser = await puppeteer.launch({
@@ -100,7 +100,7 @@ export async function renderThumbnailFromID(
   editorSettingID: string,
   isInspiration: boolean = false,
   aspectRatio: number = 1,
-): Promise<string | null>{
+): Promise<string | null> {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create screenshot");
   const browserReturn = await getBrowser(true, aspectRatio);
@@ -165,7 +165,7 @@ export async function renderThumbnailFromID(
     });
 };
 
-export async function renderPDFFromID(projectID: string, pdfStyle?: string): Promise<string | false>{
+export async function renderPDFFromID(projectID: string, pdfStyle?: string): Promise<string | false> {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;
@@ -206,44 +206,41 @@ export async function renderPDFFromID(projectID: string, pdfStyle?: string): Pro
   console.log("Page loaded");
   console.log("creating pdf");
   // generate the PDF 🎉
-  return page
-    .pdf({ width: widthMM, height: heightMM, printBackground: true, pageRanges: "1", margin: { top: "6mm", bottom: "6mm", left: "6mm", right: "6mm" } })
-    .then(async (res: any) => {
-      const prefix = "/tmp/";
-      fs.writeFileSync(`${prefix}pdf_${projectID}.pdf`, res);
-      const output = `${prefix}pdf_${projectID}.pdf`;
-      console.log("pdf rendered", output);
-      console.log("screenshot rendered", output);
-      let fileURL = FIREBASE_STORAGE.USER_PROJECTS;
-      fileURL += "/" + projectID
-      var filename = `${fileURL}/pdf_${projectID}.pdf`;
-      var bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+  try {
 
-      const options = {
-        destination: filename,
-        contentType: "application/pdf", //file.path
-        public: true,
-      };
-      console.log("Uploading file to bucket");
-      //upload image
-      await bucket
-        .upload(output, options)
-        .catch((error: any) => console.log("error"));
-      let up = await bucket.upload(output, options);
-      await bucket.file(filename).setMetadata({
-        temporaryHold: false,
-      });
-      await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
-      console.log("browser closed");
-      if (up.length > 0) {
-        return up[0].metadata.mediaLink;
-      } else {
-        return false;
-      }
-    })
-    .catch(async (err: any) => {
-      console.log("Error: ", err);
-      await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
-      return false;
+    const res = await page.pdf({ width: widthMM, height: heightMM, printBackground: true, pageRanges: "1", margin: { top: "6mm", bottom: "6mm", left: "6mm", right: "6mm" } })
+    const prefix = "/tmp/";
+    fs.writeFileSync(`${prefix}pdf_${projectID}.pdf`, res);
+    const output = `${prefix}pdf_${projectID}.pdf`;
+    console.log("pdf rendered", output);
+    console.log("screenshot rendered", output);
+    let fileURL = FIREBASE_STORAGE.USER_PROJECTS;
+    fileURL += "/" + projectID
+    var filename = `${fileURL}/pdf_${projectID}.pdf`;
+    var bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME);
+
+    const options = {
+      destination: filename,
+      contentType: "application/pdf", //file.path
+      public: true,
+    };
+    console.log("Uploading file to bucket");
+    //upload image
+    await bucket.upload(output, options)
+    let up = await bucket.upload(output, options);
+    await bucket.file(filename).setMetadata({
+      temporaryHold: false,
     });
+    await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
+    console.log("browser closed");
+    if (up.length > 0) {
+      return up[0].metadata.mediaLink;
+    } else {
+      return false;
+    }
+  } catch (err) {
+    console.log("Error: ", err);
+    await browser.close(); // don't forget to close the browser. Otherwise, it may cause performances issues or the server may even crash..
+    return false;
+  }
 };
