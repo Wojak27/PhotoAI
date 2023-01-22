@@ -72,7 +72,24 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, snapshot.id, fulfillment)
     return
 }
+/**
+ * 
+ * 
+ * TEST DATA
+ orderFulfillmentCreated({"creationDate": 1674404657514,
+"fulfillmentStatus": "UNFULFILLED",
+"orderID": "508ac90f-bba9-4898-b1d9-2d551f9ade15",
+"projectIDs":{
+"0a89e1fe-2027-4027-ac5d-de9cbaeda9d2_bg": "PENDING",
+"527e9cec-5d9f-4d2d-9882-ecd728327edc_bg": "PENDING",
+"5c24307f-8a72-4e3b-99d8-b0b3eb53ed6e_bg": "PENDING",
+"7df47618-f0fc-4994-8cf6-4ed2ec477283_bg": "PENDING",
+"a00c86c7-d799-4afa-88d5-791aa9911b97_bg": "PENDING",
+"b721cea1-f2a6-4d75-a438-3a24f52f9caf_bg": "PENDING",
+"cd9e7a33-1701-4704-91b9-d017e212976d_bg": "PENDING"}
+}, {params: {uid: "508ac90f-bba9-4898-b1d9-2d551f9ade15"}})
 
+ */
 export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
     console.log("Processing order fulfillment: " + context.params.uid)
     // Create a query against the collection
@@ -96,7 +113,7 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
     }
     // All of the projects exist, create the pdfs
     const tmpProjects = orderFulfillmentDoc.projectIDs
-    const pdfResults: ({ projectID: string, status: string } | { pdfUrl: string, thumbnailUrl: string })[] = []
+    const pdfResults: { projectID: string, status: string }[] = []
     let promises: Promise<any>[] = []
     const promiseLimit = 2
     const projectIDs = Object.keys(tmpProjects)
@@ -114,14 +131,14 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
             for (const projectResults of results) {
 
                 if (projectResults && typeof (projectResults) !== "boolean") {
-                    tmpProjects[projectID] = {
+                    tmpProjects[projectResults.projectID] = {
                         pdfUrl: projectResults.pdfUrl
                     }
-                    pdfResults.push({ projectID: projectID, status: "SUCCESS" })
+                    pdfResults.push({ projectID: projectResults.projectID, status: "SUCCESS" })
                 }
                 else {
                     tmpProjects[projectID] = "FAILED"
-                    pdfResults.push({ projectID: projectID, status: "FAILED" })
+                    pdfResults.push({ projectID: projectResults.projectID, status: "FAILED" })
                 }
             }
         }
@@ -259,7 +276,7 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
 
 
 
-export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string} | boolean> {
+export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string, projectID:string} | boolean> {
     axiosRetry(axios)
     if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
     // Get the project from the database
@@ -338,12 +355,12 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
 
 
 
-async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string} | boolean> {
+async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, projectID:string} | boolean> {
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
         DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })
         if (pdfUrl === false) return false
-        return { pdfUrl: pdfUrl}
+        return { pdfUrl: pdfUrl, projectID: projectID }
     } catch (e: any) {
         let errorText = e.message; // error under useUnknownInCatchVariables 
         DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: errorText, type: "ERROR" })

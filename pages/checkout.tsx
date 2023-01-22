@@ -206,7 +206,7 @@ const Cart: NextPage = () => {
                 </span>
                 &nbsp;
                 <span>
-                  {(cartTotPrice as any) * 0.2} {currency}
+                  {Math.round((cartTotPrice as any) * 0.2)} {currency}
                 </span>
               </span>
               &nbsp;

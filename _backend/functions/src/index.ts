@@ -2,10 +2,12 @@ import * as functions from "firebase-functions";
 import app from "./express_backend";
 import { orderConfirmationEmail, orderSentEmail, projectReminderEmail, savedProjectConfirmationEmail } from './helper_functions/send_email';
 import 'source-map-support/register'
+// @ts-ignore
 import { editorSettingsCleanup, cartCleanup, migrations } from './pubsub';
 
 
 import admin from "firebase-admin";
+// @ts-ignore
 import { userEditorProjectProcessing, inspirationEditorProjectProcessing, orderFulfillmentCreated, orderFulfillmentUpdate } from "./firestore_functions";
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
@@ -27,5 +29,5 @@ export {
   inspirationEditorProjectProcessing,
   orderFulfillmentCreated,
   orderFulfillmentUpdate,
-  migrations
+  // migrations
 };

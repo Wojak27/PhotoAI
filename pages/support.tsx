@@ -10,23 +10,116 @@ import { VscTools } from 'react-icons/vsc'
 import Faq from 'react-faq-component'
 import { Cascader, Form, Input, InputNumber, Select } from 'antd'
 import TextArea from 'antd/lib/input/TextArea'
+import { FormattedMessage } from 'react-intl'
+import de from '@lang/de.json';
 
 const data = {
   title: 'FAQ',
   rows: [
     {
-      title: 'Lorem ipsum dolor sit amet,',
-      content: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed tempor sem. Aenean vel turpis feugiat,
-              ultricies metus at, consequat velit. Curabitur est nibh, varius in tellus nec, mattis pulvinar metus.
-              In maximus cursus lorem, nec laoreet velit eleifend vel. Ut aliquet mauris tortor, sed egestas libero interdum vitae.
-              Fusce sed commodo purus, at tempus turpis.`,
+      title: <FormattedMessage
+        defaultMessage='What makes Artsifai’s posters special?'
+        description='What makes Artsifai’s posters special?' />,
+      content:
+        <FormattedMessage
+          defaultMessage='Arstifai makes it easy and fun to create truly personal posters from your photos and gives you the variety of style choices you typically only get in larger poster stores where the art cannot be personalized.'
+          description='Arstifai makes it easy and fun to create truly personal posters from your photos and gives you the variety of style choices you typically only get in larger poster stores where the art cannot be personalized.' />,
+
     },
     {
-      title: 'Nunc maximus, magna at ultricies elementum',
+      title: <FormattedMessage
+        defaultMessage='What kind of paper is the poster printed on?'
+        description='What kind of paper is the poster printed on?' />,
+      content: <FormattedMessage
+        defaultMessage='All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified.'
+        description={`All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='Can I use photos taken with my phone?'
+        description='Can I use photos taken with my phone?' />,
+      content: <FormattedMessage
+        defaultMessage='Yes, absolutely! We always upscale your images to optimize them also for large prints. For best results, we recommend using a photo where the main person or object you want on the poster is in focus and not blurred or extremely under/overexposed.'
+        description='Yes, absolutely! We always upscale your images to optimize them also for large prints. For best results, we recommend using a photo where the main person or object you want on the poster is in focus and not blurred or extremely under/overexposed.' />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='Which countries does Artsifai deliver to?'
+        description={`Which countries does Artsifai deliver to?`} />,
+      content: <FormattedMessage
+        defaultMessage='We currently only deliver to addresses within Sweden but plan to add more countries soon.'
+        description={`We currently only deliver to addresses within Sweden but plan to add more countries soon.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='How are orders packaged?'
+        description={`How are orders packaged?`} />,
+      content: <FormattedMessage
+        defaultMessage='We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations.'
+        description={`We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='Do you offer gift cards?'
+        description={`Do you offer gift cards?`} />,
+      content: <FormattedMessage
+        defaultMessage='We do not currently offer gift cards but plan to do so very soon!'
+        description={`We do not currently offer gift cards but plan to do so very soon!`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='My poster is a gift. Is it possible not to include the invoice in the packaging?'
+        description={`My poster is a gift. Is it possible not to include the invoice in the packaging?`} />,
       content:
-        'Nunc maximus, magna at ultricies elementum, risus turpis vulputate quam, vitae convallis ex tortor sed dolor.',
+        <FormattedMessage
+          defaultMessage='No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you.'
+          description={`No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='Can I cancel my order or make changes after placing my order?'
+        description={`Can I cancel my order or make changes after placing my order?`} />,
+      content: <FormattedMessage
+        defaultMessage="Once you have placed your order, we will hand it over to one of our printing partners close to you. At this point, it is unfortunately no longer possible to make changes or cancel your order."
+        description={`Once you have placed your order, we will hand it over to one of our printing partners close to you. At this point, it is unfortunately no longer possible to make changes or cancel your order.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='Can I return my poster?'
+        description={`Can I return my poster?`} />,
+      content:
+        <FormattedMessage
+          defaultMessage='Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item.'
+          description={`Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='What do I do if my poster arrives damaged or faulty?'
+        description={`What do I do if my poster arrives damaged or faulty?`} />,
+      content: <FormattedMessage
+        defaultMessage="Please contact us within two weeks of delivery through our contact form below and we’ll help you. Make sure to attach a picture of the damage or fault in your poster."
+        description={`Please contact us within two weeks of delivery through our contact form below and we’ll help you. Make sure to attach a picture of the damage or fault in your poster.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='I have a problem with or questions about my payment.'
+        description={`I have a problem with or questions about my payment.`} />,
+      content:
+        <FormattedMessage
+          defaultMessage='For all questions related to your payment, please contact our payment provider Klarna directly.'
+          description={`For all questions related to your payment, please contact our payment provider Klarna directly.`} />,
+    },
+    {
+      title: <FormattedMessage
+        defaultMessage='I’m having troubles with a feature on the website. What can I do?'
+        description={`I’m having troubles with a feature on the website. What can I do?`} />,
+      content:
+        <FormattedMessage
+          defaultMessage='We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!'
+          description={`We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!`} />,
     }
-  ],
+  ]
+
 }
 
 const style = {
@@ -54,23 +147,23 @@ export const SupportTypesList: {
   value: SupportTypeType
   text: string
 }[] = [
-  {
-    value: 'suggestion',
-    text: 'Sugestion',
-  },
-  {
-    value: 'delivery',
-    text: 'Delivery',
-  },
-  {
-    value: 'print_quality',
-    text: 'Print Quality',
-  },
-  {
-    value: 'order',
-    text: 'Order',
-  },
-]
+    {
+      value: 'suggestion',
+      text: 'Sugestion',
+    },
+    {
+      value: 'delivery',
+      text: 'Delivery',
+    },
+    {
+      value: 'print_quality',
+      text: 'Print Quality',
+    },
+    {
+      value: 'order',
+      text: 'Order',
+    },
+  ]
 
 export type EmailContentType = {
   userEmail: string
