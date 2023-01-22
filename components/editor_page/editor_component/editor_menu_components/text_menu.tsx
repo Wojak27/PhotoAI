@@ -19,7 +19,6 @@ import { IoCloseOutline } from 'react-icons/io5'
 import { FaMinus } from 'react-icons/fa'
 import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
 import { TbLayoutAlignBottom, TbLayoutAlignCenter, TbLayoutAlignLeft, TbLayoutAlignMiddle, TbLayoutAlignRight, TbLayoutAlignTop } from 'react-icons/tb'
-import { BiBorderTop } from 'react-icons/bi'
 
 const { Option } = Select
 
@@ -160,17 +159,17 @@ const TextMenu: FC<{}> = () => {
             textsMenuItemKey={'title'}
             textsMenuItemTitle={"Bottom Text"}
             textsMenuItem={textsMenuObject?.options.title}
-            allDisabled={!textsMenuObject?.options?.title.required}
+            allDisabled={!textsMenuObject?.options?.title?.required}
             menuID={menuID}
           />
         )}
-        {textsMenuObject && textsMenuObject?.options.title.required && (
+        {textsMenuObject && textsMenuObject?.options?.title?.required && (
           <EditorTextInput
             textsMenuObject={textsMenuObject}
             isSubcomponent={true}
             textsMenuItemTitle={"Description"}
             textsMenuItemKey={'description'}
-            allDisabled={!textsMenuObject?.options?.description.required}
+            allDisabled={!textsMenuObject?.options?.description?.required}
             textsMenuItem={textsMenuObject?.options.description}
             menuID={menuID}
           />
@@ -180,7 +179,7 @@ const TextMenu: FC<{}> = () => {
             textsMenuObject={textsMenuObject}
             textsMenuItemTitle={"Canvas Text"}  
             textsMenuItemKey={'overlayText'}
-            allDisabled={!textsMenuObject?.options?.overlayText.required}
+            allDisabled={!textsMenuObject?.options?.overlayText?.required}
             textsMenuItem={textsMenuObject?.options.overlayText || {
               text: "Test",
               color: "#000000",
@@ -197,7 +196,7 @@ const TextMenu: FC<{}> = () => {
             textsMenuItemTitle={"Description"}
             isSubcomponent={true}
             textsMenuItemKey={'overlayTextDescription'}
-            allDisabled={!textsMenuObject?.options?.overlayTextDescription.required}
+            allDisabled={!textsMenuObject?.options?.overlayTextDescription?.required}
             textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
               maxLen:30,
               text:"Middle text description",

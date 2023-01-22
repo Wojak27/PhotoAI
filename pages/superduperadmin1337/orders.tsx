@@ -65,6 +65,7 @@ function Orders() {
             title: 'Original Amount',
             dataIndex: 'originalAmount',
             key: 'originalAmount',
+            render: text => <span>{parseInt(text)/100}</span>,
         },
         {
             title: 'Currency',

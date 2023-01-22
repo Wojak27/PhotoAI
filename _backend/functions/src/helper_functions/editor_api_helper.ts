@@ -397,7 +397,7 @@ export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentS
     return
   }
   if (editorState.params?.shouldCompute !== true) return
-  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, editorState.projectID!)
+  await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, editorState.inspirationID!)
   console.log("Inspiration project processed")
   return;
 };

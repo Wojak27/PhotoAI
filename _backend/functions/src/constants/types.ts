@@ -569,7 +569,7 @@ export type DefaultLogEntry = {
 
 export type FulfillmentStatusType = "FULFILLED" | "UNFULFILLED" | "FAILED"
 export type ProjectsFulfillmentStatusType = {
-  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string, thumbnailUrl: string }
+  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string}
 }
 
 export type GelatoClassicMattePosterVerType =

@@ -31,7 +31,7 @@ export const orderFulfillmentCreated = functions
   .region("europe-west3")
   .runWith({
     timeoutSeconds: 540,
-    memory: "2GB",
+    memory: "4GB",
   })
   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
   .onCreate(PUBSUB_OrderFulfillmentCreated);

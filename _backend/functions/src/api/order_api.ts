@@ -342,8 +342,7 @@ export const API_TEST_Order_Start = async (req: Request, res: Response): Promise
         });
         // console.log("Save gallery template", fields);
         return res.status(200).send({
-            resurl: projectImages.pdfUrl,
-            thumbURL: projectImages.thumbnailUrl
+            resurl: projectImages.pdfUrl
         });
     })
 }

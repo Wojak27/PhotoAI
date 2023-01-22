@@ -78,6 +78,12 @@ export const AddToCartModal: FC<{
             style={{ width: "100%" }}
             disabled={!!thumbnailURL}
             onClick={() => {
+              dispatch({
+                type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
+                payload: {
+                  showModal: false
+                },
+              })
               onGoToCheckout()
             }}
           >
@@ -89,6 +95,12 @@ export const AddToCartModal: FC<{
             type="primary"
             style={{ width: "100%" }}
             onClick={() => {
+              dispatch({
+                type: ACTIONS_EDITOR.SHOW_ADD_TO_CART_MODAL,
+                payload: {
+                  showModal: false
+                },
+              })
               router.push("/gallery")
             }}
           >

@@ -96,19 +96,34 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
     }
     // All of the projects exist, create the pdfs
     const tmpProjects = orderFulfillmentDoc.projectIDs
-    const pdfResults:({ projectID:string, status: string }|{ pdfUrl: string, thumbnailUrl: string })[] = []
-    for (const projectID in tmpProjects) {
-        const projectImages = await Create_PDF_And_Thumb_From_ProjectID(projectID)
-        if (projectImages && typeof (projectImages) !== "boolean") {
-            tmpProjects[projectID] = {
-                pdfUrl: projectImages.pdfUrl,
-                thumbnailUrl: projectImages.thumbnailUrl
-            }
-            return { projectID: projectID, status: "SUCCESS" }
+    const pdfResults: ({ projectID: string, status: string } | { pdfUrl: string, thumbnailUrl: string })[] = []
+    let promises: Promise<any>[] = []
+    const promiseLimit = 2
+    const projectIDs = Object.keys(tmpProjects)
+    for (let i = 0; i<projectIDs.length; i++) {
+        const projectID = projectIDs[i]
+        if (promises.length < promiseLimit) {
+            const projectImages = Create_PDF_And_Thumb_From_ProjectID(projectID)
+            promises.push(projectImages)
         }
-        else {
-            tmpProjects[projectID] = "FAILED"
-            return { projectID: projectID, status: "FAILED" }
+        
+        if(promises.length === promiseLimit || i === projectIDs.length - 1) {
+        
+            const results = await Promise.all(promises)
+            promises = []
+            for (const projectResults of results) {
+
+                if (projectResults && typeof (projectResults) !== "boolean") {
+                    tmpProjects[projectID] = {
+                        pdfUrl: projectResults.pdfUrl
+                    }
+                    pdfResults.push({ projectID: projectID, status: "SUCCESS" })
+                }
+                else {
+                    tmpProjects[projectID] = "FAILED"
+                    pdfResults.push({ projectID: projectID, status: "FAILED" })
+                }
+            }
         }
     }
     // Check if all of the pdfs were created
@@ -123,6 +138,7 @@ export const PUBSUB_OrderFulfillmentCreated = async (snapshot: QueryDocumentSnap
         await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, context.params.uid, updatedOrderFulfillment)
         return
     }
+    console.log("Order fulfillment successful, order", context.params.uid, "has been fulfilled")
     // All of the pdfs were created, update the order fulfillment document
     const updatedOrderFulfillment: DB_OrderFulfillmentType = {
         ...orderFulfillmentDoc,
@@ -151,17 +167,6 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
     if (orderFulfillmentDoc.fulfillmentStatus === "FULFILLED") {
         // Get the order document
         let orderObj: DB_Order_Type = await DatabaseHandler.getOrder(orderFulfillmentDoc.orderID) as any
-
-        // Update thumbnail urls in order document
-        orderObj = {
-            ...orderObj,
-            order_lines: orderObj.order_lines.map(orderLine => {
-                return {
-                    ...orderLine,
-                    image_url: (orderFulfillmentDoc.projectIDs[orderLine.reference] as any).thumbnailUrl
-                }
-            })
-        }
 
         // Create Gelatto order object
         const gelattoOrderBody: GELATO_ORDER_REQUEST_TYPE = {
@@ -205,14 +210,14 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
                 await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
                 return
             }
-            console.log("Order fulfillment fulfilled")
+            console.log("Order fulfillment fulfilled", gelattoResponse.data)
             // Update the order document
             orderObj.gelattoFullfillmentStatus = "created"
             orderObj.gelattoOrderResponse = orderObj.order_id
             await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, orderObj.order_id, { ...orderObj })
 
             // Create gelato order object
-            await DatabaseHandler.updateDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.GELATO_ORDERS, orderObj.order_id, gelattoResponse.data())
+            // await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.GELATO_ORDERS, orderObj.order_id, gelattoResponse.data())
         } catch (e: any) {
             console.log("Gelatto order request failed", e?.message || e)
             // Log the error with gelato request
@@ -254,7 +259,7 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
 
 
 
-export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> {
+export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Promise<{ pdfUrl: string} | boolean> {
     axiosRetry(axios)
     if (!projectID.includes("_bg") || projectID.includes("_inspiration")) return false
     // Get the project from the database
@@ -333,14 +338,12 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
 
 
 
-async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string, thumbnailUrl: string } | boolean> {
+async function createPDF(projectID: string, projectSettings: DB_ProjectStateType, imageUrl?: string): Promise<{ pdfUrl: string} | boolean> {
     try {
         const pdfUrl = await renderPDFFromID(projectID, imageUrl)
-        let aspectRatio = projectSettings?.dropdown?.options[projectSettings.dropdown.selected]?.value || 1
-        const thumbnailUrl = await renderThumbnailFromID(projectID, false, aspectRatio)
         DatabaseHandler.createLogEntry({ message: "PDF created", param: projectID, error: null, type: "INFO" })
-        if (pdfUrl === false || !thumbnailUrl) return false
-        return { pdfUrl: pdfUrl, thumbnailUrl: thumbnailUrl }
+        if (pdfUrl === false) return false
+        return { pdfUrl: pdfUrl}
     } catch (e: any) {
         let errorText = e.message; // error under useUnknownInCatchVariables 
         DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: errorText, type: "ERROR" })
