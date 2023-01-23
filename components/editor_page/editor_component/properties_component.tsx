@@ -198,7 +198,7 @@ const AdaptivePropertiesComponent: React.FC<{
     <div
       className={`${isDesktop ? styles.propertiesContainer : styles.mobilePropertiesContainer} ${show && styles.active}`}
       style={{
-        height: canvasHeight,
+        height: isDesktop ? canvasHeight : "auto",
       }}
     >
       <div className={styles.listContainer}>

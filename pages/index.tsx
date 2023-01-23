@@ -96,7 +96,7 @@ const Header: React.FC<{}> = () => {
         background: "white",
         padding: 20,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "80%" : "-17%",
+        top: isHorizontal ? "80%" : "-20%",
         left: isHorizontal ? "50%" : "auto",
         transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",
@@ -255,7 +255,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
   }
   return <>
     {
-      firstRow.length > 0 &&
+      firstRow.length > 0 ?
       <ScrollMenu
         LeftArrow={LeftArrow}
         RightArrow={RightArrow}
@@ -277,6 +277,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
           </div>
         ))}
       </ScrollMenu>
+      :""
 
     }
   </>

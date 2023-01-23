@@ -37,7 +37,7 @@ const BackgroundMenu: FC<{}> = () => {
   const dispatch = useAppDispatch()
 
   return (
-    <div style={{ overflow: "hidden" }}>
+    <div style={{ overflow: "hidden", width:"100%" }}>
       <div className='flex flex-row justify-start bg-white-50 w-full' style={{ borderBottom: "1px solid lightgrey", overflow: "auto" }}>
 
         <ImageHolder
