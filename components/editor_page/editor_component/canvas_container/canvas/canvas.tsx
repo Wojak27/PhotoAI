@@ -52,6 +52,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
   const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
   const backgroundImage = CURRENT_CANVAS_STATE?.background?.options.background1?.value
+  const selectedBackground = CURRENT_CANVAS_STATE?.background?.selected
 
   const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
   const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
@@ -145,7 +146,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
-              backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: selectedBackgroundRemoval && selectedBackground ==="background1" && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
@@ -165,7 +166,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${Math.round(fontSize * canvasUnit)}px`,
                   backgroundColor: "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none.value})` : `none`,
+                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
