@@ -560,7 +560,7 @@
   "c8qN5E": [
     {
       "type": 0,
-      "value": "Erbjuder du presentkort?"
+      "value": "Erbjuder ni presentkort?"
     }
   ],
   "cCAKyV": [
@@ -573,6 +573,12 @@
     {
       "type": 0,
       "value": "Mer från den samlingen"
+    }
+  ],
+  "dfDu9+": [
+    {
+      "type": 0,
+      "value": "Leverans inom 3-5 dagar"
     }
   ],
   "dhFBJt": [
@@ -632,7 +638,7 @@
   "fpSVGB": [
     {
       "type": 0,
-      "value": "Affischer"
+      "value": "Posters"
     }
   ],
   "gohITM": [

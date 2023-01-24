@@ -372,7 +372,7 @@
      "description": "Lokaliseringsinställningar"
    },
    "c8qN5E": {
-     "defaultMessage": "Erbjuder du presentkort?",
+     "defaultMessage": "Erbjuder ni presentkort?",
      "description": "Erbjuder du presentkort?"
    },
    "cCAKyV": {
@@ -417,7 +417,7 @@
      "description": "redigerare - textbakgrundsfärg"
    },
    "fpSVGB": {
-     "defaultMessage": "Affischer",
+     "defaultMessage": "Posters",
      "description": "Navigationslänk"
    },
    "gohITM": {
@@ -587,5 +587,9 @@
    "xPzlhv": {
      "defaultMessage": "Verkligen personlig konst",
      "description": "rullningstext "
-   }
+   },
+  "dfDu9+": {
+    "defaultMessage": "Leverans inom 3-5 dagar",
+    "description": "scroll text "
+  }
 }

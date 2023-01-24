@@ -2,7 +2,7 @@ import {
   MaxWidth1200px,
   MaxWidth700px,
 } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
-import React, { useState } from 'react'
+import React, { ReactNode, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { VscTools } from 'react-icons/vsc'
 
@@ -145,23 +145,31 @@ export type SupportTypeType =
   | 'print_quality'
 export const SupportTypesList: {
   value: SupportTypeType
-  text: string
+  text: ReactNode
 }[] = [
     {
       value: 'suggestion',
-      text: 'Sugestion',
+      text: <FormattedMessage
+        defaultMessage='Suggestion'
+        description={`Suggestion`} />,
     },
     {
       value: 'delivery',
-      text: 'Delivery',
+      text: <FormattedMessage
+        defaultMessage='Delivery'
+        description={`Delivery`} />,
     },
     {
       value: 'print_quality',
-      text: 'Print Quality',
+      text: <FormattedMessage
+        defaultMessage='Print quality'
+        description={`Print quality`} />,
     },
     {
       value: 'order',
-      text: 'Order',
+      text: <FormattedMessage
+        defaultMessage='My order'
+        description={`My order`} />,
     },
   ]
 
@@ -218,24 +226,29 @@ export default function Support() {
         <div className="supportHeader">
           <div className="flex-column"></div>
           <VscTools color="black" size={200} />
-          <h1>FAQ and contact</h1>
+          <h1>
+            <FormattedMessage
+              defaultMessage='Support'
+              description={`Support`} />
+          </h1>
         </div>
 
         <span>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit.
-          Exercitationem alias voluptates, dolores nam enim obcaecati
-          voluptatibus aut corporis. Nisi beatae totam nulla distinctio iure
-          quaerat eum ratione quam sequi quia? Lorem ipsum dolor sit amet
-          consectetur adipisicing elit. Exercitationem alias voluptates, dolores
-          nam enim obcaecati voluptatibus aut corporis. Nisi beatae totam nulla
-          distinctio iure quaerat eum ratione quam sequi quia?
+          <FormattedMessage
+            defaultMessage='We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.'
+            description={`We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.`} />
         </span>
         <Spacer height="100px" />
         <Faq data={data} styles={style} config={config} />
 
         <Spacer height="100px" />
-        <h3>Didn't find what you were looking for?</h3>
-        <ul>
+        <h3>
+          <FormattedMessage
+            defaultMessage="Didn't find what you were looking for?"
+            description={`Didn't find what you were looking for?`} />
+
+        </h3>
+        {/* <ul>
           {supportLinkList.map(
             (link: { text: string; supportType: SupportTypeType }) => {
               return (
@@ -247,17 +260,20 @@ export default function Support() {
               )
             }
           )}
-        </ul>
+        </ul> */}
         <Spacer height="100px" />
       </MaxWidth700px>
       <div className={`support-email ${supportIssue ? 'active' : ''}`}>
         <MaxWidth700px>
           <Spacer height="50px" />
-          <h3>Contact us</h3>
+          <h3>
+            <FormattedMessage
+              defaultMessage='Contact us'
+              description={`Contact us`} /></h3>
           <span>
-            We are happy to answer any questions you might have regarding you
-            order. All kind of suggestions or tips related to the service are
-            highly apprietiated
+            <FormattedMessage
+              defaultMessage='We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated'
+              description={`We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated`} />
           </span>
           <Spacer height="25px" />
           <Form
@@ -275,24 +291,47 @@ export default function Support() {
                     </Select.Option>
                   )
                 })}
-                <Select.Option value="suggestion">Suggestion</Select.Option>
+                <Select.Option value="suggestion">
+                  <FormattedMessage
+                    defaultMessage='Suggestion'
+                    description={`Suggestion`} />
+                </Select.Option>
               </Select>
             </Form.Item>
             {supportIssue !== 'suggestion' && (
-              <Form.Item name="orderNumber" label="Order number">
+              <Form.Item name="orderNumber" label={
+                <FormattedMessage
+                  defaultMessage='Order number'
+                  description={`Order number`} />
+              }>
                 <Input />
               </Form.Item>
             )}
-            <Form.Item name="userEmail" label="Your Email">
+            <Form.Item name="userEmail" label={<FormattedMessage
+              defaultMessage='Your email'
+              description={`Your email`} />
+            }>
               <Input type="email" status="warning" />
             </Form.Item>
-            <Form.Item name="userFirstName" label="Your Name">
+            <Form.Item name="userFirstName" label={
+              <FormattedMessage
+                defaultMessage='Your name'
+                description={`Your name`} />
+            }>
               <Input />
             </Form.Item>
-            <Form.Item name="emailHeader" label="Email Title">
+            <Form.Item name="emailHeader" label={
+              <FormattedMessage
+                defaultMessage='Subject'
+                description={`Subject`} />
+            }>
               <Input />
             </Form.Item>
-            <Form.Item name="emailText" label="Message">
+            <Form.Item name="emailText" label={
+              <FormattedMessage
+                defaultMessage='Message'
+                description={`Message`} />
+            }>
               <TextArea
                 placeholder="What's on your mind..."
                 style={{
@@ -306,7 +345,14 @@ export default function Support() {
                   type="submit"
                   className={`${styles.submitButton} button`}
                 >
-                  {sendClicked ? 'Email Sent' : 'Send Email'}
+                  {sendClicked ? <FormattedMessage
+                    defaultMessage='Email sent'
+                    description={`Email sent`} />
+                    :
+                    <FormattedMessage
+                      defaultMessage='Send'
+                      description={`Send`} />
+                  }
                 </button>
               </div>
             </Form.Item>

@@ -82,8 +82,6 @@ const PropertiesComponent: FC<{}> = () => {
 const ListHeader: FC<{}> = () => {
   const activeEditorState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
-  const projectID: string | null = activeEditorState?.projectID || null
-
   const dispatch = useAppDispatch()
 
   const showEmailSignupModal = () =>
@@ -97,10 +95,11 @@ const ListHeader: FC<{}> = () => {
 
 
 
-  const onHandleSave = async () => {
+  const onHandleSaveClicked = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-
-    showEmailSignupModal()
+    if(!activeEditorState?.email){
+      showEmailSignupModal()
+    }
 
   }
   const onHandleShare = async () => {
@@ -149,11 +148,20 @@ const ListHeader: FC<{}> = () => {
             display: "flex",
             justifyContent: "center",
           }}
-          onClick={onHandleSave}>
-          <FormattedMessage
-            defaultMessage="Save"
-            description="Editor Save button text"
-          />
+          onClick={onHandleSaveClicked}>
+            {
+              activeEditorState?.email ?
+              <FormattedMessage
+                defaultMessage="Saved"
+                description="Editor Saved button text"
+                />
+              :
+              <FormattedMessage
+                defaultMessage="Save"
+                description="Editor Save button text"
+                />
+              
+            }
           &nbsp;
           <ArtSaveIcon size={30} />
         </div>
@@ -177,7 +185,7 @@ const AdaptivePropertiesComponent: React.FC<{
   const editorState = useAppSelector(state => state.editor.editorState)
   const pageState = useAppSelector(state => state.editor.pageState)
 
-  const { canvasWidth, canvasHeight, canvasPhysicalHeight, canvasPhysicalWidth }: CanvasUnits = useCanvasUniformSize(null, editorState)
+  const { canvasHeight}: CanvasUnits = useCanvasUniformSize(null, editorState)
 
   const onCloneClicked = async () => {
     const url = await API_Editor_CloneFinalInspiration(editorState.ACTIVE_EDITOR_STATE?.inspirationID || "")
@@ -198,7 +206,8 @@ const AdaptivePropertiesComponent: React.FC<{
     <div
       className={`${isDesktop ? styles.propertiesContainer : styles.mobilePropertiesContainer} ${show && styles.active}`}
       style={{
-        height: isDesktop ? canvasHeight : "auto",
+        // height: isDesktop ? canvasHeight : "auto",
+        height: canvasHeight,
       }}
     >
       <div className={styles.listContainer}>

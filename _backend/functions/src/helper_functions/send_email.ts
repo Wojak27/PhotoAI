@@ -48,6 +48,7 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
             projectID = createUserProjectID()
         }
         const projectObject: DB_ProjectStateType = JSON.parse(fields.editorSettings) as DB_ProjectStateType;
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, {...projectObject}, db, false)
         const cartID = fields.cartID
         const response: any = await renderThumbnailFromID(
             projectID,
@@ -56,6 +57,7 @@ export const API_SaveUserProjectAndSetReminder = async (req: Request, res: Respo
         const thumbnail = response
         projectObject.thumbnail = thumbnail
         projectObject.email = recipient
+        // Save it again with thumbnail
         await EDITOR_FUNCTION_SaveEditorProject(projectID, {...projectObject}, db, false)
 
         await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SAVED_PROJECT_CONFIRMATION, projectID, {
