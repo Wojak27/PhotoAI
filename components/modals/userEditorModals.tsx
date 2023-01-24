@@ -298,13 +298,13 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
               description={"set reminder"} />}
             &nbsp;
             {copyButtonPressed ? (
-              <ArtBellRingingIcon size={25} />
+              <ArtBellRingingIcon size={25}/>
             ) : (
               isLoading ?
                 <div style={{ transform: 'rotate(90deg)' }}>
                   <img
                     src="/loading.svg"
-                    style={{ height: '20px', width: '20px' }}
+                    style={{ height: '20px', width: '20px', color:"black" }}
                   />
                 </div> :
                 <ArtBellIcon size={25} />
