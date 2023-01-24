@@ -243,7 +243,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           ...state.editorState,
           ACTIVE_EDITOR_STATE: {
             ...state.editorState.ACTIVE_EDITOR_STATE,
-            inspirationName: state.editorState.ACTIVE_EDITOR_STATE?.inspirationName,
             style: {
               ...state.editorState.ACTIVE_EDITOR_STATE?.style,
               options: {

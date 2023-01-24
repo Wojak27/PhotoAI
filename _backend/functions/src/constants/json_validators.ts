@@ -34,6 +34,12 @@ export const Schema_SupportEmail: JSONSchemaType<SupportEmailContentType> = {
     additionalProperties: false
 }
 
+
+// Use this: https://www.convertsimple.com/convert-javascript-to-json/
+// and this: https://techbrij.com/brijpad/#json
+// to convert the types to JSON Schema
+
+
 // export const Schema_User_DB_ProjectStateType: JSONSchemaType<DB_ProjectStateType> = {
 //     type: "object",
 //     properties: {
@@ -43,66 +49,38 @@ export const Schema_SupportEmail: JSONSchemaType<SupportEmailContentType> = {
 //         inspirationThumbnail: { type: "string", nullable: false },
 //         dropdown: {
 //             type: "object",
-//             properties: {
-//             },
+//             required: ["type", "options", "selected", "required", "icon","order",],
+//             additionalProperties: false,
 //         },
 //         imagePos: {
 //             type: "object",
-//             properties: {
-                
-//   icon: 'MdPhotoSizeSelectLarge'
-//   required: true
-//   selected: CanvasSizeType
-//   order: 0
-//   options: {
-//     medium: {
-//       width: 50
-//       text: CanvasSizeText
-//       value: 0.71428571428
-//       height: 70
-//       price?: PriceType
-//     }
-//     small: {
-//       width: 30
-//       text: CanvasSizeText
-//       value: 0.75
-//       height: 40
-//       price?: PriceType
-//     }
-//     large: {
-//       height: 100
-//       text: CanvasSizeText
-//       value: 0.7
-//       width: 70
-//       price?: PriceType
-//     }
-//   }
-//             }
+//             required: ["order", "type", "icon", "options"],
+//             additionalProperties: false,
 //         },
 //         background: {
 //             type: "object",
-//             properties: {
-//             }
+//             required: ["type", "order", "options", "icon"],
+//             additionalProperties: false,
 //         },
 //         position: {
 //             type: "object",
-//             properties: {
-//             }
+//             required: ["order", "type", "icon", "options"],
+//             additionalProperties: false,
 //         },
 //         style: {
 //             type: "object",
-//             properties: {
-//             }
+//             required: ["order", "type", "icon", "options", "checkbox"],
+//             additionalProperties: false,
 //         },
 //         texts: {
 //             type: "object",
-//             properties: {
-//             }
+//             required: ["order", "type", "icon", "options", "font_type"],
+//             additionalProperties: false,
 //         },
 //         adjustments: {
 //             type: "object",
-//             properties: {
-//             }
+//             required: ["order", "type", "icon", "options"],
+//             additionalProperties: false,
 //         },
 //         last_modified: { type: "number", nullable: true },
 //         inspirationHoverImage: { type: "string", nullable: true },
@@ -121,5 +99,7 @@ export const Schema_SupportEmail: JSONSchemaType<SupportEmailContentType> = {
 //             }, nullable: true
 //         },
 //         email: { type: "string", nullable: true },
-//     }
+//     },            
+//     required: ["inspirationID", "inspirationName", "inspirationThumbnail", "dropdown", "imagePos", "background", "position", "style", "texts", "adjustments", "origStorageID", "isFinal"],
+//     additionalProperties: false,
 // }

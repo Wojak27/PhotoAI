@@ -20,6 +20,17 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
+    // dispatch is loading true
+    if(router.pathname.includes('print')) return
+    if(router.pathname.includes('edit')) return
+    console.log('router.asPath', router.pathname)
+    dispatch({
+      type: ACTIONS_EDITOR.SET_IS_LOADING,
+      payload: true
+    })
+  }, [router])
+
+  useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {
       if (!router.asPath.includes("order_confirmation")) {
