@@ -42,6 +42,8 @@ export const BACKEND_PATH = {
 
   // Other
   SEND_TEST_EMAIL: BACKEND_BASE_PATH + '/send_test_email',
+
+  SEND_SUPPORT_EMAIL: BACKEND_BASE_PATH + '/send_support_email',
 }
 
 const ADMIN_BASE_PATH = BACKEND_BASE_PATH + '/admin'

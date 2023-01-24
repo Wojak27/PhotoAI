@@ -11,11 +11,11 @@ import { QueryDocumentSnapshot } from "firebase-functions/v1/firestore";
 
 export class DatabaseHandler {
 
-  static setDocumentInCollection = async (
+  static async setDocumentInCollection<T>(
     collection: string,
     documentName: string,
-    documentData: any
-  ): Promise<boolean> => {
+    documentData: T | any
+  ): Promise<boolean>{
     const db: Firestore = admin.firestore();
     if (collection.substring(collection.length - 1) !== "/") {
       collection = collection + "/"

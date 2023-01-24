@@ -12,6 +12,12 @@ import { Cascader, Form, Input, InputNumber, Select } from 'antd'
 import TextArea from 'antd/lib/input/TextArea'
 import { FormattedMessage } from 'react-intl'
 import de from '@lang/de.json';
+import { Spinner } from 'react-bootstrap'
+import { toaster } from '../helper_functions/functions';
+import { SupportEmailContentType, SupportTypeType } from '@backend_types'
+import axios from 'axios'
+import { BACKEND_PATH } from '../constants/routes';
+import { timeout } from '../_backend/functions/src/util/util';
 
 const data = {
   title: 'FAQ',
@@ -138,11 +144,6 @@ const config = {
   // tabFocus: true
 }
 
-export type SupportTypeType =
-  | 'suggestion'
-  | 'order'
-  | 'delivery'
-  | 'print_quality'
 export const SupportTypesList: {
   value: SupportTypeType
   text: ReactNode
@@ -173,52 +174,53 @@ export const SupportTypesList: {
     },
   ]
 
-export type EmailContentType = {
-  userEmail: string
-  emailText: string
-  userFirstName: string
-  emailHeader: string
-  typeOfSupport: SupportTypeType
-  orderNumber?: string
-}
+
 
 export type SupportListType = {
   text: string
   supportType: SupportTypeType
 }
 
-const supportLinkList: SupportListType[] = [
-  {
-    text: 'I have a suggestion I want to give you!',
-    supportType: 'suggestion',
-  },
-  {
-    text: 'I have a problem with my order',
-    supportType: 'order',
-  },
-  {
-    text: 'I have a problem with the picture quality',
-    supportType: 'print_quality',
-  },
-  {
-    text: 'I have a problem with the delivery',
-    supportType: 'delivery',
-  },
-]
-
 export default function Support() {
-  const [form] = Form.useForm<EmailContentType>()
+  const [form] = Form.useForm<SupportEmailContentType>()
   const [sendClicked, setSendClickec] = useState<boolean>()
   const [supportIssue, setSupportIssue] = useState<SupportTypeType | null>()
-  const openSupportEmail = (id: SupportTypeType) => {
-    setSupportIssue(id)
-  }
-  const handleSubmitEmail = (values: EmailContentType) => {
+
+  const onReset = () => {
+    form.resetFields();
+  };
+
+  async function onFormFinished(values: SupportEmailContentType){
+    setSendClickec(true)
+    // convert values to formData
+    const formData = new FormData()
+    Object.keys(values).forEach(key => {
+      // @ts-ignore
+      formData.append(key, values[key])
+    })
+
+    try{
+      await axios.post(BACKEND_PATH.SEND_SUPPORT_EMAIL, formData, {
+        timeout: 10000,
+      })
+      onReset()
+      toaster.success(<FormattedMessage
+        defaultMessage='Your message has been sent!'
+        description={`Your message has been sent!`} />
+      )
+    }catch(e){
+      console.log(e)
+      toaster.error(
+        <FormattedMessage
+          defaultMessage='Could not send email, please try again later.'
+          description={`Could not send email, please try again later.`} />
+      )
+    }
+    setSendClickec(false)
   }
 
-  const onFormFinished = (values: EmailContentType) => {
-    handleSubmitEmail(values)
-    setSendClickec(true)
+  const onFormFailed = (errorInfo: any) => {
+    console.log('Failed:', errorInfo)
   }
   return (
     <div>
@@ -248,19 +250,6 @@ export default function Support() {
             description={`Didn't find what you were looking for?`} />
 
         </h3>
-        {/* <ul>
-          {supportLinkList.map(
-            (link: { text: string; supportType: SupportTypeType }) => {
-              return (
-                <li className="link">
-                  <a onClick={() => openSupportEmail(link.supportType)}>
-                    {link.text}
-                  </a>
-                </li>
-              )
-            }
-          )}
-        </ul> */}
         <Spacer height="100px" />
       </MaxWidth700px>
       <div className={`support-email ${supportIssue ? 'active' : ''}`}>
@@ -281,8 +270,20 @@ export default function Support() {
             layout="vertical"
             autoComplete="off"
             onFinish={onFormFinished}
+            onFinishFailed={onFormFailed}
+            onReset={onReset}
           >
-            <Form.Item name="typeOfSupport" label="Type of errand">
+            <Form.Item name="typeOfSupport" label={
+              <FormattedMessage
+                defaultMessage='Type of message'
+                description={`Type of message`} />
+            }
+              rules={[{
+                required: true, message: <FormattedMessage
+                  defaultMessage='Please select a type of errand'
+                  description={`Please select a type of errand`} />
+              }]}
+            >
               <Select value={supportIssue} onChange={setSupportIssue}>
                 {SupportTypesList.map((item) => {
                   return (
@@ -291,11 +292,6 @@ export default function Support() {
                     </Select.Option>
                   )
                 })}
-                <Select.Option value="suggestion">
-                  <FormattedMessage
-                    defaultMessage='Suggestion'
-                    description={`Suggestion`} />
-                </Select.Option>
               </Select>
             </Form.Item>
             {supportIssue !== 'suggestion' && (
@@ -303,35 +299,81 @@ export default function Support() {
                 <FormattedMessage
                   defaultMessage='Order number'
                   description={`Order number`} />
-              }>
+              }
+                rules={[{
+                  required: true, message: <FormattedMessage
+                    defaultMessage='Please enter your order number'
+                    description={`Please enter your order number`} />
+                }]}
+              >
                 <Input />
               </Form.Item>
             )}
             <Form.Item name="userEmail" label={<FormattedMessage
               defaultMessage='Your email'
-              description={`Your email`} />
-            }>
-              <Input type="email" status="warning" />
+              description={`Your email`}
+            />
+            }
+              rules={[
+                {
+                  type: 'email',
+                  message: <FormattedMessage
+                    defaultMessage='The input is not valid E-mail!'
+                    description={`The input is not valid E-mail!`} />,
+                },
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input your E-mail!'
+                    description={`Please input your E-mail!`} />,
+                },
+              ]}
+            >
+              <Input type="email" />
             </Form.Item>
             <Form.Item name="userFirstName" label={
               <FormattedMessage
                 defaultMessage='Your name'
                 description={`Your name`} />
-            }>
+            }
+              rules={[{
+                required: true, message: <FormattedMessage
+                  defaultMessage='Please enter your name'
+                  description={`Please enter your name`} />
+              }]}
+            >
               <Input />
             </Form.Item>
             <Form.Item name="emailHeader" label={
               <FormattedMessage
                 defaultMessage='Subject'
                 description={`Subject`} />
-            }>
+            }
+              rules={[
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input a subject'
+                    description={`Please input a subject`} />,
+                }
+              ]}
+            >
               <Input />
             </Form.Item>
             <Form.Item name="emailText" label={
               <FormattedMessage
                 defaultMessage='Message'
                 description={`Message`} />
-            }>
+            }
+              rules={[
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input a message'
+                    description={`Please input a message`} />,
+                }
+              ]}
+            >
               <TextArea
                 placeholder="What's on your mind..."
                 style={{
@@ -344,14 +386,21 @@ export default function Support() {
                 <button
                   type="submit"
                   className={`${styles.submitButton} button`}
+                  disabled={sendClicked}
                 >
-                  {sendClicked ? <FormattedMessage
-                    defaultMessage='Email sent'
-                    description={`Email sent`} />
+                  {sendClicked ?
+                    <>
+                      <FormattedMessage
+                        defaultMessage='Sending email...'
+                        description={`Email sent`} />
+                        &nbsp;
+                      <Spinner style={{height:"20px", width:"20px"}}  animation={'border'} />
+                    </>
                     :
                     <FormattedMessage
                       defaultMessage='Send'
                       description={`Send`} />
+
                   }
                 </button>
               </div>

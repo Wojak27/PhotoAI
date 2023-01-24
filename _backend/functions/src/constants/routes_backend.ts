@@ -64,6 +64,9 @@ export const BACKEND_PATH = {
   KLARNA_NOTIFICATION_URL:'/order_notification',
   CREATE_PDF: '/create_pdf',
   GELATO_ORDER_UPDATES: '/gelato_order_updates',
+
+  // Support urls
+  SEND_SUPPORT_EMAIL: '/send_support_email',
 }
 
 const DEBUG_PREFIX = "/debug"

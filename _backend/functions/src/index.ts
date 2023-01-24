@@ -1,6 +1,6 @@
 import * as functions from "firebase-functions";
 import app from "./express_backend";
-import { orderConfirmationEmail, orderSentEmail, projectReminderEmail, savedProjectConfirmationEmail } from './helper_functions/send_email';
+import { orderConfirmationEmail, orderSentEmail, projectReminderEmail, savedProjectConfirmationEmail, supportEmail } from './helper_functions/send_email';
 import 'source-map-support/register'
 // @ts-ignore
 import { editorSettingsCleanup, cartCleanup, migrations } from './pubsub';
@@ -29,5 +29,6 @@ export {
   inspirationEditorProjectProcessing,
   orderFulfillmentCreated,
   orderFulfillmentUpdate,
+  supportEmail
   // migrations
 };

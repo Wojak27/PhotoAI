@@ -1,7 +1,7 @@
 import { DB_CartItemType, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
 
 export type GalleryItemType = {
-  src: string, 
+  src: string,
   buttonText: string,
   data: {
     inspirationID: string,
@@ -569,7 +569,7 @@ export type DefaultLogEntry = {
 
 export type FulfillmentStatusType = "FULFILLED" | "UNFULFILLED" | "FAILED"
 export type ProjectsFulfillmentStatusType = {
-  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string}
+  [key: string]: "PENDING" | "FAILED" | { pdfUrl: string }
 }
 
 export type GelatoClassicMattePosterVerType =
@@ -640,7 +640,7 @@ export type OrderConfirmationEmailType = {
 }
 
 export type OrderSentEmailType = OrderConfirmationEmailType & {
-  tracking: {url:string, number:string}[],
+  tracking: { url: string, number: string }[],
 }
 
 export type CRON_DELETE_PROJECT_RETURN_TYPE = "DELETED" | "NOT DELETED VALID TIME" | "DELETED, VALID TIME" | "DELETED, FILES SAVED, USING FINAL INSPIRATION FILES" | "FUNCTION FINISHED" | "NOT DELETED, FINAL INSPIRATION"
@@ -729,4 +729,21 @@ export interface ShippingInfo {
   shipping_method: string;
   tracking_number: string;
   tracking_uri: string;
+}
+
+
+export type SupportTypeType =
+  | 'suggestion'
+  | 'order'
+  | 'delivery'
+  | 'print_quality'
+
+
+export type SupportEmailContentType = {
+  userEmail: string
+  emailText: string
+  userFirstName: string
+  emailHeader: string
+  typeOfSupport: SupportTypeType
+  orderNumber?: string
 }

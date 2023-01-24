@@ -1,5 +1,5 @@
 import AccessDenied from 'components/admin/access_denied'
-import Layout from 'components/admin/layout'
+import AdminLayout from 'components/admin/layout'
 import { useSession } from '@providers/auth_provider'
 
 const Protected: React.FC<{
@@ -15,7 +15,7 @@ const Protected: React.FC<{
   }
 
   // If session exists, display content
-  return <Layout drawerButton={drawerButton}>{children}</Layout>
+  return <AdminLayout drawerButton={drawerButton}>{children}</AdminLayout>
 }
 
 export default Protected

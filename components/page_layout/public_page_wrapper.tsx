@@ -11,21 +11,22 @@ import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { ToastContainer } from 'react-toastify'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
   const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const dispatch = useAppDispatch()
-  
+
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {
-      if(!router.asPath.includes("order_confirmation")){
+      if (!router.asPath.includes("order_confirmation")) {
         API_Cart_GetCartItems().then(() => {
           setHasFetchedItems(true)
         })
-      }else{
+      } else {
         setRedux_CartState({
           cartID: '',
           items: {},
@@ -71,9 +72,23 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           <style>{`.nojs-show { opacity: 1; top: 0; }`}</style>
         </noscript>
       </Head>
-        {!router.pathname.includes('print') && <Navbar />}
-        <main>{children}</main>
-        {!router.pathname.includes('print') && <Footer />}
+      {!router.pathname.includes('print') && <Navbar />}
+      {!router.pathname.includes('print') &&
+        <ToastContainer
+          position="top-center"
+          autoClose={2000}
+          hideProgressBar={true}
+          newestOnTop={false}
+          toastStyle={{ color: '#A18F70', marginTop: "50px" }}
+          theme={'dark'}
+          limit={1}
+          closeOnClick
+          rtl={false}
+          draggable={false}
+        />
+      }
+      <main>{children}</main>
+      {!router.pathname.includes('print') && <Footer />}
 
 
     </div>

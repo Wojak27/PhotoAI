@@ -514,6 +514,34 @@ export const onHandleInspirationChange =
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
         newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
         newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"
+        newActiveEditorState.texts = {
+            ...settingsToApply.texts,
+            options: {
+                ...settingsToApply.texts.options,
+                overlay: {
+                    ...settingsToApply.texts.options.overlay,
+                    text: newActiveEditorState.texts.options.overlay.text
+                },
+                overlayText: {
+                    ...settingsToApply.texts.options.overlayText,
+                    text: newActiveEditorState.texts.options.overlayText.text
+                },
+                description: {
+                    ...settingsToApply.texts.options.description,
+                    text: newActiveEditorState.texts.options.description.text
+                },
+                title: {
+                    ...settingsToApply.texts.options.title,
+                    text: newActiveEditorState.texts.options.title.text
+                },
+                overlayTextDescription: {
+                    ...settingsToApply.texts.options.overlayTextDescription,
+                    text: newActiveEditorState.texts.options.overlayTextDescription.text
+                },
+            },
+
+        }
+        newActiveEditorState.position = settingsToApply.position
         dispatch({
             type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
             payload: {

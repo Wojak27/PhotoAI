@@ -30,6 +30,7 @@ export const FIRESTORE_COLLECTION = {
       ORDER_CONFIRMATION: '/admin_tables/email/order_confirmation',
       PROJECT_REMINDER: '/admin_tables/email/project_reminder',
       ORDER_SENT: '/admin_tables/email/order_sent',
+      SUPPORT: '/admin_tables/email/support',
     },
     INSPIRATIONS: {
       STORAGE_RELATIONS: '/admin_tables/inspirations/storageRelations',

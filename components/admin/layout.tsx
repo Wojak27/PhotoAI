@@ -13,7 +13,7 @@ interface Props {
   drawerButton?: React.ReactNode
 }
 
-export default function Layout({ children, drawerButton }: Props) {
+export default function AdminLayout({ children, drawerButton }: Props) {
 
   const inspirationArray = useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
 

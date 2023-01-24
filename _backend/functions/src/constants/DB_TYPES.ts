@@ -214,7 +214,6 @@ export type DB_ProjectStateType = {
   projectID: string | null
   inspirationName: string
   inspirationThumbnail?: string
-  isInspirationTemplate?: boolean
   dropdown: DB_SIZE_MENU_TYPE
   imagePos: DB_IMAGE_POSITION_TYPE
   background: DB_BACKGROUND_TYPE

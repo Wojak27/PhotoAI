@@ -33,6 +33,7 @@ import { useEffect } from 'react'
 import { LocalizationType } from '@backend_types'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { IntlProvider } from 'react-intl'
+import { ToastContainer } from 'react-toastify'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
@@ -80,6 +81,7 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
       <PersistGate loading={null} persistor={persistor}>
         <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
           <GDPRProvider>
+            
             <AuthProvider>
               <ModalProvider>
                 <DrawerProvider>

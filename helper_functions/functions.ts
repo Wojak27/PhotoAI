@@ -54,7 +54,7 @@ export const toaster: ToasterType = {
     toast.error(text, {
       position: 'top-center',
       autoClose: 3000,
-      hideProgressBar: false,
+      hideProgressBar: true,
       closeOnClick: true,
       pauseOnHover: false,
       draggable: false,
@@ -65,7 +65,7 @@ export const toaster: ToasterType = {
     toast.success(text, {
       position: 'top-center',
       autoClose: 3000,
-      hideProgressBar: false,
+      hideProgressBar: true,
       closeOnClick: true,
       pauseOnHover: false,
       draggable: false,
@@ -77,7 +77,7 @@ export const toaster: ToasterType = {
     toast.warning(text, {
       position: 'top-center',
       autoClose: 3000,
-      hideProgressBar: false,
+      hideProgressBar: true,
       closeOnClick: true,
       pauseOnHover: false,
       draggable: false,
@@ -88,7 +88,7 @@ export const toaster: ToasterType = {
     toast.info(text, {
       position: 'top-center',
       autoClose: 3000,
-      hideProgressBar: false,
+      hideProgressBar: true,
       closeOnClick: true,
       pauseOnHover: false,
       draggable: false,
