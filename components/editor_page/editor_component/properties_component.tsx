@@ -56,6 +56,7 @@ import { FormattedMessage } from 'react-intl'
 import { FileUploader } from 'react-drag-drop-files'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '../../../constants/routes';
+import { AiOutlineCheckCircle } from 'react-icons/ai'
 
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
@@ -87,9 +88,7 @@ const ListHeader: FC<{}> = () => {
   const showEmailSignupModal = () =>
     dispatch({
       type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL,
-      payload: {
-        show: true,
-      }
+      payload: true
     })
 
 
@@ -97,7 +96,7 @@ const ListHeader: FC<{}> = () => {
 
   const onHandleSaveClicked = async () => {
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
-    if(!activeEditorState?.email){
+    if (!activeEditorState?.email) {
       showEmailSignupModal()
     }
 
@@ -149,21 +148,27 @@ const ListHeader: FC<{}> = () => {
             justifyContent: "center",
           }}
           onClick={onHandleSaveClicked}>
-            {
-              activeEditorState?.email ?
+          {
+            activeEditorState?.email ?
+            <>
               <FormattedMessage
                 defaultMessage="Saved"
                 description="Editor Saved button text"
-                />
+              />
+              &nbsp;
+              <AiOutlineCheckCircle size={25} />
+            </>
               :
+              <>
               <FormattedMessage
                 defaultMessage="Save"
                 description="Editor Save button text"
-                />
-              
-            }
-          &nbsp;
-          <ArtSaveIcon size={30} />
+              />
+              &nbsp;
+              <ArtSaveIcon size={30} />
+              </>
+
+          }
         </div>
       </div>
 
@@ -185,7 +190,7 @@ const AdaptivePropertiesComponent: React.FC<{
   const editorState = useAppSelector(state => state.editor.editorState)
   const pageState = useAppSelector(state => state.editor.pageState)
 
-  const { canvasHeight}: CanvasUnits = useCanvasUniformSize(null, editorState)
+  const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
   const onCloneClicked = async () => {
     const url = await API_Editor_CloneFinalInspiration(editorState.ACTIVE_EDITOR_STATE?.inspirationID || "")
@@ -506,8 +511,8 @@ const ListFooter: React.FC<{}> = ({ }) => {
         payload: false
       })
       return toaster.error(<FormattedMessage
-          defaultMessage={"Something went wrong while saving project"}
-          description={"Something went wrong while saving project"} />)
+        defaultMessage={"Something went wrong while saving project"}
+        description={"Something went wrong while saving project"} />)
     }
 
   }

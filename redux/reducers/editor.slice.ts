@@ -404,10 +404,23 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         ...state,
         pageState: {
           ...state.pageState,
-          showEmailModal: action.payload.show,
-          thumbnailURL: action.payload.thumbnailURL,
-          projectID: action.payload.newProjectID
+          showEmailModal: action.payload
         },
+      }
+    case ACTIONS_EDITOR.SET_USER_EMAIL:
+      return {
+        ...state,
+        pageState: {
+          ...state.pageState,
+          showEmailModal: false
+        },
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: {
+            ...state.editorState.ACTIVE_EDITOR_STATE,
+            email: action.payload
+          }
+        }
       }
     case ACTIONS_EDITOR.SHOW_SHARE_MODAL:
       return {

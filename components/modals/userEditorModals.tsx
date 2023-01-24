@@ -31,6 +31,7 @@ import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { FormattedMessage } from 'react-intl'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { ViberShareButton, FacebookShareButton, WhatsappShareButton, ViberIcon, WhatsappIcon, FacebookIcon } from 'react-share'
+import { Spinner } from 'react-bootstrap'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -207,7 +208,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
   showEmailReminderModal,
 }) => {
   const dispatch = useAppDispatch()
-  const [copyButtonPressed, setCopyButtonPressed] = useState<boolean>(false)
+  const [buttonPressed, setButtonPressed] = useState<boolean>(false)
   const editorState: EditorStateType = useAppSelector((state: RootReducerType) => state.editor.editorState)
   const activeProjectState: DB_ProjectStateType | null = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const activeProjectID: string | null | undefined = activeProjectState?.projectID
@@ -220,11 +221,11 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     formState: { errors },
   } = useForm<FormValues>()
 
-  const onSaveSuccess = () => {
-    setCopyButtonPressed(true)
+  const onSaveSuccess = (userEmail:string) => {
+    setButtonPressed(true)
     setTimeout(() => {
-      setCopyButtonPressed(false)
-      dispatch({ type: ACTIONS_EDITOR.SHOW_EMAIL_MODAL, payload: false })
+      setButtonPressed(false)
+      dispatch({ type: ACTIONS_EDITOR.SET_USER_EMAIL, payload: userEmail })
     }, 1000)
     setLoading(false)
   }
@@ -254,7 +255,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     formData.append("editorSettings", JSON.stringify(editorState.ACTIVE_EDITOR_STATE))
     axios.post(BACKEND_PATH.SET_EMAIL_REMINDER, formData).then((res: any) => {
       setRedux_CartState(res.data)
-      onSaveSuccess();
+      onSaveSuccess(data.email);
     }).catch((error: any) => {
       onSaveFail(error)
 
@@ -291,22 +292,17 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
             form="hook-form"
             className={`${styles.submitButton}`}
           >
-            {copyButtonPressed ? <FormattedMessage
+            {buttonPressed ? <FormattedMessage
               defaultMessage={"Reminder set"}
               description={"reminder set"} /> : <FormattedMessage
               defaultMessage={"Set reminder"}
               description={"set reminder"} />}
             &nbsp;
-            {copyButtonPressed ? (
+            {buttonPressed ? (
               <ArtBellRingingIcon size={25}/>
             ) : (
               isLoading ?
-                <div style={{ transform: 'rotate(90deg)' }}>
-                  <img
-                    src="/loading.svg"
-                    style={{ height: '20px', width: '20px', color:"black" }}
-                  />
-                </div> :
+                <Spinner animation={'border'} />  :
                 <ArtBellIcon size={25} />
             )}
           </button>
