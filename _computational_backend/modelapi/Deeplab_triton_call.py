@@ -120,8 +120,6 @@ def run_inference_from_params(model_name='deeplab'):
     then = datetime.now()
     resdata = run_inference(image, model_name=model_name)
     now = datetime.now()
-    print(resdata)
-    print(now-then)
     cv2.imwrite(os.path.join(options.output_dir,"{}_{}.png".format(options.image_path.split("/")[-1].split(".")[0],options.model_name)), resdata)
 
 def convert_to_svg(image):

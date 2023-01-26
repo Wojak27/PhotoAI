@@ -17,6 +17,8 @@ import { AVAILABLE_FONTS } from '@constants/projectConstants';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
+import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
+import { toaster } from '../../../../../helper_functions/functions';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
@@ -372,7 +374,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const opacity = CURRENT_EDITOR_STATE.adjustments?.options.opacity.value
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
-  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value
+  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false 
   const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
@@ -380,6 +382,24 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
     left: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.left,
     top: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.top,
   }
+
+  useEffect(() => {
+    if (segmenationMask === "NO_SEGMENTATION" && maskActive) {
+      toaster.info(
+        <FormattedMessage
+          defaultMessage={'Could not find background to remove'}
+          description={'No valid object detected'}
+        />
+      )
+      onSet_Current_Local_EditorState('background', {
+              option1: "deeplab",
+              data: {
+                value: segmenationMask,
+                active: false,
+              },
+            })
+    }
+  }, [segmenationMask, maskActive])
 
   return (
     <div

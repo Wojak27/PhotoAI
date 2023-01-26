@@ -41,7 +41,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
     const router = useRouter()
 
     return (
-      <div className='grid place-items-center w-full px-4'>
+      <div className='grid place-items-center w-full px-2'>
         <div className={style.galleryItemContainer} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)}>
 
           <div className={`${style.imageContainerWrapper}`}>

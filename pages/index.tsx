@@ -290,12 +290,12 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      <div className='h-96 md:h-[700px] mb-8 w-full' style={{ position: "relative", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+      <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
           <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
         </div>
-        <div className='grid place-items-center' style={{ position: "absolute", bottom: "100px", left: "0", height: "10%", width: "100%" }}>
-          <div className='bg-white rounded-xl px-8 py-2 grid place-items-center g-0' style={{ width: "fit-content" }}>
+        <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
+          <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
             <span style={{ fontSize: "20px" }}>
               <b>
                 <FormattedMessage

@@ -87,6 +87,7 @@ export type LocalizationReducerType = {
 
 export type BackgroundRemovalStyleType = DB_StyleObjectType & {
   active: boolean
+  value?: string | "NO_SEGMENTATION" 
 }
 
 export type CartItemsObjectType = {

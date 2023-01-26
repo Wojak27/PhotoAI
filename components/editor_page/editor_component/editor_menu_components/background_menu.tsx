@@ -37,12 +37,14 @@ const BackgroundMenu: FC<{}> = () => {
   const dispatch = useAppDispatch()
 
   return (
-    <div style={{ overflow: "hidden", width:"100%" }}>
+    <div style={{ overflow: "hidden", width: "100%" }}>
       <div className='flex flex-row justify-start bg-white-50 w-full' style={{ borderBottom: "1px solid lightgrey", overflow: "auto" }}>
 
         <ImageHolder
-          imageUrl={backgroundItems.deeplab.value}
-          onClick={() => {
+          imageUrl={backgroundItems.deeplab.value !== "NO_SEGMENTATION" ? backgroundItems.deeplab.value : undefined}
+          onClick={
+            backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
+            () => {
             event("style_clicked", {
               category: "Editor engagement",
               label: "Clicked on style: " + "background" + " " + "deeplab",
@@ -56,7 +58,9 @@ const BackgroundMenu: FC<{}> = () => {
                 active: !backgroundItems.deeplab.active,
               },
             })
-          }}
+          }
+          : ()=>{}
+        }
           color={"black"}
           showColorPicker={false}
           currencies={backgroundItems.deeplab.currencies}
@@ -68,9 +72,21 @@ const BackgroundMenu: FC<{}> = () => {
             <FormattedMessage
               defaultMessage={'Remove background'}
               description={'Remove background'}
+            />
+          </h5>
+          <span>
+            {
+              backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
+              <FormattedMessage
+                defaultMessage={'Remove background from the image'}
+                description={'Remove background from the image'}
+              />:
+              <FormattedMessage
+                defaultMessage={'No valid object found'}
+                description={'No valid object found'}
               />
-            </h5>
-          <span>You need to remove image background to use the options below</span>
+            }
+            </span>
         </div>
       </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">
@@ -103,28 +119,28 @@ const BackgroundMenu: FC<{}> = () => {
                 <FormattedMessage
                   defaultMessage={'Apply outline'}
                   description={'Apply outline'}
-                  />
-                </h6>
+                />
+              </h6>
               <span>
                 <FormattedMessage
                   defaultMessage={'Apply the outline around the object in the image'}
                   description={'Apply the outline around the object in the image'}
-                  /></span>
+                /></span>
             </div>
           </div>
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
-          onClick={() => {
-            event("style_clicked", {
-              category: "Editor engagement",
-              label: "Clicked on style: " + backgroundItems.original[0],
-              title: key + " " + backgroundItems.original[0]
-            });
-            onSelectionBoxClicked(key, "original")
-          }}>
+            onClick={() => {
+              event("style_clicked", {
+                category: "Editor engagement",
+                label: "Clicked on style: " + backgroundItems.original[0],
+                title: key + " " + backgroundItems.original[0]
+              });
+              onSelectionBoxClicked(key, "original")
+            }}>
             <ImageHolder
               imageSize={150}
               imageUrl={foregroundItems.none?.value}
-              onClick={()=>{}}
+              onClick={() => { }}
               title={""}
               selected={activeEditorState[key]?.selected === "original"}
               computed={false}
@@ -134,34 +150,34 @@ const BackgroundMenu: FC<{}> = () => {
                 <FormattedMessage
                   defaultMessage={'Use original image'}
                   description={'Use original image'}
-                  /></h6>
+                /></h6>
               <span>
                 <FormattedMessage
                   defaultMessage={'Use the original image as background'}
                   description={'Use the original image as background'}
-                  /></span>
+                /></span>
             </div>
           </div>
 
 
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl' onClick={() => {
-                event("style_clicked", {
-                  category: "Editor engagement",
-                  label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
-                  title: key + " " + "api image background"
-                });
-                // onImageDropped(key, "background1")
-                // selectionOnClicked(key, child[0])
-                dispatch({
-                  type:ACTIONS_EDITOR.SET_DRAWER_OPEN,
-                  payload:true
-                })
-                
-              }}>
+            event("style_clicked", {
+              category: "Editor engagement",
+              label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
+              title: key + " " + "api image background"
+            });
+            // onImageDropped(key, "background1")
+            // selectionOnClicked(key, child[0])
+            dispatch({
+              type: ACTIONS_EDITOR.SET_DRAWER_OPEN,
+              payload: true
+            })
+
+          }}>
             <ImageHolder
               imageSize={150}
               imageUrl={backgroundItems.background1.value}
-              onClick={()=>{}}
+              onClick={() => { }}
               selected={activeEditorState[key]?.selected === "background1"}
               title={""}
             />
@@ -170,12 +186,12 @@ const BackgroundMenu: FC<{}> = () => {
                 <FormattedMessage
                   defaultMessage={'Background image'}
                   description={'Background image'}
-                  /></h6>
+                /></h6>
               <span>
                 <FormattedMessage
                   defaultMessage={'Find a background you like!'}
                   description={'Find a background you like!'}
-                  /></span>
+                /></span>
             </div>
           </div>
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl pb-4'>
@@ -208,12 +224,12 @@ const BackgroundMenu: FC<{}> = () => {
                 <FormattedMessage
                   defaultMessage={'Use color'}
                   description={'Use color'}
-                  /></h6>
+                /></h6>
               <span>
                 <FormattedMessage
                   defaultMessage={'Pick background color'}
                   description={'Pick background color'}
-                  /></span>
+                /></span>
             </div>
           </div>
           <ColorPicker

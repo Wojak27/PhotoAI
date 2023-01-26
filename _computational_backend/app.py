@@ -134,6 +134,7 @@ def segmentateImage(image, params):
         seg = deeplab.run_inference(image, url=url, app=app)
         # Max value in 2d array
         app.logger.info("Final max: {} min: {}".format(np.max(seg), np.min(seg)))
+        app.logger.info("number of pixels not equal to 0: {} ".format(np.count_nonzero(seg)))
     elif(params.get("segmentation") == "per"):
         # person segmentation
         logging.info("Not implemented")
@@ -237,6 +238,12 @@ def perform_inference():
     [seg_mask, styled] = process_image(image, params)
     # save images localy
     if(seg_mask is not None):
+        if(np.count_nonzero(seg_mask) < 200):
+            app.logger.info("No segmentation")
+            res = {
+                "resurl": "NO_SEGMENTATION",
+            }
+            return res
         vectorPath = None
         seg_path = "{}_seg_{}.png".format(img_name, params.get("segmentation"))
         seg_path_full = "nothumb_{}_seg_{}.png".format(img_name, params.get("segmentation"))
