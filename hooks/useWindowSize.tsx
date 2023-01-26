@@ -10,8 +10,8 @@ export function useWindowSize(): Size {
   // Initialize state with undefined width/height so server and client renders match
   // Learn more here: https://joshwcomeau.com/react/the-perils-of-rehydration/
   const [windowSize, setWindowSize] = useState<Size>({
-    width: 1,
-    height: 1,
+    width: window.innerWidth,
+    height: window.innerHeight,
   });
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function useWindowSize(): Size {
   }, []); // Empty array ensures that effect is only run on mount
 
   return {
-    width: windowSize.width as number,
-    height: windowSize.height as number,
+    width: windowSize.width,
+    height: windowSize.height,
   };
 }
