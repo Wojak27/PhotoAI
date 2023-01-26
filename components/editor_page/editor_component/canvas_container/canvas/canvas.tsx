@@ -384,7 +384,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   }
 
   useEffect(() => {
-    if (segmenationMask === "NO_SEGMENTATION" && maskActive) {
+    if (typeof(segmenationMask) === "boolean" && segmenationMask === false && maskActive) {
       toaster.info(
         <FormattedMessage
           defaultMessage={'Could not find background to remove'}
