@@ -232,7 +232,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
             <div style={{
               padding: noMargin(borderSize) ?
-                Math.round(canvasUnit * canvasMargin) : `${Math.round(1.5 * canvasUnit)}px`,
+                Math.round(canvasUnit * canvasMargin) : `${Math.round(0 * canvasUnit)}px`,
               zIndex: "11",
               position: "absolute",
               top: 0,
@@ -315,7 +315,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
               display: 'flex',
               position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
-              bottom: borderSize && !noBottomMargin(borderSize) ? "4%" : '0',
+              bottom: borderSize && noBottomMargin(borderSize) ? "4%" : '0',
               left: "0px",
               right: "0px",
               zIndex: 10,
@@ -485,10 +485,8 @@ export function noMargin(marginSize: number | undefined) {
 
 export function noBottomMargin(marginSize: number | undefined) {
   switch (marginSize) {
-    case 12:
-    case 13:
-    case 15:
-    case 10:
+    case -1:
+    case 14:
       return true
     default:
       return false

@@ -453,6 +453,45 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   return
 }
 
+// const executeQueue = async () => {
+//     let activePromises = 0;
+//     type PromiseRetryType = {promise:Promise<any>, retries:number, timeout:number}
+//     let retryPromises: PromiseRetryType[] = [];
+//     let fulfilledPromises = 0;
+//     const initialTimeout = 1000;
+//     const backoffFactor = 2;
+//     while (fulfilledPromises < 10) {
+//         if (activePromises < 2) {
+//             let promise = axios.get(`https://jsonplaceholder.typicode.com/todos/${fulfilledPromises}`);
+//             activePromises++;
+//             try {
+//                 await promise;
+//                 activePromises--;
+//                 fulfilledPromises++;
+//             } catch (error) {
+//                 activePromises--;
+//                 retryPromises.push({promise, retries:1, timeout:initialTimeout});
+//             }
+//         }
+//         if (activePromises === 0 && retryPromises.length > 0) {
+//             let {promise, retries, timeout} = retryPromises.shift() as PromiseRetryType;
+//             activePromises++;
+//             try {
+//                 await promise;
+//                 activePromises--;
+//                 fulfilledPromises++;
+//             } catch (error) {
+//                 activePromises--;
+//                 if (retries < 5) {
+//                     retryPromises.push({promise, retries:retries+1, timeout: timeout*backoffFactor});
+//                     await new Promise(resolve => setTimeout(resolve, timeout));
+//                 }
+//             }
+//         }
+//     }
+//     console.log('All promises fulfilled');
+// }
+
 export type ProcessingModes = "style" | "background"
 
 
