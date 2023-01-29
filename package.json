@@ -1,7 +1,7 @@
 {
   "name": "ai_frontend_nextjs",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.9.1",
   "scripts": {
     "extract": "formatjs extract",
     "manage:translations": "node ./translationRunner.js",
