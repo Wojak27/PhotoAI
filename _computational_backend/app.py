@@ -106,6 +106,8 @@ styleList = [
     "style5",
     "circles_2",
     "style8_noborder",
+    "dots",
+    "mosaic_glass"
     ]
 MAX_IMAGE_SIZE = 1536 #px
 
