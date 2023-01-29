@@ -296,24 +296,23 @@ export const ImageHolder: FC<{
               } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
             style={{
               cursor: 'pointer',
-              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : 'undefined'
-                }`,
+              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : 'undefined'}`,
+              position: "relative",
             }}
             onClick={onClick}
           >
             {
-              imageUrl ?
+              imageUrl &&
               <img
-              src={imageUrl}
-              height={imageSize || 200}
-              width={imageSize || 200}
-              style={{
-                boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
-                objectFit: 'cover',
-              }}
-            /> :
-            ""
-          }
+                src={imageUrl}
+                height={imageSize || 200}
+                width={imageSize || 200}
+                style={{
+                  boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
+                  objectFit: 'cover',
+                }}
+              />
+            }
             {selected && (
               <ArtOutlineCheckIcon
                 color={'white'}
@@ -325,7 +324,9 @@ export const ImageHolder: FC<{
                 }}
               />
             )}
-            {isLoading && <GridLoader color={'#ffffff'} />}
+            <span style={{ position: "absolute" }}>
+              {isLoading && <GridLoader color={'#ffffff'} />}
+            </span>
           </div>
           <span className={`${styles.titleHolder} ${selected && styles.active}`}>
             {title && <div>{title}</div>}
