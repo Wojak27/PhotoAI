@@ -152,17 +152,12 @@ def post_process(image, app=None):
     image = image.resize(target_size,Image.BILINEAR)
     image = np.copy(np.asarray(image))
     image *= 255
-    dilatation_size = 8
+    dilatation_size = 2
     blur_size = (dilatation_size*5,dilatation_size*5)
     # Options: cv.MORPH_RECT, cv.MORPH_CROSS, cv.MORPH_ELLIPSE
     dilatation_type = cv2.MORPH_ELLIPSE
-    element = cv2.getStructuringElement(dilatation_type,(4*dilatation_size + 1, 4*dilatation_size+1),(dilatation_size, dilatation_size))
+    element = cv2.getStructuringElement(dilatation_type,(2*dilatation_size + 1, 2*dilatation_size+1),(dilatation_size, dilatation_size))
     image = np.asarray(image)
-    image = cv2.erode(image, element)
-    image = cv2.erode(image, element)
-    image = cv2.erode(image, element)
-    image = cv2.dilate(image, element)
-    image = cv2.dilate(image, element)
     image = cv2.dilate(image, element)
     image = cv2.blur(image, blur_size)
     return [image, outputVector]

@@ -63,6 +63,10 @@
     "defaultMessage": "Cancel",
     "description": "Cancel"
   },
+  "6zuMzG": {
+    "defaultMessage": "Please enter your order number",
+    "description": "Please enter your order number"
+  },
   "81wlkS": {
     "defaultMessage": "What do I do if my poster arrives damaged or faulty?",
     "description": "What do I do if my poster arrives damaged or faulty?"
@@ -78,6 +82,14 @@
   "8WA3Sc": {
     "defaultMessage": "Bottom Text",
     "description": "editor - bottom text"
+  },
+  "8fbBIO": {
+    "defaultMessage": "No valid object found",
+    "description": "No valid object found"
+  },
+  "8rRaFT": {
+    "defaultMessage": "Remove background from the image",
+    "description": "Remove background from the image"
   },
   "9PrNtG": {
     "defaultMessage": "Featured customisable art",
@@ -98,6 +110,10 @@
   "At3J5Q": {
     "defaultMessage": "People",
     "description": "Landing category People"
+  },
+  "Azy2Ka": {
+    "defaultMessage": "Your message has been sent!",
+    "description": "Your message has been sent!"
   },
   "B62i0+": {
     "defaultMessage": "Remove background",
@@ -215,6 +231,10 @@
     "defaultMessage": "Continue shopping",
     "description": "Added to cart modal bottom"
   },
+  "Kz7Hhb": {
+    "defaultMessage": "Saved",
+    "description": "Editor Saved button text"
+  },
   "LEUpfB": {
     "defaultMessage": "Your text here",
     "description": "Default text for the text on canvas"
@@ -227,6 +247,10 @@
     "defaultMessage": "Use original image",
     "description": "Use original image"
   },
+  "M6bD1L": {
+    "defaultMessage": "The input is not valid E-mail!",
+    "description": "The input is not valid E-mail!"
+  },
   "MGhoaU": {
     "defaultMessage": "Language",
     "description": "Language"
@@ -238,6 +262,10 @@
   "OGlBPx": {
     "defaultMessage": "Delete Project",
     "description": "Delete Project"
+  },
+  "OVhMWM": {
+    "defaultMessage": "Please input your E-mail!",
+    "description": "Please input your E-mail!"
   },
   "OhhQT7": {
     "defaultMessage": "Go to Checkout",
@@ -266,6 +294,10 @@
   "RIC5Ii": {
     "defaultMessage": "Pick background color",
     "description": "Pick background color"
+  },
+  "TGCzcz": {
+    "defaultMessage": "Sending email...",
+    "description": "Email sent"
   },
   "UiKbh1": {
     "defaultMessage": "Find a background you like!",
@@ -322,6 +354,10 @@
   "aRYceO": {
     "defaultMessage": "Contact",
     "description": "Footer contact link"
+  },
+  "ab5D/+": {
+    "defaultMessage": "Please enter your name",
+    "description": "Please enter your name"
   },
   "about_us_description_1": {
     "defaultMessage": "We’re a small company based in beautiful Norrköping, Sweden. Artsifai began with our love for creating personalized gifts for family and friends from photos of special moments together. Many times, we would spend hours designing our creations in design programs or put them together manually (yep, good old arts and crafts projects 😉).",
@@ -403,10 +439,6 @@
     "defaultMessage": "Do you offer gift cards?",
     "description": "Do you offer gift cards?"
   },
-  "cBdigS": {
-    "defaultMessage": "Email sent",
-    "description": "Email sent"
-  },
   "cCAKyV": {
     "defaultMessage": "Your description here",
     "description": "Default text for the description on canvas"
@@ -455,6 +487,10 @@
   "fpSVGB": {
     "defaultMessage": "Posters",
     "description": "Navigation link"
+  },
+  "gEEUGZ": {
+    "defaultMessage": "Please select a type of errand",
+    "description": "Please select a type of errand"
   },
   "gohITM": {
     "defaultMessage": "Go to checkout",
@@ -560,9 +596,17 @@
     "defaultMessage": "Use Original Colors",
     "description": "Style menu checkbox text for using the original Colors"
   },
+  "pRj1TI": {
+    "defaultMessage": "Could not send email, please try again later.",
+    "description": "Could not send email, please try again later."
+  },
   "pb0TVV": {
     "defaultMessage": "Write your email and set reminder to come back later!",
     "description": "Write your email and set reminder to come back later!"
+  },
+  "qe4AtZ": {
+    "defaultMessage": "Type of message",
+    "description": "Type of message"
   },
   "qu5Eoi": {
     "defaultMessage": "valid for a week",
@@ -575,6 +619,10 @@
   "r+qVf3": {
     "defaultMessage": "Support",
     "description": "Support"
+  },
+  "r88/2u": {
+    "defaultMessage": "Please input a subject",
+    "description": "Please input a subject"
   },
   "rJmKL/": {
     "defaultMessage": "Add to cart",
@@ -624,6 +672,10 @@
     "defaultMessage": "Cart",
     "description": "Cart page header"
   },
+  "vRjn+i": {
+    "defaultMessage": "Could not find background to remove",
+    "description": "No valid object detected"
+  },
   "vzSKJW": {
     "defaultMessage": "Are you sure you want to delete this project?",
     "description": "Are you sure you want to delete this project?"
@@ -651,6 +703,10 @@
   "ybIaS8": {
     "defaultMessage": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated",
     "description": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated"
+  },
+  "z3tRtr": {
+    "defaultMessage": "Please input a message",
+    "description": "Please input a message"
   },
   "zvRo+W": {
     "defaultMessage": "We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.",

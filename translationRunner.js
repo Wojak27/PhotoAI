@@ -6,6 +6,7 @@ const manageTranslations = require('react-intl-translations-manager').default;
  
 manageTranslations({
   messagesDirectory: 'lang',
-  translationsDirectory: 'lang/translated',
-  languages: ['sv','pl','de'] // any language you need
+  translationsDirectory: 'lang/merge',
+  languages: ['sv','en'], // any language you need
+  singleMessagesFile: true,
 });

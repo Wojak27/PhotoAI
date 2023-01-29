@@ -105,6 +105,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       case 12:
       case 13:
       case 14:
+      case 15:
       case 10:
         return true
       default:
@@ -151,13 +152,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               backgroundImage: selectedBackgroundRemoval && selectedBackground ==="background1" && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
-              maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
-              WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : "none",
+              maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
+              WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
               maskRepeat: "no-repeat",
               WebkitMaskRepeat: "no-repeat",
               WebkitMaskSize: "100%",
-              WebkitMaskPosition: "center",
-              maskPosition: "center"
+              WebkitMaskPosition: "center center",
+              maskPosition: "center center",
 
             }}
           >
