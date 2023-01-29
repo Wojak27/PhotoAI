@@ -37,6 +37,9 @@ const ForegroundMenu: FC<{}> = () => {
   const CURRENT_CANVAS_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
+  const TEMPLATE_CANVAS_STATE = useAppSelector(
+    state => state.editor.editorState.EDITOR_TEMPLATE
+  )
   const key = 'style'
   const value: DB_FOREGROUND_TYPE | undefined = CURRENT_CANVAS_STATE?.style
   const rotate = CURRENT_CANVAS_STATE?.position.options.rotate
@@ -224,6 +227,14 @@ const ForegroundMenu: FC<{}> = () => {
               if (child[0] === 'color') {
                 return
               }
+              if(TEMPLATE_CANVAS_STATE?.inspirationID && CURRENT_CANVAS_STATE?.inspirationID && 
+                TEMPLATE_CANVAS_STATE.inspirationID === CURRENT_CANVAS_STATE.inspirationID &&
+                (child[0] === 'none' && TEMPLATE_CANVAS_STATE.style.selected !== "none"  || child[0] !== 'none' && !child[1].value)
+                ){
+                  // Do not display styles that are not available in the template (not computed most likely)
+                  // Do not display 'none' style (original image) if it is not available in the template
+                  return
+                }
               return (
                 <ImageHolder
                   imageUrl={child[1].thumb ? getImageforID(child[1].value).replace("thumb", "mini_thumb") : child[1].value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1].value) : child[1].image}
