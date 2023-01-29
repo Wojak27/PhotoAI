@@ -50,10 +50,13 @@ const CanvasContainer: React.FC<ImageProps> = ({
   useEffect(() => {
     if (isLoading !== canvasLoading) {
       setTimeout(() => {
-        setCanvasLoading(p => !p)
-      }, 1000)
+        setCanvasLoading(p => {
+          return !p
+        })
+      }, 500)
     }
-  }, [isLoading])
+
+  }, [isLoading, canvasLoading])
 
   return (
     <div
@@ -65,7 +68,7 @@ const CanvasContainer: React.FC<ImageProps> = ({
           }px`,
       }}
     >
-      {canvasLoading && !isPrint && (
+      {canvasLoading && !isPrint ? (
         <div
           id="canvas-loader-container"
           className={`${styles.loading} ${!isPrint && isLoading && styles.active
@@ -107,7 +110,9 @@ const CanvasContainer: React.FC<ImageProps> = ({
             </TextLoop>
           </div>
         </div>
-      )}
+      )
+    :""
+    }
       {(!CURRENT_CANVAS_SETTINGS ||
         (!CURRENT_CANVAS_SETTINGS?.inspirationID &&
           editorMode === EDITOR_MODES.INSPIRATION_CREATOR)) &&

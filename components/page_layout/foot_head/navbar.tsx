@@ -23,6 +23,7 @@ import { Currencies, Localizations, LocalizationType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { FormattedMessage } from 'react-intl'
+import Link from 'next/link'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -214,14 +215,17 @@ export default function Navbar() {
                 })}
               </span>
             )
-              : <img
-                src="/Artsifai_logo.svg"
-                width={70}
-                height={50}
-                style={{
-                  backgroundColor: 'white',
-                }}
-              />
+              : 
+              <Link href="/">
+                <img
+                  src="/Artsifai_logo.svg"
+                  width={70}
+                  height={50}
+                  style={{
+                    backgroundColor: 'white',
+                  }}
+                />
+              </Link>
             }
 
 

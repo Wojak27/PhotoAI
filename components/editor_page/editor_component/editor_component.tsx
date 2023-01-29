@@ -17,13 +17,9 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import { useRefs } from '@providers/ref_provider'
 
 import { useDrawerHooks } from '@providers/right_drawer_provider'
-import InputSearch from 'components/artsifai_design/text_input'
 import {
-  ArtArrorBackIcon,
-  ArtCropRotateIcon,
   ArtMinusIcon,
   ArtPlusIcon,
-  ArtTrashIcon,
 } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { getEditorBackgrounds, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
@@ -76,10 +72,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     onSetDrawerTitle,
   } = useDrawerHooks()
 
-  const hasMoved =
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.left !== '0%' ||
-    editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.position?.top !== '0%'
-  const hasRotated = editorState?.ACTIVE_EDITOR_STATE?.imagePos?.options?.rotate
   const isPointerMouse = useMediaQuery('(pointer: fine)')
 
   useOutsideAlerter(canvasButtonsRef, () => {
