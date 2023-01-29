@@ -8,6 +8,7 @@ import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState 
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { FormattedMessage } from 'react-intl';
+import { toaster } from '@functions/functions';
 
 const BackgroundMenu: FC<{}> = () => {
   const key = 'background'
@@ -17,20 +18,6 @@ const BackgroundMenu: FC<{}> = () => {
   const value = activeEditorState?.background
   if (!value) return null
 
-  const getName = (key: string) => {
-    switch (key) {
-      case 'deeplab':
-        return 'Remove background'
-      case 'original':
-        return 'Original Background'
-      case 'color':
-        return 'Color Background'
-      case 'background1':
-        return 'Search image'
-      case 'svgurl':
-        return 'Foreground Border'
-    }
-  }
   if (!(activeEditorState?.background && activeEditorState?.style)) return <></>
   const backgroundItems = activeEditorState.background.options
   const foregroundItems = activeEditorState.style.options
@@ -44,23 +31,30 @@ const BackgroundMenu: FC<{}> = () => {
           imageUrl={backgroundItems.deeplab.value !== "NO_SEGMENTATION" ? backgroundItems.deeplab.value : undefined}
           onClick={
             backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
-            () => {
-            event("style_clicked", {
-              category: "Editor engagement",
-              label: "Clicked on style: " + "background" + " " + "deeplab",
-              title: key + " " + "deeplab"
-            });
-            onSelectionBoxClicked('background', "deeplab")
-            onSet_Current_Local_EditorState('background', {
-              option1: "deeplab",
-              data: {
-                ...backgroundItems.deeplab,
-                active: !backgroundItems.deeplab.active,
-              },
-            })
+              () => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + "background" + " " + "deeplab",
+                  title: key + " " + "deeplab"
+                });
+                onSelectionBoxClicked('background', "deeplab")
+                onSet_Current_Local_EditorState('background', {
+                  option1: "deeplab",
+                  data: {
+                    ...backgroundItems.deeplab,
+                    active: !backgroundItems.deeplab.active,
+                  },
+                })
+              }
+              : () => {
+                toaster.info(
+                  <FormattedMessage
+                    defaultMessage={'Could not find background to remove'}
+                    description={'No valid object detected'}
+                  />
+                )
+              }
           }
-          : ()=>{}
-        }
           color={"black"}
           showColorPicker={false}
           currencies={backgroundItems.deeplab.currencies}
@@ -77,16 +71,16 @@ const BackgroundMenu: FC<{}> = () => {
           <span>
             {
               backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
-              <FormattedMessage
-                defaultMessage={'Remove background from the image'}
-                description={'Remove background from the image'}
-              />:
-              <FormattedMessage
-                defaultMessage={'No valid object found'}
-                description={'No valid object found'}
-              />
+                <FormattedMessage
+                  defaultMessage={'Remove background from the image'}
+                  description={'Remove background from the image'}
+                /> :
+                <FormattedMessage
+                  defaultMessage={'No valid object found'}
+                  description={'No valid object found'}
+                />
             }
-            </span>
+          </span>
         </div>
       </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">

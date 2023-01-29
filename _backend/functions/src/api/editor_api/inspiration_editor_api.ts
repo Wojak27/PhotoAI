@@ -18,7 +18,7 @@ import { Response, Request } from 'express'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
 import { createInspirationProjectID, doesInspirationExistWithID } from '../../util/editor_util'
-import { DB_Background_Type, DB_File_Type, DB_ProjectStateType } from '../../constants/DB_TYPES'
+import { DB_Background_Type, DB_File_Type, DB_ProjectStateType, DB_StyleObjectType } from '../../constants/DB_TYPES'
 import { StorageRelationHandler } from '../../misc/storageRelationHandler'
 import { renderThumbnailFromID } from '../../helper_functions/inspirationCreation'
 // import sharp from 'sharp'
@@ -414,7 +414,7 @@ export const API_CreateStyle_FromObject = async (
   return form.parse(req, async (err: any, f: any, files: any) => {
     const imageFile = files.image
     const fields = { ...f }
-    const styleObject = JSON.parse(fields.styleObject)
+    const styleObject:DB_StyleObjectType = JSON.parse(fields.styleObject)
     const styleID = styleObject.styleID
     const styleName = styleObject.styleName
     const update = fields.update
@@ -440,13 +440,16 @@ export const API_CreateStyle_FromObject = async (
         await bucket.file(destination + styleID + '/' + filename).setMetadata({
           temporaryHold: false,
         })
-        await db
-          .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
-          .doc(styleID)
-          .set({
+        await DatabaseHandler.setDocumentInCollection<DB_StyleObjectType>(
+          FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
+          styleID,
+          {
             styleID: styleID,
             styleName: styleName,
             image: up[0].metadata.mediaLink,
+            currencies: {
+              "SEK": 100,
+            },
           })
         return res.status(200).send({ resurl: up[0].metadata.mediaLink })
       } catch (e: any) {
