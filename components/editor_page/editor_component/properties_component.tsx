@@ -477,7 +477,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
         payload: false
       })
       toaster.success(<FormattedMessage
-        defaultMessage={"Please add an image to the canvas before saving to cart"}
+        defaultMessage={"Cart updated"}
         description={"Please add an image to the canvas before saving to cart"} />)
       router.push("/checkout")
       return
