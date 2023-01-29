@@ -98,20 +98,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
+  const canvasMargin = 4
 
-  const noBorder = (borderSize: number) => {
-    switch (borderSize) {
-      case -1:
-      case 12:
-      case 13:
-      case 14:
-      case 15:
-      case 10:
-        return true
-      default:
-        return false
-    }
-  }
 
   return (
     <span
@@ -143,13 +131,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
               } ${canvasState.isResizing && cssText.isResizing}`}
             style={{
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(1 * canvasUnit) : borderSize === 9 ? Math.round(2 * canvasUnit) : Math.round(borderSize/2 * canvasUnit) : 0}px solid ${'black'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(1 * canvasUnit) : borderSize === 9 ? Math.round(2 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'black'}`,
               overflow: 'hidden',
               borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
-              backgroundImage: selectedBackgroundRemoval && selectedBackground ==="background1" && backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: selectedBackgroundRemoval && selectedBackground === "background1" && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
@@ -243,7 +231,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           {
             CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
             <div style={{
-              padding: `${Math.round(1 * canvasUnit)}px`,
+              padding: noMargin(borderSize) ?
+                Math.round(canvasUnit * canvasMargin) : `${Math.round(1.5 * canvasUnit)}px`,
               zIndex: "11",
               position: "absolute",
               top: 0,
@@ -253,7 +242,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               display: "flex",
               height: "100%",
               width: "100%",
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize/2 * canvasUnit) : 0}px solid ${'transparent'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'transparent'}`,
               justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
               fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
@@ -279,6 +268,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                         }px`,
                       color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
                       display: "inline-flex",
+                      lineHeight: "normal",
                       justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
                     }}>
                       {
@@ -295,7 +285,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                           }} /> :
                           ""
                       }
-                      <span style={{ lineHeight: "initial", minWidth: "fit-content" }}>
+                      <span style={{ lineHeight: "normal", minWidth: "fit-content" }}>
                         {CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.text || <FormattedMessage defaultMessage="Your description here" description="Default text for the description on canvas" />}
                       </span>
                       {
@@ -325,7 +315,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
               display: 'flex',
               position: borderSize && noBorder(borderSize) ? 'absolute' : 'relative',
-              bottom: borderSize && noBorder(borderSize) ? '4%' : '0',
+              bottom: borderSize && !noBottomMargin(borderSize) ? "4%" : '0',
               left: "0px",
               right: "0px",
               zIndex: 10,
@@ -333,16 +323,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               textAlign: 'center',
               justifyContent: "flex-end",
               alignItems: "center",
-              background: borderSize && noBorder(borderSize) ? `radial-gradient(circle, rgba(2,0,36,0.5) 0%, rgba(0,0,0,0.4) 32%, rgba(0,0,0,0) 60%) !important` : "none"
             }}
           >
             {
               titleText?.required &&
-              <div style={{ fontFamily: fontFamily, color: `${titleText?.color}`, fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit)}px` }}>{titleText?.text}</div>
+              <span style={{ fontFamily: fontFamily, color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "5%", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit)}px` }}>{titleText?.text}</span>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
@@ -375,7 +364,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const opacity = CURRENT_EDITOR_STATE.adjustments?.options.opacity.value
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
-  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false 
+  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false
   const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
@@ -385,7 +374,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   }
 
   useEffect(() => {
-    if (typeof(segmenationMask) === "boolean" && segmenationMask === false && maskActive) {
+    if (typeof (segmenationMask) === "boolean" && segmenationMask === false && maskActive) {
       toaster.info(
         <FormattedMessage
           defaultMessage={'Could not find background to remove'}
@@ -393,12 +382,12 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         />
       )
       onSet_Current_Local_EditorState('background', {
-              option1: "deeplab",
-              data: {
-                value: segmenationMask,
-                active: false,
-              },
-            })
+        option1: "deeplab",
+        data: {
+          value: segmenationMask,
+          active: false,
+        },
+      })
     }
   }, [segmenationMask, maskActive])
 
@@ -469,6 +458,41 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
       {children}
     </div>
   )
+}
+
+export function noBorder(borderSize: number | undefined) {
+  switch (borderSize) {
+    case -1:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 10:
+      return true
+    default:
+      return false
+  }
+}
+
+export function noMargin(marginSize: number | undefined) {
+  switch (marginSize) {
+    case -1:
+      return true
+    default:
+      return false
+  }
+}
+
+export function noBottomMargin(marginSize: number | undefined) {
+  switch (marginSize) {
+    case 12:
+    case 13:
+    case 15:
+    case 10:
+      return true
+    default:
+      return false
+  }
 }
 
 export default Canvas

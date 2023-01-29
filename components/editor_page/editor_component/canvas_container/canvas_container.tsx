@@ -4,7 +4,7 @@ import { TextLoop } from 'react-text-loop-next'
 
 // Local components
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import Canvas from './canvas/canvas'
+import Canvas, { noBorder, noBottomMargin, noMargin } from './canvas/canvas'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
@@ -59,9 +59,8 @@ const CanvasContainer: React.FC<ImageProps> = ({
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
-        margin: `${borderSize !== -1 &&
-          borderSize !== 12 &&
-          borderSize !== 10 &&
+        margin: `${
+          !noMargin(borderSize) &&
           Math.round(canvasUnit * canvasMargin) || "0"
           }px`,
       }}
