@@ -33,30 +33,30 @@ const nextConfig = {
     includePaths: [path.join(__dirname, 'styles')],
   },
   i18n: {
-    locales: ['en', 'sv','de', 'pl'],
+    locales: ['en', 'sv', 'de', 'pl'],
     defaultLocale: 'en',
     trailingSlash: true,
+    domains: [
+      {
+        domain: 'artsifai.com',
+        locales: ['en', 'de', 'sv', 'pl'],
+        defaultLocale: 'en',
+      },
+      {
+        domain: 'artsifai.se',
+        defaultLocale: 'se',
+        // an optional http field can also be used to test
+        // locale domains locally with http instead of https
+        http: true,
+      }, {
+        domain: 'artsifai.de',
+        defaultLocale: 'de',
+        // an optional http field can also be used to test
+        // locale domains locally with http instead of https
+        http: true,
+      },
+    ],
   },
-  domains: [
-    {
-      domain: 'artsifai.com',
-      locales:['en','de','sv', 'pl'],
-      defaultLocale: 'en',
-    },
-    {
-      domain: 'artsifai.se',
-      defaultLocale: 'se',
-      // an optional http field can also be used to test
-      // locale domains locally with http instead of https
-      http: true,
-    }, {
-      domain: 'artsifai.de',
-      defaultLocale: 'de',
-      // an optional http field can also be used to test
-      // locale domains locally with http instead of https
-      http: true,
-    },
-  ],
   async rewrites() {
     return [
       {
