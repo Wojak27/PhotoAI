@@ -35,7 +35,7 @@ const nextConfig = {
   i18n: {
     locales: ['en', 'sv'],
     defaultLocale: 'sv',
-    localeDetection: true,
+    localeDetection: false,
     trailingSlash: true,
     domains: [
       
