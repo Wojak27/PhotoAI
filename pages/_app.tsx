@@ -74,12 +74,12 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     if (router.locale) {
       ReduxSlice_Localization.setLanguage(router.locale as any)
     }
-  }, [])
+  }, [router.locale])
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
+        <IntlProvider locale={localization.localization} messages={loadLocaleData(localization.localization)}>
           <GDPRProvider>
 
             <AuthProvider>
