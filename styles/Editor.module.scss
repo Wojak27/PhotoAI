@@ -70,6 +70,7 @@ $menu-component-min-height: 40px;
   .editorContainer {
     background-color: inherit !important;
     position: sticky;
+    top: -200px;
     z-index: 2;
     margin-bottom: 150px !important;
     box-shadow: inset 5px 5px 10px 10px rgb(0 0 0 / 12%);
@@ -95,6 +96,7 @@ $menu-component-min-height: 40px;
 
   .editorContainer {
     width: 100%;
+    padding: $editor-container-padding-h 0;
     box-sizing: content-box;
     flex: 1 1;
     padding-bottom: 60px;

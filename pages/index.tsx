@@ -296,7 +296,7 @@ const MissionTexts: FC<{}> = () => {
         </div>
         <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
           <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
-            <span style={{ fontSize: "20px" }}>
+            <span style={{ fontSize: "20px", textAlign:"center" }}>
               <b>
                 <FormattedMessage
                   defaultMessage="Make your own, truly customized art"

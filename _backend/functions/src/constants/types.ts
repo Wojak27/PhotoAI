@@ -51,9 +51,11 @@ export const Currencies: CurrencyType[] = [
 export type PriceType = {
   [key: CurrencyType | string]: number
 }
-export type LocalizationType = 'sv' | 'en' | 'de' | 'pl'
+export type LocalizationType = 'sv' | 'en' 
+// | 'de' | 'pl'
 export const Localizations: LocalizationType[] = [
-  'sv', 'en', 'de', 'pl'
+  'sv', 'en'
+  // , 'de', 'pl'
 ]
 
 export type LocalizationReducerType = {
