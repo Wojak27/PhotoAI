@@ -35,6 +35,7 @@ const nextConfig = {
   i18n: {
     locales: ['en', 'sv'],
     defaultLocale: 'en',
+    localeDetection: true,
     domains: [
       {
         domain: 'www.artsifai.com',
