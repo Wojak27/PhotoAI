@@ -344,7 +344,7 @@ export const ItemHolder: FC<
 
     return (
       <Div key={index} className={styles.cartItemContainer} style={
-        hideRemoveItem ?
+        !!hideRemoveItem ?
           {
             flexDirection: "column",
             alignItems: "center",
