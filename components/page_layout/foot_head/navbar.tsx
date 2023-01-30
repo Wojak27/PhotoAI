@@ -293,6 +293,7 @@ export default function Navbar() {
         closable={true}
         style={{ maxWidth: "500px", minWidth: "300px", backgroundColor: "white" }}
         footer={
+          cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ?
           <div className=' cursor-pointer w-full bg-green-600 hover:bg-green-700 transition-all text-center text-white align-middle flex flex-row justify-center py-4 text-lg rounded-md' onClick={() => {
             router.push(ROUTER_PATH.CHECKOUT)
           }} >
@@ -302,33 +303,37 @@ export default function Navbar() {
             />
             &nbsp;
             <BsEmojiHeartEyes size={25} />
-          </div>
+          </div> : undefined
         }
         title={
           <span className='flex flex-row-reverse justify-between'>
 
             <span className="text-xl">
-              <span>
-                <FormattedMessage
-                  defaultMessage={"Total:"
-                  }
-                  description="Total text"
-                />
-              </span>
+              {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? (
+                <span>
+                  <FormattedMessage
+                    defaultMessage={"Total:"
+                    }
+                    description="Total text"
+                  />
+                </span>) : ''}
+
               &nbsp;
               <span className="font-semibold">
-                {cartTotPrice} {currency}
+                {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? cartTotPrice[currency] : ''}
+                &nbsp;
+                {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? currency : ''}
               </span>
             </span>
           </span>
         }
       >
         {
-          (cartCount && cartCount > 0 && Object.values(cartItems).length > 0) ?
-            (<Div className={`${styles.container} mt-0 justify-start bg-white`} style={{ backgroundColor: "white !important", padding:"0", margin:"0" }} show={cartCount !== 0 && cartCount > 0}>
+          (cartCount && cartCount > 0 && Object.keys(cartItems).length > 0) ?
+            (<Div className={`${styles.container} mt-0 justify-start bg-white`} style={{ backgroundColor: "white !important", padding: "0", margin: "0" }} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
 
               <Div className={`${styles.cartContainer} py-0 px-0 m-0`}>
-                {!!cartItems && Object.values(cartItems).length &&
+                {!!cartItems && Object.keys(cartItems).length && Object.keys(cartItems).length > 0 ?
                   (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
                     return (
                       <ItemHolder
@@ -340,7 +345,7 @@ export default function Navbar() {
                         item={item}
                       />
                     )
-                  })}
+                  }) : ""}
               </Div>
             </Div>) : ""}
         {

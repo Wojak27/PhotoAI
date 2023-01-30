@@ -150,8 +150,8 @@ const Cart: NextPage = () => {
 
   return (
     <>{
-      (cartCount && cartCount > 0 && Object.values(cartItems).length > 0) ?
-        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0}>
+      (cartCount && cartCount > 0 && Object.keys(cartItems).length > 0) ?
+        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0  && Object.keys(cartItems).length > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
               <h4>
@@ -162,7 +162,7 @@ const Cart: NextPage = () => {
               </h4>
             </Div>
 
-            {!!cartItems && Object.values(cartItems).length &&
+            {!!cartItems && Object.keys(cartItems).length  && Object.keys(cartItems).length > 0 ?
               (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
                 return (
                   <ItemHolder
@@ -173,7 +173,7 @@ const Cart: NextPage = () => {
                     item={item}
                   />
                 )
-              })}
+              }):""}
           </Div>
           <Modal
             open={showModal}
@@ -270,7 +270,7 @@ const Cart: NextPage = () => {
           </Div>
         </Div>) : ""}
       {
-        (!cartCount || cartCount <= 0 || Object.values(cartItems).length === 0) &&
+        (!cartCount || cartCount <= 0 || Object.keys(cartItems).length === 0) &&
         <Div className={styles.container}>
           <div className={styles.cartContainer} style={{ height: '50vh' }}>
             <h4>
@@ -404,9 +404,9 @@ export const ItemHolder: FC<
                     {
                       hideRemoveItem &&
                       <span>
-                        {!!price ? price[currency] : 'Not set'}
+                        {!!price && Object.keys(price).length > 0 ? price[currency] : ''}
                         &nbsp;
-                        {currency}
+                        {!!price && Object.keys(price).length > 0 ? currency : ''}
                       </span>
                     }
                   </h4>
