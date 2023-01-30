@@ -118,13 +118,13 @@ export default function Navbar() {
 
   function getTextForLanguage(curr: LocalizationType, hideText?: boolean): ReactNode {
     switch (curr) {
-      case "de":
-        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} />
-          {hideText ? "" : <span>Deuch</span>}</span>
+      // case "de":
+      //   return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><DE style={{ height: "15px" }} />
+      //     {hideText ? "" : <span>Deuch</span>}</span>
+      //   case "pl":
+      //     return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><PL style={{ height: "15px" }} /> {hideText ? "" : <span>Polski</span>}</span>
       case "sv":
         return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><SE style={{ height: "15px" }} /> {hideText ? "" : <span>Svenska</span>}</span>
-      case "pl":
-        return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><PL style={{ height: "15px" }} /> {hideText ? "" : <span>Polski</span>}</span>
       default:
         return <span className={`flex ${hideText ? "" : 'gap-1 px-2'} items-center`}><GB style={{ height: "15px" }} /> {hideText ? "" : <span>English</span>}</span>
     }
