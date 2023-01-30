@@ -71,10 +71,11 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     }
   }
   useEffect(() => {
-    if (router.locale) {
+    if (pageProps.locale) {
       ReduxSlice_Localization.setLanguage(pageProps.locale as any)
     }
-  }, [router.locale])
+    console.log("pageProps.locale", pageProps.locale)
+  }, [pageProps.locale])
 
   return (
     <Provider store={store}>
