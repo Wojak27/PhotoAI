@@ -56,6 +56,7 @@ export type LocalizationType = 'sv' | 'en'
 export const Localizations: LocalizationType[] = [
   'sv', 'en'
   // , 'de', 'pl'
+  
 ]
 
 export type LocalizationReducerType = {
