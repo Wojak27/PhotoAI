@@ -36,6 +36,7 @@ const nextConfig = {
     locales: ['en', 'sv'],
     defaultLocale: 'en',
     localeDetection: true,
+    trailingSlash: true,
     domains: [
       {
         domain: 'www.artsifai.com',
