@@ -29,7 +29,7 @@ import { onSetCartDrawerState } from '@redux/reducers/cart.slice'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { DB_CartItemsObjectType } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
-import { BsEmojiHeartEyes } from 'react-icons/bs'
+import { BsBagCheck, BsEmojiHeartEyes } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
 
 export default function Navbar() {
@@ -293,23 +293,23 @@ export default function Navbar() {
         closable={true}
         style={{ maxWidth: "500px", minWidth: "300px", backgroundColor: "white" }}
         footer={
-          cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ?
-          <div className=' cursor-pointer w-full bg-green-600 hover:bg-green-700 transition-all text-center text-white align-middle flex flex-row justify-center py-4 text-lg rounded-md' onClick={() => {
-            router.push(ROUTER_PATH.CHECKOUT)
-          }} >
-            <FormattedMessage
-              defaultMessage="Go to Checkout"
-              description="Button for order placement with Klarna"
-            />
-            &nbsp;
-            <BsEmojiHeartEyes size={25} />
-          </div> : undefined
+          !!cartTotPrice && !!cartCount && cartCount > 0 ?
+            <div className=' cursor-pointer w-full bg-green-600 hover:bg-green-700 transition-all text-center text-white align-middle flex flex-row justify-center py-2 text-lg rounded-md' onClick={() => {
+              router.push(ROUTER_PATH.CHECKOUT)
+            }} >
+              <FormattedMessage
+                defaultMessage="Go to Checkout"
+                description="Button for order placement with Klarna"
+              />
+              &nbsp;
+              <BsBagCheck size={25} />
+            </div> : ""
         }
         title={
           <span className='flex flex-row-reverse justify-between'>
 
             <span className="text-xl">
-              {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? (
+              {!!cartTotPrice && !!cartCount && cartCount > 0 ? (
                 <span>
                   <FormattedMessage
                     defaultMessage={"Total:"
@@ -320,9 +320,9 @@ export default function Navbar() {
 
               &nbsp;
               <span className="font-semibold">
-                {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? cartTotPrice[currency] : ''}
+                {!!cartTotPrice ? typeof(cartTotPrice) === "number" ? cartTotPrice : typeof(cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
                 &nbsp;
-                {cartCount && cartCount > 0 && !!cartTotPrice && Object.keys(cartTotPrice).length > 0 ? currency : ''}
+                {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>
             </span>
           </span>
