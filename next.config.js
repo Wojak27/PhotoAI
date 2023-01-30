@@ -42,7 +42,7 @@ const nextConfig = {
       },
       {
         domain: 'artsifai.se',
-        defaultLocale: 'se',
+        defaultLocale: 'sv',
       }
     ],
   },

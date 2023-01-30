@@ -50,7 +50,6 @@ function MyApp({ Component, pageProps, router }: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
     (window as any).KlarnaOnsiteService.push({ eventName: 'refresh-placements' });
   }
-  const localization = store.getState().localization
   const loadLocaleData = (locale: LocalizationType): any => {
     switch (locale) {
       // case 'de':
@@ -73,7 +72,7 @@ function MyApp({ Component, pageProps, router }: AppPropsAuth) {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <IntlProvider locale={localization.localization} messages={loadLocaleData(localization.localization)}>
+        <IntlProvider locale={router.locale!} messages={loadLocaleData(router.locale! as LocalizationType)}>
           <GDPRProvider>
 
             <AuthProvider>
