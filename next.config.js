@@ -40,12 +40,12 @@ const nextConfig = {
     domains: [
       
       {
-        domain: 'www.artsifai.com',
+        domain: 'artsifai.com',
         defaultLocale: 'en',
         locales: ['en'],
       },
       {
-        domain: 'www.artsifai.se',
+        domain: 'artsifai.se',
         defaultLocale: 'sv',
         locales: ['sv'],
       }
