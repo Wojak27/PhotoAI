@@ -39,22 +39,14 @@ const nextConfig = {
     domains: [
       {
         domain: 'artsifai.com',
-        locales: ['en', 'de', 'sv', 'pl'],
+        locales: ['en', 'sv'],
         defaultLocale: 'en',
       },
       {
         domain: 'artsifai.se',
+        locales: ['sv'],
         defaultLocale: 'se',
-        // an optional http field can also be used to test
-        // locale domains locally with http instead of https
-        http: true,
-      }, {
-        domain: 'artsifai.de',
-        defaultLocale: 'de',
-        // an optional http field can also be used to test
-        // locale domains locally with http instead of https
-        http: true,
-      },
+      }
     ],
   },
   async rewrites() {
