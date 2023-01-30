@@ -33,18 +33,16 @@ const nextConfig = {
     includePaths: [path.join(__dirname, 'styles')],
   },
   i18n: {
-    locales: ['en', 'sv', 'de', 'pl'],
+    locales: ['en', 'sv'],
     defaultLocale: 'en',
     trailingSlash: true,
     domains: [
       {
         domain: 'artsifai.com',
-        locales: ['en', 'sv'],
         defaultLocale: 'en',
       },
       {
         domain: 'artsifai.se',
-        locales: ['sv'],
         defaultLocale: 'se',
       }
     ],
