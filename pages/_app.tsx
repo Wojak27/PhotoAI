@@ -60,12 +60,12 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
   const localization = store.getState().localization
   const loadLocaleData = (locale: LocalizationType): any => {
     switch (locale) {
-      case 'de':
-        return de
+      // case 'de':
+      //   return de
+      // case 'pl':
+      //   return pl
       case 'sv':
         return sv
-      case 'pl':
-        return pl
       default:
         return en
     }
@@ -81,7 +81,7 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
       <PersistGate loading={null} persistor={persistor}>
         <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
           <GDPRProvider>
-            
+
             <AuthProvider>
               <ModalProvider>
                 <DrawerProvider>
