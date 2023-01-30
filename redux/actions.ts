@@ -15,6 +15,7 @@ export const ACTIONS_GDPR = {
 export const ACTIONS_CART = {
   REMOVE_ITEM: 'CART/REMOVE_ITEM',
   LOAD_CART: 'CART/LOAD_CART',
+  SET_CART_DRAWER_OPEN: "EDITOR/SET_CART_DRAWER_OPEN",
   // ADD_ORDER_ID: 'CART/ADD_ORDER_ID'
 }
 
@@ -113,10 +114,10 @@ export type EditorPageStateType = {
   isDesktop: boolean
   showEmailModal: boolean
   showShareModal: boolean
-  isElementLoading:{
-    canvas:boolean
-    imageDrop:boolean
-    isAddToCartLoading:boolean
+  isElementLoading: {
+    canvas: boolean
+    imageDrop: boolean
+    isAddToCartLoading: boolean
   }
   showInspirationPreviewModal: boolean
   isPrint: boolean

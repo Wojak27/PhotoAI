@@ -7,10 +7,10 @@ import {
 } from '@backend_types'
 import { AnyAction } from '@reduxjs/toolkit'
 
-export const initialCartState: CartReduxStateType = { count: 0, items: {}, cartID: '', totPrice: {}, last_modified: 0 }
+export const initialCartState: CartReduxStateType = { count: 0, items: {}, cartID: '', totPrice: {}, isCartDrawerOpen: false, last_modified: 0 }
 
 export default function cartReducer(
-  state:CartReduxStateType = initialCartState,
+  state: CartReduxStateType = initialCartState,
   action: AnyAction
 ) {
   switch (action.type) {
@@ -20,6 +20,11 @@ export default function cartReducer(
         items: action.payload,
         count: Object.keys(action.payload).length,
         // KlarnaOrderID: null
+      }
+    case ACTIONS_CART.SET_CART_DRAWER_OPEN:
+      return {
+        ...state,
+        isCartDrawerOpen: action.payload
       }
     case ACTIONS_CART.LOAD_CART:
       return {
@@ -60,5 +65,14 @@ export const setRedux_CartState = (newCartState: CartReduxStateType) => {
       totalPrice: totalPrice,
       KlarnaOrderID: null
     },
+  })
+}
+
+
+export function onSetCartDrawerState(state: boolean) {
+  const dispatch = store.dispatch
+  dispatch({
+    type: ACTIONS_CART.SET_CART_DRAWER_OPEN,
+    payload: state,
   })
 }

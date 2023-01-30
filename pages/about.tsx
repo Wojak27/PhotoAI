@@ -134,7 +134,7 @@ const About: NextPage = () => {
         </div>
         <br />
         <br />
-        <div className="grid grid-cols-1 md:grid-cols-3 h-56 mb-10 gap-2 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 mb:h-56 mb-10 gap-2 w-full">
           <div className='about-us-footer flex flex-col items-center justify-center gap-5 p-3'>
             <SiGumtree size={70} />
             <FormattedMessage

@@ -43,7 +43,6 @@ import { BsEmojiHeartEyes } from 'react-icons/bs'
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
   const cartItems: DB_CartItemsObjectType | undefined = useAppSelector(state => state.cart.items)
-  const cartReduxObject: CartReduxStateType | undefined = useAppSelector(state => state.cart)
   const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
   const cartCount = useAppSelector(state => state.cart.count)
   const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
@@ -157,8 +156,8 @@ const Cart: NextPage = () => {
             <Div className={styles.cartPageHeader}>
               <h4>
                 <FormattedMessage
-                  defaultMessage={"Cart"}
-                  description={"Cart page header"}
+                  defaultMessage={"Checkout"}
+                  description={"Checkout page header"}
                 />
               </h4>
             </Div>
@@ -195,7 +194,7 @@ const Cart: NextPage = () => {
                   />
                 </Button>
                 <Button onClick={handleDeleteItem} type="danger-light">
-                  <ArtTrashIcon /> 
+                  <ArtTrashIcon />
                   <FormattedMessage
                     defaultMessage={"Delete"}
                     description={"Delete button text"}
@@ -207,14 +206,14 @@ const Cart: NextPage = () => {
             <p>
               <FormattedMessage
                 defaultMessage={"Are you sure you want to delete this item? This action is not reversible."}
-                description={"Delete item modal text"}  
+                description={"Delete item modal text"}
               />
               <br />
               <FormattedMessage
                 defaultMessage={"Your project will be lost forever."}
                 description={"Delete item modal text"}
               />
-              
+
             </p>
           </Modal>
 
@@ -254,16 +253,18 @@ const Cart: NextPage = () => {
                 <></>
                 :
                 <div style={{ width: "100%", textAlign: "center" }}>
-                  <Button round={true} type='success' onClick={() => {
+                  <div className='flex flex-row py-2 px-4 
+                  rounded-md text-white text-xl font-semibold
+                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer' onClick={() => {
                     getKlarnaCheckout()
                   }} >
                     <FormattedMessage
-                      defaultMessage="Go to Checkout"
+                      defaultMessage="Place Order"
                       description="Button for order placement with Klarna"
                     />
                     &nbsp;
                     <BsEmojiHeartEyes size={25} />
-                  </Button>
+                  </div>
                 </div>
             }
           </Div>
@@ -296,8 +297,8 @@ const Cart: NextPage = () => {
   )
 }
 
-const ItemHolder: FC<
-  { index: number | string; deleteItemModal: any; item: CartItemContainerType } & CartItemContainerType
+export const ItemHolder: FC<
+  { index: number | string; deleteItemModal: any; item: CartItemContainerType; hideRemoveItem?: boolean } & CartItemContainerType
 > = ({
   product_id: projectID,
   amount,
@@ -309,10 +310,11 @@ const ItemHolder: FC<
   item,
   index,
   thumbnailURL,
+  hideRemoveItem
 }) => {
     const router = useRouter()
 
-    const isDesktop = useMediaQuery('(min-width: 768px)')
+    const isDesktop = hideRemoveItem === true ? false : useMediaQuery('(min-width: 768px)')
     const currency = useAppSelector(
       (state: RootReducerType) => state.localization.currency
     )
@@ -337,18 +339,29 @@ const ItemHolder: FC<
     async function duplicateProject(projectID: string) {
       const newProjectID = await API_Editor_CloneProject_FromID(projectID)
       if (!newProjectID) return toaster.error('Could not duplicate project')
-      return router.push('edit/projectID=' + newProjectID + "?duplicate=true")
+      return router.push('/edit/projectID=' + newProjectID + "?duplicate=true")
     }
 
     return (
-      <Div key={index} className={styles.cartItemContainer}>
+      <Div key={index} className={styles.cartItemContainer} style={
+        hideRemoveItem ?
+          {
+            flexDirection: "column",
+            alignItems: "center",
+            paddingTop: "0"
+          } : {}
+      }>
 
-        <div className={`${styles.image} relative`} style={{ height: isDesktop ? "auto" : "350px" }}>
+        <div className={`${styles.image} relative`} style={{ height: isDesktop ? "auto" : "300px" }}>
           <div className='absolute' style={{ top: 0, right: 0 }}>
-            <RemoveItem
-              onClick={() => deleteItemModal(item)}
-              show={!isDesktop}
-            />
+            {
+              !hideRemoveItem &&
+              <RemoveItem
+                onClick={() => deleteItemModal(item)}
+                show={!isDesktop}
+              />
+
+            }
           </div>
           <div
             style={{ height: "250px", width: "250px" }}
@@ -365,7 +378,11 @@ const ItemHolder: FC<
           </div>
         </div>
         {
-          <div className={styles.content}>
+          <div className={styles.content} style={
+            !isDesktop ? {
+              paddingTop: "50px",
+              alignContent: "center"
+            } : {}}>
             {
               project === null && type === "project" &&
               <Skeleton count={5} height={20} style={{ marginBottom: "20px" }} />
@@ -373,56 +390,87 @@ const ItemHolder: FC<
             {
               !!project && type === "project" &&
               <>
-                <div className={styles.contentHeader}>
-                  <h4>{title}</h4>
+                <div className={styles.contentHeader} style={
+                  hideRemoveItem ? {
+                    justifyContent: "space-between"
+                  } :
+                    !isDesktop ? {
+                      justifyContent: "center"
+                    } : {}}>
+                  <h4>
+                    {title}
+                  </h4>
+                  <h4>
+                    {
+                      hideRemoveItem &&
+                      <span>
+                        {!!price ? price[currency] : 'Not set'}
+                        &nbsp;
+                        {currency}
+                      </span>
+                    }
+                  </h4>
                   <RemoveItem
                     onClick={() => deleteItemModal(item)}
                     show={isDesktop}
                   />
                 </div>
-                <div className={styles.description}>
-                  <div className={styles.imageSizeContainer}>
-                    <div
-                      className="flex flex-col space-y-5 md:w-5/12 w-full justify-center md:justify-start"
-                      style={{
-                        gap: '10px',
-                      }}
-                    >
-                      <div className="flex w-full justify-center md:justify-start">
-                        <b>
-                          <FormattedMessage
-                            defaultMessage="Size"
-                            description="Cart item size"
-                          />:
+                <div className={`${styles.description}`}
+                  style={
+                    !isDesktop ? {
+                      paddingTop: "50px",
+                      alignContent: "center"
+                    } : {}
+                  }
+                >
+                  <div className={`${styles.imageSizeContainer}  `} style={
+                    !isDesktop ? {
+                      flexDirection: "column",
+                    } : {}
+                  }>
+                    {
+                      !hideRemoveItem &&
+                      <div
+                        className={`flex flex-col space-y-5 ${isDesktop ? "md:w-5/12 md:justify-start" : ""} w-full justify-center `}
+                        style={{
+                          gap: '10px',
+                        }}
+                      >
+                        <div className={`flex w-full justify-center ${isDesktop ? "md:justify-start" : ""}`}>
+                          <b>
+                            <FormattedMessage
+                              defaultMessage="Size"
+                              description="Cart item size"
+                            />:
                           </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {size.type} {size.text}</span>
-                      </div>
-                      <div className="flex w-full justify-center md:justify-start">
-                        <b><FormattedMessage
-                          defaultMessage="Foreground"
-                          description="Cart item foreground"
-                        />:
+                        </div>
+                        <div className={`flex w-full justify-center ${isDesktop ? "md:justify-start" : ""}`}>
+                          <b><FormattedMessage
+                            defaultMessage="Foreground"
+                            description="Cart item foreground"
+                          />:
+                            {/** @ts-ignore */}
+                          </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.selected !== "color" ? project.style.selected !== "none" ? project.style.options[project.style.selected].styleName : "Original" : project.style.options[project.style.selected].value}</span>
+                        </div>
+                        <div className="flex w-full justify-center md:justify-start">
+                          <b><FormattedMessage
+                            defaultMessage="ID:"
+                            description="Cart item ID"
+                          /></b>
+                          &nbsp;
                           {/** @ts-ignore */}
-                        </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.selected !== "color" ? project.style.selected !== "none" ? project.style.options[project.style.selected].styleName : "Original" : project.style.options[project.style.selected].value}</span>
-                      </div>
-                      <div className="flex w-full justify-center md:justify-start">
-                        <b><FormattedMessage
-                          defaultMessage="ID:"
-                          description="Cart item ID"
-                        /></b>
-                        &nbsp;
-                        {/** @ts-ignore */}
-                        <span className='text-ellipsis overflow-hidden'>
-                          {projectID.split('-')[projectID.split('-').length - 1]}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col  md:w-4/12 w-full items-center">
+                          <span className='text-ellipsis overflow-hidden'>
+                            {projectID.split('-')[projectID.split('-').length - 1]}
+                          </span>
+                        </div>
+                      </div>}
+                    <div className={`flex flex-col ${isDesktop ? "md:w-4/12" : ""}   w-full items-center`}>
                       <Button
                         type="secondary"
                         style={{ width: '400px', maxWidth: '100%' }}
-                        onClick={() => router.push('edit/projectID=' + projectID)}
+                        onClick={() => router.push('/edit/projectID=' + projectID)}
                       >
-                        <ArtEditIcon /> &nbsp; 
+                        <ArtEditIcon /> &nbsp;
                         <FormattedMessage
                           defaultMessage="Edit"
                           description="Cart item edit button"
@@ -433,27 +481,29 @@ const ItemHolder: FC<
                         style={{ width: '400px', maxWidth: '100%' }}
                         onClick={() => duplicateProject(projectID)}
                       >
-                        <ArtDuplicate /> &nbsp; 
+                        <ArtDuplicate /> &nbsp;
                         <FormattedMessage
                           defaultMessage="Duplicate"
                           description="Cart item duplicate button"
                         />
                       </Button>
                     </div>
-                    <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
-                      <span>
-                        {!!price ? price[currency] : 'Not set'}
-                        &nbsp;
-                        {currency}
-                      </span>
-                    </div>
+                    {
+                      !hideRemoveItem &&
+                      <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
+                        <span>
+                          {!!price ? price[currency] : 'Not set'}
+                          &nbsp;
+                          {currency}
+                        </span>
+                      </div>}
                   </div>
                 </div>
               </>
             }
           </div>
         }
-      </Div>
+      </Div >
     )
   }
 

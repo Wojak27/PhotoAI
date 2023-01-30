@@ -96,7 +96,7 @@ const Header: React.FC<{}> = () => {
         background: "white",
         padding: 20,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "80%" : "-20%",
+        top: isHorizontal ? "80%" : "-25%",
         left: isHorizontal ? "50%" : "auto",
         transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",

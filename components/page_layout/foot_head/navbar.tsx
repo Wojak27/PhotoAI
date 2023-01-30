@@ -10,6 +10,7 @@ import { ROUTER_PATH } from '@constants/routes'
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
+import styles from '@styles/Cart.module.scss'
 import {
   ArtBagIcon,
   ArtMagicIcon,
@@ -19,17 +20,27 @@ import { useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
-import { Currencies, Localizations, LocalizationType } from '@backend_types'
+import { CartItemContainerType, Currencies, Localizations, LocalizationType, PriceType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { FormattedMessage } from 'react-intl'
 import Link from 'next/link'
+import { onSetCartDrawerState } from '@redux/reducers/cart.slice'
+import { RootReducerType } from '@redux/reducers/RootReducer'
+import { DB_CartItemsObjectType } from '@db_types'
+import { ItemHolder } from 'pages/checkout'
+import { BsEmojiHeartEyes } from 'react-icons/bs'
+import { GrClose } from 'react-icons/gr'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const cartCount = useAppSelector(state => state.cart.count)
+  const cartDrawerOpen = useAppSelector(state => state.cart.isCartDrawerOpen)
+  const cartItems: DB_CartItemsObjectType | undefined = useAppSelector(state => state.cart.items)
+  const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
   const router = useRouter()
   const [visible, setVisible] = useState(false)
+  const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
 
   const showDrawer = () => {
     setVisible(true)
@@ -150,7 +161,7 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      <header className={`${style.navbarContainer} sticky z-30 px-2 bg-white border-b border-opacity-50 border-brand-500 -top-0 w-content:px-4`}>
+      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 -top-0 w-content:px-4`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
           <div
@@ -180,9 +191,6 @@ export default function Navbar() {
                     src="/Artsifai_logo.svg"
                     width={70}
                     height={50}
-                    style={{
-                      backgroundColor: 'white',
-                    }}
                   />
                   <span
                     style={{
@@ -215,7 +223,7 @@ export default function Navbar() {
                 })}
               </span>
             )
-              : 
+              :
               <Link href="/">
                 <img
                   src="/Artsifai_logo.svg"
@@ -236,7 +244,7 @@ export default function Navbar() {
               ?
               <Cart
                 itemCount={cartCount ? cartCount : 0}
-                onClick={() => router.push(ROUTER_PATH.CART)}
+                onClick={() => onSetCartDrawerState(true)}
               />
               : ""
             }
@@ -276,6 +284,91 @@ export default function Navbar() {
           )
         })}
       </Drawer>
+
+      <Drawer
+        placement="right"
+        onClose={() => onSetCartDrawerState(false)}
+        closeIcon={<GrClose size={25} color={"lightgrey"} />}
+        open={cartDrawerOpen}
+        closable={true}
+        style={{ maxWidth: "500px", minWidth: "300px", backgroundColor: "white" }}
+        footer={
+          <div className=' cursor-pointer w-full bg-green-600 hover:bg-green-700 transition-all text-center text-white align-middle flex flex-row justify-center py-4 text-lg rounded-md' onClick={() => {
+            router.push(ROUTER_PATH.CHECKOUT)
+          }} >
+            <FormattedMessage
+              defaultMessage="Go to Checkout"
+              description="Button for order placement with Klarna"
+            />
+            &nbsp;
+            <BsEmojiHeartEyes size={25} />
+          </div>
+        }
+        title={
+          <span className='flex flex-row-reverse justify-between'>
+
+            <span className="text-xl">
+              <span>
+                <FormattedMessage
+                  defaultMessage={"Total:"
+                  }
+                  description="Total text"
+                />
+              </span>
+              &nbsp;
+              <span className="font-semibold">
+                {cartTotPrice} {currency}
+              </span>
+            </span>
+          </span>
+        }
+      >
+        {
+          (cartCount && cartCount > 0 && Object.values(cartItems).length > 0) ?
+            (<Div className={`${styles.container} mt-0 justify-start bg-white`} style={{ backgroundColor: "white !important", padding:"0", margin:"0" }} show={cartCount !== 0 && cartCount > 0}>
+
+              <Div className={`${styles.cartContainer} py-0 px-0 m-0`}>
+                {!!cartItems && Object.values(cartItems).length &&
+                  (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
+                    return (
+                      <ItemHolder
+                        {...item}
+                        key={item.product_id}
+                        index={item.product_id}
+                        hideRemoveItem={true}
+                        deleteItemModal={() => { }}
+                        item={item}
+                      />
+                    )
+                  })}
+              </Div>
+            </Div>) : ""}
+        {
+          (!cartCount || cartCount <= 0 || Object.values(cartItems).length === 0) &&
+          <Div className={styles.container}>
+            <div className={styles.cartContainer} style={{ height: '50vh' }}>
+              <h4>
+                <FormattedMessage
+                  defaultMessage="Your cart is empty"
+                  description="Cart is empty text"
+                />
+              </h4>
+              <span>
+                <Link href={ROUTER_PATH.HOME} onClick={() => onSetCartDrawerState(false)}>
+                  <a>
+                    &nbsp;
+                    <span><FormattedMessage
+                      defaultMessage="Explore inspirations"
+                      description="Link to gallery from the cart page"
+                    /></span>
+                  </a>
+                </Link>
+              </span>
+            </div>
+          </Div>
+        }
+      </Drawer>
+
       <Modal open={langCurrDialog.show}
         footer={
           <span className='flex justify-end'>

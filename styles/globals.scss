@@ -655,7 +655,7 @@ input {
     opacity: 1;
   }
   17%{
-    opacity: 0;
+    opacity: 1;
   }
   33% {
     opacity: 0;
@@ -667,9 +667,9 @@ input {
     opacity: 0;
   }
   83%{
-    opacity: 1;
+    opacity: 0;
   }
-  99%{
+  100%{
     opacity: 1;
 
   }
@@ -682,18 +682,18 @@ input {
     opacity: 0;
   }
   33% {
-    opacity: 0;
+    opacity: 1;
   }
   50%{
     opacity: 1;
   }
   66% {
-    opacity: 1;
+    opacity: 0;
   }
   83%{
     opacity: 0;
   }
-  99%{
+  100%{
     opacity: 0;
 
   }
@@ -703,28 +703,27 @@ input {
     opacity: 0;
   }
   17%{
-    opacity: 1;
+    opacity: 0;
   }
   33% {
-    opacity: 1;
+    opacity: 0;
   }
   50%{
     opacity: 0;
   }
   66% {
-    opacity: 0;
+    opacity: 1;
   }
   83%{
-    opacity: 0;
+    opacity: 1;
   }
-  99%{
+  100%{
     opacity: 0;
 
   }
 }
 
 .paralax-child {
-  animation-fill-mode: backwards;
   animation-iteration-count: infinite;
   animation-direction: alternate;
   position:absolute;
@@ -732,17 +731,18 @@ input {
   left:0;
 }
 
-.paralax-child:nth-child(3) {
+
+.paralax-child:nth-child(1) {
   animation: FadeIn1 9s linear;
   animation-iteration-count: infinite;
 }
 
-.paralax-child:nth-child(1) {
+.paralax-child:nth-child(2) {
   animation: FadeIn2 9s linear;
   animation-iteration-count: infinite;
 }
 
-.paralax-child:nth-child(2) {
+.paralax-child:nth-child(3) {
   animation: FadeIn3 9s linear;
   animation-iteration-count: infinite;
 }
