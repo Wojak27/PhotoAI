@@ -32,11 +32,10 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, 'styles')],
   },
+  trailingSlash: true,
   i18n: {
     locales: ['en', 'sv'],
     defaultLocale: 'sv',
-    localeDetection: false,
-    trailingSlash: true,
     domains: [
       
       {
