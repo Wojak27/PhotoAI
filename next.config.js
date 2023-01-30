@@ -37,11 +37,11 @@ const nextConfig = {
     defaultLocale: 'en',
     domains: [
       {
-        domain: 'artsifai.com',
+        domain: 'www.artsifai.com',
         defaultLocale: 'en',
       },
       {
-        domain: 'artsifai.se',
+        domain: 'www.artsifai.se',
         defaultLocale: 'sv',
       }
     ],
