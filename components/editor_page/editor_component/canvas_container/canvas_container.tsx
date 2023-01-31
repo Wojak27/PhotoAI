@@ -62,10 +62,10 @@ const CanvasContainer: React.FC<ImageProps> = ({
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
-        margin: `${
-          !noMargin(borderSize) &&
+        margin: `${!noMargin(borderSize) &&
           Math.round(canvasUnit * canvasMargin) || "0"
           }px`,
+        backgroundColor: CURRENT_CANVAS_SETTINGS?.texts?.options?.background?.color || "white"
       }}
     >
       {canvasLoading && !isPrint ? (
@@ -111,8 +111,8 @@ const CanvasContainer: React.FC<ImageProps> = ({
           </div>
         </div>
       )
-    :""
-    }
+        : ""
+      }
       {(!CURRENT_CANVAS_SETTINGS ||
         (!CURRENT_CANVAS_SETTINGS?.inspirationID &&
           editorMode === EDITOR_MODES.INSPIRATION_CREATOR)) &&
