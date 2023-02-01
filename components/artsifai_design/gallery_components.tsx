@@ -69,7 +69,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
               }} >
                 {
-                  // !hasImageLoaded &&
+                  !hasImageLoaded &&
                   <span className='absolute w-fit h-fit top-0 left-0'>
                     <Skeleton width={300/(4/3) +"px"} height={300 + "px"} />
                   </span>
