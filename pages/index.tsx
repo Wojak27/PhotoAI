@@ -173,7 +173,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           {firstRow.map((item: any, index: number) => (
             <div style={{ margin: "0 10px" }} key={index}>
               <ARTSIFAI_GalleryItemComponent
-                maxSize={400}
+                maxSize={300}
                 item={item}
                 key={index}
                 inEditorCallback={editFinalInspiration}
