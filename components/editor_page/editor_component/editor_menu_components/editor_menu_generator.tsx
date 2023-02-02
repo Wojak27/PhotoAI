@@ -169,7 +169,7 @@ export const MaxWidth1500px: FC<{
       <div
         className={`${styles.maxWidth1500px} ${styles.classNameContainer}`}
         {...props}
-        style={{ ...styleContainer, width: '1500px', maxWidth: "100% !important" }}
+        style={{width: '1500px', ...styleContainer, maxWidth: "100% !important" }}
       >
         {children}
       </div>
