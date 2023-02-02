@@ -81,6 +81,7 @@ export const API_UpdateStyleObject_In_Firebase = async (req: Request, res: Respo
     })
 }
 
+
 export const API_DeleteStyle_From_Firebase = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const styleID: string = req.params.id
     await DatabaseHandler.deleteDocumentFromCollection(
