@@ -14,6 +14,7 @@ import AllInspirationsTable, { InspirationTableItemType } from 'components/admin
 import { Select } from 'antd'
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import useMediaQuery from '@hooks/mediaquery'
 const { Option } = Select;
 
 function AllInspirationsPage() {
@@ -125,6 +126,8 @@ export const InspirationGallery: React.FC<{
     getInspirations()
   }, [])
 
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+
   return (
     <div
       style={{
@@ -141,7 +144,7 @@ export const InspirationGallery: React.FC<{
           <ARTSIFAI_GalleryItemComponent
             item={item}
             key={index}
-            maxSize={maxSize}
+            maxSize={!!isDesktop ? 300 : 250}
             inEditorText={inEditorText}
             inEditorCallback={inEditorCallback}
           />

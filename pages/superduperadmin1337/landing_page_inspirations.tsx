@@ -114,7 +114,7 @@ function LandingPageInspirations() {
     let funcPublic = setFirstColPublic
     return [func, funcData, funcPublic, dataState]
   }
-
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const addInspirationToColumnHelper = (item: any, currentCol: any) => {
     onHideDrawer()
     const [func, funcData] = getColumnUpdateFunctions(currentCol)
@@ -144,7 +144,7 @@ function LandingPageInspirations() {
               data: item.data,
             }}
             key={p.length}
-            maxSize={maxImageSize}
+            maxSize={!!isDesktop ? 300 : 250}
             inEditorText={'Delete from list'}
             inEditorCallback={() =>
               deleteFromList(
@@ -239,7 +239,7 @@ function LandingPageInspirations() {
                     data: item,
                   }}
                   key={p.length}
-                  maxSize={maxImageSize}
+                  maxSize={!!isDesktop ? 300 : 250}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
                     deleteFromList('firstCol', key)
@@ -278,7 +278,7 @@ function LandingPageInspirations() {
                     data: item,
                   }}
                   key={p.length}
-                  maxSize={maxImageSize}
+                  maxSize={!!isDesktop ? 300 : 250}
                   inEditorText={'Delete from list'}
                   inEditorCallback={() =>
                     deleteFromList('firstCol', key)

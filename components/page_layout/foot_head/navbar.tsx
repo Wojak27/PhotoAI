@@ -3,6 +3,7 @@ import { US, SE, EU, DE, PL, GB } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
 import { Drawer, Form, Modal, Select } from 'antd'
 import { CloseButton } from 'react-bootstrap'
+import { HiOutlineSparkles } from 'react-icons/hi'
 
 import { MenuItem } from '@/types/componentTypes'
 import useMediaQuery from '@hooks/mediaquery'
@@ -134,7 +135,7 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className='z-40 px-4 text-white bg-black w-content:h-10 relative flex justify-center py-1'>
+      <aside className='z-40 px-4 text-white bg-black w-content h-[5%] relative flex justify-center py-1'>
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
           <span className='flex flex-1 justify-start'></span>
           <span className='scroller'>
@@ -291,7 +292,8 @@ export default function Navbar() {
         closeIcon={<GrClose size={25} color={"lightgrey"} />}
         open={cartDrawerOpen}
         closable={true}
-        style={{ maxWidth: "500px", minWidth: "300px", backgroundColor: "white" }}
+        style={{ maxWidth: "500px", minWidth: "300px", backgroundColor: "white", padding: "0px" }}
+        bodyStyle={{ padding: "0px" }}
         footer={
           !!cartTotPrice && !!cartCount && cartCount > 0 ?
             <div className=' cursor-pointer w-full bg-green-600 hover:bg-green-700 transition-all text-center text-white align-middle flex flex-row justify-center py-2 text-lg rounded-md' onClick={() => {
@@ -320,7 +322,7 @@ export default function Navbar() {
 
               &nbsp;
               <span className="font-semibold">
-                {!!cartTotPrice ? typeof(cartTotPrice) === "number" ? cartTotPrice : typeof(cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
+                {!!cartTotPrice ? typeof (cartTotPrice) === "number" ? cartTotPrice : typeof (cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
                 &nbsp;
                 {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>
@@ -332,7 +334,24 @@ export default function Navbar() {
           (cartCount && cartCount > 0 && Object.keys(cartItems).length > 0) ?
             (<Div className={`${styles.container} mt-0 justify-start bg-white`} style={{ backgroundColor: "white !important", padding: "0", margin: "0" }} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
 
-              <Div className={`${styles.cartContainer} py-0 px-0 m-0`}>
+              <div className='w-full bg-green-900 text-white px-4 py-1 flex justify-center gap-0 items-center shadow-sm sticky top-0 z-10'>
+                <HiOutlineSparkles size={30} />
+                <span className="text-md text-center w-full text">
+                  <FormattedMessage
+                    defaultMessage="Our posters are printed on premium quality papper"
+                    description="Cart title"
+                  />
+                  &nbsp;
+                  <b>
+                    <FormattedMessage
+                      defaultMessage={'(200 g/m2)'}
+                      description="quality paper"
+                    />
+                  </b>
+
+                </span>
+              </div>
+              <Div className={`${styles.cartContainer} px-4 my-0`}>
                 {!!cartItems && Object.keys(cartItems).length && Object.keys(cartItems).length > 0 ?
                   (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
                     return (
@@ -351,7 +370,7 @@ export default function Navbar() {
         {
           (!cartCount || cartCount <= 0 || Object.values(cartItems).length === 0) &&
           <Div className={styles.container}>
-            <div className={styles.cartContainer} style={{ height: '50vh' }}>
+          <div className={`${styles.cartContainer} p-0`} style={{ height: '50vh' }}>
               <h4>
                 <FormattedMessage
                   defaultMessage="Your cart is empty"

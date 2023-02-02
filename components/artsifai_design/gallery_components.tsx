@@ -19,7 +19,7 @@ import { FormattedMessage } from 'react-intl'
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
-  maxSize?: number
+  maxSize: number
   inEditorText?: string
   inEditorCallback?: Function
   buttonType?: ButtonType
@@ -50,8 +50,8 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
               data-testid={dataTestid}
               style={{
-                height:300 +"px",
-                width:300/(4/3) +"px",
+                height: Math.min(maxSize, 300) + "px",
+                width: Math.min(300 / (4 / 3), maxSize / (4 / 3)) + "px",
               }}
               onClick={() => {
                 event("inspiration_clicked", {
@@ -71,7 +71,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 {
                   !hasImageLoaded &&
                   <span className='absolute w-fit h-fit top-0 left-0'>
-                    <Skeleton width={300/(4/3) +"px"} height={300 + "px"} />
+                    <Skeleton width={Math.min(300 / (4 / 3), maxSize / (4 / 3))+ "px"} height={Math.min(maxSize, 300) + "px"} />
                   </span>
                 }
 
@@ -83,7 +83,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                     width: '100%',
                     height: '100%',
                     position: 'absolute',
-                    maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                    maxHeight: `min(${maxSize + 'px' || '300px'},400px)`,
                     maxWidth: `auto`,
                   }}
                   placeholder={'https://via.placeholder.com/350x150'}

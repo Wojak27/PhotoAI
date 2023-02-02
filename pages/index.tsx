@@ -173,7 +173,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           {firstRow.map((item: any, index: number) => (
             <div style={{ margin: "0 10px" }} key={index}>
               <ARTSIFAI_GalleryItemComponent
-                maxSize={300}
+                maxSize={!!isDesktop ? 300 : 250}
                 item={item}
                 key={index}
                 inEditorCallback={editFinalInspiration}
@@ -253,6 +253,11 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
       ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID
     )
   }
+
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+  useEffect(() => {
+    console.log("isDesktop", isDesktop)
+  }, [isDesktop])
   return <>
     {
       firstRow.length > 0 ?
@@ -268,7 +273,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
         {firstRow.map((item: any, index: number) => (
           <div style={{ margin: "0 10px" }} key={index}>
             <ARTSIFAI_GalleryItemComponent
-              maxSize={400}
+              maxSize={!!isDesktop ? 300 : 250}
               item={item}
               key={index}
               inEditorCallback={editFinalInspiration}
