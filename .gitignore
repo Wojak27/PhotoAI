@@ -30,6 +30,9 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# Computational backend
+_computational_backend/serving_models/*
+
 # vercel
 .vercel
 
