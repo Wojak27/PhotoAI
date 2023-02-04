@@ -6,7 +6,7 @@ test_output/*
 *.png
 modelapi/__pycache__/
 models/*
-serving_models/*
+./serving_models/*
 __pycache__/
 *.log
 firebase_backend/*.log
