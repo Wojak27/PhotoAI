@@ -1,4 +1,7 @@
-FROM nvcr.io/nvidia/tritonserver:22.11-py3
+FROM nvcr.io/nvidia/tritonserver:23.01-py3
+# IF want to use version 1 of cloud run, use 20.04 because of the Ubuntu 18.04 and onnxruntime not supporting older versions of Ubuntu (cloud run 1 runs on Ubuntu 18.04 or older)
+# FROM nvcr.io/nvidia/tritonserver:20.04-py3
+# https://github.com/triton-inference-server/server/issues/4504
 WORKDIR /app
 RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-keyring_1.0-1_all.deb
 RUN dpkg -i cuda-keyring_1.0-1_all.deb
@@ -22,5 +25,4 @@ EXPOSE 5000
 COPY cloudrun.fix.sh cloudrun.fix.sh
 RUN pip install -r requirements.txt
 # This is a dummy entrypoint.
-CMD ./cloudrun.fix.sh
-ENTRYPOINT ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--timeout", "120000"]
+ENTRYPOINT ["./cloudrun.fix.sh"]

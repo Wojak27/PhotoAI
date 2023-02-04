@@ -39,7 +39,7 @@ except:
     URL = False
 
 print("Is debug: ", is_debug)
-PROCESSED_THUMBNAIL_SIZE = 400
+PROCESSED_THUMBNAIL_SIZE = 500
 STYLE_THUMB_SIZE = int(os.environ['MINI_THUMBNAIL_SIZE'])
 
 logging.info("#################################### Is debug #################################### {}".format(is_debug))
@@ -107,8 +107,11 @@ styleList = [
     "circles_2",
     "style8_noborder",
     "dots",
-    "mosaic_glass"
+    "mosaic_glass",
     ]
+
+onnx_styleList = [
+]
 MAX_IMAGE_SIZE = 1536 #px
 
 @app.route('/', methods=['GET'])
@@ -153,6 +156,8 @@ def segmentateImage(image, params):
 
 def styleImage(image, params):
     if(params.get("style") in styleList):
+        if(params.get("style") in onnx_styleList):
+            return fst.run_inference(image, url=url, model_name = params.get("style"), max_size=MAX_IMAGE_SIZE, onnx=True)
         return fst.run_inference(image, url=url, model_name = params.get("style"), max_size=MAX_IMAGE_SIZE)
     else:
         return None

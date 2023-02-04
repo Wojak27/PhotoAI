@@ -49,11 +49,14 @@ def resize_img(img, mx):
 
 
 
-def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_version='', max_size=2300, padding=50):
+def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_version='', max_size=2300, padding=50, onnx=False):
     img = resize_img(image, max_size)
     # Make padding around image
     img = cv2.copyMakeBorder(img,padding,padding,padding,padding,cv2.BORDER_REFLECT)
     image = np.array([img]).astype("float32")
+    if(onnx):
+        # reshape to (1, 3, 2300, 2300)
+        image = np.transpose(image, (0, 3, 1, 2))
     triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE, keepalive_options=tritonclient.grpc.KeepAliveOptions(keepalive_timeout_ms=60000, keepalive_time_ms=60000)) 
     # Send request to the Triton API
     input1 = tritonclient.grpc.InferInput(input_name, image.shape, 'FP32')
@@ -62,6 +65,9 @@ def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_ve
     response = triton_client.infer(model_name,model_version=model_version, inputs=[input1], outputs=[output])
     logging.info("Style inference done")
     resdata = response.as_numpy('output')
+    if(onnx):
+        # reshape to (1, 2300, 2300, 3)
+        resdata = np.transpose(resdata, (0, 2, 3, 1))
     resdata = resdata[0]
     resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
     # Crop image to the original size
