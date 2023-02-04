@@ -9,7 +9,7 @@ import { API_Cart_GetCartItems } from '@redux/api_endpoints/cart.api.endpoint'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { API_Editor_GetUserProjectFromID } from '@redux/api_endpoints/editor.api.endpoint'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { setRedux_CartState } from '@redux/reducers/cart.slice'
+import { onSetCartDrawerState, setRedux_CartState } from '@redux/reducers/cart.slice'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { ToastContainer } from 'react-toastify'
 
@@ -21,6 +21,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
 
   useEffect(() => {
     // dispatch is loading true
+    onSetCartDrawerState(false)
     if(router.pathname.includes('print')) return
     if(router.pathname.includes('edit')) return
     console.log('router.asPath', router.pathname)
@@ -43,7 +44,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           items: {},
           count: null,
           totPrice: null,
-          last_modified: 0
+          last_modified: 0,
         })
       }
 

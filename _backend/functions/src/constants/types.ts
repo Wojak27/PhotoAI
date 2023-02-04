@@ -51,9 +51,11 @@ export const Currencies: CurrencyType[] = [
 export type PriceType = {
   [key: CurrencyType | string]: number
 }
-export type LocalizationType = 'sv' | 'en' | 'de' | 'pl'
+export type LocalizationType = 'sv' | 'en' 
+// | 'de' | 'pl'
 export const Localizations: LocalizationType[] = [
-  'sv', 'en', 'de', 'pl'
+  'sv', 'en'
+  // , 'de', 'pl'
 ]
 
 export type LocalizationReducerType = {
@@ -87,7 +89,7 @@ export type LocalizationReducerType = {
 
 export type BackgroundRemovalStyleType = DB_StyleObjectType & {
   active: boolean
-  value?: string | "NO_SEGMENTATION" 
+  value?: string | "NO_SEGMENTATION"
 }
 
 export type CartItemsObjectType = {
@@ -100,7 +102,8 @@ export type CartReduxStateType = {
   // KlarnaOrderID: string | null
   count: number | null
   totPrice: PriceType | null
-  last_modified: number,
+  isCartDrawerOpen?: boolean
+  last_modified: number
 }
 
 export type RESPONSE_TYPE_PROJECT_ADDED = {

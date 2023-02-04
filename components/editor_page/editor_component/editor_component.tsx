@@ -77,18 +77,18 @@ const EditorComponent: React.FC<EditorProps> = ({
   useOutsideAlerter(canvasButtonsRef, () => {
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
-  const [searchImages, setSeachImages] = useState<{bgUrl:string}[]>([])
+  const [searchImages, setSeachImages] = useState<{ bgUrl: string }[]>([])
 
-  const fetchBackgrounds = async() =>{
+  const fetchBackgrounds = async () => {
     const bg = await getEditorBackgrounds()
-    if(bg.length !== 0){
+    if (bg.length !== 0) {
       setSeachImages(bg)
     }
   }
 
   useEffect(() => {
     if (isDrawerOpen) {
-      if(searchImages.length === 0){
+      if (searchImages.length === 0) {
         fetchBackgrounds()
       }
       onShowDrawer()
@@ -133,7 +133,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             gap: '10px',
           }}
         >
-          {searchImages.map((e: {bgUrl:string}) => {
+          {searchImages.map((e: { bgUrl: string }) => {
             return (
               <div
                 className={styles.backgroundGalleryContainer}
@@ -250,7 +250,8 @@ const EditorComponent: React.FC<EditorProps> = ({
             }`}
           style={{
             height: canvasHeight,
-            width: canvasWidth
+            width: canvasWidth,
+            backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
           }}
 
         >
@@ -273,7 +274,8 @@ const EditorComponent: React.FC<EditorProps> = ({
                 style={{
                   ...canvasStyle,
                   position: 'relative',
-                  backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color ||"white"
+                  // TODO: Fix this so that background shows up in the print
+                  backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
                 }}
               >
                 <span className={styles.canvasSizeText}>

@@ -19,7 +19,7 @@ import { FormattedMessage } from 'react-intl'
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
-  maxSize?: number
+  maxSize: number
   inEditorText?: string
   inEditorCallback?: Function
   buttonType?: ButtonType
@@ -49,33 +49,41 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               className={`${style.imageContainer} h-full ${showHoverImage && !router.asPath.includes("superduperadmin1337") ? "" : style.hoverActive}`}
               data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
               data-testid={dataTestid}
+              style={{
+                height: Math.min(maxSize, 300) + "px",
+                width: Math.min(300 / (4 / 3), maxSize / (4 / 3)) + "px",
+              }}
               onClick={() => {
                 event("inspiration_clicked", {
                   category: "Engagement",
                   label: "Clicked on inspiration: " + item.data?.inspirationName + "with id: " + item.data.inspirationID,
                   inspirationName: item.data?.inspirationName,
-                  inspirationID: item.data?.inspirationID
+                  inspirationID: item.data?.inspirationID,
                 });
                 inEditorCallback && inEditorCallback(item)
               }
               }
             >
 
-              {
-                !hasImageLoaded &&
-                <Skeleton width={170} height={Math.min(200, maxSize || 200) + "px"} />
-              }
-              <div className={`relative flex flex-row justify-center items-center opacity-100 ${showHoverImage && !!item.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
+              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
               }} >
+                {
+                  !hasImageLoaded &&
+                  <span className='absolute w-fit h-fit top-0 left-0'>
+                    <Skeleton width={Math.min(300 / (4 / 3), maxSize / (4 / 3))+ "px"} height={Math.min(maxSize, 300) + "px"} />
+                  </span>
+                }
 
                 <img
                   src={item.src}
                   onLoad={() => setHasImageLoaded(true)}
                   style={{
                     objectFit: 'contain',
-                    width: 'auto',
-                    maxHeight: `min(${maxSize + 'px' || '0px'},400px)`,
+                    width: '100%',
+                    height: '100%',
+                    position: 'absolute',
+                    maxHeight: `min(${maxSize + 'px' || '300px'},400px)`,
                     maxWidth: `auto`,
                   }}
                   placeholder={'https://via.placeholder.com/350x150'}
@@ -244,34 +252,34 @@ export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onCl
 
 
     return (
-      <div className='relative w-full hoverContainer h-44 md:h-[700px]   transition-all'>
+      <div className='relative w-full hoverContainer h-96 md:h-[700px]   transition-all'>
         <div onClick={onClick} style={{ ...style, }} className={`${className} hoverImages`}>
-          <Image src={src} className="hoverImage" layout='fill' height={300} objectFit='cover' objectPosition="center top"/>
-          <Image src={hoverSrc} className="hoverImage hoverSrcImage" layout='fill' objectFit='cover' height={300}  objectPosition="center top"/>
+          <Image src={src} className="hoverImage" layout='fill' height={300} objectFit='cover' objectPosition="center top" />
+          <Image src={hoverSrc} className="hoverImage hoverSrcImage" layout='fill' objectFit='cover' height={300} objectPosition="center top" />
         </div>
 
         {
-          !isPublic ? 
-          <div className="absolute">
-          <Button onClick={handleButtonTopClick}>
-            Upload a Top image
-          </Button>
-          <input type="file"
-            ref={fileInputTopRef}
-            onChange={handleChangeTop}
-            style={{ display: 'none' }}
-            accept="image/png, image/jpeg"
-          />
-          <Button onClick={handleButtonBottomClick}>
-            Upload a Bottom image
-          </Button>
-          <input type="file"
-            ref={fileInputBottomRef}
-            onChange={handleChangeBottom}
-            style={{ display: 'none' }}
-            accept="image/png, image/jpeg"
-          />
-        </div> :""}
+          !isPublic ?
+            <div className="absolute">
+              <Button onClick={handleButtonTopClick}>
+                Upload a Top image
+              </Button>
+              <input type="file"
+                ref={fileInputTopRef}
+                onChange={handleChangeTop}
+                style={{ display: 'none' }}
+                accept="image/png, image/jpeg"
+              />
+              <Button onClick={handleButtonBottomClick}>
+                Upload a Bottom image
+              </Button>
+              <input type="file"
+                ref={fileInputBottomRef}
+                onChange={handleChangeBottom}
+                style={{ display: 'none' }}
+                accept="image/png, image/jpeg"
+              />
+            </div> : ""}
       </div>
     )
   }

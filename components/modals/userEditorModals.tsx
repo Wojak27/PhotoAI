@@ -63,6 +63,7 @@ export const AddToCartModal: FC<{
     <Modal
       open={showAddToCartModal}
       closable={false}
+      maskClosable={false}
       centered
       onCancel={() => {
         dispatch({
@@ -139,7 +140,7 @@ export const AddToCartModal: FC<{
               {
                 !!activeProjectSettings &&
                 <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)" }}>
-                  <CanvasRenderComponent maxCanvasSize={400} editorPrintSettings={activeProjectSettings} />
+                  <CanvasRenderComponent maxCanvasSize={300} editorPrintSettings={activeProjectSettings} />
                 </div>
               }
               {!activeProjectSettings && (

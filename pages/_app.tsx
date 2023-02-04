@@ -34,38 +34,31 @@ import { LocalizationType } from '@backend_types'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { IntlProvider } from 'react-intl'
 import { ToastContainer } from 'react-toastify'
+import { AppProps } from 'next/dist/shared/lib/router/router'
 
 // https://next-auth.js.org/getting-started/client
 type RouterAuth = Router & { auth: boolean }
 type ComponentType = NextComponentType<NextPageContext, any, {}> & {
   auth: boolean
 }
-type AppPropsType<
-  R extends NextRouter = NextRouter,
-  P = {}
-> = AppInitialProps & {
-  Component: ComponentType
-  router: R
-  __N_SSG?: boolean
-  __N_SSP?: boolean
-  __N_RSC?: boolean
-}
-type AppPropsAuth<P = {}> = AppPropsType<RouterAuth, P>
 
-function MyApp({ Component, pageProps }: AppPropsAuth) {
+type AppPropsAuth = AppInitialProps & AppProps & {
+  Component: ComponentType
+}
+
+function MyApp({ Component, pageProps}: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
     (window as any).KlarnaOnsiteService.push({ eventName: 'refresh-placements' });
   }
   const router = useRouter()
-  const localization = store.getState().localization
   const loadLocaleData = (locale: LocalizationType): any => {
     switch (locale) {
-      case 'de':
-        return de
+      // case 'de':
+      //   return de
+      // case 'pl':
+      //   return pl
       case 'sv':
         return sv
-      case 'pl':
-        return pl
       default:
         return en
     }
@@ -74,14 +67,15 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     if (router.locale) {
       ReduxSlice_Localization.setLanguage(router.locale as any)
     }
-  }, [])
+    console.log("pageProps.locale", router.locale)
+  }, [router.locale])
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <IntlProvider locale={localization.localization} defaultLocale="en" messages={loadLocaleData(localization.localization)}>
+        <IntlProvider locale={router.locale!} messages={loadLocaleData(router.locale! as LocalizationType)}>
           <GDPRProvider>
-            
+
             <AuthProvider>
               <ModalProvider>
                 <DrawerProvider>

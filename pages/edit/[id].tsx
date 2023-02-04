@@ -58,8 +58,8 @@ const Editor: NextPage<EditorProps> = (props) => {
       <EditorPage {...props} />
       {
         props.scrollGalleryInspirations && props.scrollGalleryInspirations.length  > 0 &&
-        <MaxWidth1500px styleContainer={{ marginTop: "5em", marginBottom: "5em", textAlign: "center" }}>
-          <h3>
+      <MaxWidth1500px styleContainer={{ width:"1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
+          <h3 className='px-8'>
             <FormattedMessage
               defaultMessage="More from that collection"
               description="Mini gallery in editor title"

@@ -59,6 +59,7 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
       return { ...initialEditorState }
+    
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
       return {
         ...state,

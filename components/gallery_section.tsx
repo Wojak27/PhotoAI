@@ -57,6 +57,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
         )
         modalHooks.onShowModal()
     }
+    const isDesktop = useMediaQuery('(min-width: 768px)')
     return (
         <>
 
@@ -97,7 +98,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
 
                     </div>
                 }
-                galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={300} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
+                galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={isDesktop ? 300 : 200} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
         </>
     )
 }
@@ -137,7 +138,7 @@ export const PresentationGallery: React.FC<{
     subGalleryID: string
     titleComponent: ReactNode
     galleryRedux: any
-    maxSize?: number
+    maxSize: number
     hoverImages?: { src: string, hoverSrc: string }
     inEditorText?: string
     inEditorCallback?: Function
@@ -255,13 +256,13 @@ export const PresentationGallery: React.FC<{
             <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
             {titleComponent}
             <div
-                className='grid lg:grid-cols-5 gap md:grid-cols-3 grid-cols-2 my-12'
+                className='grid lg:grid-cols-4 md:gap-4 md:grid-cols-3 grid-cols-2 my-12'
             >
                 {row.map((item: GalleryItemType, index) => (
                     <ARTSIFAI_GalleryItemComponent
                         item={item}
                         key={index}
-                        maxSize={maxSize}
+                        maxSize={isDesktop ? 300 : 250}
                         inEditorText={!isPublic ? inEditorText : "Make own"}
                         inEditorCallback={inEditorCallback}
                         showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
@@ -282,7 +283,7 @@ export const PresentationGallery: React.FC<{
                             },
                         }}
                         key={row.length}
-                        maxSize={maxSize}
+                        maxSize={isDesktop ? 300 : 250}
                         inEditorText={"Add new"}
                         inEditorCallback={testDrawer}
                     />

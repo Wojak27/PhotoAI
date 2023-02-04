@@ -96,7 +96,7 @@ const Header: React.FC<{}> = () => {
         background: "white",
         padding: 20,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "80%" : "-20%",
+        top: isHorizontal ? "80%" : "-25%",
         left: isHorizontal ? "50%" : "auto",
         transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",
@@ -173,7 +173,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           {firstRow.map((item: any, index: number) => (
             <div style={{ margin: "0 10px" }} key={index}>
               <ARTSIFAI_GalleryItemComponent
-                maxSize={400}
+                maxSize={!!isDesktop ? 300 : 250}
                 item={item}
                 key={index}
                 inEditorCallback={editFinalInspiration}
@@ -253,6 +253,11 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
       ROUTER_PATH.SAVED_CREATOR + '/projectID=' + item.data.inspirationID
     )
   }
+
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+  useEffect(() => {
+    console.log("isDesktop", isDesktop)
+  }, [isDesktop])
   return <>
     {
       firstRow.length > 0 ?
@@ -268,7 +273,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
         {firstRow.map((item: any, index: number) => (
           <div style={{ margin: "0 10px" }} key={index}>
             <ARTSIFAI_GalleryItemComponent
-              maxSize={400}
+              maxSize={!!isDesktop ? 300 : 250}
               item={item}
               key={index}
               inEditorCallback={editFinalInspiration}
@@ -296,7 +301,7 @@ const MissionTexts: FC<{}> = () => {
         </div>
         <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
           <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
-            <span style={{ fontSize: "20px" }}>
+            <span style={{ fontSize: "20px", textAlign:"center" }}>
               <b>
                 <FormattedMessage
                   defaultMessage="Make your own, truly customized art"

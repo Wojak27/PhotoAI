@@ -10,6 +10,10 @@ class MyDocument extends Document {
             href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=optional"
             rel="stylesheet"
           />
+          <link rel="alternate" hrefLang="en"
+            href="https://artsifai.com" />
+          <link rel="alternate" hrefLang="sv"
+            href="https://artsifai.se" />
           <link
             href="https://fonts.googleapis.com/css2?family=Satisfy&display=optional"
             rel="stylesheet"

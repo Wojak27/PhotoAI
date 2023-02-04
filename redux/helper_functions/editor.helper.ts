@@ -22,7 +22,7 @@ import {
 import store, { useAppSelector } from '@redux/store';
 import { API_Editor_CreateProject_And_SaveImage_And_State } from '@redux/api_endpoints/editor.api.endpoint';
 import { API_Cart_AddCurrentProjectToCart } from '@redux/api_endpoints/cart.api.endpoint';
-import { ACTIONS_EDITOR } from '@redux/actions';
+import { ACTIONS_CART, ACTIONS_EDITOR } from '@redux/actions';
 import { collection, getDocs, query } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
@@ -758,3 +758,5 @@ export const onAdd_CurrentProject_ToCart = async () => {
     // Update redux state with the updated stare and cartID from server
     return setRedux_CartState(newCartState)
 }
+
+
