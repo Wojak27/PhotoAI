@@ -1,5 +1,5 @@
 numpy==1.22.2
-grpcio==1.44.0
+grpcio==1.51.1
 imageio
 moviepy
 Flask==2.0.3

@@ -32,7 +32,7 @@ axiosRetry(axios, {
 
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
-  cutoffTimes: { cutoffIN_Default: number, cutoffIN_Purchased: number, cutoffReminder:number }
+  cutoffTimes: { cutoffIN_Default: number, cutoffIN_Purchased: number, cutoffReminder: number }
 ): Promise<CRON_DELETE_PROJECT_RETURN_TYPE> => {
   const db: Firestore = admin.firestore()
   const now: number = Date.now()
@@ -42,7 +42,7 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   await db.collection(collectionEditorSettings)
     .get()
     .then((querySnapshot: QuerySnapshot) => {
-      return querySnapshot.forEach(async(doc: DocumentSnapshot) => {
+      return querySnapshot.forEach(async (doc: DocumentSnapshot) => {
         /**
          * This is an important module, since it deletes files periodically
          * We should not allow anyone to delete a project themselves, we handle that automatically
@@ -78,7 +78,7 @@ export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
           })
         }
 
-        if(editorSettings.email && editorSettings.last_modified < cutoff_REMINDER){
+        if (editorSettings.email && editorSettings.last_modified < cutoff_REMINDER) {
           console.log("SENDING REMINDER")
           await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.PROJECT_REMINDER, doc.id, {
             link: "artsifai.com/editor/e?projectID=" + doc.id,
@@ -154,40 +154,39 @@ export async function EDITOR_FUNCTION_SaveEditorProject(
     isInspiration
   )
   console.log('updateFirebaseProject: ', url + '/' + projectID)
-  return db.doc(url + '/' + projectID)
-    .get()
-    .then(async (snapshot: DocumentSnapshot) => {
-      // TODO: check if data is valid
-      // Project exists, update the values
-      if (isInspiration) {
-        const newSettings = { ...newEditorState, last_modified: Date.now() }
-        const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
-        db.doc(url + '/' + projectID)
-          .set(newSettings)
-          .then(() => {
-            return { id: projectID }
-          })
-          .catch((error: any) => {
-            return error
-          })
-        return newSettings
-      }
-      newEditorState.projectID = projectID
+  try {
+    const snapshot = await db.doc(url + '/' + projectID)
+      .get()
+    // TODO: check if data is valid
+    // Project exists, update the values
+    if (isInspiration) {
       const newSettings = { ...newEditorState, last_modified: Date.now() }
-      // Add the new relation to the relations table
-      await StorageRelationHandler.addNewDependency(
-        newEditorState.origStorageID,
-        projectID
-      )
-      console.log('Updating project', projectID)
-      await snapshot.ref.set(newSettings)
+      const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+      db.doc(url + '/' + projectID)
+        .set(newSettings)
+        .then(() => {
+          return { id: projectID }
+        })
+        .catch((error: any) => {
+          return error
+        })
       return newSettings
-    })
-    .catch(async (error: any) => {
-      // Project does not exist return error
-      console.log('Error updating project', error)
-      return 'Project does not exist' + error
-    })
+    }
+    newEditorState.projectID = projectID
+    const newSettings = { ...newEditorState, last_modified: Date.now() }
+    // Add the new relation to the relations table
+    await StorageRelationHandler.addNewDependency(
+      newEditorState.origStorageID,
+      projectID
+    )
+    console.log('Updating project', projectID)
+    await snapshot.ref.set(newSettings)
+    return newSettings
+  } catch (error: any) {
+    // Project does not exist return error
+    console.log('Error updating project', error)
+    return 'Project does not exist' + error
+  }
 }
 
 export async function GENERAL_FUNCTION_DeleteCollection(db: Firestore, collectionPath: string, batchSize: number) {
@@ -240,7 +239,7 @@ export async function GALLERY_FUNCTION_UpdateGallery(data: any, db: Firestore, p
         }
         data[key].inspirations = newInspirations
         await db.collection(url).doc(key).set(data[key])
-      }else if (data[key]?.inspirations[0]?.src) {
+      } else if (data[key]?.inspirations[0]?.src) {
         // The data is comming from the version 2 of the page
         const inspirations: any[] = data[key].inspirations
         const newInspirations: string[] = []
@@ -372,7 +371,452 @@ export const PROCESS_UserProject = async (editorState: DB_ProjectStateType, proj
   return;
 }
 
-
+/**
+ * 
+ userEditorProjectProcessing({
+    dropdown: {
+      type: 'dropdown',
+      options: {
+        small: {
+          height: 40,
+          value: 0.75,
+          width: 30,
+          text: '30/40cm',
+          price: {
+            SEK: 499
+          }
+        },
+        medium: {
+          height: 70,
+          width: 50,
+          value: 0.71428571428,
+          text: '50/70cm',
+          price: {
+            SEK: 599
+          }
+        },
+        large: {
+          text: '70/100cm',
+          width: 70,
+          height: 100,
+          value: 0.7,
+          price: {
+            SEK: 699
+          }
+        }
+      },
+      icon: 'MdPhotoSizeSelectLarge',
+      selected: 'small',
+      order: 0,
+      required: true
+    },
+    params: {
+      shouldCompute: true
+    },
+    position: {
+      options: {
+        rotate: {
+          step: 1,
+          min: -180,
+          max: 180,
+          value: 0
+        },
+        borderSize: {
+          value: 2,
+          buttons: {
+            big: {
+              text: 'Big',
+              value: 4
+            },
+            heart: {
+              value: 10,
+              text: 'Fancy'
+            },
+            none: {
+              text: 'None',
+              value: 0
+            },
+            small: {
+              value: 2,
+              text: 'Small'
+            },
+            circle: {
+              text: 'Circle',
+              value: 5
+            },
+            star: {
+              value: 12,
+              text: 'Myst'
+            },
+            circleSmall: {
+              value: 7,
+              text: 'Circle Sm'
+            },
+            circleBig: {
+              text: 'Circle Big',
+              value: 9
+            },
+            cover: {
+              value: -1,
+              text: 'Cover'
+            }
+          },
+          max: 4,
+          min: 0,
+          step: 0.5
+        }
+      },
+      order: 20,
+      icon: 'FaBorderAll',
+      type: 'ranges'
+    },
+    price: {
+      SEK: 699
+    },
+    thumbnail: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-demo.appspot.com/o/adminFiles%2Finspirations%2F5da10b6f-fab2-401c-a582-68327edea294_inspiration%2Fthumb_5da10b6f-fab2-401c-a582-68327edea294_inspiration.jpg?generation=1671765891822199&alt=media',
+    inspirationName: 'Portimao Easy',
+    inspirationThumbnail: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-demo.appspot.com/o/adminFiles%2Finspirations%2F5da10b6f-fab2-401c-a582-68327edea294_inspiration%2Fthumb_5da10b6f-fab2-401c-a582-68327edea294_inspiration.jpg?generation=1671765891822199&alt=media',
+    isFinal: true,
+    inspirationID: '5da10b6f-fab2-401c-a582-68327edea294_inspiration',
+    last_modified: 1675471057626,
+    adjustments: {
+      options: {
+        invert: {
+          min: 0,
+          max: 100,
+          step: 1,
+          value: 0
+        },
+        sepia: {
+          step: 1,
+          max: 100,
+          min: 0,
+          value: 0
+        },
+        blur: {
+          max: 10,
+          step: 1,
+          value: 0,
+          min: 0
+        },
+        hueRotate: {
+          max: 180,
+          step: 1,
+          value: 0,
+          min: -180
+        },
+        opacity: {
+          step: 1,
+          max: 100,
+          value: 100,
+          min: 0
+        },
+        saturate: {
+          min: 0,
+          max: 200,
+          step: 1,
+          value: 100
+        },
+        contrast: {
+          step: 1,
+          min: 0,
+          value: 100,
+          max: 200
+        },
+        brightness: {
+          step: 1,
+          max: 200,
+          value: 100,
+          min: 0
+        },
+        grayscale: {
+          value: 0,
+          min: 0,
+          max: 100,
+          step: 0.1
+        }
+      },
+      order: '6',
+      icon: 'FaAdjust',
+      type: 'ranges'
+    },
+    texts: {
+      font_type: 'dafault',
+      options: {
+        title: {
+          maxLen: 0,
+          text: 'Title',
+          type: 'short'
+        },
+        description: {
+          text: 'I love dogs',
+          maxLen: 30,
+          type: 'short'
+        },
+        overlay: {
+          type: 'long',
+          maxLen: 50,
+          text: 'Change me soon',
+          is_active: true
+        },
+        overlayTextDescription: {
+          positionY: 'bottom',
+          hasLines: true,
+          required: true,
+          color: '#000000',
+          text: 'Portimao',
+          positionX: 'flex-start'
+        },
+        fontfamily: {
+          selected: 'PassionOne',
+          type: 'dropdown',
+          options: {
+            PermanentMarker: {
+              text: 'PermanentMarker',
+              value: 'PermanentMarker'
+            },
+            SendFlowers: {
+              text: 'SendFlowers',
+              value: 'SendFlowers'
+            },
+            Redressed: {
+              text: 'Redressed',
+              value: 'Redressed'
+            },
+            standard: {
+              text: 'Arial',
+              value: 'arial'
+            },
+            fancy: {
+              value: 'Satisfy',
+              text: 'Satisfy'
+            },
+            blaka: {
+              value: 'BlakaHollow',
+              text: 'BlakaHollow'
+            }
+          }
+        },
+        overlayText: {
+          alignItems: 'flex-start',
+          color: '#000000',
+          justifyContent: 'flex-start',
+          breakLine: 'horizontal',
+          fontSize: 8,
+          text: 'Algarve coast',
+          required: true
+        }
+      },
+      type: 'texts',
+      icon: 'MdTextFields',
+      order: 4,
+      required: true
+    },
+    style: {
+      checkbox: {
+        value: true,
+        text: 'origcolors'
+      },
+      type: 'selection',
+      selected: 'spiral',
+      order: '1',
+      options: {
+        abstract1: {
+          currencies: {
+            SEK: 250
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fabstract1%2Fe1381342-3d52-45f5-81ca-405f166fbdbe?generation=1655205562729287&alt=media',
+          styleName: 'OldSchool',
+          styleImage: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fabstract1%2Fe1381342-3d52-45f5-81ca-405f166fbdbe?generation=1655205562729287&alt=media',
+          styleID: 'abstract1'
+        },
+        ben_giles: {
+          styleID: 'ben_giles',
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fben_giles%2F1ef76d34-5adc-4a67-b143-2893c827b558?generation=1655205579329761&alt=media',
+          styleName: 'Schells',
+          styleImage: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fben_giles%2F1ef76d34-5adc-4a67-b143-2893c827b558?generation=1655205579329761&alt=media',
+          currencies: {
+            SEK: 200
+          }
+        },
+        blue1: {
+          currencies: {
+            SEK: 100
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fblue1%2F98ff5394-951a-4793-9a34-f95c1e320c07?generation=1655803044781192&alt=media',
+          styleID: 'blue1',
+          styleName: 'Bluett',
+          styleImage: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fblue1%2F98ff5394-951a-4793-9a34-f95c1e320c07?generation=1655803044781192&alt=media'
+        },
+        color_spiral: {
+          styleID: 'color_spiral',
+          styleName: 'PaperTiles',
+          currencies: {
+            SEK: 300
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fcolor_spiral%2F408df1f0-3389-4723-9c79-6332895d91b5?generation=1655205352111169&alt=media'
+        },
+        feathers: {
+          styleName: 'PaintMe',
+          styleID: 'feathers',
+          currencies: {
+            SEK: 200
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Ffeathers%2F1fc482f6-9ce7-460c-a976-24dff134f7b6?generation=1655205546447649&alt=media',
+          styleImage: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Ffeathers%2F1fc482f6-9ce7-460c-a976-24dff134f7b6?generation=1655205546447649&alt=media'
+        },
+        food1: {
+          currencies: {
+            SEK: 200
+          },
+          styleName: 'Flat',
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Ffood1%2F14451f36-91c1-4f66-a035-f0d35678360b?generation=1655205521376412&alt=media',
+          styleID: 'food1'
+        },
+        kidensky: {
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fkidensky%2F3dadfc70-2be7-4a75-ae5c-3a37f0ced2fc?generation=1655205501891894&alt=media',
+          currencies: {
+            SEK: 150
+          },
+          styleID: 'kidensky',
+          styleName: 'Abstract'
+        },
+        mosaic_100: {
+          styleName: 'Mosaic',
+          styleID: 'mosaic_100',
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fmosaic_100%2Fcc117236-318e-433d-bc37-eed2b62551ca?generation=1655205485207784&alt=media',
+          currencies: {
+            SEK: 300
+          }
+        },
+        painting: {
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-demo.appspot.com/o/adminFiles%2Fstyles%2Fpainting%2F994bc5f1-5f99-445d-adee-af06f14f7283?generation=1671755891232500&alt=media',
+          currencies: {
+            SEK: 200
+          },
+          styleID: 'painting',
+          styleName: 'Painting'
+        },
+        sketch3: {
+          currencies: {
+            SEK: 100
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fsketch3%2F13bc1a37-9873-4ebc-9e53-077ebbd4c45f?generation=1655205467699897&alt=media',
+          styleID: 'sketch3',
+          styleName: 'Fadeout'
+        },
+        spiral: {
+          thumb: 'mini_/image/userFiles/userProjects/a854bda6-adec-43d0-acfb-8e3d82285d59_bg/thumb_210b3e9c-a424-11ed-8d6d-0242ac120002_styled_spiral.png',
+          currencies: {
+            SEK: 200
+          },
+          value: '/image/userFiles/userProjects/a854bda6-adec-43d0-acfb-8e3d82285d59_bg/thumb_210b3e9c-a424-11ed-8d6d-0242ac120002_styled_spiral.png',
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fspiral%2F0b76fe54-a321-455b-9d74-138db3e05b27?generation=1655205450878468&alt=media',
+          styleID: 'spiral',
+          styleName: 'Easy'
+        },
+        style11: {
+          styleID: 'style11',
+          currencies: {
+            SEK: 250
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fstyle11%2Fc3772ee3-4518-4c21-a8cd-487d41ad001a?generation=1655205597585645&alt=media',
+          styleName: 'DrawMePretty'
+        },
+        style12_1: {
+          currencies: {
+            SEK: 150
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fstyle12_1%2F541c722b-7795-41dc-b725-05c3ea2d9269?generation=1655205612152975&alt=media',
+          styleName: 'Burnout',
+          styleID: 'style12_1'
+        },
+        style12jpg: {
+          styleName: 'Hotter',
+          styleID: 'style12jpg',
+          currencies: {
+            SEK: 250
+          },
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fstyle12jpg%2Fdba75ce6-097c-4dbf-91c2-968deb26e346?generation=1655205652085227&alt=media'
+        },
+        style1_1: {
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fstyle1_1%2F99385fa4-ae83-4c72-a80c-76f7379dc975?generation=1655205668943120&alt=media',
+          styleName: 'Painting',
+          styleID: 'style1_1',
+          currencies: {
+            SEK: 250
+          }
+        },
+        style8_noborder: {
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fstyle8_noborder%2Fb9739b66-14d2-49bb-9424-36963dccf21e?generation=1655205686687500&alt=media',
+          styleName: 'Pencils',
+          currencies: {
+            SEK: 150
+          },
+          styleID: 'style8_noborder'
+        },
+        color: {
+          '0': '#',
+          '1': 'f',
+          '2': '3',
+          '3': 'f',
+          value: '#ffffff'
+        },
+        none: {
+          value: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/userFiles%2FuserProjects%2Fa854bda6-adec-43d0-acfb-8e3d82285d59_bg%2F59a14ee1-94bf-4934-8ea0-92f3347ad84e_none?generation=1675471055377859&alt=media',
+          fb_id: 'userFiles/userProjects/a854bda6-adec-43d0-acfb-8e3d82285d59_bg/59a14ee1-94bf-4934-8ea0-92f3347ad84e_none'
+        }
+      },
+      icon: 'FaMagic'
+    },
+    imagePos: {
+      type: 'position',
+      options: {
+        position: {
+          top: '-11px',
+          left: '4px'
+        },
+        scale: {
+          value: 1.039090909090909,
+          max: 3,
+          step: 0.1,
+          min: 0.1
+        },
+        eraser: '',
+        rotate: false
+      }
+    },
+    projectID: 'a854bda6-adec-43d0-acfb-8e3d82285d59_bg',
+    background: {
+      type: 'drop',
+      selected: 'none',
+      options: {
+        original: '',
+        color: {
+          value: '#ffffff'
+        },
+        deeplab: {
+          currencies: {
+            SEK: 250
+          },
+          styleID: 'deeplab',
+          styleImage: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fdeeplab%2Fa2cb7ce2-e4d7-4eeb-812c-15d2a4da1032?generation=1655205413762243&alt=media',
+          styleName: 'Background Removal',
+          image: 'https://storage.googleapis.com/download/storage/v1/b/artsifai-dev.appspot.com/o/adminFiles%2Fstyles%2Fdeeplab%2Fa2cb7ce2-e4d7-4eeb-812c-15d2a4da1032?generation=1655205413762243&alt=media',
+          value: '/image/userFiles/userProjects/a854bda6-adec-43d0-acfb-8e3d82285d59_bg/21047756-a424-11ed-a6bf-0242ac120002_seg_deeplab.png'
+        },
+        background1: '',
+        none: '',
+        svgurl: {
+          value: '/image/userFiles/userProjects/a854bda6-adec-43d0-acfb-8e3d82285d59_bg/caf92dbb-3a9c-4572-9b06-d020a2669649.svg'
+        }
+      },
+      order: 3,
+      icon: 'BsBack'
+    },
+    origStorageID: 'a854bda6-adec-43d0-acfb-8e3d82285d59_bg'
+  },{"params":{"uid":"a854bda6-adec-43d0-acfb-8e3d82285d59_bg"}})
+ */
 
 export const PUBSUB_PROCESS_UserProject = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
   // Create a query against the collection
@@ -384,8 +828,8 @@ export const PUBSUB_PROCESS_UserProject = async (snapshot: QueryDocumentSnapshot
     return
   }
   if (editorState.params?.shouldCompute !== true) return
-  return PROCESS_UserProject(editorState, context.params.uid)
-
+  await PROCESS_UserProject(editorState, context.params.uid)
+  return
 };
 
 export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
@@ -430,14 +874,11 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
     ))
   }
   promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  try{
-    await Promise.all(promises)
-  }catch(e){
-    console.log(e)
-  }
+  await Promise.all(promises)
+  console.log("Main style processing done")
   promises = []
-  for(let i = 0; i < Object.keys(availStyles.options).length; i++) {
-    const key = Object.keys(availStyles.options)[i]
+  const keys = Object.keys(availStyles.options)
+  keys.forEach((key: string) => {
     if (
       key !== 'none' &&
       key !== 'color' &&
@@ -447,19 +888,14 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
         editorState, key, "style"
       ))
-      if (promises.length === 2) {
-        try{
-          await Promise.all(promises)
-        }catch(e){
-          console.log(e)
-        }
-        promises = []
+      if (promises.length === 6) {
+        Promise.all(promises).then(() => {
+          promises = [Promise.resolve(0)]
+        })
       }
     }
-  }
-  if(promises.length > 0){
-    await Promise.all(promises)
-  }
+  })
+  await Promise.all(promises)
   return
 }
 
@@ -468,7 +904,7 @@ export type ProcessingModes = "style" | "background"
 
 export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> => {
   const db: Firestore = admin.firestore()
-
+  console.log("Processing: ", modelName, " mode: ", mode)
   if (!modelName) throw new Error('Model name is not defined')
   if (!mode) throw new Error('Key is not defined')
   if (mode === 'style' && modelName === 'none') {
@@ -497,41 +933,42 @@ export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: strin
   }
   params['mode'] = mode
   formData.append('params', JSON.stringify(params))
-  return axios
-    .post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
+  try {
+    console.log("Sending request to: ", process.env.COMPUTATIONAL_SERVER + "/predict")
+    const response = await axios.post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
       headers: {
         "Content-Type": "multipart/form-data"
       }
     })
-    .then(async (response: any) => {
-      const newState = editorState
+    console.log("Response: ")
+    const newState = editorState
 
-      if (mode === "background") {
-        newState.background.options.deeplab.value = response.data.resurl
-      }
+    if (mode === "background") {
+      newState.background.options.deeplab.value = response.data.resurl
+    }
 
-      if (mode === 'style') {
-        newState.style.options[modelName].value = response.data.resurl
-        //@ts-ignore
-        newState.style.options[modelName].thumb = "mini_" + response.data.resurl
-      }
+    if (mode === 'style') {
+      newState.style.options[modelName].value = response.data.resurl
+      //@ts-ignore
+      newState.style.options[modelName].thumb = "mini_" + response.data.resurl
+    }
 
-      // SVG border around the segmentation
-      if (response.data.svgurl) {
-        newState.background.options.svgurl.value = response.data.svgurl
-      }
-      try {
-        await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-        console.log("Saved computed project: ")
-      } catch (e) {
-        console.log("Could not save project: ", e)
-      }
+    // SVG border around the segmentation
+    if (response.data.svgurl) {
+      newState.background.options.svgurl.value = response.data.svgurl
+    }
+    try {
+      await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
+      console.log("Saved computed project: ")
       return
-    })
-    .catch((e: any) => {
-      console.log("Could not process style: ", modelName, e)
-      return 'Something went wrong'
-    })
+    } catch (e) {
+      console.log("Could not save project: ", e)
+      return
+    }
+  } catch (e) {
+    console.log("Could not process style: ", modelName, e)
+    return
+  }
 }
 
 /**
