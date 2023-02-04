@@ -40,6 +40,7 @@ export default function EditorPage({
   translations,
   mode,
 }: EditorProps) {
+  console.log("EditorPage: ", backgroundEditorTemplate, projectOrInspirationID, translations, mode)
   const {
     register,
     handleSubmit,

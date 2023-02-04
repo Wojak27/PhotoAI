@@ -237,6 +237,19 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         },
       }
     case ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES:
+      if(action.payload?.style?.options && state.editorState.EDITOR_TEMPLATE && state.editorState.EDITOR_TEMPLATE.inspirationID){
+        // if template has inspirationID it means we are in the user project editor
+        // for admin projects we will have correct style options
+        let styleOptions:any = {}
+        for(let key in state.editorState.EDITOR_TEMPLATE.style.options){
+          if(key === 'color'){
+            styleOptions[key] = action.payload.style.options[key]
+          }else {
+            styleOptions[key] = action.payload.style.options[key]
+          }
+        }
+        action.payload.style.options = styleOptions
+      }
       return {
         ...state,
         editorState: {

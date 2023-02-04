@@ -90,9 +90,17 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   currentEditorState: DB_ProjectStateType,
   isInspiration?: boolean
 ): Promise<DB_ProjectStateType | void> => {
+  if (!isInspiration) {
+    const getState: RootReducerType = store.getState()
+    const templateState = getState.editor.editorState.EDITOR_TEMPLATE
+    if (templateState) {
+      currentEditorState.style.options = templateState.style.options
+    }
+  }
   const formData = new FormData()
   formData.append('image', file, file.name)
   formData.append('mode', isInspiration ? 'inspiration' : 'bg')
+
   formData.append('editorSettings', JSON.stringify(currentEditorState))
 
   const url = isInspiration ? ADMIN_BACKEND_PATHS.UPLOAD_IMAGE_AND_CREATE_PROJECT : BACKEND_PATH.UPLOAD_IMAGE_AND_CREATE_PROJECT

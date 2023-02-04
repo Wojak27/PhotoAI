@@ -430,9 +430,14 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
     ))
   }
   promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  // await Promise.all(promises)
-  // promises = [Promise.resolve(0)]
-  Object.keys(availStyles.options).forEach((key: string) => {
+  try{
+    await Promise.all(promises)
+  }catch(e){
+    console.log(e)
+  }
+  promises = []
+  for(let i = 0; i < Object.keys(availStyles.options).length; i++) {
+    const key = Object.keys(availStyles.options)[i]
     if (
       key !== 'none' &&
       key !== 'color' &&
@@ -442,14 +447,19 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
         editorState, key, "style"
       ))
-      if (promises.length === 6) {
-        Promise.all(promises).then(() => {
-          promises = [Promise.resolve(0)]
-        })
+      if (promises.length === 2) {
+        try{
+          await Promise.all(promises)
+        }catch(e){
+          console.log(e)
+        }
+        promises = []
       }
     }
-  })
-  await Promise.all(promises)
+  }
+  if(promises.length > 0){
+    await Promise.all(promises)
+  }
   return
 }
 

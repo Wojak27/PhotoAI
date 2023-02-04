@@ -283,40 +283,40 @@ export async function getStaticProps(
     basePriceObject[doc.id] = data
   })
 
-  const projectEditorState = docSnap.data() as DB_ProjectStateType
+  const origProjectEditorState = docSnap.data() as DB_ProjectStateType
 
   if (isInspiration) {
     new_Redux_EditorState = {
-      ...projectEditorState,
+      ...origProjectEditorState,
       inspirationID: projectID,
       dropdown:{
-        ...projectEditorState.dropdown,
+        ...origProjectEditorState.dropdown,
         selected: "small",
         options:{
           small:{
-            ...projectEditorState.dropdown.options.small,
+            ...origProjectEditorState.dropdown.options.small,
             price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL]
           },
           medium:{
-            ...projectEditorState.dropdown.options.medium,
+            ...origProjectEditorState.dropdown.options.medium,
             price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM]
           },
           large:{
-            ...projectEditorState.dropdown.options.large,
+            ...origProjectEditorState.dropdown.options.large,
             price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE]
           }
         }
       },
       projectID: null,
-      adjustments: projectEditorState.adjustments || null,
-      inspirationName: projectEditorState.inspirationName || "",
-      texts: projectEditorState.texts || null,
-      price: getProjectPriceFromState(projectEditorState, styles, basePriceObject,{size:"small"}),
+      adjustments: origProjectEditorState.adjustments || null,
+      inspirationName: origProjectEditorState.inspirationName || "",
+      texts: origProjectEditorState.texts || null,
+      price: getProjectPriceFromState(origProjectEditorState, styles, basePriceObject,{size:"small"}),
       style: {
-        ...projectEditorState.style,
+        ...origProjectEditorState.style,
         options: {
           ...styles,
-          color: projectEditorState?.style?.options?.color as DB_FOREGROUND_COLOR_TYPE || null,
+          color: origProjectEditorState?.style?.options?.color as DB_FOREGROUND_COLOR_TYPE || null,
         },
       },
       background: {
@@ -387,7 +387,7 @@ export async function getStaticProps(
 
   return {
     props: {
-      backgroundEditorTemplate: new_Redux_EditorState,
+      backgroundEditorTemplate: {...new_Redux_EditorState},
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
       translations: "",
