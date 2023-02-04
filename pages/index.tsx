@@ -178,6 +178,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
                 key={index}
                 inEditorCallback={editFinalInspiration}
                 dataTestid="index_page_gallery_item"
+                showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
               />
             </div>
           ))}
@@ -278,6 +279,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
               key={index}
               inEditorCallback={editFinalInspiration}
               dataTestid="index_page_gallery_item"
+              showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
             />
           </div>
         ))}
