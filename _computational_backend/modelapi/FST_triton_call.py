@@ -57,7 +57,7 @@ def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_ve
     if(onnx):
         # reshape to (1, 3, 2300, 2300)
         image = np.transpose(image, (0, 3, 1, 2))
-    triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE, keepalive_options=tritonclient.grpc.KeepAliveOptions(keepalive_timeout_ms=60000, keepalive_time_ms=60000)) 
+    triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE) 
     # Send request to the Triton API
     input1 = tritonclient.grpc.InferInput(input_name, image.shape, 'FP32')
     input1.set_data_from_numpy(image)  

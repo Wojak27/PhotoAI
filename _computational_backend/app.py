@@ -213,6 +213,11 @@ def create_style_thumbnail():
 @app.route("/predict", methods=['GET','POST'])
 def perform_inference():
     logging.info("#################################### Inference ####################################")
+    print("Request files: ", request.files)
+    if(request and request.form):
+        print("got request with params:", request.form)
+    else:
+        print("got request without params:", request)
     if(request.files.get('image') is None):
         return "No image file specified", 400
     try:
@@ -242,6 +247,7 @@ def perform_inference():
     app.logger.info("Image shape: {}".format(image.shape))
     app.logger.info("Image mode: {}".format(mode))
     app.logger.info("Params: {}".format(params))
+    print("Image shape: {}".format(image.shape))
     [seg_mask, styled] = process_image(image, params)
     # save images localy
     if(seg_mask is not None):
@@ -277,16 +283,14 @@ def perform_inference():
         if(svgurl):
             res["svgurl"] = svgurl
         res = jsonify(res)
-        @res.call_on_close
-        def on_close():
-            img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
-            mask = Image.fromarray(seg_mask_full.astype(np.uint8))
-            img_save.putalpha(mask)
-            img_save.save(seg_path_full)
-            HelperFunctions().upload_file_to_firestorage(seg_path_full, bucket, projectID, app, mode=mode)
-            os.remove(vectorPath)
-            os.remove(seg_path_full)
-            os.remove(seg_path)
+        img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
+        mask = Image.fromarray(seg_mask_full.astype(np.uint8))
+        img_save.putalpha(mask)
+        img_save.save(seg_path_full)
+        HelperFunctions().upload_file_to_firestorage(seg_path_full, bucket, projectID, app, mode=mode)
+        os.remove(vectorPath)
+        os.remove(seg_path_full)
+        os.remove(seg_path)
         return res
     elif(styled is not None):
         app.logger.info("Styled shape: {}".format(styled.shape))
@@ -339,16 +343,14 @@ def perform_inference():
         res = jsonify({
             "resurl": resurl,
         })
-        @res.call_on_close
-        def on_close():
-            HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
-            HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
-            os.remove(styled_path_crypt) 
-            os.remove(styled_path_orig_crypt) 
-            os.remove(styled_path_thumb) 
-            os.remove(styled_path_orig_thumb) 
-            os.remove(styled_path_thumb_mini) 
-            os.remove(styled_path_orig_thumb_mini) 
+        HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
+        HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
+        os.remove(styled_path_crypt) 
+        os.remove(styled_path_orig_crypt) 
+        os.remove(styled_path_thumb) 
+        os.remove(styled_path_orig_thumb) 
+        os.remove(styled_path_thumb_mini) 
+        os.remove(styled_path_orig_thumb_mini) 
 
         app.logger.info("Image {} uploaded to firestorage".format(styled_path))
         app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))

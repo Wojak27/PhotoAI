@@ -16,19 +16,21 @@ import { CRON_DELETE_PROJECT_RETURN_TYPE, Editor_Modes, ErrorType, GetProjectFro
 import _ from 'lodash'
 import { Response } from 'express'
 import { EventContext } from 'firebase-functions/v1'
-import axios, { AxiosError, AxiosRequestConfig } from 'axios'
+import axios from 'axios'
 import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
 import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType } from '../constants/DB_TYPES';
-import axiosRetry from 'axios-retry';
 
-axiosRetry(axios, {
-  retries: 2,
-  onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
-  retryCondition: (error: AxiosError<unknown, any>) => true
-},)
+process.setMaxListeners(Infinity); // <== Important line
+// import axiosRetry from 'axios-retry';
+
+// axiosRetry(axios, {
+//   retries: 2,
+//   onRetry: (retryCount: number, error: AxiosError<unknown, any>, requestConfig: AxiosRequestConfig<any>) => console.log("Retrying computational request ", retryCount, " Axios error: ", error.message),
+//   retryCondition: (error: AxiosError<unknown, any>) => true
+// },)
 
 export const EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete = async (
   collectionEditorSettings: string,
@@ -162,15 +164,14 @@ export async function EDITOR_FUNCTION_SaveEditorProject(
     if (isInspiration) {
       const newSettings = { ...newEditorState, last_modified: Date.now() }
       const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
-      db.doc(url + '/' + projectID)
+      return db.doc(url + '/' + projectID)
         .set(newSettings)
         .then(() => {
-          return { id: projectID }
+          return newSettings
         })
         .catch((error: any) => {
           return error
         })
-      return newSettings
     }
     newEditorState.projectID = projectID
     const newSettings = { ...newEditorState, last_modified: Date.now() }
@@ -848,13 +849,14 @@ export const PUBSUB_PROCESS_InspirationProject = async (snapshot: QueryDocumentS
 
 
 export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_ProjectStateType, isInspiration: boolean, projectID: string): Promise<void> => {
-
+  // Try:
+  // https://curlconverter.com/node-axios/
   const origImagePath = (editorState.style.options.none as DB_StyleObjectType).fb_id
   if (!origImagePath) return
   const ref = admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath)
   if (!ref.exists) return
   const file = (await ref.get())[0]
-  const stream = file.createReadStream()
+  let stream = file.createReadStream()
   stream.on('error', function (error) {
     console.log(`error: ${error.message}`);
   })
@@ -874,146 +876,184 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
     ))
   }
   promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  await Promise.all(promises)
+  try{
+    await Promise.all(promises)
+  }catch(e){
+    console.log(e)
+  }
   console.log("Main style processing done")
   promises = []
   const keys = Object.keys(availStyles.options)
-  keys.forEach((key: string) => {
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]
+
     if (
       key !== 'none' &&
       key !== 'color' &&
       key !== availStyles.selected &&
       key !== 'bg'
     ) {
-      promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
+      console.log("Pushing: ", key)
+      const s = file.createReadStream()
+      promises.push(EDITOR_COMPUTE_style(s, projectID, isInspiration,
         editorState, key, "style"
       ))
-      if (promises.length === 6) {
-        Promise.all(promises).then(() => {
-          promises = [Promise.resolve(0)]
-        })
-      }
+      console.log("Pushed: ", key)
     }
-  })
-  await Promise.all(promises)
-  return
+    if (promises.length >= 2 || i === keys.length - 1) {
+      try {
+        await Promise.all(promises)
+      } catch (e) {
+        console.log(e)
+      }
+      promises = []
+    }
+  }
+  return Promise.resolve()
 }
 
 export type ProcessingModes = "style" | "background"
 
 
-export const EDITOR_COMPUTE_style = async (imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> => {
-  const db: Firestore = admin.firestore()
-  console.log("Processing: ", modelName, " mode: ", mode)
-  if (!modelName) throw new Error('Model name is not defined')
-  if (!mode) throw new Error('Key is not defined')
-  if (mode === 'style' && modelName === 'none') {
-    return
-  }
-  if (modelName === 'none') {
-    return
-  }
+export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> {
+  // Form data in for loop: https:
+  // https://stackoverflow.com/questions/64380515/multiple-iterations-of-async-await-not-working-as-intended-in-for-loop
+  const promise = new Promise<string | void>(async (resolve, reject) => {
+    const db: Firestore = admin.firestore()
+    console.log("Processing: ", modelName, " mode: ", mode, " isInspiration: ", isInspiration, " projectID: ", projectID,)
+    if (!modelName) throw new Error('Model name is not defined')
+    if (!mode) throw new Error('Key is not defined')
+    if (mode === 'style' && modelName === 'none') {
+      return
+    }
+    if (modelName === 'none') {
+      return
+    }
 
-  const formData = new FormData()
-  formData.append(
-    'image',
-    imageFile,
-    'image_name'
-  )
-  formData.append('projectID', projectID)
-  let params: any = {}
-  if (mode === 'background') {
-    params = {
-      segmentation: modelName,
-    }
-  } else if (mode === 'style') {
-    params = {
-      style: modelName,
-    }
-  }
-  params['mode'] = mode
-  formData.append('params', JSON.stringify(params))
-  try {
-    console.log("Sending request to: ", process.env.COMPUTATIONAL_SERVER + "/predict")
-    const response = await axios.post(process.env.COMPUTATIONAL_SERVER + "/predict" as string, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data"
+    const formData = new FormData()
+    formData.append(
+      'image',
+      imageFile,
+      'orig.jpg'
+    )
+    formData.append('projectID', projectID)
+    let params: any = {}
+    if (mode === 'background') {
+      params = {
+        segmentation: modelName,
       }
-    })
-    console.log("Response: ")
-    const newState = editorState
-
-    if (mode === "background") {
-      newState.background.options.deeplab.value = response.data.resurl
+    } else if (mode === 'style') {
+      params = {
+        style: modelName,
+      }
     }
-
-    if (mode === 'style') {
-      newState.style.options[modelName].value = response.data.resurl
-      //@ts-ignore
-      newState.style.options[modelName].thumb = "mini_" + response.data.resurl
-    }
-
-    // SVG border around the segmentation
-    if (response.data.svgurl) {
-      newState.background.options.svgurl.value = response.data.svgurl
-    }
+    formData.append('mode', "s_bg")
+    formData.append('params', JSON.stringify(params))
+    // console.log("Form data: ", formData)
     try {
-      await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-      console.log("Saved computed project: ")
-      return
+      console.log("Sending request to: ", process.env.COMPUTATIONAL_SERVER + "/predict" as string)
+      // console.log("Form data: ", formData)
+      const response = await axios({
+        url: process.env.COMPUTATIONAL_SERVER + "/predict" as string,
+        method: "post",
+        data: formData,
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Connection": "keep-alive",
+          ...formData.getHeaders()
+        },
+        timeout: 1000 * 60
+      })
+      formData.destroy()
+      console.log("Response: ")
+      const newState = editorState
+
+      if (mode === "background") {
+        newState.background.options.deeplab.value = response.data.resurl
+      }
+
+      if (mode === 'style') {
+        newState.style.options[modelName].value = response.data.resurl
+        //@ts-ignore
+        newState.style.options[modelName].thumb = "mini_" + response.data.resurl
+      }
+
+      // SVG border around the segmentation
+      if (response.data.svgurl) {
+        newState.background.options.svgurl.value = response.data.svgurl
+      }
+      try {
+        console.log("Saving computed project: ", modelName)
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
+        console.log("Saved computed project: ")
+        return resolve()
+      } catch (e) {
+        console.log("Could not save project: ", e)
+        return reject("Could not process style: " + modelName)
+      }
     } catch (e) {
-      console.log("Could not save project: ", e)
-      return
+      console.log("Could not process style: ", modelName)
+      return reject("Could not process style: " + modelName)
     }
-  } catch (e) {
-    console.log("Could not process style: ", modelName, e)
-    return
-  }
+  })
+  return promise
 }
 
 /**
- * 
- * 
+ *
+ *
 // Try it out
 
 import axios from 'axios';
+*/
 
-const executeQueue = async () => {
-    let activePromises = 0;
-    let retryPromises: {promise:Promise<any>, retries:number, timeout:number}[] = [];
-    let fulfilledPromises = 0;
-    const initialTimeout = 1000;
-    const backoffFactor = 2;
-    while (fulfilledPromises < 10) {
-        if (activePromises < 2) {
-            let promise = axios.get(`https://jsonplaceholder.typicode.com/todos/${fulfilledPromises}`);
-            activePromises++;
-            try {
-                await promise;
-                activePromises--;
-                fulfilledPromises++;
-            } catch (error) {
-                activePromises--;
-                retryPromises.push({promise, retries:1, timeout:initialTimeout});
-            }
-        }
-        if (activePromises === 0 && retryPromises.length > 0) {
-            let {promise, retries, timeout} = retryPromises.shift();
-            activePromises++;
-            try {
-                await promise;
-                activePromises--;
-                fulfilledPromises++;
-            } catch (error) {
-                activePromises--;
-                if (retries < 5) {
-                    retryPromises.push({promise, retries:retries+1, timeout: timeout*backoffFactor});
-                    await new Promise(resolve => setTimeout(resolve, timeout));
-                }
-            }
-        }
-    }
-    console.log('All promises fulfilled');
-}
+// type PromiseRetryType = {promise:Promise<any>, retries:number, timeout:number}
+
+// async function executeQueue(promises:Promise<any>[]){
+//     let activePromises = 0;
+//     let activePromisesList: Promise<any>[] = [];
+//     let retryPromises: PromiseRetryType[] = [];
+//     let fulfilledPromises = 0;
+//     const allPromisesLen = promises.length;
+//     const initialTimeout = 1000;
+//     const backoffFactor = 2;
+//     while (fulfilledPromises < allPromisesLen) {
+//         if (activePromises < 2) {
+//             let promise = promises.shift() as Promise<any>;
+//             activePromisesList.push(promise);
+//             activePromises++;
+//             if(activePromises <2 && promises.length !== 0) continue;
+//             try {
+//                 await Promise.all(activePromisesList);
+//                 activePromises--;
+//                 fulfilledPromises++;
+//                 activePromisesList.shift();
+//             } catch (error) {
+//                 console.log('Error in promise retry queue: ')
+//                 activePromises--;
+//                 retryPromises.push({promise, retries:1, timeout:initialTimeout});
+//             }
+//         }
+//         if (activePromises === 0 && retryPromises.length > 0) {
+//             let {promise, retries, timeout} = retryPromises.shift() as PromiseRetryType;
+//             activePromises++;
+//             try {
+//                 await promise;
+//                 activePromises--;
+//                 fulfilledPromises++;
+//             } catch (error) {
+//                 activePromises--;
+//                 if (retries < 5) {
+//                     console.log('Retrying promise');
+//                     retryPromises.push({promise, retries:retries+1, timeout: timeout*backoffFactor});
+//                     await new Promise(resolve => setTimeout(resolve, timeout));
+//                 }
+//             }
+//         }
+//     }
+//     console.log('All promises fulfilled');
+// }
+/**
+ * 
 executeQueue();
  */
