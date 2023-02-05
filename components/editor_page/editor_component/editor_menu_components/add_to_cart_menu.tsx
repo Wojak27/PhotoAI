@@ -287,12 +287,15 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       </>
       <Modal
         width={"min-content"}
+        centered={true}
         title={
           <span className='flex justify-center'>
-            <FormattedMessage
-              defaultMessage="Preview Image"
-              description="Editor add to cart menu preview image modal title"
-            />
+            <b>
+              <FormattedMessage
+                defaultMessage="Preview Image"
+                description="Editor add to cart menu preview image modal title"
+              />
+            </b>
           </span>
         }
         closable={false}
@@ -310,7 +313,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             <Button key="submit" type="primary" onClick={onDroppedImageConfirm}>
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'} /> : <ArtCloudArrowDownIcon size={20}/>
+                  <Spinner animation={'border'} /> : <ArtCloudArrowDownIcon size={20} />
               }
               &nbsp;
               <FormattedMessage
@@ -325,9 +328,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           <div className='relative w-[300px] h-[300px]'>
             {
               uploadModal.image ?
-              <div className='absolute top-0 left-0'>
-                <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit:"contain", width:"300px", height:"300px" }} />
-              </div>
+                <div className='absolute top-0 left-0'>
+                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain", width: "300px", height: "300px" }} />
+                </div>
                 :
                 <Skeleton width={"300px"} height={"300px"} className="absolute top-0 left-0" />
             }
