@@ -251,7 +251,7 @@ export const PresentationGallery: React.FC<{
 
 
     return (
-        <div style={{ width: isDesktop ? "auto" : "100%" }}>
+        <div style={{ width: isDesktop ? "auto" : "100%" }} className="mb-24">
 
             <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
             {titleComponent}

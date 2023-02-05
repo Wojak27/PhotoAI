@@ -1,6 +1,6 @@
 import { FC, useCallback, useEffect, useState } from 'react'
 import { event } from "nextjs-google-analytics";
-import { Select, Spin } from 'antd'
+import { Modal, Select, Spin } from 'antd'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -21,6 +21,9 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop';
 import { useRefs } from '@providers/ref_provider';
+import { Button } from '@components/artsifai_design/buttons';
+import { toaster } from '@functions/functions';
+import Skeleton from 'react-loading-skeleton';
 
 const { Option } = Select
 
@@ -42,11 +45,28 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const isDesktop = useIsEditorDesktop(editorState)
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
+  const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
-  const inputChange = async (file: any) => {
+  const onDroppedImageConfirm = async () => {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+      payload: true
+    })
+    if (!uploadModal.image) {
+      setUploadModal({ show: false, image: null })
+      toaster.error("No image selected")
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload: false
+      })
+      return
+    }
+    // Do something with the files
+
+    const file = uploadModal.image
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
@@ -68,6 +88,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
       }
     }
+    setUploadModal({ show: false, image: null })
+  }
+
+  const showDroppedImageModal = async (file: any) => {
+    setUploadModal({ show: true, image: file })
+    setDragEnter(false)
   }
 
 
@@ -78,9 +104,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     if (e.dataTransfer) {
       e.stopPropagation()
       e.preventDefault()
-      inputChange(e.dataTransfer.files[0])
+      showDroppedImageModal(e.dataTransfer.files[0])
     } else {
-      inputChange(e[0])
+      showDroppedImageModal(e[0])
     }
   }
 
@@ -93,11 +119,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   // const mode = useAppSelector(state=>state.editor.pageState.mode)
 
   const onDrop = useCallback(acceptedFiles => {
-    // Do something with the files
-    dispatch({
-      type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-      payload: true
-    })
+
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
@@ -264,6 +286,60 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             </div>
           </div>}
       </>
+      <Modal
+        width={"min-content"}
+        centered={true}
+        title={
+          <span className='flex justify-center'>
+            <b>
+              <FormattedMessage
+                defaultMessage="Preview Image"
+                description="Editor add to cart menu preview image modal title"
+              />
+            </b>
+          </span>
+        }
+        closable={false}
+        maskClosable={false}
+        open={uploadModal.show}
+        onOk={onDroppedImageConfirm}
+        footer={
+          <div className='flex flex-row w-full justify-center'>
+            <Button key="back" type='link' onClick={() => setUploadModal({ show: false, image: null })}>
+              <FormattedMessage
+                defaultMessage="Cancel"
+                description="Editor add to cart menu cancel button"
+              />
+            </Button>
+            <Button key="submit" type="primary" onClick={onDroppedImageConfirm}>
+              {
+                isImageDropLoading ?
+                  <Spinner animation={'border'} /> : <ArtCloudArrowDownIcon size={20} />
+              }
+              &nbsp;
+              <FormattedMessage
+                defaultMessage="Upload"
+                description="Editor add to cart menu upload button"
+              />
+            </Button>
+          </div>
+        }
+      >
+        <div className='w-full h-full flex justify-center items-center'>
+          <div className='relative w-[300px] h-[300px]'>
+            {
+              uploadModal.image ?
+                <div className='absolute top-0 left-0'>
+                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain", width: "300px", height: "300px" }} />
+                </div>
+                :
+                <Skeleton width={"300px"} height={"300px"} className="absolute top-0 left-0" />
+            }
+          </div>
+        </div>
+
+      </Modal>
+
     </ItemHolderVertical >
   )
 }

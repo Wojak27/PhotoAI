@@ -128,7 +128,7 @@ const ForegroundMenu: FC<{}> = () => {
                 label: "Clicked on style: " + key + " " + "original image",
                 title: key + " " + "original image"
               });
-              onSelectionBoxClicked(key, 'none')
+              onSelectionBoxClicked(key, "painting" )
             }}
             selected={value.selected !== 'color'}
             title={
@@ -139,14 +139,14 @@ const ForegroundMenu: FC<{}> = () => {
         {
           value.selected === "color" &&
           <ImageHolder
-            imageUrl={value.selected === "color" && (value.options["spiral"] as DB_StyleObjectType).value || undefined}
+            imageUrl={value.selected === "color" && (value.options["painting"] as DB_StyleObjectType).value || undefined}
             onClick={() => {
               event("style_clicked", {
                 category: "Editor engagement",
                 label: "Clicked on style: " + key + " " + "original image",
                 title: key + " " + "original image"
               });
-              onSelectionBoxClicked(key, 'none')
+              onSelectionBoxClicked(key, 'painting')
             }}
             showColorPicker={true}
             color={value.options["color"].value}
