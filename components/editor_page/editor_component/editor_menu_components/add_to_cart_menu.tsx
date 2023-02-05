@@ -45,7 +45,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const isDesktop = useIsEditorDesktop(editorState)
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
-  const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: true, image: null })
+  const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
