@@ -210,6 +210,7 @@ def create_style_thumbnail():
         return Response(None, mimetype='image/jpeg')
 
 
+# https://github.com/triton-inference-server/onnxruntime_backend/issues/102
 @app.route("/predict", methods=['GET','POST'])
 def perform_inference():
     logging.info("#################################### Inference ####################################")

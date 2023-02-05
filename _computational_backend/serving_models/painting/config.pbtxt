@@ -32,3 +32,5 @@ optimization { execution_accelerators {
 }}
 
 parameters { key: "execution_mode" value: { string_value: "1" } }
+parameters { key: "enable_mem_arena" value: { string_value: "0" } }
+parameters { key: "enable_mem_pattern" value: { string_value: "0" } }
