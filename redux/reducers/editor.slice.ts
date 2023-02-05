@@ -18,25 +18,25 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         },
       }
     case ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING:
-      return{
+      return {
         ...state,
-        pageState:{
+        pageState: {
           ...state.pageState,
-          isElementLoading:{
-          ...state.pageState.isElementLoading,
-          imageDrop:action.payload
+          isElementLoading: {
+            ...state.pageState.isElementLoading,
+            imageDrop: action.payload
 
           }
         }
       }
     case ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING:
-      return{
+      return {
         ...state,
-        pageState:{
+        pageState: {
           ...state.pageState,
-          isElementLoading:{
-          ...state.pageState.isElementLoading,
-          isAddToCartLoading:action.payload
+          isElementLoading: {
+            ...state.pageState.isElementLoading,
+            isAddToCartLoading: action.payload
 
           }
         }
@@ -59,7 +59,7 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
       }
     case ACTIONS_EDITOR.CLEAR_EDITOR_STATE:
       return { ...initialEditorState }
-    
+
     case ACTIONS_EDITOR.SET_DRAWER_OPEN:
       return {
         ...state,
@@ -238,6 +238,22 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         },
       }
     case ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES:
+      if (action.payload?.style?.options && state.editorState.EDITOR_TEMPLATE && state.editorState.EDITOR_TEMPLATE.inspirationID) {
+        // if template has inspirationID it means we are in the user project editor
+        // for admin projects we will have correct style options
+        let styleOptions: any = {}
+        for (let key in state.editorState.EDITOR_TEMPLATE.style.options) {
+          if (key === 'color') {
+            styleOptions[key] = action.payload.style.options[key]
+          } else {
+            styleOptions[key] = action.payload.style.options[key]
+          }
+        }
+        if(!styleOptions.color){
+          styleOptions["color"] = action.payload.style.options.color
+        }
+        action.payload.style.options = styleOptions
+      }
       return {
         ...state,
         editorState: {
