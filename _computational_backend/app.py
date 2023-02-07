@@ -1,5 +1,6 @@
 from xmlrpc.client import Boolean
 from flask import Flask, jsonify, Response, request
+import gc
 from util.util import *
 from util.config import *
 import numpy as np
@@ -292,6 +293,7 @@ def perform_inference():
         os.remove(vectorPath)
         os.remove(seg_path_full)
         os.remove(seg_path)
+        gc.collect()
         return res
     elif(styled is not None):
         app.logger.info("Styled shape: {}".format(styled.shape))
@@ -356,8 +358,10 @@ def perform_inference():
         app.logger.info("Image {} uploaded to firestorage".format(styled_path))
         app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))
         # return the urls and 200 status code
+        gc.collect()
         return res
     else:
+        gc.collect()
         return "Something went wrong", 500
 
 

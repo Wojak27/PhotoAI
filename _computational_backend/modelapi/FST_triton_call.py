@@ -57,7 +57,15 @@ def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_ve
     if(onnx):
         # reshape to (1, 3, 2300, 2300)
         image = np.transpose(image, (0, 3, 1, 2))
-    triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE) 
+    try:
+        triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE) 
+    except Exception as e:
+        print("context creation failed: " + str(e))
+        sys.exit(1)
+    triton_client.load_model(model_name)
+    if not triton_client.is_model_ready(model_name):
+        print('FAILED : Load Model')
+        sys.exit(1)
     # Send request to the Triton API
     input1 = tritonclient.grpc.InferInput(input_name, image.shape, 'FP32')
     input1.set_data_from_numpy(image)  
@@ -65,6 +73,7 @@ def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_ve
     response = triton_client.infer(model_name,model_version=model_version, inputs=[input1], outputs=[output])
     logging.info("Style inference done")
     resdata = response.as_numpy('output')
+    triton_client.unload_model(model_name)
     if(onnx):
         # reshape to (1, 2300, 2300, 3)
         resdata = np.transpose(resdata, (0, 2, 3, 1))

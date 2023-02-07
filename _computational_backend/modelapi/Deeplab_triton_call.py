@@ -67,8 +67,15 @@ def run_inference(image, model_name='deeplab', url='127.0.0.1:8001', model_versi
         app.logger.info("Image shape: {}".format(image.shape))
     img = resize_image(image, app)
     image = np.array([img]).astype(np.uint8)
-
-    triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE, keepalive_options=tritonclient.grpc.KeepAliveOptions(keepalive_timeout_ms=60000, keepalive_time_ms=60000)) 
+    try:
+        triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE, keepalive_options=tritonclient.grpc.KeepAliveOptions(keepalive_timeout_ms=60000, keepalive_time_ms=60000)) 
+    except Exception as e:
+        print("context creation failed: " + str(e))
+        sys.exit(1)
+    triton_client.load_model(model_name)
+    if not triton_client.is_model_ready(model_name):
+        print('FAILED : Load Model')
+        sys.exit(1)
     # Send request to the Triton API
     input1 = tritonclient.grpc.InferInput(input_name, image.shape, 'UINT8')
     if app:
@@ -78,6 +85,7 @@ def run_inference(image, model_name='deeplab', url='127.0.0.1:8001', model_versi
     response = triton_client.infer(model_name,model_version=model_version, inputs=[input1], outputs=[output])
     logging.info("Style inference done")
     resdata = response.as_numpy('output')
+    triton_client.unload_model(model_name)
     resdata = resdata[0]
     cv2.imwrite("test.png", resdata)
     if app:

@@ -122,7 +122,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
         return toaster.error("Error uploading image, no project in data")
       }
     } else {
-      return toaster.error("Error uploading image, no response data")
+      throw Error("Error uploading image, no data")
     }
   }
   catch (e: any) {

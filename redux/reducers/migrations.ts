@@ -11,8 +11,7 @@ export const localizationMigration = {
 export const editorStateMigration = {
     0: (state: PersistedState) => (initialEditorState),
     1: (state:PersistedState) =>(initialEditorState),
-    2: (state:PersistedState) =>(initialEditorState),
-    3: (state:PersistedState) =>(initialEditorState)
+    2: (state:PersistedState) =>(initialEditorState)
 }
 
 export const cartMigration = {

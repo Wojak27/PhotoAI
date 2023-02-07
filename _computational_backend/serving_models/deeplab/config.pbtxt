@@ -1,5 +1,4 @@
-name: "deeplab",
-platform: "tensorflow_savedmodel",
+platform: "onnxruntime_onnx",
 max_batch_size: 0,
 input: [
     {
@@ -24,3 +23,17 @@ output: [
         ],
     }
 ]
+optimization { execution_accelerators {
+  cpu_execution_accelerator : [ {
+    name : "openvino"
+  } ]
+},
+graph : {
+    level : -1
+}}
+parameters { key: "intra_op_thread_count" value: { string_value: "0" } }
+parameters { key: "inter_op_thread_count" value: { string_value: "0" } }
+parameters { key: "execution_mode" value: { string_value: "1" } }
+parameters { key: "enable_mem_arena" value: { string_value: "1" } }
+parameters { key: "enable_mem_pattern" value: { string_value: "0" } }
+parameters { key: "memory.enable_memory_arena_shrinkage" value: { string_value: "cpu:0" } }
