@@ -18,6 +18,7 @@ RUN apt update && apt install -y \
     curl \
     git
 RUN apt-get install ffmpeg libsm6 libxext6  -y
+RUN apt-get install gperf libgoogle-perftools-dev
 
 RUN curl -O https://bootstrap.pypa.io/get-pip.py && \
     python3 get-pip.py
