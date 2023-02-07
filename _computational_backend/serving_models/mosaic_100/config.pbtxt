@@ -30,7 +30,7 @@ optimization { execution_accelerators {
   } ]
 },
 graph : {
-    level : -1
+    level : 1
 }}
 parameters { key: "intra_op_thread_count" value: { string_value: "0" } }
 parameters { key: "inter_op_thread_count" value: { string_value: "0" } }
