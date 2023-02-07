@@ -1,6 +1,7 @@
 # Models should be stored somwhere else
 *.pb
 *.pt
+*.onnx
 
 test_output/*
 *.png
