@@ -55,8 +55,7 @@ def run_inference(image, model_name='mosaic_100', url='127.0.0.1:8001', model_ve
     img = cv2.copyMakeBorder(img,padding,padding,padding,padding,cv2.BORDER_REFLECT)
     image = np.array([img]).astype("float32")
     if(onnx):
-        # reshape to (1, 3, 2300, 2300)
-        image = np.transpose(image, (0, 3, 1, 2))
+        image = np.transpose(image, (0, 3, 1, 2)) # reshape to (1, 3, 2300, 2300)
     try:
         triton_client = tritonclient.grpc.InferenceServerClient(url=url, verbose=VERBOSE) 
     except Exception as e:
