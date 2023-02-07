@@ -18,11 +18,11 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "4"
+          cpus: "8"
           memory: 16128M
         reservations:
-          cpus: "2"
-          memory: 4128M
+          cpus: "4"
+          memory: 8128M
     # host network environment
     ports:
       - "5000:5000"

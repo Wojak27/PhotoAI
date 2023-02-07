@@ -285,15 +285,17 @@ def perform_inference():
         if(svgurl):
             res["svgurl"] = svgurl
         res = jsonify(res)
-        img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
-        mask = Image.fromarray(seg_mask_full.astype(np.uint8))
-        img_save.putalpha(mask)
-        img_save.save(seg_path_full)
-        HelperFunctions().upload_file_to_firestorage(seg_path_full, bucket, projectID, app, mode=mode)
-        os.remove(vectorPath)
-        os.remove(seg_path_full)
-        os.remove(seg_path)
-        gc.collect()
+        @res.call_on_close
+        def on_close():
+            img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
+            mask = Image.fromarray(seg_mask_full.astype(np.uint8))
+            img_save.putalpha(mask)
+            img_save.save(seg_path_full)
+            HelperFunctions().upload_file_to_firestorage(seg_path_full, bucket, projectID, app, mode=mode)
+            os.remove(vectorPath)
+            os.remove(seg_path_full)
+            os.remove(seg_path)
+            gc.collect()
         return res
     elif(styled is not None):
         app.logger.info("Styled shape: {}".format(styled.shape))
@@ -346,19 +348,21 @@ def perform_inference():
         res = jsonify({
             "resurl": resurl,
         })
-        HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
-        HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
-        os.remove(styled_path_crypt) 
-        os.remove(styled_path_orig_crypt) 
-        os.remove(styled_path_thumb) 
-        os.remove(styled_path_orig_thumb) 
-        os.remove(styled_path_thumb_mini) 
-        os.remove(styled_path_orig_thumb_mini) 
+        @res.call_on_close
+        def on_close():
+            HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
+            HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
+            os.remove(styled_path_crypt) 
+            os.remove(styled_path_orig_crypt) 
+            os.remove(styled_path_thumb) 
+            os.remove(styled_path_orig_thumb) 
+            os.remove(styled_path_thumb_mini) 
+            os.remove(styled_path_orig_thumb_mini) 
+            gc.collect()
 
         app.logger.info("Image {} uploaded to firestorage".format(styled_path))
         app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))
         # return the urls and 200 status code
-        gc.collect()
         return res
     else:
         gc.collect()
