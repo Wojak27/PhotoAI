@@ -895,7 +895,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       ))
       console.log("Pushed: ", key)
     }
-    if (promises.length >= 2 || i === keys.length - 1) {
+    if (promises.length >= 6 || i === keys.length - 1) {
       try {
         await Promise.all(promises)
       } catch (e) {
