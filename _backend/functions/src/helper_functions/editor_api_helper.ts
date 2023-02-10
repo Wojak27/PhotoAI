@@ -164,14 +164,9 @@ export async function EDITOR_FUNCTION_SaveEditorProject(
     if (isInspiration) {
       const newSettings = { ...newEditorState, last_modified: Date.now() }
       const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
-      return db.doc(url + '/' + projectID)
-        .set(newSettings)
-        .then(() => {
-          return newSettings
-        })
-        .catch((error: any) => {
-          return error
-        })
+      await db.doc(url + '/' + projectID).set(newSettings)
+      return newSettings
+        
     }
     newEditorState.projectID = projectID
     const newSettings = { ...newEditorState, last_modified: Date.now() }
