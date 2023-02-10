@@ -24,6 +24,7 @@ import { useRefs } from '@providers/ref_provider';
 import { Button } from '@components/artsifai_design/buttons';
 import { toaster } from '@functions/functions';
 import Skeleton from 'react-loading-skeleton';
+import { BsFillCloudUploadFill } from 'react-icons/bs';
 
 const { Option } = Select
 
@@ -85,7 +86,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
       const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
       const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
-      const imageDropped = await onHandleImageDrop(file,newScale, isInspirationCreator)
+      const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
       if (imageDropped) {
 
         // Can stop loading
@@ -103,7 +104,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const showDroppedImageModal = async (file: any) => {
     setUploadModal({ show: true, image: file })
-    setDragEnter(false)
   }
 
 
@@ -129,7 +129,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   // const mode = useAppSelector(state=>state.editor.pageState.mode)
 
   const onDrop = useCallback(acceptedFiles => {
-
+    setDragEnter(false)
+    if (!acceptedFiles || acceptedFiles.length === 0) return toaster.error(<FormattedMessage
+      defaultMessage="Only jpg and png files are accepted"
+      description={`editor - only jpg and png files are accepted`}
+    />)
+    console.log("Accepted files", acceptedFiles)
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
@@ -150,7 +155,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       })
     } else {
       if (CURRENT_EDITOR_SETTINGS?.projectID === chosenEditorState.projectID) return
-      if(!chosenEditorState.projectID) {
+      if (!chosenEditorState.projectID) {
         dispatch({
           type: ACTIONS_EDITOR.SET_TEMPLATE_AS_ACTIVE
         })
@@ -222,7 +227,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 opacity: dragEnter ? "0.7" : "1",
                 cursor: "pointer",
               }}
-              onDrop={onImageDrop}
               onDragOver={onDragEnter}
               onDragStart={onDragEnter}
               onDragExit={onDragExit}
@@ -249,7 +253,10 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 {
                   dragEnter ?
                     <span>
-                      Drop Here!
+                      <FormattedMessage
+                        defaultMessage="Drop Here!"
+                        description="Editor add to cart menu Drop Image text on image drop"
+                      />
                     </span> :
                     <span>{
                       isImageDropLoading ?
@@ -293,10 +300,10 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 localUserProjects.map((item) => {
                   return (
                     <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
-                    key={item.projectID || item.inspirationID}
-                    onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
-                      CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
-                      CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
+                      key={item.projectID || item.inspirationID}
+                      onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
+                        CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
+                        CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
                   )
                 })
@@ -309,13 +316,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         width={"min-content"}
         centered={true}
         title={
-          <span className='flex justify-center'>
-            <b>
+          <span className='flex justify-center' style={{ fontFamily: "AlbertSans" }}>
+            <h4>
               <FormattedMessage
                 defaultMessage="Preview Image"
                 description="Editor add to cart menu preview image modal title"
               />
-            </b>
+            </h4>
           </span>
         }
         closable={false}
@@ -333,7 +340,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             <Button key="submit" type="primary" onClick={onDroppedImageConfirm}>
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'} /> : <ArtCloudArrowDownIcon size={20} />
+                  <Spinner animation={'border'} /> : <BsFillCloudUploadFill size={20} />
               }
               &nbsp;
               <FormattedMessage
@@ -345,11 +352,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         }
       >
         <div className='w-full h-full flex justify-center items-center'>
-          <div className='relative w-[300px] h-[300px]'>
+          <div className='relative w-[300px] md:w-[500px] h-[300px] md:h-[500px]'>
             {
               uploadModal.image ?
                 <div className='absolute top-0 left-0'>
-                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain", width: "300px", height: "300px" }} />
+                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' />
                 </div>
                 :
                 <Skeleton width={"300px"} height={"300px"} className="absolute top-0 left-0" />

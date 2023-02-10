@@ -370,7 +370,7 @@ export default function Navbar() {
         {
           (!cartCount || cartCount <= 0 || Object.values(cartItems).length === 0) &&
           <Div className={styles.container}>
-          <div className={`${styles.cartContainer} p-0`} style={{ height: '50vh' }}>
+            <div className={`${styles.cartContainer} p-0`} style={{ height: '50vh' }}>
               <h4>
                 <FormattedMessage
                   defaultMessage="Your cart is empty"
@@ -400,13 +400,15 @@ export default function Navbar() {
               p.show = false
               return { ...p }
             })}>
-              <FormattedMessage defaultMessage={'Cancel'} description={"Cancel button"} />
+              <FormattedMessage defaultMessage={'Close'} description={"Close button localization modal"} />
 
             </Button>
           </span>
         }
-        style={{ width: "250px", maxWidth: "90%" }}
-        centered onCancel={() => setLangCurrDialog(p => {
+        transitionName=''
+        style={{ width: "250px", maxWidth: "90%", transformOrigin:"center center" }}
+        centered
+        onCancel={() => setLangCurrDialog(p => {
           p.show = false
           return { ...p }
         })} title={<div className='text-center w-full'>

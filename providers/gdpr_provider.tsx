@@ -8,6 +8,7 @@ import { MaxWidth1200px } from 'components/editor_page/editor_component/editor_m
 import { ArtOutlineCheckCircle } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_GDPR } from '@redux/actions'
 import Div from 'components/layout'
+import { FormattedMessage } from 'react-intl'
 
 const GDPRProvider = ({ children }: { children: any }) => {
   const hasAccepted = useAppSelector(state => state.gdpr.accepted)
@@ -102,21 +103,42 @@ const GDPRComponent: FC<{
           <MaxWidth1200px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer}`} >
             <div className={`${styles.gdprHeader}`} >
               <div className={`${styles.gdprText}`} style={{ flex: "4", }}>
-                This site uses cookies to improve the user experience. By your continued use of this site you accept such use.
+                <FormattedMessage
+                  defaultMessage='This site uses cookies to improve the user experience. By your continued use of this site you accept such use.'
+                  description={'GDPR text'}
+                  id={'gdpr.text'}
+                />
+                
 
               </div>
               <div className={`${styles.gdprButtons}`} style={{ flex: "2" }}>
                 {
                   !learnMorePressed &&
                   <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>
-                    Learn more
+                    <FormattedMessage
+                      defaultMessage='Learn more'
+                      description={'GDPR learn more'}
+                      id={'gdpr.learn.more'}
+                    />
                   </a>
                 }
                 <Button type="light" onClick={onAccept} fontSize={16} style={{
                   padding: "13px 22px",
                   fontWeight: "800",
                 }}>
-                  {someChecked ? "Acceptera" : "Accept all"}
+                  {someChecked ? 
+                  <FormattedMessage
+                    defaultMessage='Accept selected'
+                    description={'GDPR accept selected'}
+                    id={'gdpr.accept.selected'}
+                  />
+                  : 
+                  <FormattedMessage
+                    defaultMessage='Accept all'
+                    description={'GDPR accept all'}
+                    id={'gdpr.accept.all'}
+                  />
+                  }
                 </Button>
               </div>
             </div>

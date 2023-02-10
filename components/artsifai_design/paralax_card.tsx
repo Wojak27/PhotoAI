@@ -2,6 +2,7 @@ import { motion, useInView } from 'framer-motion';
 import CSS from 'csstype';
 import React, { ReactNode, useRef, useState } from 'react'
 import Image from 'next/image';
+import { FormattedMessage } from 'react-intl';
 
 export default function ParalaxCard({
     imagePath, overlayingImagePath, transitionDuration, reversed, text }: {
@@ -27,7 +28,13 @@ export default function ParalaxCard({
                 <h5>
                     {text ? text : "Landscapes"}
                 </h5>
-                <u>Explore</u>
+                <u>
+                    <FormattedMessage
+                        id="artsifai_design.paralax_card.see_more"
+                        defaultMessage="See more"
+                        description="See more"
+                    />
+                </u>
             </div>
             <motion.div
                 className={` ${reversed ? "itemFramerUp" : "itemFramerDown"} overflow-hidden absolute ${(inView && !mouseOver) ? "inView" : ""}`}

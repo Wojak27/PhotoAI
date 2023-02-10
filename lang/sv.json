@@ -15,10 +15,6 @@
     "defaultMessage": "Background image",
     "description": "Background image"
   },
-  "1XTBVv": {
-    "defaultMessage": "Please add an image to the canvas before saving to cart",
-    "description": "Please add an image to the canvas before saving to cart"
-  },
   "2+vnPE": {
     "defaultMessage": "Drop YOUR image here!",
     "description": "Editor add to cart menu Drop Image text"
@@ -30,6 +26,10 @@
   "2H+HFm": {
     "defaultMessage": "Message",
     "description": "Message"
+  },
+  "3acB4v": {
+    "defaultMessage": "Only jpg and png files are accepted",
+    "description": "editor - only jpg and png files are accepted"
   },
   "3qRKw3": {
     "defaultMessage": "We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations.",
@@ -43,6 +43,10 @@
     "defaultMessage": "No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you.",
     "description": "No problem! We always send invoices via Klarna to the email that was provided with the order and never include an invoice in the package. To make the surprise even better, we recommend providing your email address, so that all payment and tracking information comes to you."
   },
+  "4xvuUr": {
+    "defaultMessage": "Just a few more seconds",
+    "description": "Added to cart modal body"
+  },
   "4z+jdj": {
     "defaultMessage": "Use color",
     "description": "Use color"
@@ -50,6 +54,10 @@
   "53nGuQ": {
     "defaultMessage": "Poster Size:",
     "description": "Editor add to cart menu label for poster size"
+  },
+  "5cSt7D": {
+    "defaultMessage": "Added to cart",
+    "description": "Added to cart modal header"
   },
   "5fnVe2": {
     "defaultMessage": "My poster is a gift. Is it possible not to include the invoice in the packaging?",
@@ -191,6 +199,14 @@
     "defaultMessage": "Foreground",
     "description": "Editor menus Header text"
   },
+  "Hu7cFP": {
+    "defaultMessage": "Drop Here!",
+    "description": "Editor add to cart menu Drop Image text on image drop"
+  },
+  "IRf3vz": {
+    "defaultMessage": "Place Order",
+    "description": "Button for order placement with Klarna"
+  },
   "IU1NZ4": {
     "defaultMessage": "ID:",
     "description": "Cart item ID"
@@ -251,9 +267,17 @@
     "defaultMessage": "The input is not valid E-mail!",
     "description": "The input is not valid E-mail!"
   },
+  "MBrCQU": {
+    "defaultMessage": "Our posters are printed on premium quality papper",
+    "description": "Cart title"
+  },
   "MGhoaU": {
     "defaultMessage": "Language",
     "description": "Language"
+  },
+  "MhO0pV": {
+    "defaultMessage": "Rendering your art",
+    "description": "Added to cart modal body"
   },
   "MvYXSx": {
     "defaultMessage": "Contact us",
@@ -347,9 +371,17 @@
     "defaultMessage": "We do not currently offer gift cards but plan to do so very soon!",
     "description": "We do not currently offer gift cards but plan to do so very soon!"
   },
+  "Z8zmS1": {
+    "defaultMessage": "(200 g/m2)",
+    "description": "quality paper"
+  },
   "ZOe8sn": {
     "defaultMessage": "Canvas Text Description",
     "description": "editor - top text description"
+  },
+  "ZPcCls": {
+    "defaultMessage": "Cancel",
+    "description": "Editor add to cart menu cancel button"
   },
   "aRYceO": {
     "defaultMessage": "Contact",
@@ -415,9 +447,17 @@
     "defaultMessage": "About Artsifai",
     "description": "About us header"
   },
+  "agZnXF": {
+    "defaultMessage": "Checkout",
+    "description": "Checkout page header"
+  },
   "aogCjM": {
     "defaultMessage": "Subject",
     "description": "Subject"
+  },
+  "artsifai_design.paralax_card.see_more": {
+    "defaultMessage": "See more",
+    "description": "See more"
   },
   "bQgv00": {
     "defaultMessage": "Tweak it if you like to make it perfect for you",
@@ -455,6 +495,10 @@
     "defaultMessage": "About",
     "description": "Navigation link"
   },
+  "eDS6Jl": {
+    "defaultMessage": "Close",
+    "description": "Close button localization modal"
+  },
   "editor.overlay": {
     "defaultMessage": "Text Overlay"
   },
@@ -488,9 +532,33 @@
     "defaultMessage": "Posters",
     "description": "Navigation link"
   },
+  "g7K4bC": {
+    "defaultMessage": "Cart updated",
+    "description": "Please add an image to the canvas before saving to cart"
+  },
+  "g9gZRs": {
+    "defaultMessage": "Upload",
+    "description": "Editor add to cart menu upload button"
+  },
   "gEEUGZ": {
     "defaultMessage": "Please select a type of errand",
     "description": "Please select a type of errand"
+  },
+  "gdpr.accept.all": {
+    "defaultMessage": "Accept all",
+    "description": "GDPR accept all"
+  },
+  "gdpr.accept.selected": {
+    "defaultMessage": "Accept selected",
+    "description": "GDPR accept selected"
+  },
+  "gdpr.learn.more": {
+    "defaultMessage": "Learn more",
+    "description": "GDPR learn more"
+  },
+  "gdpr.text": {
+    "defaultMessage": "This site uses cookies to improve the user experience. By your continued use of this site you accept such use.",
+    "description": "GDPR text"
   },
   "gohITM": {
     "defaultMessage": "Go to checkout",
@@ -511,6 +579,10 @@
   "htzR58": {
     "defaultMessage": "Currency",
     "description": "Currency"
+  },
+  "hzKDx3": {
+    "defaultMessage": "Preview Image",
+    "description": "Editor add to cart menu preview image modal title"
   },
   "i8MMFR": {
     "defaultMessage": "Delivery",
@@ -555,6 +627,10 @@
   "lCm/4R": {
     "defaultMessage": "My order",
     "description": "My order"
+  },
+  "lV3gcs": {
+    "defaultMessage": "Creating thumbnail",
+    "description": "Added to cart modal body"
   },
   "laShN+": {
     "defaultMessage": "FIND OUT MORE",
@@ -612,10 +688,6 @@
     "defaultMessage": "valid for a week",
     "description": "valid for a week"
   },
-  "qz9XeG": {
-    "defaultMessage": "Cancel",
-    "description": "Cancel button"
-  },
   "r+qVf3": {
     "defaultMessage": "Support",
     "description": "Support"
@@ -636,9 +708,17 @@
     "defaultMessage": "Please enter a valid email",
     "description": "Please enter a valid email"
   },
+  "sE8g0J": {
+    "defaultMessage": "Almost there",
+    "description": "Added to cart modal body"
+  },
   "tC+a7T": {
     "defaultMessage": "Quality",
     "description": "Footer quality link"
+  },
+  "tTRonp": {
+    "defaultMessage": "Portal",
+    "description": "Portal"
   },
   "tVBJ3l": {
     "defaultMessage": "Order number",
@@ -667,10 +747,6 @@
   "upMQ/O": {
     "defaultMessage": "Choose your poster size, et voila!",
     "description": "landing-2"
-  },
-  "uuDYV4": {
-    "defaultMessage": "Cart",
-    "description": "Cart page header"
   },
   "vRjn+i": {
     "defaultMessage": "Could not find background to remove",

@@ -41,6 +41,18 @@
       "value": "Vi uppskattar alltid feedback om hur vi kan göra vår tjänst bättre och leverera den bästa upplevelsen till våra kunder. Skicka oss ett meddelande med en beskrivning av problemet via vårt kontaktformulär så undersöker vi det så snart som vi kan. Tack!"
     }
   ],
+  "2H+HFm": [
+    {
+      "type": 0,
+      "value": "Meddelande"
+    }
+  ],
+  "3acB4v": [
+    {
+      "type": 0,
+      "value": "Endast jpg och png format tillåtna"
+    }
+  ],
   "3qRKw3": [
     {
       "type": 0,
@@ -59,6 +71,12 @@
       "value": "Inga problem! Vi skickar alltid fakturor via Klarna till den e-post som medföljde beställningen och inkluderar aldrig en faktura i paketet. För att göra överraskningen ännu bättre rekommenderar vi att du uppger din mailadress, så att all betalning och spårningsinformation kommer till dig."
     }
   ],
+  "4xvuUr": [
+    {
+      "type": 0,
+      "value": "Bara några sekunder till"
+    }
+  ],
   "4z+jdj": [
     {
       "type": 0,
@@ -69,6 +87,12 @@
     {
       "type": 0,
       "value": "Affischstorlek:"
+    }
+  ],
+  "5cSt7D": [
+    {
+      "type": 0,
+      "value": "Lägg till i kundvagn"
     }
   ],
   "5fnVe2": [
@@ -87,6 +111,12 @@
     {
       "type": 0,
       "value": "Avbryt"
+    }
+  ],
+  "6zuMzG": [
+    {
+      "type": 0,
+      "value": "Ange ditt ordernummer"
     }
   ],
   "81wlkS": [
@@ -111,6 +141,18 @@
     {
       "type": 0,
       "value": "Nedre text"
+    }
+  ],
+  "8fbBIO": [
+    {
+      "type": 0,
+      "value": "Inget giltigt objekt hittades"
+    }
+  ],
+  "8rRaFT": [
+    {
+      "type": 0,
+      "value": "Ta bort bakgrund från bilden"
     }
   ],
   "9PrNtG": [
@@ -143,10 +185,22 @@
       "value": "Människor"
     }
   ],
+  "Azy2Ka": [
+    {
+      "type": 0,
+      "value": "Ditt meddelande har skickats!"
+    }
+  ],
   "B62i0+": [
     {
       "type": 0,
       "value": "Ta bort bakgrund"
+    }
+  ],
+  "BcYVzU": [
+    {
+      "type": 0,
+      "value": "Förslag"
     }
   ],
   "BnW1WV": [
@@ -159,6 +213,12 @@
     {
       "type": 0,
       "value": "Justeringar"
+    }
+  ],
+  "CAsyQG": [
+    {
+      "type": 0,
+      "value": "Skicka"
     }
   ],
   "Cxv7EN": [
@@ -245,6 +305,18 @@
       "value": "Förgrund"
     }
   ],
+  "Hu7cFP": [
+    {
+      "type": 0,
+      "value": "Släpp här!"
+    }
+  ],
+  "IRf3vz": [
+    {
+      "type": 0,
+      "value": "Slutför beställning"
+    }
+  ],
   "IU1NZ4": [
     {
       "type": 0,
@@ -305,6 +377,12 @@
       "value": "Fortsätt handla"
     }
   ],
+  "Kz7Hhb": [
+    {
+      "type": 0,
+      "value": "Sparat"
+    }
+  ],
   "LEUpfB": [
     {
       "type": 0,
@@ -323,16 +401,52 @@
       "value": "Använd originalbild"
     }
   ],
+  "M6bD1L": [
+    {
+      "type": 0,
+      "value": "Inmatningen är inte giltig e-post!"
+    }
+  ],
+  "MBrCQU": [
+    {
+      "type": 0,
+      "value": "Våra affischer är tryckta på papper av högsta kvalitet"
+    }
+  ],
   "MGhoaU": [
     {
       "type": 0,
       "value": "Språk"
     }
   ],
+  "MhO0pV": [
+    {
+      "type": 0,
+      "value": "Återgivning av din konst"
+    }
+  ],
+  "MvYXSx": [
+    {
+      "type": 0,
+      "value": "Kontakta oss"
+    }
+  ],
   "OGLBPx": [
     {
       "type": 0,
       "value": "Ta bort projekt"
+    }
+  ],
+  "OGlBPx": [
+    {
+      "type": 0,
+      "value": "Radera projekt"
+    }
+  ],
+  "OVhMWM": [
+    {
+      "type": 0,
+      "value": "Ange din e-post!"
     }
   ],
   "OhhQT7": [
@@ -377,10 +491,22 @@
       "value": "Välj bakgrundsfärg"
     }
   ],
+  "TGCzcz": [
+    {
+      "type": 0,
+      "value": "Sänder e-post..."
+    }
+  ],
   "UiKbh1": [
     {
       "type": 0,
       "value": "Hitta en bakgrund du gillar!"
+    }
+  ],
+  "UmqvWS": [
+    {
+      "type": 0,
+      "value": "Utskriftskvalitet"
     }
   ],
   "Uohh/7": [
@@ -443,16 +569,34 @@
       "value": "Vi erbjuder för närvarande inga presentkort men planerar att göra det snart!"
     }
   ],
+  "Z8zmS1": [
+    {
+      "type": 0,
+      "value": "(200 g/m2)"
+    }
+  ],
   "ZOe8sn": [
     {
       "type": 0,
       "value": "Beskrivning av arbetsytan"
     }
   ],
+  "ZPcCls": [
+    {
+      "type": 0,
+      "value": "Avbryt"
+    }
+  ],
   "aRYceO": [
     {
       "type": 0,
       "value": "Kontakt"
+    }
+  ],
+  "ab5D/+": [
+    {
+      "type": 0,
+      "value": "Ange ditt namn"
     }
   ],
   "about_us_description_1": [
@@ -539,6 +683,24 @@
       "value": "Om Artsifai"
     }
   ],
+  "agZnXF": [
+    {
+      "type": 0,
+      "value": "Kassa"
+    }
+  ],
+  "aogCjM": [
+    {
+      "type": 0,
+      "value": "Ämne"
+    }
+  ],
+  "artsifai_design.paralax_card.see_more": [
+    {
+      "type": 0,
+      "value": "Utforska mer"
+    }
+  ],
   "bQgv00": [
     {
       "type": 0,
@@ -549,6 +711,12 @@
     {
       "type": 0,
       "value": "Färg"
+    }
+  ],
+  "bkfRwZ": [
+    {
+      "type": 0,
+      "value": "Hittade du inte det du letade efter?"
     }
   ],
   "bywvWW": [
@@ -585,6 +753,12 @@
     {
       "type": 0,
       "value": "Om"
+    }
+  ],
+  "eDS6Jl": [
+    {
+      "type": 0,
+      "value": "Stäng"
     }
   ],
   "editor.overlay": [
@@ -641,6 +815,48 @@
       "value": "Posters"
     }
   ],
+  "g7K4bC": [
+    {
+      "type": 0,
+      "value": "Korgen uppdaterad"
+    }
+  ],
+  "g9gZRs": [
+    {
+      "type": 0,
+      "value": "Ladda upp"
+    }
+  ],
+  "gEEUGZ": [
+    {
+      "type": 0,
+      "value": "Välj en typ av ärende"
+    }
+  ],
+  "gdpr.accept.all": [
+    {
+      "type": 0,
+      "value": "Acceptera alla"
+    }
+  ],
+  "gdpr.accept.selected": [
+    {
+      "type": 0,
+      "value": "Acceptera valda"
+    }
+  ],
+  "gdpr.learn.more": [
+    {
+      "type": 0,
+      "value": "Läs mer"
+    }
+  ],
+  "gdpr.text": [
+    {
+      "type": 0,
+      "value": "Den här webbplatsen använder cookies för att förbättra din upplevelse. Genom att fortsätta använda webbplatsen godkänner du användningen av cookies."
+    }
+  ],
   "gohITM": [
     {
       "type": 0,
@@ -671,6 +887,18 @@
       "value": "Valuta"
     }
   ],
+  "hzKDx3": [
+    {
+      "type": 0,
+      "value": "Förhandsgranska bild"
+    }
+  ],
+  "i8MMFR": [
+    {
+      "type": 0,
+      "value": "Leverans"
+    }
+  ],
   "iDNpm9": [
     {
       "type": 0,
@@ -687,6 +915,12 @@
     {
       "type": 0,
       "value": "För alla frågor relaterade till din betalning, vänligen kontakta vår betalningsleverantör Klarna direkt."
+    }
+  ],
+  "jKrITF": [
+    {
+      "type": 0,
+      "value": "Din e-post"
     }
   ],
   "juVJvc": [
@@ -717,6 +951,18 @@
     {
       "type": 0,
       "value": "Bakgrund"
+    }
+  ],
+  "lCm/4R": [
+    {
+      "type": 0,
+      "value": "Min beställning"
+    }
+  ],
+  "lV3gcs": [
+    {
+      "type": 0,
+      "value": "Skapar miniatyrbild"
     }
   ],
   "laShN+": [
@@ -779,10 +1025,22 @@
       "value": "Använd originalfärger"
     }
   ],
+  "pRj1TI": [
+    {
+      "type": 0,
+      "value": "Det gick inte att skicka e-post, försök igen senare."
+    }
+  ],
   "pb0TVV": [
     {
       "type": 0,
       "value": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!"
+    }
+  ],
+  "qe4AtZ": [
+    {
+      "type": 0,
+      "value": "Typ av meddelande"
     }
   ],
   "qu5Eoi": [
@@ -795,6 +1053,18 @@
     {
       "type": 0,
       "value": "Avbryt"
+    }
+  ],
+  "r+qVf3": [
+    {
+      "type": 0,
+      "value": "Support"
+    }
+  ],
+  "r88/2u": [
+    {
+      "type": 0,
+      "value": "Ange ett ämne"
     }
   ],
   "rJmKL/": [
@@ -815,10 +1085,28 @@
       "value": "Ange en giltig e-postadress"
     }
   ],
+  "sE8g0J": [
+    {
+      "type": 0,
+      "value": "Nästan där"
+    }
+  ],
   "tC+a7T": [
     {
       "type": 0,
       "value": "Kvalitet"
+    }
+  ],
+  "tTRonp": [
+    {
+      "type": 0,
+      "value": "Portal"
+    }
+  ],
+  "tVBJ3l": [
+    {
+      "type": 0,
+      "value": "Beställningsnummer"
     }
   ],
   "tW6MkQ": [
@@ -836,7 +1124,7 @@
   "uIBNlm": [
     {
       "type": 0,
-      "value": "Gör din egen, verkligt skräddarsydda konst"
+      "value": "Gör din egen, verkligt personaliserad konst"
     }
   ],
   "uJVrOS": [
@@ -863,6 +1151,12 @@
       "value": "Korg"
     }
   ],
+  "vRjn+i": [
+    {
+      "type": 0,
+      "value": "Kunde inte hitta bakgrund att ta bort"
+    }
+  ],
   "vzSKJW": [
     {
       "type": 0,
@@ -881,6 +1175,12 @@
       "value": "Din varukorg är tom"
     }
   ],
+  "x2Iaoj": [
+    {
+      "type": 0,
+      "value": "Ditt namn"
+    }
+  ],
   "x8pwbV": [
     {
       "type": 0,
@@ -891,6 +1191,24 @@
     {
       "type": 0,
       "value": "Verkligen personlig konst"
+    }
+  ],
+  "ybIaS8": [
+    {
+      "type": 0,
+      "value": "Vi svarar gärna på ennågra frågor du kan ha angående din beställning. Alla typer av förslag eller tips relaterade till tjänsten är mycket uppskattade"
+    }
+  ],
+  "z3tRtr": [
+    {
+      "type": 0,
+      "value": "Ange ett meddelande"
+    }
+  ],
+  "zvRo+W": [
+    {
+      "type": 0,
+      "value": "Vi är här för att hjälpa dig med alla frågor du kan ha. Läs igenom våra vanliga frågor nedan för att se om din fråga redan är besvarad. Om inte, kontakta oss via formuläret nedan så återkommer vi till du så snart vi kan."
     }
   ]
 }
