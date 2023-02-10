@@ -80,9 +80,11 @@ export default function EditorPage({
   const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
     ? useDocument(doc(getDB(), FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + CURRENT_CANVAS_STATE.projectID))
     : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
+  const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
   useEffect(() => {
     if (!snapshot) return
-    if (snapshot && !(snapshot?.data())) return
+    if (snapshot && !(snapshot.data())) return
+    console.log("snapshot: ", snapshot.data())
     const data: DB_ProjectStateType = snapshot.data() as any
     if (!data.inspirationID) {
       return
@@ -165,7 +167,9 @@ export default function EditorPage({
       ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)
     ) {
-      setIsCanvasLoading(false)
+      if(isLoading){
+        setIsCanvasLoading(false)
+      }
     } else {
       setIsCanvasLoading(true)
     }

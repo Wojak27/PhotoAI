@@ -32,6 +32,7 @@ import { FormattedMessage } from 'react-intl'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { ViberShareButton, FacebookShareButton, WhatsappShareButton, ViberIcon, WhatsappIcon, FacebookIcon } from 'react-share'
 import { Spinner } from 'react-bootstrap'
+import useMediaQuery from '@hooks/mediaquery'
 
 export const AddToCartModal: FC<{
   showAddToCartModal: boolean
@@ -58,6 +59,7 @@ export const AddToCartModal: FC<{
     }, 1000)
   }
   const router = useRouter()
+  const isDesktop = useMediaQuery('(min-width: 767px)')
 
   return (
     <Modal
@@ -123,7 +125,11 @@ export const AddToCartModal: FC<{
     >
       <div className={style.addToCartModal}>
         <div className={style.modalHeader}>
-          <h4>Added to cart!</h4>
+          <h4><FormattedMessage
+            defaultMessage="Added to cart"
+            description="Added to cart modal header"
+          />
+          </h4>
         </div>
         <div className={style.modalBody}>
           <div className={style.modalBodyImage}>
@@ -140,59 +146,9 @@ export const AddToCartModal: FC<{
               {
                 !!activeProjectSettings &&
                 <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)" }}>
-                  <CanvasRenderComponent maxCanvasSize={300} editorPrintSettings={activeProjectSettings} />
+                  <CanvasRenderComponent maxCanvasSize={isDesktop ? 400 : 300} editorPrintSettings={activeProjectSettings} />
                 </div>
               }
-              {!activeProjectSettings && (
-                <div
-                  id="canvas-loader-container"
-                  className={`${stylesEditor.loading} ${stylesEditor.active}`}
-                  style={{
-                    height: '100%',
-                    width: '100%',
-                    backgroundColor: 'black',
-                    display: 'grid',
-                    placeItems: 'center',
-                    gridGap: '5px',
-                    color: 'white',
-                  }}
-                >
-                  <span
-                    className={`${stylesEditor.loadingText} ${stylesEditor.active}`}
-                  >
-                    <div style={{ transform: 'rotate(90deg)' }}>
-                      <img
-                        src="/loading.svg"
-                        style={{ height: '100%', width: '100%' }}
-                      />
-                    </div>
-                  </span>
-                  {''}
-                  <span
-                    style={{
-                      position: 'absolute',
-                      bottom: '30px',
-                      textAlign: 'center',
-                      width: '100%',
-                      fontSize: '16px',
-                    }}
-                  >
-                    <TextLoop
-                      interval={2000}
-                      adjustingSpeed={0}
-                      fade={true}
-                      springConfig={{
-                        stiffness: 100,
-                        damping: 30,
-                      }}
-                    >
-                      <span>Creating thumbnail</span>
-                      <span>Of your art</span>
-                      <span>It won't be long</span>
-                    </TextLoop>
-                  </span>
-                </div>
-              )}
             </Div>
           </div>
         </div>
@@ -222,7 +178,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
     formState: { errors },
   } = useForm<FormValues>()
 
-  const onSaveSuccess = (userEmail:string) => {
+  const onSaveSuccess = (userEmail: string) => {
     setButtonPressed(true)
     setTimeout(() => {
       setButtonPressed(false)
@@ -300,10 +256,10 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
               description={"set reminder"} />}
             &nbsp;
             {buttonPressed ? (
-              <ArtBellRingingIcon size={25}/>
+              <ArtBellRingingIcon size={25} />
             ) : (
               isLoading ?
-                <Spinner animation={'border'} />  :
+                <Spinner animation={'border'} /> :
                 <ArtBellIcon size={25} />
             )}
           </button>

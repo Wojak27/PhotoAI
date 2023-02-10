@@ -150,22 +150,22 @@ const ListHeader: FC<{}> = () => {
           onClick={onHandleSaveClicked}>
           {
             activeEditorState?.email ?
-            <>
-              <FormattedMessage
-                defaultMessage="Saved"
-                description="Editor Saved button text"
-              />
-              &nbsp;
-              <AiOutlineCheckCircle size={25} />
-            </>
+              <>
+                <FormattedMessage
+                  defaultMessage="Saved"
+                  description="Editor Saved button text"
+                />
+                &nbsp;
+                <AiOutlineCheckCircle size={25} />
+              </>
               :
               <>
-              <FormattedMessage
-                defaultMessage="Save"
-                description="Editor Save button text"
-              />
-              &nbsp;
-              <ArtSaveIcon size={30} />
+                <FormattedMessage
+                  defaultMessage="Save"
+                  description="Editor Save button text"
+                />
+                &nbsp;
+                <ArtSaveIcon size={30} />
               </>
 
           }
@@ -454,7 +454,9 @@ const ListFooter: React.FC<{}> = ({ }) => {
   const onShowInspirationPreviewModal: GenericPropsFunctionType = async () => {
     await API_Editor_GetInspirationThumbnail_FromID(router.asPath.includes("inspiration_creator") ? false : true)
   }
+  const cartObject = useAppSelector((state: RootReducerType) => state.cart)
   const activeEditorState = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
+  const templateSettings = useAppSelector((state: RootReducerType) => state.editor.editorState.EDITOR_TEMPLATE)
   const projectID: string | undefined = activeEditorState?.projectID || activeEditorState?.inspirationID!
 
   const onHandleSaveToCart = async () => {
@@ -482,8 +484,46 @@ const ListFooter: React.FC<{}> = ({ }) => {
       router.push("/checkout")
       return
     }
+    if (activeEditorState.projectID && !router.asPath.includes("_bg") && Object.keys(cartObject.items).includes(activeEditorState.projectID)) {
+      activeEditorState.inspirationID = templateSettings?.inspirationID || ""
+      activeEditorState.inspirationName = templateSettings?.inspirationName || ""
+      try {
+        const newCartState: CartReduxStateType | undefined =
+          await API_Cart_AddCurrentProjectToCart({
+            currentProjectID: projectID || "",
+            currentProjectObject: activeEditorState!,
+            duplicate: true
+          })
+        if (!newCartState) {
+          dispatch({
+            type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+            payload: false
+          })
+          throw new Error("Something went wrong while saving project")
+        }
+        onShowAddToCartModal()
+        dispatch({
+          type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+          payload: false
+        })
+        return setRedux_CartState(newCartState)
+      } catch (e: any) {
+        dispatch({
+          type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
+          payload: false
+        })
+        return toaster.error(<FormattedMessage
+          defaultMessage={"Something went wrong while saving project"}
+          description={"Something went wrong while saving project"} />)
+
+      }
+    }
     // Check the EDITOR_MODE if no image has been dropped, clone the existing inspiration
     try {
+      if (projectID.includes("_bg")) {
+        activeEditorState.inspirationID = templateSettings?.inspirationID || ""
+        activeEditorState.inspirationName = templateSettings?.inspirationName || ""
+      }
       const newCartState: CartReduxStateType | undefined =
         await API_Cart_AddCurrentProjectToCart({
           currentProjectID: projectID || "",
@@ -494,9 +534,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
           type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
           payload: false
         })
-        return toaster.error(<FormattedMessage
-          defaultMessage={"Something went wrong while saving project"}
-          description={"Something went wrong while saving project"} />)
+        throw new Error("Something went wrong while saving project")
       }
       onShowAddToCartModal()
       dispatch({

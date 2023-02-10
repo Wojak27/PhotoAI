@@ -870,15 +870,15 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   const availStyles: DB_FOREGROUND_TYPE = editorState.style
   if (!availStyles) return
   console.log('Run style')
-  if (availStyles.selected !== "color") {
+  if (availStyles.selected !== "color" && availStyles.selected !== "none") {
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
       editorState, availStyles.selected, "style"
     ))
   }
   promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  try{
+  try {
     await Promise.all(promises)
-  }catch(e){
+  } catch (e) {
     console.log(e)
   }
   console.log("Main style processing done")
@@ -900,7 +900,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       ))
       console.log("Pushed: ", key)
     }
-    if (promises.length >= 6 || i === keys.length - 1) {
+    if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 6) || i === keys.length - 1) {
       try {
         await Promise.all(promises)
       } catch (e) {

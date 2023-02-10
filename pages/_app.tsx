@@ -33,7 +33,6 @@ import { useEffect } from 'react'
 import { LocalizationType } from '@backend_types'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { IntlProvider } from 'react-intl'
-import { ToastContainer } from 'react-toastify'
 import { AppProps } from 'next/dist/shared/lib/router/router'
 
 // https://next-auth.js.org/getting-started/client
@@ -48,7 +47,7 @@ type AppPropsAuth = AppInitialProps & AppProps & {
 
 function MyApp({ Component, pageProps}: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
-    (window as any).KlarnaOnsiteService.push({ eventName: 'refresh-placements' });
+    (window as any).Klarna.OnsiteMessaging.refresh();
   }
   const router = useRouter()
   const loadLocaleData = (locale: LocalizationType): any => {

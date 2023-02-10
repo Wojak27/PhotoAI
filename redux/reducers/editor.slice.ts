@@ -353,6 +353,14 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           },
         },
       }
+    case ACTIONS_EDITOR.SET_TEMPLATE_AS_ACTIVE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          ACTIVE_EDITOR_STATE: { ...state.editorState.EDITOR_TEMPLATE, last_modified: Date.now() },
+        },
+      }
     case ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS:
       return {
         ...state,

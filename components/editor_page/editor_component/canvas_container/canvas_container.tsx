@@ -1,10 +1,9 @@
 import { FC, useEffect, useRef, useState } from 'react'
-import { ToastContainer } from 'react-toastify'
 import { TextLoop } from 'react-text-loop-next'
 
 // Local components
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import Canvas, { noBorder, noBottomMargin, noMargin } from './canvas/canvas'
+import Canvas, {  noMargin } from './canvas/canvas'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
@@ -14,6 +13,7 @@ import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons
 import { useAppSelector } from '@redux/store'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { FormattedMessage } from 'react-intl'
 
 interface ImageProps {
   editorPrintSettings?: DB_ProjectStateType
@@ -103,10 +103,30 @@ const CanvasContainer: React.FC<ImageProps> = ({
                 damping: 30,
               }}
             >
-              <span>Creating your art</span>
-              <span>Preparing image</span>
-              <span>Just this time</span>
-              <span>It won't be long</span>
+              <span>
+                <FormattedMessage
+                  defaultMessage="Creating thumbnail"
+                  description="Added to cart modal body"
+                />
+              </span>
+              <span>
+                <FormattedMessage
+                  defaultMessage="Rendering your art"
+                  description="Added to cart modal body"
+                />
+              </span>
+              <span>
+                <FormattedMessage
+                  defaultMessage="Almost there"
+                  description="Added to cart modal body"
+                />
+              </span>
+              <span>
+                <FormattedMessage
+                  defaultMessage="Just a few more seconds"
+                  description="Added to cart modal body"
+                />
+              </span>
             </TextLoop>
           </div>
         </div>
@@ -133,22 +153,6 @@ const CanvasContainer: React.FC<ImageProps> = ({
             newEditorPrintSettings={editorPrintSettings}
           />
         </div>
-      )}
-
-      {!isPrint && (
-        <ToastContainer
-          position="top-center"
-          autoClose={2000}
-          hideProgressBar={true}
-          newestOnTop={false}
-          toastStyle={{ color: '#A18F70' }}
-          progressStyle={{ backgroundColor: '#A18F70' }}
-          theme={'dark'}
-          limit={1}
-          closeOnClick
-          rtl={false}
-          draggable={false}
-        />
       )}
     </div>
   )

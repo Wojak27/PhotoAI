@@ -254,8 +254,8 @@ export const ARTSIFAI_HoverGalleryItem: FC<{ src: string, hoverSrc: string, onCl
     return (
       <div className='relative w-full hoverContainer h-96 md:h-[700px]   transition-all'>
         <div onClick={onClick} style={{ ...style, }} className={`${className} hoverImages`}>
-          <Image src={src} className="hoverImage" layout='fill' height={300} objectFit='cover' objectPosition="center top" />
-          <Image src={hoverSrc} className="hoverImage hoverSrcImage" layout='fill' objectFit='cover' height={300} objectPosition="center top" />
+          <Image src={src} className="hoverImage" layout='fill' objectFit='cover' objectPosition="center top" />
+          <Image src={hoverSrc} className="hoverImage hoverSrcImage" layout='fill' objectFit='cover' objectPosition="center top" />
         </div>
 
         {

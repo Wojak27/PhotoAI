@@ -296,7 +296,7 @@ export const ImageHolder: FC<{
               } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
             style={{
               cursor: 'pointer',
-              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : 'undefined'}`,
+              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : '#ffffff'}`,
               position: "relative",
             }}
             onClick={onClick}

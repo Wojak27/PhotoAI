@@ -245,13 +245,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'transparent'}`,
               justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-              fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit)}px`,
+              fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit}px`,
               fontFamily: fontFamily,
               color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
             }}>
               <span style={{
                 maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                lineHeight: `${Math.round(10 * canvasUnit * 1.15)}px`,
+                lineHeight: `${10 * canvasUnit * 1.15}px`,
                 display: "flex",
                 flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
                 textAlign:
@@ -264,7 +264,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 {
                   CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?
                     <div className='flex align-items-center' style={{
-                      fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit)
+                      fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit
                         }px`,
                       color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
                       display: "inline-flex",
@@ -278,9 +278,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                             color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
                             height: `${Math.round(0.3 * canvasUnit)}px`,
                             width: "100%",
-                            padding: 0,
                             flexGrow: 0,
-                            margin: ` 0  ${Math.round(2 * canvasUnit)}px 0 0`,
+                            margin: ` 0  ${Math.round(2 * canvasUnit)}px`,
                             opacity: "1"
                           }} /> :
                           ""

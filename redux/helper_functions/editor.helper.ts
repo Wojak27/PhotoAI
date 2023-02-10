@@ -267,14 +267,15 @@ export const onImageResize = (value: number | boolean) => {
     })
 }
 
-export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectRatio: number) => {
+export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectRatio: number): number => {
     console.log("onResetScaleAspectRatio", imgAspectRatio, containerAspectRatio)
     if (imgAspectRatio > containerAspectRatio) {
         onImageResize(imgAspectRatio / containerAspectRatio)
+        return imgAspectRatio / containerAspectRatio
     } else {
         onImageResize(containerAspectRatio / imgAspectRatio)
+        return containerAspectRatio / imgAspectRatio
     }
-    return
 }
 export const onResetScaleRef = (imageContainerRef: any) => {
     console.log("onResetScale", imageContainerRef)
@@ -483,12 +484,14 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File, isInspirationEditor?: boolean): Promise<boolean> => {
+export const onHandleImageDrop = async (imageFile: File, imageScale:number, isInspirationEditor?: boolean): Promise<boolean> => {
 
     // Just get the image and the editor stat
     // setIsCanvasLoading(true)
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
+        currentCanvasState.imagePos.options.scale.value = imageScale
+        currentCanvasState.imagePos.options.position = { left: "0%", top: "0%" }
         // Needs to await because the projectID is created there
         try {
             await API_Editor_CreateProject_And_SaveImage_And_State(imageFile, currentCanvasState, isInspirationEditor)
@@ -514,6 +517,10 @@ export const onHandleInspirationChange =
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
         newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
         newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"
+        newActiveEditorState.background.options.color = settingsToApply.background.options.color
+        newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
+        newActiveEditorState.background.selected = settingsToApply.background.selected
+        newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
             options: {

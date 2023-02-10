@@ -44,10 +44,8 @@ function DrawerProvider({
   const onShowDrawer = () => {
     setShowDrawer(true)
   }
-  const isDrawerOpen = useAppSelector(state => state.editor.pageState.isDrawerOpen)
   const onHideDrawer = () => {
     setShowDrawer(false)
-    if (false === isDrawerOpen) return
     dispatch({ type: ACTIONS_EDITOR.SET_DRAWER_OPEN, payload: false })
   }
 

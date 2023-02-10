@@ -126,6 +126,7 @@ const GDPRComponent: FC<{
                 Object.values<GDPRQuestion>(gdprQuestions).map((question) => {
                   return (
                     <span
+                      key={question.id}
                       id={question.id.toString()}
                       onClick={() => handleChecked(question.id, question.checked)}
                       className='flex flex-row w-full justify-start' style={{ height: "50px", cursor: "pointer" }}>

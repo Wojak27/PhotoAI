@@ -90,7 +90,7 @@ const BackgroundMenu: FC<{}> = () => {
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
             <ImageHolder
               imageSize={150}
-              imageUrl={'/svg_mask_background.jpg'}
+              imageUrl={backgroundItems?.svgurl?.value ? backgroundItems.svgurl.value : '/svg_mask_background.jpg'}
               onClick={() => {
                 event("style_clicked", {
                   category: "Editor engagement",

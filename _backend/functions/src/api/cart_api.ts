@@ -143,6 +143,12 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
       pID = projectID
       const doesProjectExistOnID = await doesUserProjectExistWithID(pID)
       if (!doesProjectExistOnID) return res.status(403).send({ error: "Project does not exist " + projectID })
+      if(duplicate) {
+        pID = Editor_CreateUserProjectID()
+        projectSettings.params = {
+          shouldCompute: false
+        }
+      }
     } else {
       // Project made from original inspiration
       // Create project with the settings sent, just edit the id 

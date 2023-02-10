@@ -51,10 +51,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
   const onDroppedImageConfirm = async () => {
-    dispatch({
-      type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-      payload: true
-    })
+
     if (!uploadModal.image) {
       setUploadModal({ show: false, image: null })
       toaster.error("No image selected")
@@ -70,25 +67,38 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
-    const imageDropped = await onHandleImageDrop(file, isInspirationCreator)
-    if (imageDropped) {
-      // Can stop loading
-      const dispatch = store.dispatch
+    const imageConatiner = new Image()
+    imageConatiner.onerror = () => {
+      toaster.error("Image is not valid")
       dispatch({
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: false
       })
-      const imageConatiner = new Image()
-      imageConatiner.src = URL.createObjectURL(file)
-      imageConatiner.onload = () => {
-        console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
-        console.log("Image loaded", (imageContainerRef as any).current.clientHeight)
-        const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
-        const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
-        onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
-      }
+      setUploadModal({ show: false, image: null })
     }
-    setUploadModal({ show: false, image: null })
+    imageConatiner.onload = async () => {
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload: true
+      })
+      console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
+      const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
+      const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
+      const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
+      const imageDropped = await onHandleImageDrop(file,newScale, isInspirationCreator)
+      if (imageDropped) {
+
+        // Can stop loading
+        const dispatch = store.dispatch
+        dispatch({
+          type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+          payload: false
+        })
+      }
+      setUploadModal({ show: false, image: null })
+    }
+    imageConatiner.src = URL.createObjectURL(file)
+
   }
 
   const showDroppedImageModal = async (file: any) => {
@@ -140,6 +150,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       })
     } else {
       if (CURRENT_EDITOR_SETTINGS?.projectID === chosenEditorState.projectID) return
+      if(!chosenEditorState.projectID) {
+        dispatch({
+          type: ACTIONS_EDITOR.SET_TEMPLATE_AS_ACTIVE
+        })
+        return
+      }
       onHandleInspirationChange(chosenEditorState, CURRENT_TEMPLATE_SETTINGS)
     }
   }
@@ -268,6 +284,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
                     onClick={() => onClick(templateProject!)}
                     isOriginal={true}
+                    key="original"
                     isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
                 </>
               }
@@ -275,7 +292,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 localUserProjects &&
                 localUserProjects.map((item) => {
                   return (
-                    <MiniGalleryHolder urlImg={item.style?.options.none.value || ""} onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
+                    <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
+                    key={item.projectID || item.inspirationID}
+                    onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
                       CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
                       CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
