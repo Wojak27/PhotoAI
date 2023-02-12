@@ -33,6 +33,7 @@ import firestore, {
   connectFirestoreEmulator,
   Firestore,
   getFirestore,
+  initializeFirestore,
 } from 'firebase/firestore'
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
 
@@ -53,7 +54,7 @@ export const clientCredentials = {
 
 export const createFirebaseApp = () => {
   if (getApps().length <= 0) {
-    initializeApp(clientCredentials)
+    const app = initializeApp(clientCredentials)
     // Check that `window` is in scope for the analytics module!
     if (typeof window !== 'undefined') {
       // Enable analytics. https://firebase.google.com/docs/analytics/get-started
@@ -61,7 +62,9 @@ export const createFirebaseApp = () => {
         getAnalytics()
       }
     }
+    return app
   }
+  return getApps()[0]
 }
 
 const db = getDB()
@@ -75,8 +78,15 @@ export function getFirestorage(): [FirebaseStorage, any] {
 }
 
 export function getDB(nonHost?: boolean): Firestore {
-  createFirebaseApp()
-  const d: Firestore = getFirestore()
+  const app = createFirebaseApp()
+  let d: Firestore
+  try{
+     d = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+    });
+  }catch(err){
+    d = getFirestore(app)
+  }
   try {
     if (process.env.NEXT_PUBLIC_DB_HOST === 'localhost') {
       // if(process.env.NEXT_PUBLIC_NETWORK_HOST){

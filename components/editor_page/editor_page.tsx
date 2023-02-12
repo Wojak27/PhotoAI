@@ -40,7 +40,6 @@ export default function EditorPage({
   translations,
   mode,
 }: EditorProps) {
-  console.log("EditorPage: ", backgroundEditorTemplate, projectOrInspirationID, translations, mode)
   const {
     register,
     handleSubmit,
@@ -84,7 +83,6 @@ export default function EditorPage({
   useEffect(() => {
     if (!snapshot) return
     if (snapshot && !(snapshot.data())) return
-    console.log("snapshot: ", snapshot.data())
     const data: DB_ProjectStateType = snapshot.data() as any
     if (!data.inspirationID) {
       return

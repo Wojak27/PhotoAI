@@ -232,7 +232,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
             <div style={{
               padding: noMargin(borderSize) ?
-                Math.round(canvasUnit * canvasMargin) : `${Math.round(0 * canvasUnit)}px`,
+                Math.round(canvasUnit * canvasMargin) : `${1 * canvasUnit}px`,
               zIndex: "11",
               position: "absolute",
               top: 0,

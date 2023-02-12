@@ -94,9 +94,10 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
     const getState: RootReducerType = store.getState()
     const templateState = getState.editor.editorState.EDITOR_TEMPLATE
     if (templateState) {
-      currentEditorState.style.options = templateState.style.options
+      currentEditorState = templateState
     }
   }
+  console.log("currentEditorState", currentEditorState)
   const formData = new FormData()
   formData.append('image', file, file.name)
   formData.append('mode', isInspiration ? 'inspiration' : 'bg')
@@ -141,6 +142,14 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   else if (process.env.NEXT_PUBLIC_DEV && isInspiration) {
     if (newProjectState.inspirationID) {
       API_Recalculate_InspirationProject_Styles_FromID(newProjectState.inspirationID)
+    }
+  }
+  console.log("newProjectState", newProjectState)
+  if (!isInspiration) {
+    const getState: RootReducerType = store.getState()
+    const templateState = getState.editor.editorState.EDITOR_TEMPLATE
+    if (templateState) {
+      newProjectState.background.options.deeplab.active = templateState.background.options.deeplab.active
     }
   }
   return setReduxState_CurrentProject(newProjectState)
