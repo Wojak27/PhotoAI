@@ -11,11 +11,13 @@ export type GDPRQuestion = { id: number, checked: boolean, text: string }
 
 export type GDPRType = {
   accepted: boolean
+  acceptedNeccessary: boolean
   questions: GDPRQuestionsObject
 }
 
-const initialState: GDPRType = {
+export const initialGDPRState: GDPRType = {
   accepted: false,
+  acceptedNeccessary: false,
   questions: {
     0: {
       id: 0,
@@ -41,7 +43,7 @@ const initialState: GDPRType = {
 }
 
 export default function gdprReducer(
-  state = initialState,
+  state = initialGDPRState,
   action: AnyAction
 ) {
   switch (action.type) {
@@ -49,6 +51,11 @@ export default function gdprReducer(
       return {
         ...state,
         accepted: true
+      }
+    case ACTIONS_GDPR.SET_ACCEPT_NECESSARY:
+      return {
+        ...state,
+        acceptedNeccessary: true
       }
     case ACTIONS_GDPR.SET_DENY:
       return {
@@ -82,12 +89,12 @@ export const setAcceptGDPR = async () => {
   })
 }
 
-export const setDenyGDPR = async () => {
+export const setAcceptNecessaryGDPR = async () => {
   // TODO: fetch cart items from server given items in the cookie.
   // If some items don't exist in the server, delete them from the cookie
   const dispatch = store.dispatch
   dispatch({
-    type: ACTIONS_GDPR.SET_DENY,
+    type: ACTIONS_GDPR.SET_ACCEPT_NECESSARY,
   })
 }
 

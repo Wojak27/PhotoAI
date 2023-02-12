@@ -92,7 +92,7 @@ export async function API_SendSupportEmail(req: Request, res: Response): Promise
             })
         }
 
-        await DatabaseHandler.setDocumentInCollection<SupportEmailContentType>(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SUPPORT, uuidv4(), fields)
+        await DatabaseHandler.setDocumentInCollection<SupportEmailContentType>(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SUPPORT, uuidv4(), {...fields, images:[fields.images ? JSON.parse(fields.images) : []]})
         // Form is valid
         return res.status(200).send({
             message: "Email sent"

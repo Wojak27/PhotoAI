@@ -97,7 +97,7 @@ export const toaster: ToasterType = {
   }
 }
 
-export function timeSince(date:number) {
+export function timeSince(date: number) {
 
   var seconds = Math.floor(((new Date() as any) - date) / 1000);
 
@@ -124,3 +124,10 @@ export function timeSince(date:number) {
   }
   return Math.floor(seconds) + " seconds";
 }
+
+export const toBase64 = (file: any) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = error => reject(error);
+});

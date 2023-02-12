@@ -2,8 +2,8 @@ import style from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
 import { CSSProperties, FC, useRef, useState } from 'react'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
+import {event} from "@providers/gdpr_provider";
 import styles from '@styles/Home.module.scss'
-import { event } from "nextjs-google-analytics";
 import React from 'react'
 import Div from 'components/layout'
 import useMediaQuery from '@hooks/mediaquery'

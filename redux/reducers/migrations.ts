@@ -3,6 +3,7 @@ import { PersistedState } from "redux-persist";
 import { initialCartState } from "./cart.slice";
 import initialEditorState from "./editor_initial";
 import { initialLocalizationType } from "./localization.slice";
+import { initialGDPRState } from './GDPR.slice';
 
 export const localizationMigration = {
     0: (state: PersistedState) => (initialLocalizationType)
@@ -16,5 +17,9 @@ export const editorStateMigration = {
 
 export const cartMigration = {
     0: (state: PersistedState) => ({...initialCartState, ...state})
+}
+
+export const gdprMigration = {
+    0: (state: PersistedState) => ({...initialGDPRState})
 }
 

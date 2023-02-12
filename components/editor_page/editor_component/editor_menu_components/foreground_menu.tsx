@@ -1,4 +1,4 @@
-import { event } from "nextjs-google-analytics";
+import { event } from "@providers/gdpr_provider";
 import {
   CheckboxHorizontal,
   FlexRow,

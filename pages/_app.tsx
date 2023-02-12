@@ -87,7 +87,6 @@ function MyApp({ Component, pageProps}: AppPropsAuth) {
                         </Auth>
                       ) : (
                         <PublicPageWrapper>
-                          <GoogleAnalytics trackPageViews />
                           <Component {...pageProps} />
                         </PublicPageWrapper>
                       )}

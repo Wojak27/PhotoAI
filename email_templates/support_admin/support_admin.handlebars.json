@@ -4,5 +4,6 @@
     "userName": "Karol",
     "emailType": "Technical",
     "orderID": "123456",
-    "subject": "Test subject"
+    "subject": "Test subject",
+    "images": [{"url":"https://imglarger.com/Images/before-after/ai-image-enlarger-1-after-2.jpg"},{"url":"https://imglarger.com/Images/before-after/ai-image-enlarger-1-after-2.jpg"},{"url":"https://imglarger.com/Images/before-after/ai-image-enlarger-1-after-2.jpg"}]
 }

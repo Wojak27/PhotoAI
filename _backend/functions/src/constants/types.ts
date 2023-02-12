@@ -51,7 +51,7 @@ export const Currencies: CurrencyType[] = [
 export type PriceType = {
   [key: CurrencyType | string]: number
 }
-export type LocalizationType = 'sv' | 'en' 
+export type LocalizationType = 'sv' | 'en'
 // | 'de' | 'pl'
 export const Localizations: LocalizationType[] = [
   'sv', 'en'
@@ -750,4 +750,5 @@ export type SupportEmailContentType = {
   emailHeader: string
   typeOfSupport: SupportTypeType
   orderNumber?: string
+  images?: string // needs to be string for formdata, parsed type: { url: string }[]
 }

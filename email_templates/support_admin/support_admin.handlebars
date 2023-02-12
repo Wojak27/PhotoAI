@@ -325,7 +325,17 @@
                                                     <div>
                                                         {{subject}}
                                                     </div>
-
+                                                    <div style="display:flex;
+                                                        flex-wrap:wrap;">
+                                                        {{#each
+                                                        images}}
+                                                        <img height="200px"
+                                                            width="200px"
+                                                            src="{{this.url}}"
+                                                            style="margin-right:10px; margin-bottom:10px; object-fit:contain;"
+                                                            alt="image" />
+                                                        {{/each}}
+                                                    </div>
                                                     <div>
                                                         <h3>
                                                             Message:

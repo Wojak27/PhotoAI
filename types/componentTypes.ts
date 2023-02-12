@@ -30,6 +30,7 @@ export type ButtonType =
   | 'warning'
   | 'info'
   | 'light'
+  | 'light-outline'
   | 'link'
   | 'danger-light'
   | 'secondary-small'

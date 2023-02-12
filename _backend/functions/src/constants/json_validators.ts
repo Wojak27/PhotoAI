@@ -29,9 +29,10 @@ export const Schema_SupportEmail: JSONSchemaType<SupportEmailContentType> = {
         emailHeader: { type: "string" },
         typeOfSupport: { type: "string" },
         orderNumber: { type: "string", nullable: true },
+        images: { type:  "string", nullable: true },
     },
     required: ["userEmail", "emailText", "userFirstName", "emailHeader", "typeOfSupport"],
-    additionalProperties: false
+    additionalProperties: true
 }
 
 

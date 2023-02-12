@@ -82,6 +82,27 @@ export const Button: FC<{
       }
     }
 
+    const getBorder = (type: ButtonType) => {
+      switch (type) {
+        case 'light-outline':
+          return `1px solid ${styles.colorLight}`
+        default:
+          return 'none'
+      }
+    }
+    
+    const getBorderRadius = (type: ButtonType) => {
+      if(round){
+        return (borderRadius ? borderRadius : size) + 'px'
+      }
+      switch (type) {
+        case 'light-outline':
+          return '6px'
+        default:
+          return '3px'
+      }
+    }
+
     return (
       <>
         {
@@ -94,9 +115,8 @@ export const Button: FC<{
             style={{
               backgroundColor: getButtonBackgroundColor(type),
               color: getButtonTextColor(type),
-              borderRadius: round
-                ? (borderRadius ? borderRadius : size) + 'px'
-                : '3px',
+              border: getBorder(type),
+              borderRadius: getBorderRadius(type),
               fontSize: `${fontSize ? fontSize : type.split('-')[1] === 'small' ? 18 : 22
                 }px`,
               paddingLeft: `${paddingHorizontal}px`,

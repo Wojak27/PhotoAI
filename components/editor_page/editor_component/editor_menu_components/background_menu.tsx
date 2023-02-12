@@ -1,6 +1,6 @@
 import { FC } from 'react'
-import { event } from "nextjs-google-analytics";
 import { ColorPicker } from '@components/ColorPicker'
+import { event } from '@providers/gdpr_provider';
 
 // Styles
 import { ImageHolder, ItemHolderList, ItemHolderVertical } from './editor_menu_generator'

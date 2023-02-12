@@ -61,7 +61,7 @@ export default function Footer() {
                 />
               </h2>
               <li>
-                <a href={'/about'}>
+                <a href={'/about'} className='text-white'>
                   <FormattedMessage
                     defaultMessage="About"
                     description="Footer about link"
@@ -69,7 +69,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <Link href={'/sitemap.xml'}>
+                <Link href={'/sitemap.xml'} className='text-white'>
                   Sitemap
                 </Link>
               </li>
@@ -85,7 +85,7 @@ export default function Footer() {
                   description="HELP & SUPPORT link"
                 /></h2>
               <li>
-                <Link href={'/support'}>
+                <Link href={'/support'}  className='text-white'>
                   <FormattedMessage
                     defaultMessage="Quality"
                     description="Footer quality link"
@@ -93,7 +93,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href={'/support'}>FAQ</Link>
+                <Link href={'/support'}  className='text-white'>FAQ</Link>
               </li>
               <li>
                 <Link href={'/support'}>
@@ -104,7 +104,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href={'/support'}>
+                <Link href={'/support'}  className='text-white'>
                   <FormattedMessage
                     defaultMessage="Press"
                     description="Footer press link"

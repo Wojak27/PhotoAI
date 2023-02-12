@@ -58,6 +58,7 @@
     "next-intl": "^2.7.1",
     "nextjs-google-analytics": "^2.1.0",
     "nextjs-progressbar": "^0.0.14",
+    "react-ga4": "^2.0.0",
     "react": "^18.2.0",
     "react-bootstrap": "^2.3.0",
     "react-color": "^2.19.3",

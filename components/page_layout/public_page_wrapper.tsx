@@ -12,18 +12,20 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import { onSetCartDrawerState, setRedux_CartState } from '@redux/reducers/cart.slice'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { ToastContainer } from 'react-toastify'
+import { GoogleAnalytics } from 'nextjs-google-analytics'
 
 const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
   const router = useRouter()
   const [hasFetchedItems, setHasFetchedItems] = useState<boolean>(false)
   const projectsArray = useAppSelector(state => state.editor.editorState.USER_PROJECTS)
   const dispatch = useAppDispatch()
+  const gdprSettings = useAppSelector(state => state.gdpr)
 
   useEffect(() => {
     // dispatch is loading true
     onSetCartDrawerState(false)
-    if(router.pathname.includes('print')) return
-    if(router.pathname.includes('edit')) return
+    if (router.pathname.includes('print')) return
+    if (router.pathname.includes('edit')) return
     console.log('router.asPath', router.pathname)
     dispatch({
       type: ACTIONS_EDITOR.SET_IS_LOADING,
@@ -98,6 +100,11 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           rtl={false}
           draggable={false}
         />
+      }
+      {
+        gdprSettings.accepted === true ?
+          <GoogleAnalytics trackPageViews={{ ignoreHashChange: true }} strategy="lazyOnload" />
+          : ""
       }
       <main>{children}</main>
       {!router.pathname.includes('print') && <Footer />}

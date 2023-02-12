@@ -1,4 +1,4 @@
-import { GDPRQuestion, GDPRQuestionsObject, setAcceptGDPR, setDenyGDPR } from '@redux/reducers/GDPR.slice'
+import { GDPRQuestion, GDPRQuestionsObject, setAcceptGDPR } from '@redux/reducers/GDPR.slice'
 import React, { FC, useEffect, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from 'components/artsifai_design'
@@ -9,6 +9,9 @@ import { ArtOutlineCheckCircle } from 'components/artsifai_design/artsifai_icons
 import { ACTIONS_GDPR } from '@redux/actions'
 import Div from 'components/layout'
 import { FormattedMessage } from 'react-intl'
+import { setAcceptNecessaryGDPR } from '../redux/reducers/GDPR.slice';
+import { event as ev } from "nextjs-google-analytics";
+import store from '@redux/store'
 
 const GDPRProvider = ({ children }: { children: any }) => {
   const hasAccepted = useAppSelector(state => state.gdpr.accepted)
@@ -20,9 +23,9 @@ const GDPRProvider = ({ children }: { children: any }) => {
     }, 300)
     setAcceptGDPR()
   }
-  const onDeny = () => {
+  const onAcceptNecessary = () => {
     setShowModal(false)
-    setDenyGDPR()
+    setAcceptNecessaryGDPR()
   }
 
   const router = useRouter()
@@ -53,17 +56,17 @@ const GDPRProvider = ({ children }: { children: any }) => {
     <>
       {children}
       {
-        <GDPRComponent onDeny={onDeny} onAccept={onAccept} show={isPageExcluded() ? false : showModal} />
+        <GDPRComponent onAcceptNecessary={onAcceptNecessary} onAccept={onAccept} show={isPageExcluded() ? false : showModal} />
       }
     </>
   )
 }
 
 const GDPRComponent: FC<{
-  onDeny: () => void
+  onAcceptNecessary: () => void
   onAccept: () => void
   show: boolean
-}> = ({ onDeny, onAccept, show }) => {
+}> = ({ onAcceptNecessary, onAccept, show }) => {
   const [learnMorePressed, setLearnMorePressed] = useState<boolean>(false)
   const dispatch = useAppDispatch()
   const gdprQuestions: GDPRQuestionsObject = useAppSelector(state => state.gdpr.questions)
@@ -95,50 +98,54 @@ const GDPRComponent: FC<{
   }, [gdprQuestions])
 
   return (
-    <Div show={show} className={`${styles.gdprBackdrop} ${styles.bgactive}`}>
-      <div className={`${styles.gdprContainer} ${show ? styles.active : ''}`} >
-        <div className={styles.gdprShadow} />
-        <div className={styles.gdprShadow2} />
-        <div className={`relative h-full grid place-items-center ${styles.gdprContentContainer}`}>
-          <MaxWidth1200px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer}`} >
+    <Div show={show} className={`${styles.gdprBackdrop} ${styles.bgactive} transition-all`}>
+      <div className={`${styles.gdprContainer} ${show ? styles.active : ''} transition-all`} >
+        <div className={`${styles.gdprShadow} transition-all`} />
+        <div className={`${styles.gdprShadow2} transition-all`} />
+        <div className={`relative h-full grid place-items-center ${styles.gdprContentContainer} transition-all`}>
+          <MaxWidth1200px classNameBackground={`${styles.hoverComponent}`} classNameContainer={`${styles.hoverComponentContainer} transition-all`} >
             <div className={`${styles.gdprHeader}`} >
-              <div className={`${styles.gdprText}`} style={{ flex: "4", }}>
-                <FormattedMessage
-                  defaultMessage='This site uses cookies to improve the user experience. By your continued use of this site you accept such use.'
-                  description={'GDPR text'}
-                  id={'gdpr.text'}
-                />
-                
-
+              <div className={`${styles.gdprText}`} style={{ flex: "3" }}>
+                <span>
+                  <FormattedMessage
+                    defaultMessage='This website uses cookies to deliver the best possible experience to you. Some cookies are necessary for the functionality of our service. When you allow all cookies, you help us improve our website through statistics. You can read more in our'
+                    description={'GDPR text'}
+                    id={'gdpr.text'}
+                  />
+                  &nbsp;
+                  <b>
+                    <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>
+                      <FormattedMessage
+                        defaultMessage=' Privacy Policy.'
+                        description={'GDPR text'}
+                        id={'gdpr.text2'}
+                      />
+                    </a>
+                  </b>
+                </span>
               </div>
               <div className={`${styles.gdprButtons}`} style={{ flex: "2" }}>
-                {
-                  !learnMorePressed &&
-                  <a href={'/gdpr_policy'} style={{ color: "#ffffff" }}>
-                    <FormattedMessage
-                      defaultMessage='Learn more'
-                      description={'GDPR learn more'}
-                      id={'gdpr.learn.more'}
-                    />
-                  </a>
-                }
+
+                <Button type="light-outline" onClick={onAcceptNecessary} fontSize={16} style={{
+                  padding: "13px 22px",
+                  fontWeight: "800",
+                }}>
+                  <FormattedMessage
+                    defaultMessage='Accept necessary'
+                    description={'GDPR accept selected'}
+                    id={'gdpr.accept.selected'}
+                  />
+
+                </Button>
                 <Button type="light" onClick={onAccept} fontSize={16} style={{
                   padding: "13px 22px",
                   fontWeight: "800",
                 }}>
-                  {someChecked ? 
-                  <FormattedMessage
-                    defaultMessage='Accept selected'
-                    description={'GDPR accept selected'}
-                    id={'gdpr.accept.selected'}
-                  />
-                  : 
                   <FormattedMessage
                     defaultMessage='Accept all'
                     description={'GDPR accept all'}
                     id={'gdpr.accept.all'}
                   />
-                  }
                 </Button>
               </div>
             </div>
@@ -166,8 +173,25 @@ const GDPRComponent: FC<{
           </MaxWidth1200px>
         </div>
       </div >
-    </Div> || <></>
+    </Div > || <></>
   )
+}
+
+export type EventOptions = Record<string, any> & {
+  category?: string;
+  label?: string;
+  value?: number;
+  nonInteraction?: boolean;
+  userId?: string;
+};
+
+export function event(action: string, eventOptions?: EventOptions | undefined, gaMeasurementId?: string | undefined): void {
+  const state = store.getState()
+  const { accepted } = state.gdpr
+  if (accepted !== true) return
+
+  ev(action, { ...eventOptions }, gaMeasurementId);
+
 }
 
 export default GDPRProvider
