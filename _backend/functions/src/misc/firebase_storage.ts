@@ -1,7 +1,12 @@
 import { Readable } from "stream";
-import { USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
+import { v4 as uuidv4 } from 'uuid'
+import { FIREBASE_STORAGE, FIRESTORE_COLLECTION, USER_FILES_BUCKET_NAME } from "../constants/routes_firestore";
+import admin from 'firebase-admin';
+import sharp from "sharp";
 
 import * as gcs from '@google-cloud/storage';
+import { DB_File_Type } from "../constants/DB_TYPES";
+import { DatabaseHandler } from "./firebase_db";
 
 
 class StorageManagerHelper {
@@ -19,6 +24,43 @@ class StorageManagerHelper {
     }
     deleteFiles(prefix: string, delimiter: string) {
         return this.bucket!.deleteFiles({ prefix, delimiter, force: true });
+    }
+
+    static async saveImageFromEmail(file: any): Promise<false | string> {
+        const fileName = uuidv4() // Rename the original image to format with the same uuid4 as the project
+        const full_filename = fileName + '.png'
+        const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+        let destination = FIREBASE_STORAGE.ADMIN_FILES
+        destination += '/'
+
+        const options = {
+            destination: destination + full_filename,
+            public: true,
+        }
+        const outputPath = file.path
+        const resizedPath = file.path + '_resized.png'
+        // resize the image to 1000px width, containing aspect ratio
+        await sharp(outputPath)
+            .resize(1000)
+            .toFile(resizedPath)
+        //upload image
+        try {
+            let up = await bucket.upload(resizedPath, options)
+            await bucket.file(destination + full_filename).setMetadata({
+                temporaryHold: false,
+            })
+            const fileObject: DB_File_Type = {
+                fileLink: up[0].metadata.mediaLink,
+                filePath: up[0].metadata.name,
+                fileName: fileName,
+                timestamp: Date.now()
+            }
+            await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.FILES.EMAIL, fileName, fileObject)
+            return up[0].metadata.mediaLink
+
+        } catch (error: any) {
+            return false
+        }
     }
 
     async copyFilesInFolder(fromFolder: string, toFolder: string) {

@@ -750,5 +750,4 @@ export type SupportEmailContentType = {
   emailHeader: string
   typeOfSupport: SupportTypeType
   orderNumber?: string
-  images?: string // needs to be string for formdata, parsed type: { url: string }[]
 }

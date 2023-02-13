@@ -17,6 +17,12 @@
       "value": "Kopierat"
     }
   ],
+  "0JfXwv": [
+    {
+      "type": 0,
+      "value": "Ladda upp åtminstone en fil"
+    }
+  ],
   "0scgjJ": [
     {
       "type": 0,
@@ -221,6 +227,12 @@
       "value": "Skicka"
     }
   ],
+  "CTB/Yg": [
+    {
+      "type": 0,
+      "value": "Ladda upp"
+    }
+  ],
   "Cxv7EN": [
     {
       "type": 0,
@@ -291,6 +303,12 @@
     {
       "type": 0,
       "value": "från den senaste ändringen"
+    }
+  ],
+  "H7WcUe": [
+    {
+      "type": 0,
+      "value": "Du kan bara ladda upp PNG och JPG-filer"
     }
   ],
   "HYAdb0": [
@@ -417,6 +435,12 @@
     {
       "type": 0,
       "value": "Språk"
+    }
+  ],
+  "MbRGtI": [
+    {
+      "type": 0,
+      "value": "Du måste acceptera att dina personuppgifter kommer att användas för att behandla din begäran"
     }
   ],
   "MhO0pV": [
@@ -567,6 +591,12 @@
     {
       "type": 0,
       "value": "Vi erbjuder för närvarande inga presentkort men planerar att göra det snart!"
+    }
+  ],
+  "YfwRcK": [
+    {
+      "type": 0,
+      "value": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran"
     }
   ],
   "Z8zmS1": [
@@ -857,10 +887,22 @@
       "value": "Den här webbplatsen använder cookies för att förbättra din upplevelse. Genom att fortsätta använda webbplatsen godkänner du användningen av cookies."
     }
   ],
+  "gdpr.text2": [
+    {
+      "type": 0,
+      "value": "Personuppgiftspolicy"
+    }
+  ],
   "gohITM": [
     {
       "type": 0,
       "value": "Gå till kassan"
+    }
+  ],
+  "gs43lQ": [
+    {
+      "type": 0,
+      "value": "Ladda upp en bild"
     }
   ],
   "hHNj31": [

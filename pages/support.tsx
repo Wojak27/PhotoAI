@@ -8,18 +8,17 @@ import { VscTools } from 'react-icons/vsc'
 
 // @ts-ignore
 import Faq from 'react-faq-component'
-import { Cascader, Checkbox, Form, Input, InputNumber, Select, Upload } from 'antd'
+import { Cascader, Checkbox, Form, Input, InputNumber, Select, Upload, UploadFile, UploadProps } from 'antd'
 import TextArea from 'antd/lib/input/TextArea'
 import { FormattedMessage } from 'react-intl'
 import de from '@lang/de.json';
 import { Spinner } from 'react-bootstrap'
-import { toaster, toBase64 } from '../helper_functions/functions';
+import { toaster, toBase64, resizeImageFile } from '../helper_functions/functions';
 import { SupportEmailContentType, SupportTypeType } from '@backend_types'
 import axios from 'axios'
 import { BACKEND_PATH } from '../constants/routes';
-import { timeout } from '../_backend/functions/src/util/util';
-import { CheckboxChangeEvent } from 'antd/lib/checkbox/Checkbox'
 import { PlusOutlined } from '@ant-design/icons'
+import ImgCrop from 'antd-img-crop'
 
 const data = {
   title: 'FAQ',
@@ -200,16 +199,22 @@ export default function Support() {
       // @ts-ignore
       formData.append(key, values[key])
     })
-    let files = []
-    for(let i = 0; i < fileList.length; i++) {
-      const file = {"url": await toBase64(fileList[i].originFileObj)}
-      files.push(file)
+
+    // add files to formData
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i]
+      formData.append('files' + i, await resizeImageFile({ file: file.originFileObj as any, maxSize: 1000 }), file.name)
     }
-    formData.append("images", JSON.stringify(files))
+
+
+
 
     try {
       await axios.post(BACKEND_PATH.SEND_SUPPORT_EMAIL, formData, {
         timeout: 10000,
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
       })
       onReset()
       toaster.success(<FormattedMessage
@@ -224,293 +229,290 @@ export default function Support() {
           description={`Could not send email, please try again later.`} />
       )
     }
+    setFileList([])
     setSendClickec(false)
   }
 
-  const [fileList, setFileList] = useState<any[]>([])
+  const [fileList, setFileList] = useState<UploadFile[]>([])
 
-  const filesChanged = (file: any, status: "add" | "remove") => {
-    console.log(file, status)
-    if (status === "add") {
-      setFileList([...fileList, file])
-    } else {
-      setFileList(fileList.filter(f => f.uid !== file.uid))
-    }
+  const onChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
+    setFileList(newFileList);
+  };
+
+
+  const onFormFailed = (errorInfo: any) => {
+    console.log('Failed:', errorInfo)
   }
-
-
-    const onFormFailed = (errorInfo: any) => {
-      console.log('Failed:', errorInfo)
-    }
-    return (
-      <div>
-        <MaxWidth700px>
-          <div className="supportHeader">
-            <div className="flex-column"></div>
-            <VscTools color="black" size={200} />
-            <h1>
-              <FormattedMessage
-                defaultMessage='Support'
-                description={`Support`} />
-            </h1>
-          </div>
-
-          <span>
+  return (
+    <div>
+      <MaxWidth700px>
+        <div className="supportHeader">
+          <div className="flex-column"></div>
+          <VscTools color="black" size={200} />
+          <h1>
             <FormattedMessage
-              defaultMessage='We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.'
-              description={`We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.`} />
-          </span>
-          <Spacer height="100px" />
-          <Faq data={data} styles={style} config={config} />
+              defaultMessage='Support'
+              description={`Support`} />
+          </h1>
+        </div>
 
-          <Spacer height="100px" />
+        <span>
+          <FormattedMessage
+            defaultMessage='We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.'
+            description={`We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.`} />
+        </span>
+        <Spacer height="100px" />
+        <Faq data={data} styles={style} config={config} />
+
+        <Spacer height="100px" />
+        <h3>
+          <FormattedMessage
+            defaultMessage="Didn't find what you were looking for?"
+            description={`Didn't find what you were looking for?`} />
+
+        </h3>
+        <Spacer height="100px" />
+      </MaxWidth700px>
+      <div className={`support-email ${supportIssue ? 'active' : ''}`}>
+        <MaxWidth700px>
+          <Spacer height="50px" />
           <h3>
             <FormattedMessage
-              defaultMessage="Didn't find what you were looking for?"
-              description={`Didn't find what you were looking for?`} />
-
-          </h3>
-          <Spacer height="100px" />
-        </MaxWidth700px>
-        <div className={`support-email ${supportIssue ? 'active' : ''}`}>
-          <MaxWidth700px>
-            <Spacer height="50px" />
-            <h3>
+              defaultMessage='Contact us'
+              description={`Contact us`} /></h3>
+          <span>
+            <FormattedMessage
+              defaultMessage='We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated'
+              description={`We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated`} />
+          </span>
+          <Spacer height="25px" />
+          <Form
+            form={form}
+            layout="vertical"
+            autoComplete="off"
+            onFinish={onFormFinished}
+            onFinishFailed={onFormFailed}
+            onReset={onReset}
+          >
+            <Form.Item name="typeOfSupport" label={
               <FormattedMessage
-                defaultMessage='Contact us'
-                description={`Contact us`} /></h3>
-            <span>
-              <FormattedMessage
-                defaultMessage='We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated'
-                description={`We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated`} />
-            </span>
-            <Spacer height="25px" />
-            <Form
-              form={form}
-              layout="vertical"
-              autoComplete="off"
-              onFinish={onFormFinished}
-              onFinishFailed={onFormFailed}
-              onReset={onReset}
+                defaultMessage='Type of message'
+                description={`Type of message`} />
+            }
+              rules={[{
+                required: true, message: <FormattedMessage
+                  defaultMessage='Please select a type of errand'
+                  description={`Please select a type of errand`} />
+              }]}
             >
-              <Form.Item name="typeOfSupport" label={
+              <Select value={supportIssue} onChange={setSupportIssue}>
+                {SupportTypesList.map((item: {
+                  value: SupportTypeType;
+                  text: React.ReactNode;
+                }, index: number) => {
+                  return (
+                    <Select.Option value={item.value} key={index}>
+                      {item.text}
+                    </Select.Option>
+                  )
+                })}
+              </Select>
+            </Form.Item>
+            {supportIssue !== 'suggestion' && (
+              <Form.Item name="orderNumber" label={
                 <FormattedMessage
-                  defaultMessage='Type of message'
-                  description={`Type of message`} />
+                  defaultMessage='Order number'
+                  description={`Order number`} />
               }
                 rules={[{
                   required: true, message: <FormattedMessage
-                    defaultMessage='Please select a type of errand'
-                    description={`Please select a type of errand`} />
+                    defaultMessage='Please enter your order number'
+                    description={`Please enter your order number`} />
                 }]}
               >
-                <Select value={supportIssue} onChange={setSupportIssue}>
-                  {SupportTypesList.map((item) => {
-                    return (
-                      <Select.Option value={item.value}>
-                        {item.text}
-                      </Select.Option>
-                    )
-                  })}
-                </Select>
+                <Input />
               </Form.Item>
-              {supportIssue !== 'suggestion' && (
-                <Form.Item name="orderNumber" label={
-                  <FormattedMessage
-                    defaultMessage='Order number'
-                    description={`Order number`} />
+            )}
+            <Form.Item name="userEmail" label={<FormattedMessage
+              defaultMessage='Your email'
+              description={`Your email`}
+            />
+            }
+              rules={[
+                {
+                  type: 'email',
+                  message: <FormattedMessage
+                    defaultMessage='The input is not valid E-mail!'
+                    description={`The input is not valid E-mail!`} />,
+                },
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input your E-mail!'
+                    description={`Please input your E-mail!`} />,
+                },
+              ]}
+            >
+              <Input type="email" />
+            </Form.Item>
+            <Form.Item name="userFirstName" label={
+              <FormattedMessage
+                defaultMessage='Your name'
+                description={`Your name`} />
+            }
+              rules={[{
+                required: true, message: <FormattedMessage
+                  defaultMessage='Please enter your name'
+                  description={`Please enter your name`} />
+              }]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item name="emailHeader" label={
+              <FormattedMessage
+                defaultMessage='Subject'
+                description={`Subject`} />
+            }
+              rules={[
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input a subject'
+                    description={`Please input a subject`} />,
                 }
-                  rules={[{
-                    required: true, message: <FormattedMessage
-                      defaultMessage='Please enter your order number'
-                      description={`Please enter your order number`} />
-                  }]}
-                >
-                  <Input />
-                </Form.Item>
-              )}
-              <Form.Item name="userEmail" label={<FormattedMessage
-                defaultMessage='Your email'
-                description={`Your email`}
-              />
-              }
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item name="emailText" label={
+              <FormattedMessage
+                defaultMessage='Message'
+                description={`Message`} />
+            }
+              rules={[
+                {
+                  required: true,
+                  message: <FormattedMessage
+                    defaultMessage='Please input a message'
+                    description={`Please input a message`} />,
+                }
+              ]}
+            >
+              <TextArea
+                placeholder="What's on your mind..."
+                style={{
+                  height: '100px',
+                }}
+              ></TextArea>
+            </Form.Item>
+            {
+              supportIssue === 'print_quality' &&
+              <Form.Item label={
+                <FormattedMessage
+                  defaultMessage='Upload a picture'
+                  description={`Upload a picture`} />
+              } valuePropName="fileList"
                 rules={[
                   {
-                    type: 'email',
-                    message: <FormattedMessage
-                      defaultMessage='The input is not valid E-mail!'
-                      description={`The input is not valid E-mail!`} />,
-                  },
-                  {
-                    required: true,
-                    message: <FormattedMessage
-                      defaultMessage='Please input your E-mail!'
-                      description={`Please input your E-mail!`} />,
-                  },
-                ]}
-              >
-                <Input type="email" />
-              </Form.Item>
-              <Form.Item name="userFirstName" label={
-                <FormattedMessage
-                  defaultMessage='Your name'
-                  description={`Your name`} />
-              }
-                rules={[{
-                  required: true, message: <FormattedMessage
-                    defaultMessage='Please enter your name'
-                    description={`Please enter your name`} />
-                }]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item name="emailHeader" label={
-                <FormattedMessage
-                  defaultMessage='Subject'
-                  description={`Subject`} />
-              }
-                rules={[
-                  {
-                    required: true,
-                    message: <FormattedMessage
-                      defaultMessage='Please input a subject'
-                      description={`Please input a subject`} />,
-                  }
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item name="emailText" label={
-                <FormattedMessage
-                  defaultMessage='Message'
-                  description={`Message`} />
-              }
-                rules={[
-                  {
-                    required: true,
-                    message: <FormattedMessage
-                      defaultMessage='Please input a message'
-                      description={`Please input a message`} />,
-                  }
-                ]}
-              >
-                <TextArea
-                  placeholder="What's on your mind..."
-                  style={{
-                    height: '100px',
-                  }}
-                ></TextArea>
-              </Form.Item>
-              {
-                supportIssue === 'print_quality' &&
-                <Form.Item label="Upload" valuePropName="fileList"
-                  rules={[
-                    {
-                      validator: (_,file) => {
-                        if (fileList.length === 0) {
-                          return Promise.reject(new Error('Please upload at least one file'));
-                        }
-                        return Promise.resolve();
-                      },
-                      required: true,
-                      message: <FormattedMessage
-                        defaultMessage='Please upload at least one file'
-                        description={`Please upload at leas one file`} />,
-                    }
-                  ]}>
-                  <Upload listType="picture-card" beforeUpload={(file) => {
-                    const isValid = file.type === 'image/png' || file.type === 'image/jpeg';
-                    if (!isValid) {
-                      toaster.error(<FormattedMessage
-                        defaultMessage='You can only upload PNG and JPG files'
-                        description={`You can only upload PNG and JPG files`} />);
-                    }
-                    return isValid || Upload.LIST_IGNORE;
-                  }}
-                    onRemove={(file) => {
-                      filesChanged(file, "remove")
-                    }
-                    }
-                    onChange={(info) => {
-                      const { status } = info.file;
-                      if (status === 'done') {
-                        filesChanged(info.file, "add")
-                      } else if (status === 'error') {
-                        toaster.error(<FormattedMessage
-                          defaultMessage={`File upload failed.`}
-                          description={`File upload failed.`} />);
+                    validator: (_, file) => {
+                      if (fileList.length === 0) {
+                        return Promise.reject(new Error('Please upload at least one file'));
                       }
-                    }
-                    }
-                  >
+                      return Promise.resolve();
+                    },
+                    required: true,
+                    message: <FormattedMessage
+                      defaultMessage='Please upload at least one file'
+                      description={`Please upload at leas one file`} />,
+                  }
+                ]}>
+                <Upload listType="picture-card" beforeUpload={(file) => {
+                  const isValid = file.type === 'image/png' || file.type === 'image/jpeg';
+                  if (!isValid) {
+                    toaster.error(<FormattedMessage
+                      defaultMessage='You can only upload PNG and JPG files'
+                      description={`You can only upload PNG and JPG files`} />);
+                  }
+                  return isValid || Upload.LIST_IGNORE;
+                }}
+                  fileList={fileList}
+                  onChange={onChange}
+                >
+                  {fileList.length < 4 &&
                     <div>
                       <PlusOutlined />
-                      <div style={{ marginTop: 8 }}>Upload</div>
-                    </div>
-                  </Upload>
-                </Form.Item>}
-              <Form.Item name="agreement"
-                valuePropName="checked"
-                rules={[
-                  {
-                    validator: (_, value) =>
-                      value ? Promise.resolve() : Promise.reject(new Error('Should accept agreement')),
-                    message: <FormattedMessage
-                      defaultMessage='You need to accept that your personal data will be used to process your request'
-                      description={`You need to accept that your personal data will be used to process your request`} />,
-                  },
-                ]}>
-                <Checkbox>
-                  <FormattedMessage
-                    defaultMessage='I consent to the processing of my personal data in accordance with the Privacy Policy'
-                    description={`I accept that my personal data will be used to process my request`} />
-                </Checkbox>
-              </Form.Item>
-              <Form.Item>
-                <div className="support-button-container">
-                  <button
-                    type="submit"
-                    className={`${styles.submitButton} button`}
-                    disabled={sendClicked}
-                  >
-                    {sendClicked ?
-                      <>
+                      <div style={{ marginTop: 8 }}>
                         <FormattedMessage
-                          defaultMessage='Sending email...'
-                          description={`Email sent`} />
-                        &nbsp;
-                        <Spinner style={{ height: "20px", width: "20px" }} animation={'border'} />
-                      </>
-                      :
+                          defaultMessage='Upload Image'
+                          description={`Upload Image`} />
+                      </div>
+                    </div>
+                  }
+
+                </Upload>
+              </Form.Item>}
+            <Form.Item name="agreement"
+              valuePropName="checked"
+              rules={[
+                {
+                  validator: (_, value) =>
+                    value ? Promise.resolve() : Promise.reject(new Error('Should accept agreement')),
+                  message: <FormattedMessage
+                    defaultMessage='You need to accept that your personal data will be used to process your request'
+                    description={`You need to accept that your personal data will be used to process your request`} />,
+                },
+              ]}>
+              <Checkbox>
+                <FormattedMessage
+                  defaultMessage='I consent to the processing of my personal data in accordance with the Privacy Policy'
+                  description={`I accept that my personal data will be used to process my request`} />
+              </Checkbox>
+            </Form.Item>
+            <Form.Item>
+              <div className="support-button-container">
+                <button
+                  type="submit"
+                  className={`${styles.submitButton} button`}
+                  disabled={sendClicked}
+                >
+                  {sendClicked ?
+                    <>
                       <FormattedMessage
-                        defaultMessage='Send'
-                        description={`Send`} />
+                        defaultMessage='Sending email...'
+                        description={`Email sent`} />
+                      &nbsp;
+                      <Spinner style={{ height: "20px", width: "20px" }} animation={'border'} />
+                    </>
+                    :
+                    <FormattedMessage
+                      defaultMessage='Send'
+                      description={`Send`} />
 
-                    }
-                  </button>
-                </div>
-              </Form.Item>
-            </Form>
-          </MaxWidth700px>
-        </div>
-      </div >
-    )
-  }
+                  }
+                </button>
+              </div>
+            </Form.Item>
+          </Form>
+        </MaxWidth700px>
+      </div>
+    </div >
+  )
+}
 
-  export function Spacer({
-    height,
-    width,
-  }: {
-    height?: string
-    width?: string
-    children?: never
-  }) {
-    return (
-      <div
-        style={{
-          width: width ? width : '100%',
-          height: height ? height : '100%',
-        }}
-      ></div>
-    )
-  }
+export function Spacer({
+  height,
+  width,
+}: {
+  height?: string
+  width?: string
+  children?: never
+}) {
+  return (
+    <div
+      style={{
+        width: width ? width : '100%',
+        height: height ? height : '100%',
+      }}
+    ></div>
+  )
+}

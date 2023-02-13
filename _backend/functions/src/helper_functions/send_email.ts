@@ -4,7 +4,7 @@ import formidable from "formidable-serverless";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import admin from "firebase-admin";
 import { Response, Request } from "express"
-import {v4 as uuidv4} from 'uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
     Firestore,
 } from "@google-cloud/firestore";
@@ -21,6 +21,7 @@ import { renderThumbnailFromID } from "./inspirationCreation";
 import { uniqueId } from "lodash";
 import Ajv from "ajv";
 import { Schema_SupportEmail } from '../constants/json_validators';
+import StorageManagerHelper from '../misc/firebase_storage';
 
 // const API_KEY = functions.config().sendgrid.key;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
 // const API_KEY = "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";
@@ -81,7 +82,7 @@ export async function API_SaveUserProjectAndSetReminder(req: Request, res: Respo
 
 export async function API_SendSupportEmail(req: Request, res: Response): Promise<Response<any | ErrorType>> {
     const form = new formidable.IncomingForm();
-    return form.parse(req, async (err: any, fields: SupportEmailContentType, files: any) => {
+    return form.parse(req, async (err: any, fields: SupportEmailContentType & { images: { url: string }[] }, files: any) => {
         const ajv = new Ajv()
         const validate = ajv.compile(Schema_SupportEmail)
         const valid = validate(fields)
@@ -91,8 +92,18 @@ export async function API_SendSupportEmail(req: Request, res: Response): Promise
                 error: "Invalid request"
             })
         }
+        if (files) {
+            fields.images = []
+            for (const fileK in Object.values(files)) {
+                const file = Object.values(files)[fileK]
+                const fileName = await StorageManagerHelper.saveImageFromEmail(file)
+                if (fileName !== false) {
+                    fields.images.push({ url: fileName })
+                }
+            }
+        }
 
-        await DatabaseHandler.setDocumentInCollection<SupportEmailContentType>(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SUPPORT, uuidv4(), {...fields, images:[fields.images ? JSON.parse(fields.images) : []]})
+        await DatabaseHandler.setDocumentInCollection<SupportEmailContentType>(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SUPPORT, uuidv4(), fields)
         // Form is valid
         return res.status(200).send({
             message: "Email sent"
@@ -115,7 +126,7 @@ supportEmail({
  */
 
 export const supportEmail = functions.region("europe-west3").firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.SUPPORT + "/{id}").onCreate(async (change, context) => {
-    const email = change.data() as SupportEmailContentType;
+    const email = change.data() as SupportEmailContentType & { images: { url: string }[] };
     const msgUser = {
         "personalizations": [
             {
@@ -171,7 +182,8 @@ export const supportEmail = functions.region("europe-west3").firestore.document(
             "userMessage": email.emailText,
             "emailType": email.typeOfSupport,
             "subject": email.emailHeader,
-            "orderID": email.orderNumber ? email.orderNumber : "None provided"
+            "orderID": email.orderNumber ? email.orderNumber : "None provided",
+            "images": email.images ? email.images : []
         }
     }
 

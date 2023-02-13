@@ -11,6 +11,10 @@
     "defaultMessage": "Copied",
     "description": "Copied"
   },
+  "0JfXwv": {
+    "defaultMessage": "Please upload at least one file",
+    "description": "Please upload at leas one file"
+  },
   "0scgjJ": {
     "defaultMessage": "Background image",
     "description": "Background image"
@@ -143,6 +147,10 @@
     "defaultMessage": "Send",
     "description": "Send"
   },
+  "CTB/Yg": {
+    "defaultMessage": "Upload Image",
+    "description": "Upload Image"
+  },
   "Cxv7EN": {
     "defaultMessage": "Pick Foreground",
     "description": "Pick Foreground description"
@@ -190,6 +198,10 @@
   "GlMKRl": {
     "defaultMessage": "from the latest change",
     "description": "from the latest change"
+  },
+  "H7WcUe": {
+    "defaultMessage": "You can only upload PNG and JPG files",
+    "description": "You can only upload PNG and JPG files"
   },
   "HYAdb0": {
     "defaultMessage": "Use images original color with the style",
@@ -274,6 +286,10 @@
   "MGhoaU": {
     "defaultMessage": "Language",
     "description": "Language"
+  },
+  "MbRGtI": {
+    "defaultMessage": "You need to accept that your personal data will be used to process your request",
+    "description": "You need to accept that your personal data will be used to process your request"
   },
   "MhO0pV": {
     "defaultMessage": "Rendering your art",
@@ -370,6 +386,10 @@
   "YRDBqH": {
     "defaultMessage": "We do not currently offer gift cards but plan to do so very soon!",
     "description": "We do not currently offer gift cards but plan to do so very soon!"
+  },
+  "YfwRcK": {
+    "defaultMessage": "I consent to the processing of my personal data in accordance with the Privacy Policy",
+    "description": "I accept that my personal data will be used to process my request"
   },
   "Z8zmS1": {
     "defaultMessage": "(200 g/m2)",
@@ -549,20 +569,24 @@
     "description": "GDPR accept all"
   },
   "gdpr.accept.selected": {
-    "defaultMessage": "Accept selected",
+    "defaultMessage": "Accept necessary",
     "description": "GDPR accept selected"
   },
-  "gdpr.learn.more": {
-    "defaultMessage": "Learn more",
-    "description": "GDPR learn more"
-  },
   "gdpr.text": {
-    "defaultMessage": "This site uses cookies to improve the user experience. By your continued use of this site you accept such use.",
+    "defaultMessage": "This website uses cookies to deliver the best possible experience to you. Some cookies are necessary for the functionality of our service. When you allow all cookies, you help us improve our website through statistics. You can read more in our",
+    "description": "GDPR text"
+  },
+  "gdpr.text2": {
+    "defaultMessage": "Privacy Policy.",
     "description": "GDPR text"
   },
   "gohITM": {
     "defaultMessage": "Go to checkout",
     "description": "Added to cart modal bottom"
+  },
+  "gs43lQ": {
+    "defaultMessage": "Upload a picture",
+    "description": "Upload a picture"
   },
   "hHNj31": {
     "defaultMessage": "Cancel",

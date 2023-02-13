@@ -44,7 +44,8 @@ export const FIRESTORE_COLLECTION = {
       LANDING_PAGE_DRAFT: '/admin_tables/pages/landing_page_draft'
     },
     FILES:{
-      _:"/admin_tables/other/files"
+      _:"/admin_tables/other/files",
+      EMAIL:"/admin_tables/other/emailFiles",
     },
     LOGS:{
       _:"/admin_tables/logs/default",

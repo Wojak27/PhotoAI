@@ -803,5 +803,33 @@
     "Hu7cFP": {
         "defaultMessage": "Släpp här!",
         "description": "Editor add to cart menu Drop Image text on image drop"
+    },
+    "0JfXwv": {
+        "defaultMessage": "Ladda upp åtminstone en fil",
+        "description": "Please upload at leas one file"
+    },
+    "CTB/Yg": {
+        "defaultMessage": "Ladda upp",
+        "description": "Upload Image"
+    },
+    "H7WcUe": {
+        "defaultMessage": "Du kan bara ladda upp PNG och JPG-filer",
+        "description": "You can only upload PNG and JPG files"
+    },
+    "MbRGtI": {
+        "defaultMessage": "Du måste acceptera att dina personuppgifter kommer att användas för att behandla din begäran",
+        "description": "You need to accept that your personal data will be used to process your request"
+    },
+    "YfwRcK": {
+        "defaultMessage": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran",
+        "description": "I accept that my personal data will be used to process my request"
+    },
+    "gdpr.text2": {
+        "defaultMessage": "Personuppgiftspolicy",
+        "description": "GDPR text"
+    },
+    "gs43lQ": {
+        "defaultMessage": "Ladda upp en bild",
+        "description": "Upload a picture"
     }
 }
