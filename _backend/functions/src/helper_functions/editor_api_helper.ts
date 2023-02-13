@@ -1,6 +1,7 @@
 import admin from 'firebase-admin'
 // @ts-ignore
 import streamToBlob from 'stream-to-blob'
+import fs from 'fs'
 import { v4 as uuidv4 } from 'uuid'
 import {
   FIREBASE_STORAGE,
@@ -22,6 +23,7 @@ import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
 import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType } from '../constants/DB_TYPES';
+import sharp from 'sharp'
 
 process.setMaxListeners(Infinity); // <== Important line
 // import axiosRetry from 'axios-retry';
@@ -850,8 +852,12 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   if (!origImagePath) return
   const ref = admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath)
   if (!ref.exists) return
-  const file = (await ref.get())[0]
-  let stream = file.createReadStream()
+  // const file = (await ref.get())[0]
+  const filePath = "/tmp/" + origImagePath.split('/').pop()
+  await ref.download({ destination: filePath })
+  const resizedPath = "/tmp/" + origImagePath.split('/').pop() + "_resized"
+  await sharp(filePath).resize(1536).withMetadata().toFile(resizedPath)
+  let stream = fs.createReadStream(resizedPath)
   stream.on('error', function (error) {
     console.log(`error: ${error.message}`);
   })
@@ -889,7 +895,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== 'bg'
     ) {
       console.log("Pushing: ", key)
-      const s = file.createReadStream()
+      const s = fs.createReadStream(resizedPath)
       promises.push(EDITOR_COMPUTE_style(s, projectID, isInspiration,
         editorState, key, "style"
       ))
