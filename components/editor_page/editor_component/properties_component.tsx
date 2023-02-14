@@ -465,7 +465,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
       type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
       payload: true
     })
-    if (activeEditorState.projectID && router.asPath.includes("_bg") && !router.query.duplicate) {
+    if (activeEditorState.projectID && router.asPath.includes("_bg") && !router.query.duplicate && Object.keys(cartObject.items).includes(activeEditorState.projectID)) {
       try {
         await API_Editor_SaveCurrentEditorState_To_Database(projectID, activeEditorState, false)
         await API_Cart_GetCartItems()
@@ -760,6 +760,8 @@ const CreateInspirationButton: FC<{
 const AddToCartButton: FC<{
   addToCart: any
 }> = ({ addToCart }) => {
+  const cart = useAppSelector((state: RootReducerType) => state.cart)
+  const ACTIVE_EDITOR_STATE: DB_ProjectStateType | null = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector((state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE?.price)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
@@ -795,7 +797,7 @@ const AddToCartButton: FC<{
           {price && price[localization.currency]} {price && localization.currency}
           &nbsp;
           {
-            router.asPath.includes('_bg') && !router.query.duplicate ?
+            router.asPath.includes('_bg') && !router.query.duplicate && ACTIVE_EDITOR_STATE?.projectID && Object.keys(cart.items).includes(ACTIVE_EDITOR_STATE.projectID) ?
               <FormattedMessage
                 defaultMessage="Save changes"
                 description="Editor Update user project"

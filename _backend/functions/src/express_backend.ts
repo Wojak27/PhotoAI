@@ -33,7 +33,7 @@ import {
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_ImageFile, API_ADMIN_Upload_Inspiration_HoverImage, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./api/editor_api/inspiration_editor_api";
 import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder, API_SendSupportEmail, API_TEST_SEND_ORDER_CONFIRMATION_EMAIL } from "./helper_functions/send_email";
-import { RestGetKlarnaConfirmationIFrame } from './api/cart_api';
+import { API_Cart_GetKlarnaConfirmationIFrame } from './api/cart_api';
 import { API_Order_KLARNA_Push, API_TEST_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
 
 // For cors
@@ -198,7 +198,7 @@ app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:cartID`, API_Cart_GetCartItemsFromID);
 // app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
 app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
-app.get(`${BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME}/:orderID`, RestGetKlarnaConfirmationIFrame)
+app.get(`${BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME}/:orderID`, API_Cart_GetKlarnaConfirmationIFrame)
 
 app.post(`${BACKEND_PATH.KLARNA_PUSH_URL}`, API_Order_KLARNA_Push)
 app.post(`${BACKEND_PATH.GELATO_ORDER_UPDATES}`, API_Order_Gelato_Updates)

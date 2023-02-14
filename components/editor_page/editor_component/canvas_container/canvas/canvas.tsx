@@ -245,7 +245,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'transparent'}`,
               justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-              fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 10) * canvasUnit}px`,
+              fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 8) * canvasUnit}px`,
               fontFamily: fontFamily,
               color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
             }}>
@@ -330,7 +330,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 1.2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>

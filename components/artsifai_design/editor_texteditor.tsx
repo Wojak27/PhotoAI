@@ -17,10 +17,11 @@ export const EditorTextInput: FC<{
     textsMenuItemTitle?: ReactNode
     textsMenuItem: any
     menuID: string,
+    defaultFontSize?: number,
     helperButtons?: ReactNode[],
     allDisabled?: boolean,
     isSubcomponent?: boolean
-}> = ({ textsMenuObject, textsMenuItemTitle, textsMenuItemKey, textsMenuItem, menuID, helperButtons, allDisabled, isSubcomponent }) => {
+}> = ({ textsMenuObject, defaultFontSize, textsMenuItemTitle, textsMenuItemKey, textsMenuItem, menuID, helperButtons, allDisabled, isSubcomponent }) => {
     const popover = {
         position: 'absolute',
         zIndex: '2',
@@ -113,7 +114,7 @@ export const EditorTextInput: FC<{
                                     }}
                                 >
                                 </div>
-                                {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || 10}
+                                {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || defaultFontSize}
 
                                     onSelect={(e: any) => {
                                         onSet_Current_Local_EditorState(menuID, {
@@ -219,8 +220,9 @@ const fontsSmall = [
 
 export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }: { bigFonts: boolean, currentValue: number, onSelect: (e: any) => void, allDisabled: boolean }) {
     const sizes = bigFonts ? fontsBig : fontsSmall
+    console.log("currentValue", currentValue)
     return (
-        <Select onSelect={onSelect} value={currentValue} defaultValue={bigFonts ? 10 : 6} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
+        <Select onSelect={onSelect} value={currentValue ? currentValue : bigFonts ? 8 : 3} defaultValue={bigFonts ? 8 : 3} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
             {
                 sizes.map((size) => {
                     return (

@@ -158,6 +158,7 @@ const TextMenu: FC<{}> = () => {
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               textsMenuItemKey={'title'}
+              defaultFontSize={4}
               textsMenuItemTitle={<FormattedMessage
                 defaultMessage={"Bottom Text"}
                 description={"editor - bottom text"}
@@ -172,6 +173,7 @@ const TextMenu: FC<{}> = () => {
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               isSubcomponent={true}
+              defaultFontSize={2}
               textsMenuItemTitle={
                 <FormattedMessage
                   defaultMessage={"Bottom Text Description"}
@@ -186,6 +188,7 @@ const TextMenu: FC<{}> = () => {
           {textsMenuObject && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
+              defaultFontSize={8}
               textsMenuItemTitle={<FormattedMessage
                 defaultMessage={"Canvas Text"}
                 description={"editor - top text"}
@@ -205,6 +208,7 @@ const TextMenu: FC<{}> = () => {
           {textsMenuObject && textsMenuObject.options?.overlayText?.required && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
+              defaultFontSize={3}
               textsMenuItemTitle={<FormattedMessage
                 defaultMessage={"Canvas Text Description"}
                 description={"editor - top text description"}

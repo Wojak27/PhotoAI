@@ -101,7 +101,17 @@ export async function renderThumbnailFromID(
   isInspiration: boolean = false,
   aspectRatio: number = 1,
 ): Promise<string | null> {
-  //TODO: FIx the window size to be equal to the canvas size
+  if (aspectRatio === 1) {
+    const projectObject = await getProjectFromID({ projectID: editorSettingID, isUserProject: !isInspiration });
+    try{
+      if (!!projectObject){
+        let aspectRatio = projectObject.dropdown.options[projectObject.dropdown.selected].width / projectObject.dropdown.options[projectObject.dropdown.selected].height
+        aspectRatio = projectObject.imagePos.options.rotate ? 1 / aspectRatio : aspectRatio
+      } 
+    }catch(e){
+      console.error(e)
+    }
+  }
   console.log("Create screenshot");
   const browserReturn = await getBrowser(true, aspectRatio);
   if (typeof (browserReturn) === "boolean") return null

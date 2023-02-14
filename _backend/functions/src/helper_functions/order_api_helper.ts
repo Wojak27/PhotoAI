@@ -369,7 +369,6 @@ async function createPDF(projectID: string, projectSettings: DB_ProjectStateType
 }
 
 
-
 // get current order fullfilment document
 export const getOrderFulfillment = async (fulfillmentID: string): Promise<DB_OrderFulfillmentType | null> => {
     const snapshot = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT, { documentName: fulfillmentID })

@@ -28,7 +28,7 @@ class MyDocument extends Document {
             rel="stylesheet"
           />
           <meta name="google-signin-client_id" content={process.env.GOOGLE_ID} />
-          {/* <meta name="viewport" content="width=device-width, initial-scale=1.0" />  */}
+          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" /> 
         </Head>
         <body>
           <Main />

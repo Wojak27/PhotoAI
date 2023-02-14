@@ -4,7 +4,7 @@ import { CurrencyType, EmailItemTypes, ErrorType, GelatoStatusUpdateType, KLARNA
 import formidable from "formidable-serverless";
 import { v4 as uuidv4 } from 'uuid'
 
-import { renderPDFFromID } from "../helper_functions/inspirationCreation";
+import { renderPDFFromID, renderThumbnailFromID } from "../helper_functions/inspirationCreation";
 import { Create_PDF_And_Thumb_From_ProjectID } from "../helper_functions/order_api_helper";
 import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
 import axios from "axios";
@@ -79,6 +79,11 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
             // Set projects isPurchased to true
             projectSettings.isPurchased = true
             await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS, projectID, projectSettings)
+            // create a thumbnail for the project
+            const thumb = await renderThumbnailFromID(projectID, false)
+            if (thumb) {
+                line.image_url = thumb
+            }
         }
             
         await axios({
