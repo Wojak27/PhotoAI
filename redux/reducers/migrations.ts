@@ -20,7 +20,7 @@ export const cartMigration = {
 }
 
 export const gdprMigration = {
-    0: (state: PersistedState) => ({...initialGDPRState})
+    0: (state: PersistedState) => ({...initialGDPRState}),
     1: (state: PersistedState) => ({...initialGDPRState})
 }
 
