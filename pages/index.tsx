@@ -262,29 +262,29 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
   return <>
     {
       firstRow.length > 0 ?
-      <ScrollMenu
-        LeftArrow={LeftArrow}
-        RightArrow={RightArrow}
-        options={{
-          ratio: 0.9,
-          rootMargin: "5px",
-          threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
-        }}
-      >
-        {firstRow.map((item: any, index: number) => (
-          <div style={{ margin: "0 10px" }} key={index}>
-            <ARTSIFAI_GalleryItemComponent
-              maxSize={!!isDesktop ? 300 : 250}
-              item={item}
-              key={index}
-              inEditorCallback={editFinalInspiration}
-              dataTestid="index_page_gallery_item"
-              showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
-            />
-          </div>
-        ))}
-      </ScrollMenu>
-      :""
+        <ScrollMenu
+          LeftArrow={LeftArrow}
+          RightArrow={RightArrow}
+          options={{
+            ratio: 0.9,
+            rootMargin: "5px",
+            threshold: [0.01, 0.05, 0.5, 0.75, 0.95, 1]
+          }}
+        >
+          {firstRow.map((item: any, index: number) => (
+            <div style={{ margin: "0 10px" }} key={index}>
+              <ARTSIFAI_GalleryItemComponent
+                maxSize={!!isDesktop ? 300 : 250}
+                item={item}
+                key={index}
+                inEditorCallback={editFinalInspiration}
+                dataTestid="index_page_gallery_item"
+                showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
+              />
+            </div>
+          ))}
+        </ScrollMenu>
+        : ""
 
     }
   </>
@@ -297,13 +297,13 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+      <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{ backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
           <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
         </div>
         <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
           <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
-            <span style={{ fontSize: "20px", textAlign:"center" }}>
+            <span style={{ fontSize: "20px", textAlign: "center" }}>
               <b>
                 <FormattedMessage
                   defaultMessage="Make your own, truly customized art"
@@ -458,11 +458,17 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   const firstRowSnap = await getDoc(firstRow)
   const rows = [firstRowSnap]
   const firstRowData: GalleryItemType[] = []
-  rows.forEach((row, index: any) => {
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index]
     if (row.exists()) {
-      row.data().inspirations.forEach((inspiration: DB_ProjectStateType) => {
+      for(let i = 0; i < row.data().inspirations.length; i++) {
+        const inspiration = row.data().inspirations[i]
+        const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspiration.inspirationID)
+        const insp: DB_ProjectStateType = (await getDoc(q)).data() as any
+        inspiration.inspirationHoverImage = insp.inspirationHoverImage
         const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, { size: "small" })
         if (inspiration) {
+          console.log("inspiration", inspiration.inspirationHoverImage)
           if (index === 0) {
             firstRowData.push({
               // @ts-ignore
@@ -482,9 +488,9 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
             })
           }
         }
-      })
+      }
     }
-  })
+  }
   return firstRowData
 }
 
