@@ -282,8 +282,8 @@ export default function Support() {
               description={`Contact us`} /></h3>
           <span>
             <FormattedMessage
-              defaultMessage='We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated'
-              description={`We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated`} />
+              defaultMessage='We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly appreciated'
+              description={`We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly appreciated`} />
           </span>
           <Spacer height="25px" />
           <Form
