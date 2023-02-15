@@ -136,7 +136,6 @@ export const AddToCartModal: FC<{
             <Div
               className={`${style.modalBodyImageContainer}`}
               style={{
-                height: '50vh',
                 width: '100%',
                 display: thumbnailURL ? 'grid' : 'inherit',
                 placeItems: thumbnailURL ? 'center' : 'inherit',
