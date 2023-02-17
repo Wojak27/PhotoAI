@@ -118,10 +118,10 @@ export const PublicGalleryPageSection: FC<{ data: any; id?:string }> = ({ data,i
         <span id={id} className='md:w-auto w-full'>
 
             <PresentationGallery titleComponent={
-                <div className={`${style.sectionHeader}`}
+                <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pt-24 pb-4 to-[#023047]  via-[#023047] translate-y-[-50%]`}
                 
                 style={{
-                    fontFamily:"Redressed",
+                    fontFamily:"Fredericka",
                     fontSize:"3em",
                 }}
                 >

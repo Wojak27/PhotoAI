@@ -138,6 +138,7 @@ export const InspirationGallery: React.FC<{
         gap: '20px',
         paddingTop: '100px',
       }}
+      
     >
       {firstRow.map((item: any, index) => (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
