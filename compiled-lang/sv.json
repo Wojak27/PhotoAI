@@ -5,10 +5,34 @@
       "value": "Teckensnittsfamilj"
     }
   ],
+  "+loZuO": [
+    {
+      "type": 0,
+      "value": "Hur du kan kontakta oss"
+    }
+  ],
+  "/KhjyL": [
+    {
+      "type": 0,
+      "value": "Detta är all information som Artsifai samlar in från dig när du anger den och bearbetar den på grundval av kontrakt för att uppfylla din beställning. Vår betallösningstjänst Klarna kan samla in ytterligare personlig information i enlighet med sin integritetspolicy, men vi har inte tillgång till denna information."
+    }
+  ],
+  "/gFdfe": [
+    {
+      "type": 0,
+      "value": "Rätten att få tillgång – Du har rätt att begära kopior av dina personuppgifter. Vi kan ta ut en liten avgift för denna tjänst."
+    }
+  ],
   "/nlqvS": [
     {
       "type": 0,
       "value": "Påminnelse inställd"
+    }
+  ],
+  "/qG9aM": [
+    {
+      "type": 0,
+      "value": "Plattformens mindre version"
     }
   ],
   "0FKx5Q": [
@@ -23,10 +47,52 @@
       "value": "Ladda upp åtminstone en fil"
     }
   ],
+  "0Q4o4P": [
+    {
+      "type": 0,
+      "value": "All personlig information du kan dela med oss i ditt meddelande"
+    }
+  ],
+  "0V+c4u": [
+    {
+      "type": 0,
+      "value": "När du surfar på vår webbplats:"
+    }
+  ],
+  "0eYFBH": [
+    {
+      "type": 0,
+      "value": "Denna information samlas in med hjälp av Google Analytics om du tillåter alla kakor (annars inte) och bearbetas på grundval av ditt samtycke."
+    }
+  ],
+  "0ljzZ1": [
+    {
+      "type": 0,
+      "value": "Latitud (i staden)"
+    }
+  ],
   "0scgjJ": [
     {
       "type": 0,
       "value": "Bakgrundsbild"
+    }
+  ],
+  "1/YfVc": [
+    {
+      "type": 0,
+      "value": "Webbläsarens mindre version"
+    }
+  ],
+  "14IBji": [
+    {
+      "type": 0,
+      "value": "Ditt för- och efternamn"
+    }
+  ],
+  "1K2F+7": [
+    {
+      "type": 0,
+      "value": "Google Ireland Ltd"
     }
   ],
   "1XTBVv": [
@@ -47,10 +113,34 @@
       "value": "Vi uppskattar alltid feedback om hur vi kan göra vår tjänst bättre och leverera den bästa upplevelsen till våra kunder. Skicka oss ett meddelande med en beskrivning av problemet via vårt kontaktformulär så undersöker vi det så snart som vi kan. Tack!"
     }
   ],
+  "20aBgM": [
+    {
+      "type": 0,
+      "value": "Vi granskar vår integritetspolicy regelbundet och lägger ut alla uppdateringar på denna webbsida. Denna integritetspolicy uppdaterades senast den 12 februari 2023."
+    }
+  ],
   "2H+HFm": [
     {
       "type": 0,
       "value": "Meddelande"
+    }
+  ],
+  "2hWzGm": [
+    {
+      "type": 0,
+      "value": "Webbläsare User-Agent-sträng"
+    }
+  ],
+  "2uNnXM": [
+    {
+      "type": 0,
+      "value": "Rätten till begränsning av behandling – Du har rätt att begära att vi begränsar behandlingen av dina personuppgifter, under vissa förutsättningar."
+    }
+  ],
+  "34ngxA": [
+    {
+      "type": 0,
+      "value": "Denna information samlas in när du matar in den manuellt och bearbetas på grundval av samtycke. Det är nödvändigt för oss att hjälpa dig med till exempel eventuella frågor angående din beställning."
     }
   ],
   "3acB4v": [
@@ -63,6 +153,18 @@
     {
       "type": 0,
       "value": "Vi strävar alltid efter att se till att din konst är väl skyddad under frakt. Våra affischer är därför förpackade i ett kraftigt kartongrör eller en robust pappförpackning, beroende på produktionsplatsen och lokala bestämmelser."
+    }
+  ],
+  "460C4x": [
+    {
+      "type": 0,
+      "value": "Kakor"
+    }
+  ],
+  "4JUQBq": [
+    {
+      "type": 0,
+      "value": "Vilka personuppgifter samlar vi in och varför?"
     }
   ],
   "4kgopB": [
@@ -119,10 +221,28 @@
       "value": "Avbryt"
     }
   ],
+  "6vI09k": [
+    {
+      "type": 0,
+      "value": "Personuppgifter"
+    }
+  ],
+  "6wps/b": [
+    {
+      "type": 0,
+      "value": "Eventuella bilder som du bifogar till ditt meddelande som visar människor"
+    }
+  ],
   "6zuMzG": [
     {
       "type": 0,
       "value": "Ange ditt ordernummer"
+    }
+  ],
+  "7jGnc7": [
+    {
+      "type": 0,
+      "value": "Denna integritetspolicy förklarar hur vår organisation, Artsifai AB (även kallad ”vi”, ”oss” och ”Artsifai”), samlar in, lagrar och bearbetar de personuppgifter vi samlar in från dig när du använder vår webbplats och gör ett köp från oss. Personuppgifter betyder all information som direkt eller indirekt kan relateras till en levande individ, såsom namn, e-postadresser eller foton på människor."
     }
   ],
   "81wlkS": [
@@ -161,6 +281,12 @@
       "value": "Ta bort bakgrund från bilden"
     }
   ],
+  "8wu2cy": [
+    {
+      "type": 0,
+      "value": "Ytterligare information:"
+    }
+  ],
   "9PrNtG": [
     {
       "type": 0,
@@ -171,6 +297,12 @@
     {
       "type": 0,
       "value": "Gräns"
+    }
+  ],
+  "AT4Eyn": [
+    {
+      "type": 0,
+      "value": "Artsifai samlar in personuppgifter på flera sätt när du använder vår webbplats samt när du gör ett köp från oss. Vi bryr oss om din integritet och strävar alltid efter att hålla insamlingen av personuppgifter till det minimum som krävs för att uppfylla din beställning och se till att vår webbplats erbjuder den bästa möjliga användarupplevelsen."
     }
   ],
   "ATldDb": [
@@ -203,6 +335,18 @@
       "value": "Ta bort bakgrund"
     }
   ],
+  "BQu4S8": [
+    {
+      "type": 0,
+      "value": "Din adress"
+    }
+  ],
+  "BWMckV": [
+    {
+      "type": 0,
+      "value": "Vad är kakor?"
+    }
+  ],
   "BcYVzU": [
     {
       "type": 0,
@@ -225,6 +369,12 @@
     {
       "type": 0,
       "value": "Skicka"
+    }
+  ],
+  "CGvW1F": [
+    {
+      "type": 0,
+      "value": "Sveavägen 46 111 34 Stockholm https://www.klarna.com/international/privacy-policy/"
     }
   ],
   "CTB/Yg": [
@@ -287,6 +437,12 @@
       "value": "Totalt:"
     }
   ],
+  "GKnM3x": [
+    {
+      "type": 0,
+      "value": "Vilka är dina dataskyddsrättigheter?"
+    }
+  ],
   "GNsBVX": [
     {
       "type": 0,
@@ -341,6 +497,18 @@
       "value": "ID:"
     }
   ],
+  "Iwi+1o": [
+    {
+      "type": 0,
+      "value": "Norrlandsgatan 10 111 43 Stockholm https://www.gelato.com/en-US/legal/privacy"
+    }
+  ],
+  "IwlPgf": [
+    {
+      "type": 0,
+      "value": "Ditt ordernummer"
+    }
+  ],
   "IxfLTD": [
     {
       "type": 0,
@@ -389,6 +557,12 @@
       "value": "Vi levererar för närvarande endast till adresser inom Sverige men planerar att lägga till fler länder snart."
     }
   ],
+  "K7vDst": [
+    {
+      "type": 0,
+      "value": "Vi lagrar alla data på servrar i Europa och använder SSL- eller TSL-kryptering för att överföra data. Vi lagrar bara dina personuppgifter så länge som nödvändigt, om du inte uttryckligen har lämnat personlig information, som din e-postadress, för att ta emot marknadsföringsmaterial som vår nyhetsbrev (Du kan när som helst avsluta prenumerationen). När du laddar upp en bild och sparar ditt projekt utan att göra en beställning, lagrar vi din bild i 7 dagar efter att du senast besökte ditt projekt och raderar den sedan. Vid en beställning lagrar vi din bild i 60 dagar för att säkerställa att det finns tillräckligt med tid för att du ska få din poster och säkerställa att du är nöjd med den."
+    }
+  ],
   "KYWgF3": [
     {
       "type": 0,
@@ -399,6 +573,12 @@
     {
       "type": 0,
       "value": "Sparat"
+    }
+  ],
+  "L+l1xq": [
+    {
+      "type": 0,
+      "value": "Du kan ställa in din webbläsare för att inte acceptera cookies och ha möjlighet att ta bort cookies från din webbläsare. Men i vissa fall kan några av våra webbplatsfunktioner inte fungera som ett resultat."
     }
   ],
   "LEUpfB": [
@@ -449,6 +629,12 @@
       "value": "Återgivning av din konst"
     }
   ],
+  "MlR8e0": [
+    {
+      "type": 0,
+      "value": "Vår webbplats använder vissa strikt nödvändiga cookies för att fungera som avsett. När du tillåter alla cookies kommer Google Analytics att placera några ytterligare cookies i din webbläsare för att generera statistik om hur användare interagerar med vår webbplats. Detta hjälper oss att optimera vår service."
+    }
+  ],
   "MvYXSx": [
     {
       "type": 0,
@@ -473,6 +659,18 @@
       "value": "Ange din e-post!"
     }
   ],
+  "OXL1cM": [
+    {
+      "type": 0,
+      "value": "Vi vill se till att du är fullt medveten om alla dina dataskydds- och integritetsrättigheter. Varje användare har rätt till följande:"
+    }
+  ],
+  "OaA1oy": [
+    {
+      "type": 0,
+      "value": "Din bild som ska skrivas ut som kan vara personlig information om det är en bild av en person"
+    }
+  ],
   "OhhQT7": [
     {
       "type": 0,
@@ -485,10 +683,22 @@
       "value": "Skatt"
     }
   ],
+  "PRqGR6": [
+    {
+      "type": 0,
+      "value": "Vi delar personuppgifter för att bedriva vårt legitima intresse att upprätthålla och utveckla vår verksamhet, men endast med följande parter. Hanteringen av dessa personuppgifter regleras av deras integritetspolicyer, som du kan hitta länkade nedan."
+    }
+  ],
   "PXFM2A": [
     {
       "type": 0,
       "value": "Vi vet att vi har"
+    }
+  ],
+  "PtRgx7": [
+    {
+      "type": 0,
+      "value": "Skärmupplösning"
     }
   ],
   "QnOu+j": [
@@ -513,6 +723,24 @@
     {
       "type": 0,
       "value": "Välj bakgrundsfärg"
+    }
+  ],
+  "RR7J5c": [
+    {
+      "type": 0,
+      "value": "Rättelse – Du har rätt att begära att vi rättar uppgifter som du anser är felaktiga. Du har också rätt att begära att information som du anser är ofullständig kompletteras."
+    }
+  ],
+  "S2eXN0": [
+    {
+      "type": 0,
+      "value": "Vilken typ av cookies använder vi och varför?"
+    }
+  ],
+  "TE4fIS": [
+    {
+      "type": 0,
+      "value": "Stad"
     }
   ],
   "TGCzcz": [
@@ -569,6 +797,18 @@
       "value": "Det gick inte att spara ändringarna"
     }
   ],
+  "X8OTkg": [
+    {
+      "type": 0,
+      "value": "Changes to our privacy policy"
+    }
+  ],
+  "XBbdKd": [
+    {
+      "type": 0,
+      "value": "Klarna Bank AB"
+    }
+  ],
   "XHnvl/": [
     {
       "type": 0,
@@ -599,6 +839,12 @@
       "value": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran"
     }
   ],
+  "Yr8lGu": [
+    {
+      "type": 0,
+      "value": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket"
+    }
+  ],
   "Z8zmS1": [
     {
       "type": 0,
@@ -615,6 +861,12 @@
     {
       "type": 0,
       "value": "Avbryt"
+    }
+  ],
+  "ZbDIwk": [
+    {
+      "type": 0,
+      "value": "Hur du kontaktar rätt myndighet"
     }
   ],
   "aRYceO": [
@@ -773,6 +1025,12 @@
       "value": "Mer från den samlingen"
     }
   ],
+  "dWLNq9": [
+    {
+      "type": 0,
+      "value": "Termen \"cookie\" syftar på en liten datafil som enbart består av en uppsättning textinformation som webbplatsen överför till webbläsaren på din dators hårddisk, antingen tillfälligt under ditt besök, eller ibland under längre perioder beroende på typ av cookie. Det finns strikt nödvändiga cookies som behövs för att webbplatsen ska fungera som avsett och icke-nödvändiga cookies som spårar användaraktivitet på webbplatsen och hjälper till att förstå användarbeteende."
+    }
+  ],
   "dfDu9+": [
     {
       "type": 0,
@@ -863,6 +1121,60 @@
       "value": "Välj en typ av ärende"
     }
   ],
+  "gallery.intro.heading": [
+    {
+      "type": 0,
+      "value": "Välkomment till vårt galleri av"
+    }
+  ],
+  "gallery.intro.heading1": [
+    {
+      "type": 0,
+      "value": "Personlig Konst"
+    }
+  ],
+  "gallery.intro.paragraph-1": [
+    {
+      "type": 0,
+      "value": "Vi på"
+    }
+  ],
+  "gallery.intro.paragraph-2": [
+    {
+      "type": 0,
+      "value": "Artsifai"
+    }
+  ],
+  "gallery.intro.paragraph1": [
+    {
+      "type": 0,
+      "value": " tror att konst ska vara mer än bara en dekorativ pjäs. Den är menad att representera dig och din personlighet, dina intressen och påminna dig om dina favoritminnen. Därför erbjuder vi ett brett utbud av anpassningsbara konstverk som du fritt kan justera efter dina önskemål."
+    }
+  ],
+  "gallery.intro.paragraph2": [
+    {
+      "type": 0,
+      "value": "Vår samling inkluderar ett brett utbud av stilar, från abstrakt och samtida till klassisk och traditionell, så att du kan hitta det perfekta konstverket som kompletterar ditt hem eller kontor."
+    }
+  ],
+  "gallery.intro.paragraph3": [
+    {
+      "type": 0,
+      "value": "Med våra anpassningsalternativ kan du göra "
+    }
+  ],
+  "gallery.intro.paragraph4": [
+    {
+      "type": 0,
+      "value": "verkligen ditt eget konstverk."
+    }
+  ],
+  "gallery.intro.subheading": [
+    {
+      "type": 0,
+      "value": "Upptäck konst som du älskar och anpassa den efter dina önskemål."
+    }
+  ],
   "gdpr.accept.all": [
     {
       "type": 0,
@@ -911,6 +1223,26 @@
       "value": "Avbryt"
     }
   ],
+  "hXFyR+": [
+    {
+      "type": 0,
+      "value": "Om du vill rapportera en klagomål eller om du känner att vi inte har hanterat dina frågor på ett tillfredsställande sätt, kan du kontakta "
+    },
+    {
+      "type": 1,
+      "value": "swedish_data_protection_agency"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "hXi8ws": [
+    {
+      "type": 0,
+      "value": "När du genomför ett köp:"
+    }
+  ],
   "hhSLGM": [
     {
       "type": 0,
@@ -927,6 +1259,12 @@
     {
       "type": 0,
       "value": "Valuta"
+    }
+  ],
+  "hyKd4k": [
+    {
+      "type": 0,
+      "value": "Hur överförs och lagras dina personuppgifter?"
     }
   ],
   "hzKDx3": [
@@ -957,6 +1295,12 @@
     {
       "type": 0,
       "value": "För alla frågor relaterade till din betalning, vänligen kontakta vår betalningsleverantör Klarna direkt."
+    }
+  ],
+  "jJ4+y3": [
+    {
+      "type": 0,
+      "value": "Rätten att begränsa bearbetning – Du har rätt att begära att vi begränsar bearbetningen av dina personuppgifter, under vissa förutsättningar. Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar. Rätten till dataportabilitet – Du har rätt att begära att vi överför den data som vi har samlat in till en annan organisation, eller direkt till dig, under vissa förutsättningar. Om du begär det, har vi en månad på oss att svara dig. Om du vill utöva någon av dessa rättigheter, vänligen kontakta oss genom vår supportsida."
     }
   ],
   "jKrITF": [
@@ -995,6 +1339,12 @@
       "value": "Bakgrund"
     }
   ],
+  "l27R55": [
+    {
+      "type": 0,
+      "value": "Enhetens modell"
+    }
+  ],
   "lCm/4R": [
     {
       "type": 0,
@@ -1031,6 +1381,12 @@
       "value": "Tyvärr, eftersom våra affischer är specialtryckta baserat på din personliga bild, accepterar vi inte returer eftersom vi inte kan sälja varan vidare."
     }
   ],
+  "mTlTBC": [
+    {
+      "type": 0,
+      "value": "Operativsystem minor version"
+    }
+  ],
   "mX/HGX": [
     {
       "type": 0,
@@ -1049,6 +1405,30 @@
       "value": "Alla våra affischer är tryckta på matt premiumpapper (200 g/m2) för att säkerställa att de håller länge. Vårt papper är hållbart och FSC-certifierat."
     }
   ],
+  "nFmWRD": [
+    {
+      "type": 0,
+      "value": "Enhetens namn"
+    }
+  ],
+  "nZyoJy": [
+    {
+      "type": 0,
+      "value": "Vilka parter har tillgång till dina personuppgifter?"
+    }
+  ],
+  "nplr9N": [
+    {
+      "type": 0,
+      "value": "Så här hanterar du kakor (cookies)"
+    }
+  ],
+  "nuBVJ5": [
+    {
+      "type": 0,
+      "value": "Gordon House, Barrow Street, Dublin 4, Dublin D04 E5W5 https://policies.google.com/technologies/partner-sites"
+    }
+  ],
   "ooP1/J": [
     {
       "type": 0,
@@ -1059,6 +1439,12 @@
     {
       "type": 0,
       "value": "Det är därför vi skapade den här webbplatsen. Den låter dig välja mellan många olika stilar att applicera på dina bilder, justera dem superenkelt och skriva ut dem som en högkvalitativ affisch - allt på ett ställe. Vårda dina minnen av speciella ögonblick och förvandla dem till"
+    }
+  ],
+  "pAVsl4": [
+    {
+      "type": 0,
+      "value": "Enhetens varumärke"
     }
   ],
   "pFrnzU": [
@@ -1079,10 +1465,28 @@
       "value": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!"
     }
   ],
+  "pvAqkk": [
+    {
+      "type": 0,
+      "value": "Rätten till radering – Du har rätt att begära att vi raderar dina personuppgifter, under vissa förutsättningar."
+    }
+  ],
+  "pw8ILs": [
+    {
+      "type": 0,
+      "value": "När du skickar en förfrågan via vårt kontaktformulär:"
+    }
+  ],
   "qe4AtZ": [
     {
       "type": 0,
       "value": "Typ av meddelande"
+    }
+  ],
+  "qr3bIl": [
+    {
+      "type": 0,
+      "value": "Gelato Sweden AB"
     }
   ],
   "qu5Eoi": [
@@ -1101,6 +1505,12 @@
     {
       "type": 0,
       "value": "Support"
+    }
+  ],
+  "r58TgH": [
+    {
+      "type": 0,
+      "value": "Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar."
     }
   ],
   "r88/2u": [
@@ -1133,10 +1543,34 @@
       "value": "Nästan där"
     }
   ],
+  "sKbFt4": [
+    {
+      "type": 0,
+      "value": "Nedan hittar du en översikt över den personliga information vi samlar in, hur vi samlar in den och på vilken rättslig grund. Vi kommer aldrig använda din personliga information för något annat syfte än det som anges här."
+    }
+  ],
+  "sMY1KM": [
+    {
+      "type": 0,
+      "value": "Om du har några frågor om vår integritetspolicy, den data vi har om dig eller om du vill utöva någon av dina dataskyddsrättigheter kan du kontakta oss genom vår support-sida"
+    }
+  ],
+  "scvoKh": [
+    {
+      "type": 0,
+      "value": "Ditt telefonnummer"
+    }
+  ],
   "tC+a7T": [
     {
       "type": 0,
       "value": "Kvalitet"
+    }
+  ],
+  "tRxNl9": [
+    {
+      "type": 0,
+      "value": "Din e-postadress"
     }
   ],
   "tTRonp": [
@@ -1199,6 +1633,12 @@
       "value": "Kunde inte hitta bakgrund att ta bort"
     }
   ],
+  "vx0nkZ": [
+    {
+      "type": 0,
+      "value": "Integritetspolicy"
+    }
+  ],
   "vzSKJW": [
     {
       "type": 0,
@@ -1227,6 +1667,12 @@
     {
       "type": 0,
       "value": "Utforska inspirationer"
+    }
+  ],
+  "xAGOIU": [
+    {
+      "type": 0,
+      "value": "Longitud (av stad)"
     }
   ],
   "xPzlhv": [

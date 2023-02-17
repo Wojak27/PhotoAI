@@ -78,6 +78,7 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
     }
   }, [hasFetchedItems])
 
+  
 
   return (
     <div className='flex flex-col min-h-full'>
@@ -106,7 +107,9 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
           <GoogleAnalytics trackPageViews={{ ignoreHashChange: true }} strategy="lazyOnload" />
           : ""
       }
-      <main>{children}</main>
+      <main
+        
+      >{children}</main>
       {!router.pathname.includes('print') && <Footer />}
 
 

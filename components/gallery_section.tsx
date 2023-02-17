@@ -103,7 +103,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     )
 }
 
-export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
+export const PublicGalleryPageSection: FC<{ data: any; id?:string }> = ({ data,id }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -115,10 +115,11 @@ export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
     }
 
     return (
-        <>
+        <span id={id} className='md:w-auto w-full'>
 
             <PresentationGallery titleComponent={
                 <div className={`${style.sectionHeader}`}
+                
                 style={{
                     fontFamily:"Redressed",
                     fontSize:"3em",
@@ -129,7 +130,7 @@ export const PublicGalleryPageSection: FC<{ data: any }> = ({ data }) => {
                     </span>
                 </div>
             } galleryRedux={data.inspirations} hoverImages={data.hoverImages} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
-        </>
+        </span>
     )
 }
 

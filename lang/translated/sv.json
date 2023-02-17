@@ -831,5 +831,234 @@
     "gs43lQ": {
         "defaultMessage": "Ladda upp en bild",
         "description": "Upload a picture"
+    },
+    "+loZuO": {
+        "defaultMessage": "Hur du kan kontakta oss"
+    },
+    "/KhjyL": {
+        "defaultMessage": "Detta är all information som Artsifai samlar in från dig när du anger den och bearbetar den på grundval av kontrakt för att uppfylla din beställning. Vår betallösningstjänst Klarna kan samla in ytterligare personlig information i enlighet med sin integritetspolicy, men vi har inte tillgång till denna information."
+    },
+    "/gFdfe": {
+        "defaultMessage": "Rätten att få tillgång – Du har rätt att begära kopior av dina personuppgifter. Vi kan ta ut en liten avgift för denna tjänst."
+    },
+    "/qG9aM": {
+        "defaultMessage": "Plattformens mindre version"
+    },
+    "0Q4o4P": {
+        "defaultMessage": "All personlig information du kan dela med oss i ditt meddelande"
+    },
+    "0V+c4u": {
+        "defaultMessage": "När du surfar på vår webbplats:"
+    },
+    "0eYFBH": {
+        "defaultMessage": "Denna information samlas in med hjälp av Google Analytics om du tillåter alla kakor (annars inte) och bearbetas på grundval av ditt samtycke."
+    },
+    "0ljzZ1": {
+        "defaultMessage": "Latitud (i staden)"
+    },
+    "1/YfVc": {
+        "defaultMessage": "Webbläsarens mindre version"
+    },
+    "14IBji": {
+        "defaultMessage": "Ditt för- och efternamn"
+    },
+    "1K2F+7": {
+        "defaultMessage": "Google Ireland Ltd"
+    },
+    "20aBgM": {
+        "defaultMessage": "Vi granskar vår integritetspolicy regelbundet och lägger ut alla uppdateringar på denna webbsida. Denna integritetspolicy uppdaterades senast den 12 februari 2023."
+    },
+    "2hWzGm": {
+        "defaultMessage": "Webbläsare User-Agent-sträng"
+    },
+    "2uNnXM": {
+        "defaultMessage": "Rätten till begränsning av behandling – Du har rätt att begära att vi begränsar behandlingen av dina personuppgifter, under vissa förutsättningar."
+    },
+    "34ngxA": {
+        "defaultMessage": "Denna information samlas in när du matar in den manuellt och bearbetas på grundval av samtycke. Det är nödvändigt för oss att hjälpa dig med till exempel eventuella frågor angående din beställning."
+    },
+    "460C4x": {
+        "defaultMessage": "Kakor"
+    },
+    "4JUQBq": {
+        "defaultMessage": "Vilka personuppgifter samlar vi in och varför?"
+    },
+    "6vI09k": {
+        "defaultMessage": "Personuppgifter"
+    },
+    "6wps/b": {
+        "defaultMessage": "Eventuella bilder som du bifogar till ditt meddelande som visar människor"
+    },
+    "7jGnc7": {
+        "defaultMessage": "Denna integritetspolicy förklarar hur vår organisation, Artsifai AB (även kallad ”vi”, ”oss” och ”Artsifai”), samlar in, lagrar och bearbetar de personuppgifter vi samlar in från dig när du använder vår webbplats och gör ett köp från oss. Personuppgifter betyder all information som direkt eller indirekt kan relateras till en levande individ, såsom namn, e-postadresser eller foton på människor."
+    },
+    "8wu2cy": {
+        "defaultMessage": "Ytterligare information:"
+    },
+    "AT4Eyn": {
+        "defaultMessage": "Artsifai samlar in personuppgifter på flera sätt när du använder vår webbplats samt när du gör ett köp från oss. Vi bryr oss om din integritet och strävar alltid efter att hålla insamlingen av personuppgifter till det minimum som krävs för att uppfylla din beställning och se till att vår webbplats erbjuder den bästa möjliga användarupplevelsen."
+    },
+    "BQu4S8": {
+        "defaultMessage": "Din adress"
+    },
+    "BWMckV": {
+        "defaultMessage": "Vad är kakor?"
+    },
+    "CGvW1F": {
+        "defaultMessage": "Sveavägen 46 111 34 Stockholm https://www.klarna.com/international/privacy-policy/"
+    },
+    "GKnM3x": {
+        "defaultMessage": "Vilka är dina dataskyddsrättigheter?"
+    },
+    "Iwi+1o": {
+        "defaultMessage": "Norrlandsgatan 10 111 43 Stockholm https://www.gelato.com/en-US/legal/privacy"
+    },
+    "IwlPgf": {
+        "defaultMessage": "Ditt ordernummer"
+    },
+    "K7vDst": {
+        "defaultMessage": "Vi lagrar alla data på servrar i Europa och använder SSL- eller TSL-kryptering för att överföra data. Vi lagrar bara dina personuppgifter så länge som nödvändigt, om du inte uttryckligen har lämnat personlig information, som din e-postadress, för att ta emot marknadsföringsmaterial som vår nyhetsbrev (Du kan när som helst avsluta prenumerationen). När du laddar upp en bild och sparar ditt projekt utan att göra en beställning, lagrar vi din bild i 7 dagar efter att du senast besökte ditt projekt och raderar den sedan. Vid en beställning lagrar vi din bild i 60 dagar för att säkerställa att det finns tillräckligt med tid för att du ska få din poster och säkerställa att du är nöjd med den."
+    },
+    "L+l1xq": {
+        "defaultMessage": "Du kan ställa in din webbläsare för att inte acceptera cookies och ha möjlighet att ta bort cookies från din webbläsare. Men i vissa fall kan några av våra webbplatsfunktioner inte fungera som ett resultat."
+    },
+    "MlR8e0": {
+        "defaultMessage": "Vår webbplats använder vissa strikt nödvändiga cookies för att fungera som avsett. När du tillåter alla cookies kommer Google Analytics att placera några ytterligare cookies i din webbläsare för att generera statistik om hur användare interagerar med vår webbplats. Detta hjälper oss att optimera vår service."
+    },
+    "OXL1cM": {
+        "defaultMessage": "Vi vill se till att du är fullt medveten om alla dina dataskydds- och integritetsrättigheter. Varje användare har rätt till följande:"
+    },
+    "OaA1oy": {
+        "defaultMessage": "Din bild som ska skrivas ut som kan vara personlig information om det är en bild av en person"
+    },
+    "PRqGR6": {
+        "defaultMessage": "Vi delar personuppgifter för att bedriva vårt legitima intresse att upprätthålla och utveckla vår verksamhet, men endast med följande parter. Hanteringen av dessa personuppgifter regleras av deras integritetspolicyer, som du kan hitta länkade nedan."
+    },
+    "PtRgx7": {
+        "defaultMessage": "Skärmupplösning"
+    },
+    "RR7J5c": {
+        "defaultMessage": "Rättelse – Du har rätt att begära att vi rättar uppgifter som du anser är felaktiga. Du har också rätt att begära att information som du anser är ofullständig kompletteras."
+    },
+    "S2eXN0": {
+        "defaultMessage": "Vilken typ av cookies använder vi och varför?"
+    },
+    "TE4fIS": {
+        "defaultMessage": "Stad"
+    },
+    "X8OTkg": {
+        "defaultMessage": "Changes to our privacy policy"
+    },
+    "XBbdKd": {
+        "defaultMessage": "Klarna Bank AB"
+    },
+    "Yr8lGu": {
+        "defaultMessage": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket",
+        "description": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket"
+    },
+    "ZbDIwk": {
+        "defaultMessage": "Hur du kontaktar rätt myndighet"
+    },
+    "dWLNq9": {
+        "defaultMessage": "Termen \"cookie\" syftar på en liten datafil som enbart består av en uppsättning textinformation som webbplatsen överför till webbläsaren på din dators hårddisk, antingen tillfälligt under ditt besök, eller ibland under längre perioder beroende på typ av cookie. Det finns strikt nödvändiga cookies som behövs för att webbplatsen ska fungera som avsett och icke-nödvändiga cookies som spårar användaraktivitet på webbplatsen och hjälper till att förstå användarbeteende."
+    },
+    "gallery.intro.heading": {
+        "defaultMessage": "Välkomment till vårt galleri av",
+        "description": "Rubrik för galleriintroduktion"
+    },
+    "gallery.intro.heading1": {
+        "defaultMessage": "Personlig Konst",
+        "description": "Rubrik för galleriintroduktion"
+    },
+    "gallery.intro.paragraph-1": {
+        "defaultMessage": "Vi på",
+        "description": "Första stycket för galleriintroduktion"
+    },
+     "gallery.intro.paragraph-2": {
+        "defaultMessage": "Artsifai",
+        "description": "Första stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph1": {
+        "defaultMessage": " tror att konst ska vara mer än bara en dekorativ pjäs. Den är menad att representera dig och din personlighet, dina intressen och påminna dig om dina favoritminnen. Därför erbjuder vi ett brett utbud av anpassningsbara konstverk som du fritt kan justera efter dina önskemål.",
+        "description": "Första stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph2": {
+        "defaultMessage": "Vår samling inkluderar ett brett utbud av stilar, från abstrakt och samtida till klassisk och traditionell, så att du kan hitta det perfekta konstverket som kompletterar ditt hem eller kontor.",
+        "description": "Andra stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph3": {
+        "defaultMessage": "Med våra anpassningsalternativ kan du göra ",
+        "description": "Tredje stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph4": {
+        "defaultMessage": "verkligen ditt eget konstverk.",
+        "description": "Fjärde stycket för galleriintroduktion"
+    },
+    "gallery.intro.subheading": {
+        "defaultMessage": "Upptäck konst som du älskar och anpassa den efter dina önskemål.",
+        "description": "Underrubrik för galleriintroduktion"
+    },
+    "hXFyR+": {
+        "defaultMessage": "Om du vill rapportera en klagomål eller om du känner att vi inte har hanterat dina frågor på ett tillfredsställande sätt, kan du kontakta {swedish_data_protection_agency}."
+    },
+    "hXi8ws": {
+        "defaultMessage": "När du genomför ett köp:"
+    },
+    "hyKd4k": {
+        "defaultMessage": "Hur överförs och lagras dina personuppgifter?"
+    },
+    "jJ4+y3": {
+        "defaultMessage": "Rätten att begränsa bearbetning – Du har rätt att begära att vi begränsar bearbetningen av dina personuppgifter, under vissa förutsättningar. Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar. Rätten till dataportabilitet – Du har rätt att begära att vi överför den data som vi har samlat in till en annan organisation, eller direkt till dig, under vissa förutsättningar. Om du begär det, har vi en månad på oss att svara dig. Om du vill utöva någon av dessa rättigheter, vänligen kontakta oss genom vår supportsida."
+    },
+    "l27R55": {
+        "defaultMessage": "Enhetens modell"
+    },
+    "mTlTBC": {
+        "defaultMessage": "Operativsystem minor version"
+    },
+    "nFmWRD": {
+        "defaultMessage": "Enhetens namn"
+    },
+    "nZyoJy": {
+        "defaultMessage": "Vilka parter har tillgång till dina personuppgifter?"
+    },
+    "nplr9N": {
+        "defaultMessage": "Så här hanterar du kakor (cookies)"
+    },
+    "nuBVJ5": {
+        "defaultMessage": "Gordon House, Barrow Street, Dublin 4, Dublin D04 E5W5 https://policies.google.com/technologies/partner-sites"
+    },
+    "pAVsl4": {
+        "defaultMessage": "Enhetens varumärke"
+    },
+    "pvAqkk": {
+        "defaultMessage": "Rätten till radering – Du har rätt att begära att vi raderar dina personuppgifter, under vissa förutsättningar."
+    },
+    "pw8ILs": {
+        "defaultMessage": "När du skickar en förfrågan via vårt kontaktformulär:"
+    },
+    "qr3bIl": {
+        "defaultMessage": "Gelato Sweden AB"
+    },
+    "r58TgH": {
+        "defaultMessage": "Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar."
+    },
+    "sKbFt4": {
+        "defaultMessage": "Nedan hittar du en översikt över den personliga information vi samlar in, hur vi samlar in den och på vilken rättslig grund. Vi kommer aldrig använda din personliga information för något annat syfte än det som anges här."
+    },
+    "sMY1KM": {
+        "defaultMessage": "Om du har några frågor om vår integritetspolicy, den data vi har om dig eller om du vill utöva någon av dina dataskyddsrättigheter kan du kontakta oss genom vår support-sida"
+    },
+    "scvoKh": {
+        "defaultMessage": "Ditt telefonnummer"
+    },
+    "tRxNl9": {
+        "defaultMessage": "Din e-postadress"
+    },
+    "vx0nkZ": {
+        "defaultMessage": "Integritetspolicy"
+    },
+    "xAGOIU": {
+        "defaultMessage": "Longitud (av stad)"
     }
 }

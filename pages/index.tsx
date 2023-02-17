@@ -93,32 +93,34 @@ const Header: React.FC<{}> = () => {
         </div>
       </div>
       <div style={{
-        background: "white",
         padding: 20,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "80%" : "-25%",
+        top: isHorizontal ? "65%" : "-25%",
         left: isHorizontal ? "50%" : "auto",
         transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",
         placeItems: "center",
         paddingRight: "50px",
         paddingLeft: "50px",
-        borderRadius: isHorizontal ? "10px" : "0"
-      }}>
-        <span style={{ fontSize: "25px" }}>
+        borderRadius: isHorizontal ? "10px" : "0",
+        backgroundColor: isHorizontal ? "transparent" : "white",
+      }} 
+      className='backdrop-blur-2xl md:rounded-2xl '
+      >
+        <span style={{ fontSize: "25px" }} className='font-medium'>
 
           <FormattedMessage
-            defaultMessage="Find your inspirations!"
+            defaultMessage="Turn your photos into art!"
             description="Landing page presentation text"
           />
         </span>
         <br />
-        <u className='cursor-pointer' onClick={() => router.push(ROUTER_PATH.GALLERY)}>
+        <button className='cursor-pointer w-full bg-[#023047] text-white max-w-sm rounded-md  text-2xl py-2' onClick={() => router.push(ROUTER_PATH.GALLERY)}>
           <FormattedMessage
             defaultMessage="Shop now!"
             description="Landing page presentation text"
           />
-        </u>
+        </button>
       </div>
     </div>
   )
@@ -329,19 +331,25 @@ const MissionTexts: FC<{}> = () => {
             defaultMessage="Nature"
             description="Landing category Nature"
           />
-        } />
+        } 
+        link={"/gallery/#gallery-2"}
+        />
         <ParalaxCard imagePath={'/pick2_a.jpg'} overlayingImagePath={'/pick2_a.jpg'} reversed={true} text={
           <FormattedMessage
             defaultMessage="Animals"
             description="Landing category Animals"
           />
-        } />
+        } 
+        link={"/gallery/#gallery-1"}
+        />
         <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
           <FormattedMessage
             defaultMessage="People"
             description="Landing category People"
           />
-        } />
+        } 
+        link={"/gallery/#gallery-0"}
+        />
 
       </div>
       <hr className='my-24 mx-8' />

@@ -3,9 +3,21 @@
     "defaultMessage": "Font Family",
     "description": "editor - font family"
   },
+  "+loZuO": {
+    "defaultMessage": "How to contact us"
+  },
+  "/KhjyL": {
+    "defaultMessage": "This is all the information Artsifai collects from you when you enter it and processes it on a contractual basis to fulfill your order. Our payment solution provider Klarna may collect additional personal information in accordance with their Privacy Policy, however we do not have access to this information."
+  },
+  "/gFdfe": {
+    "defaultMessage": "The right to access – You have the right to request copies of your personal data. We may charge you a small fee for this service."
+  },
   "/nlqvS": {
     "defaultMessage": "Reminder set",
     "description": "reminder set"
+  },
+  "/qG9aM": {
+    "defaultMessage": "Platform minor version"
   },
   "0FKx5Q": {
     "defaultMessage": "Copied",
@@ -15,9 +27,30 @@
     "defaultMessage": "Please upload at least one file",
     "description": "Please upload at leas one file"
   },
+  "0Q4o4P": {
+    "defaultMessage": "Any personal information you may share with us in your message"
+  },
+  "0V+c4u": {
+    "defaultMessage": "When you browse our website:"
+  },
+  "0eYFBH": {
+    "defaultMessage": "This information is collected with the help of Google Analytics if you allow all cookies (not otherwise) and processed on the basis of your consent."
+  },
+  "0ljzZ1": {
+    "defaultMessage": "Latitude (of city)"
+  },
   "0scgjJ": {
     "defaultMessage": "Background image",
     "description": "Background image"
+  },
+  "1/YfVc": {
+    "defaultMessage": "Browser minor version"
+  },
+  "14IBji": {
+    "defaultMessage": "Your first and last name"
+  },
+  "1K2F+7": {
+    "defaultMessage": "Google Ireland Ltd"
   },
   "2+vnPE": {
     "defaultMessage": "Drop YOUR image here!",
@@ -27,9 +60,21 @@
     "defaultMessage": "We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!",
     "description": "We always appreciate feedback on how we can make our service better and deliver the best experience to our customers. Please send us a message with a description of the issue through our contact form and we’ll look into it as soon as we can. Thank you!"
   },
+  "20aBgM": {
+    "defaultMessage": "We keep our privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on February 12th, 2023."
+  },
   "2H+HFm": {
     "defaultMessage": "Message",
     "description": "Message"
+  },
+  "2hWzGm": {
+    "defaultMessage": "Browser User-Agent string"
+  },
+  "2uNnXM": {
+    "defaultMessage": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+  },
+  "34ngxA": {
+    "defaultMessage": "This information is collected when you manually enter it and processed on the basis of consent. It is necessary for us to help you with, e.g., any issues regarding your order."
   },
   "3acB4v": {
     "defaultMessage": "Only jpg and png files are accepted",
@@ -38,6 +83,12 @@
   "3qRKw3": {
     "defaultMessage": "We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations.",
     "description": "We always strive to ensure your art is well protected during shipping. Our posters are therefore packaged in a sturdy cardboard tube or a robust cardboard flatpack, depending on the production location and local regulations."
+  },
+  "460C4x": {
+    "defaultMessage": "Cookies"
+  },
+  "4JUQBq": {
+    "defaultMessage": "What personal data do we collect and why?"
   },
   "4kgopB": {
     "defaultMessage": "Copy the link and share it with friends!",
@@ -75,9 +126,18 @@
     "defaultMessage": "Cancel",
     "description": "Cancel"
   },
+  "6vI09k": {
+    "defaultMessage": "Personal Data"
+  },
+  "6wps/b": {
+    "defaultMessage": "Any images you may attach to your message which display people"
+  },
   "6zuMzG": {
     "defaultMessage": "Please enter your order number",
     "description": "Please enter your order number"
+  },
+  "7jGnc7": {
+    "defaultMessage": "This privacy policy will explain how our organization, Artsifai AB (also referred to as “we”, “us” and “Artsifai”), collects, stores and processes the personal data we collect from you when you use our website and make a purchase from us. Personal data means any information that can be directly or indirectly related to a living individual, such as names, email addresses or photos of people."
   },
   "81wlkS": {
     "defaultMessage": "What do I do if my poster arrives damaged or faulty?",
@@ -103,6 +163,9 @@
     "defaultMessage": "Remove background from the image",
     "description": "Remove background from the image"
   },
+  "8wu2cy": {
+    "defaultMessage": "Additional information:"
+  },
   "9PrNtG": {
     "defaultMessage": "Featured customisable art",
     "description": "Horizontal scroll header"
@@ -110,6 +173,9 @@
   "9fxHGW": {
     "defaultMessage": "Border",
     "description": "Editor menus Header text"
+  },
+  "AT4Eyn": {
+    "defaultMessage": "Artsifai collects personal data in several ways when you use our website as well as when you make a purchase from us. We care about your privacy and always strive to keep the collection of personal data to the minimum required to fulfill your order and make sure our website offers the best possible user experience."
   },
   "ATldDb": {
     "defaultMessage": "Save for later",
@@ -131,6 +197,12 @@
     "defaultMessage": "Remove background",
     "description": "Remove background"
   },
+  "BQu4S8": {
+    "defaultMessage": "Your address"
+  },
+  "BWMckV": {
+    "defaultMessage": "What are cookies?"
+  },
   "BcYVzU": {
     "defaultMessage": "Suggestion",
     "description": "Suggestion"
@@ -146,6 +218,9 @@
   "CAsyQG": {
     "defaultMessage": "Send",
     "description": "Send"
+  },
+  "CGvW1F": {
+    "defaultMessage": "Sveavägen 46 111 34 Stockholm https://www.klarna.com/international/privacy-policy/"
   },
   "CTB/Yg": {
     "defaultMessage": "Upload Image",
@@ -187,6 +262,9 @@
     "defaultMessage": "Total:",
     "description": "Total text"
   },
+  "GKnM3x": {
+    "defaultMessage": "What are your data protection rights?"
+  },
   "GNsBVX": {
     "defaultMessage": "Are you sure you want to delete this item? This action is not reversible.",
     "description": "Delete item modal text"
@@ -223,6 +301,12 @@
     "defaultMessage": "ID:",
     "description": "Cart item ID"
   },
+  "Iwi+1o": {
+    "defaultMessage": "Norrlandsgatan 10 111 43 Stockholm https://www.gelato.com/en-US/legal/privacy"
+  },
+  "IwlPgf": {
+    "defaultMessage": "Your order number"
+  },
   "IxfLTD": {
     "defaultMessage": "Always free delivery 🥳🎉",
     "description": "scroll text "
@@ -255,6 +339,9 @@
     "defaultMessage": "We currently only deliver to addresses within Sweden but plan to add more countries soon.",
     "description": "We currently only deliver to addresses within Sweden but plan to add more countries soon."
   },
+  "K7vDst": {
+    "defaultMessage": "We store all data on servers in Europe and use SSL or TSL encryption for transferring data. We only store your personal data as long as necessary unless you have explicitly provided us with personal information, such as your email address, to receive marketing materials like our newsletter (You can unsubscribe at any time). When you upload an image and save your project without making a purchase, we will store your image for 7 days after you last revisited your project and then delete it. In case of a purchase, we store your image for 60 days to ensure that there’s enough time for you to receive your poster and ensure you are happy with it."
+  },
   "KYWgF3": {
     "defaultMessage": "Continue shopping",
     "description": "Added to cart modal bottom"
@@ -262,6 +349,9 @@
   "Kz7Hhb": {
     "defaultMessage": "Saved",
     "description": "Editor Saved button text"
+  },
+  "L+l1xq": {
+    "defaultMessage": "You can set your browser to not accept cookies and have the option to remove cookies from your browser. However, in a few cases, some of our website features may not function as a result."
   },
   "LEUpfB": {
     "defaultMessage": "Your text here",
@@ -295,6 +385,9 @@
     "defaultMessage": "Rendering your art",
     "description": "Added to cart modal body"
   },
+  "MlR8e0": {
+    "defaultMessage": "Our website uses some strictly necessary cookies to function as intended. When you allow all cookies, Google Analytics will place some additional cookies in your web browser to generate statistics about how users interact with our website. This helps us to optimize our service."
+  },
   "MvYXSx": {
     "defaultMessage": "Contact us",
     "description": "Contact us"
@@ -307,6 +400,12 @@
     "defaultMessage": "Please input your E-mail!",
     "description": "Please input your E-mail!"
   },
+  "OXL1cM": {
+    "defaultMessage": "We would like to make sure that you are fully aware of all of your data protection rights. Every user is entitled to the following:"
+  },
+  "OaA1oy": {
+    "defaultMessage": "Your image to be printed which may be personal information if it is an image of a person"
+  },
   "OhhQT7": {
     "defaultMessage": "Go to Checkout",
     "description": "Button for order placement with Klarna"
@@ -315,9 +414,15 @@
     "defaultMessage": "Tax",
     "description": "Tax text"
   },
+  "PRqGR6": {
+    "defaultMessage": "We share personal data to pursue our legitimate interest to maintain and develop our business, however only with the following parties. The handling of that personal data is regulated by their privacy policies, which you can find linked below."
+  },
   "PXFM2A": {
     "defaultMessage": "We know that we have",
     "description": "Inspiration text"
+  },
+  "PtRgx7": {
+    "defaultMessage": "Screen resolution"
   },
   "QnOu+j": {
     "defaultMessage": "Find your inspirations!",
@@ -334,6 +439,15 @@
   "RIC5Ii": {
     "defaultMessage": "Pick background color",
     "description": "Pick background color"
+  },
+  "RR7J5c": {
+    "defaultMessage": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request completion of the information you believe is incomplete."
+  },
+  "S2eXN0": {
+    "defaultMessage": "What kind of cookies do we use and why?"
+  },
+  "TE4fIS": {
+    "defaultMessage": "City"
   },
   "TGCzcz": {
     "defaultMessage": "Sending email...",
@@ -371,6 +485,12 @@
     "defaultMessage": "Could not save changes",
     "description": "Could not save changes"
   },
+  "X8OTkg": {
+    "defaultMessage": "Changes to our privacy policy"
+  },
+  "XBbdKd": {
+    "defaultMessage": "Klarna Bank AB"
+  },
   "XHnvl/": {
     "defaultMessage": "Gradient Left",
     "description": "Gradient Left"
@@ -391,6 +511,10 @@
     "defaultMessage": "I consent to the processing of my personal data in accordance with the Privacy Policy",
     "description": "I accept that my personal data will be used to process my request"
   },
+  "Yr8lGu": {
+    "defaultMessage": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly appreciated",
+    "description": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly appreciated"
+  },
   "Z8zmS1": {
     "defaultMessage": "(200 g/m2)",
     "description": "quality paper"
@@ -402,6 +526,9 @@
   "ZPcCls": {
     "defaultMessage": "Cancel",
     "description": "Editor add to cart menu cancel button"
+  },
+  "ZbDIwk": {
+    "defaultMessage": "How to contact the appropriate authority"
   },
   "aRYceO": {
     "defaultMessage": "Contact",
@@ -507,6 +634,9 @@
     "defaultMessage": "More from that collection",
     "description": "Mini gallery in editor title"
   },
+  "dWLNq9": {
+    "defaultMessage": "The term \"cookie\" refers to a small data file consisting solely of a set of text information that the site transmits to the web browser located on your computer’s hard drive, either temporarily throughout your visit, or sometimes for longer periods depending on the type of cookie. There are strictly necessary cookies, which are needed for the website to function as intended, and non-essential cookies, which track user activity on the website and help to understand user behavior."
+  },
   "dfDu9+": {
     "defaultMessage": "Delivery in 3-5 days",
     "description": "scroll text "
@@ -564,6 +694,30 @@
     "defaultMessage": "Please select a type of errand",
     "description": "Please select a type of errand"
   },
+  "gallery.intro.heading": {
+    "defaultMessage": "Customizable Art",
+    "description": "Heading for the gallery introduction"
+  },
+  "gallery.intro.paragraph1": {
+    "defaultMessage": "believe that art should be more than just a decorative piece. It is supposed to represent you and your personality, your interests and remind you of your favorite memories. This is why we offer a wide range of customizable art pieces that you can freely adjust to your liking.",
+    "description": "First paragraph for the gallery introduction"
+  },
+  "gallery.intro.paragraph2": {
+    "defaultMessage": "Our collection includes a wide range of styles, from abstract and contemporary to classic and traditional, so you can find the perfect piece to complement your home or office.",
+    "description": "Second paragraph for the gallery introduction"
+  },
+  "gallery.intro.paragraph3": {
+    "defaultMessage": "With our customization options, you can make it",
+    "description": "Third paragraph for the gallery introduction"
+  },
+  "gallery.intro.paragraph4": {
+    "defaultMessage": "truly your own.",
+    "description": "Fourth paragraph for the gallery introduction"
+  },
+  "gallery.intro.subheading": {
+    "defaultMessage": "Discover Art that you love and customize it to your liking.",
+    "description": "Subheading for the gallery introduction"
+  },
   "gdpr.accept.all": {
     "defaultMessage": "Accept all",
     "description": "GDPR accept all"
@@ -592,6 +746,12 @@
     "defaultMessage": "Cancel",
     "description": "Cancel button text"
   },
+  "hXFyR+": {
+    "defaultMessage": "Should you wish to report a complaint or if you feel that we have not addressed your concern in a satisfactory manner, you may contact the {swedish_data_protection_agency}."
+  },
+  "hXi8ws": {
+    "defaultMessage": "When you make a purchase:"
+  },
   "hhSLGM": {
     "defaultMessage": "Can I use photos taken with my phone?",
     "description": "Can I use photos taken with my phone?"
@@ -603,6 +763,9 @@
   "htzR58": {
     "defaultMessage": "Currency",
     "description": "Currency"
+  },
+  "hyKd4k": {
+    "defaultMessage": "How do we transfer and store your personal data?"
   },
   "hzKDx3": {
     "defaultMessage": "Preview Image",
@@ -623,6 +786,9 @@
   "jGDa1t": {
     "defaultMessage": "For all questions related to your payment, please contact our payment provider Klarna directly.",
     "description": "For all questions related to your payment, please contact our payment provider Klarna directly."
+  },
+  "jJ4+y3": {
+    "defaultMessage": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions. The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions. The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions. If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us through our support page"
   },
   "jKrITF": {
     "defaultMessage": "Your email",
@@ -648,6 +814,9 @@
     "defaultMessage": "Background",
     "description": "Editor menus Header text"
   },
+  "l27R55": {
+    "defaultMessage": "Device model"
+  },
   "lCm/4R": {
     "defaultMessage": "My order",
     "description": "My order"
@@ -672,6 +841,9 @@
     "defaultMessage": "Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item.",
     "description": "Unfortunately, since our posters are custom-printed based on your personal image, we do not accept returns as we cannot resell the item."
   },
+  "mTlTBC": {
+    "defaultMessage": "Operating system minor version"
+  },
   "mX/HGX": {
     "defaultMessage": "Press",
     "description": "Footer press link"
@@ -684,6 +856,18 @@
     "defaultMessage": "All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified.",
     "description": "All our posters are printed on matte premium paper (200 g/m2) to ensure that they will last for a long time. Our paper is sourced sustainably and FSC-certified."
   },
+  "nFmWRD": {
+    "defaultMessage": "Device name"
+  },
+  "nZyoJy": {
+    "defaultMessage": "Which parties have access to your personal data?"
+  },
+  "nplr9N": {
+    "defaultMessage": "How to manage cookies"
+  },
+  "nuBVJ5": {
+    "defaultMessage": "Gordon House, Barrow Street, Dublin 4, Dublin D04 E5W5 https://policies.google.com/technologies/partner-sites"
+  },
   "ooP1/J": {
     "defaultMessage": "About",
     "description": "Footer about link"
@@ -691,6 +875,9 @@
   "pACZ0p": {
     "defaultMessage": "This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into",
     "description": "Inspiration text"
+  },
+  "pAVsl4": {
+    "defaultMessage": "Device brand"
   },
   "pFrnzU": {
     "defaultMessage": "Use Original Colors",
@@ -704,9 +891,18 @@
     "defaultMessage": "Write your email and set reminder to come back later!",
     "description": "Write your email and set reminder to come back later!"
   },
+  "pvAqkk": {
+    "defaultMessage": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+  },
+  "pw8ILs": {
+    "defaultMessage": "When you submit a request through our contact form:"
+  },
   "qe4AtZ": {
     "defaultMessage": "Type of message",
     "description": "Type of message"
+  },
+  "qr3bIl": {
+    "defaultMessage": "Gelato Sweden AB"
   },
   "qu5Eoi": {
     "defaultMessage": "valid for a week",
@@ -715,6 +911,9 @@
   "r+qVf3": {
     "defaultMessage": "Support",
     "description": "Support"
+  },
+  "r58TgH": {
+    "defaultMessage": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
   },
   "r88/2u": {
     "defaultMessage": "Please input a subject",
@@ -736,9 +935,21 @@
     "defaultMessage": "Almost there",
     "description": "Added to cart modal body"
   },
+  "sKbFt4": {
+    "defaultMessage": "Below you can find an overview of the personal data we collect, how we collect it and on which legal basis. We will never use your personal data for any other purpose than what is specified here."
+  },
+  "sMY1KM": {
+    "defaultMessage": "If you have any questions about our privacy policy, the data we hold about you, or you would like to exercise one of your data protection rights, you can contact us through our support page"
+  },
+  "scvoKh": {
+    "defaultMessage": "Your phone number"
+  },
   "tC+a7T": {
     "defaultMessage": "Quality",
     "description": "Footer quality link"
+  },
+  "tRxNl9": {
+    "defaultMessage": "Your email address"
   },
   "tTRonp": {
     "defaultMessage": "Portal",
@@ -776,6 +987,9 @@
     "defaultMessage": "Could not find background to remove",
     "description": "No valid object detected"
   },
+  "vx0nkZ": {
+    "defaultMessage": "Privacy Policy"
+  },
   "vzSKJW": {
     "defaultMessage": "Are you sure you want to delete this project?",
     "description": "Are you sure you want to delete this project?"
@@ -796,13 +1010,12 @@
     "defaultMessage": "Explore inspirations",
     "description": "Link to gallery"
   },
+  "xAGOIU": {
+    "defaultMessage": "Longitude (of city)"
+  },
   "xPzlhv": {
     "defaultMessage": "Truly personalized art",
     "description": "scroll text "
-  },
-  "ybIaS8": {
-    "defaultMessage": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated",
-    "description": "We are happy to answer any questions you might have regarding you order. All kind of suggestions or tips related to the service are highly apprietiated"
   },
   "z3tRtr": {
     "defaultMessage": "Please input a message",

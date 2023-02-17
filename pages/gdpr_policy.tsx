@@ -1,199 +1,335 @@
-import React from 'react'
+// create a simple nextjs page
+import { GetStaticPropsContext } from 'next'
+import { FormattedMessage } from 'react-intl'
 
-export default function GDPRPolicyPage() {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexDirection: 'column',
-        paddingTop: '100px',
-      }}
-    >
-      <h1>Artsifai GDPR policy</h1>
-      <span
-        style={{
-          width: '700px',
-          textAlign: 'justify',
-        }}
-      >
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam
-        dignissim massa in diam interdum tristique. In sem felis, vestibulum non
-        accumsan sed, mattis sit amet libero. Nam non nunc eu ligula
-        pellentesque dignissim ac nec nibh. Donec semper massa hendrerit mi
-        ullamcorper malesuada. Aenean hendrerit eros nec purus tincidunt rutrum.
-        Nunc vitae consectetur mi. Vestibulum ante ipsum primis in faucibus orci
-        luctus et ultrices posuere cubilia curae; Class aptent taciti sociosqu
-        ad litora torquent per conubia nostra, per inceptos himenaeos. In
-        pretium, nunc ut viverra malesuada, tellus lectus pretium mi, eget
-        luctus lectus nibh et mauris. Mauris vitae lacinia magna, eget varius
-        enim. Sed tempor faucibus tortor in lobortis. Integer semper ornare
-        lectus, eget suscipit velit scelerisque eu. Vestibulum a enim a erat
-        bibendum interdum nec at est. Nulla sit amet auctor arcu, quis
-        vestibulum turpis. Etiam quis sollicitudin libero. Suspendisse dictum
-        diam nec ipsum scelerisque tempus. Nam sit amet odio id velit varius
-        interdum. Nulla bibendum dictum pulvinar. Sed ipsum nulla, bibendum ut
-        dui vel, laoreet sagittis magna. Nunc at sapien vehicula, malesuada
-        augue a, vehicula urna. Vivamus et lacus varius, auctor lorem quis,
-        vehicula nibh. Pellentesque ac consequat tortor. Donec ut eros dui. Nunc
-        in facilisis sem, sed sollicitudin ex. Morbi elementum dictum purus sit
-        amet posuere. Sed fringilla dignissim urna, sed luctus arcu cursus a.
-        Vestibulum blandit egestas justo, tristique hendrerit odio condimentum
-        a. Fusce eu egestas ipsum, vel fermentum metus. Integer egestas enim ac
-        tortor tempus consequat. Sed et arcu sit amet purus gravida rhoncus eu
-        sit amet magna. Etiam augue justo, eleifend non finibus aliquam,
-        elementum ut nunc. Maecenas sed mi eget turpis tincidunt cursus at a
-        justo. Pellentesque sagittis, tortor vitae pharetra semper, neque arcu
-        tristique eros, quis interdum lectus orci eget odio. Vivamus auctor
-        gravida augue in convallis. Quisque sit amet mi ac risus efficitur
-        imperdiet. Cras efficitur commodo pellentesque. Curabitur quis tortor
-        tristique, sodales libero eget, porttitor enim. Nulla ut elit tincidunt,
-        tristique lacus quis, venenatis leo. Ut leo enim, gravida non erat a,
-        euismod iaculis ex. Vivamus porttitor orci diam, id consectetur nisl
-        blandit eget. Aliquam hendrerit eros sed lectus viverra rutrum. Donec
-        vulputate massa eu leo facilisis feugiat. Nunc efficitur sapien nec
-        justo aliquam hendrerit. Aenean ipsum sem, consectetur id orci in,
-        bibendum vulputate neque. Nulla elementum vehicula ante, aliquet commodo
-        nisi fermentum at. Cras dapibus nisi ac neque tempus consectetur.
-        Maecenas nisl sem, suscipit pretium suscipit vitae, commodo eleifend
-        lorem. In tortor sem, malesuada a lorem sit amet, condimentum placerat
-        orci. Ut cursus augue et magna tempor, sit amet elementum arcu
-        tincidunt. Pellentesque dapibus non nisi vitae auctor. Morbi quis
-        euismod leo, nec gravida sapien. Phasellus facilisis, lacus ullamcorper
-        suscipit aliquet, elit nulla faucibus ante, et sollicitudin velit odio
-        eu dui. Maecenas tortor ex, pulvinar in eros eu, posuere malesuada
-        dolor. Quisque sit amet sagittis risus, eget fermentum purus.
-        Suspendisse luctus porta ultricies. Pellentesque eget justo gravida,
-        venenatis diam ac, feugiat mauris. Aenean sollicitudin sed elit mollis
-        posuere. Curabitur et iaculis ligula. Nunc consequat in dui ut pretium.
-        Curabitur in ultricies felis, id congue massa. Nulla gravida sem quis
-        ligula dapibus fringilla. Etiam vulputate venenatis massa at sagittis.
-        In risus odio, accumsan in mollis quis, laoreet eget velit. Nunc iaculis
-        purus ut pharetra maximus. Nunc tempus sem sed est congue, id dictum
-        tellus placerat. Vivamus vitae vulputate metus. Lorem ipsum dolor sit
-        amet, consectetur adipiscing elit. Ut pretium sapien lacus, dignissim
-        vehicula nibh tincidunt semper. Praesent dolor urna, efficitur ut neque
-        ut, dignissim sollicitudin ex. Etiam a porttitor dolor, vehicula auctor
-        leo. Cras imperdiet neque ut nisi molestie, in iaculis lectus egestas.
-        Aliquam nec ligula in augue vestibulum semper. Mauris quis tellus quis
-        nunc ultrices commodo quis eu libero. Nullam in mollis erat. Ut congue
-        sollicitudin porta. Nam eget accumsan arcu. Sed venenatis purus a
-        consequat tempor. Phasellus iaculis nisl sodales ipsum condimentum, sed
-        malesuada neque viverra. Phasellus aliquet facilisis tincidunt. Nam
-        felis quam, posuere et elementum vel, dictum at ante. Pellentesque ut
-        enim sed magna mollis maximus nec quis leo. Donec finibus eu ex in
-        euismod. Sed ornare cursus ex in interdum. In tristique aliquam sapien
-        ac gravida. Phasellus tempus magna in vehicula blandit. Fusce viverra
-        libero id tincidunt egestas. Nunc at mi risus. Aliquam purus metus,
-        posuere nec nunc ac, pharetra pulvinar mi. Quisque ac finibus nunc, a
-        pulvinar nibh. Phasellus sed orci nunc. Nunc fringilla ullamcorper nulla
-        nec semper. Nunc sapien ligula, porta non mollis eget, consequat non
-        sem. Donec eget urna maximus, molestie sapien lacinia, posuere nisl.
-        Proin et orci odio. Aliquam sed nisl mi. Donec et tristique neque.
-        Aliquam volutpat diam non augue congue laoreet. Etiam at gravida quam.
-        Mauris luctus velit at tellus facilisis elementum. In pulvinar ultricies
-        purus, quis euismod orci commodo porttitor. Cras non pretium lorem. Duis
-        eu diam quis velit auctor efficitur vel sed eros. Etiam vitae erat non
-        neque dapibus pulvinar. Aenean pulvinar leo justo, eu pulvinar odio
-        facilisis quis. Aliquam rhoncus commodo tellus nec volutpat. Sed sit
-        amet ante velit. Nulla elit ligula, auctor eget mauris rhoncus, euismod
-        posuere ipsum. Praesent dictum magna nibh, non pellentesque turpis
-        facilisis eget. Proin finibus mauris nisl, in malesuada libero consequat
-        ut. Sed viverra quam id eros ultrices tempus. Proin lobortis, nunc eget
-        cursus tempor, dui magna mollis libero, id rhoncus dolor libero at ante.
-        Vestibulum pharetra porttitor erat, nec efficitur lorem consectetur sit
-        amet. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices
-        posuere cubilia curae; Quisque ut pharetra nulla, vitae rhoncus arcu.
-        Donec interdum orci porttitor semper imperdiet. Curabitur nisl ante,
-        ultrices in vulputate venenatis, imperdiet fringilla arcu. Nulla laoreet
-        ipsum nec sapien vehicula maximus. Curabitur aliquet ligula quam, sit
-        amet malesuada quam pharetra ut. Sed consectetur sem ut ex accumsan, in
-        mollis ex euismod. Morbi euismod, lectus id molestie viverra, turpis
-        quam scelerisque tellus, non congue nulla enim sed nunc. Quisque
-        vulputate purus sit amet ligula bibendum consectetur. Sed ullamcorper
-        enim massa, in elementum nulla lobortis sit amet. Phasellus imperdiet
-        accumsan ipsum, sit amet mattis quam dapibus eget. Pellentesque egestas,
-        ex et pellentesque finibus, nunc neque rutrum leo, elementum porta est
-        enim sit amet mi. Pellentesque odio diam, dapibus at pulvinar eget,
-        tempus ac eros. Quisque venenatis odio at ipsum molestie tristique. Sed
-        arcu tortor, aliquam at sapien non, luctus sodales arcu. Etiam mollis
-        tellus eu ornare elementum. Sed efficitur massa neque, nec hendrerit
-        diam consequat vitae. Quisque in blandit lacus, ac elementum arcu. Donec
-        tempus, tortor at facilisis porttitor, arcu sem euismod dui, et faucibus
-        lectus dolor at neque. Proin aliquet iaculis lacinia. Integer convallis
-        dolor quis magna placerat ultricies. Praesent quis sem urna. Interdum et
-        malesuada fames ac ante ipsum primis in faucibus. Donec pharetra aliquam
-        libero et cursus. Sed imperdiet lectus eget est euismod egestas. Duis
-        eget odio a est tristique finibus non ac ex. Donec facilisis volutpat
-        dolor, a gravida ante. Aliquam sit amet neque est. Phasellus feugiat,
-        nulla id suscipit ultricies, ex velit luctus enim, vel facilisis urna
-        ligula vel dolor. Duis id dui tempus nunc iaculis vulputate. Nunc a
-        blandit dolor. Praesent volutpat ac dui vel cursus. Duis mattis quis
-        lorem tempor mattis. Curabitur commodo malesuada enim ac lobortis.
-        Praesent bibendum pretium mollis. Etiam et interdum turpis. Nam maximus
-        metus at lectus gravida, ac vulputate nunc porta. In hac habitasse
-        platea dictumst. Morbi non lobortis velit. Aenean semper egestas nulla,
-        imperdiet imperdiet elit luctus sed. Sed lorem quam, vulputate sit amet
-        sem pellentesque, porta blandit nisi. Aenean id tempor neque. Praesent
-        ornare varius lectus, egestas ullamcorper odio posuere ac. Suspendisse
-        elementum risus urna, vitae vehicula mi fermentum hendrerit. Vestibulum
-        bibendum, odio a aliquet fermentum, tellus ligula luctus metus, sed
-        porttitor eros nibh at ipsum. Praesent tempor nunc a orci semper, vitae
-        gravida tortor dictum. Integer velit purus, hendrerit in elit nec,
-        pretium dapibus enim. Proin commodo odio eu lectus eleifend
-        sollicitudin. Suspendisse aliquam malesuada sem, id vestibulum erat
-        malesuada non. Suspendisse vestibulum, neque ac dictum hendrerit, sem
-        eros ullamcorper ipsum, commodo porttitor erat dui eget est. Ut sed
-        pellentesque lacus. In in porttitor eros, sit amet hendrerit urna. In
-        mauris est, convallis ullamcorper lorem at, eleifend lacinia ipsum.
-        Donec sollicitudin dui eu tortor efficitur, euismod sollicitudin dui
-        hendrerit. Nullam non vestibulum leo. Ut metus dui, rhoncus eu
-        condimentum at, dignissim eget neque. Fusce justo tortor, lobortis a
-        dolor vitae, iaculis suscipit mauris. Proin gravida magna eget orci
-        luctus ultricies. Morbi malesuada sodales enim, ut vulputate metus. Nam
-        lobortis egestas nisl, sed cursus ipsum commodo et. Duis fringilla
-        rhoncus sodales. Duis ornare pellentesque nunc et efficitur. Sed erat
-        mi, posuere in posuere ut, fringilla ac nulla. Curabitur efficitur
-        egestas leo sit amet interdum. Aliquam vel finibus odio. Donec ac mi vel
-        nunc molestie faucibus non in risus. Morbi a ipsum a eros fermentum
-        egestas. Morbi in ex quis metus ornare dapibus ac nec augue. Vivamus
-        varius sed mauris a euismod. Nulla facilisi. Mauris dolor massa, luctus
-        sed bibendum ut, luctus sed tellus. Fusce varius, dolor et lobortis
-        euismod, nisl felis suscipit turpis, at fermentum dolor nunc semper
-        purus. Sed convallis nulla nulla, quis tincidunt diam tristique sed.
-        Etiam nec vehicula nisl, eget auctor erat. Integer lobortis mi vitae
-        velit blandit, eu condimentum erat laoreet. Duis at nunc in libero
-        mattis euismod. Nam nec sodales libero. Aliquam accumsan vehicula magna
-        sit amet dapibus. Proin condimentum lectus et iaculis luctus. Sed quis
-        eros odio. Fusce pellentesque volutpat velit ut tempus. Vivamus rhoncus
-        ac tellus id tempor. Maecenas dictum non ex eget malesuada. Cras sit
-        amet magna in nisi euismod bibendum. Aenean eros nisi, bibendum vel
-        dapibus sit amet, aliquet in lectus. Ut at ex in tortor gravida placerat
-        ac sed elit. Fusce ac erat ut turpis maximus auctor sit amet sit amet
-        arcu. Suspendisse potenti. Cras nec nisi ultricies, vulputate felis
-        mattis, vulputate nibh. Suspendisse in commodo eros. Integer nibh odio,
-        faucibus iaculis condimentum ac, mattis in nisi. Donec eu dictum turpis,
-        id eleifend felis. Aenean nec libero vel sem dignissim viverra. Morbi
-        sit amet diam scelerisque, sodales dolor et, viverra mi. Suspendisse vel
-        bibendum risus. Nulla sed lectus est. Nam et feugiat nulla. Phasellus
-        luctus faucibus urna sed rhoncus. Mauris dapibus nunc et est aliquet
-        efficitur. Morbi hendrerit purus urna, at ullamcorper nulla luctus sed.
-        Vestibulum aliquet pharetra justo, eget lacinia metus volutpat sagittis.
-        Pellentesque ante mauris, semper eu semper vel, eleifend in leo.
-        Phasellus porta arcu et convallis tincidunt. Cras ornare est quis nulla
-        luctus, ut laoreet augue consequat. Cras at mollis nunc. Pellentesque
-        vulputate, neque sollicitudin sodales venenatis, orci quam ullamcorper
-        diam, sed hendrerit ligula purus non tellus. Vestibulum laoreet quis
-        urna vitae auctor. Curabitur aliquam sed purus at mattis. Pellentesque
-        vitae mattis leo. Aenean mauris nisi, viverra non commodo non, faucibus
-        ac nisl. Suspendisse id sagittis nisi. Aenean facilisis tortor sit amet
-        ex scelerisque porta. Mauris euismod et tortor pharetra consequat.
-        Pellentesque vestibulum eros quis nibh malesuada, eu rutrum dolor
-        finibus. Integer auctor at nulla et commodo. Maecenas ultrices interdum
-        orci id imperdiet. Ut sapien mauris, imperdiet sit amet libero id,
-        pellentesque semper odio.
-      </span>
-    </div>
-  )
+export default function PrivacyPolicyPage() {
+    return (
+
+        <div className="container mx-auto px-4">
+            <h2><FormattedMessage defaultMessage="Privacy Policy" /></h2>
+            <p>
+                <FormattedMessage
+                    defaultMessage="This privacy policy will explain how our organization, Artsifai AB (also referred to as “we”, “us” and “Artsifai”), collects, stores and processes the personal data we collect from you when you use our website and make a purchase from us. Personal data means any information that can be directly or indirectly related to a living individual, such as names, email addresses or photos of people."
+                />
+            </p>
+
+            <h3><FormattedMessage  defaultMessage="Personal Data" /></h3>
+            <p>
+                <strong>
+                    <FormattedMessage
+                        
+                        defaultMessage="What personal data do we collect and why?"
+                    />
+                </strong>
+            </p>
+            <p>
+                <FormattedMessage
+                    
+                    defaultMessage="Artsifai collects personal data in several ways when you use our website as well as when you make a purchase from us. We care about your privacy and always strive to keep the collection of personal data to the minimum required to fulfill your order and make sure our website offers the best possible user experience."
+                />
+            </p>
+            <p>
+                <FormattedMessage
+                    defaultMessage="Below you can find an overview of the personal data we collect, how we collect it and on which legal basis. We will never use your personal data for any other purpose than what is specified here."
+                />
+            </p>
+
+            <p>
+                <em>
+                    <FormattedMessage
+                        defaultMessage="When you browse our website:"
+                    />
+                </em>
+            </p>
+            <ul>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="City"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Latitude (of city)"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Longitude (of city)"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Browser minor version"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Browser User-Agent string"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Device brand"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Device model"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Device name"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Operating system minor version"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Platform minor version"
+                    />
+                </li>
+            </ul>
+            <p>
+                <em>
+                    <FormattedMessage
+                        defaultMessage="Screen resolution"
+                    />
+                </em>
+            </p>
+            <p>
+                <FormattedMessage
+                    defaultMessage="This information is collected with the help of Google Analytics if you allow all cookies (not otherwise) and processed on the basis of your consent."
+                />
+            </p>
+
+            <p>
+                <em>
+                    <FormattedMessage
+                        defaultMessage="When you make a purchase:"
+                    />
+                </em>
+            </p>
+            <ul>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your first and last name"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your email address"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your address"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your phone number"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your image to be printed which may be personal information if it is an image of a person"
+                    />
+                </li>
+            </ul>
+            <p>
+                <FormattedMessage
+                    defaultMessage="This is all the information Artsifai collects from you when you enter it and processes it on a contractual basis to fulfill your order. Our payment solution provider Klarna may collect additional personal information in accordance with their Privacy Policy, however we do not have access to this information."
+                />
+            </p>
+
+            <p>
+                <em>
+                    <FormattedMessage
+                        defaultMessage="When you submit a request through our contact form:"
+                    />
+                </em>
+            </p>
+            <ul>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your first and last name"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your email address"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Your order number"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Any personal information you may share with us in your message"
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="Any images you may attach to your message which display people"
+                    />
+                </li>
+            </ul>
+            <p>
+                <FormattedMessage
+                    defaultMessage="This information is collected when you manually enter it and processed on the basis of consent. It is necessary for us to help you with, e.g., any issues regarding your order."
+                />
+            </p>
+
+            <h3><FormattedMessage  defaultMessage="How do we transfer and store your personal data?" /></h3>
+            <p>
+                <FormattedMessage
+                    defaultMessage="We store all data on servers in Europe and use SSL or TSL encryption for transferring data. We only store your personal data as long as necessary unless you have explicitly provided us with personal information, such as your email address, to receive marketing materials like our newsletter (You can unsubscribe at any time).
+When you upload an image and save your project without making a purchase, we will store your image for 7 days after you last revisited your project and then delete it. In case of a purchase, we store your image for 60 days to ensure that there’s enough time for you to receive your poster and ensure you are happy with it." />
+            </p>
+            <h3><FormattedMessage  defaultMessage="Which parties have access to your personal data?" /></h3>
+            <p>
+                <FormattedMessage
+                    defaultMessage="We share personal data to pursue our legitimate interest to maintain and develop our business, however only with the following parties. The handling of that personal data is regulated by their privacy policies, which you can find linked below."
+                />
+            </p>
+            <ul>
+                <li>
+                    <strong>
+                        <FormattedMessage  defaultMessage="Google Ireland Ltd" />
+                    </strong><br />
+                    <FormattedMessage
+                        defaultMessage="Gordon House,
+            Barrow Street,
+            Dublin 4, Dublin
+            D04 E5W5
+            https://policies.google.com/technologies/partner-sites"
+                    />
+                </li>
+                <li>
+                    <strong>
+                        <FormattedMessage  defaultMessage="Klarna Bank AB" />
+                    </strong><br />
+                    <FormattedMessage
+                        defaultMessage="Sveavägen 46
+            111 34 Stockholm
+            https://www.klarna.com/international/privacy-policy/"
+                    />
+                </li>
+                <li>
+                    <strong>
+                        <FormattedMessage  defaultMessage="Gelato Sweden AB" />
+                    </strong><br />
+                    <FormattedMessage
+                        defaultMessage="Norrlandsgatan 10
+            111 43 Stockholm
+            https://www.gelato.com/en-US/legal/privacy"
+                    />
+                </li>
+            </ul>
+            <h3><FormattedMessage  defaultMessage="What are your data protection rights?" /></h3>
+            <p>
+                <FormattedMessage
+                    defaultMessage="We would like to make sure that you are fully aware of all of your data protection rights. Every user is entitled to the following:"
+                />
+            </p>
+            <ul>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to access – You have the right to request copies of your personal data. We may charge you a small fee for this service."
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to rectification – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request completion of the information you believe is incomplete."
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+                    />
+                </li>
+                <li>
+                    <FormattedMessage
+                        defaultMessage="The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions.
+The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions.
+The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions.
+If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us through our support page"
+                    />
+                </li>
+            </ul>
+            <h1>
+
+                <FormattedMessage  defaultMessage="Cookies" />
+            </h1>
+            <h3>
+                <FormattedMessage  defaultMessage="What are cookies?" />
+            </h3>
+            <p>
+                <FormattedMessage  defaultMessage='The term "cookie" refers to a small data file consisting solely of a set of text information that the site transmits to the web browser located on your computer’s hard drive, either temporarily throughout your visit, or sometimes for longer periods depending on the type of cookie. There are strictly necessary cookies, which are needed for the website to function as intended, and non-essential cookies, which track user activity on the website and help to understand user behavior.' />
+            </p>
+            <h3>
+                <FormattedMessage  defaultMessage="What kind of cookies do we use and why?" />
+            </h3>
+            <p>
+                <FormattedMessage  defaultMessage="Our website uses some strictly necessary cookies to function as intended. When you allow all cookies, Google Analytics will place some additional cookies in your web browser to generate statistics about how users interact with our website. This helps us to optimize our service." />
+            </p>
+            <h3>
+                <FormattedMessage  defaultMessage="How to manage cookies" />
+            </h3>
+            <p>
+                <FormattedMessage  defaultMessage="You can set your browser to not accept cookies and have the option to remove cookies from your browser. However, in a few cases, some of our website features may not function as a result." />
+            </p>
+            <h2>
+                <FormattedMessage  defaultMessage="Additional information:" />
+            </h2>
+            <p>
+                <h4>
+                    <FormattedMessage  defaultMessage="Changes to our privacy policy" />
+                </h4>
+                <FormattedMessage  defaultMessage="We keep our privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on February 12th, 2023." />
+            </p>
+            <h4>
+                <FormattedMessage  defaultMessage="How to contact us" />
+            </h4>
+            <p>
+                <FormattedMessage  defaultMessage='If you have any questions about our privacy policy, the data we hold about you, or you would like to exercise one of your data protection rights, you can contact us through our support page' />
+            </p>
+            <h4>
+                <FormattedMessage  defaultMessage="How to contact the appropriate authority" />
+            </h4>
+            <p>
+                <FormattedMessage  defaultMessage='Should you wish to report a complaint or if you feel that we have not addressed your concern in a satisfactory manner, you may contact the {swedish_data_protection_agency}.' values={{ swedish_data_protection_agency: <a href="https://www.datainspektionen.se/in-english/contact-us/" target="_blank" rel="noopener noreferrer">Swedish Data Protection Agency</a> }} />
+            </p>
+
+
+
+
+        </div>
+
+    )
+}
+
+export const getStaticProps = async (context: GetStaticPropsContext) => {
+    return {
+        props: {
+            // will be passed to the page component as props
+        },
+        revalidate: 60,
+    }
 }

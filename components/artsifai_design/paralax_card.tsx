@@ -3,10 +3,11 @@ import CSS from 'csstype';
 import React, { ReactNode, useRef, useState } from 'react'
 import Image from 'next/image';
 import { FormattedMessage } from 'react-intl';
+import Link from 'next/link';
 
 export default function ParalaxCard({
-    imagePath, overlayingImagePath, transitionDuration, reversed, text }: {
-        imagePath: string, overlayingImagePath: string, transitionDuration?: number, reversed?: boolean, text?:ReactNode
+    imagePath, overlayingImagePath, transitionDuration, reversed, text, link }: {
+        imagePath: string, overlayingImagePath: string, transitionDuration?: number, reversed?: boolean, text?: ReactNode, link?: string,
         // transitionAnimation?:CSS.PropertyValue<Animation>
     }) {
     const ref = useRef(null)
@@ -28,13 +29,15 @@ export default function ParalaxCard({
                 <h5>
                     {text ? text : "Landscapes"}
                 </h5>
-                <u>
-                    <FormattedMessage
-                        id="artsifai_design.paralax_card.see_more"
-                        defaultMessage="See more"
-                        description="See more"
-                    />
-                </u>
+                <Link href={link || "/gallery"} scroll={true}>
+                    <a className='text-black'>
+                        <FormattedMessage
+                            id="artsifai_design.paralax_card.see_more"
+                            defaultMessage="See more"
+                            description="See more"
+                        />
+                    </a>
+                </Link>
             </div>
             <motion.div
                 className={` ${reversed ? "itemFramerUp" : "itemFramerDown"} overflow-hidden absolute ${(inView && !mouseOver) ? "inView" : ""}`}
@@ -51,7 +54,7 @@ export default function ParalaxCard({
                         top: 0,
                         bottom: 0,
                         height: "400px",
-                        width:"100%",
+                        width: "100%",
                         backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
                     }} >
                     <Image src={overlayingImagePath} layout="fill" objectFit='cover' />

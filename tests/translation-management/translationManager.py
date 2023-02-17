@@ -33,9 +33,9 @@ def make_diff_file(new_file, old_file, out_path="./tmp.json"):
             continue
         tmp[new_key] = new_file[new_key]
     # Serializing json
-    json_object = json.dumps(tmp, indent=4)
+    json_object = json.dumps(tmp, indent=4, ensure_ascii=False)
     # Writing to sample.json
-    with open(out_path, "w") as outfile:
+    with open(out_path, "w", encoding='ISO-8859-1') as outfile:
         outfile.write(json_object)
 
 if __name__ == "__main__":
