@@ -42,7 +42,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
             </h2>
           </div>
 
-          <span className='w-full flex justify-center'>
+          <span className='w-full flex justify-center' style={{transform: "translateY(-100%)"}}>
             <TfiAngleDown className="text-4xl text-gray-400 animate-bounce" />
           </span>
           {/* <h4 className="text-xl font-medium mb-4 text-white max-w-xl">
