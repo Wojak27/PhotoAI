@@ -77,10 +77,13 @@ const Header: React.FC<{}> = () => {
   const isHorizontal = useMediaQuery('((min-width: 767px) and (min-aspect-ratio: 1/1))')
   const router = useRouter();
   const parallax = useParallax({
-    speed: isHorizontal ? -50 : 0,
+    speed: isHorizontal ? -15 : 0,
+  });
+  const parallaxText = useParallax({
+    speed: isHorizontal ? -10 : 0,
   });
   return (
-    <div style={{ height: isHorizontal ? "100vh" : "60vh", width: "100%", overflow: "hidden" }}>
+    <div style={{ height: isHorizontal ? "100vh" : "65vh", width: "100%", overflow: "hidden" }} className='relative'>
       {/** @ts-ignore */}
       <div ref={parallax.ref} style={{ height: isHorizontal ? "100vh" : "100%", width: "100%", position: "relative" }}>
         <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -93,22 +96,24 @@ const Header: React.FC<{}> = () => {
           <Image src={"/Landing_slide3.jpg"} layout="fill" objectFit='cover' />
         </div>
       </div>
-      <div style={{
-        padding: 20,
+      {/** @ts-ignore */}
+      <div ref={parallaxText.ref} style={{
+        padding: 10,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "65%" : "-30%",
-        left: isHorizontal ? "50%" : "auto",
-        transform: isHorizontal ? "translate(-50%,-30%)" : "none",
+        top: isHorizontal ? "60%" : "-25%",
+        left: isHorizontal ? "35%" : "auto",
+        transform: isHorizontal ? "translate(-30%,-30%)" : "none",
         display: "grid",
         placeItems: "center",
-        paddingRight: "50px",
-        paddingLeft: "50px",
+        paddingRight: isHorizontal ? "100px" : "auto",
+        paddingLeft: isHorizontal ? "100px" : "auto",
+        paddingBottom: isHorizontal ? "inherit" :"20vh",
         borderRadius: isHorizontal ? "10px" : "0",
         backgroundColor: isHorizontal ? "transparent" : "white",
       }}
-        className='backdrop-blur-2xl md:rounded-2xl '
+        className='backdrop-blur-2xl md:rounded-2xl'
       >
-        <span style={{ fontSize: "25px" }} className='font-medium'>
+        <span style={{ fontSize: "25px" }} className='font-medium mt-2 leading-normal'>
 
           <FormattedMessage
             defaultMessage="Turn your photos into art!"
@@ -117,7 +122,7 @@ const Header: React.FC<{}> = () => {
         </span>
         <br />
         <Link href={ROUTER_PATH.GALLERY}>
-          <a className='cursor-pointer w-full bg-[#023047] text-white text-center no-underline  max-w-sm rounded-md  text-2xl py-2'>
+          <a className='cursor-pointer w-full bg-[#023047] text-white text-center no-underline  max-w-sm rounded-md  text-2xl py-2 m-2'>
             <FormattedMessage
               defaultMessage="Shop now!"
               description="Landing page presentation text"

@@ -30,8 +30,9 @@ import { onSetCartDrawerState } from '@redux/reducers/cart.slice'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { DB_CartItemsObjectType } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
-import { BsBagCheck, BsEmojiHeartEyes } from 'react-icons/bs'
+import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
+import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -135,7 +136,7 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className='z-40 px-4 text-white bg-black w-content h-[5%] relative flex justify-center py-1'>
+      <aside className='z-40 px-4 text-white bg-black w-content h-[5%] flex justify-center py-1 sticky top-0'>
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
           <span className='flex flex-1 justify-start'></span>
           <span className='scroller'>
@@ -162,7 +163,20 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 -top-0 w-content:px-4`}>
+      {!router.asPath.includes("edit") &&
+        <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
+        <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
+          <span className='text-xl font-medium' style={{fontFamily:"NunitoSans"}}>
+            <BsFillSuitHeartFill className='inline-block' size={28} />
+            &nbsp;
+            <FormattedMessage
+              defaultMessage={"Happy valentine's day!"}
+              description={"scroll text "}
+            />
+          </span>
+        </span>
+      </aside>}
+      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
           <div
@@ -406,7 +420,7 @@ export default function Navbar() {
           </span>
         }
         transitionName=''
-        style={{ width: "250px", maxWidth: "90%", transformOrigin:"center center" }}
+        style={{ width: "250px", maxWidth: "90%", transformOrigin: "center center" }}
         centered
         onCancel={() => setLangCurrDialog(p => {
           p.show = false
