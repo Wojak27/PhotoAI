@@ -974,7 +974,7 @@
         "defaultMessage": "Vi på",
         "description": "Första stycket för galleriintroduktion"
     },
-     "gallery.intro.paragraph-2": {
+    "gallery.intro.paragraph-2": {
         "defaultMessage": "Artsifai",
         "description": "Första stycket för galleriintroduktion"
     },
@@ -1060,5 +1060,13 @@
     },
     "xAGOIU": {
         "defaultMessage": "Longitud (av stad)"
+    },
+    "o4v51+": {
+        "defaultMessage": "Ha en bra Allahjärtsans Dag!",
+        "description": "scroll text "
+    },
+    "w2dV/O": {
+        "defaultMessage": "Skapa konst med egna bilder!",
+        "description": "Landing page presentation text"
     }
 }

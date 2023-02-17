@@ -100,7 +100,7 @@ const Header: React.FC<{}> = () => {
       <div ref={parallaxText.ref} style={{
         padding: 10,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "60%" : "-25%",
+        top: isHorizontal ? "60%" : "-28%",
         left: isHorizontal ? "35%" : "auto",
         transform: isHorizontal ? "translate(-30%,-30%)" : "none",
         display: "grid",

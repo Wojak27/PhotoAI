@@ -424,10 +424,6 @@
   "PtRgx7": {
     "defaultMessage": "Screen resolution"
   },
-  "QnOu+j": {
-    "defaultMessage": "Find your inspirations!",
-    "description": "Landing page presentation text"
-  },
   "Qto5+i": {
     "defaultMessage": "Save changes",
     "description": "Editor Update user project"
@@ -695,8 +691,20 @@
     "description": "Please select a type of errand"
   },
   "gallery.intro.heading": {
-    "defaultMessage": "Customizable Art",
+    "defaultMessage": "Welcome to Our World of",
     "description": "Heading for the gallery introduction"
+  },
+  "gallery.intro.heading1": {
+    "defaultMessage": "Customisable Art",
+    "description": "Heading for the gallery introduction"
+  },
+  "gallery.intro.paragraph-1": {
+    "defaultMessage": "We at",
+    "description": "First paragraph for the gallery introduction"
+  },
+  "gallery.intro.paragraph-2": {
+    "defaultMessage": "Artsifai",
+    "description": "First paragraph for the gallery introduction"
   },
   "gallery.intro.paragraph1": {
     "defaultMessage": "believe that art should be more than just a decorative piece. It is supposed to represent you and your personality, your interests and remind you of your favorite memories. This is why we offer a wide range of customizable art pieces that you can freely adjust to your liking.",
@@ -868,6 +876,10 @@
   "nuBVJ5": {
     "defaultMessage": "Gordon House, Barrow Street, Dublin 4, Dublin D04 E5W5 https://policies.google.com/technologies/partner-sites"
   },
+  "o4v51+": {
+    "defaultMessage": "Happy valentine's day!",
+    "description": "scroll text "
+  },
   "ooP1/J": {
     "defaultMessage": "About",
     "description": "Footer about link"
@@ -997,6 +1009,10 @@
   "w1kyFp": {
     "defaultMessage": "Creating project",
     "description": "Editor add to cart menu Drop Image text on image drop"
+  },
+  "w2dV/O": {
+    "defaultMessage": "Turn your photos into art!",
+    "description": "Landing page presentation text"
   },
   "w7eQhc": {
     "defaultMessage": "Your cart is empty",
