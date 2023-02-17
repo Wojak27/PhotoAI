@@ -37,6 +37,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getProjectPriceFromState } from '_backend/functions/src/util/util';
 import { MdOutlineAddPhotoAlternate, MdOutlineStyle, MdPhotoSizeSelectLarge } from 'react-icons/md';
 import { RiImageEditLine } from 'react-icons/ri';
+import Link from 'next/link';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -95,7 +96,7 @@ const Header: React.FC<{}> = () => {
       <div style={{
         padding: 20,
         position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "65%" : "-25%",
+        top: isHorizontal ? "65%" : "-30%",
         left: isHorizontal ? "50%" : "auto",
         transform: isHorizontal ? "translate(-50%,-30%)" : "none",
         display: "grid",
@@ -104,8 +105,8 @@ const Header: React.FC<{}> = () => {
         paddingLeft: "50px",
         borderRadius: isHorizontal ? "10px" : "0",
         backgroundColor: isHorizontal ? "transparent" : "white",
-      }} 
-      className='backdrop-blur-2xl md:rounded-2xl '
+      }}
+        className='backdrop-blur-2xl md:rounded-2xl '
       >
         <span style={{ fontSize: "25px" }} className='font-medium'>
 
@@ -115,12 +116,14 @@ const Header: React.FC<{}> = () => {
           />
         </span>
         <br />
-        <button className='cursor-pointer w-full bg-[#023047] text-white max-w-sm rounded-md  text-2xl py-2' onClick={() => router.push(ROUTER_PATH.GALLERY)}>
-          <FormattedMessage
-            defaultMessage="Shop now!"
-            description="Landing page presentation text"
-          />
-        </button>
+        <Link href={ROUTER_PATH.GALLERY}>
+          <a className='cursor-pointer w-full bg-[#023047] text-white text-center no-underline  max-w-sm rounded-md  text-2xl py-2'>
+            <FormattedMessage
+              defaultMessage="Shop now!"
+              description="Landing page presentation text"
+            />
+          </a>
+        </Link>
       </div>
     </div>
   )
@@ -331,24 +334,24 @@ const MissionTexts: FC<{}> = () => {
             defaultMessage="Nature"
             description="Landing category Nature"
           />
-        } 
-        link={"/gallery/#gallery-2"}
+        }
+          link={"/gallery/#gallery-2"}
         />
         <ParalaxCard imagePath={'/pick2_a.jpg'} overlayingImagePath={'/pick2_a.jpg'} reversed={true} text={
           <FormattedMessage
             defaultMessage="Animals"
             description="Landing category Animals"
           />
-        } 
-        link={"/gallery/#gallery-1"}
+        }
+          link={"/gallery/#gallery-1"}
         />
         <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
           <FormattedMessage
             defaultMessage="People"
             description="Landing category People"
           />
-        } 
-        link={"/gallery/#gallery-0"}
+        }
+          link={"/gallery/#gallery-0"}
         />
 
       </div>
@@ -469,7 +472,7 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index]
     if (row.exists()) {
-      for(let i = 0; i < row.data().inspirations.length; i++) {
+      for (let i = 0; i < row.data().inspirations.length; i++) {
         const inspiration = row.data().inspirations[i]
         const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspiration.inspirationID)
         const insp: DB_ProjectStateType = (await getDoc(q)).data() as any
