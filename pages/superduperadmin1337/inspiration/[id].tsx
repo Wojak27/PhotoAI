@@ -16,6 +16,7 @@ import { useAppDispatch } from '@redux/store'
 import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '@db_types'
 import { PAPER_TYPES } from '_backend/functions/src/constants/constants_backend'
 import { getProjectPriceFromState } from '_backend/functions/src/util/util'
+import { PriceType } from '@backend_types'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -152,15 +153,15 @@ export async function getServerSideProps(
   inspirationSettings.dropdown.options = {
     small: {
       ...inspirationSettings.dropdown.options.small,
-      price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL]
+      price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL] as PriceType
     },
     medium: {
       ...inspirationSettings.dropdown.options.medium,
-      price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM]
+      price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM] as PriceType
     },
     large: {
       ...inspirationSettings.dropdown.options.large,
-      price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE]
+      price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE] as PriceType
     }
   }
   inspirationSettings.price = getProjectPriceFromState(inspirationSettings, styles, basePriceObject,{size:"small"}),

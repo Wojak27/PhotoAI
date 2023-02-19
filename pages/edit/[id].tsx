@@ -25,6 +25,7 @@ import { GalleryItemType } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
+import { PriceType } from '../../_backend/functions/src/constants/types';
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -295,15 +296,15 @@ export async function getStaticProps(
         options:{
           small:{
             ...origProjectEditorState.dropdown.options.small,
-            price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL]
+            price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL] as PriceType
           },
           medium:{
             ...origProjectEditorState.dropdown.options.medium,
-            price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM]
+            price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM] as PriceType
           },
           large:{
             ...origProjectEditorState.dropdown.options.large,
-            price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE]
+            price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE] as PriceType
           }
         }
       },
