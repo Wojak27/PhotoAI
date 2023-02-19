@@ -6,7 +6,7 @@
 <style type="text/css">
 	.st0{fill:url(#SVGID_1_);stroke:#FFFFFF;stroke-miterlimit:10;}
 </style>
-<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="717.3227" y1="420.264" x2="-125.5773" y2="420.264" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.114 717.3227)">
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="723.4329" y1="420.114" x2="-128.5671" y2="420.114" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.114 717.3227)">
 	<stop  offset="0.4094" style="stop-color:#231F20"/>
 	<stop  offset="0.556" style="stop-color:#252122;stop-opacity:0.901"/>
 	<stop  offset="0.6087" style="stop-color:#2C2829;stop-opacity:0.8653"/>
@@ -19,5 +19,5 @@
 	<stop  offset="0.9213" style="stop-color:#F4F3F3;stop-opacity:6.686178e-02"/>
 	<stop  offset="1" style="stop-color:#FFFFFF;stop-opacity:0"/>
 </linearGradient>
-<rect class="st0" width="596.3" height="842.9"/>
+<rect x="-5" y="-6.1" class="st0" width="606" height="852"/>
 </svg>
