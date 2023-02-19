@@ -20,15 +20,19 @@ class MyDocument extends Document {
           />
           <script
             async
-            src="https://eu-library.playground.klarnaservices.com/lib.js"
-            data-client-id="799bcebd-586c-50d0-b1fb-abee857bfda1"
+            data-environment="production"
+            src="https://osm.klarnaservices.com/lib.js"
+            data-client-id="8cea99bf-c263-5dac-9408-ecbf5d6e0ca7"
           ></script>
+          <script>
+            window.Klarna.OnsiteMessaging.refresh();
+          </script>
           <link
             href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=optional"
             rel="stylesheet"
           />
           <meta name="google-signin-client_id" content={process.env.GOOGLE_ID} />
-          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" /> 
+          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         </Head>
         <body>
           <Main />
