@@ -14,15 +14,15 @@ services:
       - DEBUG=True
     # Limits should be the same as in the cloudrun
     mem_swappiness: 0
-    memswap_limit: 8128M
+    memswap_limit: 16256M
     deploy:
       resources:
         limits:
-          cpus: "4"
-          memory: 8128M
+          cpus: "8"
+          memory: 16256M
         reservations:
-          cpus: "4"
-          memory: 8128M
+          cpus: "8"
+          memory: 16256M
     # host network environment
     ports:
       - "5000:5000"

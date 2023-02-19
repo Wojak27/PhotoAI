@@ -143,7 +143,7 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
       pID = projectID
       const doesProjectExistOnID = await doesUserProjectExistWithID(pID)
       if (!doesProjectExistOnID) return res.status(403).send({ error: "Project does not exist " + projectID })
-      if(duplicate) {
+      if (duplicate) {
         pID = Editor_CreateUserProjectID()
         projectSettings.params = {
           shouldCompute: false
@@ -346,64 +346,77 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
 
 
 
-    const [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
-    if (!totPrice || !purchasedItems) response.status(200).send({
-      error: "Failed to create Klarna iFrame: "
+  const [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
+  if (!totPrice || !purchasedItems) response.status(200).send({
+    error: "Failed to create Klarna iFrame: "
+  })
+
+  if (totPrice === 0) {
+    return response.status(200).send({
+      error: 'Price was 0',
     })
-
-    if (totPrice === 0) {
-      return response.status(200).send({
-        error: 'Price was 0',
-      })
-    }
-    // TODO: Make the purchase country and currency automatic, SEK for now
-    const data = JSON.stringify({
-      "purchase_country": purchaseCountry,
-      "purchase_currency": currency,
-      "locale": locale,
-      "order_amount": totPrice! * 100,
-      "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
-      "order_lines": purchasedItems,
-      "merchant_urls": {
-        "terms": process.env.FRONTEND_DOMAIN + '/terms',
-        "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
-        "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
-        "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
-        // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
-        // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
-      },
-      "shipping_countries": ["SE"],
-      "options": {
-        "allow_separate_shipping_address": true,
-        "shipping_details": 'Delivered within 3-5 working days',
-        "enable_discount_module": true,
-      }
-    })
-
-    try {
-      const res = await axios({
-        method: 'post',
-        url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
-        data: data,
-        auth: {
-          // TODO: This should be an env variable
-          username: process.env.KLARNA_API_USERNAME as string,
-          password: process.env.KLARNA_API_PASS as string,
-        },
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-      })
-      // console.log('REs: ', res)
-      return response.status(200).send({
-        iframe: res.data.html_snippet,
-        order_id: res.data.order_id
-      })
-    } catch (error: any) {
-      return response.status(500).send({
-        error: "Failed to create Klarna iFrame: " + error
-      })
-    }
-
   }
+  // TODO: Make the purchase country and currency automatic, SEK for now
+  const data = JSON.stringify({
+    "purchase_country": purchaseCountry,
+    "purchase_currency": currency,
+    "locale": locale,
+    "order_amount": totPrice! * 100,
+    "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
+    "order_lines": purchasedItems,
+    "merchant_urls": {
+      "terms": process.env.FRONTEND_DOMAIN + '/terms',
+      "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
+      "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
+      "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
+      // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
+      // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
+    },
+    "shipping_countries": ["SE"],
+    "options": {
+      "allow_separate_shipping_address": true,
+      "shipping_details": 'Delivered within 3-5 working days',
+      "enable_discount_module": true,
+      "additional_checkbox": {
+        "text": "I agree to the Artsifais terms and conditions and the processing of my data in accordance with Artsifais privacy policy.",
+        "checked": false,
+        "required": true,
+      },
+      "additional_checkboxes": [
+        {
+          "text": "I want to receive Artsifais newsletter with news and offers.",
+          "checked": false,
+          "required": false,
+          "id": "newsletter"
+        }
+      ],
+    }
+  })
+
+  try {
+    const res = await axios({
+      method: 'post',
+      url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
+      data: data,
+      auth: {
+        // TODO: This should be an env variable
+        username: process.env.KLARNA_API_USERNAME as string,
+        password: process.env.KLARNA_API_PASS as string,
+      },
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+      },
+    })
+    // console.log('REs: ', res)
+    return response.status(200).send({
+      iframe: res.data.html_snippet,
+      order_id: res.data.order_id
+    })
+  } catch (error: any) {
+    return response.status(500).send({
+      error: "Failed to create Klarna iFrame: " + error
+    })
+  }
+
+}

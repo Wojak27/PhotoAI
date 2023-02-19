@@ -434,7 +434,7 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
+export const prepareLandingPageData = async (): Promise<{items:GalleryItemType[], promo?:number}> => {
   createFirebaseApp()
 
   let basePriceRef: any = null
@@ -442,7 +442,7 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
 
   if (!basePriceRef) {
-    return []
+    return { items: []}
   }
   const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
   let basePriceObject: BasePriceObjectType = {}
@@ -456,7 +456,7 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
   styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
-    return []
+    return { items: []}
   }
   const stylesObject: {
     [key: string]: DB_StyleObjectType
@@ -507,17 +507,18 @@ export const prepareLandingPageData = async (): Promise<GalleryItemType[]> => {
       }
     }
   }
-  return firstRowData
+  return {items:firstRowData, promo: basePriceObject.PROMO && typeof basePriceObject.PROMO === "number" ? basePriceObject.PROMO  : undefined}
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
 
 
-  const firstRowData = await prepareLandingPageData()
+  const {items, promo} = await prepareLandingPageData()
 
   return {
     props: {
-      firstRow: firstRowData,
+      firstRow: items,
+      promo: promo || null
     }, // will be passed to the page component as props
     revalidate: 60,
   }

@@ -48,7 +48,7 @@
         "description": "Editor lägg till i kundvagnen menyetikett för affischstorlek"
     },
     "5fnVe2": {
-        "defaultMessage": "Min affisch är en gåva. Är det möjligt att inte inkludera fakturan i förpackningen?",
+        "defaultMessage": "Kan jag välja att inte inkludera fakturan i förpackningen om affischen är en present?",
         "description": "Min affisch är en gåva. Är det möjligt att inte ha med fakturan i förpackningen?"
     },
     "5qRFq/": {
@@ -60,7 +60,7 @@
         "description": "Avbryt"
     },
     "81wlkS": {
-        "defaultMessage": "Vad gör jag om min affisch kommer skadad eller felaktig?",
+        "defaultMessage": "Vad ska jag göra om min affisch är skadad eller felaktig?",
         "description": "Vad gör jag om min affisch kommer skadad eller felaktig?"
     },
     "84rjKQ": {
@@ -88,7 +88,7 @@
         "description": "Spara till senare"
     },
     "ArI4kh": {
-        "defaultMessage": "Hur paketeras beställningar?",
+        "defaultMessage": "Hur skickas beställningarna?",
         "description": "Hur paketeras beställningar?"
     },
     "At3J5Q": {
@@ -128,11 +128,11 @@
         "description": "Använd originalbilden som bakgrund"
     },
     "EUAqzl": {
-        "defaultMessage": "Arstifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton och ger dig de olika stilval som du vanligtvis bara får i större affischbutiker där konsten inte kan anpassas.",
+        "defaultMessage": "Artsifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton, och ger dig en mängd olika stilval som vanligtvis bara finns tillgängliga i större affärslokaler, där konsten inte kan anpassas",
         "description": "Arstifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton och ger dig de olika stilval som du vanligtvis bara får i större affischbutiker där konsten inte kan anpassas."
     },
     "EoqnN+": {
-        "defaultMessage": "Så fungerar det",
+        "defaultMessage": "Så här fungerar det:",
         "description": "Innehåll på målsidan"
     },
     "FRooWr": {
@@ -172,7 +172,7 @@
         "description": "rullningstext "
     },
     "J6rzgh": {
-        "defaultMessage": "Välj en affischinspiration du gillar",
+        "defaultMessage": "Välj en inspirerande affischstil som du gillar",
         "description": "Texter på målsidan"
     },
     "JHZOko": {
@@ -196,7 +196,7 @@
         "description": "Vad gör Artsifais affischer speciella?"
     },
     "K506qm": {
-        "defaultMessage": "Vi levererar för närvarande endast till adresser inom Sverige men planerar att lägga till fler länder snart.",
+        "defaultMessage": "För närvarande levererar vi endast till adresser inom Sverige, men vi planerar att lägga till fler länder snart.",
         "description": "Vi levererar för närvarande bara till adresser inom Sverige men planerar att lägga till fler länder snart."
     },
     "KYWgF3": {
@@ -232,7 +232,7 @@
         "description": "Skattetext"
     },
     "PXFM2A": {
-        "defaultMessage": "Vi har ställt oss den frågan",
+        "defaultMessage": "Vi har ställt oss samma fråga",
         "description": "Inspirationstext"
     },
     "QnOu+j": {
@@ -244,7 +244,7 @@
         "description": "Editor Update user project"
     },
     "R93pJ2": {
-        "defaultMessage": "Har du någonsin letat efter vackra posters, hittat en du gillar och undrat:",
+        "defaultMessage": "Har du någonsin letat efter vackra posters, hittat en du gillar och tänkt:",
         "description": "Inspirationstext"
     },
     "RIC5Ii": {
@@ -304,15 +304,15 @@
         "description": "Sidfot kontaktlänk"
     },
     "about_us_description_1": {
-        "defaultMessage": "Vi är ett litet företag baserat i vackra Norrköping, Sverige. Artsifai började med vår kärlek till att skapa personliga presenter till familj och vänner från foton av speciella ögonblick tillsammans. Många gånger ägnade vi timmar åt att designa våra skapelser i design program eller sätt ihop dem manuellt (japp, gamla goda konsthantverksprojekt 😉).",
+        "defaultMessage": "Vi är ett litet företag baserat i vackra Norrköping, Sverige. Artsifai föddes ur vår passion för att skapa personliga presenter till familj och vänner från foton av speciella ögonblick. Många gånger ägnade vi timmar åt att designa våra kreationer i designprogram eller sätta ihop dem manuellt (japp, gamla goda konsthantverksprojekt 😉).",
         "description": "Om oss beskrivning 1"
     },
     "about_us_description_2": {
-        "defaultMessage": "När vi flyttade in i vårt första hem ville vi göra vår väggkonst personlig, men också kunna välja bland stilar som vi verkligen gillade. I processen föddes Artsifai. Med Artsifai vill vi ge alla den kreativa friheten att enkelt och snabbt förvandla sina minnen från speciella ögonblick till verkligt personlig, vacker väggkonst.",
+        "defaultMessage": "När vi flyttade in i vårt första hem ville vi göra vår väggkonst personlig, samtidigt som vi ville kunna välja bland stilar som verkligen tilltalade oss. Och så föddes Artsifai! Med Artsifai vill vi ge alla kreativ frihet att enkelt och snabbt förvandla sina minnen från speciella ögonblick till personlig och vacker väggkonst.",
         "description": "Om oss beskrivning 2"
     },
     "about_us_description_3": {
-        "defaultMessage": "Vi är så glada att du hittade oss - låt oss hålla kontakten på Instagram!",
+        "defaultMessage": "Vi är så glada att du hittade till oss - låt oss hålla kontakten på Instagram!",
         "description": "Om oss beskrivning 3"
     },
     "about_us_description_4": {
@@ -352,7 +352,7 @@
         "description": "Om oss sidfot 3"
     },
     "about_us_gallery_link": {
-        "defaultMessage": "Se vårt inspirationsgalleri här!",
+        "defaultMessage": "Kolla in vårt inspirationsgalleri här!",
         "description": "Om oss gallerilänk"
     },
     "about_us_header": {
@@ -360,7 +360,7 @@
         "description": "Om oss header"
     },
     "bQgv00": {
-        "defaultMessage": "Justera det om du vill göra det perfekt för dig",
+        "defaultMessage": "Justera den efter dina önskemål för att göra den perfekt för dig",
         "description": "landing-1"
     },
     "bhEhXe": {
@@ -397,7 +397,7 @@
         "defaultMessage": "Stil"
     },
     "ekPdT/": {
-        "defaultMessage": "Vilket räknasrier levererar Artsifai till?",
+        "defaultMessage": "Vilka länder levererar Artsifai till?",
         "description": "Vilka länder levererar Artsifai till?"
     },
     "es7f0Q": {
@@ -405,7 +405,7 @@
         "description": "Redigeringsmenyer Rubriktext"
     },
     "euHANc": {
-        "defaultMessage": "Tänk om jag kunde tillämpa den här stilen på mina egna foton och göra affischen riktigt personlig?",
+        "defaultMessage": "Tänk om jag kunde tillämpa den här stilen på mina egna foton och göra affischen riktigt personlig",
         "description": "Inspirationstext"
     },
     "eyHtyF": {
@@ -429,7 +429,7 @@
         "description": "Avbryt knapptext"
     },
     "hhSLGM": {
-        "defaultMessage": "Kan jag använda bilder tagna med min telefon?",
+        "defaultMessage": "Kan jag använda bilder som tagits med min telefon?",
         "description": "Kan jag använda bilder tagna med min telefon?"
     },
     "hs6ckE": {
@@ -441,7 +441,7 @@
         "description": "Valuta"
     },
     "iDNpm9": {
-        "defaultMessage": "Vilken typ av papper är affischen tryckt på?",
+        "defaultMessage": "Vilken typ av papper trycks affischerna på?",
         "description": "Vilken typ av papper är affischen tryckt på?"
     },
     "iOxA7R": {
@@ -505,7 +505,7 @@
         "description": "Sidfot om länk"
     },
     "pACZ0p": {
-        "defaultMessage": "Det är därför vi skapade den här webbplatsen. Den låter dig välja mellan många olika stilar att applicera på dina bilder, justera dem superenkelt och skriva ut dem som en högkvalitativ affisch - allt på ett ställe. Vårda dina minnen av speciella ögonblick och förvandla dem till",
+        "defaultMessage": "och det är därför vi har skapat den här webbplatsen. Den låter dig välja mellan många olika stilar att applicera på dina bilder, justera dem enkelt och skriva ut dem som högkvalitativa affischer - allt på ett ställe. Ta hand om dina minnen från speciella ögonblick och förvandla dem till",
         "description": "Inspirationstext"
     },
     "pFrnzU": {
@@ -545,11 +545,11 @@
         "description": "Text på knappen Redaktörsdel"
     },
     "tp080F": {
-        "defaultMessage": "Kan jag avbryta min beställningr eller göra ändringar efter att jag har lagt min beställning?",
+        "defaultMessage": "Kan jag avbryta eller ändra min beställning efter att den har skickats?",
         "description": "Kan jag avbryta min beställning eller göra ändringar efter att ha lagt min beställning?"
     },
     "uIBNlm": {
-        "defaultMessage": "Gör din egen, verkligen unik poster!",
+        "defaultMessage": "Skapa din egen unika poster!",
         "description": "Inspirationstext"
     },
     "uJVrOS": {
@@ -561,7 +561,7 @@
         "description": "Landningskategori Natur"
     },
     "upMQ/O": {
-        "defaultMessage": "Välj din affischstorlek, et voila!",
+        "defaultMessage": "Välj din önskade affischstorlek och et voilà - din personliga och unika poster är klar!",
         "description": "landing-2"
     },
     "uuDYV4": {
@@ -585,7 +585,7 @@
         "description": "Länk till galleri"
     },
     "xPzlhv": {
-        "defaultMessage": "Verkligen personlig konst",
+        "defaultMessage": "verkligen personlig konst",
         "description": "rullningstext "
     },
     "dfDu9+": {
@@ -765,7 +765,7 @@
         "description": "Ange ett meddelande"
     },
     "zvRo+W": {
-        "defaultMessage": "Vi är här för att hjälpa dig med alla frågor du kan ha. Läs igenom våra vanliga frågor nedan för att se om din fråga redan är besvarad. Om inte, kontakta oss via formuläret nedan så återkommer vi till du så snart vi kan.",
+        "defaultMessage": "Vi är här för att hjälpa dig med alla frågor du kan tänkas ha. Vänligen läs igenom våra vanliga frågor nedan för att se om din fråga redan besvarats. Om inte, vänligen kontakta oss genom formuläret nedan så återkommer vi till dig så snart som möjligt.",
         "description": "Vi är här för att hjälpa dig med alla frågor du kan ha. Läs igenom vår FAQ nedan för att se om din fråga redan är besvarad. Om inte, kontakta oss via formuläret nedan så återkommer vi till dig så snart vi kan."
     },
     "OGlBPx": {
@@ -953,7 +953,7 @@
         "defaultMessage": "Klarna Bank AB"
     },
     "Yr8lGu": {
-        "defaultMessage": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket",
+        "defaultMessage": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Vi uppskattar alla typer av förslag eller tips som rör vår tjänst.",
         "description": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket"
     },
     "ZbDIwk": {
@@ -1062,11 +1062,11 @@
         "defaultMessage": "Longitud (av stad)"
     },
     "o4v51+": {
-        "defaultMessage": "Ha en bra Allahjärtsans Dag!",
+        "defaultMessage": "Gör alla hjärtans dag extra speciell med Artsifai! ❤️ #Artsifai",
         "description": "scroll text "
     },
     "w2dV/O": {
-        "defaultMessage": "Skapa konst med egna bilder!",
+        "defaultMessage": "Skapa konst med dina bilder!",
         "description": "Landing page presentation text"
     }
 }

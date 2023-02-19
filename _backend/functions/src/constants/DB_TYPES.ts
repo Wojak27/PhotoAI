@@ -274,7 +274,7 @@ export type DB_BasePriceType = {
 }
 
 export type BasePriceObjectType = {
-  [key: string]: DB_BasePriceType
+  [key: string]: DB_BasePriceType | number
 }
 
 

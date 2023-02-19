@@ -39,8 +39,6 @@ export const getBasePriceID = (size: CanvasSizeType, paper?: "premium" | "classi
             return PAPER_TYPES.PREMIUM.MEDIUM
         case "small":
             return PAPER_TYPES.PREMIUM.SMALL
-        default:
-            return PAPER_TYPES.PREMIUM.SMALL
     }
 }
 
@@ -56,7 +54,12 @@ export const getProjectPriceFromState = (projectState: DB_ProjectStateType, styl
     if(!projectState?.dropdown) return {"SEK":500}
     const size: DB_SIZE_MENU_TYPE | undefined = projectState.dropdown
     let selectedSize: CanvasSizeType = params?.size || size.selected
-    let price: PriceType = Object.assign({},base_price_object[getBasePriceID(selectedSize)])
+    let price: PriceType = Object.assign({},base_price_object[getBasePriceID(selectedSize)]) as PriceType
+    let promo = 0
+    if(base_price_object["PROMO"] && typeof base_price_object["PROMO"] === "number") 
+        promo = base_price_object["PROMO"]
+        delete base_price_object["PROMO"]
+    
     // @ts-ignore
     const selectedStyle: DB_StyleObjectType =
         style_list_object[projectState.style.selected]
@@ -67,6 +70,9 @@ export const getProjectPriceFromState = (projectState: DB_ProjectStateType, styl
     if (selectedStyle?.currencies) {
         for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
             if (!(Currencies.includes(key))) continue
+            if(promo > 0) {
+                price[key] = price[key] * ((100-promo)/100)
+            }
             price[key] += selectedStyle.currencies[key]
         }
 
