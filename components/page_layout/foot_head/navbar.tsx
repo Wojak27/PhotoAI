@@ -176,7 +176,7 @@ export default function Navbar() {
           </span>
         </span>
       </aside>}
-      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4`}>
+      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4 shadow-md`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
           <div
