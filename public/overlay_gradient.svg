@@ -4,9 +4,9 @@
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 596.3 842.9"
 	 style="enable-background:new 0 0 596.3 842.9;" xml:space="preserve">
 <style type="text/css">
-	.st0{fill:url(#SVGID_1_);stroke:url(#SVGID_00000136372191616321232240000004082860223959207593_);stroke-miterlimit:10;}
+	.st0{fill:url(#SVGID_1_);stroke:#FFFFFF;stroke-miterlimit:10;}
 </style>
-<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="725.1469" y1="422.1715" x2="-129.9384" y2="422.1715" gradientTransform="matrix(6.123234e-17 -1 -1 -6.123234e-17 719.7758 717.3227)">
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="717.3227" y1="420.264" x2="-125.5773" y2="420.264" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.114 717.3227)">
 	<stop  offset="0.4094" style="stop-color:#231F20"/>
 	<stop  offset="0.556" style="stop-color:#252122;stop-opacity:0.901"/>
 	<stop  offset="0.6087" style="stop-color:#2C2829;stop-opacity:0.8653"/>
@@ -19,17 +19,5 @@
 	<stop  offset="0.9213" style="stop-color:#F4F3F3;stop-opacity:6.686178e-02"/>
 	<stop  offset="1" style="stop-color:#FFFFFF;stop-opacity:0"/>
 </linearGradient>
-<linearGradient id="SVGID_00000181772781277417552070000006989828030716781974_" gradientUnits="userSpaceOnUse" x1="-130.4384" y1="419.7183" x2="725.6469" y2="419.7183" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.1141 717.3227)">
-	<stop  offset="0.1844" style="stop-color:#FFFFFF"/>
-	<stop  offset="0.2133" style="stop-color:#ECECEC"/>
-	<stop  offset="0.3024" style="stop-color:#B5B5B5"/>
-	<stop  offset="0.3946" style="stop-color:#858585"/>
-	<stop  offset="0.4879" style="stop-color:#5C5C5C"/>
-	<stop  offset="0.5829" style="stop-color:#3B3B3B"/>
-	<stop  offset="0.6798" style="stop-color:#212121"/>
-	<stop  offset="0.7795" style="stop-color:#0E0E0E"/>
-	<stop  offset="0.8838" style="stop-color:#040404"/>
-	<stop  offset="1" style="stop-color:#000000"/>
-</linearGradient>
-<rect x="-4.2" y="-7.8" style="fill:url(#SVGID_1_);stroke:url(#SVGID_00000181772781277417552070000006989828030716781974_);stroke-miterlimit:10;" width="603.6" height="855.1"/>
+<rect class="st0" width="596.3" height="842.9"/>
 </svg>

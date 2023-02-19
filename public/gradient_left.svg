@@ -4,9 +4,9 @@
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 596.3 842.9"
 	 style="enable-background:new 0 0 596.3 842.9;" xml:space="preserve">
 <style type="text/css">
-	.st0{fill:url(#SVGID_1_);stroke:url(#SVGID_00000165943421424445654130000016495771980748422045_);stroke-miterlimit:10;}
+	.st0{fill:url(#SVGID_1_);stroke:#FFFFFF;stroke-miterlimit:10;}
 </style>
-<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="599.9429" y1="422.1714" x2="-4.7343" y2="422.1714" gradientTransform="matrix(1 0 0 -1 0 841.8898)">
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="600" y1="421.9001" x2="9.094947e-13" y2="421.9001" gradientTransform="matrix(1 0 0 1 0 -6.103516e-05)">
 	<stop  offset="0.4094" style="stop-color:#231F20"/>
 	<stop  offset="0.556" style="stop-color:#252122;stop-opacity:0.8853"/>
 	<stop  offset="0.6087" style="stop-color:#2C2829;stop-opacity:0.844"/>
@@ -19,17 +19,5 @@
 	<stop  offset="0.9213" style="stop-color:#F4F3F3;stop-opacity:6.686178e-02"/>
 	<stop  offset="1" style="stop-color:#FFFFFF;stop-opacity:0"/>
 </linearGradient>
-<linearGradient id="SVGID_00000037679250033774542300000013695801769148632739_" gradientUnits="userSpaceOnUse" x1="-5.2343" y1="419.7184" x2="600.4429" y2="419.7184">
-	<stop  offset="0.1844" style="stop-color:#FFFFFF"/>
-	<stop  offset="0.2133" style="stop-color:#ECECEC"/>
-	<stop  offset="0.3024" style="stop-color:#B5B5B5"/>
-	<stop  offset="0.3946" style="stop-color:#858585"/>
-	<stop  offset="0.4879" style="stop-color:#5C5C5C"/>
-	<stop  offset="0.5829" style="stop-color:#3B3B3B"/>
-	<stop  offset="0.6798" style="stop-color:#212121"/>
-	<stop  offset="0.7795" style="stop-color:#0E0E0E"/>
-	<stop  offset="0.8838" style="stop-color:#040404"/>
-	<stop  offset="1" style="stop-color:#000000"/>
-</linearGradient>
-<rect x="-4.7" y="-4.4" style="fill:url(#SVGID_1_);stroke:url(#SVGID_00000037679250033774542300000013695801769148632739_);stroke-miterlimit:10;" width="604.7" height="848.2"/>
+<rect class="st0" width="600" height="843.8"/>
 </svg>
