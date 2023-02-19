@@ -1,15 +1,10 @@
 version: "3.9"
 services:
-  backend:
-    # runtime: nvidia
-    # image: "europe-west4-docker.pkg.dev/artsifai-prod/artsifai-prod-images/photo_ai_backend:v0.7.0.0"
-    image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v0.7.0.0"
-    # If error "docker endpoint for default not found" then run rm ~/.docker/contexts/meta/*/meta.json
-    container_name: "photo_ai_backend_c"
-    restart: always
-    build: .
-    env_file:
-      - .env
+  
+  order:
+    build:
+      context: .
+      dockerfile: Dockerfile-upscale
     environment:
       - DEBUG=True
     # Limits should be the same as in the cloudrun
@@ -24,21 +19,12 @@ services:
           cpus: "8"
           memory: 16256M
     # host network environment
+      FIREBASE_CREDENTIALS: "${FIREBASE_CREDENTIALS}"
+      FIREBASE_STORAGE_BUCKET: "${FIREBASE_STORAGE_BUCKET}"
+      COMPUTATIONAL_SERVER: "${COMPUTATIONAL_SERVER}"
     ports:
       - "5000:5000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    # links:
-    #   - "ai"
-    entrypoint: ["/bin/bash", "cloudrun.fix.sh"]
-    # entrypoint:
-    #    [
-    #      /bin/sh,
-    #      -c,
-    #      "/opt/tritonserver/bin/tritonserver  --model-repository=gs://artsifai-triton-models --exit-timeout-secs=1200 --backend-config=tensorflow,version=2 --backend-config=pytorch,PYTORCH_NO_CUDA_MEMORY_CACHING=1 --backend-config=pytorch,PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:5 --backend-config=pytorch,CUDA_LAUNCH_BLOCKING=1 --backend-config=pytorch,torch.backends.cuda.cufft_plan_cache.max_size=10",
-    #    ]
-    volumes:
-      - .:/app
+    mem_limit: 1g
   # ai:
   #   #  runtime: nvidia
   #    # build:
