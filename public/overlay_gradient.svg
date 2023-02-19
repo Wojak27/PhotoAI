@@ -4,9 +4,11 @@
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 596.3 842.9"
 	 style="enable-background:new 0 0 596.3 842.9;" xml:space="preserve">
 <style type="text/css">
-	.st0{fill:url(#SVGID_1_);stroke:#FFFFFF;stroke-miterlimit:10;}
+	.st0{display:none;fill:#FC0303;}
+	.st1{fill:url(#SVGID_1_);}
 </style>
-<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="723.4329" y1="420.114" x2="-136.5671" y2="420.114" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.114 717.3227)">
+<rect class="st0" width="596.3" height="842.9"/>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="717.3227" y1="423.114" x2="-125.5773" y2="423.114" gradientTransform="matrix(6.123234e-17 -1 1 6.123234e-17 -122.114 717.3227)">
 	<stop  offset="0.4094" style="stop-color:#231F20"/>
 	<stop  offset="0.556" style="stop-color:#252122;stop-opacity:0.901"/>
 	<stop  offset="0.6087" style="stop-color:#2C2829;stop-opacity:0.8653"/>
@@ -19,5 +21,5 @@
 	<stop  offset="0.9213" style="stop-color:#F4F3F3;stop-opacity:6.686178e-02"/>
 	<stop  offset="1" style="stop-color:#FFFFFF;stop-opacity:0"/>
 </linearGradient>
-<rect x="-5" y="-6.1" class="st0" width="606" height="860"/>
+<rect class="st1" width="602" height="842.9"/>
 </svg>
