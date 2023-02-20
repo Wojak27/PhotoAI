@@ -294,7 +294,7 @@ export interface BillingAddress {
 }
 
 export interface GELATO_ORDER_REQUEST_TYPE {
-  orderType: "order"
+  orderType: "order" | "draft"
   orderReferenceId: string
   customerReferenceId: string
   currency: string

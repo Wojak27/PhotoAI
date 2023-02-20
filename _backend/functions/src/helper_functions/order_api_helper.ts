@@ -187,7 +187,7 @@ export const PUBSUB_OrderFulfillmentUpdated = async (change: Change<QueryDocumen
 
         // Create Gelatto order object
         const gelattoOrderBody: GELATO_ORDER_REQUEST_TYPE = {
-            orderType: "order",
+            orderType: "draft",
             orderReferenceId: orderFulfillmentDoc.orderID,
             customerReferenceId: DatabaseHandler.createUserID(orderObj.shipping_address.email),
             currency: orderObj.purchase_currency,
