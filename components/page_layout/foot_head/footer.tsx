@@ -71,6 +71,26 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href='/gdpr_policy' className='text-white link' passHref legacyBehavior>
+                  <a>
+                    <FormattedMessage
+                      defaultMessage="GDPR"
+                      description="Footer terms link"
+                    />
+                  </a>
+                </Link>
+              </li>
+              <li>
+                <Link href='/terms' className='text-white link' passHref legacyBehavior>
+                  <a>
+                    <FormattedMessage
+                      defaultMessage="Terms and Conditions"
+                      description="Footer terms link"
+                    />
+                  </a>
+                </Link>
+              </li>
+              <li>
                 <Link href={'/sitemap.xml'} className='text-white'>
                   Sitemap
                 </Link>

@@ -673,13 +673,13 @@ input {
     opacity: 0;
   }
   17%{
-    opacity: 0;
+    opacity: 1;
   }
   33% {
     opacity: 1;
   }
   50%{
-    opacity: 1;
+    opacity: 0;
   }
   66% {
     opacity: 0;
@@ -703,13 +703,13 @@ input {
     opacity: 0;
   }
   50%{
-    opacity: 0;
+    opacity: 1;
   }
   66% {
     opacity: 1;
   }
   83%{
-    opacity: 1;
+    opacity: 0;
   }
   100%{
     opacity: 0;
@@ -727,8 +727,8 @@ input {
 
 
 .paralax-child:nth-child(1) {
-  animation: FadeIn1 9s linear;
-  animation-iteration-count: infinite;
+  // animation: FadeIn1 9s linear;
+  // animation-iteration-count: infinite;
 }
 
 .paralax-child:nth-child(2) {
