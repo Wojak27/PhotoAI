@@ -5,7 +5,7 @@ import { FormattedMessage } from 'react-intl'
 export default function PrivacyPolicyPage() {
     return (
 
-        <div className="container mx-auto px-4">
+        <div className=" mx-auto px-4 max-w-[600px] text-justify py-8">
             <h2><FormattedMessage defaultMessage="Privacy Policy" /></h2>
             <p>
                 <FormattedMessage

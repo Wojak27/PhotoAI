@@ -61,8 +61,8 @@ export default function Footer() {
                 />
               </h2>
               <li>
-                <Link href='/about' className='text-white link' passHref legacyBehavior>
-                  <a>
+                <Link href='/about' className='text-white' passHref legacyBehavior>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="About"
                       description="Footer about link"
@@ -72,7 +72,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href='/gdpr_policy' className='text-white link' passHref legacyBehavior>
-                  <a>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="GDPR"
                       description="Footer terms link"
@@ -82,7 +82,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href='/terms' className='text-white link' passHref legacyBehavior>
-                  <a>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="Terms and Conditions"
                       description="Footer terms link"
@@ -91,9 +91,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href={'/sitemap.xml'} className='text-white'>
+                <a className='text-decoration-none hover:text-gray-700' href={'/sitemap.xml'} >
                   Sitemap
-                </Link>
+                </a>
               </li>
               {/* <li>Sustainability</li>
               <li>Comunity hub</li>
@@ -108,7 +108,7 @@ export default function Footer() {
                 /></h2>
               <li>
                 <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="Quality"
                       description="Footer quality link"
@@ -117,11 +117,15 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href={'/support'} className='text-white' passHref legacyBehavior>FAQ</Link>
+                <Link href={'/support'} className='text-white text-decoration-none' passHref legacyBehavior>
+                  <a className='text-decoration-none hover:text-gray-700'>
+                    FAQ
+                  </a>
+                </Link>
               </li>
               <li>
                 <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="Contact"
                       description="Footer contact link"
@@ -131,7 +135,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a>
+                  <a className='text-decoration-none hover:text-gray-700'>
                     <FormattedMessage
                       defaultMessage="Press"
                       description="Footer press link"

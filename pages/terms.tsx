@@ -5,7 +5,7 @@ import { FormattedMessage } from 'react-intl'
 export default function Terms_and_Conditions() {
     return (
         <div className='flex flex-col items-center py-8'>
-            <div className='max-w-[1000px]'>
+            <div className='max-w-[600px] text-justify'>
                 <h1>Terms and Conditions</h1>
                 <h3>General</h3>
                 <p>These terms and conditions (the “Agreement”) govern the use of the editor (the “Service”) provided on Artsifai’s website (the “Website”) hosted on <a href="https://www.artsifai.com">https://www.artsifai.com</a> and <a href="https://www.artsifai.se">https://www.artsifai.se</a> as well as the process when you as a consumer (“you”) place an order through the Website. The Agreement is concluded between you and Artsifai AB, VATIN SE559375757701 (“Artsifai”), Bråddgatan 1, 60222 Norrköping, Sweden. If you do not consent to this Agreement, please refrain from using the Service provided on this Website.</p>
@@ -13,7 +13,7 @@ export default function Terms_and_Conditions() {
                 <p>By using the Service provided on this Website and by placing an order with Artsifai, you consent to this Agreement in its entirety and further agree to the processing of your personal data in accordance with our Privacy Policy.</p>
                 <p>To make a purchase through our Website, you must be 18 years or older. Artsifai reserves the right to reject or modify individual orders, for example if you have provided incorrect personal information and/or have a record of non-payment of debt.</p>
                 <p>An order is considered as placed when you receive the order confirmation email. This email contains the details of your order. Please save it for future reference and any possible communication with us regarding your order.</p>
-                <h2>Responsibility of site customers and visitors</h2>
+                <h3>Responsibility of site customers and visitors</h3>
                 <p>You are solely responsible for ensuring that your uploaded image does not violate any law, morality or ethics. It is your responsibility to make sure that your image does not infringe on anyone’s copyright or any other right. Should you upload an image which results in any liability towards Artsifai, you shall be solely responsible for all litigation and damages.</p>
                 <p>The Service provided on this Website and its resulting products are operated on a “what you see is what you get” basis. It is your responsibility to carefully review your created posters before placing an order to ensure that their design aligns with your expectations.</p>
                 <p>Artsifai reserves the right to limit, suspend or terminate our Service, prohibit access to our Website, delay or remove hosted content, and take technical and legal steps to keep users off the Website in case we have reason to believe that said users are creating problems, possible legal liabilities, or acting inconsistently with the letter or spirit of our policies.</p>
@@ -56,7 +56,7 @@ export default function Terms_and_Conditions() {
                 <h2>Force Majeure</h2>
                 <p>In case of events beyond Artsifai’s control, e.g., natural disasters, acts of war, general labor disputes or government decisions, which could not reasonably have been foreseen and make it infeasible to fulfill the agreements entered into and promises made by Artsifai, Artsifai shall be released from its obligation to fulfill the obligations set forth in said agreements and promises.</p>
                 <h2>Changes to this Agreement</h2>
-                
+
                 <p>Artsifai reserves the right to update this Agreement at any time. All updates will be published on  2023-02-05 </p>
 
             </div>
