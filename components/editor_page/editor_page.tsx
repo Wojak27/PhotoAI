@@ -292,7 +292,7 @@ export default function EditorPage({
 }
 
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(1);
 
   const CURRENT_EDITOR_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
@@ -317,36 +317,49 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     height: number,
   }[]>([{
     src: "/shutterstock_1669666540.jpg",
-    top: -0.40,
-    left: -0.305,
-    height: 0.45,
+    top: 0.095,
+    left: 0.195,
+    height: 0.46,
   }, {
     src: "/shutterstock_679124908.jpg",
-    top: -0.40,
-    left: -0.01,
+    top: 0.12,
+    left: 0.5,
     height: 0.55,
   }])
 
-  const getCurrentImage = (currentImage: number) => {
+  const {
+    canvasWidth,
+    canvasHeight,
+    canvasPhysicalHeight,
+    canvasPhysicalWidth,
+  }: CanvasUnits = useCanvasUniformSize(null, editorState)
+
+  const getCurrentImage = (currentImage: number, ref: any) => {
     console.log("Index: ", currentImage)
     let curr = currentImage
     if (curr === 0) curr = 1
     const image = Object.assign({}, images[curr - 1])
     if (!image) return null
-    return <div ref={ref} className='w-full h-full flex justify-center items-center' style={{
-      background: `url(${image.src})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center center',
+    return <div className='w-full h-full flex justify-center items-center bg-center bg-no-repeat relative' style={{
     }}>
-      <div className={`relative shadow-inner opacity-95`} >
-        <span className='absolute' style={{
-          top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.top : 0,
-          left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.left : 0,
-          height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 0,
-          width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height * 0.75 : 0,
-        }}>
-          <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
-        </span>
+      <div ref={ref} className=' absolute top-50 left-50 z-0 aspect-square'
+        style={{
+          height: Math.max(canvasHeight, canvasWidth) + 60,
+           transform: 'translate(0%, -50%)',
+        }}
+      >
+        <div className={`relative shadow-inner opacity-95`} >
+          <span className='absolute' style={{
+            top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.top : 0,
+            left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.left : 0,
+            height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 0,
+            width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height * 0.75 : 0,
+          }}>
+            <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
+          </span>
+        </div>
+        <img src={image.src} style={{ objectFit: "contain", height: "100%", width: "100%" }} />
+
       </div>
 
     </div>
@@ -354,42 +367,47 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const length = images.length + 1;
   return (
-    <span className='relative w-full lg:w-auto'>
-
-      <div className='absolute top-0 left-0 w-full h-full rounded-xl px-6  z-20 pointer-events-none transition-all ease-linear'
-        style={{
-          opacity: !isCurrentActive(0) ? 1 : 0,
-        }}
-      >
-        {
-          getCurrentImage(current)
-        }
-      </div>
-
-      <div className='absolute top-50 left-4 lg:left-10 z-30'>
-        <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === 0 ? length - 1 : p - 1)} />
-      </div>
-      <div className='absolute top-50  right-4 lg:right-10 z-30'>
-        <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === length-1 ? 0 : p + 1)} />
-      </div>
-      <div className='absolute bottom-0 left-[48%] flex flex-row z-30'>
-        {Array.from({ length }, (_, index) => {
-          return (
-            <>
-              {
-                isCurrentActive(index) ?
-                  <RxDotFilled size={15} /> :
-                  <RxDot size={15} />
-              }
-            </>
-          )
-        })}
-      </div>
-      <div className='w-full h-full lg:m-4 transition-all' style={{
-        opacity: isCurrentActive(0) ? 1 : 0,
+    <>
+      <span className='relative w-full lg:w-auto' style={{
+        height: Math.max(canvasHeight, canvasWidth) + 80
       }}>
-        {children}
-      </div>
-    </span>
+
+        <div className='absolute top-0 left-0 w-full h-full rounded-xl overflow-hidden  z-20 pointer-events-none transition-all ease-linear'
+          style={{
+            opacity: !isCurrentActive(0) ? 1 : 0,
+          }}
+        >
+          {
+            getCurrentImage(current, ref)
+          }
+        </div>
+
+        <div className='absolute top-50 left-4 lg:left-10 z-30'>
+          <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === 0 ? length - 1 : p - 1)} />
+        </div>
+        <div className='absolute top-50  right-4 lg:right-10 z-30'>
+          <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === length - 1 ? 0 : p + 1)} />
+        </div>
+        <div className='absolute bottom-14 left-[48%] flex flex-row z-30'>
+          {Array.from({ length }, (_, index) => {
+            return (
+              <>
+                {
+                  isCurrentActive(index) ?
+                    <RxDotFilled size={15} /> :
+                    <RxDot size={15} />
+                }
+              </>
+            )
+          })}
+        </div>
+        <div className='lg:m-4 transition-all' style={{
+          opacity: isCurrentActive(0) ? 1 : 0,
+        }}>
+          {children}
+        </div>
+      </span>
+
+    </>
   )
 }
