@@ -292,7 +292,7 @@ export default function EditorPage({
 }
 
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(2);
 
   const CURRENT_EDITOR_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
@@ -322,9 +322,9 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     height: 0.46,
   }, {
     src: "/shutterstock_679124908.jpg",
-    top: 0.12,
-    left: 0.5,
-    height: 0.55,
+    top: 0.10,
+    left: 0.485,
+    height: 0.58,
   }])
 
   const {
@@ -348,7 +348,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
            transform: 'translate(0%, -50%)',
         }}
       >
-        <div className={`relative shadow-inner opacity-95`} >
+        <div className={`relative shadow-inner`} >
           <span className='absolute' style={{
             top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.top : 0,
             left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.left : 0,

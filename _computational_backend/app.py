@@ -40,7 +40,7 @@ except:
     URL = False
 
 print("Is debug: ", is_debug)
-PROCESSED_THUMBNAIL_SIZE = 500
+PROCESSED_THUMBNAIL_SIZE = 600
 STYLE_THUMB_SIZE = int(os.environ['MINI_THUMBNAIL_SIZE'])
 
 logging.info("#################################### Is debug #################################### {}".format(is_debug))
