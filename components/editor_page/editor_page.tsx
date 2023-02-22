@@ -310,41 +310,67 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   }
   const ref = useRef<HTMLDivElement>(null);
 
-  const length = 2;
+  const [images, setImages] = useState<{
+    src: string,
+    top: number,
+    left: number,
+    height: number,
+  }[]>([{
+    src: "/shutterstock_1669666540.jpg",
+    top: -0.40,
+    left: -0.305,
+    height: 0.45,
+  }, {
+    src: "/shutterstock_679124908.jpg",
+    top: -0.40,
+    left: -0.01,
+    height: 0.55,
+  }])
+
+  const getCurrentImage = (currentImage: number) => {
+    console.log("Index: ", currentImage)
+    let curr = currentImage
+    if (curr === 0) curr = 1
+    const image = Object.assign({}, images[curr - 1])
+    if (!image) return null
+    return <div ref={ref} className='w-full h-full flex justify-center items-center' style={{
+      background: `url(${image.src})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center center',
+    }}>
+      <div className={`relative shadow-inner opacity-95`} >
+        <span className='absolute' style={{
+          top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.top : 0,
+          left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.left : 0,
+          height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 0,
+          width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height * 0.75 : 0,
+        }}>
+          <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
+        </span>
+      </div>
+
+    </div>
+  }
+
+  const length = images.length + 1;
   return (
     <span className='relative w-full lg:w-auto'>
 
-      <div className='absolute top-0 left-0 w-full h-full rounded-xl px-6 pt-9 z-20 pointer-events-none transition-all ease-linear'
+      <div className='absolute top-0 left-0 w-full h-full rounded-xl px-6  z-20 pointer-events-none transition-all ease-linear'
         style={{
           opacity: !isCurrentActive(0) ? 1 : 0,
         }}
       >
-        <div ref={ref} className='w-full h-full flex justify-center items-center' style={{
-          background: `url(${"/shutterstock_1669666540.jpg"})`,
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: 'contain',
-          backgroundPosition: 'center',
-          backgroundColor: '#E5E5E5',
-        }}>
-          <div className={`relative shadow-inner opacity-95`} >
-            <span className='absolute' style={{
-              top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) *-0.40 : 0,
-              left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * -0.30 : 0,
-              height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 : 0,
-              width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 * 0.75 : 0,
-            }}>
-              <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
-            </span>
-          </div>
-
-        </div>
+        {
+          getCurrentImage(current)
+        }
       </div>
 
       <div className='absolute top-50 left-4 lg:left-10 z-30'>
-        <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(current === 0 ? length - 1 : current - 1)} />
+        <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === 0 ? length - 1 : p - 1)} />
       </div>
       <div className='absolute top-50  right-4 lg:right-10 z-30'>
-        <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(current === 0 ? length - 1 : current - 1)} />
+        <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === length-1 ? 0 : p + 1)} />
       </div>
       <div className='absolute bottom-0 left-[48%] flex flex-row z-30'>
         {Array.from({ length }, (_, index) => {
