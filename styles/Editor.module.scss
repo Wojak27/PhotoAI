@@ -48,6 +48,7 @@ $menu-component-min-height: 40px;
   .propertiesContainer {
     height: 95% !important;
     background-color: transparent !important;
+    margin-left: auto;
 
   }
 
@@ -130,6 +131,8 @@ $menu-component-min-height: 40px;
   // background-color: $artsifai-light-grey !important;
   font-size: 14px;
   transition: ease-in-out 0.5s;
+  margin-top: -50px;
+  margin-left: 30px;
   // box-shadow: 0px 20px 25px 1px rgb(0 0 0 / 41%);
   z-index: 2;
 }
