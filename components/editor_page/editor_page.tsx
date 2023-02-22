@@ -292,7 +292,7 @@ export default function EditorPage({
 }
 
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [current, setCurrent] = useState(2);
+  const [current, setCurrent] = useState(0);
 
   const CURRENT_EDITOR_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
