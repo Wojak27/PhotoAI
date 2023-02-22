@@ -238,7 +238,7 @@ const EditorComponent: React.FC<EditorProps> = ({
         paddingTop: print ? "0" : isDesktop ? '0px' : `2em`,
         width: isDesktop
           ? !print
-            ? canvasHeight * (1 / 0.75)
+            ? canvasWidth * (1 / 0.75)
             : canvasWidth
           : '100%',
         backgroundColor: 'transparent',

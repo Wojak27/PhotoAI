@@ -1,5 +1,6 @@
-import { useEffect, useState, useRef, useReducer, useCallback } from 'react'
+import { useEffect, useState, useRef, useReducer, useCallback, FC, ReactNode } from 'react'
 import Head from 'next/head'
+import { RxDot, RxDotFilled } from 'react-icons/rx'
 import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
@@ -9,8 +10,9 @@ import _ from 'lodash'
 
 // Local imports
 import PropertiesComponent from './editor_component/properties_component'
-import EditorComponent from './editor_component/editor_component'
+import EditorComponent, { CanvasRenderComponent } from './editor_component/editor_component'
 import {
+  CanvasUnits,
   EditorProps,
   EditorStateType,
   ModalHooksType,
@@ -33,6 +35,7 @@ import { useAppSelector, useAppDispatch } from '@redux/store'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { DB_BACKGROUND_TYPE, DB_FOREGROUND_TYPE, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { TfiAngleLeft, TfiAngleRight } from 'react-icons/tfi'
 
 export default function EditorPage({
   backgroundEditorTemplate,
@@ -165,7 +168,7 @@ export default function EditorPage({
       ((firebaseBackground?.options.deeplab.active !== false) ||
         firebaseBackground.options.deeplab.value)
     ) {
-      if(isLoading){
+      if (isLoading) {
         setIsCanvasLoading(false)
       }
     } else {
@@ -189,7 +192,9 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
-        <EditorComponent />
+        <ImageSlider >
+          <EditorComponent />
+        </ImageSlider>
         <PropertiesComponent />
         <Modal
           size="lg"
@@ -283,5 +288,82 @@ export default function EditorPage({
         </Modal>
       </div>
     </RefProvider>
+  )
+}
+
+export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
+  const [current, setCurrent] = useState(0);
+
+  const CURRENT_EDITOR_STATE = useAppSelector(
+    state => state.editor.editorState.ACTIVE_EDITOR_STATE
+  )
+  if (!CURRENT_EDITOR_STATE) return null
+
+  const editorState = useAppSelector(
+    state => state.editor.editorState
+  )
+
+  const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
+
+  function isCurrentActive(index: number) {
+    return current === index;
+  }
+  const ref = useRef<HTMLDivElement>(null);
+
+  const length = 2;
+  return (
+    <span className='relative w-full lg:w-auto'>
+
+      <div className='absolute top-0 left-0 w-full h-full rounded-xl px-6 pt-9 z-20 pointer-events-none transition-all ease-linear'
+        style={{
+          opacity: !isCurrentActive(0) ? 1 : 0,
+        }}
+      >
+        <div ref={ref} className='w-full h-full flex justify-center items-center' style={{
+          background: `url(${"/shutterstock_1669666540.jpg"})`,
+          backgroundRepeat: 'no-repeat',
+          backgroundSize: 'contain',
+          backgroundPosition: 'center',
+          backgroundColor: '#E5E5E5',
+        }}>
+          <div className={`relative shadow-inner opacity-95`} >
+            <span className='absolute' style={{
+              top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) *-0.40 : 0,
+              left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * -0.30 : 0,
+              height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 : 0,
+              width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 * 0.75 : 0,
+            }}>
+              <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * 0.45 : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <div className='absolute top-50 left-4 lg:left-10 z-30'>
+        <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(current === 0 ? length - 1 : current - 1)} />
+      </div>
+      <div className='absolute top-50  right-4 lg:right-10 z-30'>
+        <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(current === 0 ? length - 1 : current - 1)} />
+      </div>
+      <div className='absolute bottom-0 left-[48%] flex flex-row z-30'>
+        {Array.from({ length }, (_, index) => {
+          return (
+            <>
+              {
+                isCurrentActive(index) ?
+                  <RxDotFilled size={15} /> :
+                  <RxDot size={15} />
+              }
+            </>
+          )
+        })}
+      </div>
+      <div className='w-full h-full lg:m-4 transition-all' style={{
+        opacity: isCurrentActive(0) ? 1 : 0,
+      }}>
+        {children}
+      </div>
+    </span>
   )
 }

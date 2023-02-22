@@ -48,10 +48,11 @@ $menu-component-min-height: 40px;
   .propertiesContainer {
     height: 95% !important;
     background-color: transparent !important;
-    
+
   }
-  .container{
-        align-items: flex-start !important;
+
+  .container {
+    align-items: flex-start !important;
   }
 }
 
@@ -94,6 +95,13 @@ $menu-component-min-height: 40px;
 .containerMobile {
   flex-direction: column;
   height: auto;
+}
+
+@media screen and (max-width: 756px) {
+
+  .containerMobile {
+    height: fit-content;
+  }
 }
 
 @media screen and (max-width: 960px) {
