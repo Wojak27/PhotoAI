@@ -46,9 +46,10 @@ $menu-component-min-height: 40px;
 
 @media screen and (max-height: 756px) {
   .propertiesContainer {
-    height: 95% !important;
+    height: calc(100% - 40px) !important;
     background-color: transparent !important;
     margin-left: auto;
+    margin-top: 0 !important;
 
   }
 

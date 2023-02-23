@@ -6,6 +6,10 @@
 
 @import "tailwindcss/utilities";
 
+:root {
+  --vh: calc(1vh);
+}
+
 
 html,
 body {
