@@ -39,7 +39,7 @@ const inspirationsPersistConfig = {
 const editorPersistConfig = {
   key: 'editor',
   storage: storage,
-  version:2,
+  version:3,
   // @ts-ignore
   migrate: createMigrate(editorStateMigration, { debug: MIGRAION_DEBUG })
 }
@@ -55,7 +55,7 @@ const cartPersistConfig = {
 const gdprPersistConfig = {
   key: 'gdpr',
   storage: storage,
-  version:1,
+  version:2,
   // @ts-ignore
   migrate: createMigrate(gdprMigration, { debug: MIGRAION_DEBUG })
 }

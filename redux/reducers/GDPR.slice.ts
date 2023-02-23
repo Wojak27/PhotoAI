@@ -10,7 +10,7 @@ export type GDPRQuestion = { id: number, checked: boolean, text: string }
 
 
 export type GDPRType = {
-  accepted: boolean
+  accepted: boolean | null
   acceptedNeccessary: boolean
   questions: GDPRQuestionsObject
 }

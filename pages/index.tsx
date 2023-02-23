@@ -74,7 +74,7 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
 }
 
 const Header: React.FC<{}> = () => {
-  const isHorizontal = useMediaQuery('((min-width: 767px) and (min-aspect-ratio: 1/1))')
+  const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
   const router = useRouter();
   const parallax = useParallax({
     speed: isHorizontal ? -15 : 0,

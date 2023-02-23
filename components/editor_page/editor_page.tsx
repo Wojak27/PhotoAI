@@ -1,24 +1,31 @@
-import { useEffect, useState, useRef, useReducer, useCallback, FC, ReactNode } from 'react'
+import {
+  useEffect,
+  useState,
+  useRef,
+  FC,
+  ReactNode,
+} from 'react'
 import Head from 'next/head'
 import { RxDot, RxDotFilled } from 'react-icons/rx'
 import ImageNext from 'next/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'
-import { doc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore'
 import _ from 'lodash'
 
 // Local imports
 import PropertiesComponent from './editor_component/properties_component'
-import EditorComponent, { CanvasRenderComponent } from './editor_component/editor_component'
+import EditorComponent, {
+  CanvasRenderComponent,
+} from './editor_component/editor_component'
 import {
   CanvasUnits,
   EditorProps,
   EditorStateType,
-  ModalHooksType,
 } from '@/types/componentTypes'
 import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
-import { useDocument } from 'react-firebase-hooks/firestore';
+import { useDocument } from 'react-firebase-hooks/firestore'
 import { Button } from 'components/artsifai_design'
 
 // Styles
@@ -30,17 +37,26 @@ import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import RefProvider, { useRefs } from '@providers/ref_provider'
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions'
 import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.api.endpoint'
-import { initEditorSettings, EditorInitAction, onHandleInspirationChange as onHandle_Merge_EditorStates, escFunction, onDragElement, setIsCanvasLoading, onReturnEditorInitAction } from '@redux/helper_functions/editor.helper'
+import {
+  initEditorSettings,
+  EditorInitAction,
+  onDragElement,
+  setIsCanvasLoading,
+  onReturnEditorInitAction,
+} from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
-import { DB_BACKGROUND_TYPE, DB_FOREGROUND_TYPE, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import {
+  DB_BACKGROUND_TYPE,
+  DB_FOREGROUND_TYPE,
+  DB_ProjectStateType,
+} from '_backend/functions/src/constants/DB_TYPES'
 import { TfiAngleLeft, TfiAngleRight } from 'react-icons/tfi'
 
 export default function EditorPage({
   backgroundEditorTemplate,
   projectOrInspirationID,
-  translations,
   mode,
 }: EditorProps) {
   const {
@@ -51,10 +67,10 @@ export default function EditorPage({
   } = useForm()
 
   const editorState: EditorStateType = useAppSelector(
-    state => state.editor.editorState
+    (state) => state.editor.editorState
   )
   const pageState: EditorPageStateType = useAppSelector(
-    state => state.editor.pageState
+    (state) => state.editor.pageState
   )
   const CURRENT_CANVAS_STATE = editorState.ACTIVE_EDITOR_STATE
   const firebaseForeground: DB_FOREGROUND_TYPE | undefined =
@@ -70,29 +86,47 @@ export default function EditorPage({
   const canvasProperties = useCanvasUniformSize(null, editorState)
   const router = useRouter()
 
-  const initEditor = async ({ downloadOriginalImage }: { downloadOriginalImage: boolean }) => {
+  const initEditor = async ({
+    downloadOriginalImage,
+  }: {
+    downloadOriginalImage: boolean
+  }) => {
     const inspirationOrEmptyProjectState = backgroundEditorTemplate
     initEditorSettings(
       projectOrInspirationID,
       backgroundEditorTemplate,
-      inspirationOrEmptyProjectState,
+      inspirationOrEmptyProjectState
     )
   }
 
   const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
-    ? useDocument(doc(getDB(), FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + CURRENT_CANVAS_STATE.projectID))
-    : useDocument(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + CURRENT_CANVAS_STATE?.inspirationID))
+    ? useDocument(
+        doc(
+          getDB(),
+          FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS +
+            '/' +
+            CURRENT_CANVAS_STATE.projectID
+        )
+      )
+    : useDocument(
+        doc(
+          getDB(),
+          FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION +
+            '/' +
+            CURRENT_CANVAS_STATE?.inspirationID
+        )
+      )
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
   useEffect(() => {
     if (!snapshot) return
-    if (snapshot && !(snapshot.data())) return
+    if (snapshot && !snapshot.data()) return
     const data: DB_ProjectStateType = snapshot.data() as any
     if (!data.inspirationID) {
       return
     }
     dispatch({
       type: ACTIONS_EDITOR.UPDATE_COMPUTED_RESOURCES,
-      payload: data
+      payload: data,
     })
   }, [snapshot, loading, error])
 
@@ -100,43 +134,44 @@ export default function EditorPage({
     const action: EditorInitAction = onReturnEditorInitAction({
       mode: mode,
       projectOrInspirationID: projectOrInspirationID,
-      session: session
+      session: session,
     })
     switch (action) {
-      case "bg_inspiration_change":
-        {
-          // if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
-          //   dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
-          //   initEditor({ downloadOriginalImage: false })
-          //   return
-          // }
-          // dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
-          initEditor({ downloadOriginalImage: false })
-          // onHandle_Merge_EditorStates(activeEditorState, backgroundEditorTemplate)
-          return
-        }
-      case "bg_load":
-        {
-          initEditor({ downloadOriginalImage: false })
-          return
-        }
-      case "inspiration_init_new":
-        {
-          if (router.asPath.includes("inspiration_creator?projectID")) return // redirect for the updated url with the projectID
-          initEditor({ downloadOriginalImage: false })
-          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
-          return
-        }
-      case "inspiration_load":
-        {
-          dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_CREATOR })
-          initEditor({ downloadOriginalImage: true })
-          return
-        }
+      case 'bg_inspiration_change': {
+        // if (!activeEditorState || activeEditorState.projectID && (activeEditorState.projectID as string).includes("inspiration")) {
+        //   dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.INSPIRATION_TEMPLATE })
+        //   initEditor({ downloadOriginalImage: false })
+        //   return
+        // }
+        // dispatch({ type: ACTIONS_EDITOR.SET_EDITOR_MODE, payload: EDITOR_MODES.EDITOR })
+        initEditor({ downloadOriginalImage: false })
+        // onHandle_Merge_EditorStates(activeEditorState, backgroundEditorTemplate)
+        return
+      }
+      case 'bg_load': {
+        initEditor({ downloadOriginalImage: false })
+        return
+      }
+      case 'inspiration_init_new': {
+        if (router.asPath.includes('inspiration_creator?projectID')) return // redirect for the updated url with the projectID
+        initEditor({ downloadOriginalImage: false })
+        dispatch({
+          type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+          payload: EDITOR_MODES.INSPIRATION_CREATOR,
+        })
+        return
+      }
+      case 'inspiration_load': {
+        dispatch({
+          type: ACTIONS_EDITOR.SET_EDITOR_MODE,
+          payload: EDITOR_MODES.INSPIRATION_CREATOR,
+        })
+        initEditor({ downloadOriginalImage: true })
+        return
+      }
       default:
         return
     }
-
   }, [router])
 
   useEffect(() => {
@@ -163,9 +198,9 @@ export default function EditorPage({
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
-          (firebaseForeground.options[firebaseForeground.selected].value?.length || 0) >
-          0)) &&
-      ((firebaseBackground?.options.deeplab.active !== false) ||
+          (firebaseForeground.options[firebaseForeground.selected].value
+            ?.length || 0) > 0)) &&
+      (firebaseBackground?.options.deeplab.active !== false ||
         firebaseBackground.options.deeplab.value)
     ) {
       if (isLoading) {
@@ -174,15 +209,14 @@ export default function EditorPage({
     } else {
       setIsCanvasLoading(true)
     }
-  }, [
-    firebaseForeground,
-  ])
+  }, [firebaseForeground])
 
   return (
     <RefProvider>
       <div
-        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
-          }`}
+        className={`${styles.container} ${
+          !isDesktop ? styles.containerMobile : ''
+        }`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
         }}
@@ -192,7 +226,7 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
-        <ImageSlider >
+        <ImageSlider>
           <EditorComponent />
         </ImageSlider>
         <PropertiesComponent />
@@ -252,7 +286,9 @@ export default function EditorPage({
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <form onSubmit={handleSubmit(() => API_Editor_SaveInspirationProject())}>
+            <form
+              onSubmit={handleSubmit(() => API_Editor_SaveInspirationProject())}
+            >
               <div style={{ display: 'flex' }}>
                 <input
                   placeholder="Enter email"
@@ -292,86 +328,131 @@ export default function EditorPage({
 }
 
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(0)
 
-  const CURRENT_EDITOR_STATE = useAppSelector(
-    state => state.editor.editorState.ACTIVE_EDITOR_STATE
-  )
-  if (!CURRENT_EDITOR_STATE) return null
-
-  const editorState = useAppSelector(
-    state => state.editor.editorState
-  )
-
-  const isDesktop = useAppSelector(state => state.editor.pageState.isDesktop)
+  const editorState = useAppSelector((state) => state.editor.editorState)
 
   function isCurrentActive(index: number) {
-    return current === index;
+    return current === index
   }
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null)
 
-  const [images, setImages] = useState<{
-    src: string,
-    top: number,
-    left: number,
-    height: number,
-  }[]>([{
-    src: "/shutterstock_1669666540.jpg",
-    top: 0.095,
-    left: 0.195,
-    height: 0.46,
-  }, {
-    src: "/shutterstock_679124908.jpg",
-    top: 0.10,
-    left: 0.485,
-    height: 0.58,
-  }])
+  const [images, setImages] = useState<
+    {
+      src: string
+      top: number
+      left: number
+      height: number
+    }[]
+  >([
+    {
+      src: '/shutterstock_1669666540.jpg',
+      top: 0.095,
+      left: 0.195,
+      height: 0.46,
+    },
+    {
+      src: '/shutterstock_679124908.jpg',
+      top: 0.1,
+      left: 0.485,
+      height: 0.58,
+    },
+  ])
 
   const {
     canvasWidth,
     canvasHeight,
-    canvasPhysicalHeight,
-    canvasPhysicalWidth,
   }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
   const getCurrentImage = (currentImage: number, ref: any) => {
-    console.log("Index: ", currentImage)
+    console.log('Index: ', currentImage)
     let curr = currentImage
     if (curr === 0) curr = 1
-    const image = Object.assign({}, images[curr - 1])
+    const image = images[curr - 1]
     if (!image) return null
-    return <div className='w-full h-full flex justify-center items-center bg-center bg-no-repeat relative' style={{
-    }}>
-      <div ref={ref} className=' absolute top-50 left-50 z-0 aspect-square'
-        style={{
-          height: Math.max(canvasHeight, canvasWidth) + 60,
-           transform: 'translate(0%, -50%)',
-        }}
+    if(!editorState.ACTIVE_EDITOR_STATE) return
+    return (
+      <div
+        className="w-full h-full flex justify-center items-center bg-center bg-no-repeat relative"
+        style={{}}
       >
-        <div className={`relative shadow-inner`} >
-          <span className='absolute' style={{
-            top: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.top : 0,
-            left: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.left : 0,
-            height: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 0,
-            width: ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height * 0.75 : 0,
-          }}>
-            <CanvasRenderComponent maxCanvasSize={ref && ref.current ? Math.min(ref.current.clientWidth, ref.current.clientHeight) * image.height : 100} editorPrintSettings={CURRENT_EDITOR_STATE} />
-          </span>
+        <div
+          ref={ref}
+          className=" absolute top-50 left-50 z-0 aspect-square"
+          style={{
+            height: Math.max(canvasHeight, canvasWidth) + 60,
+            transform: 'translate(0%, -50%)',
+          }}
+        >
+          <div className={`relative shadow-inner`}>
+            <span
+              className="absolute"
+              style={{
+                top:
+                  ref && ref.current
+                    ? Math.min(
+                        ref.current.clientWidth,
+                        ref.current.clientHeight
+                      ) * image.top
+                    : 0,
+                left:
+                  ref && ref.current
+                    ? Math.min(
+                        ref.current.clientWidth,
+                        ref.current.clientHeight
+                      ) * image.left
+                    : 0,
+                height:
+                  ref && ref.current
+                    ? Math.min(
+                        ref.current.clientWidth,
+                        ref.current.clientHeight
+                      ) * image.height
+                    : 0,
+                width:
+                  ref && ref.current
+                    ? Math.min(
+                        ref.current.clientWidth,
+                        ref.current.clientHeight
+                      ) *
+                      image.height *
+                      0.75
+                    : 0,
+              }}
+            >
+              <CanvasRenderComponent
+                maxCanvasSize={
+                  ref && ref.current
+                    ? Math.min(
+                        ref.current.clientWidth,
+                        ref.current.clientHeight
+                      ) * image.height
+                    : 100
+                }
+                editorPrintSettings={editorState.ACTIVE_EDITOR_STATE}
+              />
+            </span>
+          </div>
+          <img
+            src={image.src}
+            style={{ objectFit: 'contain', height: '100%', width: '100%' }}
+          />
         </div>
-        <img src={image.src} style={{ objectFit: "contain", height: "100%", width: "100%" }} />
-
       </div>
-
-    </div>
+    )
   }
 
-  const length = images.length + 1;
+  const length = images.length + 1
   return (
     <>
-      <span className='relative w-full lg:w-auto' style={{
-        height: Math.max(canvasHeight, canvasWidth) + 80
-      }}>
-
+      <span
+        className="relative w-full lg:w-auto"
+        style={
+          {
+            height: Math.max(canvasHeight, canvasWidth) + 80
+          }
+        }
+      >
         <div className='absolute top-0 left-0 w-full h-full rounded-xl overflow-hidden  z-20 pointer-events-none transition-all ease-linear'
           style={{
             opacity: !isCurrentActive(0) ? 1 : 0,
@@ -401,13 +482,15 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
             )
           })}
         </div>
-        <div className='lg:m-4 transition-all' style={{
-          opacity: isCurrentActive(0) ? 1 : 0,
-        }}>
+        <div
+          className="lg:m-4 transition-all"
+          style={{
+            opacity: isCurrentActive(0) ? 1 : 0,
+          }}
+        >
           {children}
         </div>
       </span>
-
     </>
   )
 }
