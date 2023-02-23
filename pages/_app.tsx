@@ -12,6 +12,7 @@ import { useRouter } from 'next/router'
 import 'react-edit-text/dist/index.css'
 import { GoogleAnalytics } from "nextjs-google-analytics";
 import 'react-loading-skeleton/dist/skeleton.css'
+import { Analytics } from '@vercel/analytics/react';
 // Local imports
 import PublicPageWrapper from 'components/page_layout/public_page_wrapper'
 import store, { persistor, useAppSelector } from '@redux/store'
@@ -88,6 +89,7 @@ function MyApp({ Component, pageProps}: AppPropsAuth) {
                       ) : (
                         <PublicPageWrapper>
                           <Component {...pageProps} />
+                          <Analytics />
                         </PublicPageWrapper>
                       )}
                     </NextIntlProvider>
