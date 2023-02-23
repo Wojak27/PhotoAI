@@ -53,6 +53,7 @@ import {
   DB_ProjectStateType,
 } from '_backend/functions/src/constants/DB_TYPES'
 import { TfiAngleLeft, TfiAngleRight } from 'react-icons/tfi'
+import useMediaQuery from '@hooks/mediaquery'
 
 export default function EditorPage({
   backgroundEditorTemplate,
@@ -219,6 +220,7 @@ export default function EditorPage({
         }`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
+          height:"calc(100vh-80px)"
         }}
       >
         <Head>
@@ -336,6 +338,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     return current === index
   }
   const ref = useRef<HTMLDivElement>(null)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const [images, setImages] = useState<
     {
@@ -393,14 +396,14 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
                     ? Math.min(
                         ref.current.clientWidth,
                         ref.current.clientHeight
-                      ) * image.top
+                      ) * image.top +"px"
                     : 0,
                 left:
                   ref && ref.current
                     ? Math.min(
                         ref.current.clientWidth,
                         ref.current.clientHeight
-                      ) * image.left
+                      ) * image.left +"px"
                     : 0,
                 height:
                   ref && ref.current
@@ -435,7 +438,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
           </div>
           <img
             src={image.src}
-            style={{ objectFit: 'contain', height: '100%', width: '100%' }}
+            style={{ objectFit: 'contain', width: '100%' }}
           />
         </div>
       </div>
@@ -446,10 +449,11 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <>
       <span
-        className="relative w-full lg:w-auto"
+        className="relative w-full lg:w-auto max-w-full pb-8 lg:pb-0"
         style={
           {
-            height: Math.max(canvasHeight, canvasWidth) + 80
+            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130,
+            width: isCurrentActive(0) ? isDesktop ? "auto" : "100%" : Math.max(canvasHeight, canvasWidth)+80
           }
         }
       >
@@ -463,13 +467,13 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
           }
         </div>
 
-        <div className='absolute top-50 left-4 lg:left-10 z-30'>
+        <div className='absolute top-50 left-8 lg:left-10 z-30'>
           <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === 0 ? length - 1 : p - 1)} />
         </div>
-        <div className='absolute top-50  right-4 lg:right-10 z-30'>
+        <div className='absolute top-50  right-8 lg:right-10 z-30'>
           <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === length - 1 ? 0 : p + 1)} />
         </div>
-        <div className='absolute bottom-14 left-[48%] flex flex-row z-30'>
+        <div className='absolute bottom-6 left-[48%] flex flex-row z-30'>
           {Array.from({ length }, (_, index) => {
             return (
               <>
@@ -483,12 +487,18 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
           })}
         </div>
         <div
-          className="lg:m-4 transition-all"
+          className="transition-all max-w-full flex justify-center"
           style={{
+            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130,
+            // width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth)+80 : "auto",
             opacity: isCurrentActive(0) ? 1 : 0,
           }}
-        >
-          {children}
+        >{
+          isCurrentActive(0)?
+          <>
+          {children} 
+          </> : ""
+        }
         </div>
       </span>
     </>
