@@ -476,13 +476,13 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
         <div className='absolute bottom-6 left-[48%] flex flex-row z-30'>
           {Array.from({ length }, (_, index) => {
             return (
-              <>
+              <span key={index}>
                 {
                   isCurrentActive(index) ?
                     <RxDotFilled size={15} /> :
                     <RxDot size={15} />
                 }
-              </>
+              </span>
             )
           })}
         </div>

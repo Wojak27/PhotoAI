@@ -80,13 +80,13 @@ export function getFirestorage(): [FirebaseStorage, any] {
 export function getDB(nonHost?: boolean): Firestore {
   const app = createFirebaseApp()
   let d: Firestore
-  // try{
-  //    d = initializeFirestore(app, {
-  //     experimentalForceLongPolling: true,
-  //   });
-  // }catch(err){
-  // }
-  d = getFirestore(app)
+  try{
+     d = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+    });
+  }catch(err){
+    d = getFirestore(app)
+  }
   try {
     if (process.env.NEXT_PUBLIC_DB_HOST === 'localhost') {
       // if(process.env.NEXT_PUBLIC_NETWORK_HOST){

@@ -882,10 +882,11 @@ const CreateInspirationButton: FC<{
 const AddToCartButton: FC<{
   addToCart: any
 }> = ({ addToCart }) => {
-  const cart = useAppSelector((state: RootReducerType) => state.cart)
   const ACTIVE_EDITOR_STATE: DB_ProjectStateType | null = useAppSelector(
     (state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
+  if(!ACTIVE_EDITOR_STATE) return <></>
+  const cart = useAppSelector((state: RootReducerType) => state.cart)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector(
     (state: RootReducerType) =>
