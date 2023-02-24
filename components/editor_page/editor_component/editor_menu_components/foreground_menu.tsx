@@ -157,7 +157,7 @@ const ForegroundMenu: FC<{}> = () => {
                 id={'editor.style'}
               />
             }
-            currencies={(value.options[value.selected] as DB_StyleObjectType).currencies}
+            currencies={(value.options[value.selected] as DB_StyleObjectType)?.currencies}
           />}
         <>
           <div
@@ -241,7 +241,7 @@ const ForegroundMenu: FC<{}> = () => {
               return (
                 <ImageHolder
                   imageUrl={child[1] ? child[1]?.thumb ? getImageforID(child[1]?.value).replace("thumb", "mini_thumb") : child[1]?.value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1]?.value) : child[1]?.image : ""}
-                  currencies={child[1].currencies}
+                  currencies={child[1]?.currencies}
                   onClick={() => {
                     event("style_clicked", {
                       category: "Editor engagement",
