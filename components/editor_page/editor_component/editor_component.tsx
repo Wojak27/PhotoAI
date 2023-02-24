@@ -59,8 +59,8 @@ const EditorComponent: React.FC<EditorProps> = ({
   const { width, height } = useWindowSize()
 
   const canvasStyle = {
-    height: 400, //canvasHeight && typeof canvasHeight === "number" ? canvasHeight : 400,
-    width: 300, //canvasWidth && typeof canvasHeight === "number" ? canvasWidth : 300,
+    height: canvasHeight && typeof canvasHeight === "number" ? canvasHeight : 400,
+    width: canvasWidth && typeof canvasHeight === "number" ? canvasWidth : 300,
     zIndex: '1',
   }
 
