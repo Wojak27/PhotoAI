@@ -240,7 +240,7 @@ const ForegroundMenu: FC<{}> = () => {
               }
               return (
                 <ImageHolder
-                  imageUrl={child[1].thumb ? getImageforID(child[1].value).replace("thumb", "mini_thumb") : child[1].value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1].value) : child[1].image}
+                  imageUrl={child[1]?.thumb ? getImageforID(child[1].value).replace("thumb", "mini_thumb") : child[1].value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1].value) : child[1].image}
                   currencies={child[1].currencies}
                   onClick={() => {
                     event("style_clicked", {
