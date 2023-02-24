@@ -49,7 +49,7 @@ app.use(express.json())
 
 //test functionm
 app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
-  res.send("Hello from Firebase! You've been authenticated!")
+  return res.send("Hello from Firebase! You've been authenticated!")
 })
 // ************************************************** EDITOR - USER **************************************************
 

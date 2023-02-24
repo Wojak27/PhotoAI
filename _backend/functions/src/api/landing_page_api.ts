@@ -16,7 +16,7 @@ export const RestSaveLandingPageDraft = async (req: Request, res: Response): Pro
         res.status(200).send({ error: "Landing page draft updated" })
       )
       .catch((err: any) => {
-        res.status(500).send({
+        return res.status(500).send({
           message:
             "Something went wrong while updating the draft for landing page",
           error: err,
@@ -34,7 +34,7 @@ export const RestSaveLandingPagePublic = async (req: Request, res: Response): Pr
         res.status(200).send({ message: "Landing page draft updated" })
       )
       .catch((err: any) => {
-        res.status(500).send({
+        return res.status(500).send({
           message:
             "Something went wrong while updating the draft for landing page",
           error: err,

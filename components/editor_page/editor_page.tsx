@@ -383,7 +383,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
           ref={ref}
           className=" absolute top-50 left-50 z-0 aspect-square"
           style={{
-            height: Math.max(canvasHeight, canvasWidth) + 60,
+            height: canvasHeight && canvasWidth ? Math.max(canvasHeight, canvasWidth) + 60 :400,
             transform: 'translate(0%, -50%)',
           }}
         >
@@ -452,8 +452,8 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
         className="relative w-full lg:w-auto max-w-full pb-8 lg:pb-0"
         style={
           {
-            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130,
-            width: isCurrentActive(0) ? isDesktop ? "auto" : "100%" : Math.max(canvasHeight, canvasWidth)+80
+            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130 || 400,
+            width: isCurrentActive(0) ? isDesktop ? "auto" : "100%" : Math.max(canvasHeight, canvasWidth)+80 || 400
           }
         }
       >
@@ -489,7 +489,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
         <div
           className="transition-all max-w-full flex justify-center"
           style={{
-            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130,
+            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130 || 400,
             // width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth)+80 : "auto",
             opacity: isCurrentActive(0) ? 1 : 0,
           }}

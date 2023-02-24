@@ -347,7 +347,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
 
 
   const [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
-  if (!totPrice || !purchasedItems) response.status(200).send({
+  if (!totPrice || !purchasedItems) return response.status(200).send({
     error: "Failed to create Klarna iFrame: "
   })
 

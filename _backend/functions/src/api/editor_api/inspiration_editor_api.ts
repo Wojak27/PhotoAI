@@ -77,7 +77,7 @@ export const API_ADMIN_Editor_CreateProject_And_SaveImage_And_State = async (
 
     const db_ProjectStateType = JSON.parse(fields.editorSettings)
     if (!db_ProjectStateType)
-      res.status(500).send({ error: 'Project state not provided' })
+      return res.status(500).send({ error: 'Project state not provided' })
 
     // Get a new projectID for the user
     const projectID = createInspirationProjectID()
@@ -379,9 +379,9 @@ export const API_UpdateInspirationObject_In_Firebase = async (
     const newInspirationState = JSON.parse(fields.editorSettings)
     const isFinalInspiration = f ? true : false
     console.log('isFinalInspiration: ', isFinalInspiration)
-    EDITOR_FUNCTION_SaveEditorProject(projectID, newInspirationState, db, true)
+    return EDITOR_FUNCTION_SaveEditorProject(projectID, newInspirationState, db, true)
       .then((response: any) => {
-        res.status(200).send(response)
+        return res.status(200).send(response)
       })
       .catch((error: any) => res.status(500).send(error))
   })
@@ -597,8 +597,5 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
     } catch (error: any) {
       return res.status(500).send(error)
     }
-
-
-    return res.status(200).send("OK!")
   })
 }

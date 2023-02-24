@@ -190,20 +190,19 @@ const AdaptivePropertiesComponent: React.FC<{
   items: Array<any>
   show: boolean
 }> = ({ defaultOpen, items, show }) => {
-  if (!items) return <></>
   const [current, setCurrent] = useState<number>(defaultOpen)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
-
+  
   const editorState = useAppSelector((state) => state.editor.editorState)
   const pageState = useAppSelector((state) => state.editor.pageState)
-
+  
   const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
-
+  
   const onCloneClicked = async () => {
     const url = await API_Editor_CloneFinalInspiration(
       editorState.ACTIVE_EDITOR_STATE?.inspirationID || ''
-    )
-    if (url) {
+      )
+      if (url) {
       const editorSettings = await API_Editor_GetInspirationProjectFromID(url)
       if (editorSettings) {
         addInspirationProject_ToLocalArray(editorSettings)
@@ -211,7 +210,8 @@ const AdaptivePropertiesComponent: React.FC<{
       }
     }
   }
-
+  if (!items) return <></>
+  
   if (
     editorState.ACTIVE_EDITOR_STATE?.isFinal &&
     pageState.mode === EDITOR_MODES.INSPIRATION_CREATOR

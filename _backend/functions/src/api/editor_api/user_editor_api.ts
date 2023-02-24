@@ -79,7 +79,7 @@ export const API_Editor_CreateProject_And_SaveImage_And_State =
       }
 
       const db_ProjectStateType = JSON.parse(fields.editorSettings)
-      if (!db_ProjectStateType) res.status(500).send({ error: 'Project state not provided' })
+      if (!db_ProjectStateType) return res.status(500).send({ error: 'Project state not provided' })
 
       // Get a new projectID for the user
       const projectID = createUserProjectID()
