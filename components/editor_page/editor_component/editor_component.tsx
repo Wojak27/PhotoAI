@@ -233,9 +233,9 @@ const EditorComponent: React.FC<EditorProps> = ({
       style={{
         boxSizing: isDesktop ? 'border-box' : 'content-box',
         flex: isDesktop ? '0 1 auto' : '1 1',
-        paddingBottom: print ? "0" : isDesktop ? '0px' : `60px`,
+        paddingBottom: 0,
         // margin: print ? "0" : isDesktop ? '150px' : `auto`,
-        paddingTop: print ? "0" : isDesktop ? '0px' : `2em`,
+        paddingTop: 0,
         width: isDesktop
           ? !print
             ? canvasWidth * (1 / 0.75)

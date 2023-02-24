@@ -914,7 +914,7 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={styles.listFooter}
+        className={`${styles.listFooter} rounded-xl`}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',

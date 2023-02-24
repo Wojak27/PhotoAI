@@ -158,7 +158,7 @@ $menu-component-min-height: 40px;
 
 @media screen and (max-width: 768px) {
   .mobilePropertiesContainer {
-    margin-top: 15px;
+    // margin-top: 15px;
   }
 }
 
@@ -410,6 +410,7 @@ $menu-component-min-height: 40px;
   height: 100%;
   display: flex;
   flex-direction: column;
+  // padding-top: 15px;
   align-content: stretch;
   justify-content: flex-start;
   align-items: center;
