@@ -312,8 +312,6 @@ export const API_Cart_GetKlarnaConfirmationIFrame = async (req: any, response: a
 export const RestGetKlarnaIFrame = async (req: any, response: any) => {
   console.log('Get klarna iframe')
   // Create a klarna Iframe based on the cart provided
-  // TODO: Make a function for getting a price for a project
-  // TODO: Make automatic price calc on project update
   const cartID = req.params.cartID
   const locale = req.query.locale
   const currency = req.query.currency

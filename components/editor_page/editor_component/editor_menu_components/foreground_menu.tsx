@@ -157,7 +157,6 @@ const ForegroundMenu: FC<{}> = () => {
                 id={'editor.style'}
               />
             }
-            currencies={(value.options[value.selected] as DB_StyleObjectType)?.currencies}
           />}
         <>
           <div
@@ -224,6 +223,7 @@ const ForegroundMenu: FC<{}> = () => {
           )}
           <FlexRow>
             {Object.entries(value.options).map((child: any, indexc: any) => {
+              if(!child[1]) return
               if (child[0] === 'color') {
                 return
               }

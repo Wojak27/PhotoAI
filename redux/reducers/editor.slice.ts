@@ -243,11 +243,7 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         // for admin projects we will have correct style options
         let styleOptions: any = {}
         for (let key in state.editorState.EDITOR_TEMPLATE.style.options) {
-          if (key === 'color') {
             styleOptions[key] = action.payload.style.options[key]
-          } else {
-            styleOptions[key] = action.payload.style.options[key]
-          }
         }
         if(!styleOptions.color){
           styleOptions["color"] = action.payload.style.options.color
