@@ -163,7 +163,7 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      {!router.asPath.includes("edit") &&
+      {!router.asPath.includes("edit") && false &&
         <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
           <span className='text-xl font-medium' style={{fontFamily:"NunitoSans"}}>

@@ -869,6 +869,18 @@
       "value": "Hur du kontaktar rätt myndighet"
     }
   ],
+  "a-description-of-the-damage-or-fault": [
+    {
+      "type": 0,
+      "value": "En beskrivning av skadan eller felet"
+    }
+  ],
+  "a-photo-showing-the-damage-or-fault": [
+    {
+      "type": 0,
+      "value": "Ett eller flera foton som tydligt visar den beskrivna skadan eller felet"
+    }
+  ],
   "aRYceO": [
     {
       "type": 0,
@@ -971,10 +983,66 @@
       "value": "Kassa"
     }
   ],
+  "all-payments-on-this-website-are-handled": [
+    {
+      "type": 0,
+      "value": "Alla betalningar på denna webbplats hanteras av vår betallösning Klarna. Standardbetalningsalternativen som tillhandahålls är:"
+    }
+  ],
+  "all-prices-on-this-website": [
+    {
+      "type": 0,
+      "value": "Alla priser på denna webbplats inkluderar moms. Inga ytterligare avgifter läggs till för betalningar eller frakt. Artsifai förbehåller sig rätten att ändra priser på webbplatsen när som helst."
+    }
+  ],
+  "any-disputes-and-disagreements": [
+    {
+      "type": 0,
+      "value": "Eventuella tvister och oenigheter ska i första hand lösas i samråd med Artsifai direkt."
+    }
+  ],
   "aogCjM": [
     {
       "type": 0,
       "value": "Ämne"
+    }
+  ],
+  "artsifai-is-responsible": [
+    {
+      "type": 0,
+      "value": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till en upphämtningspunkt."
+    }
+  ],
+  "artsifai-may-occasionally-run-promotions": [
+    {
+      "type": 0,
+      "value": "Artsifai kan ibland köra kampanjer som kan inkludera specialerbjudanden med mer fördelaktiga villkor, såsom lägre priser, för produkter som erbjuds på denna webbplats än de som anges i detta avtal. Sådana villkor ska endast gälla under kampanjens varaktighet och för de produkter som anges i samband med kampanjen. Artsifai förbehåller sig rätten att dra tillbaka specialerbjudanden när som helst. Vid tillbakadragande eller avslutande av en kampanj eller ett specialerbjudande, ska detta avtal gälla utan ändringar."
+    }
+  ],
+  "artsifai-reserves-the-right": [
+    {
+      "type": 0,
+      "value": "Artsifai förbehåller sig rätten att rätta eventuella fel på denna webbplats, såsom skriv- eller bildfel som kan påverka produktbeskrivningar eller priser som visas. Artsifai förbehåller sig rätten att rätta sådana fel när som helst. Om rättelsen av ett felaktigt pris eller produktbeskrivning påverkar en vara som du har beställt, kommer Artsifai att meddela dig om justeringen och vänta på ditt uttryckliga godkännande av det korrigerade priset och/eller produktspecifikationen innan vi fortsätter med genomförandet av din beställning."
+    }
+  ],
+  "artsifai-reserves-the-right-to-not-offer-all-payment-methods-at-all-times": [
+    {
+      "type": 0,
+      "value": "Artsifai förbehåller sig rätten att inte erbjuda alla betalningsmetoder vid alla tillfällen. Villkoren för Klarna hittar du här: "
+    },
+    {
+      "type": 1,
+      "value": "klarnaLink"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "artsifai-reserves-the-right-to-update": [
+    {
+      "type": 0,
+      "value": "Artsifai förbehåller sig rätten att uppdatera detta avtal när som helst. Alla uppdateringar kommer att publiceras på denna webbplats och kommer att gälla när en kund accepterar dem i samband med ett köp eller användning av tjänsten som tillhandahålls på denna webbplats."
     }
   ],
   "artsifai_design.paralax_card.see_more": [
@@ -1001,6 +1069,12 @@
       "value": "Hittade du inte det du letade efter?"
     }
   ],
+  "by-using-the-service": [
+    {
+      "type": 0,
+      "value": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår webbplats måste du vara 18 år eller äldre. Artsifai förbehåller sig rätten att avvisa eller ändra enskilda beställningar, till exempel om du har lämnat felaktig personinformation och/eller har en skuld som inte har betalats. En beställning anses vara placerad när du mottar bekräftelsemail. Detta e-postmeddelande innehåller information om din beställning. Vänligen spara det för framtida referens och eventuell kommunikation med oss angående din beställning."
+    }
+  ],
   "bywvWW": [
     {
       "type": 0,
@@ -1019,6 +1093,24 @@
       "value": "Din beskrivning här"
     }
   ],
+  "changes-to-this-agreement": [
+    {
+      "type": 0,
+      "value": "Ändringar av detta avtal"
+    }
+  ],
+  "contracts-and-orders": [
+    {
+      "type": 0,
+      "value": "Avtal och beställningar"
+    }
+  ],
+  "credit-or-debit-card-payments": [
+    {
+      "type": 0,
+      "value": "Kredit- eller betalkortsbetalningar (MasterCard och Visa)"
+    }
+  ],
   "dB86RA": [
     {
       "type": 0,
@@ -1031,6 +1123,30 @@
       "value": "Termen \"cookie\" syftar på en liten datafil som enbart består av en uppsättning textinformation som webbplatsen överför till webbläsaren på din dators hårddisk, antingen tillfälligt under ditt besök, eller ibland under längre perioder beroende på typ av cookie. Det finns strikt nödvändiga cookies som behövs för att webbplatsen ska fungera som avsett och icke-nödvändiga cookies som spårar användaraktivitet på webbplatsen och hjälper till att förstå användarbeteende."
     }
   ],
+  "damaged-or-faulty-products": [
+    {
+      "type": 0,
+      "value": "Skadade eller felaktiga produkter"
+    }
+  ],
+  "delivery": [
+    {
+      "type": 0,
+      "value": "Leverans"
+    }
+  ],
+  "delivery-delays": [
+    {
+      "type": 0,
+      "value": "Leveransförseningar"
+    }
+  ],
+  "delivery-shall-take-place": [
+    {
+      "type": 0,
+      "value": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll friskriver Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina åtaganden gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans försenas och hitta en tillfredsställande lösning."
+    }
+  ],
   "dfDu9+": [
     {
       "type": 0,
@@ -1041,6 +1157,18 @@
     {
       "type": 0,
       "value": "Om"
+    }
+  ],
+  "direct-payments-via-bank-transfer": [
+    {
+      "type": 0,
+      "value": "Direktbetalningar via banköverföring"
+    }
+  ],
+  "disagreements-and-disputes": [
+    {
+      "type": 0,
+      "value": "Oenigheter och tvister"
     }
   ],
   "eDS6Jl": [
@@ -1095,6 +1223,18 @@
     {
       "type": 0,
       "value": "Textbakgrundsfärg"
+    }
+  ],
+  "fceRxX": [
+    {
+      "type": 0,
+      "value": "Villkor"
+    }
+  ],
+  "force-majeure": [
+    {
+      "type": 0,
+      "value": "Force Majeure"
     }
   ],
   "fpSVGB": [
@@ -1205,6 +1345,12 @@
       "value": "Personuppgiftspolicy"
     }
   ],
+  "general": [
+    {
+      "type": 0,
+      "value": "Dessa villkor (\"Villkoren\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som är hostad på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
+    }
+  ],
   "gohITM": [
     {
       "type": 0,
@@ -1289,6 +1435,60 @@
     {
       "type": 0,
       "value": "Ställ in påminnelse"
+    }
+  ],
+  "if-a-delivery-is-delayed": [
+    {
+      "type": 0,
+      "value": "Om en leverans försenas mer än 30 arbetsdagar utan att det är kundens fel och inget annat har avtalats har du rätt att kostnadsfritt avbeställa din order."
+    }
+  ],
+  "if-a-dispute-cannot-be-resolved": [
+    {
+      "type": 0,
+      "value": "Om en tvist inte kan lösas med Artsifai direkt följer Artsifai beslut från Allmänna reklamationsnämnden eller motsvarande myndighet i andra länder."
+    }
+  ],
+  "if-your-order-is-sent-to-a-pickup-point": [
+    {
+      "type": 0,
+      "value": "Om din order skickas till ett upphämtningsställe måste du hämta den inom den angivna tidsramen. Om du inte gör detta kan det leda till att din order returneras till oss. I så fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och den resulterande administrationen."
+    }
+  ],
+  "in-case-a-refund-has-been-approved": [
+    {
+      "type": 0,
+      "value": "Om en återbetalning har godkänts av Artsifai för att kompensera för en skadad eller defekt produkt (dvs som inte motsvarar specifikationerna för din order) kommer återbetalningen alltid att betalas till samma konto som användes vid köpet av produkten. Alla återbetalningar görs av Klarna."
+    }
+  ],
+  "in-case-of-events-beyond-artsifais-control": [
+    {
+      "type": 0,
+      "value": "Vid händelser utanför Artsifais kontroll, till exempel naturkatastrofer, krigshandlingar, arbetskonflikter eller myndighetsbeslut, som inte rimligen kunde ha förutses och gör det omöjligt att fullgöra de avtal som ingåtts och utfästelser som gjorts av Artsifai, ska Artsifai vara befriad från sina skyldigheter att uppfylla de åtaganden som fastställts i sådana avtal och utfästelser."
+    }
+  ],
+  "in-case-your-product-is-damaged": [
+    {
+      "type": 0,
+      "value": "Om din produkt är skadad när du tar emot den eller inte motsvarar specifikationerna i din order, vänligen kontakta oss genom vårt kontaktformulär inom två veckor efter att ha mottagit din produkt. Vänligen se till att ge oss följande information:"
+    }
+  ],
+  "in-the-event-any-provision": [
+    {
+      "type": 0,
+      "value": "Om någon bestämmelse i detta avtal anses vara ogiltig eller obrukbar, påverkar detta inte resten av detta avtal som fortsätter att gälla."
+    }
+  ],
+  "invoice": [
+    {
+      "type": 0,
+      "value": "Faktura"
+    }
+  ],
+  "it-usually-takes-3-5-business-days": [
+    {
+      "type": 0,
+      "value": "Vanligtvis tar det 3-5 arbetsdagar från bekräftelsen av din order till dess leverans."
     }
   ],
   "jGDa1t": [
@@ -1435,6 +1635,12 @@
       "value": "Gör alla hjärtans dag extra speciell med Artsifai! ❤️ #Artsifai"
     }
   ],
+  "once-your-order-has-been-shipped": [
+    {
+      "type": 0,
+      "value": "När din order har skickats från vår tryckpartner skickas en e-post med ett spårningsnummer till dig."
+    }
+  ],
   "ooP1/J": [
     {
       "type": 0,
@@ -1465,10 +1671,34 @@
       "value": "Det gick inte att skicka e-post, försök igen senare."
     }
   ],
+  "payment-options-payment-terms": [
+    {
+      "type": 0,
+      "value": "Betalningsalternativ/Betalningsvillkor"
+    }
+  ],
   "pb0TVV": [
     {
       "type": 0,
       "value": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!"
+    }
+  ],
+  "prices-and-fees": [
+    {
+      "type": 0,
+      "value": "Priser och avgifter"
+    }
+  ],
+  "promotions-and-special-offers": [
+    {
+      "type": 0,
+      "value": "Kampanjer och specialerbjudanden"
+    }
+  ],
+  "purchase-on-installments": [
+    {
+      "type": 0,
+      "value": "Köp på avbetalning"
     }
   ],
   "pvAqkk": [
@@ -1537,6 +1767,30 @@
       "value": "Jag har problem med eller frågor om min betalning."
     }
   ],
+  "refunds": [
+    {
+      "type": 0,
+      "value": "Återbetalningar"
+    }
+  ],
+  "reservations": [
+    {
+      "type": 0,
+      "value": "Reservationer"
+    }
+  ],
+  "responsibility-of-site-customers-and-visitors": [
+    {
+      "type": 0,
+      "value": "Ansvar för webbplatsens kunder och besökare"
+    }
+  ],
+  "returns": [
+    {
+      "type": 0,
+      "value": "Returer"
+    }
+  ],
   "rnGgZ2": [
     {
       "type": 0,
@@ -1567,6 +1821,18 @@
       "value": "Ditt telefonnummer"
     }
   ],
+  "severability": [
+    {
+      "type": 0,
+      "value": "Delbarhet"
+    }
+  ],
+  "since-all-posters-are-custom-made": [
+    {
+      "type": 0,
+      "value": "Eftersom alla posters är specialtillverkade, gäller inte ångerrätten."
+    }
+  ],
   "tC+a7T": [
     {
       "type": 0,
@@ -1595,6 +1861,12 @@
     {
       "type": 0,
       "value": "Dela"
+    }
+  ],
+  "terms-and-conditions": [
+    {
+      "type": 0,
+      "value": "Villkor"
     }
   ],
   "tp080F": [
@@ -1669,6 +1941,12 @@
       "value": "Din varukorg är tom"
     }
   ],
+  "we-will-get-back-to-you": [
+    {
+      "type": 0,
+      "value": "Vi återkommer till dig så snart som möjligt."
+    }
+  ],
   "x2Iaoj": [
     {
       "type": 0,
@@ -1693,10 +1971,70 @@
       "value": "verkligen personlig konst"
     }
   ],
+  "yTNPrQ": [
+    {
+      "type": 0,
+      "value": "GDPR"
+    }
+  ],
   "ybIaS8": [
     {
       "type": 0,
       "value": "Vi svarar gärna på ennågra frågor du kan ha angående din beställning. Alla typer av förslag eller tips relaterade till tjänsten är mycket uppskattade"
+    }
+  ],
+  "you-are-solely-responsible": [
+    {
+      "type": 0,
+      "value": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. Om du laddar upp en bild som leder till något ansvar gentemot Artsifai, så är du ensam ansvarig för all rättslig prövning och ersättning. Tjänsten som tillhandahålls på denna webbplats och dess resulterande produkter fungerar på basis av \"what you see is what you get\". Det är ditt ansvar att noggrant granska dina skapade posters innan du gör en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
+    }
+  ],
+  "you-can-find-more-information": [
+    {
+      "type": 0,
+      "value": "Du kan hitta mer information om dina rättigheter som konsument på webbplatsen för ARN (Allmänna reklamationsnämnden) "
+    },
+    {
+      "type": 1,
+      "value": "arnLink"
+    },
+    {
+      "type": 0,
+      "value": " samt på Konsumentverkets webbplats "
+    },
+    {
+      "type": 1,
+      "value": "konsumentverketLink"
+    },
+    {
+      "type": 0,
+      "value": ". Du kan också vända dig till EU för hjälp med att lösa tvister när du handlar online på "
+    },
+    {
+      "type": 1,
+      "value": "euLink"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "your-email-address": [
+    {
+      "type": 0,
+      "value": "Din e-postadress"
+    }
+  ],
+  "your-name": [
+    {
+      "type": 0,
+      "value": "Ditt namn"
+    }
+  ],
+  "your-order-number": [
+    {
+      "type": 0,
+      "value": "Ditt ordernummer"
     }
   ],
   "z3tRtr": [

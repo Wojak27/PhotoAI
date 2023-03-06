@@ -526,6 +526,12 @@
   "ZbDIwk": {
     "defaultMessage": "How to contact the appropriate authority"
   },
+  "a-description-of-the-damage-or-fault": {
+    "defaultMessage": "A description of the damage or fault"
+  },
+  "a-photo-showing-the-damage-or-fault": {
+    "defaultMessage": "A photo/photos clearly showing the described damage or fault"
+  },
   "aRYceO": {
     "defaultMessage": "Contact",
     "description": "Footer contact link"
@@ -594,9 +600,33 @@
     "defaultMessage": "Checkout",
     "description": "Checkout page header"
   },
+  "all-payments-on-this-website-are-handled": {
+    "defaultMessage": "All payments on this website are handled by our payment solution provider Klarna. The standard payment options provided are:"
+  },
+  "all-prices-on-this-website": {
+    "defaultMessage": "All prices on this website include VAT. No additional charges will be added for payments or shipping. Artsifai reserves the right to change prices on the Website at any time."
+  },
+  "any-disputes-and-disagreements": {
+    "defaultMessage": "Any disputes and disagreements shall in the first instance be resolved in consultation with Artsifai directly."
+  },
   "aogCjM": {
     "defaultMessage": "Subject",
     "description": "Subject"
+  },
+  "artsifai-is-responsible": {
+    "defaultMessage": "Artsifai is responsible for the delivery to you, while you and the transport company bear the risk of a potential return to us, for example in case you do not pick up your order in time if it is sent to a pickup point."
+  },
+  "artsifai-may-occasionally-run-promotions": {
+    "defaultMessage": "Artsifai may occasionally run promotions which may include special offers with more favorable conditions, such as lower prices, for products offered on this Website than those set forth in this Agreement. Such conditions shall apply only for the duration and products specified in connection with the promotion. Artsifai reserves the right to withdraw special offers at any time. Upon withdrawal or termination of a promotion or special offer, this Agreement shall apply without amendments."
+  },
+  "artsifai-reserves-the-right": {
+    "defaultMessage": "Artsifai reserves the right for any errors on this Website, such as typing or image errors which may affect product descriptions or prices displayed. Artsifai reserves the right to rectify such errors at any time. If the correction of an inaccurate price or product description affects an item you have ordered, Artsifai will notify you of the adjustment and wait for your explicit approval of the corrected price and/or product specification before proceeding with the fulfillment of your order."
+  },
+  "artsifai-reserves-the-right-to-not-offer-all-payment-methods-at-all-times": {
+    "defaultMessage": "Artsifai reserves the right to not offer all payment methods at all times. The terms of Klarna can be found here: {klarnaLink}."
+  },
+  "artsifai-reserves-the-right-to-update": {
+    "defaultMessage": "Artsifai reserves the right to update this Agreement at any time. All updates will be published on this Website and will apply once a customer accepts them in connection with a purchase or the use of the Service provided on this Website."
   },
   "artsifai_design.paralax_card.see_more": {
     "defaultMessage": "See more",
@@ -614,6 +644,9 @@
     "defaultMessage": "Didn't find what you were looking for?",
     "description": "Didn't find what you were looking for?"
   },
+  "by-using-the-service": {
+    "defaultMessage": "By using the Service provided on this Website and by placing an order with Artsifai, you consent to this Agreement in its entirety and further agree to the processing of your personal data in accordance with our Privacy Policy. To make a purchase through our Website, you must be 18 years or older. Artsifai reserves the right to reject or modify individual orders, for example if you have provided incorrect personal information and/or have a record of non-payment of debt. An order is considered as placed when you receive the order confirmation email. This email contains the details of your order. Please save it for future reference and any possible communication with us regarding your order."
+  },
   "bywvWW": {
     "defaultMessage": "Localization settings",
     "description": "Localization settings"
@@ -626,12 +659,33 @@
     "defaultMessage": "Your description here",
     "description": "Default text for the description on canvas"
   },
+  "changes-to-this-agreement": {
+    "defaultMessage": "Changes to This Agreement"
+  },
+  "contracts-and-orders": {
+    "defaultMessage": "Contracts and Orders"
+  },
+  "credit-or-debit-card-payments": {
+    "defaultMessage": "Credit or debit card payments (MasterCard and Visa)"
+  },
   "dB86RA": {
     "defaultMessage": "More from that collection",
     "description": "Mini gallery in editor title"
   },
   "dWLNq9": {
     "defaultMessage": "The term \"cookie\" refers to a small data file consisting solely of a set of text information that the site transmits to the web browser located on your computer’s hard drive, either temporarily throughout your visit, or sometimes for longer periods depending on the type of cookie. There are strictly necessary cookies, which are needed for the website to function as intended, and non-essential cookies, which track user activity on the website and help to understand user behavior."
+  },
+  "damaged-or-faulty-products": {
+    "defaultMessage": "Damaged or Faulty Products"
+  },
+  "delivery": {
+    "defaultMessage": "Delivery"
+  },
+  "delivery-delays": {
+    "defaultMessage": "Delivery Delays"
+  },
+  "delivery-shall-take-place": {
+    "defaultMessage": "Delivery shall take place within 30 business days from the time of order confirmation unless otherwise agreed. In case the delivery is delayed due to circumstances beyond our control, Artsifai disclaims liability to you for any damage caused by the delay. Such circumstances can for example be the inability of a supplier to fulfill their obligations to us. We always do our best to inform you in case your delivery is delayed and find a satisfactory solution."
   },
   "dfDu9+": {
     "defaultMessage": "Delivery in 3-5 days",
@@ -640,6 +694,12 @@
   "dhFBJt": {
     "defaultMessage": "About",
     "description": "Navigation link"
+  },
+  "direct-payments-via-bank-transfer": {
+    "defaultMessage": "Direct payments via bank transfer"
+  },
+  "disagreements-and-disputes": {
+    "defaultMessage": "Disagreements and Disputes"
   },
   "eDS6Jl": {
     "defaultMessage": "Close",
@@ -673,6 +733,13 @@
   "fEp1Cr": {
     "defaultMessage": "Text Background Color",
     "description": "editor - text background color"
+  },
+  "fceRxX": {
+    "defaultMessage": "Terms and Conditions",
+    "description": "Footer terms link"
+  },
+  "force-majeure": {
+    "defaultMessage": "Force Majeure"
   },
   "fpSVGB": {
     "defaultMessage": "Posters",
@@ -742,6 +809,9 @@
     "defaultMessage": "Privacy Policy.",
     "description": "GDPR text"
   },
+  "general": {
+    "defaultMessage": "These terms and conditions (the “Agreement”) govern the use of the editor (the “Service”) provided on Artsifai’s website (the “Website”) hosted on https://www.artsifai.com and https://www.artsifai.se as well as the process when you as a consumer (“you”) place an order through the Website. The Agreement is concluded between you and Artsifai AB, VATIN SE559375757701 (“Artsifai”), Bråddgatan 1, 60222 Norrköping, Sweden. If you do not consent to this Agreement, please refrain from using the Service provided on this Website."
+  },
   "gohITM": {
     "defaultMessage": "Go to checkout",
     "description": "Added to cart modal bottom"
@@ -790,6 +860,33 @@
   "iOxA7R": {
     "defaultMessage": "Set reminder",
     "description": "set reminder"
+  },
+  "if-a-delivery-is-delayed": {
+    "defaultMessage": "If a delivery is delayed for more than 30 business days at no fault of you as a customer and nothing else has been agreed on, you have the right to cancel your order free of charge."
+  },
+  "if-a-dispute-cannot-be-resolved": {
+    "defaultMessage": "If a dispute cannot be resolved with Artsifai directly, Artsifai complies with the decisions of the Swedish National Board for Consumer Complaints or the corresponding authority in other countries."
+  },
+  "if-your-order-is-sent-to-a-pickup-point": {
+    "defaultMessage": "If your order is sent to a pickup point, you must pick it up within the specified time frame. Failure to do so may result in a return of the order to us. In this case, we reserve the right to charge you a fee for any additional shipping expenses and resulting administration."
+  },
+  "in-case-a-refund-has-been-approved": {
+    "defaultMessage": "In case a refund has been approved by Artsifai to compensate for a damaged or faulty product (i.e., not corresponding to the specifications of your order), the refund will always be issued to the same account used when purchasing the product. All refunds are made by Klarna."
+  },
+  "in-case-of-events-beyond-artsifais-control": {
+    "defaultMessage": "In case of events beyond Artsifai’s control, e.g., natural disasters, acts of war, general labor disputes or government decisions, which could not reasonably have been foreseen and make it infeasible to fulfill the agreements entered into and promises made by Artsifai, Artsifai shall be released from its obligation to fulfill the obligations set forth in said agreements and promises."
+  },
+  "in-case-your-product-is-damaged": {
+    "defaultMessage": "In case your product is damaged when you receive it or does not correspond to the specifications of your order, please contact us through our contact form within two weeks after receiving your product. Please ensure to provide us with the following information:"
+  },
+  "in-the-event-any-provision": {
+    "defaultMessage": "In the event any provision of this Agreement is determined to be void or unenforceable, such determination shall not affect the remainder of this Agreement, which shall continue to be in force."
+  },
+  "invoice": {
+    "defaultMessage": "Invoice"
+  },
+  "it-usually-takes-3-5-business-days": {
+    "defaultMessage": "It usually takes 3-5 business days from the confirmation of your order to its delivery."
   },
   "jGDa1t": {
     "defaultMessage": "For all questions related to your payment, please contact our payment provider Klarna directly.",
@@ -880,6 +977,9 @@
     "defaultMessage": "Happy valentine's day!",
     "description": "scroll text "
   },
+  "once-your-order-has-been-shipped": {
+    "defaultMessage": "Once your order has been shipped from our printing partner, an email with a tracking number will be sent to you."
+  },
   "ooP1/J": {
     "defaultMessage": "About",
     "description": "Footer about link"
@@ -899,9 +999,21 @@
     "defaultMessage": "Could not send email, please try again later.",
     "description": "Could not send email, please try again later."
   },
+  "payment-options-payment-terms": {
+    "defaultMessage": "Payment Options/Payment Terms"
+  },
   "pb0TVV": {
     "defaultMessage": "Write your email and set reminder to come back later!",
     "description": "Write your email and set reminder to come back later!"
+  },
+  "prices-and-fees": {
+    "defaultMessage": "Prices and Fees"
+  },
+  "promotions-and-special-offers": {
+    "defaultMessage": "Promotions and Special Offers"
+  },
+  "purchase-on-installments": {
+    "defaultMessage": "Purchase on installments"
   },
   "pvAqkk": {
     "defaultMessage": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
@@ -939,6 +1051,18 @@
     "defaultMessage": "I have a problem with or questions about my payment.",
     "description": "I have a problem with or questions about my payment."
   },
+  "refunds": {
+    "defaultMessage": "Refunds"
+  },
+  "reservations": {
+    "defaultMessage": "Reservations"
+  },
+  "responsibility-of-site-customers-and-visitors": {
+    "defaultMessage": "Responsibility of site customers and visitors"
+  },
+  "returns": {
+    "defaultMessage": "Returns"
+  },
   "rnGgZ2": {
     "defaultMessage": "Please enter a valid email",
     "description": "Please enter a valid email"
@@ -955,6 +1079,12 @@
   },
   "scvoKh": {
     "defaultMessage": "Your phone number"
+  },
+  "severability": {
+    "defaultMessage": "Severability"
+  },
+  "since-all-posters-are-custom-made": {
+    "defaultMessage": "Since all posters are custom-made, the right for returns does not apply."
   },
   "tC+a7T": {
     "defaultMessage": "Quality",
@@ -974,6 +1104,9 @@
   "tW6MkQ": {
     "defaultMessage": "Share",
     "description": "Editor Share button text"
+  },
+  "terms-and-conditions": {
+    "defaultMessage": "Terms and Conditions"
   },
   "tp080F": {
     "defaultMessage": "Can I cancel my order or make changes after placing my order?",
@@ -1018,6 +1151,9 @@
     "defaultMessage": "Your cart is empty",
     "description": "Cart is empty text"
   },
+  "we-will-get-back-to-you": {
+    "defaultMessage": "We will get back to you as soon as possible."
+  },
   "x2Iaoj": {
     "defaultMessage": "Your name",
     "description": "Your name"
@@ -1032,6 +1168,25 @@
   "xPzlhv": {
     "defaultMessage": "Truly personalized art",
     "description": "scroll text "
+  },
+  "yTNPrQ": {
+    "defaultMessage": "GDPR",
+    "description": "Footer terms link"
+  },
+  "you-are-solely-responsible": {
+    "defaultMessage": "You are solely responsible for ensuring that your uploaded image does not violate any law, morality or ethics. It is your responsibility to make sure that your image does not infringe on anyone’s copyright or any other right. Should you upload an image which results in any liability towards Artsifai, you shall be solely responsible for all litigation and damages. The Service provided on this Website and its resulting products are operated on a “what you see is what you get” basis. It is your responsibility to carefully review your created posters before placing an order to ensure that their design aligns with your expectations. Artsifai reserves the right to limit, suspend or terminate our Service, prohibit access to our Website, delay or remove hosted content, and take technical and legal steps to keep users off the Website in case we have reason to believe that said users are creating problems, possible legal liabilities, or acting inconsistently with the letter or spirit of our policies."
+  },
+  "you-can-find-more-information": {
+    "defaultMessage": "You can find more information about your rights as a consumer on the website of ARN (Allmänna Reklamationsnämnden) {arnLink} as well as on the website of The Swedish Consumer Agency (Konsumentverket) {konsumentverketLink}. You can also turn to the EU for help in resolving disputes when shopping online at {euLink}."
+  },
+  "your-email-address": {
+    "defaultMessage": "Your email address"
+  },
+  "your-name": {
+    "defaultMessage": "Your name"
+  },
+  "your-order-number": {
+    "defaultMessage": "Your order number"
   },
   "z3tRtr": {
     "defaultMessage": "Please input a message",
