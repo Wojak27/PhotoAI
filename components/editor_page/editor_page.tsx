@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useState,
-  useRef,
-  FC,
-  ReactNode,
-} from 'react'
+import { useEffect, useState, useRef, FC, ReactNode } from 'react'
 import Head from 'next/head'
 import { RxDot, RxDotFilled } from 'react-icons/rx'
 import ImageNext from 'next/image'
@@ -220,7 +214,7 @@ export default function EditorPage({
         }`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
-          height:"calc(100vh-80px)"
+          height: 'calc(100vh-80px)',
         }}
       >
         <Head>
@@ -330,7 +324,7 @@ export default function EditorPage({
 }
 
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(3)
 
   const editorState = useAppSelector((state) => state.editor.editorState)
 
@@ -340,17 +334,10 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   const ref = useRef<HTMLDivElement>(null)
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
-  const [images, setImages] = useState<
-    {
-      src: string
-      top: number
-      left: number
-      height: number
-    }[]
-  >([
+  const [images, setImages] = useState<HoverImageType[]>([
     {
       src: '/shutterstock_1669666540.jpg',
-      top: 0.095,
+      top: 0.10,
       left: 0.195,
       height: 0.46,
     },
@@ -362,10 +349,10 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     },
   ])
 
-  const {
-    canvasWidth,
-    canvasHeight,
-  }: CanvasUnits = useCanvasUniformSize(null, editorState)
+  const { canvasWidth, canvasHeight }: CanvasUnits = useCanvasUniformSize(
+    null,
+    editorState
+  )
 
   const getCurrentImage = (currentImage: number, ref: any) => {
     console.log('Index: ', currentImage)
@@ -373,75 +360,15 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     if (curr === 0) curr = 1
     const image = images[curr - 1]
     if (!image) return null
-    if(!editorState.ACTIVE_EDITOR_STATE) return
+    if (!editorState.ACTIVE_EDITOR_STATE) return
     return (
-      <div
-        className="w-full h-full flex justify-center items-center bg-center bg-no-repeat relative"
-        style={{}}
-      >
-        <div
-          ref={ref}
-          className=" absolute top-50 left-50 z-0 aspect-square"
-          style={{
-            height: canvasHeight && canvasWidth ? Math.max(canvasHeight, canvasWidth) + 60 :400,
-            transform: 'translate(0%, -50%)',
-          }}
-        >
-          <div className={`relative shadow-inner`}>
-            <span
-              className="absolute"
-              style={{
-                top:
-                  ref && ref.current
-                    ? Math.min(
-                        ref.current.clientWidth,
-                        ref.current.clientHeight
-                      ) * image.top +"px"
-                    : 0,
-                left:
-                  ref && ref.current
-                    ? Math.min(
-                        ref.current.clientWidth,
-                        ref.current.clientHeight
-                      ) * image.left +"px"
-                    : 0,
-                height:
-                  ref && ref.current
-                    ? Math.min(
-                        ref.current.clientWidth,
-                        ref.current.clientHeight
-                      ) * image.height
-                    : 0,
-                width:
-                  ref && ref.current
-                    ? Math.min(
-                        ref.current.clientWidth,
-                        ref.current.clientHeight
-                      ) *
-                      image.height *
-                      0.75
-                    : 0,
-              }}
-            >
-              <CanvasRenderComponent
-                maxCanvasSize={
-                  ref && ref.current
-                    ? Math.min(
-                        ref.current.clientWidth,
-                        ref.current.clientHeight
-                      ) * image.height
-                    : 100
-                }
-                editorPrintSettings={editorState.ACTIVE_EDITOR_STATE}
-              />
-            </span>
-          </div>
-          <img
-            src={image.src}
-            style={{ objectFit: 'contain', width: '100%' }}
-          />
-        </div>
-      </div>
+      <HoverComponent
+        containerRef={ref}
+        canvasHeight={canvasHeight}
+        canvasWidth={canvasWidth}
+        image={image}
+        EDITOR_STATE={editorState.ACTIVE_EDITOR_STATE}
+      />
     )
   }
 
@@ -450,38 +377,49 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
     <>
       <span
         className="relative w-full lg:w-auto max-w-full pb-8 lg:pb-0"
-        style={
-          {
-            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130 || 400,
-            width: isCurrentActive(0) ? isDesktop ? "auto" : "100%" : Math.max(canvasHeight, canvasWidth)+80 || 400
-          }
-        }
+        style={{
+          height: isDesktop
+            ? Math.max(canvasHeight, canvasWidth) + 80
+            : Math.max(canvasHeight, canvasWidth) + 130 || 400,
+          width: isCurrentActive(0)
+            ? isDesktop
+              ? 'auto'
+              : '100%'
+            : Math.max(canvasHeight, canvasWidth) + 80 || 400,
+        }}
       >
-        <div className='absolute top-0 left-0 w-full h-full rounded-xl overflow-hidden  z-20 pointer-events-none transition-all ease-linear'
+        <div
+          className="absolute top-0 left-0 w-full h-full rounded-xl overflow-hidden  z-20 pointer-events-none transition-all ease-linear"
           style={{
             opacity: !isCurrentActive(0) ? 1 : 0,
           }}
         >
-          {
-            getCurrentImage(current, ref)
-          }
+          {getCurrentImage(current, ref)}
         </div>
 
-        <div className='absolute top-50 left-8 lg:left-10 z-30'>
-          <TfiAngleLeft size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === 0 ? length - 1 : p - 1)} />
+        <div className="absolute top-50 left-8 lg:left-10 z-30">
+          <TfiAngleLeft
+            size={30}
+            className="cursor-pointer"
+            onClick={() => setCurrent((p) => (p === 0 ? length - 1 : p - 1))}
+          />
         </div>
-        <div className='absolute top-50  right-8 lg:right-10 z-30'>
-          <TfiAngleRight size={30} className='cursor-pointer' onClick={() => setCurrent(p => p === length - 1 ? 0 : p + 1)} />
+        <div className="absolute top-50  right-8 lg:right-10 z-30">
+          <TfiAngleRight
+            size={30}
+            className="cursor-pointer"
+            onClick={() => setCurrent((p) => (p === length - 1 ? 0 : p + 1))}
+          />
         </div>
-        <div className='absolute bottom-6 left-[48%] flex flex-row z-30'>
+        <div className="absolute bottom-6 left-[48%] flex flex-row z-30">
           {Array.from({ length }, (_, index) => {
             return (
               <span key={index}>
-                {
-                  isCurrentActive(index) ?
-                    <RxDotFilled size={15} /> :
-                    <RxDot size={15} />
-                }
+                {isCurrentActive(index) ? (
+                  <RxDotFilled size={15} />
+                ) : (
+                  <RxDot size={15} />
+                )}
               </span>
             )
           })}
@@ -489,18 +427,117 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
         <div
           className="transition-all max-w-full flex justify-center"
           style={{
-            height: isDesktop ? Math.max(canvasHeight, canvasWidth) + 80 : Math.max(canvasHeight, canvasWidth) + 130 || 400,
-            // width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth)+80 : "auto",
+            height: isDesktop
+              ? Math.max(canvasHeight, canvasWidth) + 80
+              : Math.max(canvasHeight, canvasWidth) + 130 || 400,
+            width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth)+80 : "auto",
             opacity: isCurrentActive(0) ? 1 : 0,
           }}
-        >{
-          isCurrentActive(0)?
-          <>
-          {children} 
-          </> : ""
-        }
+        >
+          {isCurrentActive(0) ? <>{children}</> : ''}
         </div>
       </span>
     </>
+  )
+}
+
+type HoverImageType = {
+  src: string
+  top: number
+  left: number
+  height: number
+  transform?:{
+              perspective:string,
+              rotateX :string,
+              rotateY: string,
+              rotateZ:string,
+              translate3d:string
+
+  }
+}
+
+function HoverComponent(props: {
+  containerRef: any
+  canvasHeight: number
+  canvasWidth: number
+  image: HoverImageType
+  EDITOR_STATE: DB_ProjectStateType
+}) {
+  
+  const [transform,setTransform] = useState(props.image.transform ||{})
+  return (
+    <div
+      className="w-full h-full flex justify-center items-center bg-center bg-no-repeat relative"
+      style={{}}
+    >
+      <div
+        ref={props.containerRef}
+        className=" absolute top-50 left-50 z-0 aspect-square"
+        style={{
+          height:
+            props.canvasHeight && props.canvasWidth
+              ? Math.max(props.canvasHeight, props.canvasWidth) + 60
+              : 400,
+          transform: 'translate(0%, -50%)',
+        }}
+      >
+        <div className="relative w-full h-full">
+          <span
+            className="absolute"
+            style={{
+              top:
+                props.containerRef && props.containerRef.current
+                  ? Math.min(
+                      props.containerRef.current.clientWidth,
+                      props.containerRef.current.clientHeight
+                    ) * props.image.top
+                  : 0,
+              left:
+                props.containerRef && props.containerRef.current
+                  ? Math.min(
+                      props.containerRef.current.clientWidth,
+                      props.containerRef.current.clientHeight
+                    ) *
+                      props.image.left +
+                    'px'
+                  : 0,
+              height:
+                props.containerRef && props.containerRef.current
+                  ? Math.min(
+                      props.containerRef.current.clientWidth,
+                      props.containerRef.current.clientHeight
+                    ) * props.image.height +"px"
+                  : 0,
+              width:
+                props.containerRef && props.containerRef.current
+                  ? Math.min(
+                      props.containerRef.current.clientWidth,
+                      props.containerRef.current.clientHeight
+                    ) *
+                    props.image.height *
+                    0.75 + "px"
+                  : 0,
+                  transform: `perspective(${props.image.transform?.perspective || "0cm"}) rotateX(${props.image.transform?.rotateX || "0deg"}) rotateZ(${props.image.transform?.rotateZ || "0deg"}) rotateY(${props.image.transform?.rotateX || "0deg"})`
+            }}
+          >
+            <CanvasRenderComponent
+              maxCanvasSize={
+                props.containerRef && props.containerRef.current
+                  ? Math.min(
+                      props.containerRef.current.clientWidth,
+                      props.containerRef.current.clientHeight
+                    ) * props.image.height
+                  : 100
+              }
+              editorPrintSettings={props.EDITOR_STATE}
+            />
+          </span>
+          <img
+            src={props.image.src}
+            style={{ objectFit: 'contain', width: '100%' }}
+          />
+        </div>
+      </div>
+    </div>
   )
 }
