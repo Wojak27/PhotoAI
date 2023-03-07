@@ -12,7 +12,7 @@ export const localizationMigration = {
 export const editorStateMigration = {
     0: (state: PersistedState) => (initialEditorState),
     1: (state:PersistedState) =>(initialEditorState),
-    2: (state:PersistedState) =>(initialEditorState)
+    2: (state:PersistedState) =>({...initialEditorState,...state})
 }
 
 export const cartMigration = {
@@ -22,7 +22,7 @@ export const cartMigration = {
 export const gdprMigration = {
     0: (state: PersistedState) => ({...initialGDPRState}),
     1: (state: PersistedState) => ({...initialGDPRState}),
-    2: (state: PersistedState) => ({...initialGDPRState})
+    2: (state: PersistedState) => ({...initialGDPRState, ...state})
 
 }
 
