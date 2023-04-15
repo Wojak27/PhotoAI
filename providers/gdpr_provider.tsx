@@ -8,7 +8,7 @@ import styles from '@styles/ArtsifaiDesign.module.scss'
 import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { MaxWidth1200px } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { Section } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import { ArtOutlineCheckCircle } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_GDPR } from '@redux/actions'
 import Div from 'components/layout'
@@ -121,9 +121,9 @@ const GDPRComponent: FC<{
           <div
             className={`relative h-full grid place-items-center ${styles.gdprContentContainer} transition-all`}
           >
-            <MaxWidth1200px
-              classNameBackground={`${styles.hoverComponent}`}
-              classNameContainer={`${styles.hoverComponentContainer} transition-all`}
+            <Section
+              className_Background={`${styles.hoverComponent}`}
+              className_Container={`${styles.hoverComponentContainer} transition-all`}
             >
               <div className={`${styles.gdprHeader}`}>
                 <div className={`${styles.gdprText}`} style={{ flex: '3' }}>
@@ -197,7 +197,7 @@ const GDPRComponent: FC<{
                 })
               }
             </div> */}
-            </MaxWidth1200px>
+            </Section>
           </div>
         </div>
       </Div>

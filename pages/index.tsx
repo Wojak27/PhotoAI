@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
-import { useParallax } from "react-scroll-parallax"
+import { FiTruck } from 'react-icons/fi';
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
@@ -21,7 +21,7 @@ import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase
 import useMediaQuery from '@hooks/mediaquery'
 import { ROUTER_PATH } from '@constants/routes'
 import {
-  MaxWidth1200px,
+  Section,
 } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
@@ -38,6 +38,10 @@ import { getProjectPriceFromState } from '_backend/functions/src/util/util';
 import { MdOutlineAddPhotoAlternate, MdOutlineStyle, MdPhotoSizeSelectLarge } from 'react-icons/md';
 import { RiImageEditLine } from 'react-icons/ri';
 import Link from 'next/link';
+import { TiLeaf } from 'react-icons/ti';
+import { SiGumtree, SiKlarna } from 'react-icons/si';
+import LandingFeatures from '@components/page_sections/Landing_Features';
+import ImageGrid from '@components/page_sections/ImageGrid';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -59,14 +63,20 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
           overflow: "hidden"
         }}
       >
-        <div style={{ width: "1700px", maxWidth: "100%" }}>
+        <div style={{ width: "100%", maxWidth: "100%" }}>
           <Header />
-          <MaxWidth1200px classNameBackground='bg-white' >
+          <Section className_Background='bg-transparent'>
+            <LandingFeatures />
+          </Section>
+          <Section className_Background='transparent' className_Container="p-2">
+            <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch",""]} />
+          </Section>
+          <Section className_Background='bg-white pt-8' >
             <HorizontalScrollGalleryIndexPage {...props} />
-          </MaxWidth1200px>
-          <MaxWidth1200px classNameBackground='bg-white'>
+          </Section>
+          <Section className_Background='bg-white'>
             <MissionTexts />
-          </MaxWidth1200px>
+          </Section>
         </div>
       </main>
     </div>
@@ -75,60 +85,61 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
 
 const Header: React.FC<{}> = () => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
-  const router = useRouter();
-  const parallax = useParallax({
-    speed: isHorizontal ? -15 : 0,
-  });
-  const parallaxText = useParallax({
-    speed: isHorizontal ? -10 : 0,
-  });
-  return (
-    <div style={{ height: isHorizontal ? "100vh" : "65vh", width: "100%", overflow: "hidden" }} className='relative'>
-      {/** @ts-ignore */}
-      <div ref={parallax.ref} style={{ height: isHorizontal ? "100vh" : "100%", width: "100%", position: "relative" }}>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/20230104_Landing Page_Header_1.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} />
-        </div>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/20230104_Landing Page_Header_4.jpg"} layout="fill" objectFit='cover' quality={95} />
-        </div>
-        <div className='paralax-child' style={{ height: "100%", width: "100%", backgroundSize: "cover", backgroundPosition: "center" }}>
-          <Image src={"/20230104_Landing Page_Header_5.jpg"} layout="fill" objectFit='cover' quality={95} />
-        </div>
-      </div>
-      {/** @ts-ignore */}
-      <div ref={parallaxText.ref} style={{
-        padding: 10,
-        position: isHorizontal ? "absolute" : "relative",
-        top: isHorizontal ? "60%" : "-28%",
-        left: isHorizontal ? "35%" : "auto",
-        transform: isHorizontal ? "translate(-30%,-30%)" : "none",
-        display: "grid",
-        placeItems: "center",
-        paddingRight: isHorizontal ? "100px" : "auto",
-        paddingLeft: isHorizontal ? "100px" : "auto",
-        paddingBottom: isHorizontal ? "inherit" :"20vh",
-        borderRadius: isHorizontal ? "10px" : "0",
-        backgroundColor: isHorizontal ? "transparent" : "white",
-      }}
-        className='backdrop-blur-2xl md:rounded-2xl'
-      >
-        <span style={{ fontSize: "25px" }} className='font-medium mt-2 leading-normal'>
 
-          <FormattedMessage
-            defaultMessage="Turn your photos into art!"
-            description="Landing page presentation text"
-          />
-        </span>
-        <br />
-        <Link href={ROUTER_PATH.GALLERY}>
-          <a className='cursor-pointer w-full bg-[#023047] text-white text-center no-underline  max-w-sm rounded-md  text-2xl py-2 m-2'>
+  const textContainerHeight = 50
+  return (
+    <div style={{ height: isHorizontal ? "100vh" : "80vh", width: "100%", overflow: "hidden" }} className='relative'>
+      <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} />
+      <div className='absolute top-0 left-0 right-0 bottom-0 flex'
+        style={{
+          padding: isHorizontal ? "10%" : "0",
+          alignItems: isHorizontal ? "center" : "flex-end"
+        }}
+      >
+
+        <div style={{
+          display: "flex",
+          flexDirection: "column",
+          paddingTop: isHorizontal ? "0" : "2vh",
+          justifyContent: "center",
+          alignItems: isHorizontal ? "flex-start" : "center",
+          paddingBottom: isHorizontal ? "10vh" : "0",
+          borderRadius: isHorizontal ? `${textContainerHeight / 2}vh` : "0",
+          backgroundColor: isHorizontal ? "transparent" : "white",
+          height: isHorizontal ? `${textContainerHeight}vh` : "min-content",
+          width: isHorizontal ? `${textContainerHeight}vh` : "100%",
+        }}
+          className='md:rounded-2xl'
+        >
+          <span style={{ fontSize: "35px", color: isHorizontal ? "black" : "black" }}
+            className='font-bold mt-2 leading-normal'>
+
             <FormattedMessage
-              defaultMessage="Shop now!"
+              defaultMessage="Turn your photos into art!"
               description="Landing page presentation text"
             />
-          </a>
-        </Link>
+          </span>
+          <span style={{
+            fontSize: "20px", color: isHorizontal ? "black" : "black",
+            padding: isHorizontal ? "0 0" : "0 5vw"
+          }}
+            className='mt-2 leading-normal'>
+
+            <FormattedMessage
+              defaultMessage="Artsifai makes it fast and easy to create unique posters from your photos. Explore our gallery with styles and get inspired!"
+              description="Landing page presentation description"
+            />
+          </span>
+          <br />
+          <Link href={ROUTER_PATH.GALLERY}>
+            <a className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm'>
+              <FormattedMessage
+                defaultMessage="Create your art now!"
+                description="Landing page presentation text"
+              />
+            </a>
+          </Link>
+        </div>
       </div>
     </div>
   )
@@ -164,7 +175,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
       >
         <h3>
           <FormattedMessage
-            defaultMessage="Featured customisable art"
+            defaultMessage="Popular styles"
             description="Horizontal scroll header"
           /></h3>
       </div>
@@ -434,7 +445,7 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export const prepareLandingPageData = async (): Promise<{items:GalleryItemType[], promo?:number}> => {
+export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType[], promo?: number }> => {
   createFirebaseApp()
 
   let basePriceRef: any = null
@@ -442,7 +453,7 @@ export const prepareLandingPageData = async (): Promise<{items:GalleryItemType[]
   basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
 
   if (!basePriceRef) {
-    return { items: []}
+    return { items: [] }
   }
   const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
   let basePriceObject: BasePriceObjectType = {}
@@ -456,7 +467,7 @@ export const prepareLandingPageData = async (): Promise<{items:GalleryItemType[]
   styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
 
   if (!styleRef) {
-    return { items: []}
+    return { items: [] }
   }
   const stylesObject: {
     [key: string]: DB_StyleObjectType
@@ -507,13 +518,13 @@ export const prepareLandingPageData = async (): Promise<{items:GalleryItemType[]
       }
     }
   }
-  return {items:firstRowData, promo: basePriceObject.PROMO && typeof basePriceObject.PROMO === "number" ? basePriceObject.PROMO  : undefined}
+  return { items: firstRowData, promo: basePriceObject.PROMO && typeof basePriceObject.PROMO === "number" ? basePriceObject.PROMO : undefined }
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
 
 
-  const {items, promo} = await prepareLandingPageData()
+  const { items, promo } = await prepareLandingPageData()
 
   return {
     props: {

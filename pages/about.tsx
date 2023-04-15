@@ -1,21 +1,19 @@
 import { NextPage } from 'next'
 // Local imports
-import { MaxWidth1200px } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { Section } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 // Styles
 import style from '@styles/About.module.scss'
 import Image from 'next/image'
-import { useRouter } from 'next/router'
 import { FormattedMessage } from 'react-intl'
 import { FiInstagram, FiTruck } from 'react-icons/fi'
 import { TiLeaf } from 'react-icons/ti'
 import { SiGumtree } from 'react-icons/si'
 
 const About: NextPage = () => {
-  const router = useRouter()
   return (
     <div className={style.container}>
-      <MaxWidth1200px color='#E5E5E5'>
+      <Section className_Background='bg-[#E5E5E5] '>
         <div className='h-[auto] flex'>
           <Image
             src="/about_us_image.png"
@@ -24,8 +22,8 @@ const About: NextPage = () => {
             height={650}
           />
         </div>
-      </MaxWidth1200px>
-      <MaxWidth1200px>
+      </Section>
+      <Section>
         <div className={`${style.gridHeader} about-us-header`} style={{
           height: "150px",
         }}>
@@ -41,8 +39,8 @@ const About: NextPage = () => {
             />
           </h3>
         </div>
-      </MaxWidth1200px>
-      <MaxWidth1200px styleContainer={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
+      </Section>
+      <Section style_Container={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
 
         <br />
         <div className='about-us-description'>
@@ -159,7 +157,7 @@ const About: NextPage = () => {
             </span>
           </div>
         </div>
-      </MaxWidth1200px >
+      </Section >
     </div >
   )
 }

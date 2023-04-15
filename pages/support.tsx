@@ -1,5 +1,5 @@
 import {
-  MaxWidth1200px,
+  Section,
   MaxWidth700px,
 } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import React, { ReactNode, useState } from 'react'

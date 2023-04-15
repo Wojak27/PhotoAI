@@ -207,33 +207,33 @@ export const MaxWidth700px: FC<{
 }
 
 
-export const MaxWidth1200px: FC<{
+export const Section: FC<{
   children?: any
   props?: any
-  color?: string
-  styleContainer?: any
+  style_Container?: any
+  width_container?: string | number
+  width_background?: string | number
   backgroundImage?: boolean
-  classNameBackground?: any
-  classNameContainer?: any
-}> = ({ children, props, color, styleContainer, backgroundImage, classNameBackground }) => {
+  className_Background?: any
+  className_Container?: any
+}> = ({ children, props, style_Container: styleContainer, backgroundImage, className_Background, className_Container, width_background="100%", width_container="1200px"}) => {
   return (
     <div
-      className={classNameBackground}
+      className={className_Background}
       style={{
-        width: '100%',
+        width: width_background,
         display: "flex",
-        zIndex: color ? '1' : '0',
+        zIndex: 0,
         justifyContent: 'center',
-        backgroundColor: color ? color : 'inherit',
         backgroundImage: backgroundImage ? 'url(/background_pattern.png)' : '',
         backgroundSize: '100px',
         backgroundBlendMode: 'lighten',
       }}
     >
       <div
-        className={`${styles.maxWidth1500px} ${styles.classNameContainer}`}
+        className={`${styles.maxWidth1500px} ${styles.classNameContainer} ${className_Container}`}
         {...props}
-        style={{width: '1200px', maxWidth: "100% !important", ...styleContainer  }}
+        style={{width: width_container, maxWidth: "100% !important", ...styleContainer  }}
       >
         {children}
       </div>
