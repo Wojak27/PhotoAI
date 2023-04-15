@@ -22,8 +22,8 @@ const Feature: FC<FeatureProps> = ({ children, title, description }) => {
 
 const LandingFeatures = () => {
   return (
-    <div className="flex flex-row justify-between items-center h-80">
-      <div className="grid grid-cols-1 md:grid-cols-4 mb:h-56 mb-10 gap-2 w-full text-center">
+    <div className="flex flex-row justify-between items-center h-full md:h-80">
+      <div className="grid grid-cols-2 md:grid-cols-4 mb:h-56 mb-10 gap-2 w-full text-center">
         <Feature title="FSC certified" description="We use FSC certified premium paper (200 g/m²)">
           <SiGumtree size={30} className='align-middle' />
         </Feature>

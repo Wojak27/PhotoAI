@@ -790,4 +790,8 @@ input {
   background-color: $color-primary;
 }
 
+.artsifai-primary-sup-bg {
+  background-color: $artsifai-primary-color-complementary;
+}
+
 @import '../node_modules/bootstrap/scss/bootstrap';

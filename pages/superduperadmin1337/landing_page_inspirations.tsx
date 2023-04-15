@@ -33,7 +33,7 @@ import { ArtPlusIcon } from 'components/artsifai_design/artsifai_icons'
 import { ModalHooksType } from '@/types/componentTypes'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import Creation from 'pages'
+import LandingPage from 'pages'
 import { DB_ProjectStateType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { toaster } from '@functions/functions'
 import { GalleryItemType } from '@backend_types'
@@ -337,7 +337,7 @@ function LandingPageInspirations() {
         </TabPane>
         <TabPane tab="Landing Page Preview" key="2">
 
-          <Creation firstRow={dataFirst.map((value: DB_ProjectStateType): GalleryItemType => {
+          <LandingPage firstRow={dataFirst.map((value: DB_ProjectStateType): GalleryItemType => {
             let currItem: GalleryItemType = {
               src: value.inspirationThumbnail as string,
               buttonText: "Make own",

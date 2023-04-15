@@ -42,12 +42,13 @@ import { TiLeaf } from 'react-icons/ti';
 import { SiGumtree, SiKlarna } from 'react-icons/si';
 import LandingFeatures from '@components/page_sections/Landing_Features';
 import ImageGrid from '@components/page_sections/ImageGrid';
+import HowItWorks from '@components/page_sections/HowItWorks';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
 }
 
-export const Creation: NextPage<LandingPageProps> = (props) => {
+export const LandingPage: NextPage<LandingPageProps> = (props) => {
   return (
     <div className={styles.container}>
       <Head>
@@ -69,13 +70,38 @@ export const Creation: NextPage<LandingPageProps> = (props) => {
             <LandingFeatures />
           </Section>
           <Section className_Background='transparent' className_Container="p-2">
-            <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch",""]} />
+            <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
           </Section>
           <Section className_Background='bg-white pt-8' >
             <HorizontalScrollGalleryIndexPage {...props} />
           </Section>
           <Section className_Background='bg-white'>
             <MissionTexts />
+          </Section>
+          <Section className_Background='bg-white my-16'>
+            <HowItWorks />
+          </Section>
+
+          <Section className_Background='artsifai-primary-bg h-96'>
+            <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
+              <div className='grid items-center text-white flex-1'>
+                <h3>
+                  <FormattedMessage
+                    defaultMessage="Are you ready to see how Artsifai can transform your photos?"
+                  />
+                </h3>
+              </div>
+              <div className='grid items-center flex-1'>
+                <Link href={ROUTER_PATH.GALLERY}>
+                  <a className='artsifai-primary-bg border-2 hover:bg-indigo-800 transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
+                    <FormattedMessage
+                      defaultMessage="Browse our gallery"
+                      description="Landing page presentation text"
+                    />
+                  </a>
+                </Link>
+              </div>
+            </div>
           </Section>
         </div>
       </main>
@@ -88,8 +114,10 @@ const Header: React.FC<{}> = () => {
 
   const textContainerHeight = 50
   return (
-    <div style={{ height: isHorizontal ? "100vh" : "80vh", width: "100%", overflow: "hidden" }} className='relative'>
-      <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} />
+    <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden'>
+
+      <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} height={isHorizontal ? "100%": "70%"} />
+
       <div className='absolute top-0 left-0 right-0 bottom-0 flex'
         style={{
           padding: isHorizontal ? "10%" : "0",
@@ -103,16 +131,14 @@ const Header: React.FC<{}> = () => {
           paddingTop: isHorizontal ? "0" : "2vh",
           justifyContent: "center",
           alignItems: isHorizontal ? "flex-start" : "center",
-          paddingBottom: isHorizontal ? "10vh" : "0",
           borderRadius: isHorizontal ? `${textContainerHeight / 2}vh` : "0",
-          backgroundColor: isHorizontal ? "transparent" : "white",
           height: isHorizontal ? `${textContainerHeight}vh` : "min-content",
           width: isHorizontal ? `${textContainerHeight}vh` : "100%",
         }}
-          className='md:rounded-2xl'
+          className='md:rounded-2xl bg-[#eee2e2] md:bg-transparent pb-4 md:pb-[10vh]'
         >
-          <span style={{ fontSize: "35px", color: isHorizontal ? "black" : "black" }}
-            className='font-bold mt-2 leading-normal'>
+          <span style={{ color: isHorizontal ? "black" : "black" }}
+            className='font-semibold md:font-bold mt-2 leading-normal text-2xl md:text-4xl'>
 
             <FormattedMessage
               defaultMessage="Turn your photos into art!"
@@ -123,7 +149,7 @@ const Header: React.FC<{}> = () => {
             fontSize: "20px", color: isHorizontal ? "black" : "black",
             padding: isHorizontal ? "0 0" : "0 5vw"
           }}
-            className='mt-2 leading-normal'>
+            className='mt-2 leading-normal text-justify'>
 
             <FormattedMessage
               defaultMessage="Artsifai makes it fast and easy to create unique posters from your photos. Explore our gallery with styles and get inspired!"
@@ -314,11 +340,9 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
 
 const MissionTexts: FC<{}> = () => {
 
-  const router = useRouter();
-
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{ backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
+      {/* <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{ backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
         <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
           <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
         </div>
@@ -341,6 +365,15 @@ const MissionTexts: FC<{}> = () => {
               />
             </u>
           </div>
+        </div>
+      </div> */}
+      <div className='grid place-items-center'>
+        <div className='max-w-[765px] text-center px-4'>
+          <h3>
+            <FormattedMessage defaultMessage="Some of our categories" description="Landing categories" />
+          </h3>
+          <br />
+          <br />
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-[100%] ">
@@ -371,76 +404,12 @@ const MissionTexts: FC<{}> = () => {
         />
 
       </div>
-      <hr className='my-24 mx-8' />
-      <div className='grid place-items-center'>
-        <div className='grid place-items-center' style={{ width: "100%", textAlign: "justify" }}>
-          <h4>
-            <FormattedMessage
-              defaultMessage="How it works"
-              description="Landing page content"
-            />
-            <br />
-            <br />
 
-          </h4>
-          <div style={{ maxWidth: "700px", padding: "0 20px" }}>
-            <div className='flex flex-col items-center'>
-              <MdOutlineStyle size={50} style={{ width: "min-content" }} />
-              <br />
-              &nbsp;
-              <FormattedMessage
-                defaultMessage="Choose a poster inspiration you like "
-                description="Landing page texts"
-              />
-            </div>
-            <br />
-            <br />
-            <div className='flex flex-col items-center'>
-              <MdOutlineAddPhotoAlternate size={50} />
-              &nbsp;
-              <br />
-              <span>
-                <FormattedMessage
-                  defaultMessage="Upload your own image"
-                  description="Landing page texts"
-                />
-              </span>
-              <span>
-                <FormattedMessage
-                  defaultMessage="(works perfectly with photos taken with your phone)"
-                  description="Landing page texts 2"
-                />
-              </span>
-            </div>
-            <br />
-            <br />
-            <div className='flex flex-col items-center'>
-              <RiImageEditLine size={50} />
-              <br />
-              &nbsp;
-              <FormattedMessage
-                defaultMessage="Tweak it if you like to make it perfect for you"
-                description="landing-1"
-              />
-            </div>
-            <br />
-            <br />
-            <div className='flex flex-col items-center'>
-              <MdPhotoSizeSelectLarge size={50} />
-              <br />
-              &nbsp;
-              <FormattedMessage
-                defaultMessage="Choose your poster size, et voila!"
-                description="landing-2"
-              />
-            </div>
-            <br />
-            <br />
-            <br />
-            <br />
-          </div>
-        </div>
-      </div>
+
+
+
+
+
     </div>
   )
 }
@@ -535,7 +504,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   }
 }
 
-export default Creation
+export default LandingPage
 
 function Arrow({
   children,
