@@ -43,122 +43,144 @@ import { SiGumtree, SiKlarna } from 'react-icons/si';
 import LandingFeatures from '@components/page_sections/Landing_Features';
 import ImageGrid from '@components/page_sections/ImageGrid';
 import HowItWorks from '@components/page_sections/HowItWorks';
+import { svSEO } from 'seo/sv';
+import { enSEO } from 'seo/en';
+import { NextSeo } from 'next-seo';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
 }
 
+export const getSEOConfig = (language: string) => {
+  switch (language) {
+    case 'sv':
+      return svSEO;
+    default:
+      return enSEO; // Default to English if no match
+  }
+};
+
 export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
+  const language = useRouter().locale || 'en';
+  const seoConfig = getSEOConfig(language);
+
   return (
-    <div className={styles.container}>
-      <Head>
-        <title>Artsifai.com</title>
-        <meta name="description" content="Your photos, your art" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
-      <main
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          overflow: "hidden"
-        }}
-      >
-        <div style={{ width: "100%", maxWidth: "100%" }}>
-          <Header />
-          <Section className_Background='bg-transparent'>
-            <LandingFeatures />
-          </Section>
-          <Section className_Background='transparent' className_Container="p-2">
-            <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
-          </Section>
-          <Section className_Background='bg-white pt-8' >
-            <HorizontalScrollGalleryIndexPage {...props} />
-          </Section>
-          <Section className_Background='bg-white my-16'>
-            <HowItWorks />
-          </Section>
-          <Section className_Background='bg-white'>
-            <MissionTexts />
-          </Section>
-          <Section>
-            <div
-              style={{
-                display: 'grid',
-                placeItems: 'center',
-                paddingBottom: '5vh',
-                paddingTop: '10vh',
-              }}
-            >
-              <span className='max-w-[765px] text-center px-4'>
-
-                <span>
-                  <FormattedMessage
-                    defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
-                    description="Inspiration text"
-                  />
-                </span>
-                <br />
-                <i>,,<FormattedMessage
-                  defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
-                  description="Inspiration text"
-                />?´´</i>
-                <br />
-                <br />
-                <b>
-                  <FormattedMessage
-                    defaultMessage="We know that we have"
-                    description="Inspiration text"
-                  />
-
-                </b>
-                <br />
-                <br />
-                <span>
-                  <FormattedMessage
-                    defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
-                    description="Inspiration text"
-                  />
-                  <br /> <u>
+    <>
+      <NextSeo {...seoConfig} />
+      <div className={styles.container}>
+        <Head>
+          <title>Artsifai.com</title>
+          <meta name="description" content="Your photos, your art" />
+          <link rel="icon" href="/favicon.ico" />
+        </Head>
+        <main
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            overflow: "hidden"
+          }}
+        >
+          <div style={{ width: "100%", maxWidth: "100%" }}>
+            <Header />
+            <Section className_Background='bg-transparent'>
+              <LandingFeatures />
+            </Section>
+            <Section className_Background='transparent' className_Container="pb-2">
+              <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
+            </Section>
+            <Section className_Background='bg-white pt-8' >
+              <HorizontalScrollGalleryIndexPage {...props} />
+            </Section>
+            <Section className_Background='bg-white my-16'>
+              <HowItWorks />
+            </Section>
+            <Section className_Background='bg-white pt-8'>
+              <MissionTexts />
+            </Section>
+            <Section>
+              <div
+                style={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  paddingBottom: '5vh',
+                  paddingTop: '10vh',
+                }}
+              >
+                <span className='max-w-[765px] text-center px-4'>
+                  <h3 className='pb-8'>
                     <FormattedMessage
-                      defaultMessage="truly personalized art!"
+                      defaultMessage="Our Story"
+                    />
+                  </h3>
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
                       description="Inspiration text"
                     />
-                  </u>!
-                </span>
-              </span>
-
-            </div>
-          </Section>
-
-
-          <Section className_Background='artsifai-primary-bg h-96'>
-            <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
-              <div className='grid items-center text-white flex-1 text-center md:text-right'>
-                <h3>
-                  <FormattedMessage
-                    defaultMessage="Are you ready to see how Artsifai can transform your photos?"
-                  />
-                </h3>
-              </div>
-              <div className='grid place-items-center flex-1'>
-                <Link href={ROUTER_PATH.GALLERY}>
-                  <a className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
+                  </span>
+                  <br />
+                  <i>,,<FormattedMessage
+                    defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
+                    description="Inspiration text"
+                  />?´´</i>
+                  <br />
+                  <br />
+                  <b>
                     <FormattedMessage
-                      defaultMessage="Browse our gallery"
-                      description="Landing page presentation text"
+                      defaultMessage="We know that we have"
+                      description="Inspiration text"
                     />
-                  </a>
-                </Link>
+
+                  </b>
+                  <br />
+                  <br />
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
+                      description="Inspiration text"
+                    />
+                    <br /> <u>
+                      <FormattedMessage
+                        defaultMessage="truly personalized art!"
+                        description="Inspiration text"
+                      />
+                    </u>!
+                  </span>
+                </span>
+
               </div>
-            </div>
-          </Section>
-          <hr className='m-0'></hr>
-         
-        </div>
-      </main>
-    </div>
+            </Section>
+
+
+            <Section className_Background='artsifai-primary-bg h-96'>
+              <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
+                <div className='grid items-center md:justify-right justify-center text-white flex-1'>
+                  <h3 className='sm:text-center md:text-right '>
+                    <FormattedMessage
+                      defaultMessage="Are you ready to see how Artsifai can transform your photos?"
+                    />
+                  </h3>
+                </div>
+                <div className='grid place-items-center flex-1'>
+                  <Link href={ROUTER_PATH.GALLERY}>
+                    <a className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                      <FormattedMessage
+                        defaultMessage="Browse our gallery"
+                        description="Landing page presentation text"
+                      />
+                    </a>
+                  </Link>
+                </div>
+              </div>
+            </Section>
+            <hr className='m-0'></hr>
+
+          </div>
+        </main>
+      </div>
+    </>
   )
 }
 

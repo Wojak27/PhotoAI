@@ -1076,7 +1076,7 @@
         "defaultMessage": "Ett eller flera foton som tydligt visar den beskrivna skadan eller felet"
     },
     "all-payments-on-this-website-are-handled": {
-        "defaultMessage": "Alla betalningar på denna Hemsida hanteras av Klarna som tillhandahåller följande betalningssätt:"
+        "defaultMessage": "Alla betalningar på denna webbplats hanteras av vår betallösning Klarna. Standardbetalningsalternativen som tillhandahålls är:"
     },
     "all-prices-on-this-website": {
         "defaultMessage": "Alla priser på denna webbplats inkluderar moms. Inga ytterligare avgifter läggs till för betalningar eller frakt. Artsifai förbehåller sig rätten att ändra priser på webbplatsen när som helst."
@@ -1085,7 +1085,7 @@
         "defaultMessage": "Eventuella tvister och oenigheter ska i första hand lösas i samråd med Artsifai direkt."
     },
     "artsifai-is-responsible": {
-        "defaultMessage": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till ett utlämningsställe."
+        "defaultMessage": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till en upphämtningspunkt."
     },
     "artsifai-may-occasionally-run-promotions": {
         "defaultMessage": "Artsifai kan ibland köra kampanjer som kan inkludera specialerbjudanden med mer fördelaktiga villkor, såsom lägre priser, för produkter som erbjuds på denna webbplats än de som anges i detta avtal. Sådana villkor ska endast gälla under kampanjens varaktighet och för de produkter som anges i samband med kampanjen. Artsifai förbehåller sig rätten att dra tillbaka specialerbjudanden när som helst. Vid tillbakadragande eller avslutande av en kampanj eller ett specialerbjudande, ska detta avtal gälla utan ändringar."
@@ -1100,13 +1100,13 @@
         "defaultMessage": "Artsifai förbehåller sig rätten att uppdatera detta avtal när som helst. Alla uppdateringar kommer att publiceras på denna webbplats och kommer att gälla när en kund accepterar dem i samband med ett köp eller användning av tjänsten som tillhandahålls på denna webbplats."
     },
     "by-using-the-service": {
-        "defaultMessage": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår Hemsida måste du ha fyllt 18 år. Artsifai förbehåller sig rätten att neka eller ändra enskilda beställningar, till exempel om du har lämnat felaktiga personuppgifter och/eller har betalningsanmärkningar. En beställning anses vara lagd när du får orderbekräftelsen via e-post. Orderbekräftelsen  innehåller information om din beställning. Spara den för framtida referens och eventuell kommunikation med oss angående din beställning."
+        "defaultMessage": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår webbplats måste du vara 18 år eller äldre. Artsifai förbehåller sig rätten att avvisa eller ändra enskilda beställningar, till exempel om du har lämnat felaktig personinformation och/eller har en skuld som inte har betalats. En beställning anses vara placerad när du mottar bekräftelsemail. Detta e-postmeddelande innehåller information om din beställning. Vänligen spara det för framtida referens och eventuell kommunikation med oss angående din beställning."
     },
     "changes-to-this-agreement": {
         "defaultMessage": "Ändringar av detta avtal"
     },
     "contracts-and-orders": {
-        "defaultMessage": "Köp"
+        "defaultMessage": "Avtal och beställningar"
     },
     "credit-or-debit-card-payments": {
         "defaultMessage": "Kredit- eller betalkortsbetalningar (MasterCard och Visa)"
@@ -1121,7 +1121,7 @@
         "defaultMessage": "Leveransförseningar"
     },
     "delivery-shall-take-place": {
-        "defaultMessage": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll frånsäger sig Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina leveransförpliktelser gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans blir försenad och hitta en tillfredsställande lösning."
+        "defaultMessage": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll friskriver Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina åtaganden gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans försenas och hitta en tillfredsställande lösning."
     },
     "direct-payments-via-bank-transfer": {
         "defaultMessage": "Direktbetalningar via banköverföring"
@@ -1130,29 +1130,29 @@
         "defaultMessage": "Oenigheter och tvister"
     },
     "fceRxX": {
-        "defaultMessage": "Användarvillkor",
+        "defaultMessage": "Villkor",
         "description": "Footer terms link"
     },
     "force-majeure": {
         "defaultMessage": "Force Majeure"
     },
     "general": {
-        "defaultMessage": "Dessa villkor (\"Avtalet\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som finns på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
+        "defaultMessage": "Dessa villkor (\"Villkoren\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som är hostad på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
     },
     "if-a-delivery-is-delayed": {
-        "defaultMessage": "Om en leverans är försenad i mer än 30 arbetsdagar utan fel av dig som kund och inget annat avtalats, har du alltid rätt att häva din beställning utan kostnad."
+        "defaultMessage": "Om en leverans försenas mer än 30 arbetsdagar utan att det är kundens fel och inget annat har avtalats har du rätt att kostnadsfritt avbeställa din order."
     },
     "if-a-dispute-cannot-be-resolved": {
         "defaultMessage": "Om en tvist inte kan lösas med Artsifai direkt följer Artsifai beslut från Allmänna reklamationsnämnden eller motsvarande myndighet i andra länder."
     },
     "if-your-order-is-sent-to-a-pickup-point": {
-        "defaultMessage": "Om din beställning skickas till ett utlämningsställe måste du hämta den inom angiven tidsram. I fall du inte gör detta kommer din beställning att returneras till oss. I detta fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och åtföljande administration."
+        "defaultMessage": "Om din order skickas till ett upphämtningsställe måste du hämta den inom den angivna tidsramen. Om du inte gör detta kan det leda till att din order returneras till oss. I så fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och den resulterande administrationen."
     },
     "in-case-a-refund-has-been-approved": {
         "defaultMessage": "Om en återbetalning har godkänts av Artsifai för att kompensera för en skadad eller defekt produkt (dvs som inte motsvarar specifikationerna för din order) kommer återbetalningen alltid att betalas till samma konto som användes vid köpet av produkten. Alla återbetalningar görs av Klarna."
     },
     "in-case-of-events-beyond-artsifais-control": {
-        "defaultMessage": "Vid händelser utanför Artsifais kontroll, t.ex. naturkatastrofer, stridsåtgärder på arbetsmarknaden eller myndighetsbeslut, vilka ej skäligen kunnat förutses, som påverkar ingångna avtal samt utfästelser från Artsifais sida, som gör att vi ej kan hålla nämnda avtal/utfästelse, ska Artsifai befrias från förpliktelserna att fullgöra nämnda avtal."
+        "defaultMessage": "Vid händelser utanför Artsifais kontroll, till exempel naturkatastrofer, krigshandlingar, arbetskonflikter eller myndighetsbeslut, som inte rimligen kunde ha förutses och gör det omöjligt att fullgöra de avtal som ingåtts och utfästelser som gjorts av Artsifai, ska Artsifai vara befriad från sina skyldigheter att uppfylla de åtaganden som fastställts i sådana avtal och utfästelser."
     },
     "in-case-your-product-is-damaged": {
         "defaultMessage": "Om din produkt är skadad när du tar emot den eller inte motsvarar specifikationerna i din order, vänligen kontakta oss genom vårt kontaktformulär inom två veckor efter att ha mottagit din produkt. Vänligen se till att ge oss följande information:"
@@ -1167,7 +1167,7 @@
         "defaultMessage": "Vanligtvis tar det 3-5 arbetsdagar från bekräftelsen av din order till dess leverans."
     },
     "once-your-order-has-been-shipped": {
-        "defaultMessage": "När din beställning har skickats från vårt tryckeri kommer ett e-postmeddelande med ett spårningsnummer att skickas till dig."
+        "defaultMessage": "När din order har skickats från vår tryckpartner skickas en e-post med ett spårningsnummer till dig."
     },
     "payment-options-payment-terms": {
         "defaultMessage": "Betalningsalternativ/Betalningsvillkor"
@@ -1197,10 +1197,10 @@
         "defaultMessage": "Delbarhet"
     },
     "since-all-posters-are-custom-made": {
-        "defaultMessage": "Eftersom alla våra posters är specialtillverkade gäller inte ångerrätten då vi inte kan sälja vidare produkten."
+        "defaultMessage": "Eftersom alla posters är specialtillverkade, gäller inte ångerrätten."
     },
     "terms-and-conditions": {
-        "defaultMessage": "Användarvillkor"
+        "defaultMessage": "Villkor"
     },
     "we-will-get-back-to-you": {
         "defaultMessage": "Vi återkommer till dig så snart som möjligt."
@@ -1210,7 +1210,7 @@
         "description": "Footer terms link"
     },
     "you-are-solely-responsible": {
-        "defaultMessage": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. I fall att du laddar upp en bild som föranleder att skadeståndsansvar ställs på Artsifai, så skall du ensamt ta dig an allt process- och skadeståndsansvar. Tjänsten som tillhandahålls på denna Hemsida och dess resulterande produkter drivs på basis av \"det du ser är det du får\". Det är ditt ansvar att noggrant granska dina skapade posters innan du lägger en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
+        "defaultMessage": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. Om du laddar upp en bild som leder till något ansvar gentemot Artsifai, så är du ensam ansvarig för all rättslig prövning och ersättning. Tjänsten som tillhandahålls på denna webbplats och dess resulterande produkter fungerar på basis av \"what you see is what you get\". Det är ditt ansvar att noggrant granska dina skapade posters innan du gör en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
     },
     "you-can-find-more-information": {
         "defaultMessage": "Du kan hitta mer information om dina rättigheter som konsument på webbplatsen för ARN (Allmänna reklamationsnämnden) {arnLink} samt på Konsumentverkets webbplats {konsumentverketLink}. Du kan också vända dig till EU för hjälp med att lösa tvister när du handlar online på {euLink}."
@@ -1223,5 +1223,115 @@
     },
     "your-order-number": {
         "defaultMessage": "Ditt ordernummer"
+    },
+    "0nTZWV": {
+        "defaultMessage": "Skapa din konst i 4 enkla steg",
+        "description": "Gallerisida header"
+    },
+    "30nVsi": {
+        "defaultMessage": "Ladda upp din egen bild för att anpassa postern."
+    },
+    "63Hn/q": {
+        "defaultMessage": "Justera bilden med den inbyggda editorn (beskär, ändra storlek, applicera filter, etc.)."
+    },
+    "8ohrNx": {
+        "defaultMessage": "Utforska galleriet och välj en inspirationsposter."
+    },
+    "CRvGP5": {
+        "defaultMessage": "Registrera dig för vårt nyhetsbrev!"
+    },
+    "FUbtPk": {
+        "defaultMessage": "Artsifai gör det snabbt och enkelt att skapa unika affischer från dina foton. Utforska vårt galleri med stilar och bli inspirerad!",
+        "description": "Landingssida presentationsbeskrivning"
+    },
+    "HofiRb": {
+        "defaultMessage": "Skapa din anpassade poster i 4 enkla steg:",
+        "description": "Innehåll på landningssidan"
+    },
+    "MUuwh1": {
+        "defaultMessage": "Andra:",
+        "description": "Steg 2"
+    },
+    "NMQ4E2": {
+        "defaultMessage": "Vår historia"
+    },
+    "QyZlPc": {
+        "defaultMessage": "Några av våra kategorier",
+        "description": "Kategorier på landningssidan"
+    },
+    "S9kJbe": {
+        "defaultMessage": "{step1} Utforska vårt galleri och välj en inspirationsposter du gillar. Våra designer täcker ett brett spektrum av stilar och teman.",
+        "description": "Texter på landningssidan"
+    },
+    "VkV4NO": {
+        "defaultMessage": "{step3} Justera bilden efter dina preferenser med hjälp av vår inbyggda editor. Du kan beskära, ändra storlek, applicera filter och mer för att göra den perfekt för dig.",
+        "description": "landing-1"
+    },
+    "YqQvfW": {
+        "defaultMessage": "Klarna checkout",
+        "description": "Scrolltext"
+    },
+    "ci+b3j": {
+        "defaultMessage": "Registrera dig med e-post",
+        "description": "Text på landningssidan"
+    },
+    "hpwAbn": {
+        "defaultMessage": "{step2} Ladda upp din egen bild för att anpassa postern. Det är enkelt att göra, och du kan använda vilken bild som helst, även en tagen med din telefon.",
+        "description": "Texter på landningssidan"
+    },
+    "jiO9ot": {
+        "defaultMessage": "Välj din föredragna posterstorlek och slutför processen."
+    },
+    "klsJ6Z": {
+        "defaultMessage": "Populära stilar",
+        "description": "Rubrik för horisontell scroll"
+    },
+    "lfk6I8": {
+        "defaultMessage": "{step4} Välj din föredragna posterstorlek, och du är klar! Din anpassade poster kommer att tryckas och skickas till dig på nolltid.",
+        "description": "landing-2"
+    },
+    "oWKK7L": {
+        "defaultMessage": "Tredje:",
+        "description": "Steg 3"
+    },
+    "p/XddQ": {
+        "defaultMessage": "Första:",
+        "description": "Steg 1"
+    },
+    "rSh/mw": {
+        "defaultMessage": "Skapa din konst nu!",
+        "description": "Landingssida presentations text"
+    },
+    "s8N3sV": {
+        "defaultMessage": "Är du redo att se hur Artsifai kan förvandla dina foton?"
+    },
+    "uIdINi": {
+        "defaultMessage": "Bläddra i vårt galleri",
+        "description": "Text på landningssidan"
+    },
+    "zwlkIB": {
+        "defaultMessage": "Fjärde:",
+        "description": "Steg 4"
+    },
+    "KtTnkM": {
+        "defaultMessage": "Alltid fri frakt i robust förpackning"
+    },
+    "blGyB8": {
+        "defaultMessage": "Fri frakt"
+    },
+    "dZ6Uth": {
+        "defaultMessage": "Vi använder Klarna Checkout för säkra och smidiga betalningar"
+    },
+    "hIuNnp": {
+        "defaultMessage": "Vi använder FSC-certifierat premium papper (200 g/m²)"
+    },
+    "hvJUGg": {
+        "defaultMessage": "Lokalt tryckt"
+    },
+    "kuN7Y1": {
+        "defaultMessage": "FSC-certifierad"
+    },
+    "vz8Wpj": {
+        "defaultMessage": "Tryckt nära dig för att minska koldioxidavtrycket"
     }
 }

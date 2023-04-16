@@ -16,7 +16,7 @@ const About: NextPage = () => {
       <Section className_Background='bg-[#E5E5E5] '>
         <div className='h-[auto] flex'>
           <Image
-            src="/about_us_image.png"
+            src="/20230114_About Us Page_Header.jpg"
             objectFit='cover'
             width={1200}
             height={650}

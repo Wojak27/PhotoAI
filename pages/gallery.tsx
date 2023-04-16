@@ -8,6 +8,7 @@ import styles from '@styles/Gallery.module.scss'
 import { PublicGalleryPageSection } from 'components/gallery_section'
 import { getGalleryPageData } from '@functions/gallery'
 import { FormattedMessage } from 'react-intl'
+import { Section } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => {
   return (
@@ -26,7 +27,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
                 defaultMessage="Welcome to Our World of"
               />
             </h1>
-            <h1 className="font-medium mb-4 md:text-gray-800  max-w-xxl leading-tight text-4xl md:text-6xl text-left" style={{ fontFamily: "Fredericka" }}>
+            <h1 className="font-medium mb-4 md:text-gray-800  max-w-xxl leading-tight text-4xl md:text-6xl text-left">
               <FormattedMessage
                 id="gallery.intro.heading1"
                 description="Heading for the gallery introduction"
@@ -42,7 +43,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
             </h2>
           </div>
 
-          <span className='w-full flex justify-center' style={{transform: "translateY(-100%)"}}>
+          <span className='w-full flex justify-center' style={{ transform: "translateY(-100%)" }}>
             <TfiAngleDown className="text-4xl text-gray-400 animate-bounce" />
           </span>
           {/* <h4 className="text-xl font-medium mb-4 text-white max-w-xl">
@@ -100,6 +101,20 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
           </b>
         </p>
       </section>
+      <Section className_Container='flex flex-col items-center justify-center' style_Container={{ fontFamily: "NunitoSans" }}>
+        <h3>
+          <FormattedMessage
+            defaultMessage='Create your art in 4 easy steps'
+            description='Gallery page header' />
+        </h3>
+        <ol className='list-decimal'>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Explore the gallery and choose a poster inspiration." /></li>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Upload your own image to customize the poster." /></li>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Adjust the image using the built-in editor (crop, resize, apply filters, etc.)." /></li>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Select your preferred poster size and complete the process." /></li>
+        </ol>
+
+      </Section>
 
       {Object.entries(galleryData)
         .sort((a: any, b: any) => a[1].order - b[1].order)

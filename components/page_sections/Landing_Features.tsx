@@ -2,18 +2,21 @@ import React, { FC } from 'react';
 import { SiGumtree, SiKlarna } from 'react-icons/si';
 import { FiTruck } from 'react-icons/fi';
 import { TiLeaf } from 'react-icons/ti';
+import { ImTruck } from 'react-icons/im';
+import { FaLeaf } from 'react-icons/fa';
+import { FormattedMessage } from 'react-intl';
 
 interface FeatureProps {
-  title: string;
-  description: string;
+  title: string | JSX.Element;
+  description: string | JSX.Element;
 }
 
 const Feature: FC<FeatureProps> = ({ children, title, description }) => {
   return (
-    <div className='p-4 flex flex-col items-center justify-center gap-0 text-center'>
-      <div className='p-1 flex items-center justify-start gap-0 w-full'>
+    <div className='p-2 md:p-4 flex flex-col items-center justify-start gap-0 text-center'>
+      <div className='p-1 flex items-center justify-start gap-0 w-full md:text-lg text-sm md:flex-row flex-col'>
         {children}
-        <b className='px-10 block w-full align-middle'>{title}</b>
+        <b className='block w-full align-middle'>{title}</b>
       </div>
       <span>{description}</span>
     </div>
@@ -22,22 +25,26 @@ const Feature: FC<FeatureProps> = ({ children, title, description }) => {
 
 const LandingFeatures = () => {
   return (
-    <div className="flex flex-row justify-between items-center h-full md:h-80">
+    <div className="flex flex-row justify-between items-center h-full md:h-80 md:pt-auto pt-4">
       <div className="grid grid-cols-2 md:grid-cols-4 mb:h-56 mb-10 gap-2 w-full text-center">
-        <Feature title="FSC certified" description="We use FSC certified premium paper (200 g/m²)">
+        <Feature title={<FormattedMessage id="YqQvfW" defaultMessage="Klarna checkout" />} description={<FormattedMessage id="dZ6Uth" defaultMessage="We use Klarna Checkout for secure and smooth payments" />} >
+          <SiKlarna size={30} className='align-middle' />
+        </Feature>
+        <Feature title={<FormattedMessage id="blGyB8" defaultMessage="Free shipping" />} description={<FormattedMessage id="KtTnkM" defaultMessage="Always free shipping in sturdy packaging" />} >
+          <ImTruck size={30} className='align-middle' />
+        </Feature>
+        <Feature title={<FormattedMessage id="kuN7Y1" defaultMessage="FSC certified" />} description={<FormattedMessage id="hIuNnp" defaultMessage="We use FSC certified premium paper (200 g/m²)" />} >
           <SiGumtree size={30} className='align-middle' />
         </Feature>
-        <Feature title="Free shipping" description="Always free shipping in sturdy packaging">
-          <FiTruck size={30} className='align-middle' />
-        </Feature>
-        <Feature title="Locally printed" description="Printed close to you to reduce carbon footprint">
-          <TiLeaf size={30} className='align-middle' />
-        </Feature>
-        <Feature title="Klarna Checkout" description="We use Klarna Checkout for secure and smooth payments">
-          <SiKlarna size={30} className='align-middle' />
+        <Feature title={<FormattedMessage id="hvJUGg" defaultMessage="Locally printed" />} description={<FormattedMessage id="vz8Wpj" defaultMessage="Printed close to you to reduce carbon footprint" />} >
+          <FaLeaf size={30} className='align-middle' />
         </Feature>
       </div>
     </div>
+
+
+
+
   );
 };
 

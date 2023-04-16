@@ -10,7 +10,7 @@ export default function HowItWorks() {
                 className="grid place-items-center px-4 md:px-0"
                 style={{ width: '100%', textAlign: 'justify' }}
             >
-                <h4 className="mb-16">
+                <h4 className="mb-16 text-center">
                     <FormattedMessage defaultMessage="Create Your Custom Poster in 4 Easy Steps:" description="Landing page content" />
                 </h4>
                 <div className="max-w-md mx-auto grid grid-cols-1 gap-10 sm:grid-cols-2 md:max-w-2xl">
@@ -23,7 +23,7 @@ export default function HowItWorks() {
                         />
                     </div>
                     <div className="flex flex-col items-center text-center">
-                        <MdOutlineAddPhotoAlternate size={50} className="mb-2" />
+                        <MdOutlineAddPhotoAlternate size={50} className="mb-4" />
                         <FormattedMessage
                             defaultMessage="{step2} Upload your own image to customize the poster. It's easy to do, and you can use any photo, even one taken with your phone."
                             values={{ step2: <strong><FormattedMessage defaultMessage="Second: " description="Step 2" /></strong> }}

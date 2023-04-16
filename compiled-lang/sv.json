@@ -71,6 +71,12 @@
       "value": "Latitud (i staden)"
     }
   ],
+  "0nTZWV": [
+    {
+      "type": 0,
+      "value": "Skapa din konst i 4 enkla steg"
+    }
+  ],
   "0scgjJ": [
     {
       "type": 0,
@@ -135,6 +141,12 @@
     {
       "type": 0,
       "value": "Rätten till begränsning av behandling – Du har rätt att begära att vi begränsar behandlingen av dina personuppgifter, under vissa förutsättningar."
+    }
+  ],
+  "30nVsi": [
+    {
+      "type": 0,
+      "value": "Ladda upp din egen bild för att anpassa postern."
     }
   ],
   "34ngxA": [
@@ -215,6 +227,12 @@
       "value": "Ta bort"
     }
   ],
+  "63Hn/q": [
+    {
+      "type": 0,
+      "value": "Justera bilden med den inbyggda editorn (beskär, ändra storlek, applicera filter, etc.)."
+    }
+  ],
   "6PdOcy": [
     {
       "type": 0,
@@ -273,6 +291,12 @@
     {
       "type": 0,
       "value": "Inget giltigt objekt hittades"
+    }
+  ],
+  "8ohrNx": [
+    {
+      "type": 0,
+      "value": "Utforska galleriet och välj en inspirationsposter."
     }
   ],
   "8rRaFT": [
@@ -377,6 +401,12 @@
       "value": "Sveavägen 46 111 34 Stockholm https://www.klarna.com/international/privacy-policy/"
     }
   ],
+  "CRvGP5": [
+    {
+      "type": 0,
+      "value": "Registrera dig för vårt nyhetsbrev!"
+    }
+  ],
   "CTB/Yg": [
     {
       "type": 0,
@@ -431,6 +461,12 @@
       "value": "Ja, absolut! Vi skalar alltid upp dina bilder för att optimera dem även för stora utskrifter. För bästa resultat rekommenderar vi att du använder ett foto där huvudpersonen eller föremålet du vill ha på affischen är i fokus och inte suddigt eller extremt under/överexponerad."
     }
   ],
+  "FUbtPk": [
+    {
+      "type": 0,
+      "value": "Artsifai gör det snabbt och enkelt att skapa unika affischer från dina foton. Utforska vårt galleri med stilar och bli inspirerad!"
+    }
+  ],
   "Ft+kWl": [
     {
       "type": 0,
@@ -471,6 +507,12 @@
     {
       "type": 0,
       "value": "Använd bilders originalfärg med stilen"
+    }
+  ],
+  "HofiRb": [
+    {
+      "type": 0,
+      "value": "Skapa din anpassade poster i 4 enkla steg:"
     }
   ],
   "Hs/rgo": [
@@ -569,6 +611,12 @@
       "value": "Fortsätt handla"
     }
   ],
+  "KtTnkM": [
+    {
+      "type": 0,
+      "value": "Alltid fri frakt i robust förpackning"
+    }
+  ],
   "Kz7Hhb": [
     {
       "type": 0,
@@ -617,6 +665,12 @@
       "value": "Språk"
     }
   ],
+  "MUuwh1": [
+    {
+      "type": 0,
+      "value": "Andra:"
+    }
+  ],
   "MbRGtI": [
     {
       "type": 0,
@@ -639,6 +693,12 @@
     {
       "type": 0,
       "value": "Kontakta oss"
+    }
+  ],
+  "NMQ4E2": [
+    {
+      "type": 0,
+      "value": "Vår historia"
     }
   ],
   "OGLBPx": [
@@ -713,6 +773,12 @@
       "value": "Spara ändringar"
     }
   ],
+  "QyZlPc": [
+    {
+      "type": 0,
+      "value": "Några av våra kategorier"
+    }
+  ],
   "R93pJ2": [
     {
       "type": 0,
@@ -735,6 +801,16 @@
     {
       "type": 0,
       "value": "Vilken typ av cookies använder vi och varför?"
+    }
+  ],
+  "S9kJbe": [
+    {
+      "type": 1,
+      "value": "step1"
+    },
+    {
+      "type": 0,
+      "value": " Utforska vårt galleri och välj en inspirationsposter du gillar. Våra designer täcker ett brett spektrum av stilar och teman."
     }
   ],
   "TE4fIS": [
@@ -783,6 +859,16 @@
     {
       "type": 0,
       "value": "Det kommer att bli"
+    }
+  ],
+  "VkV4NO": [
+    {
+      "type": 1,
+      "value": "step3"
+    },
+    {
+      "type": 0,
+      "value": " Justera bilden efter dina preferenser med hjälp av vår inbyggda editor. Du kan beskära, ändra storlek, applicera filter och mer för att göra den perfekt för dig."
     }
   ],
   "WC0DTr": [
@@ -837,6 +923,12 @@
     {
       "type": 0,
       "value": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran"
+    }
+  ],
+  "YqQvfW": [
+    {
+      "type": 0,
+      "value": "Klarna checkout"
     }
   ],
   "Yr8lGu": [
@@ -986,7 +1078,7 @@
   "all-payments-on-this-website-are-handled": [
     {
       "type": 0,
-      "value": "Alla betalningar på denna Hemsida hanteras av Klarna som tillhandahåller följande betalningssätt:"
+      "value": "Alla betalningar på denna webbplats hanteras av vår betallösning Klarna. Standardbetalningsalternativen som tillhandahålls är:"
     }
   ],
   "all-prices-on-this-website": [
@@ -1010,7 +1102,7 @@
   "artsifai-is-responsible": [
     {
       "type": 0,
-      "value": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till ett utlämningsställe."
+      "value": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till en upphämtningspunkt."
     }
   ],
   "artsifai-may-occasionally-run-promotions": [
@@ -1069,10 +1161,16 @@
       "value": "Hittade du inte det du letade efter?"
     }
   ],
+  "blGyB8": [
+    {
+      "type": 0,
+      "value": "Fri frakt"
+    }
+  ],
   "by-using-the-service": [
     {
       "type": 0,
-      "value": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår Hemsida måste du ha fyllt 18 år. Artsifai förbehåller sig rätten att neka eller ändra enskilda beställningar, till exempel om du har lämnat felaktiga personuppgifter och/eller har betalningsanmärkningar. En beställning anses vara lagd när du får orderbekräftelsen via e-post. Orderbekräftelsen  innehåller information om din beställning. Spara den för framtida referens och eventuell kommunikation med oss angående din beställning."
+      "value": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår webbplats måste du vara 18 år eller äldre. Artsifai förbehåller sig rätten att avvisa eller ändra enskilda beställningar, till exempel om du har lämnat felaktig personinformation och/eller har en skuld som inte har betalats. En beställning anses vara placerad när du mottar bekräftelsemail. Detta e-postmeddelande innehåller information om din beställning. Vänligen spara det för framtida referens och eventuell kommunikation med oss angående din beställning."
     }
   ],
   "bywvWW": [
@@ -1099,10 +1197,16 @@
       "value": "Ändringar av detta avtal"
     }
   ],
+  "ci+b3j": [
+    {
+      "type": 0,
+      "value": "Registrera dig med e-post"
+    }
+  ],
   "contracts-and-orders": [
     {
       "type": 0,
-      "value": "Köp"
+      "value": "Avtal och beställningar"
     }
   ],
   "credit-or-debit-card-payments": [
@@ -1121,6 +1225,12 @@
     {
       "type": 0,
       "value": "Termen \"cookie\" syftar på en liten datafil som enbart består av en uppsättning textinformation som webbplatsen överför till webbläsaren på din dators hårddisk, antingen tillfälligt under ditt besök, eller ibland under längre perioder beroende på typ av cookie. Det finns strikt nödvändiga cookies som behövs för att webbplatsen ska fungera som avsett och icke-nödvändiga cookies som spårar användaraktivitet på webbplatsen och hjälper till att förstå användarbeteende."
+    }
+  ],
+  "dZ6Uth": [
+    {
+      "type": 0,
+      "value": "Vi använder Klarna Checkout för säkra och smidiga betalningar"
     }
   ],
   "damaged-or-faulty-products": [
@@ -1144,7 +1254,7 @@
   "delivery-shall-take-place": [
     {
       "type": 0,
-      "value": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll frånsäger sig Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina leveransförpliktelser gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans blir försenad och hitta en tillfredsställande lösning."
+      "value": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll friskriver Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina åtaganden gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans försenas och hitta en tillfredsställande lösning."
     }
   ],
   "dfDu9+": [
@@ -1228,7 +1338,7 @@
   "fceRxX": [
     {
       "type": 0,
-      "value": "Användarvillkor"
+      "value": "Villkor"
     }
   ],
   "force-majeure": [
@@ -1348,7 +1458,7 @@
   "general": [
     {
       "type": 0,
-      "value": "Dessa villkor (\"Avtalet\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som finns på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
+      "value": "Dessa villkor (\"Villkoren\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som är hostad på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
     }
   ],
   "gohITM": [
@@ -1367,6 +1477,12 @@
     {
       "type": 0,
       "value": "Avbryt"
+    }
+  ],
+  "hIuNnp": [
+    {
+      "type": 0,
+      "value": "Vi använder FSC-certifierat premium papper (200 g/m²)"
     }
   ],
   "hXFyR+": [
@@ -1395,6 +1511,16 @@
       "value": "Kan jag använda bilder som tagits med min telefon?"
     }
   ],
+  "hpwAbn": [
+    {
+      "type": 1,
+      "value": "step2"
+    },
+    {
+      "type": 0,
+      "value": " Ladda upp din egen bild för att anpassa postern. Det är enkelt att göra, och du kan använda vilken bild som helst, även en tagen med din telefon."
+    }
+  ],
   "hs6ckE": [
     {
       "type": 0,
@@ -1405,6 +1531,12 @@
     {
       "type": 0,
       "value": "Valuta"
+    }
+  ],
+  "hvJUGg": [
+    {
+      "type": 0,
+      "value": "Lokalt tryckt"
     }
   ],
   "hyKd4k": [
@@ -1440,7 +1572,7 @@
   "if-a-delivery-is-delayed": [
     {
       "type": 0,
-      "value": "Om en leverans är försenad i mer än 30 arbetsdagar utan fel av dig som kund och inget annat avtalats, har du alltid rätt att häva din beställning utan kostnad."
+      "value": "Om en leverans försenas mer än 30 arbetsdagar utan att det är kundens fel och inget annat har avtalats har du rätt att kostnadsfritt avbeställa din order."
     }
   ],
   "if-a-dispute-cannot-be-resolved": [
@@ -1452,7 +1584,7 @@
   "if-your-order-is-sent-to-a-pickup-point": [
     {
       "type": 0,
-      "value": "Om din beställning skickas till ett utlämningsställe måste du hämta den inom angiven tidsram. I fall du inte gör detta kommer din beställning att returneras till oss. I detta fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och åtföljande administration."
+      "value": "Om din order skickas till ett upphämtningsställe måste du hämta den inom den angivna tidsramen. Om du inte gör detta kan det leda till att din order returneras till oss. I så fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och den resulterande administrationen."
     }
   ],
   "in-case-a-refund-has-been-approved": [
@@ -1464,7 +1596,7 @@
   "in-case-of-events-beyond-artsifais-control": [
     {
       "type": 0,
-      "value": "Vid händelser utanför Artsifais kontroll, t.ex. naturkatastrofer, stridsåtgärder på arbetsmarknaden eller myndighetsbeslut, vilka ej skäligen kunnat förutses, som påverkar ingångna avtal samt utfästelser från Artsifais sida, som gör att vi ej kan hålla nämnda avtal/utfästelse, ska Artsifai befrias från förpliktelserna att fullgöra nämnda avtal."
+      "value": "Vid händelser utanför Artsifais kontroll, till exempel naturkatastrofer, krigshandlingar, arbetskonflikter eller myndighetsbeslut, som inte rimligen kunde ha förutses och gör det omöjligt att fullgöra de avtal som ingåtts och utfästelser som gjorts av Artsifai, ska Artsifai vara befriad från sina skyldigheter att uppfylla de åtaganden som fastställts i sådana avtal och utfästelser."
     }
   ],
   "in-case-your-product-is-damaged": [
@@ -1509,6 +1641,12 @@
       "value": "Din e-post"
     }
   ],
+  "jiO9ot": [
+    {
+      "type": 0,
+      "value": "Välj din föredragna posterstorlek och slutför processen."
+    }
+  ],
   "juVJvc": [
     {
       "type": 0,
@@ -1533,10 +1671,22 @@
       "value": "Dela projekt"
     }
   ],
+  "klsJ6Z": [
+    {
+      "type": 0,
+      "value": "Populära stilar"
+    }
+  ],
   "koMTlE": [
     {
       "type": 0,
       "value": "Bakgrund"
+    }
+  ],
+  "kuN7Y1": [
+    {
+      "type": 0,
+      "value": "FSC-certifierad"
     }
   ],
   "l27R55": [
@@ -1567,6 +1717,16 @@
     {
       "type": 0,
       "value": "Applicera konturen runt objektet i bilden"
+    }
+  ],
+  "lfk6I8": [
+    {
+      "type": 1,
+      "value": "step4"
+    },
+    {
+      "type": 0,
+      "value": " Välj din föredragna posterstorlek, och du är klar! Din anpassade poster kommer att tryckas och skickas till dig på nolltid."
     }
   ],
   "ls04YY": [
@@ -1635,16 +1795,28 @@
       "value": "Gör alla hjärtans dag extra speciell med Artsifai! ❤️ #Artsifai"
     }
   ],
+  "oWKK7L": [
+    {
+      "type": 0,
+      "value": "Tredje:"
+    }
+  ],
   "once-your-order-has-been-shipped": [
     {
       "type": 0,
-      "value": "När din beställning har skickats från vårt tryckeri kommer ett e-postmeddelande med ett spårningsnummer att skickas till dig."
+      "value": "När din order har skickats från vår tryckpartner skickas en e-post med ett spårningsnummer till dig."
     }
   ],
   "ooP1/J": [
     {
       "type": 0,
       "value": "Om"
+    }
+  ],
+  "p/XddQ": [
+    {
+      "type": 0,
+      "value": "Första:"
     }
   ],
   "pACZ0p": [
@@ -1761,6 +1933,12 @@
       "value": "Lägg till i kundvagn"
     }
   ],
+  "rSh/mw": [
+    {
+      "type": 0,
+      "value": "Skapa din konst nu!"
+    }
+  ],
   "rUrCNc": [
     {
       "type": 0,
@@ -1797,6 +1975,12 @@
       "value": "Ange en giltig e-postadress"
     }
   ],
+  "s8N3sV": [
+    {
+      "type": 0,
+      "value": "Är du redo att se hur Artsifai kan förvandla dina foton?"
+    }
+  ],
   "sE8g0J": [
     {
       "type": 0,
@@ -1830,7 +2014,7 @@
   "since-all-posters-are-custom-made": [
     {
       "type": 0,
-      "value": "Eftersom alla våra posters är specialtillverkade gäller inte ångerrätten då vi inte kan sälja vidare produkten."
+      "value": "Eftersom alla posters är specialtillverkade, gäller inte ångerrätten."
     }
   ],
   "tC+a7T": [
@@ -1866,7 +2050,7 @@
   "terms-and-conditions": [
     {
       "type": 0,
-      "value": "Användarvillkor"
+      "value": "Villkor"
     }
   ],
   "tp080F": [
@@ -1879,6 +2063,12 @@
     {
       "type": 0,
       "value": "Skapa din egen unika poster!"
+    }
+  ],
+  "uIdINi": [
+    {
+      "type": 0,
+      "value": "Bläddra i vårt galleri"
     }
   ],
   "uJVrOS": [
@@ -1915,6 +2105,12 @@
     {
       "type": 0,
       "value": "Integritetspolicy"
+    }
+  ],
+  "vz8Wpj": [
+    {
+      "type": 0,
+      "value": "Tryckt nära dig för att minska koldioxidavtrycket"
     }
   ],
   "vzSKJW": [
@@ -1986,7 +2182,7 @@
   "you-are-solely-responsible": [
     {
       "type": 0,
-      "value": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. I fall att du laddar upp en bild som föranleder att skadeståndsansvar ställs på Artsifai, så skall du ensamt ta dig an allt process- och skadeståndsansvar. Tjänsten som tillhandahålls på denna Hemsida och dess resulterande produkter drivs på basis av \"det du ser är det du får\". Det är ditt ansvar att noggrant granska dina skapade posters innan du lägger en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
+      "value": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. Om du laddar upp en bild som leder till något ansvar gentemot Artsifai, så är du ensam ansvarig för all rättslig prövning och ersättning. Tjänsten som tillhandahålls på denna webbplats och dess resulterande produkter fungerar på basis av \"what you see is what you get\". Det är ditt ansvar att noggrant granska dina skapade posters innan du gör en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
     }
   ],
   "you-can-find-more-information": [
@@ -2047,6 +2243,12 @@
     {
       "type": 0,
       "value": "Vi är här för att hjälpa dig med alla frågor du kan tänkas ha. Vänligen läs igenom våra vanliga frågor nedan för att se om din fråga redan besvarats. Om inte, vänligen kontakta oss genom formuläret nedan så återkommer vi till dig så snart som möjligt."
+    }
+  ],
+  "zwlkIB": [
+    {
+      "type": 0,
+      "value": "Fjärde:"
     }
   ]
 }

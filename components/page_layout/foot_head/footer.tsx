@@ -3,6 +3,7 @@ import style from '@styles/NavFoot.module.scss'
 import Link from 'next/link'
 import { FormattedMessage } from 'react-intl'
 import { Section } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
+import { MdOutlineMail } from 'react-icons/md'
 
 export default function Footer() {
     const [signupOpen, setSignupOpen] = useState(false)
@@ -22,7 +23,6 @@ export default function Footer() {
             padding: '0 20px',
             maxWidth: '1000px',
             height: '1px',
-            borderTop: '1px solid #ccc',
           }}
         ></span>
         <div
@@ -45,15 +45,16 @@ export default function Footer() {
                 <iframe src="https://cdn.forms-content.sg-form.com/b716b806-dbe6-11ed-bd8a-e23ee2f82149" className='h-[70vh] w-full' />
                 :
                 <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
-                  <div className='grid items-center text-white flex-1 text-center md:text-right'>
-                    <h3>
+                  <div className='flex items-center justify-center md:justify-end text-white flex-1 w-full md:mb-0 mb-4'>
+                    <h3 className='p-0 m-0'>
                       <FormattedMessage
                         defaultMessage="Sign up for our mailing list!"
                       />
                     </h3>
                   </div>
-                  <div className='grid place-items-center flex-1'>
-                    <span onClick={() => setSignupOpen(true)} className='bg-[#141414] border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
+                  <div className='flex items-center flex-1 justify-center'>
+                    <span onClick={() => setSignupOpen(true)} className='bg-[#141414] border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                      <MdOutlineMail className='inline-block mr-4' size={30} />
                       <FormattedMessage
                         defaultMessage="Sign up with email"
                         description="Landing page presentation text"

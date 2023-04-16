@@ -1,6 +1,11 @@
 import json
 import argparse
 
+"""
+Basically, run this to create diff file (tmp.json): python translationManager.py -d -tf new/sv.json -mf ../../lang/sv.json
+Run this to merge: python translationManager.py -m -tf new/sv.json -mf tmp.json
+"""
+
 parser = argparse.ArgumentParser(
                     prog = 'ProgramName',
                     description = 'What the program does',
