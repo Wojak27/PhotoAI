@@ -49,6 +49,7 @@ export type LandingPageProps = {
 }
 
 export const LandingPage: NextPage<LandingPageProps> = (props) => {
+
   return (
     <div className={styles.container}>
       <Head>
@@ -75,25 +76,75 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           <Section className_Background='bg-white pt-8' >
             <HorizontalScrollGalleryIndexPage {...props} />
           </Section>
-          <Section className_Background='bg-white'>
-            <MissionTexts />
-          </Section>
           <Section className_Background='bg-white my-16'>
             <HowItWorks />
           </Section>
+          <Section className_Background='bg-white'>
+            <MissionTexts />
+          </Section>
+          <Section>
+            <div
+              style={{
+                display: 'grid',
+                placeItems: 'center',
+                paddingBottom: '5vh',
+                paddingTop: '10vh',
+              }}
+            >
+              <span className='max-w-[765px] text-center px-4'>
+
+                <span>
+                  <FormattedMessage
+                    defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
+                    description="Inspiration text"
+                  />
+                </span>
+                <br />
+                <i>,,<FormattedMessage
+                  defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
+                  description="Inspiration text"
+                />?´´</i>
+                <br />
+                <br />
+                <b>
+                  <FormattedMessage
+                    defaultMessage="We know that we have"
+                    description="Inspiration text"
+                  />
+
+                </b>
+                <br />
+                <br />
+                <span>
+                  <FormattedMessage
+                    defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
+                    description="Inspiration text"
+                  />
+                  <br /> <u>
+                    <FormattedMessage
+                      defaultMessage="truly personalized art!"
+                      description="Inspiration text"
+                    />
+                  </u>!
+                </span>
+              </span>
+
+            </div>
+          </Section>
+
 
           <Section className_Background='artsifai-primary-bg h-96'>
             <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
-              <div className='grid items-center text-white flex-1'>
+              <div className='grid items-center text-white flex-1 text-center md:text-right'>
                 <h3>
                   <FormattedMessage
                     defaultMessage="Are you ready to see how Artsifai can transform your photos?"
                   />
                 </h3>
               </div>
-              <div className='grid items-center flex-1'>
+              <div className='grid place-items-center flex-1'>
                 <Link href={ROUTER_PATH.GALLERY}>
-                  <a className='artsifai-primary-bg border-2 hover:bg-indigo-800 transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
+                  <a className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
                     <FormattedMessage
                       defaultMessage="Browse our gallery"
                       description="Landing page presentation text"
@@ -103,6 +154,8 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
               </div>
             </div>
           </Section>
+          <hr className='m-0'></hr>
+         
         </div>
       </main>
     </div>
@@ -114,11 +167,12 @@ const Header: React.FC<{}> = () => {
 
   const textContainerHeight = 50
   return (
-    <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden'>
+    <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
+      <div className='relative md:static h-[65vh] md:h-auto'>
+        <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} />
+      </div>
 
-      <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} height={isHorizontal ? "100%": "70%"} />
-
-      <div className='absolute top-0 left-0 right-0 bottom-0 flex'
+      <div className='md:absolute relative h-full md:h-auto top-0 left-0 right-0 bottom-0 flex-[0_0_0%] flex'
         style={{
           padding: isHorizontal ? "10%" : "0",
           alignItems: isHorizontal ? "center" : "flex-end"
@@ -132,7 +186,7 @@ const Header: React.FC<{}> = () => {
           justifyContent: "center",
           alignItems: isHorizontal ? "flex-start" : "center",
           borderRadius: isHorizontal ? `${textContainerHeight / 2}vh` : "0",
-          height: isHorizontal ? `${textContainerHeight}vh` : "min-content",
+          height: isHorizontal ? `${textContainerHeight}vh` : "100%",
           width: isHorizontal ? `${textContainerHeight}vh` : "100%",
         }}
           className='md:rounded-2xl bg-[#eee2e2] md:bg-transparent pb-4 md:pb-[10vh]'
@@ -231,65 +285,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
           ))}
         </ScrollMenu>
       </div>
-      <div
-        style={{
-          width: '100vw',
-          display: 'grid',
-          placeItems: 'center',
-          paddingBottom: '5vh',
-          paddingTop: '10vh',
-        }}
-      >
-        <span className='max-w-[765px] text-center px-4'>
 
-          <span>
-            <FormattedMessage
-              defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
-              description="Inspiration text"
-            />
-          </span>
-          <br />
-          <i>,,<FormattedMessage
-            defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
-            description="Inspiration text"
-          />?´´</i>
-          <br />
-          <br />
-          <b>
-            <FormattedMessage
-              defaultMessage="We know that we have"
-              description="Inspiration text"
-            />
-
-          </b>
-          <br />
-          <br />
-          <span>
-            <FormattedMessage
-              defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
-              description="Inspiration text"
-            />
-            <br /> <u>
-              <FormattedMessage
-                defaultMessage="truly personalized art!"
-                description="Inspiration text"
-              />
-            </u>!
-          </span>
-        </span>
-
-        {/* <Button
-          type="primary"
-          onClick={() => router.push(ROUTER_PATH.GALLERY)}
-          paddingHorizontal={35}
-          round={true}
-          borderRadius={isDesktop ? 7 : undefined}
-          size={25}
-          id={'go-to-gallery-btn'}
-        >
-          Go to Gallery
-        </Button> */}
-      </div>
     </div>
   )
 }

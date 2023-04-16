@@ -1,14 +1,16 @@
-import React from 'react'
+import React, { useState } from 'react'
 import style from '@styles/NavFoot.module.scss'
 import Link from 'next/link'
 import { FormattedMessage } from 'react-intl'
+import { Section } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 
 export default function Footer() {
+    const [signupOpen, setSignupOpen] = useState(false)
   return (
     <div className={style.footerContainer}>
       <div
         style={{
-          backgroundColor: 'white',
+          backgroundColor: '#141414',
           width: '100%',
           display: 'grid',
           placeItems: 'center',
@@ -37,6 +39,30 @@ export default function Footer() {
           ></klarna-placement>
         </div>
       </div>
+       <Section className_Background='bg-[#141414]' className_Container="py-20" >
+            {
+              signupOpen ?
+                <iframe src="https://cdn.forms-content.sg-form.com/b716b806-dbe6-11ed-bd8a-e23ee2f82149" className='h-[70vh] w-full' />
+                :
+                <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
+                  <div className='grid items-center text-white flex-1 text-center md:text-right'>
+                    <h3>
+                      <FormattedMessage
+                        defaultMessage="Sign up for our mailing list!"
+                      />
+                    </h3>
+                  </div>
+                  <div className='grid place-items-center flex-1'>
+                    <span onClick={() => setSignupOpen(true)} className='bg-[#141414] border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-2xl rounded-sm'>
+                      <FormattedMessage
+                        defaultMessage="Sign up with email"
+                        description="Landing page presentation text"
+                      />
+                    </span>
+                  </div>
+                </div>
+            }
+          </Section>
       <div className={style.headerFooter}>
         <div className={style.footerLeft}>
           <img

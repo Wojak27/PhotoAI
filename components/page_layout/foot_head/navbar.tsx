@@ -33,6 +33,7 @@ import { ItemHolder } from 'pages/checkout'
 import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
 import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
+import { SiKlarna } from 'react-icons/si'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -80,14 +81,14 @@ export default function Navbar() {
     onClose()
   }
 
-  const words = [<><FormattedMessage
-    defaultMessage="Truly personalized art"
-    description="scroll text "
-  /> <ArtMagicIcon /></>, <>
+  const words = [<>
     <FormattedMessage
       defaultMessage="Delivery in 3-5 days"
       description="scroll text "
-    /> <FiTruck /></>, <><FormattedMessage
+    /> <FiTruck /></>, <><SiKlarna /><FormattedMessage
+      defaultMessage="Klarna checkout"
+      description="scroll text "
+    /> </>, <><FormattedMessage
       defaultMessage="Always free delivery 🥳🎉"
       description="scroll text "
     /></>];
@@ -165,17 +166,17 @@ export default function Navbar() {
       </aside>
       {!router.asPath.includes("edit") && false &&
         <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
-        <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
-          <span className='text-xl font-medium' style={{fontFamily:"NunitoSans"}}>
-            <BsFillSuitHeartFill className='inline-block' size={28} />
-            &nbsp;
-            <FormattedMessage
-              defaultMessage={"Happy valentine's day!"}
-              description={"scroll text "}
-            />
+          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
+            <span className='text-xl font-medium' style={{ fontFamily: "NunitoSans" }}>
+              <BsFillSuitHeartFill className='inline-block' size={28} />
+              &nbsp;
+              <FormattedMessage
+                defaultMessage={"Happy valentine's day!"}
+                description={"scroll text "}
+              />
+            </span>
           </span>
-        </span>
-      </aside>}
+        </aside>}
       <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4 shadow-md`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
