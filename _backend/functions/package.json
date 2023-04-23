@@ -10,8 +10,24 @@
     "dev": "tsc -w & firebase emulators:start --only functions --inspect-functions",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "mocha --reporter spec --timeout 20000 --require ts-node/register"
+    "test": "jest"
   },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "globals": {
+      "ts-jest": {
+        "tsconfig": "tsconfig.json"
+      }
+    },
+    "extensionsToTreatAsEsm": [
+      ".ts"
+    ],
+    "moduleNameMapper": {
+      "^.+\\.(css|less|scss)$": "identity-obj-proxy"
+    }
+  },
+  "type": "module",
   "engines": {
     "node": "16"
   },
@@ -41,11 +57,16 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.21.4",
+    "@babel/preset-env": "^7.21.4",
+    "@babel/register": "^7.21.0",
     "@types/form-data": "^2.5.0",
+    "@types/jest": "^29.5.1",
     "@types/mkdirp": "^1.0.2",
     "@types/mocha": "^10.0.1",
     "@types/node": "^18.11.14",
     "@types/sharp": "^0.31.0",
+    "@types/supertest": "^2.0.12",
     "@typescript-eslint/eslint-plugin": "^5.40.0",
     "@typescript-eslint/parser": "^5.40.0",
     "chai": "^4.3.6",
@@ -55,12 +76,15 @@
     "eslint-plugin-import": "^2.26.0",
     "firebase-functions-test": "^2.4.0",
     "fs": "^0.0.1-security",
+    "jest": "^29.5.0",
     "mocha": "^10.2.0",
     "ndb": "^0.2.4",
     "node": "^18.10.0",
     "sinon": "^14.0.1",
+    "supertest": "^6.3.3",
+    "ts-jest": "^29.1.0",
     "ts-node": "^10.9.1",
-    "typescript": "^4.8.4",
+    "typescript": "^4.9.5",
     "typescript-json-schema": "^0.55.0"
   },
   "private": true

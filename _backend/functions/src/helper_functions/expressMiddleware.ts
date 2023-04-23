@@ -24,6 +24,7 @@ export const validateFirebaseIdToken = async (req: Request, res: Response, next:
       'or by passing a "__session" cookie.'
     );
     res.sendStatus(403);
+    return
   }
 
   let idToken;
@@ -40,10 +41,11 @@ export const validateFirebaseIdToken = async (req: Request, res: Response, next:
   } else {
     // No cookie
     res.sendStatus(403);
+    return;
   }
   console.log("idToken", idToken)
   // for testing
-  if ((isAdmin && idToken.includes(testBearerAdmin)) || (idToken.includes(testBearer))) {
+  if ((isAdmin && idToken.includes(testBearerAdmin)) || !isAdmin && (idToken.includes(testBearer))) {
     console.log("Next!")
     next();
     return
@@ -76,5 +78,6 @@ export const validateFirebaseIdToken = async (req: Request, res: Response, next:
   } catch (error) {
     console.error('Error while verifying Firebase ID token:', error);
     res.sendStatus(403);
+    return;
   }
 };
