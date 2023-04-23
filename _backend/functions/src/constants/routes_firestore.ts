@@ -1,6 +1,9 @@
 // TODO: Change it for the environmental variable
 export const USER_FILES_BUCKET_NAME: string = process.env.USER_FILES_BUCKET_NAME as string;
 export const FIRESTORE_COLLECTION = {
+  DISCOUNTS: {
+    _: "/discounts",
+  },
   DEFAULT_EDITOR_DOCUMENT: 'bg',
   BASE_PRICES: {
     _: "/basePrices",

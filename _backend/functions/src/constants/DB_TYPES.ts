@@ -1,3 +1,4 @@
+import { Timestamp } from 'firebase-admin/firestore';
 import { BackgroundRemovalStyleType, CanvasSizeText, CanvasSizeType, CartProductType, CurrencyType, FulfillmentStatusType, KLARNA_ORDER_OBJECT_TYPE, DefaultLogEntry, PriceType, ProjectsFulfillmentStatusType, GELATO_ORDER_REQUEST_TYPE } from './types';
 
 type FontSizesBigType = 8 | 9 | 10 | 11 | 12 | 13 | 14
@@ -208,6 +209,17 @@ export type DB_TEXT_TYPE = {
   font_type: string
   type: 'texts'
 }
+
+export type DB_Discount = {
+  code: string;
+  type: "percent" | "currency";
+  value: number;
+  startDate: Date | Timestamp;
+  endDate: Date | Timestamp;
+  maxUses: number;
+  uses: number;
+} & ({"type": "percent"} | {"type": "currency", currency: string});
+
 
 export type DB_ProjectStateType = {
   inspirationID: string | null

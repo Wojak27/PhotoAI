@@ -14,6 +14,7 @@ import {
   CartItemsObjectType,
   ErrorType,
   KlarnaOrderItemType,
+  KlarnaDiscountType,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
@@ -327,7 +328,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
   currency: CurrencyType,
   style_list_object: { [key: string]: DB_StyleObjectType },
   base_price_object: BasePriceObjectType,
-): Promise<[number | null, KlarnaOrderItemType[] | null]> => {
+): Promise<[number | null, (KlarnaOrderItemType | KlarnaDiscountType)[] | null]> => {
   const promise = new Promise<[number | null, KlarnaOrderItemType[] | null]>(
     async (resolve: any, reject: any) => {
       let cartState: DB_CartItemType[];

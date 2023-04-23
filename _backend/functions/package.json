@@ -27,7 +27,6 @@
       "^.+\\.(css|less|scss)$": "identity-obj-proxy"
     }
   },
-  "type": "module",
   "engines": {
     "node": "16"
   },

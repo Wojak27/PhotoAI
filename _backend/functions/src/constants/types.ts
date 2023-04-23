@@ -244,6 +244,17 @@ interface Shippinginfo {
   tracking_uri: string
 }
 
+export type KlarnaDiscountType = {
+  name: string;
+  quantity: number;
+  reference: string;
+  tax_rate: number;
+  total_amount: number;
+  total_tax_amount: number;
+  type: "physical" | "discount";
+  unit_price: number;
+}
+
 export type KlarnaOrderItemType = {
   type: string
   name: string
