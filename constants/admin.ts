@@ -10,4 +10,5 @@ export const ADMIN_PATHS = {
   LANDING_PAGE_INSPIRATIONS: `${ADMIN_BASE_PATH}/landing_page_inspirations`,
   EMAIL: `${ADMIN_BASE_PATH}/mail`,
   BACKGROUND: `${ADMIN_BASE_PATH}/background`,
+  DISCOUNTS: `${ADMIN_BASE_PATH}/discounts`,
 }

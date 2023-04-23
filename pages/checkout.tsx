@@ -25,7 +25,6 @@ import axios_ from '@functions/axios'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import {
   CartItemContainerType,
-  CartReduxStateType,
   LocalizationReducerType,
   PriceType,
 } from '@backend_types'
@@ -46,6 +45,7 @@ const Cart: NextPage = () => {
   const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
   const cartCount = useAppSelector(state => state.cart.count)
   const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
+  const [discount, setDiscount] = useState("")
   const localizationRedux: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
@@ -62,6 +62,10 @@ const Cart: NextPage = () => {
 
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
+      discount ?
+      BACKEND_PATH.GET_KLARNA_IFRAME +
+      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}&discountCode=${discount}`
+      :
       BACKEND_PATH.GET_KLARNA_IFRAME +
       `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
     )
@@ -70,6 +74,12 @@ const Cart: NextPage = () => {
     if (!klarna_response || klarna_response.data === '') return
     // @ts-ignore
     const innerHTML = klarna_response.data.iframe
+    const discountStatus = klarna_response.data.discount
+    if(discountStatus ==="error"){
+      toaster.error(<FormattedMessage defaultMessage="Discount code is invalid" />)
+    }else if(discountStatus ==="success"){
+      toaster.success(<FormattedMessage defaultMessage="Discount applied successfully" />)
+    }
     checkoutContainer.innerHTML = innerHTML
       .replace(/\\"/g, '"')
       .replace(/\\n/g, '')
@@ -151,7 +161,7 @@ const Cart: NextPage = () => {
   return (
     <>{
       (cartCount && cartCount > 0 && Object.keys(cartItems).length > 0) ?
-        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0  && Object.keys(cartItems).length > 0}>
+        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
               <h4>
@@ -162,7 +172,7 @@ const Cart: NextPage = () => {
               </h4>
             </Div>
 
-            {!!cartItems && Object.keys(cartItems).length  && Object.keys(cartItems).length > 0 ?
+            {!!cartItems && Object.keys(cartItems).length && Object.keys(cartItems).length > 0 ?
               (Object.values(cartItems) as CartItemContainerType[]).sort().map((item: CartItemContainerType, index: number) => {
                 return (
                   <ItemHolder
@@ -173,7 +183,7 @@ const Cart: NextPage = () => {
                     item={item}
                   />
                 )
-              }):""}
+              }) : ""}
           </Div>
           <Modal
             open={showModal}
@@ -248,6 +258,17 @@ const Cart: NextPage = () => {
           </Div>
           <Div className={styles.cartTotalPriceContainer} style={{ flexDirection: "column" }}>
             <div id="my-checkout-container" style={{ width: '100%' }}></div>
+            <label>
+              <FormattedMessage id="discount.reference" defaultMessage="Reference:" />
+              <input
+                type="text"
+                value={discount}
+                onChange={(event) => setDiscount(event.target.value)}
+              />
+              <button onClick={()=>getKlarnaCheckout()}>
+                <FormattedMessage id="discount.apply" defaultMessage="Apply" />
+              </button>
+            </label>
             {
               isCheckoutOpen ?
                 <></>
@@ -256,8 +277,8 @@ const Cart: NextPage = () => {
                   <div className='flex flex-row py-2 px-4 
                   rounded-md text-white text-xl font-semibold
                   justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer' onClick={() => {
-                    getKlarnaCheckout()
-                  }} >
+                      getKlarnaCheckout()
+                    }} >
                     <FormattedMessage
                       defaultMessage="Place Order"
                       description="Button for order placement with Klarna"
