@@ -1,6 +1,5 @@
 # Block all crawlers for /
 User-agent: *
-Disallow: https://www.artsifai.com/superduperadmin1337
-Disallow: https://www.artsifai.com/*demo
+Disallow: /superduperadmin1337
 
 Sitemap: https://www.artsifai.com/sitemap.xml
