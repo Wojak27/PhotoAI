@@ -39,27 +39,6 @@
             ]
         },
         {
-            "name": "Next.js: debug client-side",
-            "type": "pwa-chrome",
-            "request": "launch",
-            "url": "http://localhost:3000"
-        },
-        {
-            "name": "Next.js: debug full stack",
-            "type": "node-terminal",
-            "request": "launch",
-            "command": "npm run dev-all",
-            "outFiles": [
-                "${workspaceFolder}/_backend/functions/lib/**/*.js"
-            ],
-            "console": "integratedTerminal",
-            "serverReadyAction": {
-                "pattern": "started server on .+, url: (https?://.+)",
-                "uriFormat": "%s",
-                "action": "debugWithChrome"
-            }
-        },
-        {
             "type": "node",
             "request": "attach",
             "name": "debug",
