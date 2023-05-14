@@ -63,11 +63,11 @@ const Cart: NextPage = () => {
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
       discount ?
-      BACKEND_PATH.GET_KLARNA_IFRAME +
-      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}&discountCode=${discount}`
-      :
-      BACKEND_PATH.GET_KLARNA_IFRAME +
-      `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
+        BACKEND_PATH.GET_KLARNA_IFRAME +
+        `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}&discountCode=${discount}`
+        :
+        BACKEND_PATH.GET_KLARNA_IFRAME +
+        `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
     )
     var checkoutContainer = document.getElementById('my-checkout-container')
     if (!checkoutContainer) return
@@ -75,9 +75,9 @@ const Cart: NextPage = () => {
     // @ts-ignore
     const innerHTML = klarna_response.data.iframe
     const discountStatus = klarna_response.data.discount
-    if(discountStatus ==="error"){
+    if (discountStatus === "error") {
       toaster.error(<FormattedMessage defaultMessage="Discount code is invalid" />)
-    }else if(discountStatus ==="success"){
+    } else if (discountStatus === "success") {
       toaster.success(<FormattedMessage defaultMessage="Discount applied successfully" />)
     }
     checkoutContainer.innerHTML = innerHTML
@@ -257,18 +257,20 @@ const Cart: NextPage = () => {
             </div>
           </Div>
           <Div className={styles.cartTotalPriceContainer} style={{ flexDirection: "column" }}>
-            <div id="my-checkout-container" style={{ width: '100%' }}></div>
-            <label>
-              <FormattedMessage id="discount.reference" defaultMessage="Reference:" />
-              <input
-                type="text"
-                value={discount}
-                onChange={(event) => setDiscount(event.target.value)}
-              />
-              <button onClick={()=>getKlarnaCheckout()}>
+            <div className='flex md:flex-row flex-col justify-start w-full relative items-end mb-4 gap-2 max-w-[640px] p-[15px]'>
+              <div className='w-full md:w-auto'>
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="discount-input">
+                  <FormattedMessage id="discount.reference" defaultMessage="Discount Code:" />
+                </label>
+                <input className="appearance-none border rounded-md w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline h-10" id="discount-input" type="text" placeholder="" />
+              </div>
+              <button onClick={() => getKlarnaCheckout()} className=' hover:bg-green-400 hover:text-white transition-all border-green-400 border-[1px] text-gray-400 font-bold px-4 py-0 rounded-md focus:outline-none focus:shadow-outline block h-10'>
                 <FormattedMessage id="discount.apply" defaultMessage="Apply" />
               </button>
-            </label>
+            </div>
+
+            <div id="my-checkout-container" style={{ width: '100%' }}></div>
+
             {
               isCheckoutOpen ?
                 <></>

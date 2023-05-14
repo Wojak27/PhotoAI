@@ -11,6 +11,8 @@ import { FIRESTORE_COLLECTION } from "@backend_constants";
 import { DB_Discount } from "@db_types";
 import { toaster } from "@functions/functions";
 import Protected from "@components/admin/protected";
+import { Timestamp } from "@google-cloud/firestore";
+import dayjs from "dayjs";
 
 const db = getDB();
 
@@ -57,7 +59,8 @@ function AdminPanel(): JSX.Element {
     const [form] = Form.useForm();
     const [discountCodes, setDiscountCodes] = useState<any>([]);
     const [editingKey, setEditingKey] = useState("");
-    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isModalVisible, setIsModalVisible] = useState<{visible:boolean, data?: DB_Discount}>({visible: false});
+    const [isEditMode, setIsEditMode] = useState(false);
 
     useEffect(() => {
         // Fetch discount codes from Firestore
@@ -98,15 +101,15 @@ function AdminPanel(): JSX.Element {
     };
 
     const showModal = () => {
-        setIsModalVisible(true);
+        setIsModalVisible({visible: true, data: undefined});
     };
 
     const handleCancel = () => {
-        setIsModalVisible(false);
+        setIsModalVisible({visible: false, data: undefined});
     };
 
     const handleAddNew = async (newCodeData: DB_Discount) => {
-        setIsModalVisible(false);
+        setIsModalVisible({visible: false, data: undefined});
 
         // Add a new discount code to Firestore
         console.log("Adding new discount code: ", newCodeData)
@@ -120,6 +123,25 @@ function AdminPanel(): JSX.Element {
         // Fetch the updated discount codes
         fetchData();
     };
+
+    // This function handles the edits made
+    const handleEdit = async (editedData: DB_Discount) => {
+        setIsModalVisible({visible: true, data: editedData});
+    };
+
+    // This function updates a discount document in Firestore
+    async function editDiscount(discount: DB_Discount): Promise<boolean> {
+        try {
+            const docRef = doc(db, FIRESTORE_COLLECTION.DISCOUNTS._, discount.code);
+            await updateDoc(docRef, discount);
+            console.log(`Discount updated with ID: ${discount.code}`);
+            return true;
+        } catch (e) {
+            console.error("Error updating discount: ", e);
+            return false;
+        }
+    }
+
 
     const columns = [
         {
@@ -139,8 +161,8 @@ function AdminPanel(): JSX.Element {
             dataIndex: "startDate",
             render: (_: any, record: any) => {
                 return (<div>
-                        {record.startDate.toDate().toLocaleDateString()}
-                    </div>);
+                    {record.startDate.toDate().toLocaleDateString()}
+                </div>);
             }
         },
         {
@@ -148,8 +170,8 @@ function AdminPanel(): JSX.Element {
             dataIndex: "endDate",
             render: (_: any, record: any) => {
                 return (<div>
-                        {record.endDate.toDate().toLocaleDateString()}
-                    </div>);
+                    {record.endDate.toDate().toLocaleDateString()}
+                </div>);
             }
         },
         {
@@ -157,11 +179,16 @@ function AdminPanel(): JSX.Element {
             dataIndex: "operation",
             render: (_: any, record: any) => {
                 const editable = isEditing(record);
-                return (<div>
-                        <Popconfirm title="Sure to delete?" onConfirm={() => remove(record.key)}>
-                            <a style={{ marginLeft: 8 }}>Delete</a>
-                        </Popconfirm>
-                    </div>);
+                return (<div className="flex flex-row justify-start">
+                    <Popconfirm title="Sure to delete?" onConfirm={() => remove(record.key)}>
+                        <div className="border-1 border-red-800 text-red-800">
+                            <a style={{ marginLeft: 8 }} className="">Delete</a>
+                        </div>
+                    </Popconfirm>
+                    <div className="border-1 border-green-800 text-green-800">
+                        <a style={{ marginLeft: 8 }} onClick={() => handleEdit(record)}>Edit</a>
+                    </div>
+                </div>);
             },
         },
     ];
@@ -205,7 +232,13 @@ function AdminPanel(): JSX.Element {
                         onChange: cancel,
                     }}
                 />
-                <DiscountModal visible={isModalVisible} onCancel={handleCancel} onSubmit={handleAddNew} />
+                <DiscountModal
+                    visible={isModalVisible.visible}
+                    onCancel={handleCancel}
+                    onSubmit={isModalVisible.data!! ? editDiscount : handleAddNew}
+                    isEditMode={isEditMode}
+                    initialData={isModalVisible.data}
+                />
             </div>
         </Protected>
     );
@@ -219,13 +252,16 @@ interface DiscountModalProps {
     visible: boolean;
     onCancel: () => void;
     onSubmit: (discount: DB_Discount) => void;
+    isEditMode?: boolean;
+    initialData?: DB_Discount;
 }
 
-const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubmit }) => {
-    const [form] = Form.useForm();
-    const [discountType, setDiscountType] = useState<"currency" | "percentage">("percentage");
 
-    const handleDiscountTypeChange = (value: "currency" | "percentage") => {
+const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubmit, isEditMode, initialData }) => {
+    const [form] = Form.useForm();
+    const [discountType, setDiscountType] = useState<"currency" | "percent">("percent");
+
+    const handleDiscountTypeChange = (value: "currency" | "percent") => {
         setDiscountType(value);
     };
 
@@ -233,13 +269,16 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
         form
             .validateFields()
             .then((values) => {
+                console.log("Received values of form: ", values)
                 const discount: DB_Discount = {
                     code: values.name,
                     type: discountType,
-                    value: discountType === "percentage" ? values.percentValue : values.currencyValue,
-                    startDate: values.startDate.toDate(),
-                    endDate: values.endDate.toDate(),
+                    value: discountType === "percent" ? values.percentValue : values.currencyValue,
+                    startDate: values.startDate?.toDate(),
+                    endDate: values.endDate?.toDate(),
                     currency: values.currency || null,
+                    maxUses: values.maxUses || null,
+                    uses: 0,
                 };
                 onSubmit(discount);
                 form.resetFields();
@@ -252,34 +291,36 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
     return (
         <Modal title="Add Discount" open={visible} onOk={handleSubmit} onCancel={onCancel}>
             <Form form={form}>
-                <Form.Item label="Name" name="name" rules={[{ required: true }]}>
-                    <Input />
+                <Form.Item label="Name" name="name" rules={[{ required: true }]} initialValue={initialData?.code || undefined}>
+                    <Input disabled={initialData ? true : false} placeholder={initialData?.code} />
                 </Form.Item>
-                <Form.Item label="Discount Type" name="discountType" rules={[{ required: true }]}>
-                    <Select defaultValue="percentage" onChange={handleDiscountTypeChange}>
+                <Form.Item label="Discount Type" name="discountType" rules={[{ required: true }]} initialValue={initialData?.type || "percent"}>
+                    <Select  onChange={handleDiscountTypeChange} disabled={initialData ? true : false}>
                         <Select.Option value="percent">Percentage</Select.Option>
                         <Select.Option value="currency">Currency</Select.Option>
                     </Select>
                 </Form.Item>
-                {discountType === "percentage" ? (
-                    <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]}>
-                        <Input type="number" min={1} max={100} suffix="%" />
+                {discountType === "percent" ? (
+                    <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]} initialValue={initialData?.value}>
+                        <Input  type="number" min={1} max={100} suffix="%"/>
                     </Form.Item>
                 ) : (
-                    <Form.Item label="Currency Value" name="currencyValue" rules={[{ required: true }]}>
-                        <Input type="number" min={0} />
+                    <Form.Item label="Currency Value" name="currencyValue" rules={[{ required: true }]} initialValue={initialData?.value || undefined} >
+                        <Input type="number" min={0}  defaultValue={initialData?.value} />
                     </Form.Item>
                 )}
-                <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]}>
-                    <DatePicker />
+                <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]} initialValue={initialData ?  dayjs(initialData.startDate.seconds*1000) : dayjs()}>
+                    <DatePicker className="w-full" />
                 </Form.Item>
-                <Form.Item label="End Date" name="endDate" rules={[{ required: true }]}>
-                    <DatePicker />
+                <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ?  dayjs(initialData.endDate.seconds*1000) : dayjs()} >
+                    <DatePicker className="w-full"/>
                 </Form.Item>
             </Form>
         </Modal>
     );
-};
+}; 
+
+
 
 const EditableCell: React.FC<any> = ({
     editing,
