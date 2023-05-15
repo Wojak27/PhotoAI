@@ -78,6 +78,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 <img
                   src={item.src}
                   onLoad={() => setHasImageLoaded(true)}
+                  // @ts-ignore
                   fetchpriority='low'
                   style={{
                     objectFit: 'contain',

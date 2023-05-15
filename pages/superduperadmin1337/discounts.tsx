@@ -330,9 +330,11 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                         <Input type="number" min={0} defaultValue={initialData?.value} />
                     </Form.Item>
                 )}
+                {/* @ts-ignore */}
                 <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.startDate.seconds * 1000) : dayjs()}>
                     <DatePicker className="w-full" />
                 </Form.Item>
+                {/* @ts-ignore */}
                 <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.endDate.seconds * 1000) : dayjs()} >
                     <DatePicker className="w-full" />
                 </Form.Item>
