@@ -38,6 +38,7 @@ import { FormattedMessage } from 'react-intl'
 import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import axios from 'axios'
 import { BsEmojiHeartEyes } from 'react-icons/bs'
+import { get } from 'lodash'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -46,6 +47,7 @@ const Cart: NextPage = () => {
   const cartCount = useAppSelector(state => state.cart.count)
   const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
   const [discount, setDiscount] = useState("")
+  const [discountApplied, setDiscountApplied] = useState(false)
   const localizationRedux: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
@@ -77,8 +79,10 @@ const Cart: NextPage = () => {
     const discountStatus = klarna_response.data.discount
     if (discountStatus === "error") {
       toaster.error(<FormattedMessage defaultMessage="Discount code is invalid" />)
+      setDiscount("")
     } else if (discountStatus === "success") {
       toaster.success(<FormattedMessage defaultMessage="Discount applied successfully" />)
+      setDiscountApplied(true)
     }
     checkoutContainer.innerHTML = innerHTML
       .replace(/\\"/g, '"')
@@ -136,6 +140,7 @@ const Cart: NextPage = () => {
     setConfirmLoading(true)
     try {
       await API_Cart_RemoveItemFromCart(currentItem)
+      getKlarnaCheckout()
     } catch (e) {
       toaster.error("Could not remove item from cart")
     }
@@ -262,9 +267,13 @@ const Cart: NextPage = () => {
                 <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="discount-input">
                   <FormattedMessage id="discount.reference" defaultMessage="Discount Code:" />
                 </label>
-                <input className="appearance-none border rounded-md w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline h-10" id="discount-input" type="text" placeholder="" />
+                <input className="appearance-none border rounded-md w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline h-10" id="discount-input" type="text" placeholder=""
+                  value={discount}
+                  onChange={(event) => setDiscount(event.target.value)}
+                  disabled={discountApplied}
+                />
               </div>
-              <button onClick={() => getKlarnaCheckout()} className=' hover:bg-green-400 hover:text-white transition-all border-green-400 border-[1px] text-gray-400 font-bold px-4 py-0 rounded-md focus:outline-none focus:shadow-outline block h-10'>
+              <button onClick={() => getKlarnaCheckout()} className=' hover:bg-green-400 disabled:bg-slate-200 disabled:hover:text-gray-400 hover:text-white transition-all border-green-400 border-[1px] text-gray-400 font-bold px-4 py-0 rounded-md focus:outline-none focus:shadow-outline block h-10' disabled={(discount === "" || discountApplied) ? true : false}>
                 <FormattedMessage id="discount.apply" defaultMessage="Apply" />
               </button>
             </div>
@@ -275,8 +284,8 @@ const Cart: NextPage = () => {
               isCheckoutOpen ?
                 <></>
                 :
-                <div style={{ width: "100%", textAlign: "center" }}>
-                  <div className='flex flex-row py-2 px-4 
+                <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center'>
+                  <div className='flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
                   justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer' onClick={() => {
                       getKlarnaCheckout()

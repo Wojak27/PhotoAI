@@ -6,7 +6,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import firebase from "firebase/app";
 import "firebase/firestore";
 import { getDB } from "@lib/firebase/firebaseConfig";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { FIRESTORE_COLLECTION } from "@backend_constants";
 import { DB_Discount } from "@db_types";
 import { toaster } from "@functions/functions";
@@ -59,7 +59,7 @@ function AdminPanel(): JSX.Element {
     const [form] = Form.useForm();
     const [discountCodes, setDiscountCodes] = useState<any>([]);
     const [editingKey, setEditingKey] = useState("");
-    const [isModalVisible, setIsModalVisible] = useState<{visible:boolean, data?: DB_Discount}>({visible: false});
+    const [isModalVisible, setIsModalVisible] = useState<{ visible: boolean, data?: DB_Discount }>({ visible: false });
     const [isEditMode, setIsEditMode] = useState(false);
 
     useEffect(() => {
@@ -101,15 +101,15 @@ function AdminPanel(): JSX.Element {
     };
 
     const showModal = () => {
-        setIsModalVisible({visible: true, data: undefined});
+        setIsModalVisible({ visible: true, data: undefined });
     };
 
     const handleCancel = () => {
-        setIsModalVisible({visible: false, data: undefined});
+        setIsModalVisible({ visible: false, data: undefined });
     };
 
     const handleAddNew = async (newCodeData: DB_Discount) => {
-        setIsModalVisible({visible: false, data: undefined});
+        setIsModalVisible({ visible: false, data: undefined });
 
         // Add a new discount code to Firestore
         console.log("Adding new discount code: ", newCodeData)
@@ -126,21 +126,42 @@ function AdminPanel(): JSX.Element {
 
     // This function handles the edits made
     const handleEdit = async (editedData: DB_Discount) => {
-        setIsModalVisible({visible: true, data: editedData});
+        setIsModalVisible({ visible: true, data: editedData });
     };
 
     // This function updates a discount document in Firestore
     async function editDiscount(discount: DB_Discount): Promise<boolean> {
         try {
-            const docRef = doc(db, FIRESTORE_COLLECTION.DISCOUNTS._, discount.code);
-            await updateDoc(docRef, discount);
-            console.log(`Discount updated with ID: ${discount.code}`);
-            return true;
+            // get the collection
+            const discountCollection = collection(db, FIRESTORE_COLLECTION.DISCOUNTS._);
+
+            // construct the query
+            const q = query(discountCollection, where("code", "==", discount.code));
+
+            // get the documents matching the query
+            const querySnapshot = await getDocs(q);
+
+            // there should be only one document in your case, get the first one
+            if (!querySnapshot.empty) {
+                const docSnapshot = querySnapshot.docs[0];
+
+                // get the document reference
+                const docRef = doc(db, FIRESTORE_COLLECTION.DISCOUNTS._, docSnapshot.id);
+
+                // update the document
+                await updateDoc(docRef, discount);
+                console.log(`Discount updated with ID: ${docSnapshot.id}`);
+                return true;
+            } else {
+                console.error("No matching discount found");
+                return false;
+            }
         } catch (e) {
             console.error("Error updating discount: ", e);
             return false;
         }
     }
+
 
 
     const columns = [
@@ -295,30 +316,30 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                     <Input disabled={initialData ? true : false} placeholder={initialData?.code} />
                 </Form.Item>
                 <Form.Item label="Discount Type" name="discountType" rules={[{ required: true }]} initialValue={initialData?.type || "percent"}>
-                    <Select  onChange={handleDiscountTypeChange} disabled={initialData ? true : false}>
+                    <Select onChange={handleDiscountTypeChange} disabled={initialData ? true : false}>
                         <Select.Option value="percent">Percentage</Select.Option>
                         <Select.Option value="currency">Currency</Select.Option>
                     </Select>
                 </Form.Item>
                 {discountType === "percent" ? (
                     <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]} initialValue={initialData?.value}>
-                        <Input  type="number" min={1} max={100} suffix="%"/>
+                        <Input type="number" min={1} max={100} suffix="%" />
                     </Form.Item>
                 ) : (
                     <Form.Item label="Currency Value" name="currencyValue" rules={[{ required: true }]} initialValue={initialData?.value || undefined} >
-                        <Input type="number" min={0}  defaultValue={initialData?.value} />
+                        <Input type="number" min={0} defaultValue={initialData?.value} />
                     </Form.Item>
                 )}
-                <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]} initialValue={initialData ?  dayjs(initialData.startDate.seconds*1000) : dayjs()}>
+                <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.startDate.seconds * 1000) : dayjs()}>
                     <DatePicker className="w-full" />
                 </Form.Item>
-                <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ?  dayjs(initialData.endDate.seconds*1000) : dayjs()} >
-                    <DatePicker className="w-full"/>
+                <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.endDate.seconds * 1000) : dayjs()} >
+                    <DatePicker className="w-full" />
                 </Form.Item>
             </Form>
         </Modal>
     );
-}; 
+};
 
 
 
