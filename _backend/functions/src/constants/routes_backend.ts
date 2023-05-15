@@ -36,6 +36,8 @@ export const ADMIN_BACKEND_PATHS = {
 
 export const BACKEND_PATH = {
 
+  HELLO_WORLD: '/hello-world',
+
   // Editor urls
   SET_EMAIL_REMINDER: '/add_email_reminder',
   SAVE_USER_PROJECT_TO_FIRESTORE: '/update_user_project',

@@ -1,0 +1,382 @@
+// pages/AdminPanel.tsx
+
+import React, { useState, useEffect } from "react";
+import { Table, Input, Button, Popconfirm, Form, Modal, InputNumber, DatePicker, Select } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import firebase from "firebase/app";
+import "firebase/firestore";
+import { getDB } from "@lib/firebase/firebaseConfig";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
+import { FIRESTORE_COLLECTION } from "@backend_constants";
+import { DB_Discount } from "@db_types";
+import { toaster } from "@functions/functions";
+import Protected from "@components/admin/protected";
+import { Timestamp } from "@google-cloud/firestore";
+import dayjs from "dayjs";
+
+const db = getDB();
+
+async function updateDiscount(key: string, row: DB_Discount): Promise<boolean> {
+    const discountDoc = doc(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._), key);
+    const existingDoc = await getDoc(discountDoc);
+    if (existingDoc.exists()) {
+        await updateDoc(discountDoc, row);
+        console.log(`Discount ${key} updated successfully`);
+        return true;
+    } else {
+        console.error(`Discount ${key} does not exist`);
+        return false;
+    }
+}
+
+// Add a new discount document to Firestore
+async function addDiscount(discount: DB_Discount): Promise<boolean> {
+    try {
+        const docRef = await addDoc(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._), discount);
+        console.log(`Discount added with ID: ${docRef.id}`);
+        return true;
+    } catch (e) {
+        console.error("Error adding discount: ", e);
+        return false;
+    }
+}
+
+// Delete a discount document from Firestore
+async function deleteDiscount(key: string): Promise<boolean> {
+    const discountDoc = doc(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._), key);
+    const existingDoc = await getDoc(discountDoc);
+    if (existingDoc.exists()) {
+        await deleteDoc(discountDoc);
+        console.log(`Discount ${key} deleted successfully`);
+        return true;
+    } else {
+        console.error(`Discount ${key} does not exist`);
+        return false;
+    }
+}
+
+function AdminPanel(): JSX.Element {
+    const [form] = Form.useForm();
+    const [discountCodes, setDiscountCodes] = useState<any>([]);
+    const [editingKey, setEditingKey] = useState("");
+    const [isModalVisible, setIsModalVisible] = useState<{ visible: boolean, data?: DB_Discount }>({ visible: false });
+    const [isEditMode, setIsEditMode] = useState(false);
+
+    useEffect(() => {
+        // Fetch discount codes from Firestore
+        fetchData();
+    }, []);
+
+    const fetchData = async () => {
+        const discountCodesRef = query(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._));
+        const snapshot = await getDocs(discountCodesRef);
+        const codes = snapshot.docs.map((doc) => ({
+            key: doc.id,
+            ...doc.data(),
+        }));
+
+        setDiscountCodes(codes);
+    };
+
+    const isEditing = (record: any) => record.key === editingKey;
+
+
+    const cancel = () => {
+        setEditingKey("");
+    };
+
+    const remove = async (key: any) => {
+        const newData = discountCodes.filter((item: any) => item.key !== key);
+
+        // Remove the discount code from Firestore
+        const success = await deleteDiscount(key);
+
+        if (!success) {
+            toaster.error("Failed to delete discount code");
+        } else {
+            toaster.success("Discount code deleted successfully");
+        }
+
+        setDiscountCodes(newData);
+    };
+
+    const showModal = () => {
+        setIsModalVisible({ visible: true, data: undefined });
+    };
+
+    const handleCancel = () => {
+        setIsModalVisible({ visible: false, data: undefined });
+    };
+
+    const handleAddNew = async (newCodeData: DB_Discount) => {
+        setIsModalVisible({ visible: false, data: undefined });
+
+        // Add a new discount code to Firestore
+        console.log("Adding new discount code: ", newCodeData)
+        const success = await addDiscount(newCodeData);
+        if (!success) {
+            toaster.error("Failed to add discount code");
+        } else {
+            toaster.success("Discount code added successfully");
+        }
+
+        // Fetch the updated discount codes
+        fetchData();
+    };
+
+    // This function handles the edits made
+    const handleEdit = async (editedData: DB_Discount) => {
+        setIsModalVisible({ visible: true, data: editedData });
+    };
+
+    // This function updates a discount document in Firestore
+    async function editDiscount(discount: DB_Discount): Promise<boolean> {
+        try {
+            // get the collection
+            const discountCollection = collection(db, FIRESTORE_COLLECTION.DISCOUNTS._);
+
+            // construct the query
+            const q = query(discountCollection, where("code", "==", discount.code));
+
+            // get the documents matching the query
+            const querySnapshot = await getDocs(q);
+
+            // there should be only one document in your case, get the first one
+            if (!querySnapshot.empty) {
+                const docSnapshot = querySnapshot.docs[0];
+
+                // get the document reference
+                const docRef = doc(db, FIRESTORE_COLLECTION.DISCOUNTS._, docSnapshot.id);
+
+                // update the document
+                await updateDoc(docRef, discount);
+                console.log(`Discount updated with ID: ${docSnapshot.id}`);
+                return true;
+            } else {
+                console.error("No matching discount found");
+                return false;
+            }
+        } catch (e) {
+            console.error("Error updating discount: ", e);
+            return false;
+        }
+    }
+
+
+
+    const columns = [
+        {
+            title: "Code",
+            dataIndex: "code",
+        },
+        {
+            title: "Discount",
+            dataIndex: "value",
+        },
+        {
+            title: "Type",
+            dataIndex: "type",
+        },
+        {
+            title: "Start date",
+            dataIndex: "startDate",
+            render: (_: any, record: any) => {
+                return (<div>
+                    {record.startDate.toDate().toLocaleDateString()}
+                </div>);
+            }
+        },
+        {
+            title: "End date",
+            dataIndex: "endDate",
+            render: (_: any, record: any) => {
+                return (<div>
+                    {record.endDate.toDate().toLocaleDateString()}
+                </div>);
+            }
+        },
+        {
+            title: "operation",
+            dataIndex: "operation",
+            render: (_: any, record: any) => {
+                const editable = isEditing(record);
+                return (<div className="flex flex-row justify-start">
+                    <Popconfirm title="Sure to delete?" onConfirm={() => remove(record.key)}>
+                        <div className="border-1 border-red-800 text-red-800">
+                            <a style={{ marginLeft: 8 }} className="">Delete</a>
+                        </div>
+                    </Popconfirm>
+                    <div className="border-1 border-green-800 text-green-800">
+                        <a style={{ marginLeft: 8 }} onClick={() => handleEdit(record)}>Edit</a>
+                    </div>
+                </div>);
+            },
+        },
+    ];
+
+    const mergedColumns = columns.map((col) => {
+
+        return {
+            ...col,
+            onCell: (record: any) => ({
+                record,
+                dataIndex: col.dataIndex,
+                title: col.title,
+                editing: isEditing(record),
+            }),
+        };
+    });
+
+    return (
+        <Protected>
+            <div>
+                <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    onClick={showModal}
+                    style={{ marginBottom: 16 }}
+                    className="bg-blue-500 hover:bg-blue-700"
+                >
+                    Add a discount code
+                </Button>
+                <Table
+                    components={{
+                        body: {
+                            cell: EditableCell,
+                        },
+                    }}
+                    bordered
+                    dataSource={discountCodes}
+                    columns={mergedColumns}
+                    rowClassName="editable-row"
+                    pagination={{
+                        onChange: cancel,
+                    }}
+                />
+                <DiscountModal
+                    visible={isModalVisible.visible}
+                    onCancel={handleCancel}
+                    onSubmit={isModalVisible.data!! ? editDiscount : handleAddNew}
+                    isEditMode={isEditMode}
+                    initialData={isModalVisible.data}
+                />
+            </div>
+        </Protected>
+    );
+};
+
+AdminPanel.auth = true
+
+export default AdminPanel;
+
+interface DiscountModalProps {
+    visible: boolean;
+    onCancel: () => void;
+    onSubmit: (discount: DB_Discount) => void;
+    isEditMode?: boolean;
+    initialData?: DB_Discount;
+}
+
+
+const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubmit, isEditMode, initialData }) => {
+    const [form] = Form.useForm();
+    const [discountType, setDiscountType] = useState<"currency" | "percent">("percent");
+
+    const handleDiscountTypeChange = (value: "currency" | "percent") => {
+        setDiscountType(value);
+    };
+
+    const handleSubmit = () => {
+        form
+            .validateFields()
+            .then((values) => {
+                console.log("Received values of form: ", values)
+                const discount: DB_Discount = {
+                    code: values.name,
+                    type: discountType,
+                    value: discountType === "percent" ? values.percentValue : values.currencyValue,
+                    startDate: values.startDate?.toDate(),
+                    endDate: values.endDate?.toDate(),
+                    currency: values.currency || null,
+                    maxUses: values.maxUses || null,
+                    uses: 0,
+                };
+                onSubmit(discount);
+                form.resetFields();
+            })
+            .catch((errorInfo) => {
+                console.error("Validation failed:", errorInfo);
+            });
+    };
+
+    return (
+        <Modal title="Add Discount" open={visible} onOk={handleSubmit} onCancel={onCancel}>
+            <Form form={form}>
+                <Form.Item label="Name" name="name" rules={[{ required: true }]} initialValue={initialData?.code || undefined}>
+                    <Input disabled={initialData ? true : false} placeholder={initialData?.code} />
+                </Form.Item>
+                <Form.Item label="Discount Type" name="discountType" rules={[{ required: true }]} initialValue={initialData?.type || "percent"}>
+                    <Select onChange={handleDiscountTypeChange} disabled={initialData ? true : false}>
+                        <Select.Option value="percent">Percentage</Select.Option>
+                        <Select.Option value="currency">Currency</Select.Option>
+                    </Select>
+                </Form.Item>
+                {discountType === "percent" ? (
+                    <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]} initialValue={initialData?.value}>
+                        <Input type="number" min={1} max={100} suffix="%" />
+                    </Form.Item>
+                ) : (
+                    <Form.Item label="Currency Value" name="currencyValue" rules={[{ required: true }]} initialValue={initialData?.value || undefined} >
+                        <Input type="number" min={0} defaultValue={initialData?.value} />
+                    </Form.Item>
+                )}
+                {/* @ts-ignore */}
+                <Form.Item label="Start Date" name="startDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.startDate.seconds * 1000) : dayjs()}>
+                    <DatePicker className="w-full" />
+                </Form.Item>
+                {/* @ts-ignore */}
+                <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.endDate.seconds * 1000) : dayjs()} >
+                    <DatePicker className="w-full" />
+                </Form.Item>
+            </Form>
+        </Modal>
+    );
+};
+
+
+
+const EditableCell: React.FC<any> = ({
+    editing,
+    dataIndex,
+    title,
+    inputType,
+    record,
+    index,
+    children,
+    ...restProps
+}) => {
+    const inputNode = inputType === "number" ? <InputNumber /> : <Input />;
+    return (
+        <td {...restProps}>
+            {editing ? (
+                <Form.Item
+                    name={dataIndex}
+                    style={{
+                        margin: 0,
+                    }}
+                    rules={[
+                        {
+                            required: true,
+                            message: `Please input ${title}!`,
+                        },
+                    ]}
+                >
+                    {inputNode}
+                </Form.Item>
+            ) : (
+                children
+            )}
+        </td>
+    );
+};
+

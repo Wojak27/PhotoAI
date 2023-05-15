@@ -22,7 +22,7 @@ import {
 } from '../constants/types'
 import { Request, Response } from 'express'
 import { Editor_CreateUserProjectID, doesInspirationExistWithID, doesUserProjectExistWithID } from '../util/editor_util';
-import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType, BasePriceObjectType, DB_StyleObjectType } from '../constants/DB_TYPES';
+import { DB_CartItemsObjectType, DB_CartState, DB_ProjectStateType, BasePriceObjectType, DB_StyleObjectType, DB_Discount } from '../constants/DB_TYPES';
 import { DatabaseHandler } from '../misc/firebase_db';
 
 /**
@@ -330,6 +330,29 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     }
   })
 
+  // Check if a discount code is provided
+  const discountCode = req.query.discountCode;
+  let discount = null;
+
+  if (discountCode) {
+    // Fetch the discount code from Firestore
+    discount = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.DISCOUNTS._, {
+      queries: [{
+        field: "code",
+        operator: "==",
+        value: discountCode
+      }]
+    }) as DB_Discount | null;
+    // @ts-ignore
+    if(discount && (discount.endDate.toDate() < Date.now() || discount.startDate.toDate() > Date.now())) {
+      discount = null;
+    }
+    // TODO: Fix this
+    // if(discount && discount.maxUses !== 0 && (discount?.maxUses || 0) <= (discount?.uses || 0)) {
+    //   discount = null;
+    // }
+  }
+
   const stylesList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
   if (!stylesList || stylesList.length === 0) return response.status(200).send({
     error: 'No styles found',
@@ -342,12 +365,36 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     }
   })
 
-
-
-  const [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
+  let [totPrice, purchasedItems] = await getPriceAndItemsFromCartIDAndLocalization(cartID, currency, stylesObject, basePriceObject)
   if (!totPrice || !purchasedItems) return response.status(200).send({
     error: "Failed to create Klarna iFrame: "
   })
+
+  if (discount) {
+    let discountAmount = 0;
+    // Process the discount code
+    if (discount.type === 'percent') {
+      // Calculate the new total price
+      discountAmount = -(totPrice * (discount.value / 100));
+    } else if (discount.type === 'currency') {
+      // Calculate the new total price
+      discountAmount = -discount.value;
+    }
+    purchasedItems.push({
+      "type": "physical",
+      "reference": discount.code,
+      "name": discount.code + " discount",
+      "quantity": 1,
+      "tax_rate": getTaxProcentage('SE') * 10000,
+      "total_amount": Math.floor(discountAmount * 100),
+      "total_tax_amount": Math.floor((discountAmount! - (discountAmount!) / (1 + getTaxProcentage('SE'))) * 100),
+      "unit_price": Math.floor(discountAmount * 100)
+    })
+    totPrice = totPrice + discountAmount;
+
+  }
+
+
 
   if (totPrice === 0) {
     return response.status(200).send({
@@ -397,7 +444,6 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
       url: process.env.KLARNA_BASE_URL + '/checkout/v3/orders',
       data: data,
       auth: {
-        // TODO: This should be an env variable
         username: process.env.KLARNA_API_USERNAME as string,
         password: process.env.KLARNA_API_PASS as string,
       },
@@ -409,6 +455,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     // console.log('REs: ', res)
     return response.status(200).send({
       iframe: res.data.html_snippet,
+      discount: discountCode && discount ? "success" : discountCode ? "error" : null,
       order_id: res.data.order_id
     })
   } catch (error: any) {

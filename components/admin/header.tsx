@@ -2,6 +2,7 @@ import { useSignIn, useSignOut, useSession } from '@providers/auth_provider'
 import { useRouter } from 'next/router'
 import React, { FC, useState } from 'react'
 import { Drawer } from 'antd'
+import { CiDiscount1 } from 'react-icons/ci'
 import { CloseButton } from 'react-bootstrap'
 
 // Local imports
@@ -61,6 +62,10 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
     {
       name: <span className='flex items-baseline'><FaRegImages /> &nbsp; Backgrounds</span>,
       route: ADMIN_PATHS.BACKGROUND,
+    },
+    {
+      name: <span className='flex items-baseline'><CiDiscount1 /> &nbsp; Discounts</span>,
+      route: ADMIN_PATHS.DISCOUNTS,
     },
   ]
 

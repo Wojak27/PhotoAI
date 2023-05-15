@@ -47,6 +47,11 @@ app.use(logPath)
 // For parsing json
 app.use(express.json())
 
+//test function
+app.get(BACKEND_PATH.HELLO_WORLD, (req: any, res: any) => {
+  return res.send("Hello from Firebase!")
+})
+
 //test functionm
 app.get(ADMIN_BACKEND_PATHS.HELLO_WORLD, (req: any, res: any) => {
   return res.send("Hello from Firebase! You've been authenticated!")

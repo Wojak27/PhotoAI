@@ -1,5 +1,5 @@
 import { Firestore, DocumentSnapshot } from "@google-cloud/firestore";
-import { DocumentData,  WhereFilterOp } from "firebase-admin/firestore";
+import { DocumentData, WhereFilterOp } from "firebase-admin/firestore";
 import crypto from 'crypto'
 import { FIRESTORE_COLLECTION } from '../constants/routes_firestore';
 import { DefaultLogEntry, ProjectsFulfillmentStatusType } from '../constants/types';
@@ -15,7 +15,7 @@ export class DatabaseHandler {
     collection: string,
     documentName: string,
     documentData: T | any
-  ): Promise<boolean>{
+  ): Promise<boolean> {
     const db: Firestore = admin.firestore();
     if (collection.substring(collection.length - 1) !== "/") {
       collection = collection + "/"
@@ -229,7 +229,9 @@ export class DatabaseHandler {
 
       let col = db.collection(collection)
       col = queries.reduce((res, query) => res.where(query.field, query.operator, query.value), col as any) as any
-      return (await col.get()).docs[0]?.data() as DocumentData
+      const documents = await col.get()
+      const document = documents.docs[0]?.data() as DocumentData
+      return document
 
     }
   }
@@ -296,7 +298,7 @@ export class DatabaseHandler {
     return DatabaseHandler.encryptValue(email.replace(/[^a-zA-Z0-9]/g, ""))
   }
   static getOrder = async (orderID: string): Promise<DB_Order_Type | null> => {
-    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, {documentName: orderID})
+    const orderDoc = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS, { documentName: orderID })
     if (!orderDoc) {
       console.log("No order doc for orderID: " + orderID)
       return null

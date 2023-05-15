@@ -73,8 +73,8 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
             const projectID = line.reference
             const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
             if (!projectSettings) {
-                console.log("Could not find project with ID: ", projectID)
-                return res.status(500).send({})
+                // Could be a discount code
+                continue;
             }
             // Set projects isPurchased to true
             projectSettings.isPurchased = true
@@ -138,10 +138,10 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
             current_year: new Date().getFullYear(),
             items: klarnaOrderData.order_lines.map((line) => {
                 return {
-                    name: line.name,
-                    quantity: line.quantity.toString(),
-                    price: (line.unit_price / 100).toString(),
-                    size: line.product_identifiers.size as string,
+                    name: line.name || "",
+                    quantity: line.quantity.toString() || "",
+                    price: (line.unit_price / 100).toString() || "",
+                    size: line.product_identifiers?.size as string || "",
                     imageUrl: line.image_url || "",
                 } as EmailItemTypes;
             }) as EmailItemTypes[],
