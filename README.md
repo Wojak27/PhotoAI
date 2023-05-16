@@ -33,5 +33,5 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
 
-
-######################################################### DEPLOYMENT ####################################################
+## How to contribute to the project
+One of the most important thing in any sort of development is to stay on track of what's going on in the project and what needs fixing. To make any new changes to the project check out the issues page to find inspiration and fix the problems that already exist. In case you happen to have new problems, submit them either as an issue or a milstone ( in case there are several underlying issues)
