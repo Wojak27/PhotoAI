@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { Table, Input, Button, Popconfirm, Form, Modal, InputNumber, DatePicker, Select } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import firebase from "firebase/app";
 import "firebase/firestore";
 import { getDB } from "@lib/firebase/firebaseConfig";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
@@ -11,7 +10,6 @@ import { FIRESTORE_COLLECTION } from "@backend_constants";
 import { DB_Discount } from "@db_types";
 import { toaster } from "@functions/functions";
 import Protected from "@components/admin/protected";
-import { Timestamp } from "@google-cloud/firestore";
 import dayjs from "dayjs";
 
 const db = getDB();
@@ -124,11 +122,6 @@ function AdminPanel(): JSX.Element {
         fetchData();
     };
 
-    // This function handles the edits made
-    const handleEdit = async (editedData: DB_Discount) => {
-        setIsModalVisible({ visible: true, data: editedData });
-    };
-
     // This function updates a discount document in Firestore
     async function editDiscount(discount: DB_Discount): Promise<boolean> {
         try {
@@ -199,16 +192,12 @@ function AdminPanel(): JSX.Element {
             title: "operation",
             dataIndex: "operation",
             render: (_: any, record: any) => {
-                const editable = isEditing(record);
                 return (<div className="flex flex-row justify-start">
                     <Popconfirm title="Sure to delete?" onConfirm={() => remove(record.key)}>
                         <div className="border-1 border-red-800 text-red-800">
                             <a style={{ marginLeft: 8 }} className="">Delete</a>
                         </div>
                     </Popconfirm>
-                    <div className="border-1 border-green-800 text-green-800">
-                        <a style={{ marginLeft: 8 }} onClick={() => handleEdit(record)}>Edit</a>
-                    </div>
                 </div>);
             },
         },
