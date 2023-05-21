@@ -1,7 +1,13 @@
 import * as firebase from 'firebase-admin'
-import { EDITOR_CreateProject_From_Image_And_State } from './index'
+import { EDITOR_CreateProject_From_Image_And_State, EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete } from '../../src/helper_functions/editor_api_helper'
+import { DELETE_FUNCTION_ProjectFromID } from '../../src/helper_functions/delete_project'
+import { DatabaseHandler } from '../../src/misc/firebase_db'
 
 const admin = firebase.initializeApp()
+
+jest.mock('firebase-admin');
+jest.mock('./../../src/helper_functions/delete_project'); // replace with actual filename
+jest.mock('../../src/misc/firebase_db'); // replace with actual filename
 
 describe('EDITOR_CreateProject_From_Image_And_State', () => {
   beforeAll(async () => {
@@ -60,3 +66,101 @@ describe('EDITOR_CreateProject_From_Image_And_State', () => {
     expect(saveEditorProject).toHaveBeenCalled()
   })
 })
+
+describe('EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete', () => {
+  it('deletes documents with last_modified earlier than the default cutoff time', async () => {
+    // Arrange
+    const collectionEditorSettings = 'someCollection';
+    const cutoffTimes = {
+      cutoffIN_Default: Date.now(),
+      cutoffIN_Purchased: Date.now(),
+      cutoffReminder: Date.now()
+    };
+
+    const docData = {
+      last_modified: Date.now() - 10000, // Modify this to suit your needs
+      // Add other necessary properties here
+    };
+
+    const doc = {
+      id: 'someId',
+      data: () => docData,
+    };
+
+    quote("import * as firebase from 'firebase-admin'\nimport", "properties here\n};\n\nconst doc = {")
+
+    const querySnapshot = {
+      forEach: jest.fn((callback) => callback(doc)),
+    };
+
+    const collection = {
+      get: jest.fn().mockResolvedValue(querySnapshot),
+    };
+
+    const firestore = {
+      collection: jest.fn().mockReturnValue(collection),
+    };
+
+    (admin.firestore as jest.Mock).mockReturnValue(firestore);
+    (DELETE_FUNCTION_ProjectFromID as jest.Mock).mockResolvedValue(undefined);
+
+    // Act
+    await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(collectionEditorSettings, cutoffTimes);
+
+    // Assert
+    expect(DELETE_FUNCTION_ProjectFromID).toHaveBeenCalledWith({ projectID: doc.id });
+  });
+
+  it('sends a reminder email for documents with an email and last_modified earlier than the reminder cutoff time', async () => {
+    // Arrange
+    const collectionEditorSettings = 'someCollection';
+    const cutoffTimes = {
+      cutoffIN_Default: Date.now(),
+      cutoffIN_Purchased: Date.now(),
+      cutoffReminder: Date.now() - 10000 // Modify this to suit your needs
+    };
+
+    const docData = {
+      email: 'test@example.com',
+      last_modified: Date.now() - 20000, // Modify this to suit your needs
+      thumbnail: 'someThumbnail',
+      // Add other necessary properties here
+    };
+
+    const doc = {
+      id: 'someId',
+      data: () => docData,
+    };
+
+    const querySnapshot = {
+      forEach: jest.fn((callback) => callback(doc)),
+    };
+
+    const collection = {
+      get: jest.fn().mockResolvedValue(querySnapshot),
+    };
+
+    const firestore = {
+      collection: jest.fn().mockReturnValue(collection),
+    };
+
+    (admin.firestore as jest.Mock).mockReturnValue(firestore);
+    (DatabaseHandler.setDocumentInCollection as jest.Mock).mockResolvedValue(undefined);
+
+    // Act
+    await EDITOR_PROJECTS_ValidateIfShouldDeleteAndDelete(collectionEditorSettings, cutoffTimes);
+
+    // Assert
+    expect(DatabaseHandler.setDocumentInCollection).toHaveBeenCalledWith(
+      /* Replace with the correct Firestore collection path */,
+      doc.id,
+      {
+        link: "artsifai.com/editor/e?projectID=" + doc.id,
+        authorEmail: docData.email,
+        project_thumbnail: docData.thumbnail,
+      }
+    );
+  });
+
+  // Add more tests here for the other conditions
+});

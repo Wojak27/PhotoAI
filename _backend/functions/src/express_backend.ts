@@ -35,6 +35,7 @@ import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from
 import { API_SaveUserProjectAndSetReminder, API_SendSupportEmail, API_TEST_SEND_ORDER_CONFIRMATION_EMAIL } from "./helper_functions/send_email";
 import { API_Cart_GetKlarnaConfirmationIFrame } from './api/cart_api';
 import { API_Order_KLARNA_Push, API_TEST_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
+import { computeStyleHandler, upscaleImageHandler } from "./ai_module/app";
 
 // For cors
 app.use(cors)
@@ -236,6 +237,12 @@ app.get(`${ADMIN_BACKEND_PATHS.RERUN_ORDER_FULFILLMENT}/:orderID`, API_Order_Rer
 // ********************************** SUPPORT ******************************************************
 
 app.post(BACKEND_PATH.SEND_SUPPORT_EMAIL, API_SendSupportEmail)
+
+// Route for computing style
+app.post('/computeStyle', computeStyleHandler);
+
+// Route for image upscaling
+app.post('/upscaleImage', upscaleImageHandler);
 
 
 // ********************************** DEBUG ******************************************************
