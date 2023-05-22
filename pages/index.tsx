@@ -236,7 +236,7 @@ const Header: React.FC<{}> = () => {
           <Link href={ROUTER_PATH.GALLERY}>
             <a className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm'>
               <FormattedMessage
-                defaultMessage="Create your art now!"
+                defaultMessage="Craft your own poster!"
                 description="Landing page presentation text"
               />
             </a>
@@ -277,7 +277,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
       >
         <h3>
           <FormattedMessage
-            defaultMessage="Popular styles"
+            defaultMessage="Popular Poster Templates"
             description="Horizontal scroll header"
           /></h3>
       </div>
@@ -378,7 +378,7 @@ const MissionTexts: FC<{}> = () => {
             <br />
             <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">
               <FormattedMessage
-                defaultMessage="Explore inspirations"
+                defaultMessage="Explore templates"
                 description="Link to gallery"
               />
             </u>

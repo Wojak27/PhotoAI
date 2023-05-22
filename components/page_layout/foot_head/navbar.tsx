@@ -62,7 +62,7 @@ export default function Navbar() {
     },
     {
       name: <FormattedMessage
-        defaultMessage="Posters"
+        defaultMessage="Templates"
         description="Navigation link"
       />,
       route: ROUTER_PATH.GALLERY,
@@ -397,7 +397,7 @@ export default function Navbar() {
                   <a>
                     &nbsp;
                     <span><FormattedMessage
-                      defaultMessage="Explore inspirations"
+                      defaultMessage="Explore templates"
                       description="Link to gallery from the cart page"
                     /></span>
                   </a>

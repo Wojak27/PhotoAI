@@ -62,7 +62,7 @@ const About: NextPage = () => {
           <a href='/gallery' style={{color:"black"}}>
           <FormattedMessage
             id='about_us_gallery_link'
-            defaultMessage='See our gallery of inspiration here!'
+            defaultMessage='See our gallery of poster templates here!'
             description="About us gallery link" />
           </a>
         </div>

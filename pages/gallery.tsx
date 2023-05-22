@@ -31,14 +31,14 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
               <FormattedMessage
                 id="gallery.intro.heading1"
                 description="Heading for the gallery introduction"
-                defaultMessage="Customisable Art"
+                defaultMessage="Poster Templates"
               />
             </h1>
             <h2 className="text-xl font-normal mb-4 text-gray-800 md:text-gray-400 max-w-xl text-left">
               <FormattedMessage
                 id="gallery.intro.subheading"
                 description="Subheading for the gallery introduction"
-                defaultMessage="Discover Art that you love and customize it to your liking."
+                defaultMessage="Discover templates that you love and customize it to your liking."
               />
             </h2>
           </div>
@@ -103,15 +103,18 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
       </section>
       <Section className_Container='flex flex-col items-center justify-center' style_Container={{ fontFamily: "NunitoSans" }}>
         <h3>
-          <FormattedMessage
-            defaultMessage='Create your art in 4 easy steps'
-            description='Gallery page header' />
+          <b>
+            <FormattedMessage
+              defaultMessage='Create your art in 4 easy steps'
+              description='Gallery page header' />
+          </b>
         </h3>
         <ol className='list-decimal'>
-          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Explore the gallery and choose a poster inspiration." /></li>
-          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Upload your own image to customize the poster." /></li>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Explore the poster template gallery and choose a template you like." /></li>
+          <li className='text-black list-decimal'><FormattedMessage defaultMessage="Upload your own image to create your poster." /></li>
           <li className='text-black list-decimal'><FormattedMessage defaultMessage="Adjust the image using the built-in editor (crop, resize, apply filters, etc.)." /></li>
           <li className='text-black list-decimal'><FormattedMessage defaultMessage="Select your preferred poster size and complete the process." /></li>
+          <li className='text-black list-decimal'><u><b><FormattedMessage defaultMessage="If you want to, try a different template with the same image!" /></b></u></li>
         </ol>
 
       </Section>

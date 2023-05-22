@@ -316,7 +316,7 @@ const Cart: NextPage = () => {
                 <a>
                   &nbsp;
                   <span><FormattedMessage
-                    defaultMessage="Explore inspirations"
+                    defaultMessage="Explore templates"
                     description="Link to gallery from the cart page"
                   /></span>
                 </a>

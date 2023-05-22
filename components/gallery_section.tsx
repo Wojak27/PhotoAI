@@ -63,7 +63,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
 
             <PresentationGallery
                 titleComponent={
-                    <div className={style.sectionHeader} style={{color:"black"}}>
+                    <div className={style.sectionHeader} style={{ color: "black" }}>
                         <EditText defaultValue={sectionName} readonly={isPublic} onSave={(e: any) => {
                             dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } })
                         }} />
@@ -103,7 +103,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     )
 }
 
-export const PublicGalleryPageSection: FC<{ data: any; id?:string }> = ({ data,id }) => {
+export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data, id }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -118,16 +118,19 @@ export const PublicGalleryPageSection: FC<{ data: any; id?:string }> = ({ data,i
         <span id={id} className='md:w-auto w-full'>
 
             <PresentationGallery titleComponent={
-                <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pt-36 pb-6 to-[#023047]  via-[#023047] translate-y-[-50%]`}
-                
-                style={{
-                    fontFamily:"Fredericka",
-                    fontSize:"3em",
-                }}
-                >
-                    <span>
-                        {sectionName}
-                    </span>
+                <div>
+                    <div  className={`${style.sectionHeader} h-4  w-full bg-yellow-900 p-0`}/>
+                    <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pb-4 pt-4 bg-stone-800`}
+
+                        style={{
+                            fontFamily: "NunitoSans",
+                            fontSize: "3em",
+                        }}
+                    >
+                        <span>
+                            {sectionName}
+                        </span>
+                    </div>
                 </div>
             } galleryRedux={data.inspirations} hoverImages={data.hoverImages} isPublic={true} subGalleryID={data.id} maxSize={300} inEditorText={"Delete"} inEditorCallback={editFinalInspiration} />
         </span>
@@ -254,8 +257,12 @@ export const PresentationGallery: React.FC<{
     return (
         <div style={{ width: isDesktop ? "auto" : "100%" }} className="mb-24">
 
-            <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
-            {titleComponent}
+            <div className="relative">
+                <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
+                <div className='absolute bottom-0 left-0 right-0'>
+                    {titleComponent}
+                </div>
+            </div>
             <div
                 className='grid lg:grid-cols-4 md:gap-4 md:grid-cols-3 grid-cols-2 my-12'
             >

@@ -17,7 +17,7 @@ export default function HowItWorks() {
                     <div className="flex flex-col items-center text-center">
                         <MdOutlineStyle size={50} className="mb-4" />
                         <FormattedMessage
-                            defaultMessage="{step1} Explore our gallery and choose a poster inspiration you like. Our designs cover a wide range of styles and themes."
+                            defaultMessage="{step1} Explore our template gallery and choose a poster template you like. Our designs cover a wide range of styles and themes."
                             values={{ step1: <strong><FormattedMessage defaultMessage="First: " description="Step 1" /></strong> }}
                             description="Landing page texts"
                         />
