@@ -57,7 +57,7 @@ export default function ParalaxCard({
                         width: "100%",
                         backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover",
                     }} >
-                    <Image src={overlayingImagePath} layout="fill" objectFit='cover' />
+                    <Image src={overlayingImagePath} layout="fill" objectFit='cover' alt="Illustration of a stylish poster" />
                 </div>
             </motion.div>
         </motion.div>
