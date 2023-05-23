@@ -68,6 +68,7 @@ export default function EditorPage({
     (state) => state.editor.pageState
   )
   const CURRENT_CANVAS_STATE = editorState.ACTIVE_EDITOR_STATE
+  const CURRENT_TEMPLATE_STATE = editorState.EDITOR_TEMPLATE
   const firebaseForeground: DB_FOREGROUND_TYPE | undefined =
     CURRENT_CANVAS_STATE?.style
   const firebaseBackground: DB_BACKGROUND_TYPE | undefined =
@@ -96,21 +97,21 @@ export default function EditorPage({
 
   const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
     ? useDocument(
-        doc(
-          getDB(),
-          FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS +
-            '/' +
-            CURRENT_CANVAS_STATE.projectID
-        )
+      doc(
+        getDB(),
+        FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS +
+        '/' +
+        CURRENT_CANVAS_STATE.projectID
       )
+    )
     : useDocument(
-        doc(
-          getDB(),
-          FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION +
-            '/' +
-            CURRENT_CANVAS_STATE?.inspirationID
-        )
+      doc(
+        getDB(),
+        FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION +
+        '/' +
+        CURRENT_CANVAS_STATE?.inspirationID
       )
+    )
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
   useEffect(() => {
     if (!snapshot) return
@@ -209,9 +210,8 @@ export default function EditorPage({
   return (
     <RefProvider>
       <div
-        className={`${styles.container} ${
-          !isDesktop ? styles.containerMobile : ''
-        }`}
+        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
+          } relative`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
           height: 'calc(100vh-80px)',
@@ -222,6 +222,12 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
+        {!isDesktop && <div className='flex justify-center absolute top-0'>
+          <h3>
+            {CURRENT_TEMPLATE_STATE?.inspirationName}
+          </h3>
+        </div>
+        }
         <ImageSlider>
           <EditorComponent />
         </ImageSlider>
@@ -430,7 +436,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
             height: isDesktop
               ? Math.max(canvasHeight, canvasWidth) + 80
               : Math.max(canvasHeight, canvasWidth) + 130 || 400,
-            width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth)+80 : "auto",
+            width: isCurrentActive(0) ? Math.max(canvasHeight, canvasWidth) + 80 : "auto",
             opacity: isCurrentActive(0) ? 1 : 0,
           }}
         >
@@ -446,12 +452,12 @@ type HoverImageType = {
   top: number
   left: number
   height: number
-  transform?:{
-              perspective:string,
-              rotateX :string,
-              rotateY: string,
-              rotateZ:string,
-              translate3d:string
+  transform?: {
+    perspective: string,
+    rotateX: string,
+    rotateY: string,
+    rotateZ: string,
+    translate3d: string
 
   }
 }
@@ -463,8 +469,8 @@ function HoverComponent(props: {
   image: HoverImageType
   EDITOR_STATE: DB_ProjectStateType
 }) {
-  
-  const [transform,setTransform] = useState(props.image.transform ||{})
+
+  const [transform, setTransform] = useState(props.image.transform || {})
   return (
     <div
       className="w-full h-full flex justify-center items-center bg-center bg-no-repeat relative"
@@ -488,45 +494,45 @@ function HoverComponent(props: {
               top:
                 props.containerRef && props.containerRef.current
                   ? Math.min(
-                      props.containerRef.current.clientWidth,
-                      props.containerRef.current.clientHeight
-                    ) * props.image.top
+                    props.containerRef.current.clientWidth,
+                    props.containerRef.current.clientHeight
+                  ) * props.image.top
                   : 0,
               left:
                 props.containerRef && props.containerRef.current
                   ? Math.min(
-                      props.containerRef.current.clientWidth,
-                      props.containerRef.current.clientHeight
-                    ) *
-                      props.image.left +
-                    'px'
+                    props.containerRef.current.clientWidth,
+                    props.containerRef.current.clientHeight
+                  ) *
+                  props.image.left +
+                  'px'
                   : 0,
               height:
                 props.containerRef && props.containerRef.current
                   ? Math.min(
-                      props.containerRef.current.clientWidth,
-                      props.containerRef.current.clientHeight
-                    ) * props.image.height +"px"
+                    props.containerRef.current.clientWidth,
+                    props.containerRef.current.clientHeight
+                  ) * props.image.height + "px"
                   : 0,
               width:
                 props.containerRef && props.containerRef.current
                   ? Math.min(
-                      props.containerRef.current.clientWidth,
-                      props.containerRef.current.clientHeight
-                    ) *
-                    props.image.height *
-                    0.75 + "px"
+                    props.containerRef.current.clientWidth,
+                    props.containerRef.current.clientHeight
+                  ) *
+                  props.image.height *
+                  0.75 + "px"
                   : 0,
-                  transform: `perspective(${props.image.transform?.perspective || "0cm"}) rotateX(${props.image.transform?.rotateX || "0deg"}) rotateZ(${props.image.transform?.rotateZ || "0deg"}) rotateY(${props.image.transform?.rotateX || "0deg"})`
+              transform: `perspective(${props.image.transform?.perspective || "0cm"}) rotateX(${props.image.transform?.rotateX || "0deg"}) rotateZ(${props.image.transform?.rotateZ || "0deg"}) rotateY(${props.image.transform?.rotateX || "0deg"})`
             }}
           >
             <CanvasRenderComponent
               maxCanvasSize={
                 props.containerRef && props.containerRef.current
                   ? Math.min(
-                      props.containerRef.current.clientWidth,
-                      props.containerRef.current.clientHeight
-                    ) * props.image.height
+                    props.containerRef.current.clientWidth,
+                    props.containerRef.current.clientHeight
+                  ) * props.image.height
                   : 100
               }
               editorPrintSettings={props.EDITOR_STATE}

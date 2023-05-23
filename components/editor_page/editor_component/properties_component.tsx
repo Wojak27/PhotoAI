@@ -192,17 +192,17 @@ const AdaptivePropertiesComponent: React.FC<{
 }> = ({ defaultOpen, items, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
-  
+
   const editorState = useAppSelector((state) => state.editor.editorState)
   const pageState = useAppSelector((state) => state.editor.pageState)
-  
+
   const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
-  
+
   const onCloneClicked = async () => {
     const url = await API_Editor_CloneFinalInspiration(
       editorState.ACTIVE_EDITOR_STATE?.inspirationID || ''
-      )
-      if (url) {
+    )
+    if (url) {
       const editorSettings = await API_Editor_GetInspirationProjectFromID(url)
       if (editorSettings) {
         addInspirationProject_ToLocalArray(editorSettings)
@@ -211,7 +211,7 @@ const AdaptivePropertiesComponent: React.FC<{
     }
   }
   if (!items) return <></>
-  
+
   if (
     editorState.ACTIVE_EDITOR_STATE?.isFinal &&
     pageState.mode === EDITOR_MODES.INSPIRATION_CREATOR
@@ -226,16 +226,26 @@ const AdaptivePropertiesComponent: React.FC<{
 
   return (
     <div
-      className={`${
-        isDesktop
-          ? styles.propertiesContainer
-          : styles.mobilePropertiesContainer
-      } ${show && styles.active} h-[100%]`}
+      className={`${isDesktop
+        ? styles.propertiesContainer
+        : styles.mobilePropertiesContainer
+        } ${show && styles.active} h-[100%]`}
       style={{
         // height: isDesktop ? canvasHeight : "auto",
         height: canvasHeight,
       }}
     >
+      {isDesktop && <div>
+        <h4 className={`mt-[-50px] ml-4`}>
+          <b>
+            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+          </b>
+          &nbsp;
+          <FormattedMessage
+            defaultMessage="Template"
+          />
+        </h4>
+      </div>}
       <div className={styles.listContainer}>
         <div
           className={`${styles.tabContainer}`}
@@ -248,18 +258,16 @@ const AdaptivePropertiesComponent: React.FC<{
             items.map((item, index) => (
               <div
                 key={index}
-                className={`${styles.tab} ${
-                  index === current && styles.tabActive
-                }`}
+                className={`${styles.tab} ${index === current && styles.tabActive
+                  }`}
                 onClick={() => setCurrent(index)}
               >
                 {!item.icon && item.title}
                 {item.icon &&
                   getIcon(item.icon, { size: index === current ? 24 : 18 })}
                 <span
-                  className={`${styles.tabLine} ${
-                    index === current && styles.active
-                  }`}
+                  className={`${styles.tabLine} ${index === current && styles.active
+                    }`}
                   style={{
                     marginTop: '5px',
                   }}
@@ -279,9 +287,8 @@ const AdaptivePropertiesComponent: React.FC<{
         )}
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div
-            className={`${
-              isDesktop ? styles.listContainer : styles.tabContentItem
-            }`}
+            className={`${isDesktop ? styles.listContainer : styles.tabContentItem
+              }`}
           >
             {items[current]?.children}
           </div>
@@ -334,9 +341,9 @@ const FinalInspirationProperties: FC<{
       <br />
       <div className="flex justify-center w-full py-2">
         {inspirationSettings.inspirationHoverImage &&
-        inspirationSettings.inspirationHoverImage.includes(
-          inspirationSettings.inspirationID!
-        ) ? (
+          inspirationSettings.inspirationHoverImage.includes(
+            inspirationSettings.inspirationID!
+          ) ? (
           <img
             height={200}
             width={200}
@@ -356,9 +363,9 @@ const FinalInspirationProperties: FC<{
         }}
       >
         {inspirationSettings.inspirationHoverImage &&
-        inspirationSettings.inspirationHoverImage.includes(
-          inspirationSettings.inspirationID!
-        )
+          inspirationSettings.inspirationHoverImage.includes(
+            inspirationSettings.inspirationID!
+          )
           ? 'Change hover thumbnail'
           : 'Add hover thumbnail'}
       </Button>
@@ -405,8 +412,8 @@ export function NewHoverThumbModalComponent({
     try {
       await axios_.post(
         ADMIN_BACKEND_PATHS.UPLOAD_INSPIRATION_HOVER_IMAGE +
-          '/' +
-          inspirationID,
+        '/' +
+        inspirationID,
         formData
       )
       toaster.success('Hover image uploaded')
@@ -506,7 +513,7 @@ export function NewHoverThumbModalComponent({
   )
 }
 
-const ListFooter: React.FC<{}> = ({}) => {
+const ListFooter: React.FC<{}> = ({ }) => {
   const dispatch = useAppDispatch()
   const mode = useAppSelector((state) => state.editor.pageState.mode)
   const router = useRouter()
@@ -778,8 +785,8 @@ const ListFooter: React.FC<{}> = ({}) => {
               }}
             >
               {thumbnailURL !== '' &&
-              thumbnailURL !== undefined &&
-              thumbnailURL !== null ? (
+                thumbnailURL !== undefined &&
+                thumbnailURL !== null ? (
                 <img
                   src={thumbnailURL}
                   style={{
@@ -885,7 +892,7 @@ const AddToCartButton: FC<{
   const ACTIVE_EDITOR_STATE: DB_ProjectStateType | null = useAppSelector(
     (state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  if(!ACTIVE_EDITOR_STATE) return <></>
+  if (!ACTIVE_EDITOR_STATE) return <></>
   const cart = useAppSelector((state: RootReducerType) => state.cart)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector(
@@ -929,9 +936,9 @@ const AddToCartButton: FC<{
               <AddToCartIcon />
             )}
             {router.asPath.includes('_bg') &&
-            !router.query.duplicate &&
-            ACTIVE_EDITOR_STATE?.projectID &&
-            Object.keys(cart.items).includes(ACTIVE_EDITOR_STATE.projectID) ? (
+              !router.query.duplicate &&
+              ACTIVE_EDITOR_STATE?.projectID &&
+              Object.keys(cart.items).includes(ACTIVE_EDITOR_STATE.projectID) ? (
               <FormattedMessage
                 defaultMessage="Save changes"
                 description="Editor Update user project"
@@ -993,22 +1000,22 @@ export const ListBody: React.FC<{
     typeof currentRow === 'number'
       ? currentRow
       : useAppSelector(
-          (state) =>
-            state.editor.editorState.chosenEditor.currentRow[chosenEditor]
-        )
+        (state) =>
+          state.editor.editorState.chosenEditor.currentRow[chosenEditor]
+      )
   const dispatch = useAppDispatch()
 
   let handleClick = callbackClick
     ? callbackClick
     : (index: number) => {
-        dispatch({
-          type: ACTIONS_EDITOR.SET_EDITOR_INDEX,
-          payload: {
-            type: chosenEditor,
-            index: index,
-          },
-        })
-      }
+      dispatch({
+        type: ACTIONS_EDITOR.SET_EDITOR_INDEX,
+        payload: {
+          type: chosenEditor,
+          index: index,
+        },
+      })
+    }
 
   return (
     <div className={styles.listBody}>
@@ -1040,7 +1047,7 @@ const ListItem: React.FC<{
   return (
     <div
       className={`${styles.listItem}`}
-      onClick={!isOpen ? openCallback : () => {}}
+      onClick={!isOpen ? openCallback : () => { }}
     >
       <span className={styles.listItemTitle}>
         <span

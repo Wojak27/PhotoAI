@@ -3,7 +3,6 @@ import Head from 'next/head'
 import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
-import { FiTruck } from 'react-icons/fi';
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
@@ -35,11 +34,7 @@ import {
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getProjectPriceFromState } from '_backend/functions/src/util/util';
-import { MdOutlineAddPhotoAlternate, MdOutlineStyle, MdPhotoSizeSelectLarge } from 'react-icons/md';
-import { RiImageEditLine } from 'react-icons/ri';
 import Link from 'next/link';
-import { TiLeaf } from 'react-icons/ti';
-import { SiGumtree, SiKlarna } from 'react-icons/si';
 import LandingFeatures from '@components/page_sections/Landing_Features';
 import ImageGrid from '@components/page_sections/ImageGrid';
 import HowItWorks from '@components/page_sections/HowItWorks';
@@ -83,7 +78,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           }}
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
-            <Header />
+            <Header  goToLink={props.firstRow ? "/edit/projectID="+props.firstRow[0].data.inspirationID : undefined} />
             <Section className_Background='bg-transparent'>
               <LandingFeatures />
             </Section>
@@ -184,9 +179,9 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
   )
 }
 
-const Header: React.FC<{}> = () => {
+const Header: React.FC<{goToLink?:string|undefined}> = ({goToLink}) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
-
+  console.log("chosenTemplate",goToLink)
   const textContainerHeight = 50
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
@@ -217,7 +212,7 @@ const Header: React.FC<{}> = () => {
             className='font-semibold md:font-bold mt-2 leading-normal text-2xl md:text-4xl'>
 
             <FormattedMessage
-              defaultMessage="Turn your photos into art!"
+              defaultMessage="Personal Posters from your photos"
               description="Landing page presentation text"
             />
           </span>
@@ -228,15 +223,15 @@ const Header: React.FC<{}> = () => {
             className='mt-2 leading-normal text-justify'>
 
             <FormattedMessage
-              defaultMessage="Artsifai makes it fast and easy to create unique posters from your photos. Explore our gallery with styles and get inspired!"
+              defaultMessage="Artsifai makes it fast and easy to create unique posters from your photos. Explore our Gallery of Poster Templates or just..."
               description="Landing page presentation description"
             />
           </span>
           <br />
-          <Link href={ROUTER_PATH.GALLERY}>
+          <Link href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
             <a className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm'>
               <FormattedMessage
-                defaultMessage="Craft your own poster!"
+                defaultMessage="Try it with your photo!"
                 description="Landing page presentation text"
               />
             </a>

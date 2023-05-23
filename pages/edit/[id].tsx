@@ -57,9 +57,27 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
+      <MaxWidth1500px styleContainer={{ width: "700px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }} classNameContainer={'px-8'}>
+        <h2 className='px-8'>
+          <FormattedMessage
+            defaultMessage="Poster Quality in 7 Points"
+            description="Mini gallery in editor title"
+          />
+        </h2>
+        <span className='p-8'>
+          <FormattedMessage
+            defaultMessage="...emerges from your cherished memories, curated on our high-quality 200g/m² paper, known for its durability and vibrancy. This sturdy canvas captures the essence of your special moments with a finesse that transcends time.
+
+Each poster embodies the harmonious blend of your vision and our design expertise, born in the creative heart of Norrköping, Sweden. It's more than just a product; it's a tribute to your unique story, awaiting to adorn your walls with personalized elegance.
+
+Why wait? Take the first step towards adding a touch of personalized elegance to your home. Safely encased in eco-friendly packaging, your personalized wall art will reach your doorstep in flawless condition. Add your favorite to the cart today, and get ready to enhance the warmth and style of your personal space."
+            description="Mini gallery in editor title"
+          />
+        </span>
+      </MaxWidth1500px>
       {
-        props.scrollGalleryInspirations && props.scrollGalleryInspirations.length  > 0 &&
-      <MaxWidth1500px styleContainer={{ width:"1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
+        props.scrollGalleryInspirations && props.scrollGalleryInspirations.length > 0 &&
+        <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
           <h3 className='px-8'>
             <FormattedMessage
               defaultMessage="More from that collection"
@@ -271,7 +289,7 @@ export async function getStaticProps(
   let basePriceRef: any = null
 
   basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
-  
+
   if (!basePriceRef) {
     return {
       notFound: true,
@@ -290,19 +308,19 @@ export async function getStaticProps(
     new_Redux_EditorState = {
       ...origProjectEditorState,
       inspirationID: projectID,
-      dropdown:{
+      dropdown: {
         ...origProjectEditorState.dropdown,
         selected: "small",
-        options:{
-          small:{
+        options: {
+          small: {
             ...origProjectEditorState.dropdown.options.small,
             price: basePriceObject[PAPER_TYPES.PREMIUM.SMALL] as PriceType
           },
-          medium:{
+          medium: {
             ...origProjectEditorState.dropdown.options.medium,
             price: basePriceObject[PAPER_TYPES.PREMIUM.MEDIUM] as PriceType
           },
-          large:{
+          large: {
             ...origProjectEditorState.dropdown.options.large,
             price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE] as PriceType
           }
@@ -312,7 +330,7 @@ export async function getStaticProps(
       adjustments: origProjectEditorState.adjustments || null,
       inspirationName: origProjectEditorState.inspirationName || "",
       texts: origProjectEditorState.texts || null,
-      price: getProjectPriceFromState(origProjectEditorState, styles, basePriceObject,{size:"small"}),
+      price: getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, { size: "small" }),
       style: {
         ...origProjectEditorState.style,
         options: {
@@ -348,7 +366,7 @@ export async function getStaticProps(
     const document = querySnapshot.docs[0]
     const sectionInspirations: DB_Gallery_Subsection = document?.data() as DB_Gallery_Subsection
     // get inspiration data
-    if(sectionInspirations?.inspirations?.length > 0){
+    if (sectionInspirations?.inspirations?.length > 0) {
       for (const inspirationID of sectionInspirations?.inspirations) {
         if (inspirationID === projectID) continue
         const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
@@ -368,7 +386,7 @@ export async function getStaticProps(
             }
           })
         }
-  
+
       }
     }
   }
@@ -388,7 +406,7 @@ export async function getStaticProps(
 
   return {
     props: {
-      backgroundEditorTemplate: {...new_Redux_EditorState},
+      backgroundEditorTemplate: { ...new_Redux_EditorState },
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
       translations: "",

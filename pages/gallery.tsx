@@ -105,7 +105,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
         <h3>
           <b>
             <FormattedMessage
-              defaultMessage='Create your art in 4 easy steps'
+              defaultMessage='Create your art in 5 easy steps'
               description='Gallery page header' />
           </b>
         </h3>

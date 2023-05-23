@@ -119,8 +119,9 @@ export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data,
 
             <PresentationGallery titleComponent={
                 <div>
-                    <div  className={`${style.sectionHeader} h-4  w-full bg-yellow-900 p-0`}/>
-                    <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pb-4 pt-4 bg-stone-800`}
+                    <div  className={`${style.sectionHeader} h-2  w-full bg-stone-500 p-0`}/>
+                    <div  className={`${style.sectionHeader} h-4  w-full bg-stone-700 p-0`}/>
+                    <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pb-4 pt-4 bg-stone-900`}
 
                         style={{
                             fontFamily: "NunitoSans",
