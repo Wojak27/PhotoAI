@@ -1,6 +1,6 @@
 import { getInspirationPaths } from "./edit/[id]";
 
-const url = process.env.VERCEL_ENV === 'demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
+const url = process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-dev' ? 'http://localhost:3000' : process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
 
 const EXTERNAL_DATA_URL = `${url}/edit/e?`;
 
@@ -8,10 +8,10 @@ function generateSiteMap(posts:any) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
      <url>
-       <loc>https://demo.artsifai.com/gallery</loc>
+       <loc>{url}/gallery</loc>
      </url>
      <url>
-       <loc>https://demo.artsifai.com/about</loc>
+       <loc>{url}/about</loc>
      </url>
      ${posts
        .map(({params}:{params:{id:string}}) => {
