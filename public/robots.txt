@@ -3,3 +3,4 @@ User-agent: *
 Disallow: /superduperadmin1337
 
 Sitemap: https://www.artsifai.com/sitemap.xml
+Sitemap: https://www.demo.artsifai.com/sitemap.xml
