@@ -67,7 +67,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             >
               {
                 item?.data?.inspirationID &&
-              <Link href={'/edit/e?inspirationID=' + item.data.inspirationID} >
+              <Link href={'/edit/projectID=' + item.data.inspirationID} >
                 {/* make empty component, dont display anything*/}
                 <a className='absolute w-0 h-0 top-0 left-0' style={{zIndex: -1000}}></a>
               </Link>
