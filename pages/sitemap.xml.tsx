@@ -2,7 +2,7 @@ import { getInspirationPaths } from "./edit/[id]";
 
 const url = process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-dev' ? 'http://localhost:3000' : process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
 
-const EXTERNAL_DATA_URL = `${url}/edit/e?`;
+const EXTERNAL_DATA_URL = `${url}/edit/e?inspirationId=`;
 
 function generateSiteMap(posts:any) {
   return `<?xml version="1.0" encoding="UTF-8"?>

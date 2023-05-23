@@ -65,7 +65,13 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               }
               }
             >
-              <Link href={'/edit/e?inspirationID=' + item.data.inspirationID} />
+              {
+                item?.data?.inspirationID &&
+              <Link href={'/edit/e?inspirationID=' + item.data.inspirationID} >
+                {/* make empty component, dont display anything*/}
+                <a className='absolute w-0 h-0 top-0 left-0' style={{zIndex: -1000}}></a>
+              </Link>
+              }
 
               <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
