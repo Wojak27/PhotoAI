@@ -1,6 +1,8 @@
 import { getInspirationPaths } from "./edit/[id]";
 
-const EXTERNAL_DATA_URL = 'https://demo.artsifai.com/edit/e?';
+const url = process.env.VERCEL_ENV === 'demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
+
+const EXTERNAL_DATA_URL = `${url}/edit/e?`;
 
 function generateSiteMap(posts:any) {
   return `<?xml version="1.0" encoding="UTF-8"?>
