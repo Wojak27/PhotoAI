@@ -1,6 +1,6 @@
 import { getInspirationPaths } from "./edit/[id]";
 
-const url = process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-dev' ? 'http://localhost:3000' : process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
+const url = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === 'artsifai-dev' ? 'http://localhost:3000' : process.env.NEXT_PUBLIC_FIREBASE_APP_ID === 'artsifai-demo' ? 'https://demo.artsifai.com' : 'https://artsifai.com'
 
 const EXTERNAL_DATA_URL = `${url}/edit/projectID=`;
 
