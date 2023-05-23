@@ -1,15 +1,15 @@
 import { getInspirationPaths } from "./edit/[id]";
 
-const EXTERNAL_DATA_URL = 'https://artsifai.com/edit/e?';
+const EXTERNAL_DATA_URL = 'https://demo.artsifai.com/edit/e?';
 
 function generateSiteMap(posts:any) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
      <url>
-       <loc>https://artsifai.com/gallery</loc>
+       <loc>https://demo.artsifai.com/gallery</loc>
      </url>
      <url>
-       <loc>https://artsifai.com/about</loc>
+       <loc>https://demo.artsifai.com/about</loc>
      </url>
      ${posts
        .map(({params}:{params:{id:string}}) => {
