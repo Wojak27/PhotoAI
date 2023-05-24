@@ -288,17 +288,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                 >
                   <div className={styles.popupButtonsRowSubContainer}>
 
-                    {/* <CanvasButton
-                      isDesktop={isDesktop}
-                      size={40}
-                      backgroundColor={hasRotated ? '#023047' : 'white'}
-                      onClick={onCanvasRotate}
-                    >
-                      <ArtCropRotateIcon
-                        size={20}
-                        color={hasRotated ? 'white' : 'black'}
-                      />
-                    </CanvasButton> */}
                     {isPointerMouse && (
                       // Plus and minus
                       <>

@@ -21,7 +21,7 @@ import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB
 import { HorizontalScrollGallery } from 'pages'
 import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
-import { GalleryItemType } from '@backend_types'
+import { GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
@@ -99,44 +99,48 @@ Why wait? Take the first step towards adding a touch of personalized elegance to
 }
 
 export const getInspirationPaths = async () => {
-  const q = query(
-    collection(
-      getDB(),
-      FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
-    )
-  )
-
+  const q = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION))
+  let d = await getDocs(q)
+  let data: [string, DB_Gallery_Subsection][] = []
+  data = d.docs.map((doc) => {
+    return [doc.id, doc.data()]
+  }) as any
+  let templateIDs: string[] = []
+  for (let a = 0; a < data.length; a++) {
+    const subGalleryData: DB_Gallery_Subsection = data[a][1]
+    templateIDs = [...templateIDs, ...subGalleryData?.inspirations]
+  }
   const inspirationPaths: any[] = []
-  const querySnapshot = await getDocs(q)
-  querySnapshot.forEach((doc: any) => {
+  templateIDs.forEach((templateID: string) => {
     // doc.data() is never undefined for query doc snapshots
     inspirationPaths.push({
       params: {
-        id: 'projectID=' + doc.id,
+        id: templateID,
         locale: 'de',
       },
     })
     inspirationPaths.push({
       params: {
-        id: 'projectID=' + doc.id,
+        id: templateID,
         locale: 'se',
       },
     })
     inspirationPaths.push({
       params: {
-        id: 'projectID=' + doc.id,
+        id: templateID,
         locale: 'en',
       },
     })
     inspirationPaths.push({
       params: {
-        id: 'projectID=' + doc.id,
+        id: templateID,
         locale: 'pl',
       },
     })
     inspirationPaths.push({
       params: {
-        id: 'projectID=' + doc.id,
+        id: templateID
+        ,
         locale: '',
       },
     })

@@ -18,6 +18,7 @@ import { RootReducerType } from '@redux/reducers/RootReducer'
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper'
 import { useAppSelector } from '@redux/store'
 import { FormattedMessage } from 'react-intl'
+import React from 'react'
 
 const { Option } = Select
 
@@ -126,7 +127,7 @@ export const FlexRow: FC<{ children?: any; props?: any; show?: boolean }> = ({
 export const CheckboxHorizontal: FC<{
   defaultValue: boolean
   text: string | ReactNode
-  id:string
+  id: string
   props?: any
   onChange: (event: any) => void
 }> = ({ defaultValue, text, props, onChange, id }) => {
@@ -169,7 +170,7 @@ export const MaxWidth1500px: FC<{
       <div
         className={`${styles.maxWidth1500px} ${styles.classNameContainer}`}
         {...props}
-        style={{width: '1500px', ...styleContainer, maxWidth: "100% !important" }}
+        style={{ width: '1500px', ...styleContainer, maxWidth: "100% !important" }}
       >
         {children}
       </div>
@@ -216,7 +217,7 @@ export const Section: FC<{
   backgroundImage?: boolean
   className_Background?: any
   className_Container?: any
-}> = ({ children, props, style_Container: styleContainer, backgroundImage, className_Background, className_Container, width_background="100%", width_container="1200px"}) => {
+}> = ({ children, props, style_Container: styleContainer, backgroundImage, className_Background, className_Container, width_background = "100%", width_container = "1200px" }) => {
   return (
     <div
       className={className_Background}
@@ -233,7 +234,7 @@ export const Section: FC<{
       <div
         className={`${styles.maxWidth1500px} ${styles.classNameContainer} ${className_Container}`}
         {...props}
-        style={{width: width_container, maxWidth: "100% !important", ...styleContainer  }}
+        style={{ width: width_container, maxWidth: "100% !important", ...styleContainer }}
       >
         {children}
       </div>
@@ -253,112 +254,116 @@ export const ItemHolderVertical: FC<{ children?: any, style?: CSSProperties, cla
   return <div className={`${styles.editorItemContentVertical} ${className}`} style={{ ...style }}>{children}</div>
 }
 
-export const ImageHolder: FC<{
-  onClick: (e: any) => void
-  selected: boolean
-  title?: ReactNode
-  computed?: boolean
-  children?: any
-  imageUrl?: string
-  color?: any
-  showColorPicker?: boolean
-  onChangeColorCallback?: (color: any) => void
-  isLoading?: boolean
-  currencies?: PriceType
-  imageSize?: number
-}> = ({
-  imageUrl,
+type ImageHolderProps = {
+    onClick: (e: any) => void,
+    selected: boolean,
+    title?: ReactNode,
+    computed?: boolean,
+    children?: any,
+    imageUrl?: string,
+    color?: any,
+    showColorPicker?: boolean,
+    onChangeColorCallback?: (color: any) => void,
+    isLoading?: boolean,
+    currencies?: PriceType,
+    imageSize?: number
+  }
+
+function ImageHolderNoMemo({
   onClick,
   selected,
   title,
   computed,
   children,
+  imageUrl,
   color,
-  onChangeColorCallback,
   showColorPicker,
+  onChangeColorCallback,
   isLoading,
   currencies,
-  imageSize
-}) => {
-    // console.log('color', color, 'selected', selected)
-    // console.log("Style price: ", currencies)
-    const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
-    return (
+  imageSize }: ImageHolderProps
+) {
+  // console.log('color', color, 'selected', selected)
+  // console.log("Style price: ", currencies)
+  const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div className={styles.imageSelectHolder}>
+        <div
+          className={`${styles.prefImageHolder} ${(selected || isLoading || true) && styles.active
+            } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
+          style={{
+            cursor: 'pointer',
+            backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : '#ffffff'}`,
+            position: "relative",
+          }}
+          onClick={onClick}
+        >
+          {
+            imageUrl &&
+            <img
+              src={imageUrl}
+              height={imageSize || 200}
+              width={imageSize || 200}
+              style={{
+                boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
+                objectFit: 'cover',
+              }}
+            />
+          }
+          {selected && (
+            <ArtOutlineCheckIcon
+              color={'white'}
+              style={{
+                zIndex: '1',
+                height: '40%',
+                width: '40%',
+                position: 'absolute',
+              }}
+            />
+          )}
+          <span style={{ position: "absolute" }}>
+            {isLoading && <GridLoader color={'#ffffff'} />}
+          </span>
+        </div>
+        <span className={`${styles.titleHolder} ${selected && styles.active}`}>
+          {title && <div>{title}</div>}
+          {currencies && <div>+{currencies[localization.currency]}{localization.currency}</div>}
+        </span>
+      </div>
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
         }}
       >
-        <div className={styles.imageSelectHolder}>
-          <div
-            className={`${styles.prefImageHolder} ${(selected || isLoading || true) && styles.active
-              } ${!computed && styles.notcomputed} ${computed && styles.computed}`}
-            style={{
-              cursor: 'pointer',
-              backgroundColor: `${color ? color : !imageUrl ? '#ffffff' : '#ffffff'}`,
-              position: "relative",
-            }}
-            onClick={onClick}
-          >
-            {
-              imageUrl &&
-              <img
-                src={imageUrl}
-                height={imageSize || 200}
-                width={imageSize || 200}
-                style={{
-                  boxShadow: '0px 0px 10px rgba(0,0,0,0.5) inset',
-                  objectFit: 'cover',
-                }}
-              />
-            }
-            {selected && (
-              <ArtOutlineCheckIcon
-                color={'white'}
-                style={{
-                  zIndex: '1',
-                  height: '40%',
-                  width: '40%',
-                  position: 'absolute',
-                }}
-              />
-            )}
-            <span style={{ position: "absolute" }}>
-              {isLoading && <GridLoader color={'#ffffff'} />}
-            </span>
-          </div>
-          <span className={`${styles.titleHolder} ${selected && styles.active}`}>
-            {title && <div>{title}</div>}
-            {currencies && <div>+{currencies[localization.currency]}{localization.currency}</div>}
-          </span>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '10px',
-          }}
-        >
-          <ColorPicker
-            color={color}
-            show={color && selected && showColorPicker !== false}
-            onChange={
-              onChangeColorCallback
-                ? onChangeColorCallback
-                : (color: any) => {
-                  onSet_Current_Local_EditorState('style', {
-                    option1: 'color',
-                    data: color.hex,
-                    value: true,
-                  })
-                }
-            }
-            onClose={(color: string) => { }}
-          />
-        </div>
-        {children}
+        <ColorPicker
+          color={color}
+          show={color && selected && showColorPicker !== false}
+          onChange={
+            onChangeColorCallback
+              ? onChangeColorCallback
+              : (color: any) => {
+                onSet_Current_Local_EditorState('style', {
+                  option1: 'color',
+                  data: color.hex,
+                  value: true,
+                })
+              }
+          }
+          onClose={(color: string) => { }}
+        />
       </div>
-    )
-  }
+      {children}
+    </div>
+  )
+}
+
+export const ImageHolder = React.memo(ImageHolderNoMemo);

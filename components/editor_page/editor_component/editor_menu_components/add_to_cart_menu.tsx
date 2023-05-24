@@ -275,6 +275,13 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     </span>}
               </div>
             </button>
+            <div className='w-full'>
+                    <b>
+                      <FormattedMessage
+                        defaultMessage="Your Images"
+                        />
+                    </b>
+            </div>
             <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
               style={{
                 backgroundColor: "rgba(255,255,255,0.2)",
