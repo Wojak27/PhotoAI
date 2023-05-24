@@ -1,6 +1,7 @@
 import { NextPage } from 'next'
 import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData, CollectionReference, where, limit } from 'firebase/firestore'
 import { useEffect } from "react"
+import { GiPapers } from 'react-icons/gi'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
@@ -26,6 +27,12 @@ import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_T
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
 import { PriceType } from '../../_backend/functions/src/constants/types';
+import Image from 'next/image'
+import { FaPencilRuler, FaRegNewspaper, FaUser } from 'react-icons/fa'
+import { MdLocalShipping } from 'react-icons/md'
+import { IoLeafSharp } from 'react-icons/io5'
+import { AiFillSetting } from 'react-icons/ai'
+import { RiUserStarFill } from 'react-icons/ri'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -57,23 +64,58 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
-      <MaxWidth1500px styleContainer={{ width: "700px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }} classNameContainer={'px-8'}>
-        <h2 className='px-8'>
-          <FormattedMessage
-            defaultMessage="Poster Quality in 7 Points"
-            description="Mini gallery in editor title"
-          />
-        </h2>
-        <span className='p-8'>
-          <FormattedMessage
-            defaultMessage="...emerges from your cherished memories, curated on our high-quality 200g/m² paper, known for its durability and vibrancy. This sturdy canvas captures the essence of your special moments with a finesse that transcends time.
+      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left", display: "flex", justifyContent: "space-between", flexWrap:"wrap" }} classNameContainer={'px-8 '}>
+        <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
+          <h2>
+            <FormattedMessage
+              defaultMessage="A purchase you'll love"
+              description="Mini gallery in editor title"
+            />
+          </h2>
+          <span className='flex flex-col justify-center h-full'>
+            <ul className='list-none p-0 flex flex-col justify-between items-center md:items-start'>
+              <li className='text-black mt-4 flex items-center'>
+                <GiPapers className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="High-quality 200g/m², durable paper."
+                  description="Mini gallery in editor title"
+                />
+              </li>
+              <li className='text-black mt-4 flex items-center'>
+                <MdLocalShipping className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="Fast and free delivery"
+                  description="Mini gallery in editor title"
+                />
+              </li>
+              <li className='text-black mt-4 flex items-center'>
+                <IoLeafSharp className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="Eco-friendly and safe packaging."
+                  description="Mini gallery in editor title"
+                />
+              </li>
+              <li className='text-black mt-4 flex items-center'>
+                <RiUserStarFill className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="Personalised posters that make your home unique."
+                  description="Mini gallery in editor title"
+                />
+              </li>
+              <li className='text-black mt-4 flex items-center'>
+                <FaPencilRuler className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="Designed with love in Norrköping, Sweden."
+                  description="Mini gallery in editor title"
+                />
+              </li>
+            </ul>
 
-Each poster embodies the harmonious blend of your vision and our design expertise, born in the creative heart of Norrköping, Sweden. It's more than just a product; it's a tribute to your unique story, awaiting to adorn your walls with personalized elegance.
-
-Why wait? Take the first step towards adding a touch of personalized elegance to your home. Safely encased in eco-friendly packaging, your personalized wall art will reach your doorstep in flawless condition. Add your favorite to the cart today, and get ready to enhance the warmth and style of your personal space."
-            description="Mini gallery in editor title"
-          />
-        </span>
+          </span>
+        </div>
+        <div className='flex md:justify-end w-full md:w-auto justify-center mt-4 md:mt-0'>
+          <Image src="/angele-kamp-TXZLx4y8kEY-unsplash.jpg" width={400} height={400} loading='lazy' objectFit='cover' alt='paper sheets on a surface' />
+        </div>
       </MaxWidth1500px>
       {
         props.scrollGalleryInspirations && props.scrollGalleryInspirations.length > 0 &&
