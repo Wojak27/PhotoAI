@@ -113,42 +113,42 @@ export const getInspirationPaths = async () => {
   const inspirationPaths: any[] = []
   templateIDs.forEach((templateID: string) => {
     // doc.data() is never undefined for query doc snapshots
-    inspirationPaths.push({
-      params: {
-        id: templateID,
-        locale: 'de',
-      },
-    })
-    inspirationPaths.push({
-      params: {
-        id: templateID,
-        locale: 'se',
-      },
-    })
+    // inspirationPaths.push({
+    //   params: {
+    //     id: templateID,
+    //     locale: 'de',
+    //   },
+    // })
+    // inspirationPaths.push({
+    //   params: {
+    //     id: templateID,
+    //     locale: 'se',
+    //   },
+    // })
     inspirationPaths.push({
       params: {
         id: templateID,
         locale: 'en',
       },
     })
-    inspirationPaths.push({
-      params: {
-        id: templateID,
-        locale: 'pl',
-      },
-    })
-    inspirationPaths.push({
-      params: {
-        id: templateID
-        ,
-        locale: '',
-      },
-    })
-    inspirationPaths.push({
-      params: {
-        id: 'bg',
-      },
-    })
+    // inspirationPaths.push({
+    //   params: {
+    //     id: templateID,
+    //     locale: 'pl',
+    //   },
+    // })
+    // inspirationPaths.push({
+    //   params: {
+    //     id: templateID
+    //     ,
+    //     locale: '',
+    //   },
+    // })
+    // inspirationPaths.push({
+    //   params: {
+    //     id: 'bg',
+    //   },
+    // })
   })
 
   return inspirationPaths
