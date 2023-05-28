@@ -856,7 +856,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   const filePath = "/tmp/" + origImagePath.split('/').pop()
   await ref.download({ destination: filePath })
   const resizedPath = "/tmp/" + origImagePath.split('/').pop() + "_resized"
-  await sharp(filePath).resize(1536).withMetadata().toFile(resizedPath)
+  await sharp(filePath).resize(756).withMetadata().toFile(resizedPath)
   let stream = fs.createReadStream(resizedPath)
   stream.on('error', function (error) {
     console.log(`error: ${error.message}`);
@@ -901,7 +901,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       ))
       console.log("Pushed: ", key)
     }
-    if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 6) || i === keys.length - 1) {
+    if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 2) || i === keys.length - 1) {
       try {
         await Promise.all(promises)
       } catch (e) {
