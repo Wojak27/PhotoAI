@@ -10,7 +10,8 @@
     "dev": "tsc -w & firebase emulators:start --only functions --inspect-functions",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "jest"
+    "test": "jest",
+    "test-compact": "jest -c"
   },
   "jest": {
     "preset": "ts-jest",
