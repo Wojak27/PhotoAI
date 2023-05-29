@@ -64,57 +64,59 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
-      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left", display: "flex", justifyContent: "space-between", flexWrap:"wrap" }} classNameContainer={'px-8 '}>
-        <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
-          <h2>
-            <FormattedMessage
-              defaultMessage="A purchase you'll love"
-              description="Mini gallery in editor title"
-            />
-          </h2>
-          <span className='flex flex-col justify-center h-full'>
-            <ul className='list-none p-0 flex flex-col justify-between items-center md:items-start'>
-              <li className='text-black mt-4 flex items-center'>
-                <GiPapers className='mr-2' />
-                <FormattedMessage
-                  defaultMessage="High-quality 200g/m², durable paper."
-                  description="Mini gallery in editor title"
-                />
-              </li>
-              <li className='text-black mt-4 flex items-center'>
-                <MdLocalShipping className='mr-2' />
-                <FormattedMessage
-                  defaultMessage="Fast and free delivery"
-                  description="Mini gallery in editor title"
-                />
-              </li>
-              <li className='text-black mt-4 flex items-center'>
-                <IoLeafSharp className='mr-2' />
-                <FormattedMessage
-                  defaultMessage="Eco-friendly and safe packaging."
-                  description="Mini gallery in editor title"
-                />
-              </li>
-              <li className='text-black mt-4 flex items-center'>
-                <RiUserStarFill className='mr-2' />
-                <FormattedMessage
-                  defaultMessage="Personalised posters that make your home unique."
-                  description="Mini gallery in editor title"
-                />
-              </li>
-              <li className='text-black mt-4 flex items-center'>
-                <FaPencilRuler className='mr-2' />
-                <FormattedMessage
-                  defaultMessage="Designed with love in Norrköping, Sweden."
-                  description="Mini gallery in editor title"
-                />
-              </li>
-            </ul>
+      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em"}} classNameContainer={'px-8 '}>
+        <div className='flex md:text-left md:justify-between flex-nowrap text-center justify-center w-full md:flex-row flex-col'>
+          <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
+            <h2>
+              <FormattedMessage
+                defaultMessage="A purchase you'll love"
+                description="Mini gallery in editor title"
+              />
+            </h2>
+            <span className='flex flex-col justify-center h-full'>
+              <ul className='list-none p-0 flex flex-col justify-between items-center md:items-start'>
+                <li className='text-black mt-4 flex items-center'>
+                  <GiPapers className='mr-2' />
+                  <FormattedMessage
+                    defaultMessage="High-quality 200g/m², durable paper."
+                    description="Mini gallery in editor title"
+                  />
+                </li>
+                <li className='text-black mt-4 flex items-center'>
+                  <MdLocalShipping className='mr-2' />
+                  <FormattedMessage
+                    defaultMessage="Fast and free delivery"
+                    description="Mini gallery in editor title"
+                  />
+                </li>
+                <li className='text-black mt-4 flex items-center'>
+                  <IoLeafSharp className='mr-2' />
+                  <FormattedMessage
+                    defaultMessage="Eco-friendly and safe packaging."
+                    description="Mini gallery in editor title"
+                  />
+                </li>
+                <li className='text-black mt-4 flex items-center'>
+                  <RiUserStarFill className='mr-2' />
+                  <FormattedMessage
+                    defaultMessage="Personalised posters that make your home unique."
+                    description="Mini gallery in editor title"
+                  />
+                </li>
+                <li className='text-black mt-4 flex items-center'>
+                  <FaPencilRuler className='mr-2' />
+                  <FormattedMessage
+                    defaultMessage="Designed with love in Norrköping, Sweden."
+                    description="Mini gallery in editor title"
+                  />
+                </li>
+              </ul>
 
-          </span>
-        </div>
-        <div className='flex md:justify-end w-full md:w-auto justify-center mt-4 md:mt-0'>
-          <Image src="/angele-kamp-TXZLx4y8kEY-unsplash.jpg" width={400} height={400} loading='lazy' objectFit='cover' alt='paper sheets on a surface' />
+            </span>
+          </div>
+          <div className='flex md:justify-end w-full md:w-auto justify-center mt-4 md:mt-0'>
+            <Image src="/angele-kamp-TXZLx4y8kEY-unsplash.jpg" width={400} height={400} loading='lazy' objectFit='cover' alt='paper sheets on a surface' />
+          </div>
         </div>
       </MaxWidth1500px>
       {

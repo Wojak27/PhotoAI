@@ -222,12 +222,6 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
-        {!isDesktop && <div className='flex justify-center absolute top-0'>
-          <h3>
-            {CURRENT_TEMPLATE_STATE?.inspirationName}
-          </h3>
-        </div>
-        }
         <ImageSlider>
           <EditorComponent />
         </ImageSlider>
