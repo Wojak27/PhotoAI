@@ -12,12 +12,10 @@ import { FaExclamationCircle } from 'react-icons/fa';
 
 interface BasePrice {
     key: string;
-    currencies: {
-        [currency: string]: {
-            currency: string;
-            price: number;
-        };
-    }
+    currencies: [{
+        currency: string;
+        price: number;
+    }]
 }
 
 interface CurrencyError {
@@ -132,15 +130,15 @@ function BasePrices() {
             const data = doc.data();
             console.log("item data", data); //{SEK: '399'}
             const currencies: { [currency: string]: number } = data;
-            const c = {} as BasePrice['currencies'];
+            const c: any = [];
 
             Object.keys(currencies).map((currency) => {
-                    c[currency] = {
-                            currency: currency,
-                            price: currencies[currency],
-                        }
-                    })
-            
+                c.push({
+                    currency: currency,
+                    price: currencies[currency],
+                })
+            })
+
 
             const obj = {
                 key: doc.id,
@@ -224,10 +222,10 @@ function BasePrices() {
 
     const setBasePriceToEdit = (record: BasePrice) => {
         console.log("my record 1", record);
-        record.currencies = Object.keys(record.currencies).map((key) => ({ currency: record.currencies[key].currency, price:record.currencies[key].price })) as any;
         console.log("my record", record);
-        form.setFieldsValue(record)
-        setBasePrice(record);
+        const currenctRecord = Object.assign({}, record);
+        form.setFieldsValue(currenctRecord);
+        setBasePrice(currenctRecord);
     };
 
     const setBasePriceModalVisible = (visible: boolean) => {
@@ -256,13 +254,13 @@ function BasePrices() {
                         {console.log("record.currencies", record.currencies)}
                         {
                             // @ts-ignore
-                            record.currencies && !record.currencies.length ? Object.values(record.currencies).map((currency) => {
+                            record.currencies && record.currencies.map((currency) => {
                                 return (
                                     <div>
                                         {currency.price}
                                     </div>
                                 );
-                            }) : null
+                            }) || null
                         }
                     </div>
                 );
@@ -275,7 +273,7 @@ function BasePrices() {
                     <div>
                         {
                             // @ts-ignore
-                            record.currencies ? Object.values(record.currencies).map((currency) => {
+                            record.currencies ? record.currencies.map((currency) => {
                                 return (
                                     <div>
                                         {currency.currency}
@@ -434,56 +432,51 @@ function BasePrices() {
                                     {(fields, { add, remove }, { errors }) => (
                                         <>
                                             {console.log("field", fields)}
-                                            {fields.map((field, index) => (
-                                                <Form.Item
-                                                    {...formItemLayout}
-                                                    required={false}
-                                                    key={field.key}
-                                                >
-                                                    <Space style={{ display: 'flex', marginBottom: 8, width: "100%" }} align="baseline">
-                                                        <Form.Item
-                                                            {...field}
-                                                            name={[field.name, 'price']}
-                                                            validateTrigger={['onChange', 'onBlur']}
-                                                            rules={[
-                                                                {
-                                                                    // required: true,
-                                                                    whitespace: true,
-                                                                    message: "Please input passenger's name or delete this field.",
-                                                                },
-                                                            ]}
-                                                            noStyle
-                                                        >
-                                                            <Input placeholder="Price" />
-                                                        </Form.Item>
-                                                        <Form.Item
-                                                            {...field}
-                                                            name={[field.name, 'currency']}
-                                                            validateTrigger={['onChange', 'onBlur']}
-                                                            rules={[
-                                                                {
-                                                                    // required: true,
-                                                                    whitespace: true,
-                                                                    message: "Please input passenger's name or delete this field.",
-                                                                },
-                                                            ]}
-                                                            noStyle
-                                                        >
+                                            {fields.map(({ key, name, ...restField }) => (
+
+                                                <Space style={{ display: 'flex', marginBottom: 8, width: "100%" }} key={key} align="baseline">
+                                                    {
+                                                        console.log("key ", key, "name ", name, "restField ", restField)
+                                                    }
+                                                    <Form.Item
+                                                        {...restField}
+                                                        name={[name, 'price']}
+                                                        fieldId='price'
+                                                        validateTrigger={['onChange', 'onBlur']}
+                                                        rules={[
                                                             {
-                                                                console.log("field", fields)
-                                                            }
-                                                            <Select placeholder="Select a currency" disabled={editedBasePrice!! ? true : false} >
-                                                                <Select.Option value="SEK">SEK</Select.Option>
-                                                                <Select.Option value="EUR">EUR</Select.Option>
-                                                                {/* Add more currencies as options here */}
-                                                            </Select>
-                                                        </Form.Item>
-                                                        <MinusCircleOutlined
-                                                            className="dynamic-delete-button"
-                                                            onClick={() => remove(field.name)}
-                                                        />
-                                                    </Space>
-                                                </Form.Item>
+                                                                // required: true,
+                                                                whitespace: true,
+                                                                message: 'Please input the price!'
+                                                            },
+                                                        ]}
+                                                        noStyle
+                                                    >
+                                                        <Input placeholder="Price" />
+                                                    </Form.Item>
+                                                    <Form.Item
+                                                        {...restField}
+                                                        name={[name, 'currency']}
+                                                        validateTrigger={['onChange', 'onBlur']}
+                                                        rules={[
+                                                            {
+                                                                // required: true,
+                                                                whitespace: true,
+                                                                message: 'Please input the currency!'
+                                                            },
+                                                        ]}
+                                                        noStyle
+                                                    >
+                                                        {
+                                                            console.log("field", fields)
+                                                        }
+                                                        <Input placeholder="Currency"/>
+                                                    </Form.Item>
+                                                    <MinusCircleOutlined
+                                                        className="dynamic-delete-button"
+                                                        onClick={() => remove(name)}
+                                                    />
+                                                </Space>
                                             ))}
                                             <Form.Item>
                                                 <Button
