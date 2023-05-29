@@ -128,7 +128,7 @@ function BasePrices() {
         const basePricesSnapshot = await getDocs(basePricesCollection);
         const basePricesData: BasePrice[] = basePricesSnapshot.docs.map((doc) => {
             const data = doc.data();
-            console.log("item data", data); //{SEK: '399'}
+            // console.log("item data", data); //{SEK: '399'}
             const currencies: { [currency: string]: number } = data;
             const c: any = [];
 
@@ -145,7 +145,6 @@ function BasePrices() {
                 currencies: c,
             }
 
-            console.log("obj insert", obj);
 
             return obj as BasePrice;
         });
@@ -173,12 +172,12 @@ function BasePrices() {
 
     const onFinish = async (values: BasePrice) => {
         console.log("Success:", values);
-        return
         const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
-        const newData = {
-            currencies: values.currencies,
-        };
-
+        const newData:any = {}
+        values.currencies.map((currency) => {
+            newData[currency.currency] = currency.price
+        })
+        console.log("newData", newData);   
         try {
             if ((await getDoc(docRef)).exists() && !editedBasePrice) {
                 toaster.error('Error: Base price already exists. Please edit the existing base price.');
@@ -221,7 +220,6 @@ function BasePrices() {
 
 
     const setBasePriceToEdit = (record: BasePrice) => {
-        console.log("my record 1", record);
         console.log("my record", record);
         const currenctRecord = Object.assign({}, record);
         form.setFieldsValue(currenctRecord);
@@ -248,10 +246,8 @@ function BasePrices() {
         {
             title: 'Price', key: 'price',
             render: (text: any, record: BasePrice) => {
-                console.log("record", record);
                 return (
                     <div>
-                        {console.log("record.currencies", record.currencies)}
                         {
                             // @ts-ignore
                             record.currencies && record.currencies.map((currency) => {
@@ -341,7 +337,6 @@ function BasePrices() {
         let newCurrencyError: CurrencyError[] = [];
 
         basePrices.forEach((item) => {
-            console.log("itemName", item);
             Object.keys(item).forEach((itemName) => {
                 Object.keys(item[itemName]).forEach((currency) => {
                     let isCurrencyValid = exchangeRates.some((exchangeRate) => {
@@ -395,35 +390,20 @@ function BasePrices() {
                                 >
                                     <Input placeholder="Document ID" disabled={editedBasePrice!! ? true : false} />
                                 </Form.Item>
-                                <Form.Item
-                                    name="price"
-                                    rules={[{
-                                        // required: true, 
-                                        message: 'Please input the price!'
-                                    }]}
-                                >
-                                    <Input type="number" placeholder="Price" />
-                                </Form.Item>
-                                <Form.Item
-                                    name="currency"
-                                    rules={[{
-                                        // required: true, 
-                                        message: 'Please input the currency!'
-                                    }]}
-                                >
-                                    <Select placeholder="Select a currency" disabled={editedBasePrice!! ? true : false} >
-                                        <Select.Option value="SEK">SEK</Select.Option>
-                                        <Select.Option value="EUR">EUR</Select.Option>
-                                        {/* Add more currencies as options here */}
-                                    </Select>
-                                </Form.Item>
+                                <b>Currencies:</b>
                                 <Form.List
                                     name="currencies"
                                     rules={[
                                         {
                                             validator: async (_, names) => {
+                                                console.log("names: ",names);
                                                 if (!names || names.length < activeCurrencies.length) {
                                                     return Promise.reject(new Error('At least one price per currency'));
+                                                }
+                                                for(let name of names){
+                                                    if (!name.price || !name.currency) {
+                                                        return Promise.reject(new Error('Please input the price and currency'));
+                                                    }
                                                 }
                                             },
                                         },
@@ -431,28 +411,25 @@ function BasePrices() {
                                 >
                                     {(fields, { add, remove }, { errors }) => (
                                         <>
-                                            {console.log("field", fields)}
                                             {fields.map(({ key, name, ...restField }) => (
 
                                                 <Space style={{ display: 'flex', marginBottom: 8, width: "100%" }} key={key} align="baseline">
-                                                    {
-                                                        console.log("key ", key, "name ", name, "restField ", restField)
-                                                    }
+
                                                     <Form.Item
                                                         {...restField}
+                                                        noStyle
                                                         name={[name, 'price']}
                                                         fieldId='price'
                                                         validateTrigger={['onChange', 'onBlur']}
                                                         rules={[
                                                             {
-                                                                // required: true,
+                                                                required: true,
                                                                 whitespace: true,
                                                                 message: 'Please input the price!'
                                                             },
                                                         ]}
-                                                        noStyle
                                                     >
-                                                        <Input placeholder="Price" />
+                                                        <Input placeholder="Price" type='number'/>
                                                     </Form.Item>
                                                     <Form.Item
                                                         {...restField}
@@ -460,22 +437,32 @@ function BasePrices() {
                                                         validateTrigger={['onChange', 'onBlur']}
                                                         rules={[
                                                             {
-                                                                // required: true,
+                                                                required: true,
                                                                 whitespace: true,
                                                                 message: 'Please input the currency!'
                                                             },
                                                         ]}
                                                         noStyle
                                                     >
-                                                        {
-                                                            console.log("field", fields)
-                                                        }
-                                                        <Input placeholder="Currency"/>
+
+                                                        <Select placeholder="Select a currency" disabled={editedBasePrice?.currencies && editedBasePrice?.currencies?.length >= key ? true : false} >
+                                                            {
+                                                                Currencies.map((currency) => {
+                                                                    if(editedBasePrice?.currencies.find((item) => item.currency === currency)){
+                                                                        return (<Select.Option value={currency} disabled>{currency}</Select.Option>)
+                                                                    }
+                                                                    return (<Select.Option value={currency}>{currency}</Select.Option>)
+                                                                })
+                                                            }
+                                                        </Select>
                                                     </Form.Item>
-                                                    <MinusCircleOutlined
-                                                        className="dynamic-delete-button"
-                                                        onClick={() => remove(name)}
-                                                    />
+                                                    {
+                                                        editedBasePrice?.currencies && editedBasePrice?.currencies.length <= key &&
+                                                        <MinusCircleOutlined
+                                                            className="dynamic-delete-button"
+                                                            onClick={() => remove(name)}
+                                                        />
+                                                    }
                                                 </Space>
                                             ))}
                                             <Form.Item>
@@ -484,6 +471,7 @@ function BasePrices() {
                                                     onClick={() => add()}
                                                     style={{ width: '100%' }}
                                                     icon={<PlusOutlined />}
+                                                    disabled={fields.length === Currencies.length ? true : false}
                                                 >
                                                     Add field
                                                 </Button>
