@@ -8,6 +8,9 @@ export const FIRESTORE_COLLECTION = {
   BASE_PRICES: {
     _: "/basePrices",
   },
+  EXCHANGE_RATES: {
+    _: "/exchangeRates",
+  },
   USER_TABLES: {
     ORDERS: {
       USER_ORDERS: 'user_tables/orders/userOrders',
