@@ -5,6 +5,12 @@
       "value": "Teckensnittsfamilj"
     }
   ],
+  "+gsXv2": [
+    {
+      "type": 0,
+      "value": "Använd koden mamma2023 för 15% rabatt!"
+    }
+  ],
   "+loZuO": [
     {
       "type": 0,
@@ -51,6 +57,12 @@
     {
       "type": 0,
       "value": "All personlig information du kan dela med oss i ditt meddelande"
+    }
+  ],
+  "0UuVVq": [
+    {
+      "type": 0,
+      "value": "Populära affischmallar"
     }
   ],
   "0V+c4u": [
@@ -155,6 +167,12 @@
       "value": "Denna information samlas in när du matar in den manuellt och bearbetas på grundval av samtycke. Det är nödvändigt för oss att hjälpa dig med till exempel eventuella frågor angående din beställning."
     }
   ],
+  "3JxaKs": [
+    {
+      "type": 0,
+      "value": "Mall"
+    }
+  ],
   "3acB4v": [
     {
       "type": 0,
@@ -221,10 +239,22 @@
       "value": "Kan jag välja att inte inkludera fakturan i förpackningen om affischen är en present?"
     }
   ],
+  "5n56Fz": [
+    {
+      "type": 0,
+      "value": "Rabattkoden är ogiltig"
+    }
+  ],
   "5qRFq/": [
     {
       "type": 0,
       "value": "Ta bort"
+    }
+  ],
+  "5yj3L4": [
+    {
+      "type": 0,
+      "value": "Rabatten har tillämpats framgångsrikt"
     }
   ],
   "63Hn/q": [
@@ -309,6 +339,12 @@
     {
       "type": 0,
       "value": "Ytterligare information:"
+    }
+  ],
+  "9HB5wn": [
+    {
+      "type": 0,
+      "value": "Personliga affischer som gör ditt hem unikt."
     }
   ],
   "9PrNtG": [
@@ -417,6 +453,12 @@
     {
       "type": 0,
       "value": "Välj förgrund"
+    }
+  ],
+  "DKBUJ1": [
+    {
+      "type": 0,
+      "value": "Utforska affischmallgalleriet och välj en mall du gillar."
     }
   ],
   "DbkEz6": [
@@ -1143,6 +1185,18 @@
       "value": "Utforska mer"
     }
   ],
+  "bCPPjc": [
+    {
+      "type": 0,
+      "value": "Skapa din konst i 5 enkla steg"
+    }
+  ],
+  "bHD3Cd": [
+    {
+      "type": 0,
+      "value": "Snabb och gratis leverans"
+    }
+  ],
   "bQgv00": [
     {
       "type": 0,
@@ -1191,6 +1245,18 @@
       "value": "Din beskrivning här"
     }
   ],
+  "cL1tOG": [
+    {
+      "type": 0,
+      "value": "Personliga affischer från dina foton"
+    }
+  ],
+  "chEBoA": [
+    {
+      "type": 0,
+      "value": "Utforska mallar"
+    }
+  ],
   "changes-to-this-agreement": [
     {
       "type": 0,
@@ -1219,6 +1285,12 @@
     {
       "type": 0,
       "value": "Mer från den samlingen"
+    }
+  ],
+  "dMWoBC": [
+    {
+      "type": 0,
+      "value": "Om du vill kan du prova en annan mall med samma bild!"
     }
   ],
   "dWLNq9": [
@@ -1281,6 +1353,18 @@
       "value": "Oenigheter och tvister"
     }
   ],
+  "discount.apply": [
+    {
+      "type": 0,
+      "value": "Tillämpa"
+    }
+  ],
+  "discount.reference": [
+    {
+      "type": 0,
+      "value": "Rabattkod:"
+    }
+  ],
   "eDS6Jl": [
     {
       "type": 0,
@@ -1339,6 +1423,12 @@
     {
       "type": 0,
       "value": "Villkor"
+    }
+  ],
+  "fnzV3H": [
+    {
+      "type": 0,
+      "value": "Mallar"
     }
   ],
   "force-majeure": [
@@ -1471,6 +1561,12 @@
     {
       "type": 0,
       "value": "Ladda upp en bild"
+    }
+  ],
+  "h0sCLm": [
+    {
+      "type": 0,
+      "value": "Artsifai gör det snabbt och enkelt att skapa unika affischer från dina foton. Utforska vårt galleri av affischmallar eller bara..."
     }
   ],
   "hHNj31": [
@@ -1617,6 +1713,12 @@
       "value": "Faktura"
     }
   ],
+  "ipNjp9": [
+    {
+      "type": 0,
+      "value": "Miljövänlig och säker förpackning."
+    }
+  ],
   "it-usually-takes-3-5-business-days": [
     {
       "type": 0,
@@ -1663,6 +1765,12 @@
     {
       "type": 0,
       "value": "Kopiera länk"
+    }
+  ],
+  "kgJwWt": [
+    {
+      "type": 0,
+      "value": "Prova det med ditt foto!"
     }
   ],
   "kkw5Qs": [
@@ -1885,6 +1993,18 @@
       "value": "När du skickar en förfrågan via vårt kontaktformulär:"
     }
   ],
+  "q83Tkp": [
+    {
+      "type": 0,
+      "value": "Dina bilder"
+    }
+  ],
+  "qYKb+V": [
+    {
+      "type": 0,
+      "value": "Ladda upp din egen bild för att skapa din affisch."
+    }
+  ],
   "qe4AtZ": [
     {
       "type": 0,
@@ -2035,6 +2155,16 @@
       "value": "Portal"
     }
   ],
+  "tTnTXE": [
+    {
+      "type": 1,
+      "value": "step1"
+    },
+    {
+      "type": 0,
+      "value": " Utforska vårt mallgalleri och välj en affischmall du gillar. Våra design täcker en mängd olika stilar och teman."
+    }
+  ],
   "tVBJ3l": [
     {
       "type": 0,
@@ -2053,10 +2183,22 @@
       "value": "Villkor"
     }
   ],
+  "tjIYuG": [
+    {
+      "type": 0,
+      "value": "Designad med kärlek i Norrköping, Sverige."
+    }
+  ],
   "tp080F": [
     {
       "type": 0,
       "value": "Kan jag avbryta eller ändra min beställning efter att den har skickats?"
+    }
+  ],
+  "uAaLqp": [
+    {
+      "type": 0,
+      "value": "Högkvalitativt 200g/m², slitstarkt papper."
     }
   ],
   "uIBNlm": [
@@ -2165,6 +2307,12 @@
     {
       "type": 0,
       "value": "verkligen personlig konst"
+    }
+  ],
+  "xfIIjG": [
+    {
+      "type": 0,
+      "value": "Ett köp du kommer att älska"
     }
   ],
   "yTNPrQ": [

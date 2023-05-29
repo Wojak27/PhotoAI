@@ -296,7 +296,6 @@ const AdaptivePropertiesComponent: React.FC<{
             {items.length > 1 && items[current]?.title}
           </span>
         )}
-        
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div
             className={`${isDesktop ? styles.listContainer : styles.tabContentItem
