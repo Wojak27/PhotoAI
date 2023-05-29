@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Form, Input, Button, Modal, Select, Tabs, notification } from 'antd';
-import { doc, getDoc, getDocs, setDoc, collection, addDoc } from "firebase/firestore";
+import { Table, Form, Input, Button, Modal, Select, Tabs, notification, Space, Popconfirm } from 'antd';
+import { doc, getDoc, getDocs, setDoc, collection, addDoc, deleteDoc } from "firebase/firestore";
 import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
@@ -38,12 +38,13 @@ function BasePrices() {
     const [exchangeForm] = Form.useForm();
     const [styles, setStyles] = useState<DB_StyleObjectType[]>([]);
     const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
-    const [stylePricesBase, setStylePricesBase] = useState<StylePrice[]>([]);
     const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
+    const [editedBasePrice, setBasePrice] = useState<BasePrice>();
 
     function handleCurrentCurrencyChange(value: CurrencyType) {
         setChosenCurrency(value);
     }
+    
 
     const fetchStyles = async () => {
         setLoading(true);
@@ -145,9 +146,14 @@ function BasePrices() {
         };
 
         try {
+            if((await getDoc(docRef)).exists() && !editedBasePrice) {
+                toaster.error('Error: Base price already exists. Please edit the existing base price.');
+                return;
+            }
             await setDoc(docRef, newData);
             toaster.success('Success: Base price has been added successfully.');
             form.resetFields();
+            setBasePrice(undefined)
             setIsModalVisible(false);
             fetchBasePrices();
         } catch (error) {
@@ -179,10 +185,45 @@ function BasePrices() {
         }
     };
 
+
+    const setBasePriceToEdit = (record: BasePrice) => {
+        form.setFieldsValue(record)
+        setBasePrice(record);
+    };
+
+    const setBasePriceModalVisible = (visible: boolean) => {
+        setIsModalVisible(visible);
+    };
+
+    const deleteBasePrice = async (key: string) => {
+        try {
+            await deleteDoc(doc(collection(db, "basePrices"), key));
+            toaster.success('Success Base price has been deleted successfully.');
+            fetchBasePrices();
+        } catch (error) {
+            console.error("Error deleting document: ", error);
+            toaster.error('Error Failed to delete base price. Please try again.');
+        }
+    };
+
     const basePriceColumns = [
         { title: 'Document ID', dataIndex: 'key', key: 'key', },
         { title: 'Price', dataIndex: 'price', key: 'price', },
         { title: 'Currency', dataIndex: 'currency', key: 'currency', },
+        {
+            title: 'Action', key: 'action',
+            render: (text: any, record: BasePrice) => (
+                <Space size="middle">
+                    <a onClick={() => {
+                        setBasePriceToEdit(record);
+                        setBasePriceModalVisible(true);
+                    }}>Edit</a>
+                    <Popconfirm title="Sure to delete?" onConfirm={() => deleteBasePrice(record.key)}>
+                    <a>Delete</a>
+                    </Popconfirm>
+                </Space>
+            ),
+        }
     ];
 
     const stylePricesColumns = [
@@ -190,11 +231,11 @@ function BasePrices() {
         {
             title: 'Price', dataIndex: 'stylePrice', key: 'stylePrice',
             render: (stylePrice: PriceType) => {
-                    return (
-                        <div>
-                            {chosenCurrency}: {stylePrice[chosenCurrency]}
-                        </div>
-                    );
+                return (
+                    <div>
+                        {chosenCurrency}: {stylePrice[chosenCurrency]}
+                    </div>
+                );
             }
         },
     ];
@@ -230,19 +271,19 @@ function BasePrices() {
                                     name="key"
                                     rules={[{ required: true, message: 'Please input the document id!' }]}
                                 >
-                                    <Input placeholder="Document ID" />
+                                    <Input placeholder="Document ID" disabled={editedBasePrice!! ? true: false}/>
                                 </Form.Item>
                                 <Form.Item
                                     name="price"
                                     rules={[{ required: true, message: 'Please input the price!' }]}
                                 >
-                                    <Input type="number" placeholder="Price" />
+                                    <Input type="number" placeholder="Price"  />
                                 </Form.Item>
                                 <Form.Item
                                     name="currency"
                                     rules={[{ required: true, message: 'Please input the currency!' }]}
                                 >
-                                    <Select placeholder="Select a currency">
+                                    <Select placeholder="Select a currency"  disabled={editedBasePrice!! ? true: false} >
                                         <Select.Option value="SEK">SEK</Select.Option>
                                         <Select.Option value="EUR">EUR</Select.Option>
                                         {/* Add more currencies as options here */}
@@ -299,7 +340,7 @@ function BasePrices() {
                             style={{ width: 120 }}
                             onChange={handleCurrentCurrencyChange}
                             options={
-                                Currencies.map((currency:string) => {
+                                Currencies.map((currency: string) => {
                                     return { label: currency, value: currency };
                                 })}
                         />
