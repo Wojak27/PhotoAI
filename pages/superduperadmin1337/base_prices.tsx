@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Form, Input, Button, Modal, Select, Tabs, notification } from 'antd';
-import { doc, getDoc, getDocs, setDoc, collection } from "firebase/firestore";
+import { doc, getDoc, getDocs, setDoc, collection, addDoc } from "firebase/firestore";
 import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { toaster } from '@functions/functions';
-import { CurrencyType, PriceType } from '@backend_types';
+import { Currencies, CurrencyType, PriceType } from '@backend_types';
 import { DB_StyleObjectType } from '@db_types';
-import Column from 'antd/lib/table/Column';
 
 interface BasePrice {
     key: string;
@@ -39,6 +38,12 @@ function BasePrices() {
     const [exchangeForm] = Form.useForm();
     const [styles, setStyles] = useState<DB_StyleObjectType[]>([]);
     const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
+    const [stylePricesBase, setStylePricesBase] = useState<StylePrice[]>([]);
+    const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
+
+    function handleCurrentCurrencyChange(value: CurrencyType) {
+        setChosenCurrency(value);
+    }
 
     const fetchStyles = async () => {
         setLoading(true);
@@ -78,6 +83,11 @@ function BasePrices() {
                 stylePrice,
             };
         });
+
+        // Add the swedish price to the end of the array
+        for (const style in stylePricesData) {
+            stylePricesData[style].stylePrice['SEK'] = styles[style].currencies?.['SEK'] || 0;
+        }
         setStylePrices(stylePricesData);
     };
 
@@ -129,7 +139,7 @@ function BasePrices() {
     }, []);
 
     const onFinish = async (values: BasePrice) => {
-        const docRef = doc(collection(db, FIRESTORE_COLLECTION.BASE_PRICES._), values.key);
+        const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
         const newData = {
             [values.currency]: values.price,
         };
@@ -175,6 +185,20 @@ function BasePrices() {
         { title: 'Currency', dataIndex: 'currency', key: 'currency', },
     ];
 
+    const stylePricesColumns = [
+        { title: 'StyleID', dataIndex: 'styleName', key: 'styleName', },
+        {
+            title: 'Price', dataIndex: 'stylePrice', key: 'stylePrice',
+            render: (stylePrice: PriceType) => {
+                    return (
+                        <div>
+                            {chosenCurrency}: {stylePrice[chosenCurrency]}
+                        </div>
+                    );
+            }
+        },
+    ];
+
     const exchangeRateColumns = [
         { title: 'Currency', dataIndex: 'key', key: 'key', },
         { title: 'Exchange Rate', dataIndex: 'rate', key: 'rate', },
@@ -198,7 +222,7 @@ function BasePrices() {
                     Add Price / Exchange Rate
                 </button>
 
-                <Modal title="Add Price" visible={isModalVisible} onCancel={handleCancel} footer={null}>
+                <Modal title="Add Price" open={isModalVisible} onCancel={handleCancel} footer={null}>
                     <Tabs defaultActiveKey="1">
                         <TabPane tab="Add Price" key="1">
                             <Form form={form} onFinish={onFinish}>
@@ -260,26 +284,6 @@ function BasePrices() {
                                 </Form.Item>
                             </Form>
                         </TabPane>
-                        <TabPane tab="Style Prices" key="3">
-                            <Table dataSource={stylePrices} loading={loading}>
-                                <Column title="Style Name" dataIndex="styleName" key="styleName" />
-                                {exchangeRates.map((exchangeRate) => {
-                                    const currency = exchangeRate.key.replace('SEK_', '');
-                                    return (
-                                        <Column
-                                            title={currency}
-                                            key={currency}
-                                            render={(text, record: StylePrice) => (
-                                                <>
-                                                    {/* @ts-ignore */}
-                                                    <p>{record.stylePrice.find((p) => p.currency === currency)?.price.toFixed(2)}</p>
-                                                </>
-                                            )}
-                                        />
-                                    );
-                                })}
-                            </Table>
-                        </TabPane>
                     </Tabs>
                 </Modal>
                 <Tabs defaultActiveKey="1">
@@ -290,7 +294,16 @@ function BasePrices() {
                         <Table columns={exchangeRateColumns} dataSource={exchangeRates} loading={loading} />
                     </TabPane>
                     <TabPane tab="Style Prices" key="3">
-                        <Table columns={exchangeRateColumns} dataSource={exchangeRates} loading={loading} />
+                        <Select
+                            defaultValue={chosenCurrency}
+                            style={{ width: 120 }}
+                            onChange={handleCurrentCurrencyChange}
+                            options={
+                                Currencies.map((currency:string) => {
+                                    return { label: currency, value: currency };
+                                })}
+                        />
+                        <Table columns={stylePricesColumns} dataSource={stylePrices} loading={loading} />
                     </TabPane>
                 </Tabs>
             </div>
