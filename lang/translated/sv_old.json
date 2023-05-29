@@ -1,0 +1,1337 @@
+{
+    "+Q8xnY": {
+        "defaultMessage": "Teckensnittsfamilj",
+        "description": "redigerare - teckensnittsfamilj"
+    },
+    "/nlqvS": {
+        "defaultMessage": "Påminnelse inställd",
+        "description": "påminnelse inställd"
+    },
+    "0FKx5Q": {
+        "defaultMessage": "Kopierat",
+        "description": "Kopierat"
+    },
+    "0scgjJ": {
+        "defaultMessage": "Bakgrundsbild",
+        "description": "Bakgrundsbild"
+    },
+    "1XTBVv": {
+        "defaultMessage": "Lägg till en bild på duken innan du sparar i kundvagnen",
+        "description": "Lägg till en bild på duken innan du sparar i kundvagnen"
+    },
+    "2+vnPE": {
+        "defaultMessage": "Släpp DIN bild här!",
+        "description": "Redaktör lägg till i kundvagn meny Släpp bildtext"
+    },
+    "2/nqN9": {
+        "defaultMessage": "Vi uppskattar alltid feedback om hur vi kan göra vår tjänst bättre och leverera den bästa upplevelsen till våra kunder. Skicka oss ett meddelande med en beskrivning av problemet via vårt kontaktformulär så undersöker vi det så snart som vi kan. Tack!",
+        "description": "Vi uppskattar alltid feedback om hur vi kan göra vår tjänst bättre och leverera den bästa upplevelsen till våra kunder. Skicka oss ett meddelande med en beskrivning av problemet via vårt kontaktformulär så undersöker vi det så snart som vi kan. Tack!"
+    },
+    "3qRKw3": {
+        "defaultMessage": "Vi strävar alltid efter att se till att din konst är väl skyddad under frakt. Våra affischer är därför förpackade i ett kraftigt kartongrör eller en robust pappförpackning, beroende på produktionsplatsen och lokala bestämmelser.",
+        "description": "Vi strävar alltid efter att se till att din konst är väl skyddad under frakt. Våra affischer är därför förpackade i ett robust kartongrör eller en robust kartongflatpack, beroende på produktionsplatsen och lokala bestämmelser."
+    },
+    "4kgopB": {
+        "defaultMessage": "Kopiera länken och dela den med vänner!",
+        "description": "Dela denna länk med vänner"
+    },
+    "4xo2UX": {
+        "defaultMessage": "Inga problem! Vi skickar alltid fakturor via Klarna till den e-post som medföljde beställningen och inkluderar aldrig en faktura i paketet. För att göra överraskningen ännu bättre rekommenderar vi att du uppger din mailadress, så att all betalning och spårningsinformation kommer till dig.",
+        "description": "Inga problem! Vi skickar alltid fakturor via Klarna till den mejl som lämnades med beställningen och inkluderar aldrig en faktura i paketet. För att göra överraskningen ännu bättre rekommenderar vi att du uppger din mailadress, så att all betalning och spårningsinformation kommer till dig."
+    },
+    "4z+jdj": {
+        "defaultMessage": "Använd färg",
+        "description": "Använd färg"
+    },
+    "53nGuQ": {
+        "defaultMessage": "Affischstorlek:",
+        "description": "Editor lägg till i kundvagnen menyetikett för affischstorlek"
+    },
+    "5fnVe2": {
+        "defaultMessage": "Kan jag välja att inte inkludera fakturan i förpackningen om affischen är en present?",
+        "description": "Min affisch är en gåva. Är det möjligt att inte ha med fakturan i förpackningen?"
+    },
+    "5qRFq/": {
+        "defaultMessage": "Ta bort",
+        "description": "Radera knapptext"
+    },
+    "6PdOcy": {
+        "defaultMessage": "Avbryt",
+        "description": "Avbryt"
+    },
+    "81wlkS": {
+        "defaultMessage": "Vad ska jag göra om min affisch är skadad eller felaktig?",
+        "description": "Vad gör jag om min affisch kommer skadad eller felaktig?"
+    },
+    "84rjKQ": {
+        "defaultMessage": "När du har lagt din beställning kommer vi att lämna över den till en av våra tryckpartners nära dig. För närvarande är det tyvärr inte längre möjligt att göra ändringar eller annullera din beställning.",
+        "description": "När du har lagt din beställning kommer vi att lämna över den till en av våra tryckpartners nära dig. I dagsläget är det tyvärr inte längre möjligt att göra ändringar eller annullera din beställning."
+    },
+    "8MMe7B": {
+        "defaultMessage": "Från",
+        "description": "Från"
+    },
+    "8WA3Sc": {
+        "defaultMessage": "Nedre text",
+        "description": "redigerare - bottentext"
+    },
+    "9PrNtG": {
+        "defaultMessage": "Utvald anpassningsbar konst",
+        "description": "Horisontell rullningshuvud"
+    },
+    "9fxHGW": {
+        "defaultMessage": "Gräns",
+        "description": "Redigeringsmenyer Rubriktext"
+    },
+    "ATldDb": {
+        "defaultMessage": "Spara till senare",
+        "description": "Spara till senare"
+    },
+    "ArI4kh": {
+        "defaultMessage": "Hur skickas beställningarna?",
+        "description": "Hur paketeras beställningar?"
+    },
+    "At3J5Q": {
+        "defaultMessage": "Människor",
+        "description": "Landningskategori Personer"
+    },
+    "B62i0+": {
+        "defaultMessage": "Ta bort bakgrund",
+        "description": "Ta bort bakgrund"
+    },
+    "BnW1WV": {
+        "defaultMessage": "Utforska Postrar",
+        "description": "Länk till galleri från kundvagnssidan"
+    },
+    "C0S/sy": {
+        "defaultMessage": "Justeringar",
+        "description": "Redigeringsmenyer Rubriktext"
+    },
+    "Cxv7EN": {
+        "defaultMessage": "Välj förgrund",
+        "description": "Välj förgrundsbeskrivning"
+    },
+    "DbkEz6": {
+        "defaultMessage": "Ditt projekt kommer att gå förlorat för alltid.",
+        "description": "Ta bort objektmodaltext"
+    },
+    "DeIgvp": {
+        "defaultMessage": "HJÄLP & SUPPORT",
+        "description": "HJÄLP & SUPPORT länk"
+    },
+    "E8A62E": {
+        "defaultMessage": "Använd disposition",
+        "description": "Använd disposition"
+    },
+    "ES8Tuk": {
+        "defaultMessage": "Använd originalbilden som bakgrund",
+        "description": "Använd originalbilden som bakgrund"
+    },
+    "EUAqzl": {
+        "defaultMessage": "Artsifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton, och ger dig en mängd olika stilval som vanligtvis bara finns tillgängliga i större affärslokaler, där konsten inte kan anpassas",
+        "description": "Arstifai gör det enkelt och roligt att skapa verkligt personliga affischer från dina foton och ger dig de olika stilval som du vanligtvis bara får i större affischbutiker där konsten inte kan anpassas."
+    },
+    "EoqnN+": {
+        "defaultMessage": "Så här fungerar det:",
+        "description": "Innehåll på målsidan"
+    },
+    "FRooWr": {
+        "defaultMessage": "Ja, absolut! Vi skalar alltid upp dina bilder för att optimera dem även för stora utskrifter. För bästa resultat rekommenderar vi att du använder ett foto där huvudpersonen eller föremålet du vill ha på affischen är i fokus och inte suddigt eller extremt under/överexponerad.",
+        "description": "Ja, absolut! Vi skalar alltid upp dina bilder för att optimera dem även för stora utskrifter. För bästa resultat rekommenderar vi att du använder ett foto där huvudpersonen eller föremålet du vill ha på affischen är i fokus och inte suddigt eller extremt under/överexponerad."
+    },
+    "Ft+kWl": {
+        "defaultMessage": "Totalt:",
+        "description": "Total text"
+    },
+    "GNsBVX": {
+        "defaultMessage": "Är du säker på att du vill ta bort det här objektet? Denna åtgärd kan inte ångras.",
+        "description": "Ta bort objektmodaltext"
+    },
+    "GRMohU": {
+        "defaultMessage": "(fungerar perfekt med foton tagna med din telefon)",
+        "description": "Målsidestexter 2"
+    },
+    "GlMKRl": {
+        "defaultMessage": "från den senaste ändringen",
+        "description": "från den senaste ändringen"
+    },
+    "HYAdb0": {
+        "defaultMessage": "Använd bilders originalfärg med stilen",
+        "description": "Text i kryssruta för stilmeny för att använda originalfärgerna"
+    },
+    "Hs/rgo": {
+        "defaultMessage": "Förgrund",
+        "description": "Redigeringsmenyer Rubriktext"
+    },
+    "IU1NZ4": {
+        "defaultMessage": "ID:",
+        "description": "Korgartikel-ID"
+    },
+    "IxfLTD": {
+        "defaultMessage": "Alltid gratis leverans 🥳🎉",
+        "description": "rullningstext "
+    },
+    "J6rzgh": {
+        "defaultMessage": "Välj en inspirerande affischstil som du gillar",
+        "description": "Texter på målsidan"
+    },
+    "JHZOko": {
+        "defaultMessage": "Djur",
+        "description": "Landningskategori Djur"
+    },
+    "JHx/td": {
+        "defaultMessage": "Gradient Botten",
+        "description": "Gradient Botten"
+    },
+    "Jh9rRS": {
+        "defaultMessage": "Kan jag returnera min affisch?",
+        "description": "Kan jag returnera min affisch?"
+    },
+    "JuKsZN": {
+        "defaultMessage": "Något gick fel när projektet sparades",
+        "description": "Något gick fel när projektet sparades"
+    },
+    "JyEqln": {
+        "defaultMessage": "Vad gör Artsifai's affischer speciella?",
+        "description": "Vad gör Artsifais affischer speciella?"
+    },
+    "K506qm": {
+        "defaultMessage": "För närvarande levererar vi endast till adresser inom Sverige, men vi planerar att lägga till fler länder snart.",
+        "description": "Vi levererar för närvarande bara till adresser inom Sverige men planerar att lägga till fler länder snart."
+    },
+    "KYWgF3": {
+        "defaultMessage": "Fortsätt handla",
+        "description": "Lägg till i kundvagnen modal botten"
+    },
+    "LEUpfB": {
+        "defaultMessage": "Din text här",
+        "description": "Standardtext för texten på duk"
+    },
+    "LHMJnX": {
+        "defaultMessage": "Jag har problem med en funktion på webbplatsen. Vad kan jag göra?",
+        "description": "Jag har problem med en funktion på webbplatsen. Vad kan jag göra?"
+    },
+    "LgrXnD": {
+        "defaultMessage": "Använd originalbild",
+        "description": "Använd originalbild"
+    },
+    "MGhoaU": {
+        "defaultMessage": "Språk",
+        "description": "Språk"
+    },
+    "OGLBPx": {
+        "defaultMessage": "Ta bort projekt",
+        "description": "Ta bort projekt"
+    },
+    "OhhQT7": {
+        "defaultMessage": "Gå till kassan",
+        "description": "Knapp för beställning med Klarna"
+    },
+    "Ou5bIm": {
+        "defaultMessage": "Skatt",
+        "description": "Skattetext"
+    },
+    "PXFM2A": {
+        "defaultMessage": "Vi har ställt oss samma fråga",
+        "description": "Inspirationstext"
+    },
+    "QnOu+j": {
+        "defaultMessage": "Hitta dina inspirationer!",
+        "description": "Text för presentation av målsida"
+    },
+    "Qto5+i": {
+        "defaultMessage": "Spara ändringar",
+        "description": "Editor Update user project"
+    },
+    "R93pJ2": {
+        "defaultMessage": "Har du någonsin letat efter vackra posters, hittat en du gillar och tänkt:",
+        "description": "Inspirationstext"
+    },
+    "RIC5Ii": {
+        "defaultMessage": "Välj bakgrundsfärg",
+        "description": "Välj bakgrundsfärg"
+    },
+    "UiKbh1": {
+        "defaultMessage": "Hitta en bakgrund du gillar!",
+        "description": "Hitta en bakgrund du gillar!"
+    },
+    "Uohh/7": {
+        "defaultMessage": "Storlek",
+        "description": "Vaggens artikelstorlek"
+    },
+    "UvYcCp": {
+        "defaultMessage": "Beskrivning av nedre text",
+        "description": "redigerare - textbeskrivning längst ner"
+    },
+    "VD9ol2": {
+        "defaultMessage": "Duplicera",
+        "description": "Knapp för dubblett av kundvagnsobjekt"
+    },
+    "VRhYtp": {
+        "defaultMessage": "Det kommer att bli",
+        "description": "Det blir "
+    },
+    "WC0DTr": {
+        "defaultMessage": "Kontakta oss inom två veckor efter leverans via vårt kontaktformulär nedan så hjälper vi dig. Se till att bifoga en bild på skadan eller felet i din affisch.",
+        "description": "Kontakta oss inom två veckor efter leverans via vårt kontaktformulär nedan så hjälper vi dig. Se till att bifoga en bild på skadan eller felet i din affisch."
+    },
+    "WhMjT1": {
+        "defaultMessage": "Det gick inte att spara ändringarna",
+        "description": "Kunde inte spara ändringar"
+    },
+    "XHnvl/": {
+        "defaultMessage": "Lutning vänster",
+        "description": "Lutning vänster"
+    },
+    "XuT2Tz": {
+        "defaultMessage": "Spara",
+        "description": "Spara text för redigeringsknapp"
+    },
+    "YBV+f6": {
+        "defaultMessage": "Ta bort objekt",
+        "description": "Ta bort objektets modaltitel"
+    },
+    "YRDBqH": {
+        "defaultMessage": "Vi erbjuder för närvarande inga presentkort men planerar att göra det snart!",
+        "description": "Vi erbjuder för närvarande inga presentkort men planerar att göra det snart!"
+    },
+    "ZOe8sn": {
+        "defaultMessage": "Beskrivning av arbetsytan",
+        "description": "redigerare - översta textbeskrivning"
+    },
+    "aRYceO": {
+        "defaultMessage": "Kontakt",
+        "description": "Sidfot kontaktlänk"
+    },
+    "about_us_description_1": {
+        "defaultMessage": "Vi är ett litet företag baserat i vackra Norrköping, Sverige. Artsifai föddes ur vår passion för att skapa personliga presenter till familj och vänner från foton av speciella ögonblick. Många gånger ägnade vi timmar åt att designa våra kreationer i designprogram eller sätta ihop dem manuellt (japp, gamla goda konsthantverksprojekt 😉).",
+        "description": "Om oss beskrivning 1"
+    },
+    "about_us_description_2": {
+        "defaultMessage": "När vi flyttade in i vårt första hem ville vi göra vår väggkonst personlig, samtidigt som vi ville kunna välja bland stilar som verkligen tilltalade oss. Och så föddes Artsifai! Med Artsifai vill vi ge alla kreativ frihet att enkelt och snabbt förvandla sina minnen från speciella ögonblick till personlig och vacker väggkonst.",
+        "description": "Om oss beskrivning 2"
+    },
+    "about_us_description_3": {
+        "defaultMessage": "Vi är så glada att du hittade till oss - låt oss hålla kontakten på Instagram!",
+        "description": "Om oss beskrivning 3"
+    },
+    "about_us_description_4": {
+        "defaultMessage": "@artsifai",
+        "description": "Om oss beskrivning 4"
+    },
+    "about_us_description_5": {
+        "defaultMessage": "Företagsinformation",
+        "description": "Om oss beskrivning 5"
+    },
+    "about_us_description_6": {
+        "defaultMessage": "Har du feedback eller frågor?",
+        "description": "Om oss beskrivning 6"
+    },
+    "about_us_description_7": {
+        "defaultMessage": "Meddela oss",
+        "description": "Om oss beskrivning 7"
+    },
+    "about_us_description_8": {
+        "defaultMessage": "här",
+        "description": "Om oss beskrivning 8"
+    },
+    "about_us_description_9": {
+        "defaultMessage": "vi älskar att höra från dig!",
+        "description": "Om oss beskrivning 9"
+    },
+    "about_us_footer_1": {
+        "defaultMessage": "FSC-certifierat premiumpapper",
+        "description": "Om oss sidfot 1"
+    },
+    "about_us_footer_2": {
+        "defaultMessage": "Alltid fri frakt",
+        "description": "Om oss sidfot 2"
+    },
+    "about_us_footer_3": {
+        "defaultMessage": "Tryckt nära dig för att minimera transportutsläpp",
+        "description": "Om oss sidfot 3"
+    },
+    "about_us_gallery_link": {
+        "defaultMessage": "Kolla in vårt inspirationsgalleri här!",
+        "description": "Om oss gallerilänk"
+    },
+    "about_us_header": {
+        "defaultMessage": "Om Artsifai",
+        "description": "Om oss header"
+    },
+    "bQgv00": {
+        "defaultMessage": "Justera den efter dina önskemål för att göra den perfekt för dig",
+        "description": "landing-1"
+    },
+    "bhEhXe": {
+        "defaultMessage": "Färg",
+        "description": "Färgtext"
+    },
+    "bywvWW": {
+        "defaultMessage": "Lokaliseringsinställningar",
+        "description": "Lokaliseringsinställningar"
+    },
+    "c8qN5E": {
+        "defaultMessage": "Erbjuder ni presentkort?",
+        "description": "Erbjuder du presentkort?"
+    },
+    "cCAKyV": {
+        "defaultMessage": "Din beskrivning här",
+        "description": "Standardtext för beskrivningen på duk"
+    },
+    "dB86RA": {
+        "defaultMessage": "Mer från den samlingen",
+        "description": "Minigalleri i redaktörens titel"
+    },
+    "dhFBJt": {
+        "defaultMessage": "Om",
+        "description": "Navigationslänk"
+    },
+    "editor.overlay": {
+        "defaultMessage": "Textöverlagring"
+    },
+    "editor.rotate": {
+        "defaultMessage": "Rotera bild"
+    },
+    "editor.style": {
+        "defaultMessage": "Stil"
+    },
+    "ekPdT/": {
+        "defaultMessage": "Vilka länder levererar Artsifai till?",
+        "description": "Vilka länder levererar Artsifai till?"
+    },
+    "es7f0Q": {
+        "defaultMessage": "Text",
+        "description": "Redigeringsmenyer Rubriktext"
+    },
+    "euHANc": {
+        "defaultMessage": "Tänk om jag kunde tillämpa den här stilen på mina egna foton och göra affischen riktigt personlig",
+        "description": "Inspirationstext"
+    },
+    "eyHtyF": {
+        "defaultMessage": "Redigera",
+        "description": "Redigeringsknapp för kundvagnsobjekt"
+    },
+    "fEp1Cr": {
+        "defaultMessage": "Textbakgrundsfärg",
+        "description": "redigerare - textbakgrundsfärg"
+    },
+    "fpSVGB": {
+        "defaultMessage": "Posters",
+        "description": "Navigationslänk"
+    },
+    "gohITM": {
+        "defaultMessage": "Gå till kassan",
+        "description": "Lägg till i kundvagnen modal botten"
+    },
+    "hHNj31": {
+        "defaultMessage": "Avbryt",
+        "description": "Avbryt knapptext"
+    },
+    "hhSLGM": {
+        "defaultMessage": "Kan jag använda bilder som tagits med min telefon?",
+        "description": "Kan jag använda bilder tagna med min telefon?"
+    },
+    "hs6ckE": {
+        "defaultMessage": "Hem",
+        "description": "Navigationslänk"
+    },
+    "htzR58": {
+        "defaultMessage": "Valuta",
+        "description": "Valuta"
+    },
+    "iDNpm9": {
+        "defaultMessage": "Vilken typ av papper trycks affischerna på?",
+        "description": "Vilken typ av papper är affischen tryckt på?"
+    },
+    "iOxA7R": {
+        "defaultMessage": "Ställ in påminnelse",
+        "description": "ställ in påminnelse"
+    },
+    "jGDa1t": {
+        "defaultMessage": "För alla frågor relaterade till din betalning, vänligen kontakta vår betalningsleverantör Klarna direkt.",
+        "description": "För alla frågor relaterade till din betalning, vänligen kontakta vår betalningsleverantör Klarna direkt."
+    },
+    "juVJvc": {
+        "defaultMessage": "Ladda upp din egen bild",
+        "description": "Texter på målsidan"
+    },
+    "k/jmrG": {
+        "defaultMessage": "Text på arbetsytan",
+        "description": "redigerare - topptext"
+    },
+    "kC19SY": {
+        "defaultMessage": "Kopiera länk",
+        "description": "Kopiera länk"
+    },
+    "kkw5Qs": {
+        "defaultMessage": "Dela projekt",
+        "description": "Dela projekt"
+    },
+    "koMTlE": {
+        "defaultMessage": "Bakgrund",
+        "description": "Redigeringsmenyer Rubriktext"
+    },
+    "laShN+": {
+        "defaultMessage": "LÄS MER",
+        "description": "TA LÄS MER länk"
+    },
+    "lbyV++": {
+        "defaultMessage": "Applicera konturen runt objektet i bilden",
+        "description": "Applicera konturen runt objektet i bilden"
+    },
+    "ls04YY": {
+        "defaultMessage": "verkligen personlig konst!",
+        "description": "Inspirationstext"
+    },
+    "lu2frV": {
+        "defaultMessage": "Tyvärr, eftersom våra affischer är specialtryckta baserat på din personliga bild, accepterar vi inte returer eftersom vi inte kan sälja varan vidare.",
+        "description": "Tyvärr, eftersom våra affischer är specialtryckta baserat på din personliga bild, accepterar vi inte returer eftersom vi inte kan sälja varan vidare."
+    },
+    "mX/HGX": {
+        "defaultMessage": "Tryck",
+        "description": "Sidfot presslänk"
+    },
+    "myA2eG": {
+        "defaultMessage": "Förgrund",
+        "description": "Vagnsföremålsförgrund"
+    },
+    "n50dGf": {
+        "defaultMessage": "Alla våra affischer är tryckta på matt premiumpapper (200 g/m2) för att säkerställa att de håller länge. Vårt papper är hållbart och FSC-certifierat.",
+        "description": "Alla våra affischer är tryckta på matt premiumpapper (200 g/m2) för att säkerställa att de håller länge. Vårt papper är hållbart och FSC-certifierat."
+    },
+    "ooP1/J": {
+        "defaultMessage": "Om",
+        "description": "Sidfot om länk"
+    },
+    "pACZ0p": {
+        "defaultMessage": "och det är därför vi har skapat den här webbplatsen. Den låter dig välja mellan många olika stilar att applicera på dina bilder, justera dem enkelt och skriva ut dem som högkvalitativa affischer - allt på ett ställe. Ta hand om dina minnen från speciella ögonblick och förvandla dem till",
+        "description": "Inspirationstext"
+    },
+    "pFrnzU": {
+        "defaultMessage": "Använd originalfärger",
+        "description": "Text i kryssruta för stilmeny för att använda originalfärgerna"
+    },
+    "pb0TVV": {
+        "defaultMessage": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!",
+        "description": "Skriv ditt e-postmeddelande och ställ in en påminnelse om att komma tillbaka senare!"
+    },
+    "qu5Eoi": {
+        "defaultMessage": "giltig i en vecka",
+        "description": "giltig i en vecka"
+    },
+    "qz9XeG": {
+        "defaultMessage": "Avbryt",
+        "description": "Avbryt-knapp"
+    },
+    "rJmKL/": {
+        "defaultMessage": "Lägg till i kundvagn",
+        "description": "Redaktör Spara i kundvagnen knapp text"
+    },
+    "rUrCNc": {
+        "defaultMessage": "Jag har problem med eller frågor om min betalning.",
+        "description": "Jag har problem med eller frågor om min betalning."
+    },
+    "rnGgZ2": {
+        "defaultMessage": "Ange en giltig e-postadress",
+        "description": "Ange en giltig e-postadress"
+    },
+    "tC+a7T": {
+        "defaultMessage": "Kvalitet",
+        "description": "Länk för sidfotskvalitet"
+    },
+    "tW6MkQ": {
+        "defaultMessage": "Dela",
+        "description": "Text på knappen Redaktörsdel"
+    },
+    "tp080F": {
+        "defaultMessage": "Kan jag avbryta eller ändra min beställning efter att den har skickats?",
+        "description": "Kan jag avbryta min beställning eller göra ändringar efter att ha lagt min beställning?"
+    },
+    "uIBNlm": {
+        "defaultMessage": "Skapa din egen unika poster!",
+        "description": "Inspirationstext"
+    },
+    "uJVrOS": {
+        "defaultMessage": "Handla nu!",
+        "description": "Text för presentation av målsida"
+    },
+    "uSRvIQ": {
+        "defaultMessage": "Natur",
+        "description": "Landningskategori Natur"
+    },
+    "upMQ/O": {
+        "defaultMessage": "Välj din önskade affischstorlek och et voilà - din personliga och unika poster är klar!",
+        "description": "landing-2"
+    },
+    "uuDYV4": {
+        "defaultMessage": "Korg",
+        "description": "Korgsidans rubrik"
+    },
+    "vzSKJW": {
+        "defaultMessage": "Är du säker på att du vill ta bort det här projektet?",
+        "description": "Är du säker på att du vill ta bort det här projektet?"
+    },
+    "w1kyFp": {
+        "defaultMessage": "Skapar projekt",
+        "description": "Redaktör lägg till i kundvagnen meny Släpp bildtext på bild släpp"
+    },
+    "w7eQhc": {
+        "defaultMessage": "Din varukorg är tom",
+        "description": "Korgen är tom text"
+    },
+    "x8pwbV": {
+        "defaultMessage": "Utforska Postrar",
+        "description": "Länk till galleri"
+    },
+    "xPzlhv": {
+        "defaultMessage": "verkligen personlig konst",
+        "description": "rullningstext "
+    },
+    "dfDu9+": {
+        "defaultMessage": "Leverans inom 3-5 dagar",
+        "description": "scroll text "
+    },
+    "2H+HFm": {
+        "defaultMessage": "Meddelande",
+        "description": "Meddelande"
+    },
+    "4xvuUr": {
+        "defaultMessage": "Bara några sekunder till",
+        "description": "Lägg till i kundvagnen modal body"
+    },
+    "5cSt7D": {
+        "defaultMessage": "Lägg till i kundvagn",
+        "description": "Lägg till i varukorgens modalhuvud"
+    },
+    "6zuMzG": {
+        "defaultMessage": "Ange ditt ordernummer",
+        "description": "Ange ditt ordernummer"
+    },
+    "8fbBIO": {
+        "defaultMessage": "Inget giltigt objekt hittades",
+        "description": "Inget giltigt objekt hittades"
+    },
+    "8rRaFT": {
+        "defaultMessage": "Ta bort bakgrund från bilden",
+        "description": "Ta bort bakgrund från bilden"
+    },
+    "Azy2Ka": {
+        "defaultMessage": "Ditt meddelande har skickats!",
+        "description": "Ditt meddelande har skickats!"
+    },
+    "BcYVzU": {
+        "defaultMessage": "Förslag",
+        "description": "Förslag"
+    },
+    "CAsyQG": {
+        "defaultMessage": "Skicka",
+        "description": "Skicka"
+    },
+    "IRf3vz": {
+        "defaultMessage": "Slutför beställning",
+        "description": "Knapp för beställning med Klarna"
+    },
+    "Kz7Hhb": {
+        "defaultMessage": "Sparat",
+        "description": "Redaktör sparad knapptext"
+    },
+    "M6bD1L": {
+        "defaultMessage": "Inmatningen är inte giltig e-post!",
+        "description": "Inmatningen är inte giltig e-post!"
+    },
+    "MBrCQU": {
+        "defaultMessage": "Våra affischer är tryckta på papper av högsta kvalitet",
+        "description": "Korgtitel"
+    },
+    "MhO0pV": {
+        "defaultMessage": "Återgivning av din konst",
+        "description": "Lägg till i kundvagnen modal body"
+    },
+    "MvYXSx": {
+        "defaultMessage": "Kontakta oss",
+        "description": "Kontakta oss"
+    },
+    "OVhMWM": {
+        "defaultMessage": "Ange din e-post!",
+        "description": "Ange din e-post!"
+    },
+    "TGCzcz": {
+        "defaultMessage": "Sänder e-post...",
+        "description": "E-post skickat"
+    },
+    "UmqvWS": {
+        "defaultMessage": "Utskriftskvalitet",
+        "description": "Utskriftskvalitet"
+    },
+    "Z8zmS1": {
+        "defaultMessage": "(200 g/m2)",
+        "description": "kvalitetspapper"
+    },
+    "ZPcCls": {
+        "defaultMessage": "Avbryt",
+        "description": "Redaktör lägg till i kundvagnen meny avbryt knapp"
+    },
+    "ab5D/+": {
+        "defaultMessage": "Ange ditt namn",
+        "description": "Ange ditt namn"
+    },
+    "agZnXF": {
+        "defaultMessage": "Kassa",
+        "description": "Rubrik för kassasidan"
+    },
+    "aogCjM": {
+        "defaultMessage": "Ämne",
+        "description": "Ämne"
+    },
+    "bkfRwZ": {
+        "defaultMessage": "Hittade du inte det du letade efter?",
+        "description": "Hittade du inte det du letade efter?"
+    },
+    "g7K4bC": {
+        "defaultMessage": "Korgen uppdaterad",
+        "description": "Lägg till en bild på duken innan du sparar i kundvagnen"
+    },
+    "g9gZRs": {
+        "defaultMessage": "Ladda upp",
+        "description": "Redaktör Lägg till i kundvagn meny uppladdningsknapp"
+    },
+    "gEEUGZ": {
+        "defaultMessage": "Välj en typ av ärende",
+        "description": "Välj en typ av ärende"
+    },
+    "hzKDx3": {
+        "defaultMessage": "Förhandsgranska bild",
+        "description": "Redaktör lägg till i kundvagn meny förhandsgranska bild modal titel"
+    },
+    "i8MMFR": {
+        "defaultMessage": "Leverans",
+        "description": "Leverans"
+    },
+    "jKrITF": {
+        "defaultMessage": "Din e-post",
+        "description": "Din e-post"
+    },
+    "lCm/4R": {
+        "defaultMessage": "Min beställning",
+        "description": "Min beställning"
+    },
+    "lV3gcs": {
+        "defaultMessage": "Skapar miniatyrbild",
+        "description": "Lägg till i kundvagnen modal body"
+    },
+    "pRj1TI": {
+        "defaultMessage": "Det gick inte att skicka e-post, försök igen senare.",
+        "description": "Det gick inte att skicka e-post, försök igen senare."
+    },
+    "qe4AtZ": {
+        "defaultMessage": "Typ av meddelande",
+        "description": "Typ av meddelande"
+    },
+    "r+qVf3": {
+        "defaultMessage": "Support",
+        "description": "Support"
+    },
+    "r88/2u": {
+        "defaultMessage": "Ange ett ämne",
+        "description": "Ange ett ämne"
+    },
+    "sE8g0J": {
+        "defaultMessage": "Nästan där",
+        "description": "Lägg till i kundvagnen modal body"
+    },
+    "tTRonp": {
+        "defaultMessage": "Portal",
+        "description": "Portal"
+    },
+    "tVBJ3l": {
+        "defaultMessage": "Beställningsnummer",
+        "description": "Beställningsnummer"
+    },
+    "vRjn+i": {
+        "defaultMessage": "Kunde inte hitta bakgrund att ta bort",
+        "description": "Inget giltigt objekt upptäckt"
+    },
+    "x2Iaoj": {
+        "defaultMessage": "Ditt namn",
+        "description": "Ditt namn"
+    },
+    "ybIaS8": {
+        "defaultMessage": "Vi svarar gärna på ennågra frågor du kan ha angående din beställning. Alla typer av förslag eller tips relaterade till tjänsten är mycket uppskattade",
+        "description": "Vi svarar gärna på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips relaterade till tjänsten är mycket uppskattade"
+    },
+    "z3tRtr": {
+        "defaultMessage": "Ange ett meddelande",
+        "description": "Ange ett meddelande"
+    },
+    "zvRo+W": {
+        "defaultMessage": "Vi är här för att hjälpa dig med alla frågor du kan tänkas ha. Vänligen läs igenom våra vanliga frågor nedan för att se om din fråga redan besvarats. Om inte, vänligen kontakta oss genom formuläret nedan så återkommer vi till dig så snart som möjligt.",
+        "description": "Vi är här för att hjälpa dig med alla frågor du kan ha. Läs igenom vår FAQ nedan för att se om din fråga redan är besvarad. Om inte, kontakta oss via formuläret nedan så återkommer vi till dig så snart vi kan."
+    },
+    "OGlBPx": {
+        "defaultMessage": "Radera projekt",
+        "description": "Delete Project"
+    },
+    "artsifai_design.paralax_card.see_more": {
+        "defaultMessage": "Utforska mer",
+        "description": "See more"
+    },
+    "eDS6Jl": {
+        "defaultMessage": "Stäng",
+        "description": "Close button localization modal"
+    },
+    "gdpr.accept.all": {
+        "defaultMessage": "Acceptera alla",
+        "description": "GDPR accept all"
+    },
+    "gdpr.accept.selected": {
+        "defaultMessage": "Acceptera valda",
+        "description": "GDPR accept selected"
+    },
+    "gdpr.learn.more": {
+        "defaultMessage": "Läs mer",
+        "description": "GDPR learn more"
+    },
+    "gdpr.text": {
+        "defaultMessage": "Den här webbplatsen använder cookies för att förbättra din upplevelse. Genom att fortsätta använda webbplatsen godkänner du användningen av cookies.",
+        "description": "GDPR text"
+    },
+    "3acB4v": {
+        "defaultMessage": "Endast jpg och png format tillåtna",
+        "description": "editor - only jpg and png files are accepted"
+    },
+    "Hu7cFP": {
+        "defaultMessage": "Släpp här!",
+        "description": "Editor add to cart menu Drop Image text on image drop"
+    },
+    "0JfXwv": {
+        "defaultMessage": "Ladda upp åtminstone en fil",
+        "description": "Please upload at leas one file"
+    },
+    "CTB/Yg": {
+        "defaultMessage": "Ladda upp",
+        "description": "Upload Image"
+    },
+    "H7WcUe": {
+        "defaultMessage": "Du kan bara ladda upp PNG och JPG-filer",
+        "description": "You can only upload PNG and JPG files"
+    },
+    "MbRGtI": {
+        "defaultMessage": "Du måste acceptera att dina personuppgifter kommer att användas för att behandla din begäran",
+        "description": "You need to accept that your personal data will be used to process your request"
+    },
+    "YfwRcK": {
+        "defaultMessage": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran",
+        "description": "I accept that my personal data will be used to process my request"
+    },
+    "gdpr.text2": {
+        "defaultMessage": "Personuppgiftspolicy",
+        "description": "GDPR text"
+    },
+    "gs43lQ": {
+        "defaultMessage": "Ladda upp en bild",
+        "description": "Upload a picture"
+    },
+    "+loZuO": {
+        "defaultMessage": "Hur du kan kontakta oss"
+    },
+    "/KhjyL": {
+        "defaultMessage": "Detta är all information som Artsifai samlar in från dig när du anger den och bearbetar den på grundval av kontrakt för att uppfylla din beställning. Vår betallösningstjänst Klarna kan samla in ytterligare personlig information i enlighet med sin integritetspolicy, men vi har inte tillgång till denna information."
+    },
+    "/gFdfe": {
+        "defaultMessage": "Rätten att få tillgång – Du har rätt att begära kopior av dina personuppgifter. Vi kan ta ut en liten avgift för denna tjänst."
+    },
+    "/qG9aM": {
+        "defaultMessage": "Plattformens mindre version"
+    },
+    "0Q4o4P": {
+        "defaultMessage": "All personlig information du kan dela med oss i ditt meddelande"
+    },
+    "0V+c4u": {
+        "defaultMessage": "När du surfar på vår webbplats:"
+    },
+    "0eYFBH": {
+        "defaultMessage": "Denna information samlas in med hjälp av Google Analytics om du tillåter alla kakor (annars inte) och bearbetas på grundval av ditt samtycke."
+    },
+    "0ljzZ1": {
+        "defaultMessage": "Latitud (i staden)"
+    },
+    "1/YfVc": {
+        "defaultMessage": "Webbläsarens mindre version"
+    },
+    "14IBji": {
+        "defaultMessage": "Ditt för- och efternamn"
+    },
+    "1K2F+7": {
+        "defaultMessage": "Google Ireland Ltd"
+    },
+    "20aBgM": {
+        "defaultMessage": "Vi granskar vår integritetspolicy regelbundet och lägger ut alla uppdateringar på denna webbsida. Denna integritetspolicy uppdaterades senast den 12 februari 2023."
+    },
+    "2hWzGm": {
+        "defaultMessage": "Webbläsare User-Agent-sträng"
+    },
+    "2uNnXM": {
+        "defaultMessage": "Rätten till begränsning av behandling – Du har rätt att begära att vi begränsar behandlingen av dina personuppgifter, under vissa förutsättningar."
+    },
+    "34ngxA": {
+        "defaultMessage": "Denna information samlas in när du matar in den manuellt och bearbetas på grundval av samtycke. Det är nödvändigt för oss att hjälpa dig med till exempel eventuella frågor angående din beställning."
+    },
+    "460C4x": {
+        "defaultMessage": "Kakor"
+    },
+    "4JUQBq": {
+        "defaultMessage": "Vilka personuppgifter samlar vi in och varför?"
+    },
+    "6vI09k": {
+        "defaultMessage": "Personuppgifter"
+    },
+    "6wps/b": {
+        "defaultMessage": "Eventuella bilder som du bifogar till ditt meddelande som visar människor"
+    },
+    "7jGnc7": {
+        "defaultMessage": "Denna integritetspolicy förklarar hur vår organisation, Artsifai AB (även kallad ”vi”, ”oss” och ”Artsifai”), samlar in, lagrar och bearbetar de personuppgifter vi samlar in från dig när du använder vår webbplats och gör ett köp från oss. Personuppgifter betyder all information som direkt eller indirekt kan relateras till en levande individ, såsom namn, e-postadresser eller foton på människor."
+    },
+    "8wu2cy": {
+        "defaultMessage": "Ytterligare information:"
+    },
+    "AT4Eyn": {
+        "defaultMessage": "Artsifai samlar in personuppgifter på flera sätt när du använder vår webbplats samt när du gör ett köp från oss. Vi bryr oss om din integritet och strävar alltid efter att hålla insamlingen av personuppgifter till det minimum som krävs för att uppfylla din beställning och se till att vår webbplats erbjuder den bästa möjliga användarupplevelsen."
+    },
+    "BQu4S8": {
+        "defaultMessage": "Din adress"
+    },
+    "BWMckV": {
+        "defaultMessage": "Vad är kakor?"
+    },
+    "CGvW1F": {
+        "defaultMessage": "Sveavägen 46 111 34 Stockholm https://www.klarna.com/international/privacy-policy/"
+    },
+    "GKnM3x": {
+        "defaultMessage": "Vilka är dina dataskyddsrättigheter?"
+    },
+    "Iwi+1o": {
+        "defaultMessage": "Norrlandsgatan 10 111 43 Stockholm https://www.gelato.com/en-US/legal/privacy"
+    },
+    "IwlPgf": {
+        "defaultMessage": "Ditt ordernummer"
+    },
+    "K7vDst": {
+        "defaultMessage": "Vi lagrar alla data på servrar i Europa och använder SSL- eller TSL-kryptering för att överföra data. Vi lagrar bara dina personuppgifter så länge som nödvändigt, om du inte uttryckligen har lämnat personlig information, som din e-postadress, för att ta emot marknadsföringsmaterial som vår nyhetsbrev (Du kan när som helst avsluta prenumerationen). När du laddar upp en bild och sparar ditt projekt utan att göra en beställning, lagrar vi din bild i 7 dagar efter att du senast besökte ditt projekt och raderar den sedan. Vid en beställning lagrar vi din bild i 60 dagar för att säkerställa att det finns tillräckligt med tid för att du ska få din poster och säkerställa att du är nöjd med den."
+    },
+    "L+l1xq": {
+        "defaultMessage": "Du kan ställa in din webbläsare för att inte acceptera cookies och ha möjlighet att ta bort cookies från din webbläsare. Men i vissa fall kan några av våra webbplatsfunktioner inte fungera som ett resultat."
+    },
+    "MlR8e0": {
+        "defaultMessage": "Vår webbplats använder vissa strikt nödvändiga cookies för att fungera som avsett. När du tillåter alla cookies kommer Google Analytics att placera några ytterligare cookies i din webbläsare för att generera statistik om hur användare interagerar med vår webbplats. Detta hjälper oss att optimera vår service."
+    },
+    "OXL1cM": {
+        "defaultMessage": "Vi vill se till att du är fullt medveten om alla dina dataskydds- och integritetsrättigheter. Varje användare har rätt till följande:"
+    },
+    "OaA1oy": {
+        "defaultMessage": "Din bild som ska skrivas ut som kan vara personlig information om det är en bild av en person"
+    },
+    "PRqGR6": {
+        "defaultMessage": "Vi delar personuppgifter för att bedriva vårt legitima intresse att upprätthålla och utveckla vår verksamhet, men endast med följande parter. Hanteringen av dessa personuppgifter regleras av deras integritetspolicyer, som du kan hitta länkade nedan."
+    },
+    "PtRgx7": {
+        "defaultMessage": "Skärmupplösning"
+    },
+    "RR7J5c": {
+        "defaultMessage": "Rättelse – Du har rätt att begära att vi rättar uppgifter som du anser är felaktiga. Du har också rätt att begära att information som du anser är ofullständig kompletteras."
+    },
+    "S2eXN0": {
+        "defaultMessage": "Vilken typ av cookies använder vi och varför?"
+    },
+    "TE4fIS": {
+        "defaultMessage": "Stad"
+    },
+    "X8OTkg": {
+        "defaultMessage": "Changes to our privacy policy"
+    },
+    "XBbdKd": {
+        "defaultMessage": "Klarna Bank AB"
+    },
+    "Yr8lGu": {
+        "defaultMessage": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Vi uppskattar alla typer av förslag eller tips som rör vår tjänst.",
+        "description": "Vi är glada att svara på alla frågor du kan ha angående din beställning. Alla typer av förslag eller tips som rör tjänsten uppskattas mycket"
+    },
+    "ZbDIwk": {
+        "defaultMessage": "Hur du kontaktar rätt myndighet"
+    },
+    "dWLNq9": {
+        "defaultMessage": "Termen \"cookie\" syftar på en liten datafil som enbart består av en uppsättning textinformation som webbplatsen överför till webbläsaren på din dators hårddisk, antingen tillfälligt under ditt besök, eller ibland under längre perioder beroende på typ av cookie. Det finns strikt nödvändiga cookies som behövs för att webbplatsen ska fungera som avsett och icke-nödvändiga cookies som spårar användaraktivitet på webbplatsen och hjälper till att förstå användarbeteende."
+    },
+    "gallery.intro.heading": {
+        "defaultMessage": "Välkomment till vårt galleri av",
+        "description": "Rubrik för galleriintroduktion"
+    },
+    "gallery.intro.heading1": {
+        "defaultMessage": "Personlig Konst",
+        "description": "Rubrik för galleriintroduktion"
+    },
+    "gallery.intro.paragraph-1": {
+        "defaultMessage": "Vi på",
+        "description": "Första stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph-2": {
+        "defaultMessage": "Artsifai",
+        "description": "Första stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph1": {
+        "defaultMessage": " tror att konst ska vara mer än bara en dekorativ pjäs. Den är menad att representera dig och din personlighet, dina intressen och påminna dig om dina favoritminnen. Därför erbjuder vi ett brett utbud av anpassningsbara konstverk som du fritt kan justera efter dina önskemål.",
+        "description": "Första stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph2": {
+        "defaultMessage": "Vår samling inkluderar ett brett utbud av stilar, från abstrakt och samtida till klassisk och traditionell, så att du kan hitta det perfekta konstverket som kompletterar ditt hem eller kontor.",
+        "description": "Andra stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph3": {
+        "defaultMessage": "Med våra anpassningsalternativ kan du göra ",
+        "description": "Tredje stycket för galleriintroduktion"
+    },
+    "gallery.intro.paragraph4": {
+        "defaultMessage": "verkligen ditt eget konstverk.",
+        "description": "Fjärde stycket för galleriintroduktion"
+    },
+    "gallery.intro.subheading": {
+        "defaultMessage": "Upptäck konst som du älskar och anpassa den efter dina önskemål.",
+        "description": "Underrubrik för galleriintroduktion"
+    },
+    "hXFyR+": {
+        "defaultMessage": "Om du vill rapportera en klagomål eller om du känner att vi inte har hanterat dina frågor på ett tillfredsställande sätt, kan du kontakta {swedish_data_protection_agency}."
+    },
+    "hXi8ws": {
+        "defaultMessage": "När du genomför ett köp:"
+    },
+    "hyKd4k": {
+        "defaultMessage": "Hur överförs och lagras dina personuppgifter?"
+    },
+    "jJ4+y3": {
+        "defaultMessage": "Rätten att begränsa bearbetning – Du har rätt att begära att vi begränsar bearbetningen av dina personuppgifter, under vissa förutsättningar. Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar. Rätten till dataportabilitet – Du har rätt att begära att vi överför den data som vi har samlat in till en annan organisation, eller direkt till dig, under vissa förutsättningar. Om du begär det, har vi en månad på oss att svara dig. Om du vill utöva någon av dessa rättigheter, vänligen kontakta oss genom vår supportsida."
+    },
+    "l27R55": {
+        "defaultMessage": "Enhetens modell"
+    },
+    "mTlTBC": {
+        "defaultMessage": "Operativsystem minor version"
+    },
+    "nFmWRD": {
+        "defaultMessage": "Enhetens namn"
+    },
+    "nZyoJy": {
+        "defaultMessage": "Vilka parter har tillgång till dina personuppgifter?"
+    },
+    "nplr9N": {
+        "defaultMessage": "Så här hanterar du kakor (cookies)"
+    },
+    "nuBVJ5": {
+        "defaultMessage": "Gordon House, Barrow Street, Dublin 4, Dublin D04 E5W5 https://policies.google.com/technologies/partner-sites"
+    },
+    "pAVsl4": {
+        "defaultMessage": "Enhetens varumärke"
+    },
+    "pvAqkk": {
+        "defaultMessage": "Rätten till radering – Du har rätt att begära att vi raderar dina personuppgifter, under vissa förutsättningar."
+    },
+    "pw8ILs": {
+        "defaultMessage": "När du skickar en förfrågan via vårt kontaktformulär:"
+    },
+    "qr3bIl": {
+        "defaultMessage": "Gelato Sweden AB"
+    },
+    "r58TgH": {
+        "defaultMessage": "Rätten att invända mot bearbetning – Du har rätt att invända mot vår bearbetning av dina personuppgifter, under vissa förutsättningar."
+    },
+    "sKbFt4": {
+        "defaultMessage": "Nedan hittar du en översikt över den personliga information vi samlar in, hur vi samlar in den och på vilken rättslig grund. Vi kommer aldrig använda din personliga information för något annat syfte än det som anges här."
+    },
+    "sMY1KM": {
+        "defaultMessage": "Om du har några frågor om vår integritetspolicy, den data vi har om dig eller om du vill utöva någon av dina dataskyddsrättigheter kan du kontakta oss genom vår support-sida"
+    },
+    "scvoKh": {
+        "defaultMessage": "Ditt telefonnummer"
+    },
+    "tRxNl9": {
+        "defaultMessage": "Din e-postadress"
+    },
+    "vx0nkZ": {
+        "defaultMessage": "Integritetspolicy"
+    },
+    "xAGOIU": {
+        "defaultMessage": "Longitud (av stad)"
+    },
+    "o4v51+": {
+        "defaultMessage": "Gör alla hjärtans dag extra speciell med Artsifai! ❤️ #Artsifai",
+        "description": "scroll text "
+    },
+    "w2dV/O": {
+        "defaultMessage": "Skapa konst med dina bilder!",
+        "description": "Landing page presentation text"
+    },
+    "a-description-of-the-damage-or-fault": {
+        "defaultMessage": "En beskrivning av skadan eller felet"
+    },
+    "a-photo-showing-the-damage-or-fault": {
+        "defaultMessage": "Ett eller flera foton som tydligt visar den beskrivna skadan eller felet"
+    },
+    "all-payments-on-this-website-are-handled": {
+        "defaultMessage": "Alla betalningar på denna webbplats hanteras av vår betallösning Klarna. Standardbetalningsalternativen som tillhandahålls är:"
+    },
+    "all-prices-on-this-website": {
+        "defaultMessage": "Alla priser på denna webbplats inkluderar moms. Inga ytterligare avgifter läggs till för betalningar eller frakt. Artsifai förbehåller sig rätten att ändra priser på webbplatsen när som helst."
+    },
+    "any-disputes-and-disagreements": {
+        "defaultMessage": "Eventuella tvister och oenigheter ska i första hand lösas i samråd med Artsifai direkt."
+    },
+    "artsifai-is-responsible": {
+        "defaultMessage": "Artsifai ansvarar för leveransen till dig, medan du och transportföretaget bär risken för en eventuell retur till oss, till exempel om du inte hämtar din beställning i tid om den skickas till en upphämtningspunkt."
+    },
+    "artsifai-may-occasionally-run-promotions": {
+        "defaultMessage": "Artsifai kan ibland köra kampanjer som kan inkludera specialerbjudanden med mer fördelaktiga villkor, såsom lägre priser, för produkter som erbjuds på denna webbplats än de som anges i detta avtal. Sådana villkor ska endast gälla under kampanjens varaktighet och för de produkter som anges i samband med kampanjen. Artsifai förbehåller sig rätten att dra tillbaka specialerbjudanden när som helst. Vid tillbakadragande eller avslutande av en kampanj eller ett specialerbjudande, ska detta avtal gälla utan ändringar."
+    },
+    "artsifai-reserves-the-right": {
+        "defaultMessage": "Artsifai förbehåller sig rätten att rätta eventuella fel på denna webbplats, såsom skriv- eller bildfel som kan påverka produktbeskrivningar eller priser som visas. Artsifai förbehåller sig rätten att rätta sådana fel när som helst. Om rättelsen av ett felaktigt pris eller produktbeskrivning påverkar en vara som du har beställt, kommer Artsifai att meddela dig om justeringen och vänta på ditt uttryckliga godkännande av det korrigerade priset och/eller produktspecifikationen innan vi fortsätter med genomförandet av din beställning."
+    },
+    "artsifai-reserves-the-right-to-not-offer-all-payment-methods-at-all-times": {
+        "defaultMessage": "Artsifai förbehåller sig rätten att inte erbjuda alla betalningsmetoder vid alla tillfällen. Villkoren för Klarna hittar du här: {klarnaLink}."
+    },
+    "artsifai-reserves-the-right-to-update": {
+        "defaultMessage": "Artsifai förbehåller sig rätten att uppdatera detta avtal när som helst. Alla uppdateringar kommer att publiceras på denna webbplats och kommer att gälla när en kund accepterar dem i samband med ett köp eller användning av tjänsten som tillhandahålls på denna webbplats."
+    },
+    "by-using-the-service": {
+        "defaultMessage": "Genom att använda tjänsten som tillhandahålls på denna webbplats och genom att lägga en beställning hos Artsifai samtycker du till detta avtal i sin helhet och samtycker vidare till behandling av dina personuppgifter i enlighet med vår integritetspolicy. För att göra ett köp via vår webbplats måste du vara 18 år eller äldre. Artsifai förbehåller sig rätten att avvisa eller ändra enskilda beställningar, till exempel om du har lämnat felaktig personinformation och/eller har en skuld som inte har betalats. En beställning anses vara placerad när du mottar bekräftelsemail. Detta e-postmeddelande innehåller information om din beställning. Vänligen spara det för framtida referens och eventuell kommunikation med oss angående din beställning."
+    },
+    "changes-to-this-agreement": {
+        "defaultMessage": "Ändringar av detta avtal"
+    },
+    "contracts-and-orders": {
+        "defaultMessage": "Avtal och beställningar"
+    },
+    "credit-or-debit-card-payments": {
+        "defaultMessage": "Kredit- eller betalkortsbetalningar (MasterCard och Visa)"
+    },
+    "damaged-or-faulty-products": {
+        "defaultMessage": "Skadade eller felaktiga produkter"
+    },
+    "delivery": {
+        "defaultMessage": "Leverans"
+    },
+    "delivery-delays": {
+        "defaultMessage": "Leveransförseningar"
+    },
+    "delivery-shall-take-place": {
+        "defaultMessage": "Leveransen ska ske inom 30 arbetsdagar från tidpunkten för orderbekräftelse om inget annat har avtalats. Om leveransen försenas på grund av omständigheter utanför vår kontroll friskriver Artsifai sig från ansvar gentemot dig för eventuell skada som orsakats av förseningen. Sådana omständigheter kan exempelvis vara oförmågan för en leverantör att uppfylla sina åtaganden gentemot oss. Vi gör alltid vårt bästa för att informera dig om din leverans försenas och hitta en tillfredsställande lösning."
+    },
+    "direct-payments-via-bank-transfer": {
+        "defaultMessage": "Direktbetalningar via banköverföring"
+    },
+    "disagreements-and-disputes": {
+        "defaultMessage": "Oenigheter och tvister"
+    },
+    "fceRxX": {
+        "defaultMessage": "Villkor",
+        "description": "Footer terms link"
+    },
+    "force-majeure": {
+        "defaultMessage": "Force Majeure"
+    },
+    "general": {
+        "defaultMessage": "Dessa villkor (\"Villkoren\") styr användningen av editorn (\"Tjänsten\") som tillhandahålls på Artsifais webbplats (\"Webbplatsen\") som är hostad på https://www.artsifai.com och https://www.artsifai.se samt processen när du som konsument (\"du\") lägger en beställning genom Webbplatsen. Villkoren ingås mellan dig och Artsifai AB, VATIN SE559375757701 (\"Artsifai\"), Bråddgatan 1, 60222 Norrköping, Sverige. Om du inte samtycker till dessa Villkor, vänligen avstå från att använda Tjänsten som tillhandahålls på denna Webbplats."
+    },
+    "if-a-delivery-is-delayed": {
+        "defaultMessage": "Om en leverans försenas mer än 30 arbetsdagar utan att det är kundens fel och inget annat har avtalats har du rätt att kostnadsfritt avbeställa din order."
+    },
+    "if-a-dispute-cannot-be-resolved": {
+        "defaultMessage": "Om en tvist inte kan lösas med Artsifai direkt följer Artsifai beslut från Allmänna reklamationsnämnden eller motsvarande myndighet i andra länder."
+    },
+    "if-your-order-is-sent-to-a-pickup-point": {
+        "defaultMessage": "Om din order skickas till ett upphämtningsställe måste du hämta den inom den angivna tidsramen. Om du inte gör detta kan det leda till att din order returneras till oss. I så fall förbehåller vi oss rätten att debitera dig en avgift för eventuella extra fraktkostnader och den resulterande administrationen."
+    },
+    "in-case-a-refund-has-been-approved": {
+        "defaultMessage": "Om en återbetalning har godkänts av Artsifai för att kompensera för en skadad eller defekt produkt (dvs som inte motsvarar specifikationerna för din order) kommer återbetalningen alltid att betalas till samma konto som användes vid köpet av produkten. Alla återbetalningar görs av Klarna."
+    },
+    "in-case-of-events-beyond-artsifais-control": {
+        "defaultMessage": "Vid händelser utanför Artsifais kontroll, till exempel naturkatastrofer, krigshandlingar, arbetskonflikter eller myndighetsbeslut, som inte rimligen kunde ha förutses och gör det omöjligt att fullgöra de avtal som ingåtts och utfästelser som gjorts av Artsifai, ska Artsifai vara befriad från sina skyldigheter att uppfylla de åtaganden som fastställts i sådana avtal och utfästelser."
+    },
+    "in-case-your-product-is-damaged": {
+        "defaultMessage": "Om din produkt är skadad när du tar emot den eller inte motsvarar specifikationerna i din order, vänligen kontakta oss genom vårt kontaktformulär inom två veckor efter att ha mottagit din produkt. Vänligen se till att ge oss följande information:"
+    },
+    "in-the-event-any-provision": {
+        "defaultMessage": "Om någon bestämmelse i detta avtal anses vara ogiltig eller obrukbar, påverkar detta inte resten av detta avtal som fortsätter att gälla."
+    },
+    "invoice": {
+        "defaultMessage": "Faktura"
+    },
+    "it-usually-takes-3-5-business-days": {
+        "defaultMessage": "Vanligtvis tar det 3-5 arbetsdagar från bekräftelsen av din order till dess leverans."
+    },
+    "once-your-order-has-been-shipped": {
+        "defaultMessage": "När din order har skickats från vår tryckpartner skickas en e-post med ett spårningsnummer till dig."
+    },
+    "payment-options-payment-terms": {
+        "defaultMessage": "Betalningsalternativ/Betalningsvillkor"
+    },
+    "prices-and-fees": {
+        "defaultMessage": "Priser och avgifter"
+    },
+    "promotions-and-special-offers": {
+        "defaultMessage": "Kampanjer och specialerbjudanden"
+    },
+    "purchase-on-installments": {
+        "defaultMessage": "Köp på avbetalning"
+    },
+    "refunds": {
+        "defaultMessage": "Återbetalningar"
+    },
+    "reservations": {
+        "defaultMessage": "Reservationer"
+    },
+    "responsibility-of-site-customers-and-visitors": {
+        "defaultMessage": "Ansvar för webbplatsens kunder och besökare"
+    },
+    "returns": {
+        "defaultMessage": "Returer"
+    },
+    "severability": {
+        "defaultMessage": "Delbarhet"
+    },
+    "since-all-posters-are-custom-made": {
+        "defaultMessage": "Eftersom alla posters är specialtillverkade, gäller inte ångerrätten."
+    },
+    "terms-and-conditions": {
+        "defaultMessage": "Villkor"
+    },
+    "we-will-get-back-to-you": {
+        "defaultMessage": "Vi återkommer till dig så snart som möjligt."
+    },
+    "yTNPrQ": {
+        "defaultMessage": "GDPR",
+        "description": "Footer terms link"
+    },
+    "you-are-solely-responsible": {
+        "defaultMessage": "Du är ensam ansvarig för att se till att din uppladdade bild inte bryter mot någon lag, moral eller etik. Det är ditt ansvar att se till att din bild inte kränker någon annans upphovsrätt eller någon annan rättighet. Om du laddar upp en bild som leder till något ansvar gentemot Artsifai, så är du ensam ansvarig för all rättslig prövning och ersättning. Tjänsten som tillhandahålls på denna webbplats och dess resulterande produkter fungerar på basis av \"what you see is what you get\". Det är ditt ansvar att noggrant granska dina skapade posters innan du gör en beställning för att se till att deras design stämmer överens med dina förväntningar. Artsifai förbehåller sig rätten att begränsa, avbryta eller avsluta vår tjänst, förbjuda åtkomst till vår webbplats, fördröja eller ta bort värdinnehåll och vidta tekniska och rättsliga åtgärder för att hålla användare borta från webbplatsen om vi har skäl att tro att dessa användare skapar problem, möjliga rättsliga ansvar eller agerar inkonsekvent med bokstaven eller andan i våra policys."
+    },
+    "you-can-find-more-information": {
+        "defaultMessage": "Du kan hitta mer information om dina rättigheter som konsument på webbplatsen för ARN (Allmänna reklamationsnämnden) {arnLink} samt på Konsumentverkets webbplats {konsumentverketLink}. Du kan också vända dig till EU för hjälp med att lösa tvister när du handlar online på {euLink}."
+    },
+    "your-email-address": {
+        "defaultMessage": "Din e-postadress"
+    },
+    "your-name": {
+        "defaultMessage": "Ditt namn"
+    },
+    "your-order-number": {
+        "defaultMessage": "Ditt ordernummer"
+    },
+    "0nTZWV": {
+        "defaultMessage": "Skapa din konst i 4 enkla steg",
+        "description": "Gallerisida header"
+    },
+    "30nVsi": {
+        "defaultMessage": "Ladda upp din egen bild för att anpassa postern."
+    },
+    "63Hn/q": {
+        "defaultMessage": "Justera bilden med den inbyggda editorn (beskär, ändra storlek, applicera filter, etc.)."
+    },
+    "8ohrNx": {
+        "defaultMessage": "Utforska galleriet och välj en inspirationsposter."
+    },
+    "CRvGP5": {
+        "defaultMessage": "Registrera dig för vårt nyhetsbrev!"
+    },
+    "FUbtPk": {
+        "defaultMessage": "Artsifai gör det snabbt och enkelt att skapa unika affischer från dina foton. Utforska vårt galleri med stilar och bli inspirerad!",
+        "description": "Landingssida presentationsbeskrivning"
+    },
+    "HofiRb": {
+        "defaultMessage": "Skapa din anpassade poster i 4 enkla steg:",
+        "description": "Innehåll på landningssidan"
+    },
+    "MUuwh1": {
+        "defaultMessage": "Andra:",
+        "description": "Steg 2"
+    },
+    "NMQ4E2": {
+        "defaultMessage": "Vår historia"
+    },
+    "QyZlPc": {
+        "defaultMessage": "Några av våra kategorier",
+        "description": "Kategorier på landningssidan"
+    },
+    "S9kJbe": {
+        "defaultMessage": "{step1} Utforska vårt galleri och välj en inspirationsposter du gillar. Våra designer täcker ett brett spektrum av stilar och teman.",
+        "description": "Texter på landningssidan"
+    },
+    "VkV4NO": {
+        "defaultMessage": "{step3} Justera bilden efter dina preferenser med hjälp av vår inbyggda editor. Du kan beskära, ändra storlek, applicera filter och mer för att göra den perfekt för dig.",
+        "description": "landing-1"
+    },
+    "YqQvfW": {
+        "defaultMessage": "Klarna checkout",
+        "description": "Scrolltext"
+    },
+    "ci+b3j": {
+        "defaultMessage": "Registrera dig med e-post",
+        "description": "Text på landningssidan"
+    },
+    "hpwAbn": {
+        "defaultMessage": "{step2} Ladda upp din egen bild för att anpassa postern. Det är enkelt att göra, och du kan använda vilken bild som helst, även en tagen med din telefon.",
+        "description": "Texter på landningssidan"
+    },
+    "jiO9ot": {
+        "defaultMessage": "Välj din föredragna posterstorlek och slutför processen."
+    },
+    "klsJ6Z": {
+        "defaultMessage": "Populära stilar",
+        "description": "Rubrik för horisontell scroll"
+    },
+    "lfk6I8": {
+        "defaultMessage": "{step4} Välj din föredragna posterstorlek, och du är klar! Din anpassade poster kommer att tryckas och skickas till dig på nolltid.",
+        "description": "landing-2"
+    },
+    "oWKK7L": {
+        "defaultMessage": "Tredje:",
+        "description": "Steg 3"
+    },
+    "p/XddQ": {
+        "defaultMessage": "Första:",
+        "description": "Steg 1"
+    },
+    "rSh/mw": {
+        "defaultMessage": "Skapa din konst nu!",
+        "description": "Landingssida presentations text"
+    },
+    "s8N3sV": {
+        "defaultMessage": "Är du redo att se hur Artsifai kan förvandla dina foton?"
+    },
+    "uIdINi": {
+        "defaultMessage": "Bläddra i vårt galleri",
+        "description": "Text på landningssidan"
+    },
+    "zwlkIB": {
+        "defaultMessage": "Fjärde:",
+        "description": "Steg 4"
+    },
+    "KtTnkM": {
+        "defaultMessage": "Alltid fri frakt i robust förpackning"
+    },
+    "blGyB8": {
+        "defaultMessage": "Fri frakt"
+    },
+    "dZ6Uth": {
+        "defaultMessage": "Vi använder Klarna Checkout för säkra och smidiga betalningar"
+    },
+    "hIuNnp": {
+        "defaultMessage": "Vi använder FSC-certifierat premium papper (200 g/m²)"
+    },
+    "hvJUGg": {
+        "defaultMessage": "Lokalt tryckt"
+    },
+    "kuN7Y1": {
+        "defaultMessage": "FSC-certifierad"
+    },
+    "vz8Wpj": {
+        "defaultMessage": "Tryckt nära dig för att minska koldioxidavtrycket"
+    }
+}
