@@ -10,537 +10,551 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DB_StyleObjectType } from '@db_types';
 import { FaExclamationCircle } from 'react-icons/fa';
 
+
+interface BasePriceCurrency {
+    currency: string;
+    price: number;
+}
 interface BasePrice {
     key: string;
-    currencies: [{
-        currency: string;
-        price: number;
-    }]
+    currencies: BasePriceCurrency[]
+}
+
+const initialBasePrice: BasePrice = {
+    key: '',
+    currencies: Currencies.map((currency: string) => {
+        return {
+            currency: currency,
+            price: 100
+        }
+    })
 }
 
 interface CurrencyError {
-    [currency: string]: string;
-}
+        [currency: string]: string;
+    }
 
 
 interface StylePrice {
-    key: string;
-    styleName: string;
-    stylePrice: PriceType;
-}
+        key: string;
+        styleName: string;
+        stylePrice: PriceType;
+    }
 
 interface ExchangeRate {
-    key: string;
-    rate: number;
-}
+        key: string;
+        rate: number;
+    }
 
 const db = getDB();
-const { TabPane } = Tabs;
+    const { TabPane } = Tabs;
 
-function BasePrices() {
-    const [basePrices, setBasePrices] = useState<BasePrice[]>([]);
-    const [exchangeRates, setExchangeRates] = useState<ExchangeRate[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [form] = Form.useForm();
-    const [exchangeForm] = Form.useForm();
-    const [styles, setStyles] = useState<DB_StyleObjectType[]>([]);
-    const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
-    const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
-    const [editedBasePrice, setBasePrice] = useState<BasePrice>();
+    function BasePrices() {
+        const [basePrices, setBasePrices] = useState<BasePrice[]>([]);
+const [exchangeRates, setExchangeRates] = useState<ExchangeRate[]>([]);
+const [loading, setLoading] = useState(false);
+const [isModalVisible, setIsModalVisible] = useState(false);
+const [form] = Form.useForm();
+const [exchangeForm] = Form.useForm();
+const [styles, setStyles] = useState<DB_StyleObjectType[]>([]);
+const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
+const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
+const [editedBasePrice, setBasePrice] = useState<BasePrice | undefined>(initialBasePrice)
 
-    function handleCurrentCurrencyChange(value: CurrencyType) {
-        setChosenCurrency(value);
-    }
-
-
-    const fetchStyles = async () => {
-        setLoading(true);
-        const stylesCollection = collection(db, FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL);
-        const stylesSnapshot = await getDocs(stylesCollection);
-        const stylesData: DB_StyleObjectType[] = stylesSnapshot.docs.map((doc) => {
-            return {
-                styleID: doc.id,
-                ...doc.data(),
-            } as DB_StyleObjectType;
-        });
-        setStyles(stylesData);
-        setLoading(false);
-    };
-
-    const calculateStylePrices = () => {
-        const stylePricesData: StylePrice[] = styles.map((style) => {
-            let stylePrice: PriceType;
-            if (exchangeRates.length === 0) {
-                stylePrice = {
-                    //@ts-ignore
-                    'SEK': style.currencies || 0,
-                };
-            } else {
-                stylePrice = exchangeRates.reduce((acc, exchangeRate) => {
-                    const currency = exchangeRate.key.replace('SEK_', '');
-                    const rate = exchangeRate.rate;
-                    const priceInSEK = style.currencies?.['SEK'] || 0;
-                    const price = priceInSEK * rate;
-                    acc[currency] = price;
-                    return acc;
-                }, {} as PriceType);
-            }
-            return {
-                key: style.styleID,
-                styleName: style.styleName,
-                stylePrice,
-            };
-        });
-
-        // Add the swedish price to the end of the array
-        for (const style in stylePricesData) {
-            stylePricesData[style].stylePrice['SEK'] = styles[style].currencies?.['SEK'] || 0;
-        }
-        setStylePrices(stylePricesData);
-    };
-
-    function getAvailabeCurrencies() {
-        const availableCurrencies = exchangeRates.map((exchangeRate) => {
-            const currency = exchangeRate.key.replace('SEK_', '');
-            return currency;
-        }
-        );
-        availableCurrencies.push('SEK');
-        return availableCurrencies;
-    }
+function handleCurrentCurrencyChange(value: CurrencyType) {
+    setChosenCurrency(value);
+}
 
 
-
-    useEffect(() => {
-        fetchStyles();
-        fetchExchangeRates();
-    }, []);
-
-    useEffect(() => {
-        calculateStylePrices();
-    }, [styles, exchangeRates]);
-
-
-    const fetchBasePrices = async () => {
-        setLoading(true);
-        const basePricesCollection = collection(db, FIRESTORE_COLLECTION.BASE_PRICES._);
-        const basePricesSnapshot = await getDocs(basePricesCollection);
-        const basePricesData: BasePrice[] = basePricesSnapshot.docs.map((doc) => {
-            const data = doc.data();
-            // console.log("item data", data); //{SEK: '399'}
-            const currencies: { [currency: string]: number } = data;
-            const c: any = [];
-
-            Object.keys(currencies).map((currency) => {
-                c.push({
-                    currency: currency,
-                    price: currencies[currency],
-                })
-            })
-
-
-            const obj = {
-                key: doc.id,
-                currencies: c,
-            }
-
-
-            return obj as BasePrice;
-        });
-        setBasePrices(basePricesData);
-        setLoading(false);
-    };
-
-
-    const fetchExchangeRates = async () => {
-        setLoading(true);
-        const exchangeRatesCollection = collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._);
-        const exchangeRatesSnapshot = await getDocs(exchangeRatesCollection);
-        const exchangeRatesData: ExchangeRate[] = exchangeRatesSnapshot.docs.map((doc) => ({
-            key: doc.id,
+const fetchStyles = async () => {
+    setLoading(true);
+    const stylesCollection = collection(db, FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL);
+    const stylesSnapshot = await getDocs(stylesCollection);
+    const stylesData: DB_StyleObjectType[] = stylesSnapshot.docs.map((doc) => {
+        return {
+            styleID: doc.id,
             ...doc.data(),
-        }) as ExchangeRate);
-        setExchangeRates(exchangeRatesData);
-        setLoading(false);
-    };
+        } as DB_StyleObjectType;
+    });
+    setStyles(stylesData);
+    setLoading(false);
+};
 
-    useEffect(() => {
-        fetchBasePrices();
-        fetchExchangeRates();
-    }, []);
-
-    const onFinish = async (values: BasePrice) => {
-        console.log("Success:", values);
-        const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
-        const newData:any = {}
-        values.currencies.map((currency) => {
-            newData[currency.currency] = currency.price
-        })
-        console.log("newData", newData);   
-        try {
-            if ((await getDoc(docRef)).exists() && !editedBasePrice) {
-                toaster.error('Error: Base price already exists. Please edit the existing base price.');
-                return;
-            }
-            await setDoc(docRef, newData);
-            toaster.success('Success: Base price has been added successfully.');
-            form.resetFields();
-            setBasePrice(undefined)
-            setIsModalVisible(false);
-            fetchBasePrices();
-        } catch (error) {
-            console.error("Error writing document: " + error);
-            toaster.error('Error: Failed to add base price. Please try again.');
+const calculateStylePrices = () => {
+    const stylePricesData: StylePrice[] = styles.map((style) => {
+        let stylePrice: PriceType;
+        if (exchangeRates.length === 0) {
+            stylePrice = {
+                //@ts-ignore
+                'SEK': style.currencies || 0,
+            };
+        } else {
+            stylePrice = exchangeRates.reduce((acc, exchangeRate) => {
+                const currency = exchangeRate.key.replace('SEK_', '');
+                const rate = exchangeRate.rate;
+                const priceInSEK = style.currencies?.['SEK'] || 0;
+                const price = priceInSEK * rate;
+                acc[currency] = price;
+                return acc;
+            }, {} as PriceType);
         }
-    };
+        return {
+            key: style.styleID,
+            styleName: style.styleName,
+            stylePrice,
+        };
+    });
 
-    const onExchangeFinish = async (values: ExchangeRate) => {
-        if (!/^SEK_.+$/.test(values.key)) {
-            toaster.error('Error: Currency should be in the format SEK_<currency>.');
+    // Add the swedish price to the end of the array
+    for (const style in stylePricesData) {
+        stylePricesData[style].stylePrice['SEK'] = styles[style].currencies?.['SEK'] || 0;
+    }
+    setStylePrices(stylePricesData);
+};
+
+function getAvailabeCurrencies() {
+    const availableCurrencies = exchangeRates.map((exchangeRate) => {
+        const currency = exchangeRate.key.replace('SEK_', '');
+        return currency;
+    }
+    );
+    availableCurrencies.push('SEK');
+    return availableCurrencies;
+}
+
+
+
+useEffect(() => {
+    fetchStyles();
+    fetchExchangeRates();
+}, []);
+
+useEffect(() => {
+    calculateStylePrices();
+}, [styles, exchangeRates]);
+
+
+const fetchBasePrices = async () => {
+    setLoading(true);
+    const basePricesCollection = collection(db, FIRESTORE_COLLECTION.BASE_PRICES._);
+    const basePricesSnapshot = await getDocs(basePricesCollection);
+    const basePricesData: BasePrice[] = basePricesSnapshot.docs.map((doc) => {
+        const data = doc.data();
+        // console.log("item data", data); //{SEK: '399'}
+        const currencies: { [currency: string]: number } = data;
+        const c: any = [];
+
+        Object.keys(currencies).map((currency) => {
+            c.push({
+                currency: currency,
+                price: currencies[currency],
+            })
+        })
+
+
+        const obj = {
+            key: doc.id,
+            currencies: c,
+        }
+
+
+        return obj as BasePrice;
+    });
+    setBasePrices(basePricesData);
+    setLoading(false);
+};
+
+
+const fetchExchangeRates = async () => {
+    setLoading(true);
+    const exchangeRatesCollection = collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._);
+    const exchangeRatesSnapshot = await getDocs(exchangeRatesCollection);
+    const exchangeRatesData: ExchangeRate[] = exchangeRatesSnapshot.docs.map((doc) => ({
+        key: doc.id,
+        ...doc.data(),
+    }) as ExchangeRate);
+    setExchangeRates(exchangeRatesData);
+    setLoading(false);
+};
+
+useEffect(() => {
+    fetchBasePrices();
+    fetchExchangeRates();
+}, []);
+
+const onFinish = async (values: BasePrice) => {
+    console.log("Success:", values);
+    const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
+    const newData: any = {}
+    values.currencies.map((currency) => {
+        newData[currency.currency] = currency.price
+    })
+    console.log("newData", newData);
+    try {
+        if ((await getDoc(docRef)).exists() && !editedBasePrice) {
+            toaster.error('Error: Base price already exists. Please edit the existing base price.');
             return;
         }
-
-        const docRef = doc(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._), values.key);
-        const newData = {
-            rate: values.rate,
-        };
-
-        try {
-            await setDoc(docRef, newData);
-            toaster.success('Success: Exchange rate has been added successfully.');
-            exchangeForm.resetFields();
-            setIsModalVisible(false);
-            fetchExchangeRates();
-        } catch (error) {
-            console.error("Error writing document: " + error);
-            toaster.error('Error: Failed to add exchange rate. Please try again.');
-        }
-    };
-
-
-    const setBasePriceToEdit = (record: BasePrice) => {
-        console.log("my record", record);
-        const currenctRecord = Object.assign({}, record);
-        form.setFieldsValue(currenctRecord);
-        setBasePrice(currenctRecord);
-    };
-
-    const setBasePriceModalVisible = (visible: boolean) => {
-        setIsModalVisible(visible);
-    };
-
-    const deleteBasePrice = async (key: string) => {
-        try {
-            await deleteDoc(doc(collection(db, "basePrices"), key));
-            toaster.success('Success Base price has been deleted successfully.');
-            fetchBasePrices();
-        } catch (error) {
-            console.error("Error deleting document: ", error);
-            toaster.error('Error Failed to delete base price. Please try again.');
-        }
-    };
-
-    const basePriceColumns = [
-        { title: 'Document ID', dataIndex: 'key', key: 'key', },
-        {
-            title: 'Price', key: 'price',
-            render: (text: any, record: BasePrice) => {
-                return (
-                    <div>
-                        {
-                            // @ts-ignore
-                            record.currencies && record.currencies.map((currency) => {
-                                return (
-                                    <div>
-                                        {currency.price}
-                                    </div>
-                                );
-                            }) || null
-                        }
-                    </div>
-                );
-            }
-        },
-        {
-            title: 'Currency', key: 'currency',
-            render: (text: any, record: BasePrice) => {
-                return (
-                    <div>
-                        {
-                            // @ts-ignore
-                            record.currencies ? record.currencies.map((currency) => {
-                                return (
-                                    <div>
-                                        {currency.currency}
-                                    </div>
-                                );
-                            }) : null
-                        }
-                    </div>
-                );
-            }
-        },
-        {
-            title: 'Action', key: 'action',
-            render: (text: any, record: BasePrice) => (
-                <Space size="middle">
-                    <a onClick={() => {
-                        setBasePriceToEdit(record);
-                        setBasePriceModalVisible(true);
-                    }}>Edit</a>
-                    <Popconfirm title="Sure to delete?" onConfirm={() => deleteBasePrice(record.key)}>
-                        <a>Delete</a>
-                    </Popconfirm>
-                </Space>
-            ),
-        }
-    ];
-
-    const stylePricesColumns = [
-        { title: 'StyleID', dataIndex: 'styleName', key: 'styleName', },
-        {
-            title: 'Price', dataIndex: 'stylePrice', key: 'stylePrice',
-            render: (stylePrice: PriceType) => {
-                return (
-                    <div>
-                        {chosenCurrency}: {stylePrice[chosenCurrency]}
-                    </div>
-                );
-            }
-        },
-    ];
-
-    const exchangeRateColumns = [
-        { title: 'Currency', dataIndex: 'key', key: 'key', },
-        { title: 'Exchange Rate', dataIndex: 'rate', key: 'rate', },
-    ];
-
-    const showModal = () => {
-        setIsModalVisible(true);
-    };
-
-    const handleCancel = () => {
+        await setDoc(docRef, newData);
+        toaster.success('Success: Base price has been added successfully.');
+        form.resetFields();
+        setBasePrice(undefined)
         setIsModalVisible(false);
+        fetchBasePrices();
+    } catch (error) {
+        console.error("Error writing document: " + error);
+        toaster.error('Error: Failed to add base price. Please try again.');
+    }
+};
+
+const onExchangeFinish = async (values: ExchangeRate) => {
+    if (!/^SEK_.+$/.test(values.key)) {
+        toaster.error('Error: Currency should be in the format SEK_<currency>.');
+        return;
+    }
+
+    const docRef = doc(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._), values.key);
+    const newData = {
+        rate: values.rate,
     };
 
-    useEffect(() => {
-        getActiveCurrencies(basePrices, exchangeRates);
-    }, [basePrices, exchangeRates]);
+    try {
+        await setDoc(docRef, newData);
+        toaster.success('Success: Exchange rate has been added successfully.');
+        exchangeForm.resetFields();
+        setIsModalVisible(false);
+        fetchExchangeRates();
+    } catch (error) {
+        console.error("Error writing document: " + error);
+        toaster.error('Error: Failed to add exchange rate. Please try again.');
+    }
+};
 
-    const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
-    const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
 
-    const getActiveCurrencies = (basePrices: BasePrice[], exchangeRates: ExchangeRate[]) => {
-        let newActiveCurrencies: string[] = [];
-        newActiveCurrencies.push('SEK');
-        let newCurrencyError: CurrencyError[] = [];
+const setBasePriceToEdit = (record: BasePrice) => {
+    console.log("my record", record);
+    const currenctRecord = Object.assign({}, record);
+    form.setFieldsValue(currenctRecord);
+    setBasePrice(currenctRecord);
+};
 
-        basePrices.forEach((item) => {
-            Object.keys(item).forEach((itemName) => {
-                Object.keys(item[itemName]).forEach((currency) => {
-                    let isCurrencyValid = exchangeRates.some((exchangeRate) => {
-                        return Object.keys(exchangeRate)[0].split('_')[1] === currency;
-                    });
+const setBasePriceModalVisible = (visible: boolean) => {
+    setIsModalVisible(visible);
+};
 
-                    if (!isCurrencyValid) {
-                        newCurrencyError.push({ [currency]: `Missing exchange rate for ${currency}` });
-                    } else if (!newActiveCurrencies.includes(currency)) {
-                        newActiveCurrencies.push(currency);
+const deleteBasePrice = async (key: string) => {
+    try {
+        await deleteDoc(doc(collection(db, FIRESTORE_COLLECTION.BASE_PRICES._), key));
+        toaster.success('Success Base price has been deleted successfully.');
+        fetchBasePrices();
+    } catch (error) {
+        console.error("Error deleting document: ", error);
+        toaster.error('Error Failed to delete base price. Please try again.');
+    }
+};
+
+const basePriceColumns = [
+    { title: 'Document ID', dataIndex: 'key', key: 'key', },
+    {
+        title: 'Price', key: 'price',
+        render: (text: any, record: BasePrice) => {
+            return (
+                <div>
+                    {
+                        // @ts-ignore
+                        record.currencies && record.currencies.map((currency) => {
+                            return (
+                                <div>
+                                    {currency.price}
+                                </div>
+                            );
+                        }) || null
                     }
+                </div>
+            );
+        }
+    },
+    {
+        title: 'Currency', key: 'currency',
+        render: (text: any, record: BasePrice) => {
+            return (
+                <div>
+                    {
+                        // @ts-ignore
+                        record.currencies ? record.currencies.map((currency) => {
+                            return (
+                                <div>
+                                    {currency.currency}
+                                </div>
+                            );
+                        }) : null
+                    }
+                </div>
+            );
+        }
+    },
+    {
+        title: 'Action', key: 'action',
+        render: (text: any, record: BasePrice) => (
+            <Space size="middle">
+                <a onClick={() => {
+                    setBasePriceToEdit(record);
+                    setBasePriceModalVisible(true);
+                }}>Edit</a>
+                <Popconfirm title="Sure to delete?" onConfirm={() => deleteBasePrice(record.key)}>
+                    <a>Delete</a>
+                </Popconfirm>
+            </Space>
+        ),
+    }
+];
+
+const stylePricesColumns = [
+    { title: 'StyleID', dataIndex: 'styleName', key: 'styleName', },
+    {
+        title: 'Price', dataIndex: 'stylePrice', key: 'stylePrice',
+        render: (stylePrice: PriceType) => {
+            return (
+                <div>
+                    {chosenCurrency}: {stylePrice[chosenCurrency]}
+                </div>
+            );
+        }
+    },
+];
+
+const exchangeRateColumns = [
+    { title: 'Currency', dataIndex: 'key', key: 'key', },
+    { title: 'Exchange Rate', dataIndex: 'rate', key: 'rate', },
+];
+
+const showModal = () => {
+    form.resetFields();
+    setBasePrice(initialBasePrice);
+    setIsModalVisible(true);
+};
+
+const handleCancel = () => {
+    setIsModalVisible(false);
+};
+
+useEffect(() => {
+    getActiveCurrencies(basePrices, exchangeRates);
+}, [basePrices, exchangeRates]);
+
+const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
+const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
+
+const getActiveCurrencies = (basePrices: BasePrice[], exchangeRates: ExchangeRate[]) => {
+    let newActiveCurrencies: string[] = [];
+    newActiveCurrencies.push('SEK');
+    let newCurrencyError: CurrencyError[] = [];
+
+    basePrices.forEach((item) => {
+        Object.keys(item).forEach((itemName) => {
+            Object.keys(item[itemName]).forEach((currency) => {
+                let isCurrencyValid = exchangeRates.some((exchangeRate) => {
+                    return Object.keys(exchangeRate)[0].split('_')[1] === currency;
                 });
+
+                if (!isCurrencyValid) {
+                    newCurrencyError.push({ [currency]: `Missing exchange rate for ${currency}` });
+                } else if (!newActiveCurrencies.includes(currency)) {
+                    newActiveCurrencies.push(currency);
+                }
             });
         });
+    });
 
-        setActiveCurrencies(newActiveCurrencies);
-        setCurrencyError(newCurrencyError);
-    };
+    setActiveCurrencies(newActiveCurrencies);
+    setCurrencyError(newCurrencyError);
+};
 
-    const formItemLayout = {
-        labelCol: {
-            xs: { span: 24 },
-            sm: { span: 4 },
-        },
-        wrapperCol: {
-            xs: { span: 24 },
-            sm: { span: 20 },
-        },
-    };
+const formItemLayout = {
+    labelCol: {
+        xs: { span: 24 },
+        sm: { span: 4 },
+    },
+    wrapperCol: {
+        xs: { span: 24 },
+        sm: { span: 20 },
+    },
+};
 
-    return (
-        <Protected>
-            <div>
-                <div className='w-full flex justify-between'>
-                    <button
-                        onClick={showModal}
-                        className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                    >
-                        Add Price / Exchange Rate
-                    </button>
-                    <ActiveCurrenciesButton activeCurrencies={activeCurrencies} currencyError={currencyError} />
-                </div>
+return (
+    <Protected>
+        <div>
+            <div className='w-full flex justify-between'>
+                <button
+                    onClick={showModal}
+                    className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                >
+                    Add Price / Exchange Rate
+                </button>
+                <ActiveCurrenciesButton activeCurrencies={activeCurrencies} currencyError={currencyError} />
+            </div>
 
-                <Modal title="Add Price" open={isModalVisible} onCancel={handleCancel} footer={null}>
-                    <Tabs defaultActiveKey="1">
-                        <TabPane tab="Add Price" key="1">
-                            <Form form={form} onFinish={onFinish}>
-                                <Form.Item
-                                    name="key"
-                                    rules={[{ required: true, message: 'Please input the document id!' }]}
-                                >
-                                    <Input placeholder="Document ID" disabled={editedBasePrice!! ? true : false} />
-                                </Form.Item>
-                                <b>Currencies:</b>
-                                <Form.List
-                                    name="currencies"
-                                    rules={[
-                                        {
-                                            validator: async (_, names) => {
-                                                console.log("names: ",names);
-                                                if (!names || names.length < activeCurrencies.length) {
-                                                    return Promise.reject(new Error('At least one price per currency'));
-                                                }
-                                                for(let name of names){
-                                                    if (!name.price || !name.currency) {
-                                                        return Promise.reject(new Error('Please input the price and currency'));
-                                                    }
-                                                }
-                                            },
-                                        },
-                                    ]}
-                                >
-                                    {(fields, { add, remove }, { errors }) => (
-                                        <>
-                                            {fields.map(({ key, name, ...restField }) => (
-
-                                                <Space style={{ display: 'flex', marginBottom: 8, width: "100%" }} key={key} align="baseline">
-
-                                                    <Form.Item
-                                                        {...restField}
-                                                        noStyle
-                                                        name={[name, 'price']}
-                                                        fieldId='price'
-                                                        validateTrigger={['onChange', 'onBlur']}
-                                                        rules={[
-                                                            {
-                                                                required: true,
-                                                                whitespace: true,
-                                                                message: 'Please input the price!'
-                                                            },
-                                                        ]}
-                                                    >
-                                                        <Input placeholder="Price" type='number'/>
-                                                    </Form.Item>
-                                                    <Form.Item
-                                                        {...restField}
-                                                        name={[name, 'currency']}
-                                                        validateTrigger={['onChange', 'onBlur']}
-                                                        rules={[
-                                                            {
-                                                                required: true,
-                                                                whitespace: true,
-                                                                message: 'Please input the currency!'
-                                                            },
-                                                        ]}
-                                                        noStyle
-                                                    >
-
-                                                        <Select placeholder="Select a currency" disabled={editedBasePrice?.currencies && editedBasePrice?.currencies?.length >= key ? true : false} >
-                                                            {
-                                                                Currencies.map((currency) => {
-                                                                    if(editedBasePrice?.currencies.find((item) => item.currency === currency)){
-                                                                        return (<Select.Option value={currency} disabled>{currency}</Select.Option>)
-                                                                    }
-                                                                    return (<Select.Option value={currency}>{currency}</Select.Option>)
-                                                                })
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                    {
-                                                        editedBasePrice?.currencies && editedBasePrice?.currencies.length <= key &&
-                                                        <MinusCircleOutlined
-                                                            className="dynamic-delete-button"
-                                                            onClick={() => remove(name)}
-                                                        />
-                                                    }
-                                                </Space>
-                                            ))}
-                                            <Form.Item>
-                                                <Button
-                                                    type="dashed"
-                                                    onClick={() => add()}
-                                                    style={{ width: '100%' }}
-                                                    icon={<PlusOutlined />}
-                                                    disabled={fields.length === Currencies.length ? true : false}
-                                                >
-                                                    Add field
-                                                </Button>
-                                                <Form.ErrorList errors={errors} />
-                                            </Form.Item>
-                                        </>
-                                    )}
-                                </Form.List>
-                                <Form.Item>
-                                    <button
-                                        type="submit"
-                                        className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                                    >
-                                        Submit
-                                    </button>
-
-                                </Form.Item>
-                            </Form>
-                        </TabPane>
-                        <TabPane tab="Add Exchange Rate" key="2">
-                            <Form form={exchangeForm} onFinish={onExchangeFinish}>
-                                <Form.Item
-                                    name="key"
-                                    rules={[{ required: true, message: 'Please input the currency in the format SEK_<currency>!' }]}
-                                >
-                                    <Input placeholder="Currency (SEK_<currency>)" />
-                                </Form.Item>
-                                <Form.Item
-                                    name="rate"
-                                    rules={[{ required: true, message: 'Please input the exchange rate!' }]}
-                                >
-                                    <Input type="number" placeholder="Exchange Rate" />
-                                </Form.Item>
-                                <Form.Item>
-                                    <button
-                                        type="submit"
-                                        className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                                    >
-                                        Submit
-                                    </button>
-
-                                </Form.Item>
-                            </Form>
-                        </TabPane>
-                    </Tabs>
-                </Modal>
+            <Modal title="Add Price" open={isModalVisible} onCancel={handleCancel} footer={null}>
                 <Tabs defaultActiveKey="1">
-                    <TabPane tab="Base Prices" key="1">
-                        <Table columns={basePriceColumns} dataSource={basePrices} loading={loading} />
+                    <TabPane tab="Add Price" key="1">
+                        <Form form={form} onFinish={onFinish}>
+                            <Form.Item
+                                name="key"
+                                rules={[{ required: true, message: 'Please input the document id!' }]}
+                            >
+                                <Input placeholder="Document ID" disabled={editedBasePrice!! && editedBasePrice.key !== "" ? true : false} />
+                            </Form.Item>
+                            <b>Currencies:</b>
+                            <Form.List
+                                name="currencies"
+                                rules={[
+                                    {
+                                        validator: async (_, names) => {
+                                            console.log("names: ", names);
+                                            if (!names || names.length < activeCurrencies.length) {
+                                                return Promise.reject(new Error('At least one price per currency'));
+                                            }
+                                            for (let name of names) {
+                                                if (!name.price || !name.currency) {
+                                                    return Promise.reject(new Error('Please input the price and currency'));
+                                                }
+                                            }
+                                        },
+                                    },
+                                ]}
+                            >
+                                {(fields, { add, remove }, { errors }) => (
+                                    <>
+                                        {fields.map(({ key, name, ...restField }, index) => (
+
+                                            <Space style={{ display: 'flex', marginBottom: 8, width: "100%" }} key={key} align="baseline">
+
+                                                <Form.Item
+                                                    {...restField}
+                                                    noStyle
+                                                    name={[name, 'price']}
+                                                    fieldId='price'
+                                                    validateTrigger={['onChange', 'onBlur']}
+                                                    rules={[
+                                                        {
+                                                            required: true,
+                                                            whitespace: true,
+                                                            message: 'Please input the price!'
+                                                        },
+                                                    ]}
+                                                >
+                                                    <Input placeholder="Price" type='number' />
+                                                </Form.Item>
+                                                <Form.Item
+                                                    {...restField}
+                                                    name={[name, 'currency']}
+                                                    validateTrigger={['onChange', 'onBlur']}
+                                                    rules={[
+                                                        {
+                                                            required: true,
+                                                            whitespace: true,
+                                                            message: 'Please input the currency!'
+                                                        },
+                                                    ]}
+                                                    noStyle
+                                                >
+
+                                                    <Select placeholder="Select a currency" disabled={editedBasePrice?.key === "" && editedBasePrice?.currencies?.length >= index ? true : false} >
+                                                        {
+                                                            Currencies.map((currency) => {
+                                                                if (editedBasePrice?.currencies.find((item) => item.currency === currency)) {
+                                                                    return (<Select.Option value={currency} disabled>{currency}</Select.Option>)
+                                                                }
+                                                                return (<Select.Option value={currency}>{currency}</Select.Option>)
+                                                            })
+                                                        }
+                                                    </Select>
+                                                </Form.Item>
+                                                {
+                                                    editedBasePrice?.currencies && editedBasePrice?.currencies.length <= key &&
+                                                    <MinusCircleOutlined
+                                                        className="dynamic-delete-button"
+                                                        onClick={() => remove(name)}
+                                                    />
+                                                }
+                                            </Space>
+                                        ))}
+                                        <Form.Item>
+                                            <Button
+                                                type="dashed"
+                                                onClick={() => add()}
+                                                style={{ width: '100%' }}
+                                                icon={<PlusOutlined />}
+                                                disabled={fields.length === Currencies.length ? true : false}
+                                            >
+                                                Add field
+                                            </Button>
+                                            <Form.ErrorList errors={errors} />
+                                        </Form.Item>
+                                    </>
+                                )}
+                            </Form.List>
+                            <Form.Item>
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                >
+                                    Submit
+                                </button>
+
+                            </Form.Item>
+                        </Form>
                     </TabPane>
-                    <TabPane tab="Exchange Rates" key="2">
-                        <Table columns={exchangeRateColumns} dataSource={exchangeRates} loading={loading} />
-                    </TabPane>
-                    <TabPane tab="Style Prices" key="3">
-                        <Select
-                            defaultValue={chosenCurrency}
-                            style={{ width: 120 }}
-                            onChange={handleCurrentCurrencyChange}
-                            options={
-                                getAvailabeCurrencies().map((currency) => {
-                                    return { label: currency, value: currency }
-                                })}
-                        />
-                        <Table columns={stylePricesColumns} dataSource={stylePrices} loading={loading} />
+                    <TabPane tab="Add Exchange Rate" key="2">
+                        <Form form={exchangeForm} onFinish={onExchangeFinish}>
+                            <Form.Item
+                                name="key"
+                                rules={[{ required: true, message: 'Please input the currency in the format SEK_<currency>!' }]}
+                            >
+                                <Input placeholder="Currency (SEK_<currency>)" />
+                            </Form.Item>
+                            <Form.Item
+                                name="rate"
+                                rules={[{ required: true, message: 'Please input the exchange rate!' }]}
+                            >
+                                <Input type="number" placeholder="Exchange Rate" />
+                            </Form.Item>
+                            <Form.Item>
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                >
+                                    Submit
+                                </button>
+
+                            </Form.Item>
+                        </Form>
                     </TabPane>
                 </Tabs>
-            </div>
-        </Protected>
-    );
+            </Modal>
+            <Tabs defaultActiveKey="1">
+                <TabPane tab="Base Prices" key="1">
+                    <Table columns={basePriceColumns} dataSource={basePrices} loading={loading} />
+                </TabPane>
+                <TabPane tab="Exchange Rates" key="2">
+                    <Table columns={exchangeRateColumns} dataSource={exchangeRates} loading={loading} />
+                </TabPane>
+                <TabPane tab="Style Prices" key="3">
+                    <Select
+                        defaultValue={chosenCurrency}
+                        style={{ width: 120 }}
+                        onChange={handleCurrentCurrencyChange}
+                        options={
+                            getAvailabeCurrencies().map((currency) => {
+                                return { label: currency, value: currency }
+                            })}
+                    />
+                    <Table columns={stylePricesColumns} dataSource={stylePrices} loading={loading} />
+                </TabPane>
+            </Tabs>
+        </div>
+    </Protected>
+);
 };
 
 BasePrices.auth = true
