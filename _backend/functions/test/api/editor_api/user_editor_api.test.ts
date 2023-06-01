@@ -1,9 +1,9 @@
 import request from 'supertest';
 import functions from 'firebase-functions-test'; // Change this import
 import admin from 'firebase-admin';
-import app from '../../src/express_backend';
-import { testBearerAdmin } from '../../src/constants/testing';
-import { ADMIN_BACKEND_PATHS, BACKEND_PATH } from '../../src/constants/routes_backend';
+import app from '../../../src/express_backend';
+import { testBearerAdmin } from '../../../src/constants/testing';
+import { ADMIN_BACKEND_PATHS, BACKEND_PATH } from '../../../src/constants/routes_backend';
 
 const testEnv = functions();
 
