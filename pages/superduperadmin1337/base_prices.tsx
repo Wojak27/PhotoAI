@@ -5,7 +5,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { toaster } from '@functions/functions';
-import { DefaultCurrencies, CurrencyType, PriceType } from '@backend_types';
+import { DefaultCurrencies, CurrencyType, PriceType, DB_EXCHANGE_RATES_TYPE } from '@backend_types';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DB_StyleObjectType } from '@db_types';
 import { FaExclamationCircle } from 'react-icons/fa';
@@ -604,18 +604,7 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
     const [firebaseCurrencies, setFirebaseCurrencies] = useState<string[]>([]);
 
     useEffect(() => {
-        const fetchActiveCurrencies = async () => {
-            try {
-                const db = getDB();
-                const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._));
-                const currencies = snapshot.docs.map(doc => doc.id);
-                setFirebaseCurrencies(currencies);
-            } catch (error) {
-                console.error('Error fetching active currencies:', error);
-            }
-        };
-
-        fetchActiveCurrencies();
+        fetchActiveCurrencies((currencies) => setFirebaseCurrencies(currencies));
     }, []);
 
     const handleAddToFirebase = async (currency: string) => {
@@ -697,3 +686,26 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
         </div>
     );
 }
+
+
+export async function fetchActiveCurrencies(callback: (currencies: CurrencyType[]) => void) {
+    try {
+        const db = getDB();
+        const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._));
+        const currencies: CurrencyType[] = [...snapshot.docs.map(doc => doc.id), "SEK"] as CurrencyType[];
+        if (callback) callback(currencies)
+    } catch (error) {
+        console.error('Error fetching active currencies:', error);
+    }
+};
+
+export async function fetchExchangeRates(callback: (exchangeRates: DB_EXCHANGE_RATES_TYPE) => void) {
+    try {
+        const db = getDB();
+        const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._));
+        const currencies: DB_EXCHANGE_RATES_TYPE = snapshot.docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{}) as DB_EXCHANGE_RATES_TYPE; 
+        if (callback) callback(currencies)
+    } catch (error) {
+        console.error('Error fetching active currencies:', error);
+    }
+};

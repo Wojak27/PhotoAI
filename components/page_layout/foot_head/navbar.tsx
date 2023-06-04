@@ -1,4 +1,4 @@
-import { FC, ReactNode, useState } from 'react'
+import { FC, ReactNode, useEffect, useState } from 'react'
 import { US, SE, EU, DE, PL, GB } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
 import { Drawer, Form, Modal, Select } from 'antd'
@@ -21,7 +21,7 @@ import { useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
-import { CartItemContainerType, DefaultCurrencies, Localizations, LocalizationType, PriceType } from '@backend_types'
+import { CartItemContainerType, CurrencyType, DefaultCurrencies, Localizations, LocalizationType, PriceType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { FormattedMessage } from 'react-intl'
@@ -34,6 +34,7 @@ import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/b
 import { GrClose } from 'react-icons/gr'
 import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 import { SiKlarna } from 'react-icons/si'
+import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -112,8 +113,23 @@ export default function Navbar() {
   function getTextForCurrency(curr: Currency, hideLogo?: boolean): ReactNode {
     switch (curr) {
       case "SEK":
+        return (<span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>)
+      case "USD":
+        return (<span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <US style={{ height: "15px" }} />} USD</span>)
+      case "PLN":
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
-          {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>
+          {hideLogo ? "" : <PL style={{ height: "15px" }} />} PLN</span>
+      case "DKK":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} DKK</span>
+      case "NOK":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} NOK</span>
+      case "GBP":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} GBP</span>
       default:
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} EUR</span>
     }
@@ -133,7 +149,14 @@ export default function Navbar() {
     }
   }
 
+  const [activeCurrencies, setActiveCurrencies] = useState<CurrencyType[]>(DefaultCurrencies)
 
+
+  useEffect(() => {
+      console.log("Fetching currencies")
+      fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
+      fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+  }, [])
 
   return (
     <>
@@ -408,6 +431,8 @@ export default function Navbar() {
         }
       </Drawer>
 
+      {/* // TODO: Check if the new setting works */}
+
       <Modal open={langCurrDialog.show}
         footer={
           <span className='flex justify-end'>
@@ -445,7 +470,7 @@ export default function Navbar() {
               }}
               value={localizationReduxState.currency}
               style={{ width: 130 }}
-              options={DefaultCurrencies.map(curr => {
+              options={activeCurrencies.map(curr => {
                 return {
                   value: curr,
                   label: getTextForCurrency(curr)

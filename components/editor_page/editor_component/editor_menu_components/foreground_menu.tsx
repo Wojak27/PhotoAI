@@ -6,7 +6,7 @@ import {
   ItemHolderVertical,
 } from './editor_menu_generator'
 import styles from '@styles/Editor.module.scss'
-import { FC, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { ColorPicker } from '@components/ColorPicker'
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { onChangeTextActive, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '@redux/store';
 import Div, { Slider } from "components/layout";
 import { FormattedMessage } from "react-intl";
 import { DB_FOREGROUND_TYPE, DB_StyleObjectType } from "_backend/functions/src/constants/DB_TYPES";
+import { LocalizationReducerType, PriceType } from "@backend_types";
 
 const popover = {
   position: 'absolute',
@@ -78,6 +79,7 @@ const ForegroundMenu: FC<{}> = () => {
   }
 
   const [showColorPicker, setShowColorPicker] = useState<boolean>(false)
+  const localization: LocalizationReducerType = useAppSelector((state) => state.localization)
   if (!value) return null
   return (
     <ItemHolderVertical>
@@ -134,7 +136,7 @@ const ForegroundMenu: FC<{}> = () => {
             title={
               (value.options[value.selected] as DB_StyleObjectType)?.styleName || 'none'
             }
-            currencies={(value.options[value.selected] as DB_StyleObjectType)?.currencies}
+            currencies={getStylePrice(value.options[value.selected] as DB_StyleObjectType, localization)}
           />}
         {
           value.selected === "color" &&
@@ -373,5 +375,14 @@ const ForegroundMenu: FC<{}> = () => {
       </div>
     </ItemHolderVertical>
   )
+
+  function getStylePrice(value:DB_StyleObjectType, localization:LocalizationReducerType): PriceType | undefined {
+    if(!value) return undefined
+    if(!value.currencies) return undefined
+    if(!value.currencies[localization.currency]) {
+      value.currencies[localization.currency] = value.currencies["SEK"] * localization.rates[`SEK_${localization.currency}`].rate
+    }
+    return value.currencies
+  }
 }
 export default ForegroundMenu

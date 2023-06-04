@@ -1,4 +1,4 @@
-import { GalleryItemType, Gallery_SubsectionComponent } from "@backend_types"
+import { CurrencyType, GalleryItemType, Gallery_SubsectionComponent } from "@backend_types"
 import { BasePriceObjectType, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType } from "@db_types"
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig"
 import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
@@ -58,7 +58,12 @@ export const getGalleryPageData = async (collectionPath: string) => {
             }
             const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspirationID)
             const inspiration: DB_ProjectStateType = (await getDoc(q)).data() as any
-            inspiration.price = getProjectPriceFromState(inspiration, stylesObject, basePriceObject, {size:"small"})
+            const availableCurrRef = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+            const availableCurrencies = [...(await getDocs(availableCurrRef)).docs.map((doc) => doc.id), "SEK"] as CurrencyType[]
+            const exchangeRatesRef = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+            const exchangeRates = (await getDocs(exchangeRatesRef)).docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{});
+            console.log("exchangeRates", exchangeRates)
+            inspiration.price = getProjectPriceFromState(inspiration, stylesObject, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
             const inspirationGalleryItem: GalleryItemType = {
                 src: inspiration.inspirationThumbnail || "",
                 buttonText: "Make own",
