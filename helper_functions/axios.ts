@@ -106,25 +106,5 @@ const axios_: AxiosType = {
     CancelToken: ax.CancelToken
 }
 
-export const axiosFrontend = (state: LocalizationReducerType) => {
-    // Create an instance of axios
-    const axiosInstance = ax.create();
-
-    // Add a request interceptor
-    axiosInstance.interceptors.request.use((config: AxiosRequestConfig) => {
-        const url = new URL(config.url!);
-        url.searchParams.append('loc', state.localization);
-        url.searchParams.append('curr', state.currency);
-
-        config.url = url.toString();
-
-        return config;
-    }, (error: AxiosError) => {
-        // Do something with request error
-        return Promise.reject(error);
-    });
-
-    return axiosInstance;
-};
 
 export default axios_;

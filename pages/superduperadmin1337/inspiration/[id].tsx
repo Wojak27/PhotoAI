@@ -178,18 +178,6 @@ export async function getServerSideProps(
       ...segmentation,
     }
 
-  // If everything is fine get the locales
-  // const messages = await getDoc(
-  //   doc(getDB(), 'locales', locale ? (locale as string) : 'en')
-  // )
-  // if (!messages.exists()) {
-  //   return {
-  //     notFound: true,
-  //   }
-  // }
-
-  // const loc = messages.data()
-
   return {
     props: {
       backgroundEditorTemplate: inspirationSettings || null,

@@ -7,7 +7,6 @@ import { RootReducerType } from "@redux/reducers/RootReducer"
 import store from "@redux/store"
 import axios, { AxiosResponse } from "axios"
 import { DB_ProjectStateType } from "_backend/functions/src/constants/DB_TYPES"
-import { axiosFrontend } from "@functions/axios"
 
 /**
  * Frontend connector for API_Cart_RemoveItemFromCart
@@ -24,7 +23,7 @@ export const API_Cart_RemoveItemFromCart = async (itemId: any): Promise<boolean>
     formData.append('itemId', itemId)
     const localization = rootState.localization
     try {
-        const response = await axiosFrontend(localization).delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${cartID}`, { data: formData });
+        const response = await axios.delete(`${BACKEND_PATH.DELETE_CART_ITEM}/${cartID}` + "?loc=" + localization.localization + "&curr=" + localization.currency, { data: formData });
         const cartState = response.data
         setRedux_CartState(cartState)
         return true
@@ -39,11 +38,11 @@ export const API_Cart_GetCartItemsFromID = async (cartID: string) => {
     // If some items don't exist in the server clear redux state
     const localization = (store.getState() as RootReducerType).localization
     try {
-        const response = await axiosFrontend(localization).get<CartReduxStateType>(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID)
+        const response = await axios.get<CartReduxStateType>(BACKEND_PATH.GET_CART_ITEMS + '/' + cartID + "?loc=" + localization.localization + "&curr=" + localization.currency)
         const newCartState: CartReduxStateType = response.data
         setRedux_CartState(newCartState)
     } catch (e: any) {
-        toaster.error("Couldn get cart")
+        toaster.error("Couldn't get cart")
     }
 }
 /**
@@ -60,7 +59,7 @@ export const API_Cart_GetCartItems = async () => {
 }
 
 export const API_Cart_AddCurrentProjectToCart = async (
-    { currentProjectID, currentProjectObject,duplicate }:
+    { currentProjectID, currentProjectObject, duplicate }:
         { currentProjectID: string | null, currentProjectObject: DB_ProjectStateType, duplicate?: boolean }):
     Promise<CartReduxStateType | undefined> => {
 
@@ -85,8 +84,7 @@ export const API_Cart_AddCurrentProjectToCart = async (
     let requestData: CartReduxStateType;
     const localization = (store.getState() as RootReducerType).localization
     try {
-        const response = await axiosFrontend(localization).
-            post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT, formData, { timeout: 0 })
+        const response = await axios.post<CartReduxStateType>(BACKEND_PATH.ADD_TO_CART_PROJECT + "?loc=" + localization.localization + "&curr=" + localization.currency, formData, { timeout: 0 })
         requestData = response.data as CartReduxStateType
     } catch (error: any) {
         toaster.error("Could not add project to cart")
@@ -108,7 +106,7 @@ export const API_Cart_AddItemToCart = async ({ product_id }: { product_id: strin
     formData.append("product_id", product_id)
     const localization = (store.getState() as RootReducerType).localization
     try {
-        const response = await axiosFrontend(localization).post(BACKEND_PATH.ADD_TO_CART_PRODUCT, formData)
+        const response = await axios.post(BACKEND_PATH.ADD_TO_CART_PRODUCT + "?loc=" + localization.localization + "&curr=" + localization.currency, formData)
         const newCartState = response.data as CartReduxStateType
         if (!newCartState) {
             toaster.error("Couldn't add item")
