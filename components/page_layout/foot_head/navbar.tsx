@@ -21,7 +21,7 @@ import { useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
-import { CartItemContainerType, Currencies, Localizations, LocalizationType, PriceType } from '@backend_types'
+import { CartItemContainerType, DefaultCurrencies, Localizations, LocalizationType, PriceType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { FormattedMessage } from 'react-intl'
@@ -445,7 +445,7 @@ export default function Navbar() {
               }}
               value={localizationReduxState.currency}
               style={{ width: 130 }}
-              options={Currencies.map(curr => {
+              options={DefaultCurrencies.map(curr => {
                 return {
                   value: curr,
                   label: getTextForCurrency(curr)

@@ -27,7 +27,7 @@ import { collection, getDocs, query } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_backend/functions/src/constants/DB_TYPES';
-import { BackgroundRemovalStyleType, CartReduxStateType, Currencies, CurrencyType, LocalizationReducerType } from '@backend_types';
+import { BackgroundRemovalStyleType, CartReduxStateType, DefaultCurrencies, CurrencyType, LocalizationReducerType } from '@backend_types';
 import { DB_StyleObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 
@@ -592,13 +592,13 @@ export const recalculateProjectPrice = () => {
         firebaseState.background?.options.deeplab!
     if (selectedStyle?.currencies) {
         for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
-            if (!(Currencies.includes(key))) continue
+            if (!(DefaultCurrencies.includes(key))) continue
             price[key] += selectedStyle.currencies[key]
         }
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
         for (const [key, _] of Object.entries(bgrmStyle.currencies) as [CurrencyType, number][]) {
-            if (!(Currencies.includes(key))) continue
+            if (!(DefaultCurrencies.includes(key))) continue
             price[key] += bgrmStyle.currencies[key]
         }
     }

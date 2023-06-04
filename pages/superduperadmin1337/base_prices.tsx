@@ -5,7 +5,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { toaster } from '@functions/functions';
-import { Currencies, CurrencyType, PriceType } from '@backend_types';
+import { DefaultCurrencies, CurrencyType, PriceType } from '@backend_types';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DB_StyleObjectType } from '@db_types';
 import { FaExclamationCircle } from 'react-icons/fa';
@@ -29,7 +29,7 @@ interface BasePrice {
 
 const initialBasePrice: BasePrice = {
     key: '',
-    currencies: Currencies.map((currency: string) => {
+    currencies: DefaultCurrencies.map((currency: string) => {
         return {
             currency: currency,
             price: 100
@@ -259,7 +259,7 @@ function BasePrices() {
     const setBasePriceToAdd = () => {
         const currentRecord = {
             key: '',
-            currencies: [...Currencies.map((currency) => ({
+            currencies: [...DefaultCurrencies.map((currency) => ({
                 currency: currency,
                 price: undefined,
             }))],
@@ -403,7 +403,7 @@ function BasePrices() {
 
         // Check where currencies are missing
         foundCurrencies.forEach((currency) => {
-            if(currency === 'SEK') return;
+            if (currency === 'SEK') return;
             let isCurrencyPresentInAllBasePrices = basePrices.every(item => item['currencies'].some(currencyObj => currencyObj.currency === currency));
 
             let isCurrencyPresentInExchangeRates = exchangeRates.some(exchangeRate => exchangeRate["key"].split('_')[1] === currency);
@@ -523,7 +523,7 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
                                         }]} noStyle>
 
                                             <Select placeholder="Select a currency" disabled={props.editedBasePrice?.key === "" && props.editedBasePrice?.currencies?.length >= index ? true : false}>
-                                                {Currencies.map(currency => {
+                                                {DefaultCurrencies.map(currency => {
                                                     if (props.editedBasePrice?.currencies.find(item => item.currency === currency)) {
                                                         return <Select.Option value={currency} disabled>{currency}</Select.Option>;
                                                     }
@@ -535,11 +535,11 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
 
                                         {
                                             props.editedBasePrice?.currencies &&
-                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !Currencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType))
+                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !DefaultCurrencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType))
                                         }
                                         {(props.editedBasePrice?.currencies &&
                                             (props.editedBasePrice?.currencies.length <= key ||
-                                                !Currencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&
+                                                !DefaultCurrencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&
                                             <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />
                                         }
                                     </Space>)}
@@ -548,7 +548,7 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
                                     <Form.Item>
                                         <Button type="dashed" onClick={() => add()} style={{
                                             width: '100%'
-                                        }} icon={<PlusOutlined />} disabled={fields.length === Currencies.length ? true : false}>
+                                        }} icon={<PlusOutlined />} disabled={fields.length === DefaultCurrencies.length ? true : false}>
                                             Add field
                                         </Button>
                                         <Form.ErrorList errors={errors} />
@@ -593,55 +593,107 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
 
 
 
-function ActiveCurrenciesButton({ activeCurrencies, currencyError }: { activeCurrencies: string[], currencyError: CurrencyError[] }) {
+
+interface Props {
+    activeCurrencies: string[];
+    currencyError: CurrencyError[];
+}
+
+function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
     const [isModalVisible, setIsModalVisible] = useState(false);
-    console.log("currencyError: ", currencyError)
-    const showModal = () => {
-        setIsModalVisible(true);
+    const [firebaseCurrencies, setFirebaseCurrencies] = useState<string[]>([]);
+
+    useEffect(() => {
+        const fetchActiveCurrencies = async () => {
+            try {
+                const db = getDB();
+                const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._));
+                const currencies = snapshot.docs.map(doc => doc.id);
+                setFirebaseCurrencies(currencies);
+            } catch (error) {
+                console.error('Error fetching active currencies:', error);
+            }
+        };
+
+        fetchActiveCurrencies();
+    }, []);
+
+    const handleAddToFirebase = async (currency: string) => {
+        try {
+            const db = getDB();
+            await setDoc(doc(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._, currency), {});
+            setFirebaseCurrencies(prevState => [...prevState, currency]);
+        } catch (error) {
+            toaster.error(`Error adding currency: ${error}`);
+            console.error('Error adding currency:', error);
+        }
     };
 
-    const handleOk = () => {
-        setIsModalVisible(false);
+    const handleRemoveFromFirebase = async (currency: string) => {
+        try {
+            const db = getDB();
+            await deleteDoc(doc(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._, currency));
+            setFirebaseCurrencies(prevState => prevState.filter(item => item !== currency));
+        } catch (error) {
+            console.error('Error removing currency:', error);
+        }
     };
+
+    const columns = [
+        {
+            title: 'Currency',
+            dataIndex: 'currency',
+            key: 'currency',
+        },
+        {
+            title: 'Action',
+            key: 'action',
+            render: (text: string, record: { currency: string }) => (
+                <Space size="middle">
+                    {!firebaseCurrencies.includes(record.currency) && record.currency !== "SEK" &&
+                        <Button onClick={() => handleAddToFirebase(record.currency)}>Add to Firebase</Button>}
+                    {firebaseCurrencies.includes(record.currency) && record.currency !== "SEK" &&
+                        <Button onClick={() => handleRemoveFromFirebase(record.currency)}>Remove from Firebase</Button>}
+                </Space>
+            ),
+        },
+    ];
+
+    const dataSource = activeCurrencies.map(currency => ({ currency }));
 
     return (
         <div>
             <div className="text-sm text-gray-500">Active Currencies</div>
             <Button
-                onClick={showModal}
-                className={`max-w-xs min-w-[100px] px-3 py-2 text-sm ${currencyError!! && currencyError.length !== 0 ? 'bg-red-500' : 'bg-green-500'} text-white`}
+                onClick={() => setIsModalVisible(true)}
+                className={`max-w-xs min-w-[100px] px-3 py-2 text-sm ${currencyError?.length !== 0 ? 'bg-red-500' : 'bg-green-500'} text-white`}
             >
                 {activeCurrencies.join(", ")}
-                {currencyError!! && currencyError.length !== 0 && <FaExclamationCircle className="inline ml-2" />}
+                {currencyError?.length !== 0 && <FaExclamationCircle className="inline ml-2" />}
             </Button>
 
             <Modal
                 title="Currency Information"
-                open={isModalVisible}
-                okButtonProps={{ style: { display: 'none' } }}
-                onCancel={handleOk}
+                visible={isModalVisible}
+                footer={null}
+                onCancel={() => setIsModalVisible(false)}
             >
                 <Tabs defaultActiveKey="1">
                     <TabPane tab="Active Currencies" key="1">
-                        {activeCurrencies.join(", ")}
+                        <Table dataSource={dataSource} columns={columns} />
                     </TabPane>
                     <TabPane tab="Error" key="2">
-                        {currencyError!! && currencyError.length !== 0 ?
-                            currencyError.map((error) => {
-                                console.log("error: ", error)
-                                return (<div>
-                                    <b>
-                                        {error.currency}
-                                    </b>
-                                    : <span className='text-orange-600'>
-                                        {error.error}
-                                    </span>
+                        {currencyError?.length !== 0 ?
+                            currencyError.map((error) => (
+                                <div>
+                                    <b>{error.currency}</b>
+                                    : <span className='text-orange-600'>{error.error}</span>
                                 </div>)
-                            })
+                            )
                             : "No errors."}
                     </TabPane>
                 </Tabs>
             </Modal>
         </div>
     );
-};
+}

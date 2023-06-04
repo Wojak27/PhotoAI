@@ -44,7 +44,7 @@ export type CanvasSizeText = '50 x 70cm' | '30 x 40cm' | '70 x 100cm'
 
 
 export type CurrencyType = 'SEK' | 'EUR'
-export const Currencies: CurrencyType[] = [
+export const DefaultCurrencies: CurrencyType[] = [
   'SEK', 'EUR'
 ]
 
