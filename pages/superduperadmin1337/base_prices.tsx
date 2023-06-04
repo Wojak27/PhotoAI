@@ -9,6 +9,7 @@ import { Currencies, CurrencyType, PriceType } from '@backend_types';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DB_StyleObjectType } from '@db_types';
 import { FaExclamationCircle } from 'react-icons/fa';
+import { type } from 'os';
 
 
 interface BasePriceCurrency {
@@ -57,118 +58,6 @@ const db = getDB();
 const { TabPane } = Tabs;
 
 
-function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
-    return (<Modal title="Add Price" open={props.isModalVisible} onCancel={props.handleCancel} footer={null}>
-        <Tabs defaultActiveKey="1">
-            <TabPane tab="Add Price" key="1">
-                <Form form={props.form} onFinish={props.onFinish}>
-                    <Form.Item name="key" rules={[{
-                        required: true,
-                        message: 'Please input the document id!'
-                    }]}>
-                        <Input placeholder="Document ID" disabled={props.editedBasePrice!! && props.editedBasePrice.key !== "" ? true : false} />
-                    </Form.Item>
-                    <b>Currencies:</b>
-                    <Form.List name="currencies" rules={[{
-                        validator: async (_, names) => {
-                            if (!names || names.length < props.length) {
-                                return Promise.reject(new Error('At least one price per currency'));
-                            }
-
-                            for (let name of names) {
-                                if (!name.price || !name.currency) {
-                                    return Promise.reject(new Error('Please input the price and currency'));
-                                }
-                            }
-                        }
-                    }]}>
-                        {(fields, {
-                            add,
-                            remove
-                        }, {
-                            errors
-                        }) => <>
-                                {fields.map(({
-                                    key,
-                                    name,
-                                    ...restField
-                                }, index) => <Space style={{
-                                    display: 'flex',
-                                    marginBottom: 8,
-                                    width: "100%"
-                                }} key={key} align="baseline">
-
-                                        <Form.Item {...restField} noStyle name={[name, 'price']} fieldId='price' validateTrigger={['onChange', 'onBlur']} rules={[{
-                                            required: true,
-                                            whitespace: true,
-                                            message: 'Please input the price!'
-                                        }]}>
-                                            <Input placeholder="Price" type='number' />
-                                        </Form.Item>
-                                        <Form.Item {...restField} name={[name, 'currency']} validateTrigger={['onChange', 'onBlur']} rules={[{
-                                            required: true,
-                                            whitespace: true,
-                                            message: 'Please input the currency!'
-                                        }]} noStyle>
-
-                                            <Select placeholder="Select a currency" disabled={props.editedBasePrice?.key === "" && props.editedBasePrice?.currencies?.length >= index ? true : false}>
-                                                {Currencies.map(currency => {
-                                                    if (props.editedBasePrice?.currencies.find(item => item.currency === currency)) {
-                                                        return <Select.Option value={currency} disabled>{currency}</Select.Option>;
-                                                    }
-
-                                                    return <Select.Option value={currency}>{currency}</Select.Option>;
-                                                })}
-                                            </Select>
-                                        </Form.Item>
-                                        {props.editedBasePrice?.currencies && props.editedBasePrice?.currencies.length <= key && <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />}
-                                    </Space>)}
-                                {
-                                    props.mode === "edit" &&
-                                    <Form.Item>
-                                        <Button type="dashed" onClick={() => add()} style={{
-                                            width: '100%'
-                                        }} icon={<PlusOutlined />} disabled={fields.length === Currencies.length ? true : false}>
-                                            Add field
-                                        </Button>
-                                        <Form.ErrorList errors={errors} />
-                                    </Form.Item>
-                                }
-                            </>}
-                    </Form.List>
-                    <Form.Item>
-                        <button type="submit" className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                            Submit
-                        </button>
-
-                    </Form.Item>
-                </Form>
-            </TabPane>
-            <TabPane tab="Add Exchange Rate" key="2">
-                <Form form={props.exchangeForm} onFinish={props.onExchangeFinish}>
-                    <Form.Item name="key" rules={[{
-                        required: true,
-                        message: 'Please input the currency in the format SEK_<currency>!'
-                    }]}>
-                        <Input placeholder="Currency (SEK_<currency>)" />
-                    </Form.Item>
-                    <Form.Item name="rate" rules={[{
-                        required: true,
-                        message: 'Please input the exchange rate!'
-                    }]}>
-                        <Input type="number" placeholder="Exchange Rate" />
-                    </Form.Item>
-                    <Form.Item>
-                        <button type="submit" className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                            Submit
-                        </button>
-
-                    </Form.Item>
-                </Form>
-            </TabPane>
-        </Tabs>
-    </Modal>);
-}
 
 
 function BasePrices() {
@@ -308,7 +197,11 @@ function BasePrices() {
         const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
         const newData: any = {}
         values.currencies.map((currency) => {
-            newData[currency.currency] = currency.price
+            if(typeof(currency.price) === 'string') {
+            newData[currency.currency] = parseInt(currency.price)
+            } else {
+                newData[currency.currency] = currency.price
+            }
         })
         try {
             if ((await getDoc(docRef)).exists() && !editedBasePrice) {
@@ -334,6 +227,9 @@ function BasePrices() {
         }
 
         const docRef = doc(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._), values.key);
+        if(typeof(values.rate) === 'string') {
+            values.rate = parseFloat(values.rate)
+        }
         const newData = {
             rate: values.rate,
         };
@@ -352,9 +248,20 @@ function BasePrices() {
 
 
     const setBasePriceToEdit = (record: BasePrice) => {
-        const currenctRecord = Object.assign({}, record);
-        form.setFieldsValue(currenctRecord);
-        setBasePrice(currenctRecord);
+        const currentRecord = Object.assign({}, record);
+        form.setFieldsValue(currentRecord);
+        setBasePrice(currentRecord);
+    };
+
+    const setBasePriceToAdd = () => {
+        const currentRecord = {
+            key: '',
+            currencies: [...Currencies.map((currency) => ({
+                currency: currency,
+                price: undefined,
+            }))],
+        };
+        form.setFieldsValue(currentRecord);
     };
 
     const setBasePriceModalVisible = (visible: boolean) => {
@@ -417,6 +324,7 @@ function BasePrices() {
             render: (text: any, record: BasePrice) => (
                 <Space size="middle">
                     <a onClick={() => {
+                        console.log("record", record)
                         setBasePriceToEdit(record);
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
@@ -453,6 +361,7 @@ function BasePrices() {
     const showModal = () => {
         form.resetFields();
         setBasePrice(initialBasePrice);
+        setBasePriceToAdd();
         setIsModalVisible(true);
     };
 
@@ -472,18 +381,21 @@ function BasePrices() {
         let newActiveCurrencies: string[] = [];
         newActiveCurrencies.push('SEK');
         let newCurrencyError: CurrencyError[] = [];
+        const invalidCurrencies: string[] = [];
 
         basePrices.forEach((item) => {
             console.log(item)
             item["currencies"].forEach((currencyObj) => {
-                console.log(currencyObj)
+                console.log("currencyObj: ", currencyObj)
                 const currency = currencyObj.currency
                 let isCurrencyValid = exchangeRates.some((exchangeRate) => {
                     if (currency === 'SEK') return true;
+                    console.log("exchangeRate: ", exchangeRate)
                     return Object.keys(exchangeRate)[0].split('_')[1] === currency;
                 });
 
-                if (!isCurrencyValid) {
+                if (!isCurrencyValid && !invalidCurrencies.includes(currency)) {
+                    invalidCurrencies.push(currency);
                     console.log(currency, ` Missing exchange rate for ${currency}`)
                     newCurrencyError.push({ currency: currency, error: `Missing exchange rate for ${currency}` });
                 } else if (!newActiveCurrencies.includes(currency)) {
@@ -539,6 +451,121 @@ BasePrices.auth = true
 export default BasePrices;
 
 
+
+function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
+    return (<Modal title="Add Price" open={props.isModalVisible} onCancel={props.handleCancel} footer={null}>
+        <Tabs defaultActiveKey="1">
+            <TabPane tab="Add Price" key="1">
+                <Form form={props.form} onFinish={props.onFinish}>
+                    <Form.Item name="key" rules={[{
+                        required: true,
+                        message: 'Please input the document id!'
+                    }]}>
+                        <Input placeholder="Document ID" disabled={props.editedBasePrice!! && props.editedBasePrice.key !== "" ? true : false} />
+                    </Form.Item>
+                    <b>Currencies:</b>
+                    <Form.List name="currencies" rules={[{
+                        validator: async (_, names) => {
+                            if (!names || names.length < props.length) {
+                                return Promise.reject(new Error('At least one price per currency'));
+                            }
+
+                            for (let name of names) {
+                                if (!name.price || !name.currency) {
+                                    return Promise.reject(new Error('Please input the price and currency'));
+                                }
+                            }
+                        }
+                    }]}>
+                        {(fields, {
+                            add,
+                            remove
+                        }, {
+                            errors
+                        }) => <>
+                                {fields.map(({
+                                    key,
+                                    name,
+                                    ...restField
+                                }, index) => <Space style={{
+                                    display: 'flex',
+                                    marginBottom: 8,
+                                    width: "100%"
+                                }} key={key} align="baseline">
+
+                                        <Form.Item {...restField} noStyle name={[name, 'price']} fieldId='price' validateTrigger={['onChange', 'onBlur']} rules={[{
+                                            required: true,
+                                            message: 'Please input the price!'
+                                        }]}>
+                                            <Input placeholder="Price" type='number' />
+                                        </Form.Item>
+                                        <Form.Item {...restField} name={[name, 'currency']} validateTrigger={['onChange', 'onBlur']} rules={[{
+                                            required: true,
+                                            message: 'Please input the currency!'
+                                        }]} noStyle>
+
+                                            <Select placeholder="Select a currency" disabled={props.editedBasePrice?.key === "" && props.editedBasePrice?.currencies?.length >= index ? true : false}>
+                                                {Currencies.map(currency => {
+                                                    if (props.editedBasePrice?.currencies.find(item => item.currency === currency)) {
+                                                        return <Select.Option value={currency} disabled>{currency}</Select.Option>;
+                                                    }
+
+                                                    return <Select.Option value={currency}>{currency}</Select.Option>;
+                                                })}
+                                            </Select>
+                                        </Form.Item>
+                                        {props.editedBasePrice?.currencies && props.editedBasePrice?.currencies.length <= key && <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />}
+                                    </Space>)}
+                                {
+                                    props.mode === "edit" &&
+                                    <Form.Item>
+                                        <Button type="dashed" onClick={() => add()} style={{
+                                            width: '100%'
+                                        }} icon={<PlusOutlined />} disabled={fields.length === Currencies.length ? true : false}>
+                                            Add field
+                                        </Button>
+                                        <Form.ErrorList errors={errors} />
+                                    </Form.Item>
+                                }
+                            </>}
+                    </Form.List>
+                    <Form.Item>
+                        <button type="submit" className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Submit
+                        </button>
+
+                    </Form.Item>
+                </Form>
+            </TabPane>
+            <TabPane tab="Add Exchange Rate" key="2">
+                <Form form={props.exchangeForm} onFinish={props.onExchangeFinish}>
+                    <Form.Item name="key" rules={[{
+                        required: true,
+                        message: 'Please input the currency in the format SEK_<currency>!'
+                    }]}>
+                        <Input placeholder="Currency (SEK_<currency>)" />
+                    </Form.Item>
+                    <Form.Item name="rate" rules={[{
+                        required: true,
+                        message: 'Please input the exchange rate!'
+                    }]}>
+                        <Input type="number" placeholder="Exchange Rate" />
+                    </Form.Item>
+                    <Form.Item>
+                        <button type="submit" className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Submit
+                        </button>
+
+                    </Form.Item>
+                </Form>
+            </TabPane>
+        </Tabs>
+    </Modal>);
+}
+
+
+
+
 function ActiveCurrenciesButton({ activeCurrencies, currencyError }: { activeCurrencies: string[], currencyError: CurrencyError[] }) {
     const [isModalVisible, setIsModalVisible] = useState(false);
     console.log("currencyError: ", currencyError)
@@ -591,5 +618,3 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: { activeCur
         </div>
     );
 };
-
-
