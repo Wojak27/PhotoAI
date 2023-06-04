@@ -17,7 +17,11 @@ import axios from 'axios'
 import { getTaxProcentage } from '../helper_functions/cart_api_helper'
 import {
   CartReduxStateType,
+  CurrencyType,
   ErrorType,
+  LocalizationReducerType,
+  LocalizationSettingsType,
+  LocalizationType,
   RESPONSE_TYPE_PROJECT_ADDED,
 } from '../constants/types'
 import { Request, Response } from 'express'
@@ -113,9 +117,17 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
    * cartID: cartID === "" ? undefined : cartID,
    * currentProjectObject: JSON.stringify(currentProjectObject)
    */
+
+  let locale:string = req.query.loc as string || "sv"
+  let currency:string = req.query.curr as CurrencyType || "SEK"
+  const localization:LocalizationSettingsType = {
+    localization: locale as LocalizationType,
+    currency: currency as CurrencyType
+  }
+
   const form = new formidable.IncomingForm()
 
-  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?: boolean }, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?: boolean}, _files: any) => {
     const projectID: string = fields.currentProjectID;
     const cartID: string | null = fields.cartID || null;
     const projectSettings: DB_ProjectStateType = JSON.parse(fields.currentProjectObject) as DB_ProjectStateType
@@ -159,7 +171,7 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
       pID = Editor_CreateUserProjectID()
       if (!doesInspirationExistOnID) return res.status(403).send({ error: "Inspiration does not exist " + pID })
     }
-    return Cart_SaveProjectSettingsAndReturnCart(pID, projectSettings, db, cartID, res, duplicate)
+    return Cart_SaveProjectSettingsAndReturnCart(pID, projectSettings, db, cartID, res, localization, duplicate)
   })
 }
 
@@ -181,6 +193,8 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
  * @param res Response to the request we sent
  */
 
+
+
 export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
   const cartID: string = req.params.cartID
   console.log('delete cart item', cartID)
@@ -192,8 +206,18 @@ export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response<Ca
   var form = new formidable.IncomingForm()
   let itemId
   // TODO: Fix overwrite of items in firestore
-  return form.parse(req, async (_err: any, fields: any, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { localization: LocalizationReducerType, itemId: string }, _files: any) => {
     itemId = fields.itemId
+    let localization: LocalizationSettingsType = fields.localization
+
+    // Give default settings if localization is not set
+    if (!localization) {
+      localization = {
+        currency: "SEK",
+        localization: "sv"
+      }
+    }
+
     if (!itemId) return res.status(200).send()
     if (!tmp[itemId]) {
       return res.status(200).send({ error: `Item ${itemId} not found in cart` })
@@ -205,7 +229,7 @@ export const API_Cart_RemoveItemFromCart = async (req: Request, res: Response<Ca
       ...cartRef.data() as DB_CartState,
       items: tmp,
     }
-    const new_Redux_CartState = await getCartReduxStateFrom_DB_State(new_DB_CartState)
+    const new_Redux_CartState = await getCartReduxStateFrom_DB_State(new_DB_CartState, localization)
 
     await cartRef.ref.set(new_DB_CartState)
     return res.status(200).send(new_Redux_CartState)
@@ -228,11 +252,18 @@ export const API_Cart_GetCartItemsFromID = async (req: Request, res: Response<Ca
   }
   const cartRef = await getCartSnapshot(cartID.toString())
 
+  const locale: string = req.query.loc as string || "sv"
+  const currency: string = req.query.curr as string || "SEK"
+  const localization: LocalizationSettingsType = {
+    currency: currency as CurrencyType,
+    localization: locale as LocalizationType
+  }
+
   // Get the cart table in Firebase
   // if cart document exists, return it
   if (cartRef.exists) {
     const dbCartState: DB_CartState = cartRef.data() as DB_CartState
-    const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(dbCartState)
+    const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(dbCartState, localization)
 
     return res.status(200).send(new_Redux_CartState)
   }
@@ -344,7 +375,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
       }]
     }) as DB_Discount | null;
     // @ts-ignore
-    if(discount && (discount.endDate.toDate() < Date.now() || discount.startDate.toDate() > Date.now())) {
+    if (discount && (discount.endDate.toDate() < Date.now() || discount.startDate.toDate() > Date.now())) {
       discount = null;
     }
     // TODO: Fix this

@@ -48,6 +48,8 @@ export const DefaultCurrencies: CurrencyType[] = [
   'SEK', 'EUR'
 ]
 
+export type DB_EXCHANGE_RATES_TYPE = { [key: `${'SEK_'}${string}`]: {rate:number} }
+
 export type PriceType = {
   [key: CurrencyType | string]: number
 }
@@ -58,10 +60,12 @@ export const Localizations: LocalizationType[] = [
   // , 'de', 'pl'
 ]
 
-export type LocalizationReducerType = {
+export type LocalizationSettingsType = {
   localization: LocalizationType
   currency: CurrencyType
 }
+
+export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EXCHANGE_RATES_TYPE}
 
 // type: 'physical',
 // reference: '19-402-USA',

@@ -1,4 +1,4 @@
-import { CSSProperties, FC, ReactNode } from 'react'
+import { CSSProperties, FC, ReactNode, useEffect } from 'react'
 import { Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 import { GridLoader } from 'react-spinners'
@@ -19,6 +19,7 @@ import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.
 import { useAppSelector } from '@redux/store'
 import { FormattedMessage } from 'react-intl'
 import React from 'react'
+import { use } from 'chai'
 
 const { Option } = Select
 
@@ -255,19 +256,19 @@ export const ItemHolderVertical: FC<{ children?: any, style?: CSSProperties, cla
 }
 
 type ImageHolderProps = {
-    onClick: (e: any) => void,
-    selected: boolean,
-    title?: ReactNode,
-    computed?: boolean,
-    children?: any,
-    imageUrl?: string,
-    color?: any,
-    showColorPicker?: boolean,
-    onChangeColorCallback?: (color: any) => void,
-    isLoading?: boolean,
-    currencies?: PriceType,
-    imageSize?: number
-  }
+  onClick: (e: any) => void,
+  selected: boolean,
+  title?: ReactNode,
+  computed?: boolean,
+  children?: any,
+  imageUrl?: string,
+  color?: any,
+  showColorPicker?: boolean,
+  onChangeColorCallback?: (color: any) => void,
+  isLoading?: boolean,
+  currencies?: PriceType,
+  imageSize?: number
+}
 
 function ImageHolderNoMemo({
   onClick,
@@ -286,6 +287,13 @@ function ImageHolderNoMemo({
   // console.log('color', color, 'selected', selected)
   // console.log("Style price: ", currencies)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
+
+  useEffect(() => {
+    if (!currencies) return
+    if (localization.currency === "SEK") return
+    currencies[localization.currency] = currencies["SEK"] * localization.rates[`SEK_${localization.currency}`].rate
+
+  }, [localization, currencies])
   return (
     <div
       style={{

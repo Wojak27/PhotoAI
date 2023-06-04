@@ -17,6 +17,7 @@ import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import Image from 'next/image'
 import { FormattedMessage } from 'react-intl'
 import Link from 'next/link';
+import { useAppSelector } from '@redux/store';
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item: GalleryItemType
@@ -38,6 +39,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
 
     const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
     const [isHover, setIsHover] = useState<boolean>(false)
+    const localization = useAppSelector(state => state.localization)
 
     const router = useRouter()
 
@@ -129,7 +131,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 defaultMessage={'From'}
               />
               &nbsp;
-              {item?.data?.price?.SEK}&nbsp;kr</span>
+              {item?.data?.price[localization.currency]}&nbsp;{localization.currency}</span>
           </div>
 
         </div>

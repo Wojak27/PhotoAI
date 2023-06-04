@@ -22,7 +22,7 @@ import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB
 import { HorizontalScrollGallery } from 'pages'
 import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
-import { GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
+import { CurrencyType, GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
@@ -351,6 +351,15 @@ export async function getStaticProps(
   })
 
   const origProjectEditorState = docSnap.data() as DB_ProjectStateType
+  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+  const exchangeRatesSnap = await getDocs(exchangeRates)
+  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
+
+  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+  const availableCurrenciesSnap = await getDocs(availableCurrencies)
+  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
+
+  const price = getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, exchangeRatesData, availableCurrenciesData, { size: "small" })
 
   if (isInspiration) {
     new_Redux_EditorState = {
@@ -378,7 +387,7 @@ export async function getStaticProps(
       adjustments: origProjectEditorState.adjustments || null,
       inspirationName: origProjectEditorState.inspirationName || "",
       texts: origProjectEditorState.texts || null,
-      price: getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, { size: "small" }),
+      price: price,
       style: {
         ...origProjectEditorState.style,
         options: {

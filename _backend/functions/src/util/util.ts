@@ -1,8 +1,6 @@
 import { BasePriceObjectType, DB_ProjectStateType, DB_SIZE_MENU_TYPE, DB_StyleObjectType } from "../constants/DB_TYPES";
 import { PAPER_TYPES } from "../constants/constants_backend";
-import { FIRESTORE_COLLECTION } from "../constants/routes_firestore";
-import admin from 'firebase-admin';
-import { BackgroundRemovalStyleType, CanvasSizeType, CurrencyType, PriceType, DefaultCurrencies } from '../constants/types';
+import { BackgroundRemovalStyleType, CanvasSizeType, CurrencyType, DB_EXCHANGE_RATES_TYPE, PriceType } from '../constants/types';
 
 export function timeout(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -44,39 +42,31 @@ export const getBasePriceID = (size: CanvasSizeType, paper?: "premium" | "classi
     }
 }
 
-export async function BE_GetActiveCurrencies(): Promise<string[]> {
-    try {
-        const db = admin.firestore();
-        const snapshot = await db.collection(FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._).get();
-        console.log('Active currencies:', snapshot.docs.map(doc => doc.id));
-        return snapshot.docs.map(doc => doc.id);
-    } catch (error) {
-        console.error('Error fetching active currencies:', error);
-        console.error('Returning default currencies:', DefaultCurrencies);
-        return ["SEK"];
-    }
-}
-
 
 
 // Can't have firebase admin import if used in nextjs
 // https://www.reddit.com/r/Firebase/comments/sbhg4b/firebase_and_nextjs_middleware_for_authentication/
 // https://github.com/firebase/firebase-admin-node/issues/1855#issuecomment-1362105996
 
-export const getProjectPriceFromState = (projectState: DB_ProjectStateType, style_list_object: { [key: string]: DB_StyleObjectType }, base_price_object: BasePriceObjectType,
+export const getProjectPriceFromState = (
+    projectState: DB_ProjectStateType,
+    style_list_object: { [key: string]: DB_StyleObjectType },
+    base_price_object: BasePriceObjectType,
+    exchangeRates: DB_EXCHANGE_RATES_TYPE,
+    availableCurrencies: CurrencyType[],
     params?: {
         size?: CanvasSizeType | undefined,
     }
 ): PriceType => {
-    if(!projectState?.dropdown) return {"SEK":500}
+    if (!projectState?.dropdown) return { "SEK": 500 }
     const size: DB_SIZE_MENU_TYPE | undefined = projectState.dropdown
     let selectedSize: CanvasSizeType = params?.size || size.selected
-    let price: PriceType = Object.assign({},base_price_object[getBasePriceID(selectedSize)]) as PriceType
+    let price: PriceType = Object.assign({}, base_price_object[getBasePriceID(selectedSize)]) as PriceType
     let promo = 0
-    if(base_price_object["PROMO"] && typeof base_price_object["PROMO"] === "number") 
+    if (base_price_object["PROMO"] && typeof base_price_object["PROMO"] === "number")
         promo = base_price_object["PROMO"]
-        delete base_price_object["PROMO"]
-    
+    delete base_price_object["PROMO"]
+
     // @ts-ignore
     const selectedStyle: DB_StyleObjectType =
         style_list_object[projectState.style.selected]
@@ -84,20 +74,39 @@ export const getProjectPriceFromState = (projectState: DB_ProjectStateType, styl
     const bgrmStyle: BackgroundRemovalStyleType =
         projectState.background?.options.deeplab!
 
+
+
     if (selectedStyle?.currencies) {
-        for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
-            if (!(DefaultCurrencies.includes(key))) continue
-            if(promo > 0) {
-                price[key] = price[key] * ((100-promo)/100)
+        const baseSEKprice = selectedStyle.currencies["SEK"] || 0
+        for (const avCurr of availableCurrencies) {
+            try{
+                if (avCurr !== "SEK") {
+                    price[avCurr] += baseSEKprice * exchangeRates[`SEK_${avCurr}`].rate
+                } else {
+                    price[avCurr] += selectedStyle.currencies[avCurr]
+                }
+                if (promo > 0) {
+                    price[avCurr] = price[avCurr] * ((100 - promo) / 100)
+                }
+            }catch(e){
+                console.log("Error in getProjectPriceFromState", e)
+                return { "SEK": 500 }
             }
-            price[key] += selectedStyle.currencies[key]
         }
 
     }
     if (bgrmStyle?.active && style_list_object["deeplab"]?.currencies && style_list_object["deeplab"].currencies) {
-        for (const [key, _] of Object.entries(style_list_object["deeplab"].currencies) as [CurrencyType, number][]) {
-            if (!(DefaultCurrencies.includes(key))) continue
-            price[key] += style_list_object["deeplab"].currencies[key]
+        for (const avCurr of availableCurrencies) {
+            try{
+                if (avCurr !== "SEK") {
+                    price[avCurr] += style_list_object["deeplab"].currencies[avCurr] * exchangeRates[`SEK_${avCurr}`].rate
+                } else {
+                    price[avCurr] += style_list_object["deeplab"].currencies[avCurr]
+                }
+            }catch(e){
+                console.log("Error in getProjectPriceFromState", e)
+                return { "SEK": 500 }
+            }
         }
     }
     return price

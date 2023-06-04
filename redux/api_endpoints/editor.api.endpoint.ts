@@ -17,7 +17,7 @@ import store from '@redux/store'
 import { addInspirationProject_ToLocalArray, addUserImageProject_ToLocalArray, setReduxState_CurrentProject } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR, EditorPageStateType } from '@redux/actions';
 import { RootReducerType } from '@redux/reducers/RootReducer';
-import axios_ from '@functions/axios'
+import axios_, { axiosFrontend } from '@functions/axios'
 import { ErrorType } from '@backend_types'
 import { DB_ProjectStateType } from '@db_types'
 
@@ -59,7 +59,8 @@ export const API_Editor_ShareProject = async (): Promise<string | null> => {
     formData.append("projectID", projectID)
   }
   formData.append("editorSettings", JSON.stringify(currentCanvasState))
-  const res = await axios.post(BACKEND_PATH.SHARE_PROJECT, formData)
+  const localization = state.localization
+  const res = await axiosFrontend(localization).post(BACKEND_PATH.SHARE_PROJECT, formData)
   projectID = res.data
   if (!projectID) return null
   return projectID
@@ -173,8 +174,9 @@ export const API_Editor_CloneFinalInspiration = async (projectID: string): Promi
 }
 
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
+  const localization = store.getState().localization
   try {
-    const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
+    const response = await axiosFrontend(localization).get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
     const projectSettings = response.data as DB_ProjectStateType
     return projectSettings
   } catch (e) {

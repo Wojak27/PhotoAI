@@ -10,7 +10,7 @@ import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage } from 'react-intl';
 import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/image';
-import { GalleryItemType } from '@backend_types';
+import { CurrencyType, GalleryItemType } from '@backend_types';
 import { PriceType } from '../_backend/functions/src/constants/types';
 import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
 
@@ -59,6 +59,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
   const language = useRouter().locale || 'en';
   const seoConfig = getSEOConfig(language);
+  console.log("props.firstRow", props.firstRow)
 
   return (
     <>
@@ -78,7 +79,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           }}
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
-            <Header  goToLink={props.firstRow ? "/edit/projectID="+props.firstRow[0].data.inspirationID : undefined} />
+            <Header goToLink={props.firstRow ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
             <Section className_Background='bg-transparent'>
               <LandingFeatures />
             </Section>
@@ -179,9 +180,9 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
   )
 }
 
-const Header: React.FC<{goToLink?:string|undefined}> = ({goToLink}) => {
+const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
-  console.log("chosenTemplate",goToLink)
+  console.log("chosenTemplate", goToLink)
   const textContainerHeight = 50
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
@@ -355,31 +356,6 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      {/* <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{ backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
-        <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
-          <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
-        </div>
-        <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
-          <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
-            <span style={{ fontSize: "20px", textAlign: "center" }}>
-              <b>
-                <FormattedMessage
-                  defaultMessage="Make your own, truly customized art"
-                  description="Inspiration text"
-                />
-
-              </b>
-            </span>
-            <br />
-            <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">
-              <FormattedMessage
-                defaultMessage="Explore templates"
-                description="Link to gallery"
-              />
-            </u>
-          </div>
-        </div>
-      </div> */}
       <div className='grid place-items-center'>
         <div className='max-w-[765px] text-center px-4'>
           <h3>
@@ -417,12 +393,6 @@ const MissionTexts: FC<{}> = () => {
         />
 
       </div>
-
-
-
-
-
-
     </div>
   )
 }
@@ -464,6 +434,15 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
     FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
   )
 
+  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+  const exchangeRatesSnap = await getDocs(exchangeRates)
+  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
+
+  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+  const availableCurrenciesSnap = await getDocs(availableCurrencies)
+  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
+  console.log("availableCurrenciesData", availableCurrenciesData)
+
   const firstRowSnap = await getDoc(firstRow)
   const rows = [firstRowSnap]
   const firstRowData: GalleryItemType[] = []
@@ -475,7 +454,8 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
         const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspiration.inspirationID)
         const insp: DB_ProjectStateType = (await getDoc(q)).data() as any
         inspiration.inspirationHoverImage = insp.inspirationHoverImage
-        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, { size: "small" })
+
+        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, exchangeRatesData, availableCurrenciesData, { size: "small" })
         if (inspiration) {
           console.log("inspiration", inspiration.inspirationHoverImage)
           if (index === 0) {
