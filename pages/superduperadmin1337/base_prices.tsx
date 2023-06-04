@@ -197,14 +197,14 @@ function BasePrices() {
         const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
         const newData: any = {}
         values.currencies.map((currency) => {
-            if(typeof(currency.price) === 'string') {
-            newData[currency.currency] = parseInt(currency.price)
+            if (typeof (currency.price) === 'string') {
+                newData[currency.currency] = parseInt(currency.price)
             } else {
                 newData[currency.currency] = currency.price
             }
         })
         try {
-            if ((await getDoc(docRef)).exists() && !editedBasePrice) {
+            if ((await getDoc(docRef)).exists() && modalMode === 'add') {
                 toaster.error('Error: Base price already exists. Please edit the existing base price.');
                 return;
             }
@@ -227,7 +227,7 @@ function BasePrices() {
         }
 
         const docRef = doc(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._), values.key);
-        if(typeof(values.rate) === 'string') {
+        if (typeof (values.rate) === 'string') {
             values.rate = parseFloat(values.rate)
         }
         const newData = {
@@ -250,6 +250,7 @@ function BasePrices() {
     const setBasePriceToEdit = (record: BasePrice) => {
         const currentRecord = Object.assign({}, record);
         form.setFieldsValue(currentRecord);
+        setModalMode('edit');
         setBasePrice(currentRecord);
     };
 
@@ -261,6 +262,7 @@ function BasePrices() {
                 price: undefined,
             }))],
         };
+        setModalMode('add');
         form.setFieldsValue(currentRecord);
     };
 
@@ -390,8 +392,8 @@ function BasePrices() {
                 const currency = currencyObj.currency
                 let isCurrencyValid = exchangeRates.some((exchangeRate) => {
                     if (currency === 'SEK') return true;
-                    console.log("exchangeRate: ", exchangeRate)
-                    return Object.keys(exchangeRate)[0].split('_')[1] === currency;
+                    console.log("exchangeRate: ", exchangeRate, exchangeRate["key"].split('_')[1] , exchangeRate["key"].split('_')[1] === currency)
+                    return exchangeRate["key"].split('_')[1] === currency;
                 });
 
                 if (!isCurrencyValid && !invalidCurrencies.includes(currency)) {
@@ -514,7 +516,16 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
                                                 })}
                                             </Select>
                                         </Form.Item>
-                                        {props.editedBasePrice?.currencies && props.editedBasePrice?.currencies.length <= key && <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />}
+
+                                        {
+                                            props.editedBasePrice?.currencies &&
+                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !Currencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType)) 
+                                        }
+                                        {(props.editedBasePrice?.currencies &&
+                                            (props.editedBasePrice?.currencies.length <= key ||
+                                            !Currencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&
+                                            <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />
+                                        }
                                     </Space>)}
                                 {
                                     props.mode === "edit" &&
@@ -582,10 +593,10 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: { activeCur
             <div className="text-sm text-gray-500">Active Currencies</div>
             <Button
                 onClick={showModal}
-                className={`max-w-xs min-w-[100px] px-3 py-2 text-sm ${currencyError ? 'bg-red-500' : 'bg-white'} text-white`}
+                className={`max-w-xs min-w-[100px] px-3 py-2 text-sm ${currencyError!! && currencyError.length !== 0 ? 'bg-red-500' : 'bg-green-500'} text-white`}
             >
                 {activeCurrencies.join(", ")}
-                {currencyError!! && <FaExclamationCircle className="inline ml-2" />}
+                {currencyError!! && currencyError.length !== 0 && <FaExclamationCircle className="inline ml-2" />}
             </Button>
 
             <Modal
@@ -599,7 +610,7 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: { activeCur
                         {activeCurrencies.join(", ")}
                     </TabPane>
                     <TabPane tab="Error" key="2">
-                        {currencyError!! ?
+                        {currencyError!! && currencyError.length !== 0 ?
                             currencyError.map((error) => {
                                 console.log("error: ", error)
                                 return (<div>
