@@ -128,7 +128,7 @@ const Editor: NextPage<EditorProps> = (props) => {
               description="Mini gallery in editor title"
             />
           </h3>
-          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations ? props.scrollGalleryInspirations : []} />
+          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
         </MaxWidth1500px>
       }
       <AddToCartModal

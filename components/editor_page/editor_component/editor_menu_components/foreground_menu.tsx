@@ -370,14 +370,5 @@ const ForegroundMenu: FC<{}> = () => {
       </div>
     </ItemHolderVertical>
   )
-
-  function getStylePrice(value:DB_StyleObjectType, localization:LocalizationReducerType): PriceType | undefined {
-    if(!value) return undefined
-    if(!value.currencies) return undefined
-    if(!value.currencies[localization.currency]) {
-      value.currencies[localization.currency] = value.currencies["SEK"] * localization.rates[`SEK_${localization.currency}`].rate
-    }
-    return value.currencies
-  }
 }
 export default ForegroundMenu
