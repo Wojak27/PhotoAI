@@ -71,6 +71,8 @@ function BasePrices() {
     const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
     const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
     const [editedBasePrice, setBasePrice] = useState<BasePrice | undefined>(initialBasePrice)
+    const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
+    const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
 
     function handleCurrentCurrencyChange(value: CurrencyType) {
         setChosenCurrency(value);
@@ -376,39 +378,53 @@ function BasePrices() {
         getActiveCurrencies(basePrices, exchangeRates);
     }, [basePrices, exchangeRates]);
 
-    const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
-    const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
+
 
     const getActiveCurrencies = (basePrices: BasePrice[], exchangeRates: ExchangeRate[]) => {
-        let newActiveCurrencies: string[] = [];
-        newActiveCurrencies.push('SEK');
+        let newActiveCurrencies: string[] = ['SEK'];
         let newCurrencyError: CurrencyError[] = [];
-        const invalidCurrencies: string[] = [];
+        let foundCurrencies: string[] = [];
 
+        // Find out which currencies are being worked on
         basePrices.forEach((item) => {
-            console.log(item)
-            item["currencies"].forEach((currencyObj) => {
-                console.log("currencyObj: ", currencyObj)
-                const currency = currencyObj.currency
-                let isCurrencyValid = exchangeRates.some((exchangeRate) => {
-                    if (currency === 'SEK') return true;
-                    console.log("exchangeRate: ", exchangeRate, exchangeRate["key"].split('_')[1] , exchangeRate["key"].split('_')[1] === currency)
-                    return exchangeRate["key"].split('_')[1] === currency;
-                });
-
-                if (!isCurrencyValid && !invalidCurrencies.includes(currency)) {
-                    invalidCurrencies.push(currency);
-                    console.log(currency, ` Missing exchange rate for ${currency}`)
-                    newCurrencyError.push({ currency: currency, error: `Missing exchange rate for ${currency}` });
-                } else if (!newActiveCurrencies.includes(currency)) {
-                    newActiveCurrencies.push(currency);
+            item['currencies'].forEach((currencyObj) => {
+                if (!foundCurrencies.includes(currencyObj.currency)) {
+                    foundCurrencies.push(currencyObj.currency);
                 }
             });
+        });
+
+        exchangeRates.forEach((item) => {
+            const currency = item.key.split('_')[1];
+            if (!foundCurrencies.includes(currency)) {
+                foundCurrencies.push(currency);
+            }
+        });
+
+        // Check where currencies are missing
+        foundCurrencies.forEach((currency) => {
+            if(currency === 'SEK') return;
+            let isCurrencyPresentInAllBasePrices = basePrices.every(item => item['currencies'].some(currencyObj => currencyObj.currency === currency));
+
+            let isCurrencyPresentInExchangeRates = exchangeRates.some(exchangeRate => exchangeRate["key"].split('_')[1] === currency);
+
+            if (isCurrencyPresentInAllBasePrices && isCurrencyPresentInExchangeRates) {
+                newActiveCurrencies.push(currency);
+            } else {
+                if (!isCurrencyPresentInAllBasePrices) {
+                    newCurrencyError.push({ currency: currency, error: "Missing currency on base price" });
+                }
+
+                if (!isCurrencyPresentInExchangeRates) {
+                    newCurrencyError.push({ currency: currency, error: `Missing exchange rate for ${currency}` });
+                }
+            }
         });
 
         setActiveCurrencies(newActiveCurrencies);
         setCurrencyError(newCurrencyError);
     };
+
 
     return (
         <Protected>
@@ -519,11 +535,11 @@ function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => voi
 
                                         {
                                             props.editedBasePrice?.currencies &&
-                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !Currencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType)) 
+                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !Currencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType))
                                         }
                                         {(props.editedBasePrice?.currencies &&
                                             (props.editedBasePrice?.currencies.length <= key ||
-                                            !Currencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&
+                                                !Currencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&
                                             <MinusCircleOutlined className="dynamic-delete-button" onClick={() => remove(name)} />
                                         }
                                     </Space>)}
