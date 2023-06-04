@@ -59,7 +59,6 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
   const language = useRouter().locale || 'en';
   const seoConfig = getSEOConfig(language);
-  console.log("props.firstRow", props.firstRow)
 
   return (
     <>

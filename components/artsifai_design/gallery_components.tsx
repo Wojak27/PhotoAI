@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { useAppSelector } from '@redux/store';
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
-  item: GalleryItemType
+  item?: GalleryItemType
   maxSize: number
   inEditorText?: string
   inEditorCallback?: Function
@@ -59,9 +59,9 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               onClick={() => {
                 event("inspiration_clicked", {
                   category: "Engagement",
-                  label: "Clicked on inspiration: " + item.data?.inspirationName + "with id: " + item.data.inspirationID,
-                  inspirationName: item.data?.inspirationName,
-                  inspirationID: item.data?.inspirationID,
+                  label: "Clicked on inspiration: " + item?.data?.inspirationName + "with id: " + item?.data.inspirationID,
+                  inspirationName: item?.data?.inspirationName,
+                  inspirationID: item?.data?.inspirationID,
                 });
                 inEditorCallback && inEditorCallback(item)
               }
@@ -75,18 +75,18 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               </Link>
               }
 
-              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
+              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item?.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
               }} >
                 {
-                  !hasImageLoaded &&
+                  (!hasImageLoaded || !item) &&
                   <span className='absolute w-fit h-fit top-0 left-0'>
                     <Skeleton width={Math.min(300 / (4 / 3), maxSize / (4 / 3))+ "px"} height={Math.min(maxSize, 300) + "px"} />
                   </span>
                 }
 
                 <img
-                  src={item.src}
+                  src={item?.src}
                   onLoad={() => setHasImageLoaded(true)}
                   // @ts-ignore
                   fetchpriority='low'
@@ -103,7 +103,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 />
               </div>
               {
-                showHoverImage && !!item.data.inspirationHoverImage &&
+                showHoverImage && !!item?.data.inspirationHoverImage &&
                 <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${isHover ? "opacity-100" : ""} transition-opacity duration-500`}>
                   <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height: "100%", width: "100%" }} />
                 </div>
@@ -123,7 +123,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             }}
           >
             <span className={style.itemNameContainer}>
-              {item.data?.name || item.data?.inspirationName || "No name"}
+              {item?.data?.name || item?.data?.inspirationName || "No name"}
             </span>
             <span className={style.priceContainer}>
               <FormattedMessage

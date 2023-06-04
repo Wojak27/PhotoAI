@@ -22,7 +22,7 @@ import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB
 import { HorizontalScrollGallery } from 'pages'
 import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
-import { CurrencyType, GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
+import { CurrencyType, DB_EXCHANGE_RATES_TYPE, GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
@@ -64,7 +64,7 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
-      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em"}} classNameContainer={'px-8 '}>
+      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
         <div className='flex md:text-left md:justify-between flex-nowrap text-center justify-center w-full md:flex-row flex-col'>
           <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
             <h2>
@@ -128,7 +128,7 @@ const Editor: NextPage<EditorProps> = (props) => {
               description="Mini gallery in editor title"
             />
           </h3>
-          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations!} />
+          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations ? props.scrollGalleryInspirations : []} />
         </MaxWidth1500px>
       }
       <AddToCartModal
@@ -299,6 +299,15 @@ export async function getStaticProps(
 
   const docSnap = await getDoc(docRef)
 
+  const origProjectEditorState = docSnap.data() as DB_ProjectStateType
+  const exchangeRatesRef = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+  const exchangeRatesSnap = await getDocs(exchangeRatesRef)
+  let exchangeRates = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {}) as DB_EXCHANGE_RATES_TYPE
+
+  const availableCurrenciesRef = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+  const availableCurrenciesSnap = await getDocs(availableCurrenciesRef)
+  const availableCurrencies = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
+
   if (!docSnap.exists()) {
     return {
       notFound: true,
@@ -321,15 +330,29 @@ export async function getStaticProps(
     [key: string]: DB_StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  let segmentation: any = {}
+  let segmentation: {[key:string]:DB_StyleObjectType} = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as any
+    const newPrice = { ...data.price }
+    for (const currency in availableCurrencies) {
+      try{
+        newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
+      }catch(e){
+        console.log("error", e)
+      }
+    }
     if (data.styleID === 'deeplab') {
-      segmentation['deeplab'] = data
+      // change the price here
+      segmentation['deeplab'] = {
+        ...data,
+        price: newPrice
+      }
     } else {
+      // change the price here
       styles[data.styleID] = {
         ...new_Redux_EditorState.style?.options[data.styleID],
-        ...data,
+        price: newPrice,
+        ...data
       }
     }
   }
@@ -350,16 +373,8 @@ export async function getStaticProps(
     basePriceObject[doc.id] = data
   })
 
-  const origProjectEditorState = docSnap.data() as DB_ProjectStateType
-  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
-  const exchangeRatesSnap = await getDocs(exchangeRates)
-  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
 
-  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
-  const availableCurrenciesSnap = await getDocs(availableCurrencies)
-  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
-
-  const price = getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, exchangeRatesData, availableCurrenciesData, { size: "small" })
+  const price = getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
 
   if (isInspiration) {
     new_Redux_EditorState = {
@@ -429,6 +444,7 @@ export async function getStaticProps(
         const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
         if (inspirationRef.exists()) {
           const inspirationData = inspirationRef.data() as DB_ProjectStateType
+          const price = getProjectPriceFromState(inspirationData, styles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
           scrollGalleryInspirations.push({
             src: inspirationData.inspirationThumbnail as string,
             buttonText: "Make own",
@@ -438,7 +454,7 @@ export async function getStaticProps(
               id: inspirationData.inspirationID as string,
               name: inspirationData.inspirationName as string,
               inspirationName: inspirationData.inspirationName as string,
-              price: inspirationData.price!,
+              price: price,
               inspirationHoverImage: inspirationData.inspirationHoverImage as string || null,
             }
           })

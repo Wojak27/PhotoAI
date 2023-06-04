@@ -688,14 +688,16 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
 }
 
 
-export async function fetchActiveCurrencies(callback: (currencies: CurrencyType[]) => void) {
+export async function fetchActiveCurrencies(callback?: (currencies: CurrencyType[]) => void): Promise<CurrencyType[]> {
     try {
         const db = getDB();
         const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._));
         const currencies: CurrencyType[] = [...snapshot.docs.map(doc => doc.id), "SEK"] as CurrencyType[];
         if (callback) callback(currencies)
+        return currencies;
     } catch (error) {
         console.error('Error fetching active currencies:', error);
+        return [];
     }
 };
 

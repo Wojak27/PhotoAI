@@ -287,13 +287,9 @@ function ImageHolderNoMemo({
   // console.log('color', color, 'selected', selected)
   // console.log("Style price: ", currencies)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
-
   useEffect(() => {
-    if (!currencies) return
-    if (localization.currency === "SEK") return
-    currencies[localization.currency] = currencies["SEK"] * localization.rates[`SEK_${localization.currency}`].rate
-
-  }, [localization, currencies])
+    console.log("Re-render ImageHolder")
+  })
   return (
     <div
       style={{
