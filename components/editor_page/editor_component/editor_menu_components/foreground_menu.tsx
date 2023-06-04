@@ -136,7 +136,7 @@ const ForegroundMenu: FC<{}> = () => {
             title={
               (value.options[value.selected] as DB_StyleObjectType)?.styleName || 'none'
             }
-            currencies={getStylePrice(value.options[value.selected] as DB_StyleObjectType, localization)}
+            currencies={(value.options[value.selected] as DB_StyleObjectType)?.currencies}
           />}
         {
           value.selected === "color" &&
@@ -188,11 +188,6 @@ const ForegroundMenu: FC<{}> = () => {
                 />
               }
             >
-              {/* <span>
-                    <br />
-                    <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, "color", value.options?.color.required) }} defaultChecked={editorFirebaseState[key]?.options?.color.required} />
-                    <label htmlFor='required'> &nbsp; required</label>
-                  </span> */}
             </ImageHolder>
           </div>
         </>
