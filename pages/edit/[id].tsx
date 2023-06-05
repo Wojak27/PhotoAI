@@ -332,9 +332,9 @@ export async function getStaticProps(
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: {[key:string]:DB_StyleObjectType} = {}
   for (const style of styleSnap.docs) {
-    const data = style.data() as any
-    const newPrice = { ...data.price }
-    for (const currency in availableCurrencies) {
+    const data = style.data() as DB_StyleObjectType
+    const newPrice = { ...data.currencies }
+    for (const currency of availableCurrencies) {
       try{
         newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
       }catch(e){
@@ -345,14 +345,14 @@ export async function getStaticProps(
       // change the price here
       segmentation['deeplab'] = {
         ...data,
-        price: newPrice
+        currencies: newPrice
       }
     } else {
       // change the price here
       styles[data.styleID] = {
         ...new_Redux_EditorState.style?.options[data.styleID],
-        price: newPrice,
-        ...data
+        ...data,
+        currencies: newPrice,
       }
     }
   }
