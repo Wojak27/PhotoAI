@@ -591,9 +591,24 @@ export const recalculateProjectPrice = () => {
     const bgrmStyle: BackgroundRemovalStyleType =
         firebaseState.background?.options.deeplab!
     if (selectedStyle?.currencies) {
+<<<<<<< Updated upstream
         for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
             if (!(DefaultCurrencies.includes(key))) continue
             price[key] += selectedStyle.currencies[key]
+=======
+        for (const key of localization.activeCurrencies) {
+            if (!(activeCurrencies.includes(key as CurrencyType))) continue
+            if (!price[key]) price[key] = 0
+            try {
+                if(key !== "SEK") console.log("recalculateProjectPrice", selectedStyle.currencies["SEK"], localization.rates[`SEK_${key}`].rate)
+                if (key === "SEK") price[key] += selectedStyle.currencies[key]
+                else {
+                    price[key] += selectedStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
+                }
+            } catch (e) {
+                console.log("Error in recalculateProjectPrice", e)
+            }
+>>>>>>> Stashed changes
         }
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
