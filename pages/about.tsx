@@ -17,7 +17,8 @@ const About: NextPage = () => {
         <div className='h-[auto] flex'>
           <Image
             src="/20230114_About Us Page_Header.jpg"
-            objectFit='cover'
+            alt="About us header"
+            style={{objectFit: 'cover'}}
             width={1200}
             height={650}
           />
