@@ -74,7 +74,7 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     const handleRouteChange = (url:string) => {
       const urlObj = new URL(url, window.location.origin);
       if (!urlObj.searchParams.has('curr')) {
-        urlObj.searchParams.set('curr', 'EUR');
+        urlObj.searchParams.set('curr', router.query.curr as string || 'SEK');
         router.replace(urlObj.href, undefined, { shallow: true });
       }
     };
