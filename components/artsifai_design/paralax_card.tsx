@@ -29,14 +29,12 @@ export default function ParalaxCard({
                 <h5>
                     {text ? text : "Landscapes"}
                 </h5>
-                <Link href={link || "/gallery"} scroll={true}>
-                    <a className='text-black'>
-                        <FormattedMessage
-                            id="artsifai_design.paralax_card.see_more"
-                            defaultMessage="See more"
-                            description="See more"
-                        />
-                    </a>
+                <Link href={link || "/gallery"} className='text-black' scroll={true}>
+                    <FormattedMessage
+                        id="artsifai_design.paralax_card.see_more"
+                        defaultMessage="See more"
+                        description="See more"
+                    />
                 </Link>
             </div>
             <motion.div

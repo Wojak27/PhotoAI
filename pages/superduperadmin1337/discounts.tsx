@@ -1,9 +1,7 @@
 // pages/AdminPanel.tsx
-
 import React, { useState, useEffect } from "react";
 import { Table, Input, Button, Popconfirm, Form, Modal, InputNumber, DatePicker, Select } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import firebase from "firebase/app";
 import "firebase/firestore";
 import { getDB } from "@lib/firebase/firebaseConfig";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
@@ -11,23 +9,9 @@ import { FIRESTORE_COLLECTION } from "@backend_constants";
 import { DB_Discount } from "@db_types";
 import { toaster } from "@functions/functions";
 import Protected from "@components/admin/protected";
-import { Timestamp } from "@google-cloud/firestore";
 import dayjs from "dayjs";
 
 const db = getDB();
-
-async function updateDiscount(key: string, row: DB_Discount): Promise<boolean> {
-    const discountDoc = doc(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._), key);
-    const existingDoc = await getDoc(discountDoc);
-    if (existingDoc.exists()) {
-        await updateDoc(discountDoc, row);
-        console.log(`Discount ${key} updated successfully`);
-        return true;
-    } else {
-        console.error(`Discount ${key} does not exist`);
-        return false;
-    }
-}
 
 // Add a new discount document to Firestore
 async function addDiscount(discount: DB_Discount): Promise<boolean> {
@@ -55,7 +39,7 @@ async function deleteDiscount(key: string): Promise<boolean> {
     }
 }
 
-function AdminPanel(): JSX.Element {
+function DiscountPanel(): JSX.Element {
     const [form] = Form.useForm();
     const [discountCodes, setDiscountCodes] = useState<any>([]);
     const [editingKey, setEditingKey] = useState("");
@@ -265,9 +249,9 @@ function AdminPanel(): JSX.Element {
     );
 };
 
-AdminPanel.auth = true
+DiscountPanel.auth = true
 
-export default AdminPanel;
+export default DiscountPanel;
 
 interface DiscountModalProps {
     visible: boolean;

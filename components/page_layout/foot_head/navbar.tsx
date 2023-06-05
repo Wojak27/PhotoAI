@@ -1,4 +1,4 @@
-import { FC, ReactNode, useState } from 'react'
+import { FC, ReactNode, useEffect, useState } from 'react'
 import { US, SE, EU, DE, PL, GB } from 'country-flag-icons/react/3x2'
 import { useRouter } from 'next/router'
 import { Drawer, Form, Modal, Select } from 'antd'
@@ -21,7 +21,7 @@ import { useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
-import { CartItemContainerType, Currencies, Localizations, LocalizationType, PriceType } from '@backend_types'
+import { CartItemContainerType, CurrencyType, DefaultCurrencies, Localizations, LocalizationType, PriceType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
 import { FormattedMessage } from 'react-intl'
@@ -32,8 +32,8 @@ import { DB_CartItemsObjectType } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
 import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
-import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 import { SiKlarna } from 'react-icons/si'
+import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -112,8 +112,23 @@ export default function Navbar() {
   function getTextForCurrency(curr: Currency, hideLogo?: boolean): ReactNode {
     switch (curr) {
       case "SEK":
+        return (<span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>)
+      case "USD":
+        return (<span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <US style={{ height: "15px" }} />} USD</span>)
+      case "PLN":
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
-          {hideLogo ? "" : <SE style={{ height: "15px" }} />} SEK</span>
+          {hideLogo ? "" : <PL style={{ height: "15px" }} />} PLN</span>
+      case "DKK":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} DKK</span>
+      case "NOK":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} NOK</span>
+      case "GBP":
+        return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>
+          {hideLogo ? "" : <GB style={{ height: "15px" }} />} GBP</span>
       default:
         return <span className={`flex ${hideLogo ? "" : 'gap-1 px-2'} items-center`}>{hideLogo ? "" : <EU style={{ height: "15px" }} />} EUR</span>
     }
@@ -133,7 +148,21 @@ export default function Navbar() {
     }
   }
 
+const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
+useEffect(() => {
+  console.log("Fetching currencies")
+  fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
+  fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+  }, [])
 
+  useEffect(() => {
+    if(router.query.curr){
+      const curr = router.query.curr as CurrencyType
+      if(activeCurrencies.includes(curr)){
+        ReduxSlice_Localization.setCurrency(curr)
+      }
+    }
+  }, [activeCurrencies])
 
   return (
     <>
@@ -337,7 +366,7 @@ export default function Navbar() {
 
               &nbsp;
               <span className="font-semibold">
-                {!!cartTotPrice ? typeof (cartTotPrice) === "number" ? cartTotPrice : typeof (cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
+                {!!cartTotPrice ? cartTotPrice[currency] : '' }
                 &nbsp;
                 {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>
@@ -394,19 +423,18 @@ export default function Navbar() {
               </h4>
               <span>
                 <Link href={ROUTER_PATH.HOME} onClick={() => onSetCartDrawerState(false)}>
-                  <a>
-                    &nbsp;
-                    <span><FormattedMessage
-                      defaultMessage="Explore templates"
-                      description="Link to gallery from the cart page"
-                    /></span>
-                  </a>
+                  <span><FormattedMessage
+                    defaultMessage="Explore templates"
+                    description="Link to gallery from the cart page"
+                  /></span>
                 </Link>
               </span>
             </div>
           </Div>
         }
       </Drawer>
+
+      {/* // TODO: Check if the new setting works */}
 
       <Modal open={langCurrDialog.show}
         footer={
@@ -445,7 +473,7 @@ export default function Navbar() {
               }}
               value={localizationReduxState.currency}
               style={{ width: 130 }}
-              options={Currencies.map(curr => {
+              options={activeCurrencies.map(curr => {
                 return {
                   value: curr,
                   label: getTextForCurrency(curr)

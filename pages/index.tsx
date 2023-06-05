@@ -10,7 +10,7 @@ import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage } from 'react-intl';
 import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/image';
-import { GalleryItemType } from '@backend_types';
+import { CurrencyType, GalleryItemType } from '@backend_types';
 import { PriceType } from '../_backend/functions/src/constants/types';
 import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
 
@@ -78,7 +78,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           }}
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
-            <Header  goToLink={props.firstRow ? "/edit/projectID="+props.firstRow[0].data.inspirationID : undefined} />
+            <Header goToLink={props.firstRow ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
             <Section className_Background='bg-transparent'>
               <LandingFeatures />
             </Section>
@@ -159,13 +159,11 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                   </h3>
                 </div>
                 <div className='grid place-items-center flex-1'>
-                  <Link href={ROUTER_PATH.GALLERY}>
-                    <a className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
-                      <FormattedMessage
-                        defaultMessage="Browse our gallery"
-                        description="Landing page presentation text"
-                      />
-                    </a>
+                  <Link href={ROUTER_PATH.GALLERY} className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                    <FormattedMessage
+                      defaultMessage="Browse our gallery"
+                      description="Landing page presentation text"
+                    />
                   </Link>
                 </div>
               </div>
@@ -179,9 +177,9 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
   )
 }
 
-const Header: React.FC<{goToLink?:string|undefined}> = ({goToLink}) => {
+const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
-  console.log("chosenTemplate",goToLink)
+  console.log("chosenTemplate", goToLink)
   const textContainerHeight = 50
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
@@ -228,13 +226,11 @@ const Header: React.FC<{goToLink?:string|undefined}> = ({goToLink}) => {
             />
           </span>
           <br />
-          <Link href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
-            <a className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm'>
-              <FormattedMessage
-                defaultMessage="Try it with your photo!"
-                description="Landing page presentation text"
-              />
-            </a>
+          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
+            <FormattedMessage
+              defaultMessage="Try it with your photo!"
+              description="Landing page presentation text"
+            />
           </Link>
         </div>
       </div>
@@ -355,31 +351,6 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
-      {/* <div className='h-[400px] md:h-[700px] mb-8 w-full relative' style={{ backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "cover" }}>
-        <div className='h-full w-full top-0 bottom-0 left-0 right-0 absolute'>
-          <Image src={'/20230106_Gallery_Page_Header_People.jpg'} priority={true} layout={"fill"} objectFit="cover" />
-        </div>
-        <div className='grid place-items-center absolute bottom-[50px] left-[0px] h-[10%] w-[100%]'>
-          <div className='bg-white md:rounded-xl px-8 py-2 grid place-items-center g-0 w-full md:w-fit'>
-            <span style={{ fontSize: "20px", textAlign: "center" }}>
-              <b>
-                <FormattedMessage
-                  defaultMessage="Make your own, truly customized art"
-                  description="Inspiration text"
-                />
-
-              </b>
-            </span>
-            <br />
-            <u onClick={() => router.push(ROUTER_PATH.GALLERY)} className="cursor-pointer">
-              <FormattedMessage
-                defaultMessage="Explore templates"
-                description="Link to gallery"
-              />
-            </u>
-          </div>
-        </div>
-      </div> */}
       <div className='grid place-items-center'>
         <div className='max-w-[765px] text-center px-4'>
           <h3>
@@ -417,12 +388,6 @@ const MissionTexts: FC<{}> = () => {
         />
 
       </div>
-
-
-
-
-
-
     </div>
   )
 }
@@ -439,7 +404,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
   }
   const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
   let basePriceObject: BasePriceObjectType = {}
-  basePriceSnap.forEach((doc) => {
+  basePriceSnap?.forEach((doc) => {
     const data = doc.data() as any
     basePriceObject[doc.id] = data
   })
@@ -455,7 +420,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
     [key: string]: DB_StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  styleSnap.forEach((doc) => {
+  styleSnap?.forEach((doc) => {
     const data = doc.data() as any
     stylesObject[doc.id] = data
   })
@@ -463,6 +428,15 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
     getDB(),
     FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
   )
+
+  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+  const exchangeRatesSnap = await getDocs(exchangeRates)
+  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
+
+  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+  const availableCurrenciesSnap = await getDocs(availableCurrencies)
+  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
+  console.log("availableCurrenciesData", availableCurrenciesData)
 
   const firstRowSnap = await getDoc(firstRow)
   const rows = [firstRowSnap]
@@ -475,7 +449,8 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
         const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspiration.inspirationID)
         const insp: DB_ProjectStateType = (await getDoc(q)).data() as any
         inspiration.inspirationHoverImage = insp.inspirationHoverImage
-        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, { size: "small" })
+
+        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, exchangeRatesData, availableCurrenciesData, { size: "small" })
         if (inspiration) {
           console.log("inspiration", inspiration.inspirationHoverImage)
           if (index === 0) {

@@ -1,8 +1,9 @@
 import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 // import { getAuth, signInAnonymously } from "firebase/auth"
-import { default as ax } from 'axios';
+import { AxiosError, AxiosRequestConfig, default as ax } from 'axios';
 
 import { toaster } from './functions';
+import { LocalizationReducerType } from '@backend_types';
 
 
 
@@ -104,5 +105,6 @@ const axios_: AxiosType = {
     },
     CancelToken: ax.CancelToken
 }
+
 
 export default axios_;

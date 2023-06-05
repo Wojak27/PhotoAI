@@ -15,6 +15,7 @@ import {
   ErrorType,
   KlarnaOrderItemType,
   KlarnaDiscountType,
+  LocalizationSettingsType,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
@@ -143,7 +144,7 @@ export const Cart_Add_UserProject = async (product_id: string, cID?: string | nu
 }
 
 export const Cart_SaveProjectSettingsAndReturnCart = async (
-  projectID: string, projectSettings: DB_ProjectStateType, db: Firestore, cartID: string | null, res: Response<CartReduxStateType | ErrorType>, duplicate?: boolean)
+  projectID: string, projectSettings: DB_ProjectStateType, db: Firestore, cartID: string | null, res: Response<CartReduxStateType | ErrorType>, localization: LocalizationSettingsType, duplicate?: boolean)
   : Promise<Response<CartReduxStateType | ErrorType>> => {
   // Save the project with the settings from request
   try {
@@ -168,7 +169,7 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   if (cID && !!newCartState) {
     try {
       // return the updated cart state
-      return await Cart_GetCartItems(cID, newCartState, projectSettings, res)
+      return await Cart_GetCartItems(cID, newCartState, projectSettings, localization, res)
     } catch (e) {
       return res.status(401).send({
         error: "Could not get cart from id: " + cID
@@ -180,9 +181,9 @@ export const Cart_SaveProjectSettingsAndReturnCart = async (
   })
 }
 
-export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, newProjectState: DB_ProjectStateType, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
+export const Cart_GetCartItems = async (cartID: string, cartObject: DB_CartState, newProjectState: DB_ProjectStateType, localization: LocalizationSettingsType, res: Response<CartReduxStateType | ErrorType>): Promise<Response<CartReduxStateType | ErrorType>> => {
 
-  const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject, newProjectState)
+  const new_Redux_CartState: CartReduxStateType = await getCartReduxStateFrom_DB_State(cartObject, localization, newProjectState)
 
   return res.status(200).send(new_Redux_CartState)
 
@@ -215,40 +216,41 @@ export const getCartCountFromIDOrObject = async ({ cartID, cartObject }: { cartI
   return items
 }
 
-export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjectState }: { cartID: string, cartObject?: DB_CartState, newProjectState?: DB_ProjectStateType }): Promise<PriceType | null> => {
-  const promise = new Promise<PriceType>(async (resolve: any, reject: any) => {
+export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjectState, localization }: { cartID: string, cartObject?: DB_CartState, newProjectState?: DB_ProjectStateType, localization: LocalizationSettingsType }): Promise<PriceType | null> => {
 
-    let cartState: DB_CartItemType[];
-    if (!!cartObject) {
-      cartState = Object.values(cartObject.items) as DB_CartItemType[]
+  let cartState: DB_CartItemType[];
+  if (!!cartObject) {
+    cartState = Object.values(cartObject.items) as DB_CartItemType[]
+  } else {
+    const cartObj = await getCartItemsFromID(cartID as string)
+    if (!cartObj) {
+      cartState = []
     } else {
-      const cartObj = await getCartItemsFromID(cartID as string)
-      if (!cartObj) {
-        cartState = []
-      } else {
-        cartState = Object.values(cartObj) as DB_CartItemType[];
-      }
+      cartState = Object.values(cartObj) as DB_CartItemType[];
     }
-    if (!cartState) return resolve(null);
-    let price = 0;
-    for (let i = 0; i < cartState.length; i++) {
-      const cartItem: DB_CartItemType = cartState[i];
-      if (cartItem.type === "project") {
-        let projectState = await getProjectFromID({ projectID: cartItem.product_id, isUserProject: true });
-        if (!projectState && newProjectState) {
-          projectState = newProjectState
-        }
-        if (projectState) {
-          if (projectState.price) {
-            price += projectState.price!["SEK"] as number;
+  }
+  if (!cartState) return null;
+  let price:PriceType = {};
+  for (let i = 0; i < cartState.length; i++) {
+    const cartItem: DB_CartItemType = cartState[i];
+    if (cartItem.type === "project") {
+      let projectState = await getProjectFromID({ projectID: cartItem.product_id, isUserProject: true });
+      if (!projectState && newProjectState) {
+        projectState = newProjectState
+      }
+      if (projectState) {
+        if (projectState.price) {
+          for(let currency in projectState.price){
+            if(price[currency] === undefined) price[currency] = 0;
+            price[currency] += projectState.price![currency] as number;
           }
         }
       }
-      // add another one for frames
     }
-    return resolve(price)
-  })
-  return promise
+    // add another one for frames
+  }
+  return price
+
 }
 
 export const deleteCartAndContents = async (doc: DocumentSnapshot, collectionEditorSettings: string): Promise<any> => {
@@ -307,11 +309,11 @@ export async function validateCartState(cartState: DB_CartState): Promise<DB_Car
   return updatedCartState
 }
 
-export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
+export const getCartReduxStateFrom_DB_State = async (dbCartState: DB_CartState, localization: LocalizationSettingsType, newProjectState?: DB_ProjectStateType): Promise<CartReduxStateType> => {
   const updatedDBCartState = await validateCartState(dbCartState)
   if (!updatedDBCartState) return createNewEmptyCart()
   const cartCount: number | null = await getCartCountFromIDOrObject({ cartObject: updatedDBCartState.items })
-  const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: updatedDBCartState.cartID, cartObject: updatedDBCartState }) || {}
+  const totPrice: PriceType = await getCartPriceFromIDOrObject({ cartID: updatedDBCartState.cartID, cartObject: updatedDBCartState, localization: localization }) || {}
   const cartItems: CartItemsObjectType = await getCartItemsContainer(updatedDBCartState.items, newProjectState) || 0
   const cartState: CartReduxStateType = {
     cartID: updatedDBCartState.cartID,
@@ -357,11 +359,19 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
         if (!firebaseState) continue;
 
         const size: DB_SIZE_MENU_TYPE | undefined = firebaseState.dropdown
-        const price = getProjectPriceFromState(firebaseState, style_list_object, base_price_object)[currency]
+        // get the the exchange rates from database
+        const availableCurrRef = admin.firestore().collection(FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+        const availableCurrencies = [...(await availableCurrRef.get()).docs.map((doc) => doc.id), "SEK"] as CurrencyType[]
+
+        const exchangeRatesRef = admin.firestore().collection(FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+        const exchangeRates = (await exchangeRatesRef.get()).docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
+
+
+        const price = getProjectPriceFromState(firebaseState, style_list_object, base_price_object, exchangeRates, availableCurrencies)[currency]
 
         const taxProcentage = getTaxProcentage('SE')
         klarnaItemsList.push({
-          name: firebaseState.inspirationName +" "+ firebaseState?.dropdown.options[firebaseState.dropdown.selected].text || 'test',
+          name: firebaseState.inspirationName + " " + firebaseState?.dropdown.options[firebaseState.dropdown.selected].text || 'test',
           type: 'physical',
           reference: projectID,
           quantity: cartItem.amount,

@@ -27,7 +27,7 @@ import { collection, getDocs, query } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_backend/functions/src/constants/DB_TYPES';
-import { BackgroundRemovalStyleType, CartReduxStateType, Currencies, CurrencyType, LocalizationReducerType } from '@backend_types';
+import { BackgroundRemovalStyleType, CartReduxStateType, DefaultCurrencies, CurrencyType, LocalizationReducerType } from '@backend_types';
 import { DB_StyleObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 
 
@@ -484,7 +484,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
  * @returns 
  */
 
-export const onHandleImageDrop = async (imageFile: File, imageScale:number, isInspirationEditor?: boolean): Promise<boolean> => {
+export const onHandleImageDrop = async (imageFile: File, imageScale: number, isInspirationEditor?: boolean): Promise<boolean> => {
 
     // Just get the image and the editor stat
     // setIsCanvasLoading(true)
@@ -584,22 +584,31 @@ export const recalculateProjectPrice = () => {
     const localization: LocalizationReducerType = store.getState().localization
     const size: DB_SIZE_MENU_TYPE | undefined =
         store.getState().editor.editorState.ACTIVE_EDITOR_STATE?.dropdown
-    let price = Object.assign({},(size && size.options[size.selected]?.price)) || {}
+    let price = Object.assign({}, (size && size.options[size.selected]?.price)) || {}
     // @ts-ignore
     const selectedStyle: DB_StyleObjectType =
         firebaseState.style?.options[firebaseState.style.selected]
     const bgrmStyle: BackgroundRemovalStyleType =
         firebaseState.background?.options.deeplab!
+    const activeCurrencies = localization.activeCurrencies
     if (selectedStyle?.currencies) {
-        for (const [key, _] of Object.entries(selectedStyle.currencies) as [CurrencyType, number][]) {
-            if (!(Currencies.includes(key))) continue
-            price[key] += selectedStyle.currencies[key]
+        for (const key of localization.activeCurrencies) {
+            if (!(activeCurrencies.includes(key as CurrencyType))) continue
+            if (!price[key]) price[key] = 0
+            try {
+                console.log("recalculateProjectPrice", selectedStyle.currencies["SEK"], localization.rates[`SEK_${key}`].rate)
+                if (key === "SEK") price[key] += selectedStyle.currencies[key]
+                else price[key] += selectedStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
+            } catch (e) {
+                console.log("Error in recalculateProjectPrice", e)
+            }
         }
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
         for (const [key, _] of Object.entries(bgrmStyle.currencies) as [CurrencyType, number][]) {
-            if (!(Currencies.includes(key))) continue
-            price[key] += bgrmStyle.currencies[key]
+            if (!(activeCurrencies.includes(key))) continue
+            if (key === "SEK") price[key] += bgrmStyle.currencies[key]
+            else price[key] += bgrmStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
         }
     }
     dispatch({

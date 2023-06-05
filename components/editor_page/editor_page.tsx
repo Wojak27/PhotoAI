@@ -222,12 +222,6 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
-        {!isDesktop && <div className='flex justify-center absolute top-0'>
-          <h3>
-            {CURRENT_TEMPLATE_STATE?.inspirationName}
-          </h3>
-        </div>
-        }
         <ImageSlider>
           <EditorComponent />
         </ImageSlider>
@@ -254,8 +248,9 @@ export default function EditorPage({
                 src={thumbnailURL}
                 width={500}
                 height={500}
-                layout="fill"
-                objectFit="contain"
+                alt='thumbnail'
+                fill
+                style={{ objectFit: 'contain' }}
                 placeholder="blur"
                 blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
                 onError={() => console.log('Could not load thumbnail')}

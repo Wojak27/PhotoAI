@@ -21,7 +21,7 @@ const rootPersistConfig = {
 const localizationPersistConfig = {
   key: "localization",
   storage: storage,
-  version: 0,
+  version: 1,
   // @ts-ignore
   migrate: createMigrate(localizationMigration, { debug: MIGRAION_DEBUG })
 }

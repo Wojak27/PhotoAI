@@ -16,7 +16,7 @@ import { useAppDispatch } from '@redux/store'
 import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '@db_types'
 import { PAPER_TYPES } from '_backend/functions/src/constants/constants_backend'
 import { getProjectPriceFromState } from '_backend/functions/src/util/util'
-import { PriceType } from '@backend_types'
+import { CurrencyType, PriceType } from '@backend_types'
 
 function InspirationCreator(props: EditorProps) {
   // const { data: session, status } = useSession()
@@ -164,24 +164,19 @@ export async function getServerSideProps(
       price: basePriceObject[PAPER_TYPES.PREMIUM.LARGE] as PriceType
     }
   }
-  inspirationSettings.price = getProjectPriceFromState(inspirationSettings, styles, basePriceObject,{size:"small"}),
+  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
+  const exchangeRatesSnap = await getDocs(exchangeRates)
+  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
 
-  inspirationSettings.background!.options = {
-    ...inspirationSettings.background!.options,
-    ...segmentation,
-  }
+  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
+  const availableCurrenciesSnap = await getDocs(availableCurrencies)
+  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
+  inspirationSettings.price = getProjectPriceFromState(inspirationSettings, styles, basePriceObject, exchangeRatesData, availableCurrenciesData, { size: "small" }),
 
-  // If everything is fine get the locales
-  // const messages = await getDoc(
-  //   doc(getDB(), 'locales', locale ? (locale as string) : 'en')
-  // )
-  // if (!messages.exists()) {
-  //   return {
-  //     notFound: true,
-  //   }
-  // }
-
-  // const loc = messages.data()
+    inspirationSettings.background!.options = {
+      ...inspirationSettings.background!.options,
+      ...segmentation,
+    }
 
   return {
     props: {

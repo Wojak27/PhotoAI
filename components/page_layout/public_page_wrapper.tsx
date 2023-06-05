@@ -33,6 +33,8 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
     })
   }, [router])
 
+  
+
   useEffect(() => {
     // Only refetch items when the browser is freshly oppened
     if (!hasFetchedItems) {

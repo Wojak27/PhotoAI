@@ -59,7 +59,8 @@ export const API_Editor_ShareProject = async (): Promise<string | null> => {
     formData.append("projectID", projectID)
   }
   formData.append("editorSettings", JSON.stringify(currentCanvasState))
-  const res = await axios.post(BACKEND_PATH.SHARE_PROJECT, formData)
+  const localization = state.localization
+  const res = await axios.post(BACKEND_PATH.SHARE_PROJECT+"?loc="+localization.localization+"&curr="+localization.currency, formData)
   projectID = res.data
   if (!projectID) return null
   return projectID
@@ -173,8 +174,9 @@ export const API_Editor_CloneFinalInspiration = async (projectID: string): Promi
 }
 
 export const API_Editor_GetUserProjectFromID = async (projectID: string): Promise<DB_ProjectStateType | null> => {
+  const localization = store.getState().localization
   try {
-    const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID)
+    const response = await axios.get<DB_ProjectStateType | ErrorType>(BACKEND_PATH.GET_USER_PROJECT + "/" + projectID+"?loc="+localization.localization+"&curr="+localization.currency)
     const projectSettings = response.data as DB_ProjectStateType
     return projectSettings
   } catch (e) {

@@ -1,9 +1,10 @@
 import { ACTIONS_LOCALIZATION } from '../actions'
-import { CurrencyType, LocalizationReducerType, LocalizationType } from '@backend_types'
+import { CurrencyType, DB_EXCHANGE_RATES_TYPE, LocalizationReducerType, LocalizationType } from '@backend_types'
 import store from '@redux/store'
 import { AnyAction } from '@reduxjs/toolkit';
+import Router from 'next/router';
 
-export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK" };
+export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", rates: {}, activeCurrencies: [] };
 
 
 export default function localizationReducer(
@@ -16,10 +17,20 @@ export default function localizationReducer(
                 ...state,
                 currency: action.payload
             }
+        case ACTIONS_LOCALIZATION.SET_ACTIVE_CURRENCIES:
+            return {
+                ...state,
+                activeCurrencies: action.payload
+            }
         case ACTIONS_LOCALIZATION.SET_LANGUAGE:
             return {
                 ...state,
                 localization: action.payload
+            }
+        case ACTIONS_LOCALIZATION.SET_RATES:
+            return {
+                ...state,
+                rates: action.payload
             }
         default:
             return state
@@ -27,12 +38,25 @@ export default function localizationReducer(
 }
 
 export const ReduxSlice_Localization = {
-    setCurrency:function(newCurrency:CurrencyType){
+    setCurrency: function (newCurrency: CurrencyType) {
+        const router = Router
+        router.replace({
+            pathname: router.pathname,
+            query: { ...router.query, curr: newCurrency },
+        }, undefined, { shallow: true });
         const dispatch = store.dispatch
-        dispatch({type:ACTIONS_LOCALIZATION.SET_CURRENCY, payload:newCurrency})
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_CURRENCY, payload: newCurrency })
     },
-    setLanguage:function(newLanguage:LocalizationType){
+    setLanguage: function (newLanguage: LocalizationType) {
         const dispatch = store.dispatch
-        dispatch({type:ACTIONS_LOCALIZATION.SET_LANGUAGE, payload:newLanguage})
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_LANGUAGE, payload: newLanguage })
+    },
+    setExchangeRates: function (newRates: DB_EXCHANGE_RATES_TYPE) {
+        const dispatch = store.dispatch
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_RATES, payload: newRates })
+    },
+    setActiveCurrencies: function (newActiveCurrencies: CurrencyType[]) {
+        const dispatch = store.dispatch
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_ACTIVE_CURRENCIES, payload: newActiveCurrencies })
     }
 }

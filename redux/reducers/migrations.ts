@@ -6,7 +6,8 @@ import { initialLocalizationType } from "./localization.slice";
 import { initialGDPRState } from './GDPR.slice';
 
 export const localizationMigration = {
-    0: (state: PersistedState) => (initialLocalizationType)
+    0: (state: PersistedState) => (initialLocalizationType),
+    1: (state: PersistedState) => (initialLocalizationType)
 }
 
 export const editorStateMigration = {

@@ -247,6 +247,17 @@ const AdaptivePropertiesComponent: React.FC<{
         </h4>
       </div>}
       <div className={styles.listContainer}>
+        {!isDesktop && <div>
+        <h4 className='p-2'>
+          <b>
+            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+          </b>
+          &nbsp;
+          <FormattedMessage
+            defaultMessage="Template"
+          />
+        </h4>
+      </div>}
         <div
           className={`${styles.tabContainer}`}
           style={{
@@ -320,7 +331,7 @@ const FinalInspirationProperties: FC<{
         backgroundColor: 'lightcyan',
       }}
     >
-      <h2>{inspirationSettings.inspirationName}</h2>
+      <h2>{inspirationSettings.inspirationName} </h2>
       <br />
       <span>
         <b>InspirationID:</b>
