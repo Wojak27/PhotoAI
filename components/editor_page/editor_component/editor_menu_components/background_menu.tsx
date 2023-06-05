@@ -3,8 +3,8 @@ import { ColorPicker } from '@components/ColorPicker'
 import { event } from '@providers/gdpr_provider';
 
 // Styles
-import { ImageHolder, ItemHolderList, ItemHolderVertical } from './editor_menu_generator'
-import { onImageDropped, onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
+import { ImageHolder, ItemHolderList } from './editor_menu_generator'
+import { onSelectionBoxClicked, onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { FormattedMessage } from 'react-intl';
@@ -20,14 +20,21 @@ const BackgroundMenu: FC<{}> = () => {
 
   if (!(activeEditorState?.background && activeEditorState?.style)) return <></>
   const backgroundItems = activeEditorState.background.options
-  const foregroundItems = activeEditorState.style.options
   const dispatch = useAppDispatch()
 
   return (
     <div style={{ overflow: "hidden", width: "100%" }}>
-      <div className='flex flex-row justify-start bg-white-50 w-full' style={{ borderBottom: "1px solid lightgrey", overflow: "auto" }}>
+      <div className='flex flex-row justify-evenly bg-white-50 w-full' style={{ overflow: "auto" }}>
 
         <ImageHolder
+          title={
+            <span className='text-lg'>
+              <FormattedMessage
+                defaultMessage={'Remove'}
+                description={'Background remove button'}
+              />
+            </span>
+          }
           imageUrl={backgroundItems.deeplab.value !== "NO_SEGMENTATION" ? backgroundItems.deeplab.value : undefined}
           onClick={
             backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
@@ -61,27 +68,53 @@ const BackgroundMenu: FC<{}> = () => {
           computed={false}
           selected={backgroundItems.deeplab.active}
         />
-        <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start" }}>
-          <h5>
-            <FormattedMessage
-              defaultMessage={'Remove background'}
-              description={'Remove background'}
-            />
-          </h5>
-          <span>
-            {
-              backgroundItems.deeplab.value !== "NO_SEGMENTATION" ?
-                <FormattedMessage
-                  defaultMessage={'Remove background from the image'}
-                  description={'Remove background from the image'}
-                /> :
-                <FormattedMessage
-                  defaultMessage={'No valid object found'}
-                  description={'No valid object found'}
-                />
-            }
-          </span>
-        </div>
+        <ImageHolder
+          title={
+            <span className='text-lg'>
+              <FormattedMessage
+                defaultMessage={'Merge'}
+                description={'Background'}
+              />
+            </span>
+          }
+          imageUrl={backgroundItems.deeplab.value !== "NO_SEGMENTATION" ? backgroundItems.deeplab.value : undefined}
+          onClick={
+            backgroundItems.depth?.value !== "NO_SEGMENTATION" ?
+              () => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + "background" + " " + "depth",
+                  title: key + " " + "depth"
+                });
+                onSelectionBoxClicked('background', "depth")
+                onSet_Current_Local_EditorState('background', {
+                  option1: "depth",
+                  data: {
+                    ...backgroundItems.deeplab,
+                    active: !backgroundItems.deeplab.active,
+                  },
+                })
+                if(!backgroundItems.depth || !backgroundItems.depth.value){
+                  // Create new request for processing
+                  toaster.info("Need to implement new request for processing")
+                }
+              }
+              : () => {
+                toaster.info(
+                  <FormattedMessage
+                    defaultMessage={'Could not find background to remove'}
+                    description={'No valid object detected'}
+                  />
+                )
+              }
+          }
+          color={"black"}
+          showColorPicker={false}
+          currencies={backgroundItems.depth?.currencies}
+          computed={false}
+          selected={backgroundItems.depth?.active || false}
+        />
+
       </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">
 
@@ -122,7 +155,7 @@ const BackgroundMenu: FC<{}> = () => {
                 /></span>
             </div>
           </div>
-          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
+          {/* <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
             onClick={() => {
               event("style_clicked", {
                 category: "Editor engagement",
@@ -151,7 +184,7 @@ const BackgroundMenu: FC<{}> = () => {
                   description={'Use the original image as background'}
                 /></span>
             </div>
-          </div>
+          </div> */}
 
 
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl' onClick={() => {
