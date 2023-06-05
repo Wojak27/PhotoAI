@@ -159,13 +159,11 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                   </h3>
                 </div>
                 <div className='grid place-items-center flex-1'>
-                  <Link href={ROUTER_PATH.GALLERY}>
-                    <a className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
-                      <FormattedMessage
-                        defaultMessage="Browse our gallery"
-                        description="Landing page presentation text"
-                      />
-                    </a>
+                  <Link href={ROUTER_PATH.GALLERY} className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                    <FormattedMessage
+                      defaultMessage="Browse our gallery"
+                      description="Landing page presentation text"
+                    />
                   </Link>
                 </div>
               </div>
@@ -228,13 +226,11 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             />
           </span>
           <br />
-          <Link href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
-            <a className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm'>
-              <FormattedMessage
-                defaultMessage="Try it with your photo!"
-                description="Landing page presentation text"
-              />
-            </a>
+          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
+            <FormattedMessage
+              defaultMessage="Try it with your photo!"
+              description="Landing page presentation text"
+            />
           </Link>
         </div>
       </div>
@@ -408,7 +404,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
   }
   const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
   let basePriceObject: BasePriceObjectType = {}
-  basePriceSnap.forEach((doc) => {
+  basePriceSnap?.forEach((doc) => {
     const data = doc.data() as any
     basePriceObject[doc.id] = data
   })
@@ -424,7 +420,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
     [key: string]: DB_StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  styleSnap.forEach((doc) => {
+  styleSnap?.forEach((doc) => {
     const data = doc.data() as any
     stylesObject[doc.id] = data
   })

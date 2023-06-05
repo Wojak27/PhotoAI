@@ -313,13 +313,10 @@ const Cart: NextPage = () => {
             </h4>
             <span>
               <Link href={ROUTER_PATH.HOME}>
-                <a>
-                  &nbsp;
                   <span><FormattedMessage
                     defaultMessage="Explore templates"
                     description="Link to gallery from the cart page"
                   /></span>
-                </a>
               </Link>
             </span>
           </div>

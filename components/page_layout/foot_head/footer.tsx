@@ -6,7 +6,7 @@ import { Section } from '@components/editor_page/editor_component/editor_menu_co
 import { MdOutlineMail } from 'react-icons/md'
 
 export default function Footer() {
-    const [signupOpen, setSignupOpen] = useState(false)
+  const [signupOpen, setSignupOpen] = useState(false)
   return (
     <div className={style.footerContainer}>
       <div
@@ -39,31 +39,31 @@ export default function Footer() {
           ></klarna-placement>
         </div>
       </div>
-       <Section className_Background='bg-[#141414]' className_Container="py-20" >
-            {
-              signupOpen ?
-                <iframe src="https://cdn.forms-content.sg-form.com/b716b806-dbe6-11ed-bd8a-e23ee2f82149" className='h-[70vh] w-full' />
-                :
-                <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
-                  <div className='flex items-center justify-center md:justify-end text-white flex-1 w-full md:mb-0 mb-4'>
-                    <h3 className='p-0 m-0'>
-                      <FormattedMessage
-                        defaultMessage="Sign up for our mailing list!"
-                      />
-                    </h3>
-                  </div>
-                  <div className='flex items-center flex-1 justify-center'>
-                    <span onClick={() => setSignupOpen(true)} className='bg-[#141414] border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
-                      <MdOutlineMail className='inline-block mr-4' size={30} />
-                      <FormattedMessage
-                        defaultMessage="Sign up with email"
-                        description="Landing page presentation text"
-                      />
-                    </span>
-                  </div>
-                </div>
-            }
-          </Section>
+      <Section className_Background='bg-[#141414]' className_Container="py-20" >
+        {
+          signupOpen ?
+            <iframe src="https://cdn.forms-content.sg-form.com/b716b806-dbe6-11ed-bd8a-e23ee2f82149" className='h-[70vh] w-full' />
+            :
+            <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
+              <div className='flex items-center justify-center md:justify-end text-white flex-1 w-full md:mb-0 mb-4'>
+                <h3 className='p-0 m-0'>
+                  <FormattedMessage
+                    defaultMessage="Sign up for our mailing list!"
+                  />
+                </h3>
+              </div>
+              <div className='flex items-center flex-1 justify-center'>
+                <span onClick={() => setSignupOpen(true)} className='bg-[#141414] border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                  <MdOutlineMail className='inline-block mr-4' size={30} />
+                  <FormattedMessage
+                    defaultMessage="Sign up with email"
+                    description="Landing page presentation text"
+                  />
+                </span>
+              </div>
+            </div>
+        }
+      </Section>
       <div className={style.headerFooter}>
         <div className={style.footerLeft}>
           <img
@@ -88,33 +88,27 @@ export default function Footer() {
                 />
               </h2>
               <li>
-                <Link href='/about' className='text-white' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="About"
-                      description="Footer about link"
-                    />
-                  </a>
+                <Link href='/about' className='text-decoration-none hover:text-gray-700 text-white' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="About"
+                    description="Footer about link"
+                  />
                 </Link>
               </li>
               <li>
-                <Link href='/gdpr_policy' className='text-white link' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="GDPR"
-                      description="Footer terms link"
-                    />
-                  </a>
+                <Link href='/gdpr_policy' className='text-white link text-decoration-none hover:text-gray-700' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="GDPR"
+                    description="Footer terms link"
+                  />
                 </Link>
               </li>
               <li>
-                <Link href='/terms' className='text-white link' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="Terms and Conditions"
-                      description="Footer terms link"
-                    />
-                  </a>
+                <Link href='/terms' className='text-white text-decoration-none hover:text-gray-700 link' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="Terms and Conditions"
+                    description="Footer terms link"
+                  />
                 </Link>
               </li>
               <li>
