@@ -337,7 +337,7 @@ function ImageHolderNoMemo({
         </div>
         <span className={`${styles.titleHolder} ${selected && styles.active}`}>
           {title && <div>{title}</div>}
-          {currencies && <div>+{currencies[localization.currency]}{localization.currency}</div>}
+          {/* {currencies && <div>+{currencies[localization.currency]}{localization.currency}</div>} */}
         </span>
       </div>
       <div
