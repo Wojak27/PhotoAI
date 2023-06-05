@@ -336,7 +336,7 @@ export async function getStaticProps(
     const newPrice = { ...data.price }
     for (const currency in availableCurrencies) {
       try{
-        newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
+        if(currency !== "SEK") newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
       }catch(e){
         console.log("error", e)
       }
