@@ -73,6 +73,7 @@ function BasePrices() {
     const [editedBasePrice, setBasePrice] = useState<BasePrice | undefined>(initialBasePrice)
     const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
     const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
+    const [currentModalTab, setCurrentModalTab] = useState<number>(1);
 
     function handleCurrentCurrencyChange(value: CurrencyType) {
         setChosenCurrency(value);
@@ -253,7 +254,18 @@ function BasePrices() {
         const currentRecord = Object.assign({}, record);
         form.setFieldsValue(currentRecord);
         setModalMode('edit');
+        setCurrentModalTab(1)
         setBasePrice(currentRecord);
+    };
+
+    const [exchangeRate, setExchangeRate] = useState<ExchangeRate | undefined>(undefined);
+
+    const setExchangeRateToEdit = (record: ExchangeRate) => {
+        const currentRecord = Object.assign({}, record);
+        form.setFieldsValue(currentRecord);
+        setModalMode('edit');
+        setExchangeRate(currentRecord);
+        setCurrentModalTab(2)
     };
 
     const setBasePriceToAdd = () => {
@@ -357,9 +369,25 @@ function BasePrices() {
 
     const [modalMode, setModalMode] = useState<ModalMode>(ModalModes.add);
 
-    const exchangeRateColumns = [
-        { title: 'Currency', dataIndex: 'key', key: 'key', },
+    const exchangeRateColumns:any = [
+        { title: 'Exchange', dataIndex: 'key', key: 'key', },
         { title: 'Exchange Rate', dataIndex: 'rate', key: 'rate', },
+        {
+            title: 'Action', key: 'action',
+            render: (text: any, record: ExchangeRate) => (
+                <Space size="middle">
+                    <a onClick={() => {
+                        console.log("record", record)
+                        setExchangeRateToEdit(record);
+                        setModalMode(ModalModes.edit);
+                        setBasePriceModalVisible(true);
+                    }}>Edit</a>
+                    <Popconfirm title="Sure to delete?" onConfirm={() => {}}>
+                        <a>Delete</a>
+                    </Popconfirm>
+                </Space>
+            )
+        }
     ];
 
     const showModal = () => {
@@ -439,7 +467,7 @@ function BasePrices() {
                     <ActiveCurrenciesButton activeCurrencies={activeCurrencies} currencyError={currencyError} />
                 </div>
 
-                <AddPriceModal mode={modalMode} isModalVisible={isModalVisible} form={form} exchangeForm={exchangeForm} editedBasePrice={editedBasePrice} onFinish={onFinish} onExchangeFinish={onExchangeFinish} handleCancel={handleCancel} length={activeCurrencies.length}></AddPriceModal>
+                <AddPriceModal mode={modalMode} activeKey={currentModalTab} isModalVisible={isModalVisible} form={form} exchangeForm={exchangeForm} editedBasePrice={editedBasePrice} onFinish={onFinish} onExchangeFinish={onExchangeFinish} handleCancel={handleCancel} length={activeCurrencies.length}></AddPriceModal>
                 <Tabs defaultActiveKey="1">
                     <TabPane tab="Base Prices" key="1">
                         <Table columns={basePriceColumns} dataSource={basePrices} loading={loading} />
@@ -470,9 +498,9 @@ export default BasePrices;
 
 
 
-function AddPriceModal(props: { isModalVisible: boolean, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
+function AddPriceModal(props: { isModalVisible: boolean,activeKey:number, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
     return (<Modal title="Add Price" open={props.isModalVisible} onCancel={props.handleCancel} footer={null}>
-        <Tabs defaultActiveKey="1">
+        <Tabs defaultActiveKey={props.activeKey.toString()} >
             <TabPane tab="Add Price" key="1">
                 <Form form={props.form} onFinish={props.onFinish}>
                     <Form.Item name="key" rules={[{
