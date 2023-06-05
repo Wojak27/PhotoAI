@@ -35,6 +35,7 @@ import { GrClose } from 'react-icons/gr'
 import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 import { SiKlarna } from 'react-icons/si'
 import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
+import { use } from 'chai'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -151,12 +152,20 @@ export default function Navbar() {
 
   const [activeCurrencies, setActiveCurrencies] = useState<CurrencyType[]>(DefaultCurrencies)
 
+useEffect(() => {
+  console.log("Fetching currencies")
+  fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
+  fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+  }, [])
 
   useEffect(() => {
-    console.log("Fetching currencies")
-    fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
-    fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
-  }, [])
+    if(router.query.curr){
+      const curr = router.query.curr as CurrencyType
+      if(activeCurrencies.includes(curr)){
+        ReduxSlice_Localization.setCurrency(curr)
+      }
+    }
+  }, [activeCurrencies])
 
   return (
     <>

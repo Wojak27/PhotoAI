@@ -729,12 +729,13 @@ export async function fetchActiveCurrencies(callback?: (currencies: CurrencyType
     }
 };
 
-export async function fetchExchangeRates(callback: (exchangeRates: DB_EXCHANGE_RATES_TYPE) => void) {
+export async function fetchExchangeRates(callback: (exchangeRates: DB_EXCHANGE_RATES_TYPE) => void):Promise<DB_EXCHANGE_RATES_TYPE | undefined> {
     try {
         const db = getDB();
         const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._));
-        const currencies: DB_EXCHANGE_RATES_TYPE = snapshot.docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{}) as DB_EXCHANGE_RATES_TYPE; 
-        if (callback) callback(currencies)
+        const exchangeRates: DB_EXCHANGE_RATES_TYPE = snapshot.docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{}) as DB_EXCHANGE_RATES_TYPE; 
+        if (callback) callback(exchangeRates)
+        return exchangeRates;
     } catch (error) {
         console.error('Error fetching active currencies:', error);
     }
