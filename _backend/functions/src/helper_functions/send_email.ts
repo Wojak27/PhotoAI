@@ -11,7 +11,7 @@ import {
 
 // Sendgrid Config
 import sgMail from "@sendgrid/mail";
-import { SupportEmailContentType, ErrorType, OrderConfirmationEmailType, OrderSentEmailType } from '../constants/types';
+import { SupportEmailContentType, ErrorType, OrderConfirmationEmailType, OrderSentEmailType, LocalizationSettingsType, CurrencyType } from '../constants/types';
 import { DatabaseHandler } from "../misc/firebase_db";
 import { createUserProjectID } from "../util/editor_util";
 import { EDITOR_FUNCTION_SaveEditorProject } from "./editor_api_helper";
@@ -44,6 +44,12 @@ export const sendReminderEmailToAddress = async (email: string, subject: string,
 
 export async function API_SaveUserProjectAndSetReminder(req: Request, res: Response): Promise<Response<any | ErrorType>> {
     const db: Firestore = admin.firestore();
+    const locale: string = req.query.loc as string;
+    const currency: string = req.query.curr as string;
+    const localization:LocalizationSettingsType = {
+        localization: locale as "en" | "sv",
+        currency: currency as CurrencyType
+    }
     // Read the email. document
     const form = new formidable.IncomingForm();
     return form.parse(req, async (err: any, fields: any, files: any) => {
@@ -74,7 +80,7 @@ export async function API_SaveUserProjectAndSetReminder(req: Request, res: Respo
             project_thumbnail: thumbnail,
             link: process.env.FRONTEND_DOMAIN + "/edit/projectID=" + projectID
         })
-        return Cart_SaveProjectSettingsAndReturnCart(projectID, projectObject, db, cartID, res)
+        return Cart_SaveProjectSettingsAndReturnCart(projectID, projectObject, db, cartID, res, localization)
 
     });
 

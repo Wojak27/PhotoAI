@@ -4,7 +4,7 @@ import store from '@redux/store'
 import { AnyAction } from '@reduxjs/toolkit';
 import Router from 'next/router';
 
-export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", rates: {} };
+export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", rates: {}, activeCurrencies: [] };
 
 
 export default function localizationReducer(
@@ -16,6 +16,11 @@ export default function localizationReducer(
             return {
                 ...state,
                 currency: action.payload
+            }
+        case ACTIONS_LOCALIZATION.SET_ACTIVE_CURRENCIES:
+            return {
+                ...state,
+                activeCurrencies: action.payload
             }
         case ACTIONS_LOCALIZATION.SET_LANGUAGE:
             return {
@@ -49,5 +54,9 @@ export const ReduxSlice_Localization = {
     setExchangeRates: function (newRates: DB_EXCHANGE_RATES_TYPE) {
         const dispatch = store.dispatch
         dispatch({ type: ACTIONS_LOCALIZATION.SET_RATES, payload: newRates })
+    },
+    setActiveCurrencies: function (newActiveCurrencies: CurrencyType[]) {
+        const dispatch = store.dispatch
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_ACTIVE_CURRENCIES, payload: newActiveCurrencies })
     }
 }

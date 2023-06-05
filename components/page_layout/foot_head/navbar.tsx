@@ -32,7 +32,6 @@ import { DB_CartItemsObjectType } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
 import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
-import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 import { SiKlarna } from 'react-icons/si'
 import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
 
@@ -149,14 +148,21 @@ export default function Navbar() {
     }
   }
 
-  const [activeCurrencies, setActiveCurrencies] = useState<CurrencyType[]>(DefaultCurrencies)
-
+const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
+useEffect(() => {
+  console.log("Fetching currencies")
+  fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
+  fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+  }, [])
 
   useEffect(() => {
-      console.log("Fetching currencies")
-      fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
-      fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
-  }, [])
+    if(router.query.curr){
+      const curr = router.query.curr as CurrencyType
+      if(activeCurrencies.includes(curr)){
+        ReduxSlice_Localization.setCurrency(curr)
+      }
+    }
+  }, [activeCurrencies])
 
   return (
     <>
@@ -360,7 +366,7 @@ export default function Navbar() {
 
               &nbsp;
               <span className="font-semibold">
-                {!!cartTotPrice ? typeof (cartTotPrice) === "number" ? cartTotPrice : typeof (cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
+                {!!cartTotPrice ? cartTotPrice[currency] : '' }
                 &nbsp;
                 {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>
@@ -417,13 +423,10 @@ export default function Navbar() {
               </h4>
               <span>
                 <Link href={ROUTER_PATH.HOME} onClick={() => onSetCartDrawerState(false)}>
-                  <a>
-                    &nbsp;
-                    <span><FormattedMessage
-                      defaultMessage="Explore templates"
-                      description="Link to gallery from the cart page"
-                    /></span>
-                  </a>
+                  <span><FormattedMessage
+                    defaultMessage="Explore templates"
+                    description="Link to gallery from the cart page"
+                  /></span>
                 </Link>
               </span>
             </div>
