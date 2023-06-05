@@ -128,40 +128,32 @@ export default function Footer() {
                   description="HELP & SUPPORT link"
                 /></h2>
               <li>
-                <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="Quality"
-                      description="Footer quality link"
-                    />
-                  </a>
+                <Link href={'/support'} className='text-white text-decoration-none hover:text-gray-700' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="Quality"
+                    description="Footer quality link"
+                  />
                 </Link>
               </li>
               <li>
-                <Link href={'/support'} className='text-white text-decoration-none' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    FAQ
-                  </a>
+                <Link href={'/support'} className='text-white text-decoration-none text-decoration-none hover:text-gray-700' passHref legacyBehavior>
+                  FAQ
                 </Link>
               </li>
               <li>
-                <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="Contact"
-                      description="Footer contact link"
-                    />
-                  </a>
+                <Link href={'/support'} className='text-white text-decoration-none hover:text-gray-700' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="Contact"
+                    description="Footer contact link"
+                  />
                 </Link>
               </li>
               <li>
-                <Link href={'/support'} className='text-white' passHref legacyBehavior>
-                  <a className='text-decoration-none hover:text-gray-700'>
-                    <FormattedMessage
-                      defaultMessage="Press"
-                      description="Footer press link"
-                    />
-                  </a>
+                <Link href={'/support'} className='text-white text-decoration-none hover:text-gray-700' passHref legacyBehavior>
+                  <FormattedMessage
+                    defaultMessage="Press"
+                    description="Footer press link"
+                  />
                 </Link>
               </li>
             </div>
