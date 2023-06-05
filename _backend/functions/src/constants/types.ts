@@ -65,7 +65,7 @@ export type LocalizationSettingsType = {
   currency: CurrencyType
 }
 
-export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EXCHANGE_RATES_TYPE}
+export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[] }
 
 // type: 'physical',
 // reference: '19-402-USA',

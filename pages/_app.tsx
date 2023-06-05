@@ -69,6 +69,23 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     console.log("pageProps.locale", router.locale)
   }, [router.locale])
 
+
+  useEffect(() => {
+    const handleRouteChange = (url:string) => {
+      const urlObj = new URL(url, window.location.origin);
+      if (!urlObj.searchParams.has('curr')) {
+        urlObj.searchParams.set('curr', 'EUR');
+        router.replace(urlObj.href, undefined, { shallow: true });
+      }
+    };
+
+    router.events.on('routeChangeStart', handleRouteChange);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChange);
+    };
+  }, []);
+
   return (
     <>
       <DefaultSeo {...enSEO} />

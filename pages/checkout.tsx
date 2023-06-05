@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import { FC, useEffect, useState } from 'react'
 
-import { useRouter } from 'next/router'
+import { Router, useRouter } from 'next/router'
 import { Modal } from 'antd'
 import Image from 'next/image'
 
@@ -39,6 +39,7 @@ import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/
 import axios from 'axios'
 import { BsEmojiHeartEyes } from 'react-icons/bs'
 import { get } from 'lodash'
+import { CurrencyType } from '@backend_types'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -61,6 +62,7 @@ const Cart: NextPage = () => {
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+    
 
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
@@ -242,7 +244,10 @@ const Cart: NextPage = () => {
                 </span>
                 &nbsp;
                 <span>
-                  {Math.round((cartTotPrice as any) * 0.2)} {currency}
+                  {
+                    cartTotPrice &&
+                    cartTotPrice[localizationRedux.currency] * 0.2
+                  } {currency}
                 </span>
               </span>
               &nbsp;
@@ -256,7 +261,7 @@ const Cart: NextPage = () => {
                 </span>
                 &nbsp;
                 <span className="font-semibold">
-                  {cartTotPrice} {currency}
+                  {cartTotPrice && cartTotPrice[currency]} {currency}
                 </span>
               </span>
             </div>
@@ -313,10 +318,10 @@ const Cart: NextPage = () => {
             </h4>
             <span>
               <Link href={ROUTER_PATH.HOME}>
-                  <span><FormattedMessage
-                    defaultMessage="Explore templates"
-                    description="Link to gallery from the cart page"
-                  /></span>
+                <span><FormattedMessage
+                  defaultMessage="Explore templates"
+                  description="Link to gallery from the cart page"
+                /></span>
               </Link>
             </span>
           </div>
