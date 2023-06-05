@@ -596,16 +596,18 @@ export const recalculateProjectPrice = () => {
             if (!(activeCurrencies.includes(key as CurrencyType))) continue
             if (!price[key]) price[key] = 0
             try {
-                console.log("recalculateProjectPrice", selectedStyle.currencies["SEK"], localization.rates[`SEK_${key}`].rate)
+                if (key !== "SEK") console.log("recalculateProjectPrice", selectedStyle.currencies["SEK"], localization.rates[`SEK_${key}`].rate)
                 if (key === "SEK") price[key] += selectedStyle.currencies[key]
-                else price[key] += selectedStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
+                else {
+                    price[key] += selectedStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
+                }
             } catch (e) {
                 console.log("Error in recalculateProjectPrice", e)
             }
         }
     }
     if (bgrmStyle.active && bgrmStyle.currencies) {
-        for (const [key, _] of Object.entries(bgrmStyle.currencies) as [CurrencyType, number][]) {
+        for (const key of localization.activeCurrencies) {
             if (!(activeCurrencies.includes(key))) continue
             if (key === "SEK") price[key] += bgrmStyle.currencies[key]
             else price[key] += bgrmStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
