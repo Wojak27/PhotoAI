@@ -153,9 +153,9 @@ export default function Navbar() {
 
 
   useEffect(() => {
-      console.log("Fetching currencies")
-      fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
-      fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+    console.log("Fetching currencies")
+    fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
+    fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
   }, [])
 
   return (
@@ -417,13 +417,10 @@ export default function Navbar() {
               </h4>
               <span>
                 <Link href={ROUTER_PATH.HOME} onClick={() => onSetCartDrawerState(false)}>
-                  <a>
-                    &nbsp;
-                    <span><FormattedMessage
-                      defaultMessage="Explore templates"
-                      description="Link to gallery from the cart page"
-                    /></span>
-                  </a>
+                  <span><FormattedMessage
+                    defaultMessage="Explore templates"
+                    description="Link to gallery from the cart page"
+                  /></span>
                 </Link>
               </span>
             </div>
