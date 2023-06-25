@@ -40,12 +40,12 @@ export default function localizationReducer(
 export const ReduxSlice_Localization = {
     setCurrency: function (newCurrency: CurrencyType) {
         const router = Router
+        const dispatch = store.dispatch
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_CURRENCY, payload: newCurrency })
         router.replace({
             pathname: router.pathname,
             query: { ...router.query, curr: newCurrency },
         }, undefined, { shallow: true });
-        const dispatch = store.dispatch
-        dispatch({ type: ACTIONS_LOCALIZATION.SET_CURRENCY, payload: newCurrency })
     },
     setLanguage: function (newLanguage: LocalizationType) {
         const dispatch = store.dispatch

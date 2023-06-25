@@ -148,21 +148,44 @@ export default function Navbar() {
     }
   }
 
-const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
-useEffect(() => {
-  console.log("Fetching currencies")
-  fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
-  fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+  const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
+  useEffect(() => {
+    console.log("Fetching currencies")
+    fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
+    fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
   }, [])
 
   useEffect(() => {
-    if(router.query.curr){
+    if (router.query.curr) {
       const curr = router.query.curr as CurrencyType
-      if(activeCurrencies.includes(curr)){
+      if (activeCurrencies.includes(curr)) {
         ReduxSlice_Localization.setCurrency(curr)
       }
     }
   }, [activeCurrencies])
+
+  useEffect(() => {
+    const handleRouteChange = (url: string) => {
+      console.log("handleRouteChange", url)
+      const urlObj = new URL(url, window.location.origin);
+      if (!urlObj.searchParams.has('curr') || !urlObj.searchParams.get('curr')?.includes(currency)) {
+      // if (!router.query.curr) {
+        try{
+          console.log("No currency in url", urlObj.searchParams.get('curr'), currency)
+          urlObj.searchParams.set('curr', currency as string);
+          router.replace(urlObj.href);
+        }catch(e){
+          console.log("Error setting currency in url", e)
+        }
+      }
+    };
+
+    router.events.on('routeChangeComplete', handleRouteChange);
+
+    return () => {
+      router.events.off('routeChangeComplete', handleRouteChange);
+    };
+  }, [currency]);
 
   return (
     <>

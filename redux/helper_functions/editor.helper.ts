@@ -578,18 +578,15 @@ export const notifyProcessingError = () =>
     })
 
 export const recalculateProjectPrice = () => {
-    const firebaseState: DB_ProjectStateType = store.getState().editor.editorState
-        .ACTIVE_EDITOR_STATE as DB_ProjectStateType
+    const firebaseState: DB_ProjectStateType = store.getState().editor.editorState.ACTIVE_EDITOR_STATE as DB_ProjectStateType
     const dispatch = store.dispatch
     const localization: LocalizationReducerType = store.getState().localization
-    const size: DB_SIZE_MENU_TYPE | undefined =
-        store.getState().editor.editorState.ACTIVE_EDITOR_STATE?.dropdown
+    const size: DB_SIZE_MENU_TYPE | undefined = store.getState().editor.editorState.ACTIVE_EDITOR_STATE?.dropdown
     let price = Object.assign({}, (size && size.options[size.selected]?.price)) || {}
+
     // @ts-ignore
-    const selectedStyle: DB_StyleObjectType =
-        firebaseState.style?.options[firebaseState.style.selected]
-    const bgrmStyle: BackgroundRemovalStyleType =
-        firebaseState.background?.options.deeplab!
+    const selectedStyle: DB_StyleObjectType = firebaseState.style?.options[firebaseState.style.selected]
+    const bgrmStyle: BackgroundRemovalStyleType = firebaseState.background?.options.deeplab!
     const activeCurrencies = localization.activeCurrencies
     if (selectedStyle?.currencies) {
         for (const key of localization.activeCurrencies) {

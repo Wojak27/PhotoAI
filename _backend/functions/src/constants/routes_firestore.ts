@@ -4,6 +4,9 @@ export const FIRESTORE_COLLECTION = {
   ACTIVE_CURRENCIES: {
     _: "/activeCurrencies",
   },
+  CALCULATE_STYLE:{
+    _: "/calculateStyle",
+  },
   DISCOUNTS: {
     _: "/discounts",
   },
