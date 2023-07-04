@@ -90,5 +90,10 @@ export const getProjectPriceFromState = (
         }
 
     }
+    try{
+        console.log("Template tot price", price)
+    }catch(e){
+        console.log("Error in getProjectPriceFromState", e)
+    }
     return price
 }

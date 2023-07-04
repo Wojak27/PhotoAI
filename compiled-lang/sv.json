@@ -1251,6 +1251,12 @@
       "value": "Personliga affischer från dina foton"
     }
   ],
+  "cNGiSJ": [
+    {
+      "type": 0,
+      "value": "Använd koden"
+    }
+  ],
   "chEBoA": [
     {
       "type": 0,
@@ -2063,6 +2069,12 @@
     {
       "type": 0,
       "value": "Jag har problem med eller frågor om min betalning."
+    }
+  ],
+  "rVQUI2": [
+    {
+      "type": 0,
+      "value": "fär 15% rabatt!"
     }
   ],
   "refunds": [

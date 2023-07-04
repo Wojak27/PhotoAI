@@ -1420,5 +1420,13 @@
     "xfIIjG": {
         "defaultMessage": "Ett köp du kommer att älska",
         "description": "Mini gallery in editor title"
+    },
+    "cNGiSJ": {
+        "defaultMessage": "Använd koden",
+        "description": "scroll text "
+    },
+    "rVQUI2": {
+        "defaultMessage": "fär 15% rabatt!",
+        "description": "scroll text "
     }
 }

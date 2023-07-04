@@ -223,7 +223,14 @@ export default function Navbar() {
               <BsFillSuitHeartFill className='inline-block' size={28} />
               &nbsp;
               <FormattedMessage
-                defaultMessage={"Use code mamma2023 for 15% off!"}
+                defaultMessage={"Use code"}
+                description={"scroll text "}
+              />
+              &nbsp;
+              <span>sommar2023</span>
+              &nbsp;
+              <FormattedMessage
+                defaultMessage={"for 15% off!"}
                 description={"scroll text "}
               />
             </span>
