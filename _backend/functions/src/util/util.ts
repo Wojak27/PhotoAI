@@ -1,6 +1,6 @@
 import { BasePriceObjectType, DB_ProjectStateType, DB_SIZE_MENU_TYPE, DB_StyleObjectType } from "../constants/DB_TYPES";
 import { PAPER_TYPES } from "../constants/constants_backend";
-import { BackgroundRemovalStyleType, CanvasSizeType, CurrencyType, DB_EXCHANGE_RATES_TYPE, PriceType } from '../constants/types';
+import { CanvasSizeType, CurrencyType, DB_EXCHANGE_RATES_TYPE, PriceType } from '../constants/types';
 
 export function timeout(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -71,11 +71,6 @@ export const getProjectPriceFromState = (
     const selectedStyle: DB_StyleObjectType =
         style_list_object[projectState.style.selected]
 
-    const bgrmStyle: BackgroundRemovalStyleType =
-        projectState.background?.options.deeplab!
-
-
-
     if (selectedStyle?.currencies) {
         const baseSEKprice = selectedStyle.currencies["SEK"] || 0
         for (const avCurr of availableCurrencies) {
@@ -94,20 +89,6 @@ export const getProjectPriceFromState = (
             }
         }
 
-    }
-    if (bgrmStyle?.active && style_list_object["deeplab"]?.currencies && style_list_object["deeplab"].currencies) {
-        for (const avCurr of availableCurrencies) {
-            try{
-                if (avCurr !== "SEK") {
-                    price[avCurr] += style_list_object["deeplab"].currencies[avCurr] * exchangeRates[`SEK_${avCurr}`].rate
-                } else {
-                    price[avCurr] += style_list_object["deeplab"].currencies[avCurr]
-                }
-            }catch(e){
-                console.log("Error in getProjectPriceFromState", e)
-                return { "SEK": 500 }
-            }
-        }
     }
     return price
 }
