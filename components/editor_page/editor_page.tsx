@@ -356,7 +356,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   )
 
   const getCurrentImage = (currentImage: number, ref: any) => {
-    console.log('Index: ', currentImage)
+    // console.log('Index: ', currentImage)
     let curr = currentImage
     if (curr === 0) curr = 1
     const image = images[curr - 1]

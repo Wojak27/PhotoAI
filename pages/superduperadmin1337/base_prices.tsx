@@ -340,7 +340,7 @@ function BasePrices() {
             render: (text: any, record: BasePrice) => (
                 <Space size="middle">
                     <a onClick={() => {
-                        console.log("record", record)
+                        // console.log("record", record)
                         setBasePriceToEdit(record);
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
@@ -377,7 +377,7 @@ function BasePrices() {
             render: (text: any, record: ExchangeRate) => (
                 <Space size="middle">
                     <a onClick={() => {
-                        console.log("record", record)
+                        // console.log("record", record)
                         setExchangeRateToEdit(record);
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);

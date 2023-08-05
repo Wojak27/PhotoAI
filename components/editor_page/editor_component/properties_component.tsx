@@ -68,10 +68,23 @@ import { AiOutlineCheckCircle } from 'react-icons/ai'
 const PropertiesComponent: FC<{}> = () => {
   const defaultOpen: number = 0
 
-  const editorFirebaseState: any = useAppSelector(
+  const editorFirebaseState = useAppSelector(
     (state) => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const items = EditorMenuGenerator(editorFirebaseState)
+
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+  useEffect(() => {
+    if (editorFirebaseState?.projectID) {
+      if (isAdmin !== false) {
+        setIsAdmin(false)
+      }
+    } else {
+      if (isAdmin !== true) {
+        setIsAdmin(true)
+      }
+    }
+  }, [editorFirebaseState])
 
   const show = true
   return (
@@ -80,6 +93,7 @@ const PropertiesComponent: FC<{}> = () => {
         defaultOpen={defaultOpen}
         items={items}
         show={show}
+        isAdmin={isAdmin}
       />
     </>
   )
@@ -189,7 +203,8 @@ const AdaptivePropertiesComponent: React.FC<{
   defaultOpen: number
   items: Array<any>
   show: boolean
-}> = ({ defaultOpen, items, show }) => {
+  isAdmin: boolean
+}> = ({ defaultOpen, items, show, isAdmin }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
 
@@ -248,16 +263,16 @@ const AdaptivePropertiesComponent: React.FC<{
       </div>}
       <div className={styles.listContainer}>
         {!isDesktop && <div>
-        <h4 className='p-2'>
-          <b>
-            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
-          </b>
-          &nbsp;
-          <FormattedMessage
-            defaultMessage="Template"
-          />
-        </h4>
-      </div>}
+          <h4 className='p-2'>
+            <b>
+              {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+            </b>
+            &nbsp;
+            <FormattedMessage
+              defaultMessage="Template"
+            />
+          </h4>
+        </div>}
         <div
           className={`${styles.tabContainer}`}
           style={{
@@ -266,27 +281,59 @@ const AdaptivePropertiesComponent: React.FC<{
         >
           {items.length === 1 && <></>}
           {items.length > 1 &&
-            items.map((item, index) => (
-              <div
-                key={index}
-                className={`${styles.tab} ${index === current && styles.tabActive
-                  }`}
-                onClick={() => setCurrent(index)}
-              >
-                {!item.icon && item.title}
-                {item.icon &&
-                  getIcon(item.icon, { size: index === current ? 24 : 18 })}
-                <span
-                  className={`${styles.tabLine} ${index === current && styles.active
-                    }`}
-                  style={{
-                    marginTop: '5px',
-                  }}
-                />
-              </div>
-            ))}
+            items.map((item, index) => {
+
+              return ((item.icon === "MdPhotoSizeSelectLarge" && isAdmin) ||
+                (item.icon === "FaAdjust" && isAdmin))
+                && <div className="flex flex-col flex-1 h-full w-full items-center"
+                  onClick={() => setCurrent(index)}
+                >
+                  <div
+                    className={`flex flex-row h-full w-full items-center ${index === current && styles.tabActive}`} style={{ cursor: "pointer" }} >
+
+                    <div
+                      key={index}
+                      className={`${styles.tab} ${index === current && styles.tabActive
+                        }`}
+
+                    >
+                      {!item.icon && item.title}
+                      {console.log("item: ", item)}
+                      {item.icon &&
+                        getIcon(item.icon, { size: index === current ? 24 : 18 })}
+
+                    </div>
+                    {
+                      (item.icon === "MdPhotoSizeSelectLarge" && isAdmin) &&
+                      <div className='h-full w-full flex flex-row items-center text-gray-400'>
+                        <span>
+                          <FormattedMessage
+                            defaultMessage={"Select Poster Size"} />
+                        </span>
+                      </div>
+                    }
+                    {
+                      (item.icon === "FaAdjust" && isAdmin) &&
+                      <div className='h-full w-full flex flex-row items-center text-gray-400'>
+                        <span>
+                          <FormattedMessage
+                            defaultMessage={"Adjustments"} />
+                        </span>
+                      </div>
+                    }
+
+                  </div>
+                  <span
+                    className={`${styles.tabLine} ${index === current && styles.active
+                      }`}
+                    style={{
+                      marginTop: '5px',
+                    }}
+                  />
+                </div>
+            })}
         </div>
-        {items[current]?.order !== 0 && (
+        {false && items[current]?.order !== 0 && (
           <span
             style={{
               fontWeight: 'bold',
@@ -308,7 +355,7 @@ const AdaptivePropertiesComponent: React.FC<{
         <ListHeader />
         <ListFooter />
       </div>
-    </div>
+    </div >
   )
 }
 

@@ -220,7 +220,7 @@ const fontsSmall = [
 
 export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }: { bigFonts: boolean, currentValue: number, onSelect: (e: any) => void, allDisabled: boolean }) {
     const sizes = bigFonts ? fontsBig : fontsSmall
-    console.log("currentValue", currentValue)
+    // console.log("currentValue", currentValue)
     return (
         <Select onSelect={onSelect} value={currentValue ? currentValue : bigFonts ? 8 : 3} defaultValue={bigFonts ? 8 : 3} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
             {

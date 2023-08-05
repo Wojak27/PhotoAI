@@ -179,7 +179,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
 const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
-  console.log("chosenTemplate", goToLink)
+  // console.log("chosenTemplate", goToLink)
   const textContainerHeight = 50
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
@@ -313,7 +313,7 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
 
   const isDesktop = useMediaQuery('(min-width: 768px)')
   useEffect(() => {
-    console.log("isDesktop", isDesktop)
+    // console.log("isDesktop", isDesktop)
   }, [isDesktop])
   return <>
     {
@@ -436,7 +436,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
   const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
   const availableCurrenciesSnap = await getDocs(availableCurrencies)
   const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
-  console.log("availableCurrenciesData", availableCurrenciesData)
+  // console.log("availableCurrenciesData", availableCurrenciesData)
 
   const firstRowSnap = await getDoc(firstRow)
   const rows = [firstRowSnap]

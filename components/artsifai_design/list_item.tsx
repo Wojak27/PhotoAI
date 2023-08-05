@@ -1,5 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 import style from '@styles/ArtsifaiDesign.module.scss'
+import { FormattedMessage } from 'react-intl'
 
 const ListItem: FC<{
   extra: ReactNode
@@ -55,7 +56,8 @@ export function MiniGalleryHolder({urlImg, onClick, isActive, isOriginal}:{urlIm
             fontSize: "1.2rem",
             fontWeight: "bold"
           }}>
-            Original
+            <FormattedMessage
+            defaultMessage={"Template"} />
           </div>
         }
     </div>

@@ -150,7 +150,7 @@ export default function Navbar() {
 
   const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
   useEffect(() => {
-    console.log("Fetching currencies")
+    // console.log("Fetching currencies")
     fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
     fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
   }, [])
@@ -166,16 +166,16 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleRouteChange = (url: string) => {
-      console.log("handleRouteChange", url)
+      // console.log("handleRouteChange", url)
       const urlObj = new URL(url, window.location.origin);
       if (!urlObj.searchParams.has('curr') || !urlObj.searchParams.get('curr')?.includes(currency)) {
       // if (!router.query.curr) {
         try{
-          console.log("No currency in url", urlObj.searchParams.get('curr'), currency)
+          // console.log("No currency in url", urlObj.searchParams.get('curr'), currency)
           urlObj.searchParams.set('curr', currency as string);
           router.replace(urlObj.href);
         }catch(e){
-          console.log("Error setting currency in url", e)
+          // console.log("Error setting currency in url", e)
         }
       }
     };

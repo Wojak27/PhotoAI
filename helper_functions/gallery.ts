@@ -62,7 +62,7 @@ export const getGalleryPageData = async (collectionPath: string) => {
             const availableCurrencies = [...(await getDocs(availableCurrRef)).docs.map((doc) => doc.id), "SEK"] as CurrencyType[]
             const exchangeRatesRef = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
             const exchangeRates = (await getDocs(exchangeRatesRef)).docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{});
-            console.log("exchangeRates", exchangeRates)
+            // console.log("exchangeRates", exchangeRates)
             inspiration.price = getProjectPriceFromState(inspiration, stylesObject, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
             const inspirationGalleryItem: GalleryItemType = {
                 src: inspiration.inspirationThumbnail || "",

@@ -205,7 +205,7 @@ export const PresentationGallery: React.FC<{
 
     const addInspirationToColumnHelper = (inspirationData: { src: string, buttonText: string, data: DB_ProjectStateType }, currentCol: any) => {
         const inspiration = inspirationData.data
-        console.log("addInspirationToColumnHelper", inspiration, currentCol)
+        // console.log("addInspirationToColumnHelper", inspiration, currentCol)
         const item: GalleryItemType = {
             src: inspiration.inspirationThumbnail || "",
             buttonText: "Make own",

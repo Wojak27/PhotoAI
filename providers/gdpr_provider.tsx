@@ -35,7 +35,7 @@ const GDPRProvider = ({ children }: { children: any }) => {
   const router = useRouter()
 
   useEffect(() => {
-    console.log("has accepted: ", hasAccepted)
+    // console.log("has accepted: ", hasAccepted)
     if (typeof hasAccepted !== 'boolean') return
     if (hasAccepted === true) return
     if (router.pathname.includes('print')) return

@@ -82,7 +82,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: true
       })
-      console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
+      // console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
       const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
       const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
       const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
@@ -134,7 +134,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       defaultMessage="Only jpg and png files are accepted"
       description={`editor - only jpg and png files are accepted`}
     />)
-    console.log("Accepted files", acceptedFiles)
+    // console.log("Accepted files", acceptedFiles)
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
@@ -215,7 +215,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
             <button
               {...getRootProps({
-                onClick: (event: any) => console.log(event),
+                // onClick: (event: any) => console.log(event),
                 role: 'button',
                 'aria-label': 'drag and drop area',
               })}
