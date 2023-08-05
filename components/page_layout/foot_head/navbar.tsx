@@ -32,10 +32,8 @@ import { DB_CartItemsObjectType } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
 import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
-import { AiFillHeart, AiOutlineHeart } from 'react-icons/ai'
 import { SiKlarna } from 'react-icons/si'
 import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
-import { use } from 'chai'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -150,11 +148,10 @@ export default function Navbar() {
     }
   }
 
-  const [activeCurrencies, setActiveCurrencies] = useState<CurrencyType[]>(DefaultCurrencies)
-
+const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
 useEffect(() => {
   console.log("Fetching currencies")
-  fetchActiveCurrencies((currencies) => setActiveCurrencies(currencies))
+  fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
   fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
   }, [])
 
@@ -369,7 +366,7 @@ useEffect(() => {
 
               &nbsp;
               <span className="font-semibold">
-                {!!cartTotPrice ? typeof (cartTotPrice) === "number" ? cartTotPrice : typeof (cartTotPrice) === "object" ? cartTotPrice[currency] : '' : ""}
+                {!!cartTotPrice ? cartTotPrice[currency] : '' }
                 &nbsp;
                 {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>
