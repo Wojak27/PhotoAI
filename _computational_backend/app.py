@@ -1,5 +1,7 @@
+from _version import __version__
 from xmlrpc.client import Boolean
 from flask import Flask, jsonify, Response, request
+import deprecation
 import gc
 from util.util import *
 from util.config import *
@@ -109,6 +111,7 @@ styleList = [
     "style8_noborder",
     "dots",
     "mosaic_glass",
+    "midas_small"
     ]
 
 onnx_styleList = [
@@ -209,12 +212,8 @@ def create_style_thumbnail():
             return Response(None, mimetype='image/jpeg')
     else:
         return Response(None, mimetype='image/jpeg')
-
-
-# https://github.com/triton-inference-server/onnxruntime_backend/issues/102
-@app.route("/predict", methods=['GET','POST'])
-def perform_inference():
-    logging.info("#################################### Inference ####################################")
+    
+def preprocess_comp_request_data(request):
     print("Request files: ", request.files)
     if(request and request.form):
         print("got request with params:", request.form)
@@ -249,7 +248,27 @@ def perform_inference():
     app.logger.info("Image shape: {}".format(image.shape))
     app.logger.info("Image mode: {}".format(mode))
     app.logger.info("Params: {}".format(params))
-    print("Image shape: {}".format(image.shape))
+    return image, mode, params, img_name, projectID
+    
+    
+# https://github.com/triton-inference-server/onnxruntime_backend/issues/102
+@app.route("/process", methods=['GET','POST'])
+def process_request():
+    # process a single image with a single style
+    logging.info("#################################### Process ####################################")
+    image, mode, params, img_name, projectID = preprocess_comp_request_data(request)
+    
+
+
+# https://github.com/triton-inference-server/onnxruntime_backend/issues/102
+@deprecation.deprecated(deprecated_in="0.7.0.1", removed_in="1.0.0.0",
+                        current_version=__version__,
+                        details="Use the bar function instead")
+@app.route("/predict", methods=['GET','POST'])
+def perform_inference():
+    logging.info("#################################### Inference ####################################")
+    image, mode, params, img_name, projectID = preprocess_comp_request_data(request)
+    
     [seg_mask, styled] = process_image(image, params)
     # save images localy
     if(seg_mask is not None):

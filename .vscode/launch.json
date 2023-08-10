@@ -43,6 +43,21 @@
             "request": "attach",
             "name": "debug",
             "port": 9229
+        },
+        {
+            "name": "Docker: Computational Backend",
+            "type": "docker",
+            "request": "launch",
+            "preLaunchTask": "docker-run: debug",
+            "python": {
+                "pathMappings": [
+                    {
+                        "localRoot": "${workspaceFolder}/_computational_backend",
+                        "remoteRoot": "/app"
+                    }
+                ],
+                "projectType": "flask"
+            }
         }
     ]
 }
