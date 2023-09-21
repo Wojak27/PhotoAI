@@ -68,7 +68,7 @@ def normilize_image(image, app=None):
 
 
 
-def run_inference(image, model_name='Midas_small', url='127.0.0.1:8001', model_version='', app=None):
+def run_inference(image, model_name='midas_small', url='127.0.0.1:8001', model_version='', app=None):
 
     if app:
         app.logger.info("Running inference on {}".format(image))
