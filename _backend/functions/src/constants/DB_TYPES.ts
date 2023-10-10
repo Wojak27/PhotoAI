@@ -135,7 +135,7 @@ export type DB_BACKGROUND_TYPE = {
     background1: {
       value: string
     }
-    depth?: BackgroundRemovalStyleType
+    midas_small: BackgroundRemovalStyleType
     svgurl: DB_SVG_TYPE
   }
   icon: 'BsBack'

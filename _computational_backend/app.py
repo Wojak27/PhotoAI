@@ -168,8 +168,9 @@ def styleImage(image, params):
         return None
 
 def computeDepth(image, params):
-    if(params.get("depth") == "midas_small"):
-        return midas.run_inference(image,  url=url,model_name = params.get("depth"))
+    if(params.get("depth") == "midas_small" or params.get("style") == "midas_small"):
+        
+        return midas.run_inference(image,  url=url,model_name = params.get("depth") if params.get("depth") else params.get("style"))
     else:
         return None
 
@@ -202,12 +203,19 @@ def create_style_thumbnail():
     if (params.get("style")):
         if (params.get("style") == "deeplab"):
             style = segmentateImage(image, params)
+        elif(params.get("style") == "midas_small"):
+            style = computeDepth(image, params)
         else:
             style = styleImage(image, params)
         if (style is not None):
             if request.form.get("style") == "deeplab":
                 style = style*255
                 style = style.astype('float32')
+                
+            if request.form.get("style") == "midas_small":
+                style = style*255
+                style = style.astype('float32')
+                
             app.logger.info("Style shape: {}".format(style.shape))
             style = cv2.resize(style, (params.get("width"), params.get("height")))
             style = cv2.fastNlMeansDenoisingColored(np.array(style, dtype=np.uint8),None,10,10,7,31) # remove noise

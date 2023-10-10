@@ -123,7 +123,15 @@ export async function getServerSideProps(
         value: inspirationSettings?.background?.options.deeplab?.value || null,
         active: inspirationSettings?.background?.options.deeplab?.active || null,
       }
-    } else {
+    }else if (data.styleID === 'midas_small') {
+      segmentation['midas_small'] = {
+        ...data,
+        value: inspirationSettings?.background?.options.midas_small?.value || null,
+        active: inspirationSettings?.background?.options.midas_small?.active || null,
+      }
+    } 
+    
+    else {
       styles[data.styleID] = {
         ...data,
         value: inspirationSettings?.style?.options[data.styleID]?.value || null,

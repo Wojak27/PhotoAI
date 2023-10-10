@@ -913,7 +913,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   return Promise.resolve()
 }
 
-export type ProcessingModes = "style" | "background"
+export type ProcessingModes = "style" | "background" | "midas_small"
 
 
 export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> {
@@ -947,6 +947,10 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
       params = {
         style: modelName,
       }
+    } else if (mode === 'midas_small') {
+      params = {
+        depth: modelName,
+      }
     }
     formData.append('mode', "s_bg")
     formData.append('params', JSON.stringify(params))
@@ -971,6 +975,9 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
 
       if (mode === "background") {
         newState.background.options.deeplab.value = response.data.resurl
+      }
+      if (mode === 'midas_small') {
+        newState.background.options.midas_small.value = response.data.resurl
       }
 
       if (mode === 'style') {

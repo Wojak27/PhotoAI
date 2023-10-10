@@ -77,9 +77,9 @@ const BackgroundMenu: FC<{}> = () => {
               />
             </span>
           }
-          imageUrl={backgroundItems.deeplab.value !== "NO_SEGMENTATION" ? backgroundItems.deeplab.value : undefined}
+          imageUrl={backgroundItems.midas_small?.value ? backgroundItems.deeplab.value : undefined}
           onClick={
-            backgroundItems.depth?.value !== "NO_SEGMENTATION" ?
+            backgroundItems.midas_small?.value !== "NO_SEGMENTATION" ?
               () => {
                 event("style_clicked", {
                   category: "Editor engagement",
@@ -90,11 +90,18 @@ const BackgroundMenu: FC<{}> = () => {
                 onSet_Current_Local_EditorState('background', {
                   option1: "depth",
                   data: {
-                    ...backgroundItems.deeplab,
-                    active: !backgroundItems.deeplab.active,
+                    ...backgroundItems.midas_small,
+                    active: !backgroundItems.midas_small.active,
                   },
                 })
-                if(!backgroundItems.depth || !backgroundItems.depth.value){
+                onSet_Current_Local_EditorState('background', {
+                  option1: "depth",
+                  data: {
+                    ...backgroundItems.midas_small,
+                    active: false,
+                  },
+                })
+                if(!backgroundItems.midas_small || !backgroundItems.midas_small.value){
                   // Create new request for processing
                   toaster.info("Need to implement new request for processing")
                 }
@@ -110,9 +117,9 @@ const BackgroundMenu: FC<{}> = () => {
           }
           color={"black"}
           showColorPicker={false}
-          currencies={backgroundItems.depth?.currencies}
+          currencies={backgroundItems.midas_small?.currencies}
           computed={false}
-          selected={backgroundItems.depth?.active || false}
+          selected={backgroundItems.midas_small?.active || false}
         />
 
       </div>

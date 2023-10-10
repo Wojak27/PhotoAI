@@ -347,6 +347,12 @@ export async function getStaticProps(
         ...data,
         currencies: newPrice
       }
+    } else if (data.styleID === 'midas_small') {
+      // change the price here
+      segmentation['midas_small'] = {
+        ...data,
+        currencies: newPrice
+      }
     } else {
       // change the price here
       styles[data.styleID] = {
@@ -419,6 +425,12 @@ export async function getStaticProps(
             ...docSnap.data().background?.options?.deeplab,
             currencies: segmentation.deeplab?.currencies || null,
             value: new_Redux_EditorState.background?.options?.deeplab?.value || null,
+          },
+          midas_small: {
+            ...segmentation.deeplab,
+            ...docSnap.data().background?.options?.midas_small,
+            currencies: segmentation.midas_small?.currencies || null,
+            value: new_Redux_EditorState.background?.options?.midas_small?.value || null,
           },
           svgurl: {
             ...(docSnap.data().background?.options?.svgurl as DB_SVG_TYPE),
