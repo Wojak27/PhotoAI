@@ -65,9 +65,6 @@ def normilize_image(image, app=None):
         app.logger.info("Normalized image shape: {}".format(img.shape))
     return img
 
-
-
-
 def run_inference(image, model_name='midas_small', url='127.0.0.1:8001', model_version='', app=None):
 
     if app:
@@ -107,25 +104,25 @@ def run_inference(image, model_name='midas_small', url='127.0.0.1:8001', model_v
     input1.set_data_from_numpy(image)  
     output = tritonclient.grpc.InferRequestedOutput(output_name)    
     response = triton_client.infer(model_name,model_version=model_version, inputs=[input1], outputs=[output])
-    logging.info("Midas inference done")
+    print("Midas inference done")
     resdata = response.as_numpy('output')
     triton_client.unload_model(model_name)
     resdata = resdata[0]
     print("Min: {}, Max: {}".format(np.min(resdata), np.max(resdata)))
-    # if rotated:
-    #     resdata = ndimage.rotate(resdata, -90)
-    #     rotated = False
     
-    resdata = resdata - np.min(resdata)
-    resdata = resdata / np.max(resdata) # normalize to between -1 and 1
     print("Min: {}, Max: {}".format(np.min(resdata), np.max(resdata)))
     # A better function: tanh(24(x-0.2))+1
     # resdata = np.tanh(resdata * 2) # apply tanh 
-    resdata = (np.tanh(18*(resdata-0.2))+1)/2 # apply tanh
+    resdata = cv2.resize(resdata, (orig_shape[1], orig_shape[0]), interpolation=cv2.INTER_LANCZOS4 )
+    resdata = resdata - np.min(resdata)
+    resdata = resdata / np.max(resdata) # normalize to between -1 and 1
+    threshold = np.mean(resdata)
+    print("Threshold: {}".format(threshold))
+    resdata = (np.tanh(18*(resdata-threshold))+1)/2 # apply tanh
     resdata = cv2.normalize(resdata, None, 0, 1.0, cv2.NORM_MINMAX, dtype=cv2.CV_32F)
+    resdata = resdata - np.min(resdata)
     # resize to original image size
     resdata = cv2.bilateralFilter(resdata,9,45,45)
-    resdata = cv2.resize(resdata, (orig_shape[1], orig_shape[0]), interpolation=cv2.INTER_LANCZOS4 )
     resdata = resdata * 255
     # smooth contour
     
@@ -144,46 +141,6 @@ def run_inference_from_params(model_name='Midas_small'):
     resdata = run_inference(image, model_name=model_name)
     now = datetime.now()
     cv2.imwrite(os.path.join(options.output_dir,"{}_{}.png".format(options.image_path.split("/")[-1].split(".")[0],options.model_name)), resdata)
-
-def convert_to_svg(image):
-    dilatation_type = cv2.MORPH_ELLIPSE
-    dilatation_size = 4
-    element = cv2.getStructuringElement(dilatation_type,(2*dilatation_size + 1, 2*dilatation_size+1),(dilatation_size, dilatation_size))
-    image_erode = cv2.dilate(image, element)
-    cropped = image - image_erode
-    n = np.ones(cropped.shape)*255
-    n[cropped > 0] = 0
-    inputMask = "test.png"
-    outputVector = str(uuid.uuid4()) + ".svg"
-    cv2.imwrite(inputMask, n)
-    os.system("convert {} file.pnm".format(inputMask))
-    os.system("potrace file.pnm -s --group -o {}".format(outputVector))
-    return outputVector
-
-def post_process(image, app=None):
-    height, width = image.shape
-    if app:
-        app.logger.info("Image shape post process: {}".format(image.shape))
-    image = ndimage.binary_fill_holes(image).astype(np.uint8)
-    if app:
-        app.logger.info("Image shape after binary holes process: {}".format(image.shape))
-    target_size = (int(UPSCALE_RATIO * width), int(UPSCALE_RATIO * height))
-    if app:
-        app.logger.info("Image shape: {}".format(image))
-    outputVector = convert_to_svg(image)
-    image = Image.fromarray(image)
-    image = image.resize(target_size,Image.BILINEAR)
-    image = np.copy(np.asarray(image))
-    image *= 255
-    dilatation_size = 2
-    blur_size = (dilatation_size*5,dilatation_size*5)
-    # Options: cv.MORPH_RECT, cv.MORPH_CROSS, cv.MORPH_ELLIPSE
-    dilatation_type = cv2.MORPH_ELLIPSE
-    element = cv2.getStructuringElement(dilatation_type,(2*dilatation_size + 1, 2*dilatation_size+1),(dilatation_size, dilatation_size))
-    image = np.asarray(image)
-    image = cv2.dilate(image, element)
-    image = cv2.blur(image, blur_size)
-    return [image, outputVector]
 
 if __name__ == '__main__':
     # TODO: fix this

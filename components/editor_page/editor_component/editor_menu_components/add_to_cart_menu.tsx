@@ -83,19 +83,27 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         payload: true
       })
       console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
-      const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
-      const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
-      const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
-      const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
-      if (imageDropped) {
+      try{
+        const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
+        const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
+        const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
+        const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
+        if(!imageDropped){
+          toaster.error(<FormattedMessage
+                        defaultMessage="Problem occured while dropping image, try again"
+                      />)
+        }
 
-        // Can stop loading
-        const dispatch = store.dispatch
-        dispatch({
-          type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-          payload: false
-        })
+      }catch(err){
+        console.log("error", err)
+        toaster.error(<FormattedMessage
+                      defaultMessage="Problem occured while uploading image, try again"
+                      />)
       }
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload: false
+      })
       setUploadModal({ show: false, image: null })
     }
     imageConatiner.src = URL.createObjectURL(file)

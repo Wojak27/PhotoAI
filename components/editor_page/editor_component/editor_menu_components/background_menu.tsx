@@ -72,12 +72,12 @@ const BackgroundMenu: FC<{}> = () => {
           title={
             <span className='text-lg'>
               <FormattedMessage
-                defaultMessage={'Merge'}
+                defaultMessage={'Depth'}
                 description={'Background'}
               />
             </span>
           }
-          imageUrl={backgroundItems.midas_small?.value ? backgroundItems.deeplab.value : undefined}
+          imageUrl={backgroundItems.midas_small?.value ? backgroundItems.midas_small.value : undefined}
           onClick={
             backgroundItems.midas_small?.value !== "NO_SEGMENTATION" ?
               () => {
@@ -88,17 +88,17 @@ const BackgroundMenu: FC<{}> = () => {
                 });
                 onSelectionBoxClicked('background', "depth")
                 onSet_Current_Local_EditorState('background', {
-                  option1: "depth",
+                  option1: "deeplab",
                   data: {
-                    ...backgroundItems.midas_small,
-                    active: !backgroundItems.midas_small.active,
+                    ...backgroundItems.deeplab,
+                    active: false,
                   },
                 })
                 onSet_Current_Local_EditorState('background', {
-                  option1: "depth",
+                  option1: "midas_small",
                   data: {
                     ...backgroundItems.midas_small,
-                    active: false,
+                    active: !backgroundItems.midas_small.active,
                   },
                 })
                 if(!backgroundItems.midas_small || !backgroundItems.midas_small.value){

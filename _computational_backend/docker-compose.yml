@@ -13,6 +13,7 @@ services:
       - .env
     environment:
       - DEBUG=True
+      - CUDA_VISIBLE_DEVICES=-1
     # Limits should be the same as in the cloudrun
     mem_swappiness: 0
     memswap_limit: 16256M

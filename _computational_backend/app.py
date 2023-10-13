@@ -179,11 +179,11 @@ def process_image(image, params):
     mask = None
     style = None
     depth = None
-    if (params.get("segmentation")):
+    if (params.get("segmentation") and params.get("segmentation") != "midas_small"):
         mask = segmentateImage(image, params)
-    elif (params.get("style")):
+    elif (params.get("style") and params.get("style") != "midas_small"):
         style = styleImage(image, params)
-    elif (params.get("depth")):
+    elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
         depth = computeDepth(image, params)
     app.logger.info("mask {} style {}".format(type(mask), type(style)))
     return [mask, style, depth]
@@ -215,6 +215,12 @@ def create_style_thumbnail():
             if request.form.get("style") == "midas_small":
                 style = style*255
                 style = style.astype('float32')
+                app.logger.info("Style shape: {}".format(style.shape))
+                style = cv2.resize(style, (params.get("width"), params.get("height")))
+                filename = str(uuid.uuid4()) + ".jpg"
+                cv2.imwrite(filename, style)
+                app.logger.info("Saved style image to {}".format(filename))
+                return send_file(filename, mimetype='image/gif')
                 
             app.logger.info("Style shape: {}".format(style.shape))
             style = cv2.resize(style, (params.get("width"), params.get("height")))
@@ -369,9 +375,8 @@ def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mod
     if depth_mask is not None and np.count_nonzero(depth_mask) < 200:
         app.logger.info("No depth information")
         return {"resurl": "NO_DEPTH_INFO"}
-
-    depth_path = "{}_depth_{}.png".format(img_name, params.get("depth"))
-    depth_path_full = "nothumb_{}_depth_{}.png".format(img_name, params.get("depth"))
+    n = params.get("depth") if params.get("depth") else params.get("style")
+    depth_path = "{}_depth_{}.png".format(img_name, n)
 
     if is_debug:
         app.logger.info("Max depth value: {}, Min depth value: {}".format(np.amax(depth_mask), np.amin(depth_mask)))
@@ -385,9 +390,6 @@ def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mod
 
     @res.call_on_close
     def on_close():
-        save_mask_with_alpha(depth_mask, depth_path_full)
-        upload_to_firestorage(depth_path_full, bucket, projectID, app, mode)
-        os.remove(depth_path_full)
         os.remove(depth_path)
         gc.collect()
 

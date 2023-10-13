@@ -876,7 +876,8 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       editorState, availStyles.selected, "style"
     ))
   }
-  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  // promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'midas_small', 'depth'))
   try {
     await Promise.all(promises)
   } catch (e) {
@@ -913,7 +914,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   return Promise.resolve()
 }
 
-export type ProcessingModes = "style" | "background" | "midas_small"
+export type ProcessingModes = "style" | "background" | "depth"
 
 
 export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> {
@@ -924,10 +925,8 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
     console.log("Processing: ", modelName, " mode: ", mode, " isInspiration: ", isInspiration, " projectID: ", projectID,)
     if (!modelName) throw new Error('Model name is not defined')
     if (!mode) throw new Error('Key is not defined')
-    if (mode === 'style' && modelName === 'none') {
-      return
-    }
-    if (modelName === 'none') {
+    if (modelName === 'none' || modelName === 'color' || (mode === "style" && modelName === "midas_small")) {
+      console.log("Skipping: ", modelName, "mode: ", mode)
       return
     }
 
@@ -947,7 +946,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
       params = {
         style: modelName,
       }
-    } else if (mode === 'midas_small') {
+    } else if (mode === 'depth') {
       params = {
         depth: modelName,
       }
@@ -975,12 +974,9 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
 
       if (mode === "background") {
         newState.background.options.deeplab.value = response.data.resurl
-      }
-      if (mode === 'midas_small') {
+      }else if (mode === 'depth') {
         newState.background.options.midas_small.value = response.data.resurl
-      }
-
-      if (mode === 'style') {
+      }else if (mode === 'style') {
         newState.style.options[modelName].value = response.data.resurl
         //@ts-ignore
         newState.style.options[modelName].thumb = "mini_" + response.data.resurl
@@ -993,7 +989,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
       try {
         console.log("Saving computed project: ", modelName)
         await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-        console.log("Saved computed project: ")
+        console.log("Saved computed project: ", modelName)
         return resolve()
       } catch (e) {
         console.log("Could not save project: ", e)

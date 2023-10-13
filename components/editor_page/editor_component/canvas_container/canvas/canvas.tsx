@@ -68,6 +68,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
   const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
   const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active
+  const selectedDepth = CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
   const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
   const fontFamily = AVAILABLE_FONTS[
@@ -364,7 +365,9 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
   const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false
+  const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small.value : false
   const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
+  const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
   const imagePosition = {
@@ -426,7 +429,12 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
             }`
-            : 'none',
+            : (depthMask && depthActive)
+            ? ` 
+              ${depthMask &&
+            depthMask !== 'none' &&
+            'url(' + depthMask + ')'
+            }` : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
@@ -436,17 +444,23 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
             }`
-            : 'none',
+            : (depthMask && depthActive)
+            ? ` 
+              ${depthMask &&
+            depthMask !== 'none' &&
+            'url(' + depthMask + ')'
+            }`
+            :'none',
         maskSize:
-          segmenationMask
+          (segmenationMask || depthMask)
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          segmenationMask ? 'contain' : 'none',
+           (segmenationMask || depthMask) ? 'contain' : 'none',
         maskClip:
-          segmenationMask ? 'margin-box' : 'none',
+           (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskClip:
-          segmenationMask ? 'margin-box' : 'none',
+           (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',

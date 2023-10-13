@@ -197,7 +197,9 @@ export default function EditorPage({
           (firebaseForeground.options[firebaseForeground.selected].value
             ?.length || 0) > 0)) &&
       (firebaseBackground?.options.deeplab.active !== false ||
-        firebaseBackground.options.deeplab.value)
+        firebaseBackground.options.deeplab.value ||
+        firebaseBackground.options.midas_small.value ||
+        firebaseBackground?.options.midas_small.active !== false)
     ) {
       if (isLoading) {
         setIsCanvasLoading(false)
