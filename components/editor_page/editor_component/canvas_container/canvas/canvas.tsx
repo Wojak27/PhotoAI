@@ -67,7 +67,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
   const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
   const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
-  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active
+  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active || CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const selectedDepth = CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
   const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value

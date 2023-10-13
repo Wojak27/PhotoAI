@@ -125,7 +125,7 @@ const BackgroundMenu: FC<{}> = () => {
       </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">
 
-        <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${!backgroundItems.deeplab.active && "active"}`}>
+        <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${(!backgroundItems.deeplab.active && !backgroundItems.midas_small.active) && "active"}`}>
 
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
             <ImageHolder
