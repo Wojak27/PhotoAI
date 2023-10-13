@@ -127,6 +127,9 @@ const BackgroundMenu: FC<{}> = () => {
 
         <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${(!backgroundItems.deeplab.active && !backgroundItems.midas_small.active) && "active"}`}>
 
+            {
+              backgroundItems.midas_small?.active ?
+              "" :
           <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'>
             <ImageHolder
               imageSize={150}
@@ -148,7 +151,7 @@ const BackgroundMenu: FC<{}> = () => {
               selected={backgroundItems.svgurl?.active ? true : false}
               title={""}
             />
-            <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+              <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
               <h6>
                 <FormattedMessage
                   defaultMessage={'Apply outline'}
@@ -162,6 +165,7 @@ const BackgroundMenu: FC<{}> = () => {
                 /></span>
             </div>
           </div>
+            }
           {/* <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl'
             onClick={() => {
               event("style_clicked", {
@@ -200,8 +204,6 @@ const BackgroundMenu: FC<{}> = () => {
               label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background1.value,
               title: key + " " + "api image background"
             });
-            // onImageDropped(key, "background1")
-            // selectionOnClicked(key, child[0])
             dispatch({
               type: ACTIONS_EDITOR.SET_DRAWER_OPEN,
               payload: true

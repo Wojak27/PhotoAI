@@ -893,7 +893,9 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== 'none' &&
       key !== 'color' &&
       key !== availStyles.selected &&
-      key !== 'bg'
+      key !== 'bg' && 
+      key !== 'deeplab' &&
+      key !== 'midas_small'
     ) {
       console.log("Pushing: ", key)
       const s = fs.createReadStream(resizedPath)
@@ -927,7 +929,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
     if (!mode) throw new Error('Key is not defined')
     if (modelName === 'none' || modelName === 'color' || (mode === "style" && modelName === "midas_small")) {
       console.log("Skipping: ", modelName, "mode: ", mode)
-      return
+      return reject(`Skipping: ${modelName} mode: ${mode}`)
     }
 
     const formData = new FormData()
