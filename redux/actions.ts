@@ -127,7 +127,7 @@ export type EditorPageStateType = {
   showInspirationPreviewModal: boolean
   isPrint: boolean
   session: SessionType
-  isDrawerOpen: boolean
+  isDrawerOpen: 'background1' | 'background2' | false
   showAddToCartModal: boolean
   thumbnailURL?: string
   projectID?: string

@@ -19,6 +19,7 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { toaster } from '../../../../../helper_functions/functions';
+import { debug } from 'console';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
@@ -37,6 +38,10 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
   const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
+  
+  const isDrawerOpen = useAppSelector(
+    state => state.editor.pageState.isDrawerOpen
+  )
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
@@ -53,8 +58,16 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const titleText = CURRENT_CANVAS_STATE?.texts?.options?.title
   const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
   const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
-  const backgroundImage = CURRENT_CANVAS_STATE?.background?.options.background1?.value
   const selectedBackground = CURRENT_CANVAS_STATE?.background?.selected
+  const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+      console.log("selectedBackground", selectedBackground)
+      if(selectedBackground === "background1" || selectedBackground === "background2") {
+        const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+        setBackgroundImage(bg)
+      }
+  }, [selectedBackground, isDrawerOpen])
 
   const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
   const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
@@ -137,7 +150,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
-              backgroundImage: selectedBackgroundRemoval && selectedBackground === "background1" && backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",

@@ -206,7 +206,7 @@ const BackgroundMenu: FC<{}> = () => {
             });
             dispatch({
               type: ACTIONS_EDITOR.SET_DRAWER_OPEN,
-              payload: true
+              payload: "background1"
             })
 
           }}>
@@ -215,6 +215,38 @@ const BackgroundMenu: FC<{}> = () => {
               imageUrl={backgroundItems.background1.value}
               onClick={() => { }}
               selected={activeEditorState[key]?.selected === "background1"}
+              title={""}
+            />
+            <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
+              <h6>
+                <FormattedMessage
+                  defaultMessage={'Background image'}
+                  description={'Background image'}
+                /></h6>
+              <span>
+                <FormattedMessage
+                  defaultMessage={'Find a background you like!'}
+                  description={'Find a background you like!'}
+                /></span>
+            </div>
+          </div>
+          <div className='flex flex-row justify-start bg-white-50 w-full h-full rounded-3xl' onClick={() => {
+            event("style_clicked", {
+              category: "Editor engagement",
+              label: "Clicked on style: " + key + " " + " external api image background" + " " + backgroundItems.background2?.value,
+              title: key + " " + "api image background"
+            });
+            dispatch({
+              type: ACTIONS_EDITOR.SET_DRAWER_OPEN,
+              payload: "background2"
+            })
+
+          }}>
+            <ImageHolder
+              imageSize={150}
+              imageUrl={backgroundItems.background2?.value}
+              onClick={() => { }}
+              selected={activeEditorState[key]?.selected === "background2"}
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>

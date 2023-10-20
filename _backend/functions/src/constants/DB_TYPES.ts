@@ -135,6 +135,9 @@ export type DB_BACKGROUND_TYPE = {
     background1: {
       value: string
     }
+    background2?: {
+      value: string
+    }
     midas_small: BackgroundRemovalStyleType
     svgurl: DB_SVG_TYPE
   }

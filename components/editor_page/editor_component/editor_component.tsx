@@ -78,17 +78,44 @@ const EditorComponent: React.FC<EditorProps> = ({
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
   const [searchImages, setSeachImages] = useState<{ bgUrl: string }[]>([])
+  const [svgBackgrounds, setSVGBackgrounds] = useState<{ bgUrl: string }[]>([])
 
   const fetchBackgrounds = async () => {
+    if (svgBackgrounds.length !== 0) {
+      setSeachImages(svgBackgrounds)
+      return
+    }
     const bg = await getEditorBackgrounds()
+    if (bg.length !== 0) {
+      setSeachImages(bg)
+      setSVGBackgrounds(bg)
+    }
+  }
+
+  const fetchStyles = async () => {
+    const bg: { bgUrl: string }[] = []
+
+    const styles = editorState.ACTIVE_EDITOR_STATE?.style?.options
+
+    for (const style_id in styles) {
+      if (style_id === 'none' || style_id === 'color' || style_id === 'midas_small') continue
+      if (styles[style_id].value !== undefined) {
+        console.log('styles[style_id].value!', styles[style_id].value!)
+        bg.push({ bgUrl: styles[style_id].value! })
+      }
+    }
+
     if (bg.length !== 0) {
       setSeachImages(bg)
     }
   }
 
   useEffect(() => {
+    setSeachImages([])
     if (isDrawerOpen) {
-      if (searchImages.length === 0) {
+      if (isDrawerOpen === 'background2') {
+        fetchStyles()
+      } else if (isDrawerOpen === 'background1') {
         fetchBackgrounds()
       }
       onShowDrawer()
@@ -139,11 +166,11 @@ const EditorComponent: React.FC<EditorProps> = ({
                 className={styles.backgroundGalleryContainer}
                 onClick={() => {
                   onSet_Current_Local_EditorState('background', {
-                    option1: 'background1',
+                    option1: isDrawerOpen,
                     data: e.bgUrl,
                     value: true,
                   })
-                  onSelectionBoxClicked('background', 'background1')
+                  onSelectionBoxClicked('background', isDrawerOpen)
                   onHideDrawer()
                 }}
               >
@@ -408,6 +435,7 @@ import React from 'react'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { AiOutlineCompress } from 'react-icons/ai'
 import { FormattedMessage } from 'react-intl'
+import { set } from 'react-hook-form'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 
