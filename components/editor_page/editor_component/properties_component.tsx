@@ -192,9 +192,12 @@ const AdaptivePropertiesComponent: React.FC<{
 }> = ({ defaultOpen, items, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
+    const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
 
   const editorState = useAppSelector((state) => state.editor.editorState)
   const pageState = useAppSelector((state) => state.editor.pageState)
+  
 
   const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
@@ -269,13 +272,15 @@ const AdaptivePropertiesComponent: React.FC<{
             items.map((item, index) => (
               <div
                 key={index}
-                className={`${styles.tab} ${index === current && styles.tabActive
+                className={`${styles.tab} ${!isAdmin && "flex-1 justify-center"} ${index === current && styles.tabActive
                   }`}
                 onClick={() => setCurrent(index)}
               >
+                <span className={`${!isAdmin && "flex flex-row align-center text-lg gap-2 items-center"} ${index !== current && 'text-md'}`}>
                 {!item.icon && item.title}
                 {item.icon &&
-                  getIcon(item.icon, { size: index === current ? 24 : 18 })}
+                  getIcon(item.icon, { size: index === current ? 24 : 18 }, !isAdmin)}
+                </span>
                 <span
                   className={`${styles.tabLine} ${index === current && styles.active
                     }`}
@@ -1085,7 +1090,7 @@ const ListItem: React.FC<{
   )
 }
 
-const getIcon = (name: string, properties: any) => {
+const getIcon = (name: string, properties: any, withText:boolean=false) => {
   switch (name) {
     case 'FaAdjust':
       return <ArtAdjustIcon {...properties} />
@@ -1098,9 +1103,19 @@ const getIcon = (name: string, properties: any) => {
     case 'FaCat':
       return <ArtCatIcon {...properties} />
     case 'MdTextFields':
-      return <ArtTextIcon {...properties} />
+      return withText ? <>
+        <ArtTextIcon {...properties} />
+        <FormattedMessage 
+          defaultMessage='Change text'
+          description='Text' />
+      </>: <ArtTextIcon {...properties} /> 
     case 'MdPhotoSizeSelectLarge':
-      return <ArtBagAddIcon {...properties} size={30} />
+      return withText ? <>
+      <ArtBagAddIcon {...properties} size={30} />
+        <FormattedMessage 
+          defaultMessage='Pick Poster Size'
+          description='Add to cart' />
+      </> : <ArtBagAddIcon {...properties} size={30} />
     case 'FaMagic':
       return <ArtMagicIcon {...properties} />
     default:

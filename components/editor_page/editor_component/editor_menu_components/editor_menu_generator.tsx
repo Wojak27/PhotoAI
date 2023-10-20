@@ -5,8 +5,7 @@ import { GridLoader } from 'react-spinners'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import Image from 'next/image'
-import { ArtOutlineCheckIcon } from '../../../artsifai_design/artsifai_icons'
+import { ArtOutlineCheckIcon} from '../../../artsifai_design/artsifai_icons'
 import ForegroundMenu from './foreground_menu'
 import TextMenu from './text_menu'
 import BackgroundMenu from './background_menu'
@@ -19,7 +18,7 @@ import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.
 import { useAppSelector } from '@redux/store'
 import { FormattedMessage } from 'react-intl'
 import React from 'react'
-import { use } from 'chai'
+import { ALLOWED_PUBLIC_EDITOR_PROPERTIES, EDITOR_MODES } from '@constants/projectConstants'
 
 const { Option } = Select
 
@@ -37,10 +36,14 @@ export function EditorMenuGenerator(
 ) {
   let items: any = []
   if (!editorFirebaseState) return
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
     if (!menuItems.includes(key)) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
+      continue
+    } else if(!ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key) && !isAdmin){
       continue
     } else if (key === 'style') {
       obj = {
@@ -369,5 +372,6 @@ function ImageHolderNoMemo({
     </div>
   )
 }
+
 
 export const ImageHolder = React.memo(ImageHolderNoMemo);

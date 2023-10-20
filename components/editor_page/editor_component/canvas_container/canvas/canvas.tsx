@@ -19,7 +19,6 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { toaster } from '../../../../../helper_functions/functions';
-import { debug } from 'console';
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
