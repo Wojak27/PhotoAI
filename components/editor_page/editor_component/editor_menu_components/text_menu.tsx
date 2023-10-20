@@ -14,7 +14,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
 import { MdAlignHorizontalCenter, MdAlignVerticalCenter, MdSubdirectoryArrowRight, MdTableRows, MdViewColumn } from 'react-icons/md'
-import { AVAILABLE_FONTS } from '@constants/projectConstants'
+import { AVAILABLE_FONTS, EDITOR_MODES } from '@constants/projectConstants'
 import { IoCloseOutline } from 'react-icons/io5'
 import { FaMinus } from 'react-icons/fa'
 import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
@@ -59,6 +59,9 @@ const TextMenu: FC<{}> = () => {
   const [justifyPosYSwitchState, setJustifyPosYSwitchState] = useState<"top" | "bottom">(overlayTextDescriptionObject?.positionY || "bottom")
   const [justifyPosXSwitchState, setJustifyPosXSwitchState] = useState<JustifyType>(overlayTextDescriptionObject?.positionX || "center")
   const [hasLineSwitchState, setHasLineSwitchState] = useState<boolean>(typeof (overlayTextDescriptionObject?.hasLines) === "boolean" ? overlayTextDescriptionObject?.hasLines : true)
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+
   useEffect(() => {
     if (!CURRENT_CANVAS_STATE) return
     CURRENT_CANVAS_STATE.texts.options.overlayText = {
@@ -154,7 +157,7 @@ const TextMenu: FC<{}> = () => {
       <>
         <div className={styles.textsContainer}>
 
-          {textsMenuObject && (
+          {textsMenuObject && (isAdmin ? true : textsMenuObject?.options?.title?.required) && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               textsMenuItemKey={'title'}
@@ -229,61 +232,69 @@ const TextMenu: FC<{}> = () => {
               helperButtons={[getJustifyPosYIcon(justifyPosYSwitchState), getJustifyXIcon(justifyPosXSwitchState), getHasLineIcon(hasLineSwitchState)]}
             />
           )}
-          <span>
-            <FormattedMessage
-              defaultMessage={"Font Family"}
-              description={"editor - font family"}
-            />
-          </span>
-          <Select
-            bordered={false}
-            value={
-              AVAILABLE_FONTS[
-              textsMenuObject?.options.fontfamily.selected || "standard"
-              ] && AVAILABLE_FONTS[
-                textsMenuObject?.options.fontfamily.selected || "standard"
-              ]?.text || AVAILABLE_FONTS["standard"]?.text
-            }
-            onChange={(item: any) => {
-              onDropdownSelectionChange(menuID, item)
-            }}
-          >
-            {AVAILABLE_FONTS &&
-              Object.keys(AVAILABLE_FONTS).map(
-                (item: string, indexd: number) => {
-                  const value =
-                    AVAILABLE_FONTS[item]
-                  return (
-                    <Option value={item} key={indexd}>
-                      <span
-                        style={{
-                          fontFamily: value.value,
-                        }}
-                      >
-                        {value.text}
-                      </span>
-                    </Option>
-                  )
-                }
-              )}
-          </Select>
+
+          {
+            isAdmin ?
+              <>
+                <span>
+                  <FormattedMessage
+                    defaultMessage={"Font Family"}
+                    description={"editor - font family"}
+                  />
+                </span>
+                <Select
+                  bordered={false}
+                  value={
+                    AVAILABLE_FONTS[
+                    textsMenuObject?.options.fontfamily.selected || "standard"
+                    ] && AVAILABLE_FONTS[
+                      textsMenuObject?.options.fontfamily.selected || "standard"
+                    ]?.text || AVAILABLE_FONTS["standard"]?.text
+                  }
+                  onChange={(item: any) => {
+                    onDropdownSelectionChange(menuID, item)
+                  }}
+                >
+                  {AVAILABLE_FONTS &&
+                    Object.keys(AVAILABLE_FONTS).map(
+                      (item: string, indexd: number) => {
+                        const value =
+                          AVAILABLE_FONTS[item]
+                        return (
+                          <Option value={item} key={indexd}>
+                            <span
+                              style={{
+                                fontFamily: value.value,
+                              }}
+                            >
+                              {value.text}
+                            </span>
+                          </Option>
+                        )
+                      }
+                    )}
+                </Select>
+              </> : ""}
         </div>
       </>
-
-      <div className='my-2'>
-        <span>
-          <FormattedMessage
-            defaultMessage={"Text Background Color"}
-            description={"editor - text background color"}
-          />
-        </span>
-      </div>
-      <ColorPicker
-        color={currentBackgroundColor}
-        onChange={handlePickTextBackgroundColor}
-        onClose={() => { }}
-        show={true}
-      />
+      {
+        isAdmin ?
+        <>
+        <div className='my-2'>
+          <span>
+            <FormattedMessage
+              defaultMessage={"Text Background Color"}
+              description={"editor - text background color"}
+            />
+          </span>
+        </div>
+        <ColorPicker
+          color={currentBackgroundColor}
+          onChange={handlePickTextBackgroundColor}
+          onClose={() => { }}
+          show={true}
+        />
+      </> : ""}
     </ItemHolderVertical>
   )
 }

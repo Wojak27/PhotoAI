@@ -291,7 +291,7 @@ const AdaptivePropertiesComponent: React.FC<{
               </div>
             ))}
         </div>
-        {items[current]?.order !== 0 && (
+        {/* {items[current]?.order !== 0 && (
           <span
             style={{
               fontWeight: 'bold',
@@ -300,7 +300,7 @@ const AdaptivePropertiesComponent: React.FC<{
           >
             {items.length > 1 && items[current]?.title}
           </span>
-        )}
+        )} */}
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div
             className={`${isDesktop ? styles.listContainer : styles.tabContentItem
