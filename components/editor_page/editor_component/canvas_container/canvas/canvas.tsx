@@ -81,18 +81,24 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
   const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
-  const selectedStyleURL = CURRENT_CANVAS_STATE?.style?.options[
+  const selectedForegroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
     CURRENT_CANVAS_STATE?.style
       ?.selected || 0
   ]?.value
-  const selectedStyle = CURRENT_CANVAS_STATE?.style?.selected
+  const selectedForegroundStyle = CURRENT_CANVAS_STATE?.style?.selected
+
+  const selectedBackgroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
+    CURRENT_CANVAS_STATE?.background?.options?.background2?.value || 0
+  ]?.value
+  const selectedBackgroundStyle = CURRENT_CANVAS_STATE?.style?.selected
 
   const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
   const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
   const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
   const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active || CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
-  const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
+  const originalColorsForeground = CURRENT_CANVAS_STATE?.style?.checkbox?.value
+  const originalColorsBackground = CURRENT_CANVAS_STATE?.background?.checkbox?.value
   const fontFamily = AVAILABLE_FONTS[
     CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ] && AVAILABLE_FONTS[
@@ -102,13 +108,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
 
-  const getImageforID = (): string => {
+  const getImageforID = (selectedStyle:string, selectedStyleURL:string, originalColors:boolean): string => {
     if (selectedStyle === "color") {
       return backgroundSVG!
     }
     if (selectedStyle === 'none') return selectedStyleURL!
     if (selectedStyleURL && !originalColors) return selectedStyleURL
-    if (selectedStyleURL && originalColors && !router.query?.pdfStyle) {
+    if (selectedStyleURL && !!originalColors && !router.query?.pdfStyle) {
       return (
         selectedStyleURL.split('.')[0] +
         '_orig.' +
@@ -181,7 +187,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   fontSize: `${Math.round(fontSize * canvasUnit)}px`,
                   backgroundColor: "transparent",
                   // backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
-                  backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
+                  backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)})` : "none",
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
@@ -211,13 +217,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               }}>
 
                 <img
-                  src={getImageforID()}
+                  src={getImageforID(selectedForegroundStyle!, selectedForegroundStyleURL!, originalColorsForeground!)}
                   alt="image canvas"
                   className={cssText.img}
                   // onLoadedData={() => onImgLoad(true)}
                   ref={imageRef}
                   style={{
-                    display: selectedStyle === "color" ? "none" : "block",
+                    display: selectedForegroundStyle === "color" ? "none" : "block",
                     cursor: editorState.canvasState.isMoving
                       ? 'grabbing'
                       : 'grab',
@@ -233,7 +239,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     color: sentenceTextColor,
                     fontFamily: fontFamily,
                     zIndex: 11,
-                    display: selectedStyle === "color" ? "block" : "none",
+                    display: selectedForegroundStyle === "color" ? "block" : "none",
                     position: "absolute",
                     top: 0,
                     left: 0,

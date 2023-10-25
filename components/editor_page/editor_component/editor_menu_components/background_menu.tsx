@@ -9,18 +9,21 @@ import { useAppDispatch, useAppSelector } from '@redux/store';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { FormattedMessage } from 'react-intl';
 import { toaster } from '@functions/functions';
+import { DB_FOREGROUND_TYPE, DB_StyleObjectType } from '@db_types';
 
 const BackgroundMenu: FC<{}> = () => {
   const key = 'background'
-  const activeEditorState = useAppSelector(
+  const ACTIVE_CANVAS_STATE = useAppSelector(
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  const value = activeEditorState?.background
+  const value = ACTIVE_CANVAS_STATE?.background
   if (!value) return null
 
-  if (!(activeEditorState?.background && activeEditorState?.style)) return <></>
-  const backgroundItems = activeEditorState.background.options
+  if (!(ACTIVE_CANVAS_STATE?.background && ACTIVE_CANVAS_STATE?.style)) return <></>
+  const backgroundItems = ACTIVE_CANVAS_STATE.background.options
   const dispatch = useAppDispatch()
+
+  const styles_list: DB_FOREGROUND_TYPE | undefined = ACTIVE_CANVAS_STATE?.style
 
   return (
     <div style={{ overflow: "hidden", width: "100%" }}>
@@ -214,7 +217,7 @@ const BackgroundMenu: FC<{}> = () => {
               imageSize={150}
               imageUrl={backgroundItems.background1.value}
               onClick={() => { }}
-              selected={activeEditorState[key]?.selected === "background1"}
+              selected={ACTIVE_CANVAS_STATE[key]?.selected === "background1"}
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
@@ -244,9 +247,9 @@ const BackgroundMenu: FC<{}> = () => {
           }}>
             <ImageHolder
               imageSize={150}
-              imageUrl={backgroundItems.background2?.value}
+              imageUrl={backgroundItems.background2 ? (styles_list.options[backgroundItems.background2.value as string] as DB_StyleObjectType)?.value : undefined}
               onClick={() => { }}
-              selected={activeEditorState[key]?.selected === "background2"}
+              selected={ACTIVE_CANVAS_STATE[key]?.selected === "background2"}
               title={""}
             />
             <div className='flex flex-column items-end justify-start w-full h-full p-3' style={{ alignItems: "flex-start", height: "100%", justifyContent: "flex-start" }}>
@@ -275,7 +278,7 @@ const BackgroundMenu: FC<{}> = () => {
                   value: true,
                 })
               }}
-              selected={activeEditorState[key].selected === "color"}
+              selected={ACTIVE_CANVAS_STATE[key].selected === "color"}
               onClick={() => {
                 event("style_clicked", {
                   category: "Editor engagement",
@@ -301,8 +304,8 @@ const BackgroundMenu: FC<{}> = () => {
             </div>
           </div>
           <ColorPicker
-            show={activeEditorState[key]?.selected === 'color'}
-            color={activeEditorState.background?.options.color.value}
+            show={ACTIVE_CANVAS_STATE[key]?.selected === 'color'}
+            color={ACTIVE_CANVAS_STATE.background?.options.color.value}
             onChange={(color: any) => {
               onSet_Current_Local_EditorState('background', {
                 option1: 'color',

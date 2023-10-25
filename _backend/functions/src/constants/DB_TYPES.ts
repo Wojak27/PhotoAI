@@ -125,6 +125,9 @@ export type DB_BACKGROUND_TYPE = {
   order: 3
   selected: string
   type: 'drop'
+  checkbox?: {
+    value: boolean
+  }
   options: {
     color: {
       value: string

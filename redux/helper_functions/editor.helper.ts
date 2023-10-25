@@ -250,7 +250,11 @@ export const onSet_Current_Local_EditorState = (
     } else if (props.selected) {
         temp[key1].selected = props.data
     } else if (props.checkbox) {
-        temp[key1].checkbox.value = props.data
+        try{
+            temp[key1].checkbox.value = props.data
+        }catch(e){
+            temp[key1].checkbox = { value: props.data }
+        }
     } else {
         temp[key1] = props.data
     }

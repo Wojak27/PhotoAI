@@ -43,6 +43,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   )
 
   const ACTIVE_CANVAS_STATE: DB_ProjectStateType = editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
+  const TEMPLATE_CANVAS_STATE: DB_ProjectStateType = editorPrintSettings || editorState.EDITOR_TEMPLATE
 
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
 
@@ -77,10 +78,17 @@ const EditorComponent: React.FC<EditorProps> = ({
   useOutsideAlerter(canvasButtonsRef, () => {
     dispatch({ type: ACTIONS_EDITOR.INACTIVATE_CANVAS_BUTTONS })
   })
+
+  const value: DB_FOREGROUND_TYPE | undefined = ACTIVE_CANVAS_STATE?.style
+  const backgroundCheckbox: boolean | undefined = ACTIVE_CANVAS_STATE?.background?.checkbox?.value
+
   const [searchImages, setSeachImages] = useState<{ bgUrl: string }[]>([])
   const [svgBackgrounds, setSVGBackgrounds] = useState<{ bgUrl: string }[]>([])
 
+
+
   const fetchBackgrounds = async () => {
+    setShowStyles(false)
     if (svgBackgrounds.length !== 0) {
       setSeachImages(svgBackgrounds)
       return
@@ -92,22 +100,10 @@ const EditorComponent: React.FC<EditorProps> = ({
     }
   }
 
+  const [showStyles, setShowStyles] = useState<boolean>(false)
   const fetchStyles = async () => {
-    const bg: { bgUrl: string }[] = []
-
-    const styles = editorState.ACTIVE_EDITOR_STATE?.style?.options
-
-    for (const style_id in styles) {
-      if (style_id === 'none' || style_id === 'color' || style_id === 'midas_small') continue
-      if (styles[style_id].value !== undefined) {
-        console.log('styles[style_id].value!', styles[style_id].value!)
-        bg.push({ bgUrl: styles[style_id].value! })
-      }
-    }
-
-    if (bg.length !== 0) {
-      setSeachImages(bg)
-    }
+    setSeachImages([])
+    setShowStyles(true)
   }
 
   useEffect(() => {
@@ -123,6 +119,31 @@ const EditorComponent: React.FC<EditorProps> = ({
       onHideDrawer()
     }
   }, [isDrawerOpen])
+
+  const onSelectionBoxClicked = async (key: any, indexc: any) => {
+    if (indexc === 'color') {
+      onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
+      return
+    }
+    // make a request to the backend to get the model inference
+    const editorState = ACTIVE_CANVAS_STATE
+    // setIsCanvasLoading(true)
+    onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
+  }
+
+  const originalColors = ACTIVE_CANVAS_STATE?.background?.checkbox?.value
+  const getImageforID = (styleURL: string): string => {
+
+    if (!originalColors) return styleURL
+    if (originalColors) {
+      return (
+        styleURL.split('.')[0] +
+        '_orig.' +
+        styleURL.split('.')[1]
+      )
+    }
+    return styleURL
+  }
 
 
   const backgroundSelectDrawer = async () => {
@@ -185,6 +206,73 @@ const EditorComponent: React.FC<EditorProps> = ({
               </div>
             )
           })}
+          {
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <>
+                <CheckboxHorizontal
+                  defaultValue={!!backgroundCheckbox}
+                  text={<FormattedMessage defaultMessage="Use Original Colors" description="Style menu checkbox text for using the original Colors" />}
+                  id={"use-original-colors"}
+                  onChange={(e: any) => {
+                    onSet_Current_Local_EditorState("background", {
+                      data: !backgroundCheckbox,
+                      checkbox: true,
+                    })
+                  }}
+                />
+                <div style={{ fontSize: "16px" }}>
+                  <FormattedMessage defaultMessage="Use images original color with the style" description="Style menu checkbox text for using the original Colors" />
+                </div>
+                &nbsp;
+              </>
+              <FlexRow>
+                {Object.entries(value.options).map((child: any, indexc: any) => {
+                  if (!child[1]) return
+                  if (child[0] === 'color') {
+                    return
+                  }
+                  const ACTIVE_CANVAS_STATE = editorState.ACTIVE_EDITOR_STATE
+                  // if(TEMPLATE_CANVAS_STATE?.inspirationID && CURRENT_CANVAS_STATE?.inspirationID && 
+                  //   TEMPLATE_CANVAS_STATE.inspirationID === CURRENT_CANVAS_STATE.inspirationID &&
+                  //   (child[0] === 'none' && TEMPLATE_CANVAS_STATE.style.selected !== "none"  || child[0] !== 'none' && !child[1].value)
+                  //   ){
+                  //     // Do not display styles that are not available in the template (not computed most likely)
+                  //     // Do not display 'none' style (original image) if it is not available in the template
+                  //     return
+                  //   }
+                  if (TEMPLATE_CANVAS_STATE?.inspirationID === ACTIVE_CANVAS_STATE?.inspirationID && !ACTIVE_CANVAS_STATE?.projectID && child[0] === 'none') {
+                    return
+                  }
+                  return (
+                    <ImageHolder
+                      imageUrl={child[1] ? child[1]?.thumb ? getImageforID(child[1]?.value).replace("thumb", "mini_thumb") : child[1]?.value ? (!!child[1].styleID ? getImageforID(child[1].value) : child[1]?.value) : child[1]?.image : ""}
+                      currencies={child[1]?.currencies}
+                      onClick={() => {
+                        // onSelectionBoxClicked(key, child[0])
+                        onSet_Current_Local_EditorState('background', {
+                          option1: isDrawerOpen,
+                          data: child[0],
+                          value: true,
+                        })
+                        onSelectionBoxClicked('background', isDrawerOpen)
+                        onHideDrawer()
+                      }}
+                      key={`${indexc}`}
+                      selected={ACTIVE_CANVAS_STATE?.background.options.background2?.value === child[0]}
+                      computed={true}
+                      title={child[1].styleName ? child[1].styleName : child[0]}
+                      isLoading={child[0] !== 'none' && !child[1].value}
+                    ></ImageHolder>
+                  )
+                })}
+              </FlexRow>
+            </div>
+          }
         </div>
       </div>
     )
@@ -253,8 +341,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     return
   }, [])
 
-  if(canvasHeight === undefined || canvasWidth === undefined) {
-    return <Skeleton width={250} height={300}/>
+  if (canvasHeight === undefined || canvasWidth === undefined) {
+    return <Skeleton width={250} height={300} />
   }
   return (
     <div
@@ -289,9 +377,9 @@ const EditorComponent: React.FC<EditorProps> = ({
         >
           {
             canvasHeight ?
-            <CanvasContainer editorPrintSettings={editorPrintSettings} />
-            :
-            <Skeleton width={"100%"} height={"100%"}/>
+              <CanvasContainer editorPrintSettings={editorPrintSettings} />
+              :
+              <Skeleton width={"100%"} height={"100%"} />
           }
         </div>
         {
@@ -442,11 +530,12 @@ const CanvasButton: React.FC<{
 }
 
 import React from 'react'
-import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType } from '_backend/functions/src/constants/DB_TYPES'
 import { AiOutlineCompress } from 'react-icons/ai'
 import { FormattedMessage } from 'react-intl'
 import { set } from 'react-hook-form'
 import Skeleton from 'react-loading-skeleton'
+import { CheckboxHorizontal, FlexRow, ImageHolder } from './editor_menu_components/editor_menu_generator'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 
