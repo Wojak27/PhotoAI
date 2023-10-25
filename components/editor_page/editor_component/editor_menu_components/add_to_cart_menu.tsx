@@ -1,6 +1,9 @@
-import { FC, useCallback, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { event } from "nextjs-google-analytics";
 import { Modal, Select, Spin } from 'antd'
+
+import Cropper, { ReactCropperElement } from "react-cropper";
+import "cropperjs/dist/cropper.css";
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -50,8 +53,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+  const cropperRef = useRef<ReactCropperElement>(null);
 
   const onDroppedImageConfirm = async () => {
+
+    // const cropper = cropperRef.current?.cropper;
+    // console.log(cropper.getCroppedCanvas().toDataURL());
 
     if (!uploadModal.image) {
       setUploadModal({ show: false, image: null })
@@ -83,22 +90,22 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         payload: true
       })
       console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
-      try{
+      try {
         const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
         const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
         const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
         const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
-        if(!imageDropped){
+        if (!imageDropped) {
           toaster.error(<FormattedMessage
-                        defaultMessage="Problem occured while dropping image, try again"
-                      />)
+            defaultMessage="Problem occured while dropping image, try again"
+          />)
         }
 
-      }catch(err){
+      } catch (err) {
         console.log("error", err)
         toaster.error(<FormattedMessage
-                      defaultMessage="Problem occured while uploading image, try again"
-                      />)
+          defaultMessage="Problem occured while uploading image, try again"
+        />)
       }
       dispatch({
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
@@ -284,11 +291,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               </div>
             </button>
             <div className='w-full'>
-                    <b>
-                      <FormattedMessage
-                        defaultMessage="Your Images"
-                        />
-                    </b>
+              <b>
+                <FormattedMessage
+                  defaultMessage="Your Images"
+                />
+              </b>
             </div>
             <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
               style={{
@@ -371,7 +378,26 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             {
               uploadModal.image ?
                 <div className='absolute top-0 left-0'>
-                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' />
+                  {/* <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' /> */}
+                  <Cropper
+                    src={URL.createObjectURL(uploadModal.image)}
+                    style={{ height: 400, width: "100%", backgroundColor: "black" }}
+                    // Cropper.js options
+                    aspectRatio={3/4}
+                    background={false}
+                    zoomable={true}
+                    center={true}
+                    guides={true}
+                    viewMode={1}
+                    highlight={true}
+                    dragMode='move'
+                    movable={true}
+                    // scalable={false}
+                    cropBoxResizable={false}
+                    cropBoxMovable={false}
+                    zoomTo={-1}
+                    ref={cropperRef}
+                  />
                 </div>
                 :
                 <Skeleton width={"300px"} height={"300px"} className="absolute top-0 left-0" />

@@ -520,6 +520,9 @@ export const onHandleInspirationChange =
         }
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
         newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
+        newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small.active || false
+        newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
+        newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
         newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
