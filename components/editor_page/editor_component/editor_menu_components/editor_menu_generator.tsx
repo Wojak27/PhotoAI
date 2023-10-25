@@ -1,11 +1,11 @@
-import { CSSProperties, FC, ReactNode, useEffect } from 'react'
+import { CSSProperties, FC, ReactNode, useEffect, useState } from 'react'
 import { Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 import { GridLoader } from 'react-spinners'
 
 // Styles
 import styles from '@styles/Editor.module.scss'
-import { ArtOutlineCheckIcon} from '../../../artsifai_design/artsifai_icons'
+import { ArtOutlineCheckIcon } from '../../../artsifai_design/artsifai_icons'
 import ForegroundMenu from './foreground_menu'
 import TextMenu from './text_menu'
 import BackgroundMenu from './background_menu'
@@ -19,6 +19,7 @@ import { useAppSelector } from '@redux/store'
 import { FormattedMessage } from 'react-intl'
 import React from 'react'
 import { ALLOWED_PUBLIC_EDITOR_PROPERTIES, EDITOR_MODES } from '@constants/projectConstants'
+import { debug } from 'console'
 
 const { Option } = Select
 
@@ -35,15 +36,21 @@ export function EditorMenuGenerator(
   editorFirebaseState: any
 ) {
   let items: any = []
-  if (!editorFirebaseState) return
   const mode = useAppSelector((state) => state.editor.pageState.mode)
-  const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+  // debugger
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+  
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
+  if (!editorFirebaseState) return
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
     if (!menuItems.includes(key)) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
-    } else if(!ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key) && !isAdmin){
+    } else if (!ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key) && !isAdmin) {
       continue
     } else if (key === 'style') {
       obj = {

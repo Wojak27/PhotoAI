@@ -22,7 +22,7 @@ import {
   ArtPlusIcon,
 } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { getEditorBackgrounds, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
+import { getEditorBackgrounds, isCanvasLoading, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface EditorProps {
@@ -253,7 +253,9 @@ const EditorComponent: React.FC<EditorProps> = ({
     return
   }, [])
 
-
+  if(canvasHeight === undefined || canvasWidth === undefined) {
+    return <Skeleton width={250} height={300}/>
+  }
   return (
     <div
       className={`${styles.editorContainer} ${(print || !!editorPrintSettings) && styles.print}`}
@@ -268,6 +270,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             ? canvasWidth * (1 / 0.75)
             : canvasWidth
           : '100%',
+        // minHeight: "300px",
         backgroundColor: 'transparent',
       }}
     >
@@ -276,13 +279,20 @@ const EditorComponent: React.FC<EditorProps> = ({
           className={`${styles.canvas} ${print ? styles.print : ""} ${(print) ? styles.active : ""
             }`}
           style={{
-            height: canvasHeight,
-            width: canvasWidth,
+            height: canvasHeight || "300px",
+            width: canvasWidth || "250px",
+            opacity: !canvasHeight ? 0 : 1,
+            transition: "opacity 5s ease-in-out",
             backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
           }}
 
         >
-          <CanvasContainer editorPrintSettings={editorPrintSettings} />
+          {
+            canvasHeight ?
+            <CanvasContainer editorPrintSettings={editorPrintSettings} />
+            :
+            <Skeleton width={"100%"} height={"100%"}/>
+          }
         </div>
         {
           // Only in editor mode
@@ -436,6 +446,7 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { AiOutlineCompress } from 'react-icons/ai'
 import { FormattedMessage } from 'react-intl'
 import { set } from 'react-hook-form'
+import Skeleton from 'react-loading-skeleton'
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 

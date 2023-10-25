@@ -60,7 +60,12 @@ const TextMenu: FC<{}> = () => {
   const [justifyPosXSwitchState, setJustifyPosXSwitchState] = useState<JustifyType>(overlayTextDescriptionObject?.positionX || "center")
   const [hasLineSwitchState, setHasLineSwitchState] = useState<boolean>(typeof (overlayTextDescriptionObject?.hasLines) === "boolean" ? overlayTextDescriptionObject?.hasLines : true)
   const mode = useAppSelector((state) => state.editor.pageState.mode)
-  const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
 
   useEffect(() => {
     if (!CURRENT_CANVAS_STATE) return

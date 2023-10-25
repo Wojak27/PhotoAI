@@ -117,7 +117,7 @@ styleList = [
 
 onnx_styleList = [
 ]
-MAX_IMAGE_SIZE = 756 #px
+MAX_IMAGE_SIZE = 1024 #px
 
 @app.route('/', methods=['GET'])
 def hello():

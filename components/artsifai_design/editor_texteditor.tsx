@@ -4,7 +4,7 @@ import Div from "components/layout"
 import { onChangeTextActive, onRequiredChanged, onSet_Current_Local_EditorState } from "@redux/helper_functions/editor.helper"
 import { useAppDispatch, useAppSelector } from "@redux/store"
 import { Input, Select } from "antd"
-import { FC, ReactNode, useState } from "react"
+import { FC, ReactNode, useEffect, useState } from "react"
 import { MdSubdirectoryArrowRight } from "react-icons/md"
 import { AVAILABLE_FONTS, EDITOR_MODES } from "@constants/projectConstants"
 import { DB_TEXT_TYPE } from "_backend/functions/src/constants/DB_TYPES"
@@ -44,7 +44,12 @@ export const EditorTextInput: FC<{
         (state) => state.editor.editorState.displayColorPickerPopup
     )
     const mode = useAppSelector((state) => state.editor.pageState.mode)
-    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+    useEffect(() => {
+        const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+        setIsAdmin(isAdmin)
+    }, [mode])
 
     const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
 
@@ -73,62 +78,64 @@ export const EditorTextInput: FC<{
                     gap: '1px',
                 }}
             >
-                {isAdmin ?
-                    <Div style={popover} show={showColorPicker}>
-                        {/* @ts-ignore */}
-                        <div style={cover} onClick={() => setShowColorPicker(false)} />
-                        <ColorPicker
-                            color={textsMenuItem.color}
-                            onChange={(e: any) => {
-                                onSet_Current_Local_EditorState(menuID, {
-                                    option1: textsMenuItemKey,
-                                    data: e.hex,
-                                    value: 'color',
-                                })
-                                setShowColorPicker(false)
-                            }}
-                            onClose={allDisabled ? () => { } : () => setShowColorPicker(false)}
-                            show={true}
-                        />
-                    </Div> : ""}
+                <Div style={popover} show={showColorPicker}>
+                    {/* @ts-ignore */}
+                    <div style={cover} onClick={() => setShowColorPicker(false)} />
+                    <ColorPicker
+                        color={textsMenuItem.color}
+                        onChange={(e: any) => {
+                            onSet_Current_Local_EditorState(menuID, {
+                                option1: textsMenuItemKey,
+                                data: e.hex,
+                                value: 'color',
+                            })
+                            setShowColorPicker(false)
+                        }}
+                        onClose={allDisabled ? () => { } : () => setShowColorPicker(false)}
+                        show={true}
+                    />
+                </Div>
                 {
                     <span style={{ display: "flex", width: "100%" }}>
                         {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
                         <Input
                             defaultValue="Type here"
                             addonBefore={
-                                isAdmin ?
-                                    <div style={{ display: "flex" }}>
+                                <div style={{ display: "flex" }}>
 
-                                        <div
-                                            style={{
-                                                width: '40px',
-                                                height: '40px',
-                                                display: "block",
-                                                padding: 0,
-                                                borderRadius: "7px",
-                                                border: '1px solid transparent',
-                                                background: `${textsMenuItem.color || 'black'}`,
-                                                color: `${textsMenuItem.color || 'black'}`,
-                                                cursor: 'pointer',
-                                            }}
-                                            onClick={() => {
-                                                setShowColorPicker(true)
-                                            }}
-                                        >
-                                        </div>
-                                        {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || defaultFontSize}
+                                    <div
+                                        style={{
+                                            width: '40px',
+                                            height: '40px',
+                                            display: "block",
+                                            padding: 0,
+                                            borderRadius: "7px",
+                                            border: '1px solid transparent',
+                                            background: `${textsMenuItem.color || 'black'}`,
+                                            color: `${textsMenuItem.color || 'black'}`,
+                                            cursor: 'pointer',
+                                        }}
+                                        onClick={() => {
+                                            setShowColorPicker(true)
+                                        }}
+                                    >
+                                    </div>
+                                    {
+                                        !isAdmin ? "" :
+                                            <SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || defaultFontSize}
 
-                                            onSelect={(e: any) => {
-                                                onSet_Current_Local_EditorState(menuID, {
-                                                    option1: textsMenuItemKey,
-                                                    data: e,
-                                                    value: 'fontSize',
-                                                })
-                                            }}
-                                            allDisabled={allDisabled || false}
-                                        />}
-                                    </div> : ""
+                                                onSelect={(e: any) => {
+                                                    onSet_Current_Local_EditorState(menuID, {
+                                                        option1: textsMenuItemKey,
+                                                        data: e,
+                                                        value: 'fontSize',
+                                                    })
+                                                }}
+                                                allDisabled={allDisabled || false}
+                                            />
+
+                                    }
+                                </div>
                             }
                             addonAfter={
 

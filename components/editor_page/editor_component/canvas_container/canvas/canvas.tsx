@@ -37,7 +37,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
   const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
-  
+
   const isDrawerOpen = useAppSelector(
     state => state.editor.pageState.isDrawerOpen
   )
@@ -58,14 +58,25 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
   const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
   const selectedBackground = CURRENT_CANVAS_STATE?.background?.selected
+  const [backgroundSVG, setBackgroundSVG] = useState<string | undefined>(undefined)
   const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
 
   useEffect(() => {
-      console.log("selectedBackground", selectedBackground)
-      if(selectedBackground === "background1" || selectedBackground === "background2") {
-        const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
-        setBackgroundImage(bg)
-      }
+    console.log("selectedBackground", selectedBackground)
+    if (selectedBackground === "background1") {
+      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      setBackgroundSVG(bg)
+      setBackgroundImage(undefined)
+    }
+    if (selectedBackground === "background2") {
+      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      setBackgroundSVG(undefined)
+      setBackgroundImage(bg)
+    }
+    if (selectedBackground === "color") {
+      setBackgroundSVG(undefined)
+      setBackgroundImage(undefined)
+    }
   }, [selectedBackground, isDrawerOpen])
 
   const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
@@ -93,7 +104,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const getImageforID = (): string => {
     if (selectedStyle === "color") {
-      return backgroundImage!
+      return backgroundSVG!
     }
     if (selectedStyle === 'none') return selectedStyleURL!
     if (selectedStyleURL && !originalColors) return selectedStyleURL
@@ -149,7 +160,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
-              backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: selectedBackgroundRemoval && backgroundSVG ? `url(${backgroundSVG})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
@@ -169,7 +180,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${Math.round(fontSize * canvasUnit)}px`,
                   backgroundColor: "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
+                  // backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
+                  backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${backgroundImage})` : "none",
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
@@ -441,11 +453,11 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             'url(' + segmenationMask + ')'
             }`
             : (depthMask && depthActive)
-            ? ` 
+              ? ` 
               ${depthMask &&
-            depthMask !== 'none' &&
-            'url(' + depthMask + ')'
-            }` : 'none',
+              depthMask !== 'none' &&
+              'url(' + depthMask + ')'
+              }` : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
@@ -456,22 +468,22 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             'url(' + segmenationMask + ')'
             }`
             : (depthMask && depthActive)
-            ? ` 
+              ? ` 
               ${depthMask &&
-            depthMask !== 'none' &&
-            'url(' + depthMask + ')'
-            }`
-            :'none',
+              depthMask !== 'none' &&
+              'url(' + depthMask + ')'
+              }`
+              : 'none',
         maskSize:
           (segmenationMask || depthMask)
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-           (segmenationMask || depthMask) ? 'contain' : 'none',
+          (segmenationMask || depthMask) ? 'contain' : 'none',
         maskClip:
-           (segmenationMask || depthMask) ? 'margin-box' : 'none',
+          (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskClip:
-           (segmenationMask || depthMask) ? 'margin-box' : 'none',
+          (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',
