@@ -231,7 +231,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                 &nbsp;
               </>
               <FlexRow>
-                {Object.entries(value.options).map((child: any, indexc: any) => {
+                {value && Object.entries(value.options).map((child: any, indexc: any) => {
                   if (!child[1]) return
                   if (child[0] === 'color') {
                     return

@@ -22,7 +22,7 @@ import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
-import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType } from '../constants/DB_TYPES';
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType, DB_BACKGROUND_TYPE } from '../constants/DB_TYPES';
 import sharp from 'sharp'
 
 process.setMaxListeners(Infinity); // <== Important line
@@ -869,11 +869,18 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: DB_FOREGROUND_TYPE = editorState.style
+  const background: DB_BACKGROUND_TYPE = editorState.background
   if (!availStyles) return
   console.log('Run style')
   if (availStyles.selected !== "color" && availStyles.selected !== "none") {
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
       editorState, availStyles.selected, "style"
+    ))
+  }
+
+  if (background.options.midas_small.active && typeof background.options.background2?.value === "string") {
+    promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
+      editorState, background.options.background2.value, "style"
     ))
   }
   // promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
@@ -895,7 +902,8 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== availStyles.selected &&
       key !== 'bg' && 
       key !== 'deeplab' &&
-      key !== 'midas_small'
+      key !== 'midas_small' &&
+      (background.options.midas_small.active !== true || typeof background.options.background2?.value !== key)
     ) {
       console.log("Pushing: ", key)
       const s = fs.createReadStream(resizedPath)

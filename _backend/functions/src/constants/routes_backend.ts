@@ -71,7 +71,8 @@ export const BACKEND_PATH = {
   SEND_SUPPORT_EMAIL: '/send_support_email',
 }
 
-const DEBUG_PREFIX = "/debug"
+// const DEBUG_PREFIX = "/debug"
+const DEBUG_PREFIX = ""
 
 export const DEBUG_PATHS = {
   START_ORDER_FULLFILLMENT_PROCEDURE: DEBUG_PREFIX + "/fullfill_order",

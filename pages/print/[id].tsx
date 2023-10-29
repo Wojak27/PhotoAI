@@ -83,6 +83,14 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
 
+  // Will only be the case if the depth is applied
+  if(params?.pdfBackgroundStyle && projectSettings.background.options.background2?.value){
+    projectSettings.style.options[projectSettings.background.options.background2.value] = {
+      ...projectSettings.style.options[projectSettings.background.options.background2.value],
+      value: params.pdfBackgroundStyle as string
+    }
+  }
+
   return {
     props: {
       editorSettings: projectSettings,

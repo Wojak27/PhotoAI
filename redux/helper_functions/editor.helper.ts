@@ -527,6 +527,8 @@ export const onHandleInspirationChange =
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
         newActiveEditorState.background.selected = settingsToApply.background.selected
+        newActiveEditorState.texts.options = settingsToApply.texts.options
+        newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
         newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
             ...settingsToApply.texts,

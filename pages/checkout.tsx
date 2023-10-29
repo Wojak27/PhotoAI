@@ -246,7 +246,7 @@ const Cart: NextPage = () => {
                 <span>
                   {
                     cartTotPrice &&
-                    cartTotPrice[localizationRedux.currency] * 0.2
+                    Math.round(cartTotPrice[localizationRedux.currency] * 0.2*100)/100
                   } {currency}
                 </span>
               </span>

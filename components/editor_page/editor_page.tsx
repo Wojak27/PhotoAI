@@ -206,10 +206,14 @@ export default function EditorPage({
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
           (firebaseForeground.options[firebaseForeground.selected].value
             ?.length || 0) > 0)) &&
-      (firebaseBackground?.options.deeplab.active !== false ||
-        firebaseBackground.options.deeplab.value ||
-        firebaseBackground.options.midas_small.value ||
-        firebaseBackground?.options.midas_small.active !== false)
+      (
+        firebaseForeground && firebaseBackground && 
+        // firebaseBackground?.options.deeplab.active !== false ||
+        // firebaseBackground.options.deeplab.value ||
+        ((firebaseBackground.options.midas_small.active !== true) ||
+        (firebaseBackground.options.midas_small.value && 
+          (firebaseBackground.options.background2?.value && 
+            firebaseForeground.options[firebaseBackground.options.background2.value]?.value))))
     ) {
       if (isLoading) {
         setIsCanvasLoading(false)

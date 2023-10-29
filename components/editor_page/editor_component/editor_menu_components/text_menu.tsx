@@ -177,7 +177,7 @@ const TextMenu: FC<{}> = () => {
               menuID={menuID}
             />
           )}
-          {textsMenuObject && textsMenuObject?.options?.title?.required && (
+          {textsMenuObject && (isAdmin ? true : textsMenuObject?.options?.description?.required) && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               isSubcomponent={true}
@@ -213,7 +213,7 @@ const TextMenu: FC<{}> = () => {
               helperButtons={[getJustifyContentTextIcon(justifyContentSwitchState), getAlignItemsTextIcon(alignItemsSwitchState), getBreakLineTextIcon(breakLineSwitchState)]}
             />
           )}
-          {textsMenuObject && textsMenuObject.options?.overlayText?.required && (
+          {textsMenuObject && (isAdmin ? true : textsMenuObject.options?.overlayTextDescription?.required) && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               defaultFontSize={3}

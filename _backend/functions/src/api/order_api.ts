@@ -353,7 +353,8 @@ export const API_TEST_Order_Start = async (req: Request, res: Response): Promise
 }
 
 
-
+// Not used
+// @deprecated
 export const API_TestPDF_Creation = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     if (process.env.MODE !== "DEV") {
         return res.status(403).send({ message: "Not available" })
