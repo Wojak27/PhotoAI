@@ -28,6 +28,7 @@ import { Button } from '@components/artsifai_design/buttons';
 import { toaster } from '@functions/functions';
 import Skeleton from 'react-loading-skeleton';
 import { BsFillCloudUploadFill } from 'react-icons/bs';
+import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
 
 const { Option } = Select
 
@@ -50,17 +51,25 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
+  const [image, setImage] = useState("")
+
+  useEffect(() => {
+        if(!uploadModal.show) return
+        if(!uploadModal.image) return
+        setImage(URL.createObjectURL(uploadModal.image))
+  }, [uploadModal])
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
   const cropperRef = useRef<ReactCropperElement>(null);
+  const [cropper, setCropper] = useState<any>()
 
-  const onDroppedImageConfirm = async () => {
+  const onCroppedImageConfirm = async () => {
 
     // const cropper = cropperRef.current?.cropper;
     // console.log(cropper.getCroppedCanvas().toDataURL());
 
-    if (!uploadModal.image) {
+    if (typeof cropper === 'undefined') {
       setUploadModal({ show: false, image: null })
       toaster.error("No image selected")
       dispatch({
@@ -71,7 +80,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
     // Do something with the files
 
-    const file = uploadModal.image
+    const file = await onGetOriginalImageFromURL(cropper.getCroppedCanvas().toDataURL())
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
@@ -350,16 +359,16 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         closable={false}
         maskClosable={false}
         open={uploadModal.show}
-        onOk={onDroppedImageConfirm}
+        onOk={onCroppedImageConfirm}
         footer={
-          <div className='flex flex-row w-full justify-center'>
+          <div className='flex flex-row w-full justify-end'>
             <Button key="back" type='link' onClick={() => setUploadModal({ show: false, image: null })}>
               <FormattedMessage
                 defaultMessage="Cancel"
                 description="Editor add to cart menu cancel button"
               />
             </Button>
-            <Button key="submit" type="primary" onClick={onDroppedImageConfirm}>
+            <Button key="submit" type="primary" onClick={onCroppedImageConfirm}>
               {
                 isImageDropLoading ?
                   <Spinner animation={'border'} /> : <BsFillCloudUploadFill size={20} />
@@ -377,25 +386,29 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           <div className='relative w-[300px] md:w-[500px] h-[300px] md:h-[500px]'>
             {
               uploadModal.image ?
-                <div className='absolute top-0 left-0'>
+                <div className='absolute top-0 left-0 h-full'>
                   {/* <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' /> */}
                   <Cropper
-                    src={URL.createObjectURL(uploadModal.image)}
-                    style={{ height: 400, width: "100%", backgroundColor: "black" }}
+                    src={image}
+                    style={{ height: "100%", width: "100%", backgroundColor: "black" }}
                     // Cropper.js options
                     aspectRatio={3/4}
+                    autoCropArea={1}
                     background={false}
                     zoomable={true}
-                    center={true}
                     guides={true}
                     viewMode={1}
                     highlight={true}
+                    responsive={true}
                     dragMode='move'
                     movable={true}
                     // scalable={false}
                     cropBoxResizable={false}
+                    checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
+                    onInitialized={(instance) => {
+                      setCropper(instance)
+                    }}
                     cropBoxMovable={false}
-                    zoomTo={-1}
                     ref={cropperRef}
                   />
                 </div>
