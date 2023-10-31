@@ -150,7 +150,6 @@ export default function Navbar() {
 
 const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
 useEffect(() => {
-  console.log("Fetching currencies")
   fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
   fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
   }, [])

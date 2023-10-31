@@ -62,7 +62,6 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
 
   useEffect(() => {
-    console.log("selectedBackground", selectedBackground)
     if (selectedBackground === "background1") {
       const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
       setBackgroundSVG(bg)
@@ -173,7 +172,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
               maskRepeat: "no-repeat",
               WebkitMaskRepeat: "no-repeat",
-              WebkitMaskSize: "100%",
+              WebkitMaskSize: "cover",
+              maskSize: "cover",
               WebkitMaskPosition: "center center",
               maskPosition: "center center",
 
@@ -192,7 +192,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
                   color: textColor,
-
+                  transition: "all 0.2s ease-in-out",
                   touchAction: 'none',
                   left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
                   top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
@@ -439,6 +439,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         touchAction: 'none',
         left: imagePosition.left,
         top: imagePosition.top,
+        transition: 'all 0.2s ease-in-out',
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
         filter: `

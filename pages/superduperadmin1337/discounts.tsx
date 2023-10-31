@@ -17,7 +17,6 @@ const db = getDB();
 async function addDiscount(discount: DB_Discount): Promise<boolean> {
     try {
         const docRef = await addDoc(collection(db, FIRESTORE_COLLECTION.DISCOUNTS._), discount);
-        console.log(`Discount added with ID: ${docRef.id}`);
         return true;
     } catch (e) {
         console.error("Error adding discount: ", e);
@@ -31,7 +30,6 @@ async function deleteDiscount(key: string): Promise<boolean> {
     const existingDoc = await getDoc(discountDoc);
     if (existingDoc.exists()) {
         await deleteDoc(discountDoc);
-        console.log(`Discount ${key} deleted successfully`);
         return true;
     } else {
         console.error(`Discount ${key} does not exist`);
@@ -96,7 +94,6 @@ function DiscountPanel(): JSX.Element {
         setIsModalVisible({ visible: false, data: undefined });
 
         // Add a new discount code to Firestore
-        console.log("Adding new discount code: ", newCodeData)
         const success = await addDiscount(newCodeData);
         if (!success) {
             toaster.error("Failed to add discount code");
@@ -134,7 +131,6 @@ function DiscountPanel(): JSX.Element {
 
                 // update the document
                 await updateDoc(docRef, discount);
-                console.log(`Discount updated with ID: ${docSnapshot.id}`);
                 return true;
             } else {
                 console.error("No matching discount found");
@@ -274,7 +270,6 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
         form
             .validateFields()
             .then((values) => {
-                console.log("Received values of form: ", values)
                 const discount: DB_Discount = {
                     code: values.name,
                     type: discountType,

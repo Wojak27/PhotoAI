@@ -154,7 +154,6 @@ function BasePrices() {
         const basePricesSnapshot = await getDocs(basePricesCollection);
         const basePricesData: BasePrice[] = basePricesSnapshot.docs.map((doc) => {
             const data = doc.data();
-            // console.log("item data", data); //{SEK: '399'}
             const currencies: { [currency: string]: number } = data;
             const c: any = [];
 
@@ -340,7 +339,6 @@ function BasePrices() {
             render: (text: any, record: BasePrice) => (
                 <Space size="middle">
                     <a onClick={() => {
-                        console.log("record", record)
                         setBasePriceToEdit(record);
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
@@ -377,7 +375,6 @@ function BasePrices() {
             render: (text: any, record: ExchangeRate) => (
                 <Space size="middle">
                     <a onClick={() => {
-                        console.log("record", record)
                         setExchangeRateToEdit(record);
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
@@ -561,10 +558,6 @@ function AddPriceModal(props: { isModalVisible: boolean,activeKey:number, handle
                                             </Select>
                                         </Form.Item>
 
-                                        {
-                                            props.editedBasePrice?.currencies &&
-                                            console.log("Active currencies: ", props.editedBasePrice?.currencies[key]?.currency, !DefaultCurrencies.includes(props.editedBasePrice?.currencies[key]?.currency as CurrencyType))
-                                        }
                                         {(props.editedBasePrice?.currencies &&
                                             (props.editedBasePrice?.currencies.length <= key ||
                                                 !DefaultCurrencies.includes(props.editedBasePrice?.currencies[key].currency as CurrencyType))) &&

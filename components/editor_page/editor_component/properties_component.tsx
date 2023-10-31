@@ -247,7 +247,7 @@ const AdaptivePropertiesComponent: React.FC<{
       {isDesktop && <div>
         <h4 className={`mt-[-50px] ml-4`}>
           <b>
-            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+            {editorState.EDITOR_TEMPLATE?.inspirationName}
           </b>
           &nbsp;
           <FormattedMessage
@@ -259,7 +259,7 @@ const AdaptivePropertiesComponent: React.FC<{
         {!isDesktop && <div>
           <h4 className='p-2'>
             <b>
-              {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+              {editorState.EDITOR_TEMPLATE?.inspirationName}
             </b>
             &nbsp;
             <FormattedMessage

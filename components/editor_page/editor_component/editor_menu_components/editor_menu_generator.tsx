@@ -294,12 +294,7 @@ function ImageHolderNoMemo({
   currencies,
   imageSize }: ImageHolderProps
 ) {
-  // console.log('color', color, 'selected', selected)
-  // console.log("Style price: ", currencies)
   const localization: LocalizationReducerType = useAppSelector((state: RootReducerType) => state.localization)
-  useEffect(() => {
-    console.log("Re-render ImageHolder")
-  })
   return (
     <div
       style={{

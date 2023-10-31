@@ -14,7 +14,7 @@ import {
 } from './editor_menu_generator'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
-import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetPosition, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
@@ -29,6 +29,7 @@ import { toaster } from '@functions/functions';
 import Skeleton from 'react-loading-skeleton';
 import { BsFillCloudUploadFill } from 'react-icons/bs';
 import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
+import { EDITOR_MODES } from '@constants/projectConstants';
 
 const { Option } = Select
 
@@ -54,9 +55,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const [image, setImage] = useState("")
 
   useEffect(() => {
-        if(!uploadModal.show) return
-        if(!uploadModal.image) return
-        setImage(URL.createObjectURL(uploadModal.image))
+    if (!uploadModal.show) return
+    if (!uploadModal.image) return
+    setImage(URL.createObjectURL(uploadModal.image))
   }, [uploadModal])
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
@@ -65,9 +66,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const [cropper, setCropper] = useState<any>()
 
   const onCroppedImageConfirm = async () => {
-
-    // const cropper = cropperRef.current?.cropper;
-    // console.log(cropper.getCroppedCanvas().toDataURL());
 
     if (typeof cropper === 'undefined') {
       setUploadModal({ show: false, image: null })
@@ -98,7 +96,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: true
       })
-      console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
       try {
         const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
         const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
@@ -111,7 +108,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         }
 
       } catch (err) {
-        console.log("error", err)
         toaster.error(<FormattedMessage
           defaultMessage="Problem occured while uploading image, try again"
         />)
@@ -158,7 +154,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       defaultMessage="Only jpg and png files are accepted"
       description={`editor - only jpg and png files are accepted`}
     />)
-    console.log("Accepted files", acceptedFiles)
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
@@ -170,9 +165,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const CURRENT_EDITOR_SETTINGS = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+        const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+        setIsAdmin(isAdmin)
+    }, [mode])
+
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     if (!CURRENT_TEMPLATE_SETTINGS) return
-    if (!!session && router.asPath.includes("superduperadmin1337")) {
+    if (!!session && isAdmin) {
       dispatch({
         type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
         payload: chosenEditorState
@@ -186,8 +189,16 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         return
       }
       onHandleInspirationChange(chosenEditorState, CURRENT_TEMPLATE_SETTINGS)
+
     }
   }
+
+  useEffect(() => {
+    onResetPosition(
+      canvasRef,
+      imageContainerRef
+    )
+  }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
 
@@ -219,6 +230,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }
             onChange={(item: any) => {
               onDropdownSelectionChange("dropdown", item)
+
             }}
           >
             {activeProjectState?.dropdown &&
@@ -316,7 +328,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }}
             >
               {
-                !router.asPath.includes("superduperadmin1337") &&
+                !isAdmin &&
                 <>
                   <MiniGalleryHolder
                     urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
@@ -332,7 +344,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   return (
                     <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
                       key={item.projectID || item.inspirationID}
-                      onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
+                      onClick={() => onClick(item)} isActive={(isAdmin ?
                         CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
                         CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
@@ -392,7 +404,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     src={image}
                     style={{ height: "100%", width: "100%", backgroundColor: "black" }}
                     // Cropper.js options
-                    aspectRatio={3/4}
+                    aspectRatio={3 / 4}
                     autoCropArea={1}
                     background={false}
                     zoomable={true}
