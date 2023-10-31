@@ -184,7 +184,7 @@ export const EditorTextInput: FC<{
                                         textsMenuObject?.options.fontfamily.selected || "standard"
                                     ].value,
                             }}
-                            value={textsMenuItem.text}
+                            value={textsMenuItem?.text || ""}
                             onChange={(e: any) => {
                                 onSet_Current_Local_EditorState(menuID, {
                                     option1: textsMenuItemKey,

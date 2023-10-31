@@ -289,7 +289,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
               }}>
                 <span style={{ color: CURRENT_CANVAS_STATE?.texts.options.overlayText?.color || "black" }}>
-                  {CURRENT_CANVAS_STATE?.texts.options.overlayText.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
+                  {CURRENT_CANVAS_STATE?.texts.options.overlayText?.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
                 </span>
                 {
                   CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?

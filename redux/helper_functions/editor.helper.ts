@@ -539,27 +539,7 @@ export const onHandleInspirationChange =
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
             options: {
-                ...settingsToApply.texts.options,
-                overlay: {
-                    ...settingsToApply.texts.options.overlay,
-                    text: newActiveEditorState.texts.options.overlay.text
-                },
-                overlayText: {
-                    ...settingsToApply.texts.options.overlayText,
-                    text: newActiveEditorState.texts.options.overlayText.text
-                },
-                description: {
-                    ...settingsToApply.texts.options.description,
-                    text: newActiveEditorState.texts.options.description.text
-                },
-                title: {
-                    ...settingsToApply.texts.options.title,
-                    text: newActiveEditorState.texts.options.title.text
-                },
-                overlayTextDescription: {
-                    ...settingsToApply.texts.options.overlayTextDescription,
-                    text: newActiveEditorState.texts.options.overlayTextDescription.text
-                },
+                ...settingsToApply.texts.options
             },
 
         }
