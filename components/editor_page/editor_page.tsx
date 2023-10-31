@@ -270,7 +270,7 @@ export default function EditorPage({
                 marginLeft: '130px',
                 marginBottom: '10px',
                 height: '50px',
-                gap: '10px',
+                gap: '15px',
                 width: '300px',
                 borderRadius: '10px',
               }} />

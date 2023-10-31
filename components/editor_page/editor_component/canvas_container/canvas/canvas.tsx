@@ -192,7 +192,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
                   color: textColor,
-                  transition: "all 0.2s ease-in-out",
+                  transition: "all 0.2s linear",
                   touchAction: 'none',
                   left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
                   top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
@@ -439,7 +439,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         touchAction: 'none',
         left: imagePosition.left,
         top: imagePosition.top,
-        transition: 'all 0.2s ease-in-out',
+        transition: 'all 0.2s linear',
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
         filter: `

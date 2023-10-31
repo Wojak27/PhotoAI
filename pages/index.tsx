@@ -8,11 +8,11 @@ import { useRouter } from 'next/router'
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage } from 'react-intl';
-import { BasePriceObjectType, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
+import { BasePriceObjectType, DB_Discount, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/image';
 import { CurrencyType, GalleryItemType } from '@backend_types';
 import { PriceType } from '../_backend/functions/src/constants/types';
-import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
+import { QuerySnapshot, collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
 
 
 
@@ -475,7 +475,6 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
-
 
   const { items, promo } = await prepareLandingPageData()
 

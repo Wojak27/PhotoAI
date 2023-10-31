@@ -4,6 +4,14 @@ import argparse
 """
 Basically, run this to create diff file (tmp.json): python translationManager.py -d -tf new/sv.json -mf ../../lang/sv.json
 Run this to merge: python translationManager.py -m -tf new/sv.json -mf tmp.json
+
+
+
+Previously used: 
+
+python translationManager.py -d -mf new_messages/sv.json -tf old_trans/sv.json
+
+
 """
 
 parser = argparse.ArgumentParser(
@@ -14,8 +22,8 @@ parser = argparse.ArgumentParser(
 # Define the type of the operation
 parser.add_argument('-d', '--make-diff', action='store_true', dest="is_diff")
 parser.add_argument('-m', '--make-merge', action='store_true', dest="is_merge")  
-parser.add_argument('-mf', '--message-file', required=True, dest="messages_file")
-parser.add_argument('-tf' , '--translations-file', required=True, dest="translations_file")
+parser.add_argument('-mf', '--message-file', required=True, dest="messages_file", help="The new messages file (should always be in english) or the diff file (only the updates)")
+parser.add_argument('-tf' , '--translations-file', required=True, dest="translations_file", help="The old translations file or the file to merge with")
 
 
 

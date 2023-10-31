@@ -1333,5 +1333,114 @@
     },
     "vz8Wpj": {
         "defaultMessage": "Tryckt nära dig för att minska koldioxidavtrycket"
+    },
+    "+gsXv2": {
+        "defaultMessage": "Använd koden mamma2023 för 15% rabatt!",
+        "description": "scroll text "
+    },
+    "0UuVVq": {
+        "defaultMessage": "Populära affischmallar",
+        "description": "Horizontal scroll header"
+    },
+    "3JxaKs": {
+        "defaultMessage": "Mall"
+    },
+    "5n56Fz": {
+        "defaultMessage": "Rabattkoden är ogiltig"
+    },
+    "5yj3L4": {
+        "defaultMessage": "Rabatten har tillämpats framgångsrikt"
+    },
+    "9HB5wn": {
+        "defaultMessage": "Personliga affischer som gör ditt hem unikt.",
+        "description": "Mini gallery in editor title"
+    },
+    "DKBUJ1": {
+        "defaultMessage": "Utforska affischmallgalleriet och välj en mall du gillar."
+    },
+    "bCPPjc": {
+        "defaultMessage": "Skapa din konst i 5 enkla steg",
+        "description": "Gallery page header"
+    },
+    "bHD3Cd": {
+        "defaultMessage": "Snabb och gratis leverans",
+        "description": "Mini gallery in editor title"
+    },
+    "cL1tOG": {
+        "defaultMessage": "Personliga affischer från dina foton",
+        "description": "Landing page presentation text"
+    },
+    "chEBoA": {
+        "defaultMessage": "Utforska mallar",
+        "description": "Link to gallery from the cart page"
+    },
+    "dMWoBC": {
+        "defaultMessage": "Om du vill kan du prova en annan mall med samma bild!"
+    },
+    "discount.apply": {
+        "defaultMessage": "Tillämpa"
+    },
+    "discount.reference": {
+        "defaultMessage": "Rabattkod:"
+    },
+    "fnzV3H": {
+        "defaultMessage": "Mallar",
+        "description": "Navigation link"
+    },
+    "h0sCLm": {
+        "defaultMessage": "Artsifai gör det snabbt och enkelt att skapa unika affischer från dina foton. Utforska vårt galleri av affischmallar eller bara...",
+        "description": "Landing page presentation description"
+    },
+    "ipNjp9": {
+        "defaultMessage": "Miljövänlig och säker förpackning.",
+        "description": "Mini gallery in editor title"
+    },
+    "kgJwWt": {
+        "defaultMessage": "Prova det med ditt foto!",
+        "description": "Landing page presentation text"
+    },
+    "q83Tkp": {
+        "defaultMessage": "Dina bilder"
+    },
+    "qYKb+V": {
+        "defaultMessage": "Ladda upp din egen bild för att skapa din affisch."
+    },
+    "tTnTXE": {
+        "defaultMessage": "{step1} Utforska vårt mallgalleri och välj en affischmall du gillar. Våra design täcker en mängd olika stilar och teman.",
+        "description": "Landing page texts"
+    },
+    "tjIYuG": {
+        "defaultMessage": "Designad med kärlek i Norrköping, Sverige.",
+        "description": "Mini gallery in editor title"
+    },
+    "uAaLqp": {
+        "defaultMessage": "Högkvalitativt 200g/m², slitstarkt papper.",
+        "description": "Mini gallery in editor title"
+    },
+    "xfIIjG": {
+        "defaultMessage": "Ett köp du kommer att älska",
+        "description": "Mini gallery in editor title"
+    },
+    "CK0aOb": {
+        "defaultMessage": "Anpassa text",
+        "description": "Text"
+    },
+    "HHXNDZ": {
+        "defaultMessage": "Ett problem uppstod under uppladdning, försök igen"
+    },
+    "iLPJqY": {
+        "defaultMessage": "Ett problem uppstod, försök igen"
+    },
+    "nZfkOc": {
+        "defaultMessage": "Poster Storlek",
+        "description": "Add to cart"
+    },
+    "qxy+FT": {
+        "defaultMessage": "Ta bort",
+        "description": "Background remove button"
+    },
+    "rLLdJG": {
+        "defaultMessage": "Djupet",
+        "description": "Background"
     }
 }

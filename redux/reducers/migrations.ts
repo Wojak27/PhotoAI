@@ -7,23 +7,26 @@ import { initialGDPRState } from './GDPR.slice';
 
 export const localizationMigration = {
     0: (state: PersistedState) => (initialLocalizationType),
-    1: (state: PersistedState) => (initialLocalizationType)
+    1: (state: PersistedState) => (initialLocalizationType),
+    2: (state: PersistedState) => (initialLocalizationType)
 }
 
 export const editorStateMigration = {
     0: (state: PersistedState) => (initialEditorState),
-    1: (state:PersistedState) =>(initialEditorState),
-    2: (state:PersistedState) =>({...initialEditorState,...state})
+    1: (state: PersistedState) => (initialEditorState),
+    2: (state: PersistedState) => ({ ...initialEditorState, ...state }),
+    3: (state: PersistedState) => ({ ...initialEditorState, ...state })
 }
 
 export const cartMigration = {
-    0: (state: PersistedState) => ({...initialCartState, ...state})
+    0: (state: PersistedState) => ({ ...initialCartState, ...state }),
+    1: (state: PersistedState) => ({ ...initialCartState, ...state })
 }
 
 export const gdprMigration = {
-    0: (state: PersistedState) => ({...initialGDPRState}),
-    1: (state: PersistedState) => ({...initialGDPRState}),
-    2: (state: PersistedState) => ({...initialGDPRState, ...state})
+    0: (state: PersistedState) => ({ ...initialGDPRState }),
+    1: (state: PersistedState) => ({ ...initialGDPRState }),
+    2: (state: PersistedState) => ({ ...initialGDPRState, ...state })
 
 }
 

@@ -1,6 +1,6 @@
 // pages/AdminPanel.tsx
-import React, { useState, useEffect } from "react";
-import { Table, Input, Button, Popconfirm, Form, Modal, InputNumber, DatePicker, Select } from "antd";
+import React, { useState, useEffect, useCallback } from "react";
+import { Table, Input, Button, Popconfirm, Form, Modal, InputNumber, DatePicker, Select, Checkbox } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import "firebase/firestore";
 import { getDB } from "@lib/firebase/firebaseConfig";
@@ -10,6 +10,7 @@ import { DB_Discount } from "@db_types";
 import { toaster } from "@functions/functions";
 import Protected from "@components/admin/protected";
 import dayjs from "dayjs";
+import { parse } from "path";
 
 const db = getDB();
 
@@ -41,8 +42,20 @@ function DiscountPanel(): JSX.Element {
     const [form] = Form.useForm();
     const [discountCodes, setDiscountCodes] = useState<any>([]);
     const [editingKey, setEditingKey] = useState("");
-    const [isModalVisible, setIsModalVisible] = useState<{ visible: boolean, data?: DB_Discount }>({ visible: false });
+    const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+    const [modalData, setModalData] = useState<any>(undefined); // [isEditMode, data
     const [isEditMode, setIsEditMode] = useState(false);
+    const [canMakeMain, setCanMakeMain] = useState(false);
+    
+    // find if there is a main discount code in the list
+    useEffect(() => {
+        const mainDiscount = discountCodes.find((discount: DB_Discount) => discount.main);
+        if (mainDiscount) {
+            setCanMakeMain(false);
+        } else {
+            setCanMakeMain(true);
+        }
+    }, [discountCodes]);
 
     useEffect(() => {
         // Fetch discount codes from Firestore
@@ -67,8 +80,8 @@ function DiscountPanel(): JSX.Element {
         setEditingKey("");
     };
 
-    const remove = async (key: any) => {
-        const newData = discountCodes.filter((item: any) => item.key !== key);
+    const removeDiscount = async (key: any) => {
+        const newDiscountsList = discountCodes.filter((item: any) => item.key !== key);
 
         // Remove the discount code from Firestore
         const success = await deleteDiscount(key);
@@ -79,19 +92,23 @@ function DiscountPanel(): JSX.Element {
             toaster.success("Discount code deleted successfully");
         }
 
-        setDiscountCodes(newData);
+        setDiscountCodes(newDiscountsList);
     };
 
     const showModal = () => {
-        setIsModalVisible({ visible: true, data: undefined });
+        setModalData(undefined);
+    };
+
+    const hideModal = () => {
+        setModalData(undefined);
     };
 
     const handleCancel = () => {
-        setIsModalVisible({ visible: false, data: undefined });
+        setModalData(undefined);
     };
 
     const handleAddNew = async (newCodeData: DB_Discount) => {
-        setIsModalVisible({ visible: false, data: undefined });
+        setModalData(undefined);
 
         // Add a new discount code to Firestore
         const success = await addDiscount(newCodeData);
@@ -106,9 +123,25 @@ function DiscountPanel(): JSX.Element {
     };
 
     // This function handles the edits made
-    const handleEdit = async (editedData: DB_Discount) => {
-        setIsModalVisible({ visible: true, data: editedData });
-    };
+
+    useEffect(() => {
+        console.log("modalData", modalData)
+        if (modalData) {
+            setIsModalVisible(true);
+        }else{
+            setIsModalVisible(false);
+        }
+
+    }, [modalData]);
+
+    const handleEdit = (key:any) => {
+        const editedData = discountCodes.find((item: any) => item.key === key);
+        console.log(editedData);
+        editedData.value = parseInt(editedData.value);
+        setModalData(editedData);
+    }
+    
+
 
     // This function updates a discount document in Firestore
     async function editDiscount(discount: DB_Discount): Promise<boolean> {
@@ -131,6 +164,8 @@ function DiscountPanel(): JSX.Element {
 
                 // update the document
                 await updateDoc(docRef, discount);
+                hideModal();
+                await fetchData();
                 return true;
             } else {
                 console.error("No matching discount found");
@@ -176,18 +211,25 @@ function DiscountPanel(): JSX.Element {
             }
         },
         {
+            title: "Main Page",
+            dataIndex: "main",
+            render: (_: any, record: any) => {
+                return (<Checkbox checked={record.main || false} disabled={true} />);
+            }
+        },
+        {
             title: "operation",
             dataIndex: "operation",
             render: (_: any, record: any) => {
                 const editable = isEditing(record);
                 return (<div className="flex flex-row justify-start">
-                    <Popconfirm title="Sure to delete?" onConfirm={() => remove(record.key)}>
+                    <Popconfirm title="Sure to delete?" onConfirm={() => removeDiscount(record.key)}>
                         <div className="border-1 border-red-800 text-red-800">
                             <a style={{ marginLeft: 8 }} className="">Delete</a>
                         </div>
                     </Popconfirm>
                     <div className="border-1 border-green-800 text-green-800">
-                        <a style={{ marginLeft: 8 }} onClick={() => handleEdit(record)}>Edit</a>
+                        <a style={{ marginLeft: 8 }} onClick={() => handleEdit(record.key)}>Edit</a>
                     </div>
                 </div>);
             },
@@ -234,11 +276,12 @@ function DiscountPanel(): JSX.Element {
                     }}
                 />
                 <DiscountModal
-                    visible={isModalVisible.visible}
+                    visible={isModalVisible}
                     onCancel={handleCancel}
-                    onSubmit={isModalVisible.data!! ? editDiscount : handleAddNew}
+                    onSubmit={modalData!! ? editDiscount : handleAddNew}
                     isEditMode={isEditMode}
-                    initialData={isModalVisible.data}
+                    initialData={modalData}
+                    canMakeMain={canMakeMain}
                 />
             </div>
         </Protected>
@@ -255,16 +298,23 @@ interface DiscountModalProps {
     onSubmit: (discount: DB_Discount) => void;
     isEditMode?: boolean;
     initialData?: DB_Discount;
+    canMakeMain?: boolean;
 }
 
 
-const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubmit, isEditMode, initialData }) => {
+const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubmit, isEditMode, initialData, canMakeMain }) => {
     const [form] = Form.useForm();
     const [discountType, setDiscountType] = useState<"currency" | "percent">("percent");
 
     const handleDiscountTypeChange = (value: "currency" | "percent") => {
         setDiscountType(value);
     };
+
+    useEffect(() => {
+        if (!initialData) {
+            form.resetFields();
+        }
+    }, [initialData]);
 
     const handleSubmit = () => {
         form
@@ -278,6 +328,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                     endDate: values.endDate?.toDate(),
                     currency: values.currency || null,
                     maxUses: values.maxUses || null,
+                    main: values.main || false,
                     uses: 0,
                 };
                 onSubmit(discount);
@@ -287,6 +338,10 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                 console.error("Validation failed:", errorInfo);
             });
     };
+
+    if (!initialData ) {
+        return (<> </>)
+    }
 
     return (
         <Modal title="Add Discount" open={visible} onOk={handleSubmit} onCancel={onCancel}>
@@ -301,12 +356,12 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                     </Select>
                 </Form.Item>
                 {discountType === "percent" ? (
-                    <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]} initialValue={initialData?.value}>
+                    <Form.Item label="Percentage Value" name="percentValue" rules={[{ required: true }]} initialValue={initialData?.value || undefined}>
                         <Input type="number" min={1} max={100} suffix="%" />
                     </Form.Item>
                 ) : (
                     <Form.Item label="Currency Value" name="currencyValue" rules={[{ required: true }]} initialValue={initialData?.value || undefined} >
-                        <Input type="number" min={0} defaultValue={initialData?.value} />
+                        <Input type="number" min={0}  />
                     </Form.Item>
                 )}
                 {/* @ts-ignore */}
@@ -316,6 +371,9 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
                 {/* @ts-ignore */}
                 <Form.Item label="End Date" name="endDate" rules={[{ required: true }]} initialValue={initialData ? dayjs(initialData.endDate.seconds * 1000) : dayjs()} >
                     <DatePicker className="w-full" />
+                </Form.Item>
+                <Form.Item label="Main Page" name="main" valuePropName="checked" initialValue={initialData?.main || undefined}>
+                    <Checkbox disabled={canMakeMain ? false : (initialData?.main === true) ? false : true}/>
                 </Form.Item>
             </Form>
         </Modal>

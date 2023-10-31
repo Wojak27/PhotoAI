@@ -223,6 +223,7 @@ export type DB_Discount = {
   value: number;
   startDate: Date | Timestamp;
   endDate: Date | Timestamp;
+  main?: boolean;
   maxUses: number;
   uses: number;
 } & ({"type": "percent"} | {"type": "currency", currency: string});
