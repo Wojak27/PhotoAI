@@ -102,7 +102,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ] && AVAILABLE_FONTS[
     CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
-  ].value || AVAILABLE_FONTS["standard"].value
+  ]?.value || AVAILABLE_FONTS["standard"]?.value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
@@ -393,8 +393,8 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const opacity = CURRENT_EDITOR_STATE.adjustments?.options.opacity.value
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
-  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false
-  const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small.value : false
+  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab?.value : false
+  const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small?.value : false
   const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
   const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
