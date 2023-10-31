@@ -22,7 +22,7 @@ import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
-import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType } from '../constants/DB_TYPES';
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType, DB_BACKGROUND_TYPE } from '../constants/DB_TYPES';
 import sharp from 'sharp'
 
 process.setMaxListeners(Infinity); // <== Important line
@@ -856,7 +856,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   const filePath = "/tmp/" + origImagePath.split('/').pop()
   await ref.download({ destination: filePath })
   const resizedPath = "/tmp/" + origImagePath.split('/').pop() + "_resized"
-  await sharp(filePath).resize(1536).withMetadata().toFile(resizedPath)
+  await sharp(filePath).resize(756).withMetadata().toFile(resizedPath)
   let stream = fs.createReadStream(resizedPath)
   stream.on('error', function (error) {
     console.log(`error: ${error.message}`);
@@ -869,6 +869,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   let promises: Promise<any>[] = [Promise.resolve(0)] // The empty promise is to make the promise chain work
   // TODO: Run inference on all of the styles
   const availStyles: DB_FOREGROUND_TYPE = editorState.style
+  const background: DB_BACKGROUND_TYPE = editorState.background
   if (!availStyles) return
   console.log('Run style')
   if (availStyles.selected !== "color" && availStyles.selected !== "none") {
@@ -876,7 +877,14 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       editorState, availStyles.selected, "style"
     ))
   }
-  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+
+  if (background.options.midas_small.active && typeof background.options.background2?.value === "string") {
+    promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
+      editorState, background.options.background2.value, "style"
+    ))
+  }
+  // promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
+  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'midas_small', 'depth'))
   try {
     await Promise.all(promises)
   } catch (e) {
@@ -892,7 +900,10 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== 'none' &&
       key !== 'color' &&
       key !== availStyles.selected &&
-      key !== 'bg'
+      key !== 'bg' && 
+      key !== 'deeplab' &&
+      key !== 'midas_small' &&
+      (background.options.midas_small.active !== true || typeof background.options.background2?.value !== key)
     ) {
       console.log("Pushing: ", key)
       const s = fs.createReadStream(resizedPath)
@@ -901,7 +912,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       ))
       console.log("Pushed: ", key)
     }
-    if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 6) || i === keys.length - 1) {
+    if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 2) || i === keys.length - 1) {
       try {
         await Promise.all(promises)
       } catch (e) {
@@ -913,7 +924,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   return Promise.resolve()
 }
 
-export type ProcessingModes = "style" | "background"
+export type ProcessingModes = "style" | "background" | "depth"
 
 
 export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> {
@@ -924,11 +935,9 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
     console.log("Processing: ", modelName, " mode: ", mode, " isInspiration: ", isInspiration, " projectID: ", projectID,)
     if (!modelName) throw new Error('Model name is not defined')
     if (!mode) throw new Error('Key is not defined')
-    if (mode === 'style' && modelName === 'none') {
-      return
-    }
-    if (modelName === 'none') {
-      return
+    if (modelName === 'none' || modelName === 'color' || (mode === "style" && modelName === "midas_small")) {
+      console.log("Skipping: ", modelName, "mode: ", mode)
+      return reject(`Skipping: ${modelName} mode: ${mode}`)
     }
 
     const formData = new FormData()
@@ -946,6 +955,10 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
     } else if (mode === 'style') {
       params = {
         style: modelName,
+      }
+    } else if (mode === 'depth') {
+      params = {
+        depth: modelName,
       }
     }
     formData.append('mode', "s_bg")
@@ -971,9 +984,9 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
 
       if (mode === "background") {
         newState.background.options.deeplab.value = response.data.resurl
-      }
-
-      if (mode === 'style') {
+      }else if (mode === 'depth') {
+        newState.background.options.midas_small.value = response.data.resurl
+      }else if (mode === 'style') {
         newState.style.options[modelName].value = response.data.resurl
         //@ts-ignore
         newState.style.options[modelName].thumb = "mini_" + response.data.resurl
@@ -986,7 +999,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
       try {
         console.log("Saving computed project: ", modelName)
         await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-        console.log("Saved computed project: ")
+        console.log("Saved computed project: ", modelName)
         return resolve()
       } catch (e) {
         console.log("Could not save project: ", e)

@@ -156,13 +156,6 @@ $menu-component-min-height: 40px;
   font-size: 14px;
 }
 
-@media screen and (max-width: 768px) {
-  .mobilePropertiesContainer {
-    // margin-top: 15px;
-  }
-}
-
-
 .tabContainer {
   display: flex;
   flex-direction: row;

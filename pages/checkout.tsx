@@ -248,7 +248,7 @@ const Cart: NextPage = () => {
                     // For correct rounding of 0.005 use Epsilon
                     // https://stackoverflow.com/questions/11832914/how-to-round-to-at-most-2-decimal-places-if-necessary
                     cartTotPrice &&
-                    (Math.round(((cartTotPrice[localizationRedux.currency] + Number.EPSILON) * 0.2) * 100) / 100)
+                    Math.round(cartTotPrice[localizationRedux.currency] * 0.2*100)/100
                   } {currency}
                 </span>
               </span>

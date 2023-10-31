@@ -4,9 +4,9 @@ import Div from "components/layout"
 import { onChangeTextActive, onRequiredChanged, onSet_Current_Local_EditorState } from "@redux/helper_functions/editor.helper"
 import { useAppDispatch, useAppSelector } from "@redux/store"
 import { Input, Select } from "antd"
-import { FC, ReactNode, useState } from "react"
+import { FC, ReactNode, useEffect, useState } from "react"
 import { MdSubdirectoryArrowRight } from "react-icons/md"
-import { AVAILABLE_FONTS } from "@constants/projectConstants"
+import { AVAILABLE_FONTS, EDITOR_MODES } from "@constants/projectConstants"
 import { DB_TEXT_TYPE } from "_backend/functions/src/constants/DB_TYPES"
 
 const { Option } = Select
@@ -43,7 +43,13 @@ export const EditorTextInput: FC<{
     const displayColorPicker: string | boolean = useAppSelector(
         (state) => state.editor.editorState.displayColorPickerPopup
     )
-    const dispatch = useAppDispatch()
+    const mode = useAppSelector((state) => state.editor.pageState.mode)
+    const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+    useEffect(() => {
+        const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+        setIsAdmin(isAdmin)
+    }, [mode])
 
     const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
 
@@ -72,7 +78,6 @@ export const EditorTextInput: FC<{
                     gap: '1px',
                 }}
             >
-
                 <Div style={popover} show={showColorPicker}>
                     {/* @ts-ignore */}
                     <div style={cover} onClick={() => setShowColorPicker(false)} />
@@ -90,118 +95,127 @@ export const EditorTextInput: FC<{
                         show={true}
                     />
                 </Div>
-                <span style={{ display: "flex", width: "100%" }}>
-                    {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
-                    <Input
-                        defaultValue="Type here"
-                        addonBefore={
-                            <div style={{ display: "flex" }}>
+                {
+                    <span style={{ display: "flex", width: "100%" }}>
+                        {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
+                        <Input
+                            defaultValue="Type here"
+                            addonBefore={
+                                <div style={{ display: "flex" }}>
 
-                                <div
-                                    style={{
-                                        width: '40px',
-                                        height: '40px',
-                                        display: "block",
-                                        padding: 0,
-                                        borderRadius: "7px",
-                                        border: '1px solid transparent',
-                                        background: `${textsMenuItem.color || 'black'}`,
-                                        color: `${textsMenuItem.color || 'black'}`,
-                                        cursor: 'pointer',
-                                    }}
-                                    onClick={() => {
-                                        setShowColorPicker(true)
-                                    }}
-                                >
-                                </div>
-                                {<SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || defaultFontSize}
+                                    <div
+                                        style={{
+                                            width: '40px',
+                                            height: '40px',
+                                            display: "block",
+                                            padding: 0,
+                                            borderRadius: "7px",
+                                            border: '1px solid transparent',
+                                            background: `${textsMenuItem.color || 'black'}`,
+                                            color: `${textsMenuItem.color || 'black'}`,
+                                            cursor: 'pointer',
+                                        }}
+                                        onClick={() => {
+                                            setShowColorPicker(true)
+                                        }}
+                                    >
+                                    </div>
+                                    {
+                                        !isAdmin ? "" :
+                                            <SelectFontSize bigFonts={isSubcomponent ? false : true} currentValue={textsMenuItem.fontSize || defaultFontSize}
 
-                                    onSelect={(e: any) => {
-                                        onSet_Current_Local_EditorState(menuID, {
-                                            option1: textsMenuItemKey,
-                                            data: e,
-                                            value: 'fontSize',
-                                        })
-                                    }}
-                                    allDisabled={allDisabled || false}
-                                />}
-                            </div>
-                        }
-                        addonAfter={
-                            <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
-                                <Input
-                                    type="checkbox"
-                                    // disabled={allDisabled}
-                                    title="active"
-                                    style={{ height: "20px", width: "20px", accentColor: "grey" }}
-                                    onChange={(e: any) => {
-                                        if (textsMenuItem.is_active) {
-                                            onChangeTextActive(
-                                                menuID,
-                                                textsMenuItemKey,
-                                                textsMenuItem.is_active
-                                            )
-                                        } else {
-                                            onRequiredChanged(
-                                                menuID,
-                                                textsMenuItemKey,
-                                                textsMenuItem.required
-                                            )
-                                        }
-                                    }}
-                                    checked={
-                                        textsMenuItem.is_active === true
-                                            ? textsMenuItem.is_active
-                                            : textsMenuItem.required
+                                                onSelect={(e: any) => {
+                                                    onSet_Current_Local_EditorState(menuID, {
+                                                        option1: textsMenuItemKey,
+                                                        data: e,
+                                                        value: 'fontSize',
+                                                    })
+                                                }}
+                                                allDisabled={allDisabled || false}
+                                            />
+
                                     }
-                                />
-                            </div>
-                        }
-                        className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
-                            }`}
-                        disabled={
-                            typeof textsMenuItem.is_active === 'boolean'
-                                ? !textsMenuItem.is_active
-                                : !textsMenuItem.required
-                        }
-                        type="text"
-                        style={{
-                            width: '100%',
-                            fontFamily:
-                                AVAILABLE_FONTS[
-                                    textsMenuObject?.options.fontfamily.selected || "standard"
-                                ].value,
-                        }}
-                        value={textsMenuItem.text}
-                        onChange={(e: any) => {
-                            onSet_Current_Local_EditorState(menuID, {
-                                option1: textsMenuItemKey,
-                                data: e.target.value,
-                                value: 'text',
-                            })
-                        }}
-                    />
-                </span>
-                <Div
-                    className='flex flex-row'
-                    style={{
-                        width: "100%", paddingLeft: isSubcomponent ? "30px" : "0", paddingTop: "20px",
-                        paddingBottom: isSubcomponent ? "20px" : "auto"
-                    }}
-                    show={!!helperButtons}
-                >
-                    {
-                        helperButtons && (typeof textsMenuItem.is_active === 'boolean'
-                            ? textsMenuItem.is_active
-                            : textsMenuItem.required) ?
-                            <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
-                                {
-                                    helperButtons.map((item: any) => item)
-                                }
-                            </div>
-                            : ""
-                    }
-                </Div>
+                                </div>
+                            }
+                            addonAfter={
+
+                                isAdmin ?
+                                    <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
+                                        <Input
+                                            type="checkbox"
+                                            // disabled={allDisabled}
+                                            title="active"
+                                            style={{ height: "20px", width: "20px", accentColor: "grey" }}
+                                            onChange={(e: any) => {
+                                                if (textsMenuItem.is_active) {
+                                                    onChangeTextActive(
+                                                        menuID,
+                                                        textsMenuItemKey,
+                                                        textsMenuItem.is_active
+                                                    )
+                                                } else {
+                                                    onRequiredChanged(
+                                                        menuID,
+                                                        textsMenuItemKey,
+                                                        textsMenuItem.required
+                                                    )
+                                                }
+                                            }}
+                                            checked={
+                                                textsMenuItem.is_active === true
+                                                    ? textsMenuItem.is_active
+                                                    : textsMenuItem.required
+                                            }
+                                        />
+                                    </div> : ""
+                            }
+                            className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
+                                }`}
+                            disabled={
+                                typeof textsMenuItem.is_active === 'boolean'
+                                    ? !textsMenuItem.is_active
+                                    : !textsMenuItem.required
+                            }
+                            type="text"
+                            style={{
+                                width: '100%',
+                                fontFamily:
+                                    AVAILABLE_FONTS[
+                                        textsMenuObject?.options.fontfamily.selected || "standard"
+                                    ].value,
+                            }}
+                            value={textsMenuItem.text}
+                            onChange={(e: any) => {
+                                onSet_Current_Local_EditorState(menuID, {
+                                    option1: textsMenuItemKey,
+                                    data: e.target.value,
+                                    value: 'text',
+                                })
+                            }}
+                        />
+                    </span>}
+                {
+                    isAdmin ?
+                        <Div
+                            className='flex flex-row'
+                            style={{
+                                width: "100%", paddingLeft: isSubcomponent ? "30px" : "0", paddingTop: "20px",
+                                paddingBottom: isSubcomponent ? "20px" : "auto"
+                            }}
+                            show={!!helperButtons}
+                        >
+                            {
+                                helperButtons && (typeof textsMenuItem.is_active === 'boolean'
+                                    ? textsMenuItem.is_active
+                                    : textsMenuItem.required) ?
+                                    <div style={{ width: "100%", display: "flex", justifyContent: "space-evenly", border: "1px solid grey", borderRadius: "7px", marginBottom: "7px" }}>
+                                        {
+                                            helperButtons.map((item: any) => item)
+                                        }
+                                    </div>
+                                    : ""
+                            }
+                        </Div> : ""}
 
             </div>
 
@@ -220,7 +234,6 @@ const fontsSmall = [
 
 export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }: { bigFonts: boolean, currentValue: number, onSelect: (e: any) => void, allDisabled: boolean }) {
     const sizes = bigFonts ? fontsBig : fontsSmall
-    console.log("currentValue", currentValue)
     return (
         <Select onSelect={onSelect} value={currentValue ? currentValue : bigFonts ? 8 : 3} defaultValue={bigFonts ? 8 : 3} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
             {

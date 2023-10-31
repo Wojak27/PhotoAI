@@ -1421,12 +1421,36 @@
         "defaultMessage": "Ett köp du kommer att älska",
         "description": "Mini gallery in editor title"
     },
+    "CK0aOb": {
+        "defaultMessage": "Anpassa text",
+        "description": "Text"
+    },
+    "HHXNDZ": {
+        "defaultMessage": "Ett problem uppstod under uppladdning, försök igen"
+    },
+    "iLPJqY": {
+        "defaultMessage": "Ett problem uppstod, försök igen"
+    },
+    "nZfkOc": {
+        "defaultMessage": "Poster Storlek",
+        "description": "Add to cart"
+    },
+    "qxy+FT": {
+        "defaultMessage": "Ta bort",
+        "description": "Background remove button"
+    },
+    "rLLdJG": {
+        "defaultMessage": "Djupet",
+        "description": "Background"
+    },
+    "3zj2o4": {
+        "defaultMessage": "% rabatt!"
+    },
     "cNGiSJ": {
         "defaultMessage": "Använd koden",
         "description": "scroll text "
     },
-    "rVQUI2": {
-        "defaultMessage": "fär 15% rabatt!",
-        "description": "scroll text "
+    "wMoBuS": {
+        "defaultMessage": "för att få"
     }
 }

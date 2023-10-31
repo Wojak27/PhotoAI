@@ -125,6 +125,9 @@ export type DB_BACKGROUND_TYPE = {
   order: 3
   selected: string
   type: 'drop'
+  checkbox?: {
+    value: boolean
+  }
   options: {
     color: {
       value: string
@@ -135,6 +138,10 @@ export type DB_BACKGROUND_TYPE = {
     background1: {
       value: string
     }
+    background2?: {
+      value: string
+    }
+    midas_small: BackgroundRemovalStyleType
     svgurl: DB_SVG_TYPE
   }
   icon: 'BsBack'
@@ -216,6 +223,7 @@ export type DB_Discount = {
   value: number;
   startDate: Date | Timestamp;
   endDate: Date | Timestamp;
+  main?: boolean;
   maxUses: number;
   uses: number;
 } & ({"type": "percent"} | {"type": "currency", currency: string});

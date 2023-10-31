@@ -222,7 +222,6 @@ export default function Support() {
         description={`Your message has been sent!`} />
       )
     } catch (e) {
-      console.log(e)
       toaster.error(
         <FormattedMessage
           defaultMessage='Could not send email, please try again later.'
@@ -241,7 +240,6 @@ export default function Support() {
 
 
   const onFormFailed = (errorInfo: any) => {
-    console.log('Failed:', errorInfo)
   }
   return (
     <div>

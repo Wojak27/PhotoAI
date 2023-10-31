@@ -191,10 +191,19 @@ const AdaptivePropertiesComponent: React.FC<{
   show: boolean
 }> = ({ defaultOpen, items, show }) => {
   const [current, setCurrent] = useState<number>(defaultOpen)
-  const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
 
+  const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
   const editorState = useAppSelector((state) => state.editor.editorState)
   const pageState = useAppSelector((state) => state.editor.pageState)
+  
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
+
 
   const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
@@ -238,7 +247,7 @@ const AdaptivePropertiesComponent: React.FC<{
       {isDesktop && <div>
         <h4 className={`mt-[-50px] ml-4`}>
           <b>
-            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
+            {editorState.EDITOR_TEMPLATE?.inspirationName}
           </b>
           &nbsp;
           <FormattedMessage
@@ -248,16 +257,16 @@ const AdaptivePropertiesComponent: React.FC<{
       </div>}
       <div className={styles.listContainer}>
         {!isDesktop && <div>
-        <h4 className='p-2'>
-          <b>
-            {editorState.ACTIVE_EDITOR_STATE?.inspirationName}
-          </b>
-          &nbsp;
-          <FormattedMessage
-            defaultMessage="Template"
-          />
-        </h4>
-      </div>}
+          <h4 className='p-2'>
+            <b>
+              {editorState.EDITOR_TEMPLATE?.inspirationName}
+            </b>
+            &nbsp;
+            <FormattedMessage
+              defaultMessage="Template"
+            />
+          </h4>
+        </div>}
         <div
           className={`${styles.tabContainer}`}
           style={{
@@ -269,13 +278,15 @@ const AdaptivePropertiesComponent: React.FC<{
             items.map((item, index) => (
               <div
                 key={index}
-                className={`${styles.tab} ${index === current && styles.tabActive
+                className={`${styles.tab} ${!isAdmin && "flex-1 justify-center"} ${index === current && styles.tabActive
                   }`}
                 onClick={() => setCurrent(index)}
               >
-                {!item.icon && item.title}
-                {item.icon &&
-                  getIcon(item.icon, { size: index === current ? 24 : 18 })}
+                <span className={`${!isAdmin && "flex flex-row align-center text-lg gap-2 items-center"} ${index !== current && 'text-md'}`}>
+                  {!item.icon && item.title}
+                  {item.icon &&
+                    getIcon(item.icon, { size: index === current ? 24 : 18 }, !isAdmin)}
+                </span>
                 <span
                   className={`${styles.tabLine} ${index === current && styles.active
                     }`}
@@ -286,7 +297,7 @@ const AdaptivePropertiesComponent: React.FC<{
               </div>
             ))}
         </div>
-        {items[current]?.order !== 0 && (
+        {/* {items[current]?.order !== 0 && (
           <span
             style={{
               fontWeight: 'bold',
@@ -295,7 +306,7 @@ const AdaptivePropertiesComponent: React.FC<{
           >
             {items.length > 1 && items[current]?.title}
           </span>
-        )}
+        )} */}
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div
             className={`${isDesktop ? styles.listContainer : styles.tabContentItem
@@ -1085,7 +1096,7 @@ const ListItem: React.FC<{
   )
 }
 
-const getIcon = (name: string, properties: any) => {
+const getIcon = (name: string, properties: any, withText: boolean = false) => {
   switch (name) {
     case 'FaAdjust':
       return <ArtAdjustIcon {...properties} />
@@ -1098,9 +1109,19 @@ const getIcon = (name: string, properties: any) => {
     case 'FaCat':
       return <ArtCatIcon {...properties} />
     case 'MdTextFields':
-      return <ArtTextIcon {...properties} />
+      return withText ? <>
+        <ArtTextIcon {...properties} />
+        <FormattedMessage
+          defaultMessage='Change text'
+          description='Text' />
+      </> : <ArtTextIcon {...properties} />
     case 'MdPhotoSizeSelectLarge':
-      return <ArtBagAddIcon {...properties} size={30} />
+      return withText ? <>
+        <ArtBagAddIcon {...properties} size={30} />
+        <FormattedMessage
+          defaultMessage='Pick Poster Size'
+          description='Add to cart' />
+      </> : <ArtBagAddIcon {...properties} size={30} />
     case 'FaMagic':
       return <ArtMagicIcon {...properties} />
     default:

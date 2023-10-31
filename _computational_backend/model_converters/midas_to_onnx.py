@@ -11,7 +11,8 @@ model_type = "MiDaS_small"  # MiDaS v2.1 - Small   (lowest accuracy, highest inf
 
 midas = torch.hub.load("intel-isl/MiDaS", model_type)
 
-device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+# device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+device = torch.device("cpu")
 midas.to(device)
 midas.eval()
 
@@ -36,7 +37,8 @@ with torch.no_grad():
         mode="bicubic",
         align_corners=False,
     ).squeeze()
-
+output = prediction.cpu().numpy()
+cv2.imwrite("output.png", output)
 # Save the model
 torch.save(midas.state_dict(), "midas_depth_model.pth")
 
@@ -44,19 +46,17 @@ torch.save(midas.state_dict(), "midas_depth_model.pth")
 input_names = ["input"]
 output_names = ["output"]
 
-# Replace nn.Unflatten with view
-midas.forward_adapted_unflatten = lambda x, y, z: x.view(-1, *z)
 x = torch.randn(input_batch.shape, requires_grad=True)
 
 torch.onnx.export(
     midas,
     x,
-    "midas_large.onnx",
+    "midas_small.onnx",
     verbose=False,
     input_names=input_names,
     output_names=output_names,
     export_params=True,
-    dynamic_axes={'input' : {0 : 'batch_size'},    # variable length axes
+    dynamic_axes={'input' : {0 : 'batch_size'},    
                                 'output' : {0 : 'batch_size'}},
     opset_version=14
 )

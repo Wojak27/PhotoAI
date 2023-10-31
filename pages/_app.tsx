@@ -66,7 +66,6 @@ function MyApp({ Component, pageProps }: AppPropsAuth) {
     if (router.locale) {
       ReduxSlice_Localization.setLanguage(router.locale as any)
     }
-    console.log("pageProps.locale", router.locale)
   }, [router.locale])
 
   

@@ -1,6 +1,9 @@
-import { FC, useCallback, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { event } from "nextjs-google-analytics";
 import { Modal, Select, Spin } from 'antd'
+
+import Cropper, { ReactCropperElement } from "react-cropper";
+import "cropperjs/dist/cropper.css";
 
 // Styles
 import styles from '@styles/Editor.module.scss'
@@ -11,7 +14,7 @@ import {
 } from './editor_menu_generator'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
-import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetPosition, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
@@ -25,6 +28,8 @@ import { Button } from '@components/artsifai_design/buttons';
 import { toaster } from '@functions/functions';
 import Skeleton from 'react-loading-skeleton';
 import { BsFillCloudUploadFill } from 'react-icons/bs';
+import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
+import { EDITOR_MODES } from '@constants/projectConstants';
 
 const { Option } = Select
 
@@ -47,13 +52,22 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
+  const [image, setImage] = useState("")
+
+  useEffect(() => {
+    if (!uploadModal.show) return
+    if (!uploadModal.image) return
+    setImage(URL.createObjectURL(uploadModal.image))
+  }, [uploadModal])
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+  const cropperRef = useRef<ReactCropperElement>(null);
+  const [cropper, setCropper] = useState<any>()
 
-  const onDroppedImageConfirm = async () => {
+  const onCroppedImageConfirm = async () => {
 
-    if (!uploadModal.image) {
+    if (typeof cropper === 'undefined') {
       setUploadModal({ show: false, image: null })
       toaster.error("No image selected")
       dispatch({
@@ -64,7 +78,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
     // Do something with the files
 
-    const file = uploadModal.image
+    const file = await onGetOriginalImageFromURL(cropper.getCroppedCanvas().toDataURL())
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
@@ -82,20 +96,26 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: true
       })
-      console.log("Image loaded", imageConatiner.naturalWidth, imageConatiner.naturalHeight)
-      const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
-      const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
-      const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
-      const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
-      if (imageDropped) {
+      try {
+        const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
+        const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
+        const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
+        const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
+        if (!imageDropped) {
+          toaster.error(<FormattedMessage
+            defaultMessage="Problem occured while dropping image, try again"
+          />)
+        }
 
-        // Can stop loading
-        const dispatch = store.dispatch
-        dispatch({
-          type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-          payload: false
-        })
+      } catch (err) {
+        toaster.error(<FormattedMessage
+          defaultMessage="Problem occured while uploading image, try again"
+        />)
       }
+      dispatch({
+        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+        payload: false
+      })
       setUploadModal({ show: false, image: null })
     }
     imageConatiner.src = URL.createObjectURL(file)
@@ -134,7 +154,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       defaultMessage="Only jpg and png files are accepted"
       description={`editor - only jpg and png files are accepted`}
     />)
-    console.log("Accepted files", acceptedFiles)
     onImageDrop(acceptedFiles)
   }, [])
   const router = useRouter()
@@ -146,9 +165,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const CURRENT_EDITOR_SETTINGS = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
 
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+        const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+        setIsAdmin(isAdmin)
+    }, [mode])
+
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     if (!CURRENT_TEMPLATE_SETTINGS) return
-    if (!!session && router.asPath.includes("superduperadmin1337")) {
+    if (!!session && isAdmin) {
       dispatch({
         type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
         payload: chosenEditorState
@@ -162,8 +189,16 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         return
       }
       onHandleInspirationChange(chosenEditorState, CURRENT_TEMPLATE_SETTINGS)
+
     }
   }
+
+  useEffect(() => {
+    onResetPosition(
+      canvasRef,
+      imageContainerRef
+    )
+  }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
 
@@ -195,6 +230,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }
             onChange={(item: any) => {
               onDropdownSelectionChange("dropdown", item)
+
             }}
           >
             {activeProjectState?.dropdown &&
@@ -276,11 +312,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               </div>
             </button>
             <div className='w-full'>
-                    <b>
-                      <FormattedMessage
-                        defaultMessage="Your Images"
-                        />
-                    </b>
+              <b>
+                <FormattedMessage
+                  defaultMessage="Your Images"
+                />
+              </b>
             </div>
             <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
               style={{
@@ -292,7 +328,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }}
             >
               {
-                !router.asPath.includes("superduperadmin1337") &&
+                !isAdmin &&
                 <>
                   <MiniGalleryHolder
                     urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
@@ -308,7 +344,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   return (
                     <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
                       key={item.projectID || item.inspirationID}
-                      onClick={() => onClick(item)} isActive={(router.asPath.includes("superduperadmin1337") ?
+                      onClick={() => onClick(item)} isActive={(isAdmin ?
                         CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
                         CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
@@ -335,16 +371,16 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         closable={false}
         maskClosable={false}
         open={uploadModal.show}
-        onOk={onDroppedImageConfirm}
+        onOk={onCroppedImageConfirm}
         footer={
-          <div className='flex flex-row w-full justify-center'>
+          <div className='flex flex-row w-full justify-end'>
             <Button key="back" type='link' onClick={() => setUploadModal({ show: false, image: null })}>
               <FormattedMessage
                 defaultMessage="Cancel"
                 description="Editor add to cart menu cancel button"
               />
             </Button>
-            <Button key="submit" type="primary" onClick={onDroppedImageConfirm}>
+            <Button key="submit" type="primary" onClick={onCroppedImageConfirm}>
               {
                 isImageDropLoading ?
                   <Spinner animation={'border'} /> : <BsFillCloudUploadFill size={20} />
@@ -362,8 +398,31 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           <div className='relative w-[300px] md:w-[500px] h-[300px] md:h-[500px]'>
             {
               uploadModal.image ?
-                <div className='absolute top-0 left-0'>
-                  <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' />
+                <div className='absolute top-0 left-0 h-full'>
+                  {/* <img src={URL.createObjectURL(uploadModal.image)} alt="uploaded image" style={{ objectFit: "contain" }} className=' w-[300px] md:w-[500px] h-[300px] md:h-[500px]' /> */}
+                  <Cropper
+                    src={image}
+                    style={{ height: "100%", width: "100%", backgroundColor: "black" }}
+                    // Cropper.js options
+                    aspectRatio={3 / 4}
+                    autoCropArea={1}
+                    background={false}
+                    zoomable={true}
+                    guides={true}
+                    viewMode={1}
+                    highlight={true}
+                    responsive={true}
+                    dragMode='move'
+                    movable={true}
+                    // scalable={false}
+                    cropBoxResizable={false}
+                    checkOrientation={false} // https://github.com/fengyuanchen/cropperjs/issues/671
+                    onInitialized={(instance) => {
+                      setCropper(instance)
+                    }}
+                    cropBoxMovable={false}
+                    ref={cropperRef}
+                  />
                 </div>
                 :
                 <Skeleton width={"300px"} height={"300px"} className="absolute top-0 left-0" />

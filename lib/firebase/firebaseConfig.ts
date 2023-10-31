@@ -99,7 +99,6 @@ export function getDB(nonHost?: boolean): Firestore {
 
       console.log('Use Emulator DB')
     } else {
-      console.log('Use Real DB')
     }
   } catch (err) {
     console.log('Emulator already running')

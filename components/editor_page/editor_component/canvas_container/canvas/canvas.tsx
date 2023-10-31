@@ -38,6 +38,10 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
   const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
 
+  const isDrawerOpen = useAppSelector(
+    state => state.editor.pageState.isDrawerOpen
+  )
+
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
     (CURRENT_CANVAS_STATE?.texts
@@ -53,23 +57,47 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const titleText = CURRENT_CANVAS_STATE?.texts?.options?.title
   const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
   const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
-  const backgroundImage = CURRENT_CANVAS_STATE?.background?.options.background1?.value
   const selectedBackground = CURRENT_CANVAS_STATE?.background?.selected
+  const [backgroundSVG, setBackgroundSVG] = useState<string | undefined>(undefined)
+  const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    if (selectedBackground === "background1") {
+      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      setBackgroundSVG(bg)
+      setBackgroundImage(undefined)
+    }
+    if (selectedBackground === "background2") {
+      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      setBackgroundSVG(undefined)
+      setBackgroundImage(bg)
+    }
+    if (selectedBackground === "color") {
+      setBackgroundSVG(undefined)
+      setBackgroundImage(undefined)
+    }
+  }, [selectedBackground, isDrawerOpen])
 
   const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
   const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
-  const selectedStyleURL = CURRENT_CANVAS_STATE?.style?.options[
+  const selectedForegroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
     CURRENT_CANVAS_STATE?.style
       ?.selected || 0
   ]?.value
-  const selectedStyle = CURRENT_CANVAS_STATE?.style?.selected
+  const selectedForegroundStyle = CURRENT_CANVAS_STATE?.style?.selected
+
+  const selectedBackgroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
+    CURRENT_CANVAS_STATE?.background?.options?.background2?.value || 0
+  ]?.value
+  const selectedBackgroundStyle = CURRENT_CANVAS_STATE?.style?.selected
 
   const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
   const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
   const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
-  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active
+  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active || CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
-  const originalColors = CURRENT_CANVAS_STATE?.style?.checkbox?.value
+  const originalColorsForeground = CURRENT_CANVAS_STATE?.style?.checkbox?.value
+  const originalColorsBackground = CURRENT_CANVAS_STATE?.background?.checkbox?.value
   const fontFamily = AVAILABLE_FONTS[
     CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ] && AVAILABLE_FONTS[
@@ -79,13 +107,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
 
-  const getImageforID = (): string => {
+  const getImageforID = (selectedStyle:string, selectedStyleURL:string, originalColors:boolean): string => {
     if (selectedStyle === "color") {
-      return backgroundImage!
+      return backgroundSVG!
     }
     if (selectedStyle === 'none') return selectedStyleURL!
     if (selectedStyleURL && !originalColors) return selectedStyleURL
-    if (selectedStyleURL && originalColors && !router.query?.pdfStyle) {
+    if (selectedStyleURL && !!originalColors && !router.query?.pdfStyle) {
       return (
         selectedStyleURL.split('.')[0] +
         '_orig.' +
@@ -137,14 +165,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               height: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
               backgroundColor: selectedBackgroundRemoval && isBackgroundColorSelected ? backgroundColor : "transparent",
-              backgroundImage: selectedBackgroundRemoval && selectedBackground === "background1" && backgroundImage ? `url(${backgroundImage})` : "none",
+              backgroundImage: selectedBackgroundRemoval && backgroundSVG ? `url(${backgroundSVG})` : "none",
               backgroundSize: 'cover',
               backgroundPosition: "center center",
               maskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
               WebkitMaskImage: borderSize === 10 ? `url(/icnk1.svg)` : borderSize === 12 ? `url(/ink2.svg)` : borderSize === 13 ? "url(/overlay_gradient.svg)" : borderSize === 14 ? "url(/gradient_left.svg)" : borderSize === 15 ? "url(/ink3.svg)" : "none",
               maskRepeat: "no-repeat",
               WebkitMaskRepeat: "no-repeat",
-              WebkitMaskSize: "100%",
+              WebkitMaskSize: "cover",
+              maskSize: "cover",
               WebkitMaskPosition: "center center",
               maskPosition: "center center",
 
@@ -157,12 +186,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 style={{
                   fontSize: `${Math.round(fontSize * canvasUnit)}px`,
                   backgroundColor: "transparent",
-                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
+                  // backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
+                  backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)})` : "none",
                   backgroundRepeat: "no-repeat",
                   backgroundSize: 'contain',
                   backgroundPosition: "center center",
                   color: textColor,
-
+                  transition: "all 0.2s linear",
                   touchAction: 'none',
                   left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
                   top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
@@ -187,13 +217,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               }}>
 
                 <img
-                  src={getImageforID()}
+                  src={getImageforID(selectedForegroundStyle!, selectedForegroundStyleURL!, originalColorsForeground!)}
                   alt="image canvas"
                   className={cssText.img}
                   // onLoadedData={() => onImgLoad(true)}
                   ref={imageRef}
                   style={{
-                    display: selectedStyle === "color" ? "none" : "block",
+                    display: selectedForegroundStyle === "color" ? "none" : "block",
                     cursor: editorState.canvasState.isMoving
                       ? 'grabbing'
                       : 'grab',
@@ -209,7 +239,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     color: sentenceTextColor,
                     fontFamily: fontFamily,
                     zIndex: 11,
-                    display: selectedStyle === "color" ? "block" : "none",
+                    display: selectedForegroundStyle === "color" ? "block" : "none",
                     position: "absolute",
                     top: 0,
                     left: 0,
@@ -364,7 +394,9 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
   const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab.value : false
+  const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small.value : false
   const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
+  const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
   const imagePosition = {
@@ -407,6 +439,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         touchAction: 'none',
         left: imagePosition.left,
         top: imagePosition.top,
+        transition: 'all 0.2s linear',
         transform: `scale(${valueScale}) rotate(${rotate}deg)`,
 
         filter: `
@@ -426,7 +459,12 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
             }`
-            : 'none',
+            : (depthMask && depthActive)
+              ? ` 
+              ${depthMask &&
+              depthMask !== 'none' &&
+              'url(' + depthMask + ')'
+              }` : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
@@ -436,17 +474,23 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
             segmenationMask !== 'none' &&
             'url(' + segmenationMask + ')'
             }`
-            : 'none',
+            : (depthMask && depthActive)
+              ? ` 
+              ${depthMask &&
+              depthMask !== 'none' &&
+              'url(' + depthMask + ')'
+              }`
+              : 'none',
         maskSize:
-          segmenationMask
+          (segmenationMask || depthMask)
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          segmenationMask ? 'contain' : 'none',
+          (segmenationMask || depthMask) ? 'contain' : 'none',
         maskClip:
-          segmenationMask ? 'margin-box' : 'none',
+          (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskClip:
-          segmenationMask ? 'margin-box' : 'none',
+          (segmenationMask || depthMask) ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',

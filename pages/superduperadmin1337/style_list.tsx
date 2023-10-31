@@ -161,7 +161,7 @@ function style_list() {
       .then((blob: Blob) => {
         if (blob.size === 0) {
           setIsLoading(false)
-          setIsError('Style does not exist!')
+          setIsError('Style does not exist! No bytes recieved')
           setDroppedImage(undefined)
           return
         }
@@ -174,7 +174,7 @@ function style_list() {
         setIsLoading(false)
       })
       .catch((err) => {
-        setIsError('Style does not exist!')
+        setIsError(`Style does not exist! ${err}`)
         setIsLoading(false)
         setDroppedImage(undefined)
       })

@@ -94,6 +94,11 @@ export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EX
 export type BackgroundRemovalStyleType = DB_StyleObjectType & {
   active: boolean
   value?: string | "NO_SEGMENTATION"
+  image?: string
+  currencies?: PriceType
+  styleID?: string
+  styleName?: string
+  styleImage?: string
 }
 
 export type CartItemsObjectType = {

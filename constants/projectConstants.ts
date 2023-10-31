@@ -5,6 +5,8 @@ export const EDITOR_MODES: EDITOR_MODES_TYPE = {
   INSPIRATION_TEMPLATE: 'inspiration_template',
   EDITOR: 'bg',
 }
+
+export const ALLOWED_PUBLIC_EDITOR_PROPERTIES: string[] = ["texts","dropdown"]
 export const EDITOR_MODES_LIST: any = Object.values(EDITOR_MODES)
 
 export const SLIDER_COLOR: string = 'rgb(0, 149, 255)'

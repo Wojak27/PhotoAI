@@ -8,6 +8,7 @@ import { HiOutlineSparkles } from 'react-icons/hi'
 import { MenuItem } from '@/types/componentTypes'
 import useMediaQuery from '@hooks/mediaquery'
 import { ROUTER_PATH } from '@constants/routes'
+import { QuerySnapshot, collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
 
 // Styles
 import style from '@styles/NavFoot.module.scss'
@@ -28,12 +29,14 @@ import { FormattedMessage } from 'react-intl'
 import Link from 'next/link'
 import { onSetCartDrawerState } from '@redux/reducers/cart.slice'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import { DB_CartItemsObjectType } from '@db_types'
+import { DB_CartItemsObjectType, DB_Discount } from '@db_types'
 import { ItemHolder } from 'pages/checkout'
 import { BsBagCheck, BsEmojiHeartEyes, BsFillSuitHeartFill } from 'react-icons/bs'
 import { GrClose } from 'react-icons/gr'
 import { SiKlarna } from 'react-icons/si'
 import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { getDB } from '@lib/firebase/firebaseConfig'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -148,11 +151,27 @@ export default function Navbar() {
     }
   }
 
+  const [discount, setDiscount] = useState<DB_Discount | undefined>(undefined)
+
+  async function fetchDiscount(callback: (discount: DB_Discount | undefined) => void) {
+    // get discount codes
+    console.log("Gettings discounts")
+    const discountsRef = query(collection(getDB(), FIRESTORE_COLLECTION.DISCOUNTS._), where("main", "==", true))
+    const querySnapshot = await getDocs(discountsRef);
+    let discounts: DB_Discount | null = null
+    if (querySnapshot.docs.length > 0) {
+      console.log("Discounts: ", querySnapshot.docs.map(doc => doc.data()))
+      discounts = querySnapshot.docs[0].data() as DB_Discount
+      return callback(discounts)
+    }
+    return callback(undefined)
+  }
+
   const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
   useEffect(() => {
-    console.log("Fetching currencies")
     fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
     fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
+    fetchDiscount((discount) => setDiscount(discount))
   }, [])
 
   useEffect(() => {
@@ -216,22 +235,28 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      {!router.asPath.includes("edit") && true &&
+      {!router.asPath.includes("edit") && discount &&
         <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
           <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
             <span className='text-xl font-medium' style={{ fontFamily: "NunitoSans" }}>
               <BsFillSuitHeartFill className='inline-block' size={28} />
               &nbsp;
               <FormattedMessage
-                defaultMessage={"Use code"}
+                defaultMessage={"Use code "}
                 description={"scroll text "}
               />
               &nbsp;
-              <span>sommar2023</span>
+              <u>
+              {discount.code}
+              </u>
               &nbsp;
               <FormattedMessage
-                defaultMessage={"for 15% off!"}
-                description={"scroll text "}
+                defaultMessage={"for"}
+              />
+              &nbsp;
+              {discount.value}
+              <FormattedMessage
+                defaultMessage={"% off!"}
               />
             </span>
           </span>
@@ -396,7 +421,7 @@ export default function Navbar() {
 
               &nbsp;
               <span className="font-semibold">
-                {!!cartTotPrice ? cartTotPrice[currency] : '' }
+                {!!cartTotPrice ? cartTotPrice[currency] : ''}
                 &nbsp;
                 {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
               </span>

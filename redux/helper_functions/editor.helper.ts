@@ -250,7 +250,11 @@ export const onSet_Current_Local_EditorState = (
     } else if (props.selected) {
         temp[key1].selected = props.data
     } else if (props.checkbox) {
-        temp[key1].checkbox.value = props.data
+        try{
+            temp[key1].checkbox.value = props.data
+        }catch(e){
+            temp[key1].checkbox = { value: props.data }
+        }
     } else {
         temp[key1] = props.data
     }
@@ -278,19 +282,19 @@ export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectR
     }
 }
 export const onResetScaleRef = (imageContainerRef: any) => {
-    console.log("onResetScale", imageContainerRef)
     if (imageContainerRef.current.firstChild?.firstChild?.naturalWidth && imageContainerRef.current.firstChild?.firstChild?.naturalHeight) {
         const imgAspectRatio = imageContainerRef.current.firstChild?.firstChild?.naturalWidth / imageContainerRef.current.firstChild?.firstChild?.naturalHeight
         const containerAspectRatio = imageContainerRef.current.offsetWidth / imageContainerRef.current.offsetHeight
+        const scalar = 1.02
         if (imgAspectRatio > containerAspectRatio) {
-            onImageResize(imgAspectRatio / containerAspectRatio)
+            onImageResize(imgAspectRatio / containerAspectRatio * scalar)
         } else {
-            onImageResize(containerAspectRatio / imgAspectRatio)
+            onImageResize(containerAspectRatio / imgAspectRatio * scalar)
         }
         return
     }
-    console.log("onResetScale to 1")
-    onImageResize(1)
+    // console.log("onResetScale to 1")
+    // onImageResize(1)
 }
 export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
     onImageDragActivated(canvasRef, imageContainerRef, true)
@@ -516,10 +520,15 @@ export const onHandleInspirationChange =
         }
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
         newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab.active || false
+        newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small.active || false
+        newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
+        newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
         newActiveEditorState.background.selected = settingsToApply.background.options.deeplab.active ? "deeplab" : "none"
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
         newActiveEditorState.background.selected = settingsToApply.background.selected
+        newActiveEditorState.texts.options = settingsToApply.texts.options
+        newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
         newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
@@ -593,7 +602,6 @@ export const recalculateProjectPrice = () => {
             if (!(activeCurrencies.includes(key as CurrencyType))) continue
             if (!price[key]) price[key] = 0
             try {
-                if (key !== "SEK") console.log("recalculateProjectPrice", selectedStyle.currencies["SEK"], localization.rates[`SEK_${key}`].rate)
                 if (key === "SEK") price[key] += selectedStyle.currencies[key]
                 else {
                     price[key] += selectedStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate

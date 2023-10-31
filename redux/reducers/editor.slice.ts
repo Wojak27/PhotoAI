@@ -243,9 +243,9 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         // for admin projects we will have correct style options
         let styleOptions: any = {}
         for (let key in state.editorState.EDITOR_TEMPLATE.style.options) {
-            styleOptions[key] = action.payload.style.options[key]
+          styleOptions[key] = action.payload.style.options[key]
         }
-        if(!styleOptions.color){
+        if (!styleOptions.color) {
           styleOptions["color"] = action.payload.style.options.color
         }
         action.payload.style.options = styleOptions
@@ -271,6 +271,10 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
                 deeplab: {
                   ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.deeplab,
                   value: action.payload.background.options.deeplab?.value
+                },
+                midas_small: {
+                  ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.midas_small,
+                  value: action.payload.background.options.midas_small?.value
                 },
                 svgurl: {
                   ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.svgurl,

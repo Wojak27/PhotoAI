@@ -175,7 +175,7 @@ export async function renderThumbnailFromID(
     });
 };
 
-export async function renderPDFFromID(projectID: string, pdfStyle?: string): Promise<string | false> {
+export async function renderPDFFromID(projectID: string, pdfStyle?: string, pdfBackgroundStyle?: string): Promise<string | false> {
   //TODO: FIx the window size to be equal to the canvas size
   console.log("Create pdf");
   let aspectRatio = 1;
@@ -205,6 +205,9 @@ export async function renderPDFFromID(projectID: string, pdfStyle?: string): Pro
   let printURL = url + projectID
   if (pdfStyle) {
     printURL = printURL + `?pdfStyle=${pdfStyle}`
+  }
+  if (pdfBackgroundStyle) {
+    printURL = printURL + `&pdfBackgroundStyle=${pdfBackgroundStyle}`
   }
   await page.goto(printURL, {
     waitUntil: ["networkidle0"],

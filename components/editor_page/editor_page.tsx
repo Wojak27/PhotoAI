@@ -48,6 +48,8 @@ import {
 } from '_backend/functions/src/constants/DB_TYPES'
 import { TfiAngleLeft, TfiAngleRight } from 'react-icons/tfi'
 import useMediaQuery from '@hooks/mediaquery'
+import { is } from 'cypress/types/bluebird'
+import Skeleton from 'react-loading-skeleton'
 
 export default function EditorPage({
   backgroundEditorTemplate,
@@ -170,6 +172,13 @@ export default function EditorPage({
     }
   }, [router])
 
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
+
   useEffect(() => {
     dispatch({
       type: ACTIONS_EDITOR.SET_CANVAS_PROPERTIES,
@@ -190,22 +199,40 @@ export default function EditorPage({
     }
   }, [editorState?.canvasState?.isMovingActive])
 
+  const [showLoadingScreen, setShowLoadingScreen] = useState<boolean>(true)
   useEffect(() => {
     if (
       (firebaseForeground?.selected === 'color' ||
         (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
           (firebaseForeground.options[firebaseForeground.selected].value
             ?.length || 0) > 0)) &&
-      (firebaseBackground?.options.deeplab.active !== false ||
-        firebaseBackground.options.deeplab.value)
+      (
+        firebaseForeground && firebaseBackground && 
+        // firebaseBackground?.options.deeplab.active !== false ||
+        // firebaseBackground.options.deeplab.value ||
+        ((firebaseBackground.options.midas_small.active !== true) ||
+        (firebaseBackground.options.midas_small.value && 
+          (firebaseBackground.options.background2?.value && 
+            firebaseForeground.options[firebaseBackground.options.background2.value]?.value))))
     ) {
       if (isLoading) {
         setIsCanvasLoading(false)
       }
     } else {
-      setIsCanvasLoading(true)
+      if(!isAdmin){
+        setIsCanvasLoading(true)
+      }
     }
   }, [firebaseForeground])
+
+  useEffect(() => {
+    if((isLoading === false )|| isAdmin) {
+      setShowLoadingScreen(false)
+    }
+  }
+    , [isLoading, isAdmin])
+
+
 
   return (
     <RefProvider>
@@ -214,6 +241,7 @@ export default function EditorPage({
           } relative`}
         style={{
           flexDirection: isDesktop ? 'row' : 'column',
+          transition: 'all 0.5s ease',
           height: 'calc(100vh-80px)',
         }}
       >
@@ -222,6 +250,33 @@ export default function EditorPage({
           <meta name="description" content="Your photos, your art" />
           <link rel="icon" href="/favicon.ico" />
         </Head>
+        {
+          (
+            <div className={`absolute top-0 left-0 w-full h-full flex flex-col md:flex-row justify-center items-center bg-white z-50 pointer-events-none transition-all ease-linear ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
+              style={
+                {
+                  transitionDelay: '0.5s',
+                  transitionDuration: '0.5s',
+                }
+              }
+            >
+              <Skeleton count={1} style={{
+                height: '650px',
+                width: '500px',
+                borderRadius: '10px',
+              }} />
+
+              <Skeleton count={10} style={{
+                marginLeft: '130px',
+                marginBottom: '10px',
+                height: '50px',
+                gap: '15px',
+                width: '300px',
+                borderRadius: '10px',
+              }} />
+
+            </div>)
+        }
         <ImageSlider>
           <EditorComponent />
         </ImageSlider>
@@ -356,7 +411,6 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   )
 
   const getCurrentImage = (currentImage: number, ref: any) => {
-    console.log('Index: ', currentImage)
     let curr = currentImage
     if (curr === 0) curr = 1
     const image = images[curr - 1]

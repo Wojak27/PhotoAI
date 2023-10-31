@@ -1,14 +1,14 @@
-# FROM nvcr.io/nvidia/tritonserver:20.10-py3
+# FROM nvcr.io/nvidia/tritonserver:23.04-py3
 # Build this image with:
 # ./compose.py --backend onnxruntime --repoagent checksum 
 # using the r23.01 repo of nvidias triton inference server
 FROM tritonserver:latest
 # IF want to use version 1 of cloud run, use 20.04 because of the Ubuntu 18.04 and onnxruntime not supporting older versions of Ubuntu (cloud run 1 runs on Ubuntu 18.04 or older)
-# FROM nvcr.io/nvidia/tritonserver:20.04-py3
+FROM nvcr.io/nvidia/tritonserver:23.04-py3
 # https://github.com/triton-inference-server/server/issues/4504
 WORKDIR /app
-RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-keyring_1.0-1_all.deb
-RUN dpkg -i cuda-keyring_1.0-1_all.deb
+# RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-keyring_1.0-1_all.deb
+# RUN dpkg -i cuda-keyring_1.0-1_all.deb
 RUN apt update && apt install -y \
     build-essential \
     python3 python3-dev \
