@@ -125,8 +125,6 @@ const EditorComponent: React.FC<EditorProps> = ({
       onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
       return
     }
-    // make a request to the backend to get the model inference
-    const editorState = ACTIVE_CANVAS_STATE
     // setIsCanvasLoading(true)
     onSet_Current_Local_EditorState(key, { data: indexc, selected: true })
   }

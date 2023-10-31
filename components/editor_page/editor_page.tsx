@@ -252,22 +252,33 @@ export default function EditorPage({
         </Head>
         {
           (
-            <div className={`absolute top-0 left-0 w-full h-full flex flex-col md:flex-row justify-center items-center bg-white z-50 pointer-events-none transition-all ease-linear ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
+            <div className={`absolute 
+            top-0 left-0 w-full 
+            bottom-0 right-0
+            h-full flex flex-col 
+            md:flex-row 
+            items-center bg-white z-50 
+            pointer-events-none 
+            transition-all ease-linear 
+            ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
               style={
                 {
                   transitionDelay: '0.5s',
                   transitionDuration: '0.5s',
+                  gap: isDesktop ? '0px' : '50px',
+                  justifyContent: isDesktop ? 'center' : 'flex-start',
+                paddingTop: isDesktop ? '0px' : "50px",
                 }
               }
             >
               <Skeleton count={1} style={{
-                height: '650px',
-                width: '500px',
+                height: isDesktop ? '650px' : "400px",
+                width: isDesktop ? '500px' : "300px",
                 borderRadius: '10px',
               }} />
 
               <Skeleton count={10} style={{
-                marginLeft: '130px',
+                marginLeft: isDesktop ? '130px' : "0px",
                 marginBottom: '10px',
                 height: '50px',
                 gap: '15px',
