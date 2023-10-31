@@ -282,6 +282,7 @@ export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectR
     }
 }
 export const onResetScaleRef = (imageContainerRef: any) => {
+    if (!imageContainerRef?.current?.firstChild?.firstChild) return
     if (imageContainerRef.current.firstChild?.firstChild?.naturalWidth && imageContainerRef.current.firstChild?.firstChild?.naturalHeight) {
         const imgAspectRatio = imageContainerRef.current.firstChild?.firstChild?.naturalWidth / imageContainerRef.current.firstChild?.firstChild?.naturalHeight
         const containerAspectRatio = imageContainerRef.current.offsetWidth / imageContainerRef.current.offsetHeight
