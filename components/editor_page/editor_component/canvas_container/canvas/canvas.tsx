@@ -395,8 +395,8 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
   const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab?.value : false
   const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small?.value : false
-  const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab.active
-  const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small.active
+  const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab?.active
+  const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small?.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
   const imagePosition = {

@@ -149,9 +149,6 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
   if (!isInspiration) {
     const getState: RootReducerType = store.getState()
     const templateState = getState.editor.editorState.EDITOR_TEMPLATE
-    if (templateState) {
-      newProjectState.background.options.deeplab.active = templateState.background.options.deeplab.active
-    }
   }
   return setReduxState_CurrentProject(newProjectState)
 }

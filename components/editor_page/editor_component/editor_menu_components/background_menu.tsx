@@ -52,7 +52,7 @@ const BackgroundMenu: FC<{}> = () => {
                   option1: "deeplab",
                   data: {
                     ...backgroundItems.deeplab,
-                    active: !backgroundItems.deeplab.active,
+                    active: !backgroundItems.deeplab?.active,
                   },
                 })
               }
@@ -69,7 +69,7 @@ const BackgroundMenu: FC<{}> = () => {
           showColorPicker={false}
           currencies={backgroundItems.deeplab.currencies}
           computed={false}
-          selected={backgroundItems.deeplab.active}
+          selected={!!backgroundItems.deeplab?.active}
         />
         <ImageHolder
           title={
@@ -101,7 +101,7 @@ const BackgroundMenu: FC<{}> = () => {
                   option1: "midas_small",
                   data: {
                     ...backgroundItems.midas_small,
-                    active: !backgroundItems.midas_small.active,
+                    active: !backgroundItems.midas_small?.active,
                   },
                 })
                 if(!backgroundItems.midas_small || !backgroundItems.midas_small.value){
@@ -128,7 +128,7 @@ const BackgroundMenu: FC<{}> = () => {
       </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">
 
-        <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${(!backgroundItems.deeplab.active && !backgroundItems.midas_small.active) && "active"}`}>
+        <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${(!backgroundItems.deeplab?.active && !backgroundItems.midas_small?.active) && "active"}`}>
 
             {
               backgroundItems.midas_small?.active ?
