@@ -87,6 +87,7 @@
     "react-scroll-parallax": "^3.3.1",
     "react-share": "^4.4.1",
     "react-spinners": "^0.13.4",
+    "react-swipeable": "^7.0.1",
     "react-text-loop-next": "^0.0.3",
     "react-toastify": "^8.2.0",
     "redux-persist": "^6.0.0",

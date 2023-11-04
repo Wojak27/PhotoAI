@@ -331,13 +331,13 @@ const EditorComponent: React.FC<EditorProps> = ({
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
   const pageState = useAppSelector((state) => state.editor.pageState)
 
-  useEffect(() => {
-    onImageDragActivated(
-      canvasRef,
-      imageContainerRef,
-    )
-    return
-  }, [])
+  // useEffect(() => {
+  //   onImageDragActivated(
+  //     canvasRef,
+  //     imageContainerRef,
+  //   )
+  //   return
+  // }, [])
 
   if (canvasHeight === undefined || canvasWidth === undefined) {
     return <Skeleton width={250} height={300} />
@@ -393,23 +393,23 @@ const EditorComponent: React.FC<EditorProps> = ({
                 backgroundColor: 'white',
               }}
             >
-              <div
+              {/* <div
                 style={{
                   ...canvasStyle,
                   position: 'relative',
                   // TODO: Fix this so that background shows up in the print
                   backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
                 }}
-              >
-                <span className={styles.canvasSizeText}>
+              > */}
+                {/* <span className={styles.canvasSizeText}>
                   {`${canvasPhysicalWidth} x ${canvasPhysicalHeight} cm`}
-                </span>
-                <div
+                </span> */}
+                {/* <div
                   ref={canvasButtonsRef}
                   className={`${styles.popupButtonsRow} ${styles.active
                     }`}
-                >
-                  <div className={styles.popupButtonsRowSubContainer}>
+                > */}
+                  {/* <div className={styles.popupButtonsRowSubContainer}>
 
                     {isPointerMouse && (
                       // Plus and minus
@@ -449,9 +449,9 @@ const EditorComponent: React.FC<EditorProps> = ({
                         color={'white'}
                       />
                     </CanvasButton>
-                  </div>
-                </div>
-              </div>
+                  </div> */}
+                {/* </div> */}
+              {/* </div> */}
             </div>
           )
         }

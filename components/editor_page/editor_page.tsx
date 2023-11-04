@@ -8,6 +8,8 @@ import { useForm } from 'react-hook-form'
 import { doc } from 'firebase/firestore'
 import _ from 'lodash'
 
+import { useSwipeable } from 'react-swipeable'
+
 // Local imports
 import PropertiesComponent from './editor_component/properties_component'
 import EditorComponent, {
@@ -207,26 +209,26 @@ export default function EditorPage({
           (firebaseForeground.options[firebaseForeground.selected].value
             ?.length || 0) > 0)) &&
       (
-        firebaseForeground && firebaseBackground && 
+        firebaseForeground && firebaseBackground &&
         // firebaseBackground?.options.deeplab.active !== false ||
         // firebaseBackground.options.deeplab.value ||
         ((firebaseBackground.options.midas_small?.active !== true) ||
-        (firebaseBackground.options.midas_small?.value && 
-          (firebaseBackground.options.background2?.value && 
-            firebaseForeground.options[firebaseBackground.options.background2.value]?.value))))
+          (firebaseBackground.options.midas_small?.value &&
+            (firebaseBackground.options.background2?.value &&
+              firebaseForeground.options[firebaseBackground.options.background2.value]?.value))))
     ) {
       if (isLoading) {
         setIsCanvasLoading(false)
       }
     } else {
-      if(!isAdmin){
+      if (!isAdmin) {
         setIsCanvasLoading(true)
       }
     }
   }, [firebaseForeground])
 
   useEffect(() => {
-    if((isLoading === false )|| isAdmin) {
+    if ((isLoading === false) || isAdmin) {
       setShowLoadingScreen(false)
     }
   }
@@ -267,7 +269,7 @@ export default function EditorPage({
                   transitionDuration: '0.5s',
                   gap: isDesktop ? '0px' : '50px',
                   justifyContent: isDesktop ? 'center' : 'flex-start',
-                paddingTop: isDesktop ? '0px' : "50px",
+                  paddingTop: isDesktop ? '0px' : "50px",
                 }
               }
             >
@@ -291,7 +293,14 @@ export default function EditorPage({
         <ImageSlider>
           <EditorComponent />
         </ImageSlider>
-        <PropertiesComponent />
+        {
+          isDesktop ? (
+            <span className='h-full flex items-center bg-white'>
+              <PropertiesComponent />
+            </span>)
+            : (
+              <PropertiesComponent />)
+        }
         <Modal
           size="lg"
           aria-labelledby="contained-modal-title-vcenter"
@@ -393,6 +402,14 @@ export default function EditorPage({
 export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
   const [current, setCurrent] = useState(0)
 
+  const handlers = useSwipeable({
+    onSwipedLeft: () => setCurrent((p) => (p === 0 ? length - 1 : p - 1)),
+    onSwipedRight: () => setCurrent((p) => (p === length - 1 ? 0 : p + 1)),
+    swipeDuration: 500,
+    preventScrollOnSwipe: true,
+    trackMouse: true
+  });
+
   const editorState = useAppSelector((state) => state.editor.editorState)
 
   function isCurrentActive(index: number) {
@@ -453,6 +470,7 @@ export const ImageSlider: FC<{ children: ReactNode }> = ({ children }) => {
               : '100%'
             : Math.max(canvasHeight, canvasWidth) + 80 || 400,
         }}
+        {...handlers}
       >
         <div
           className="absolute top-0 left-0 w-full h-full rounded-xl overflow-hidden  z-20 pointer-events-none transition-all ease-linear"

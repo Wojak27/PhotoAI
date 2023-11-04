@@ -301,6 +301,10 @@
     "defaultMessage": "Drop Here!",
     "description": "Editor add to cart menu Drop Image text on image drop"
   },
+  "I5x46w": {
+    "defaultMessage": "Read less",
+    "description": "Gallery page header"
+  },
   "IRf3vz": {
     "defaultMessage": "Place Order",
     "description": "Button for order placement with Klarna"
@@ -462,6 +466,10 @@
   "TGCzcz": {
     "defaultMessage": "Sending email...",
     "description": "Email sent"
+  },
+  "TJjcwB": {
+    "defaultMessage": "Explore Templates",
+    "description": "Landing page presentation text"
   },
   "UiKbh1": {
     "defaultMessage": "Find a background you like!",
@@ -662,6 +670,10 @@
     "defaultMessage": "Fast and free delivery",
     "description": "Mini gallery in editor title"
   },
+  "bQpzv8": {
+    "defaultMessage": "Create Your Poster",
+    "description": "Landing page presentation text"
+  },
   "bhEhXe": {
     "defaultMessage": "Color",
     "description": "Color text"
@@ -814,12 +826,8 @@
     "defaultMessage": "Please select a type of errand",
     "description": "Please select a type of errand"
   },
-  "gallery.intro.heading": {
-    "defaultMessage": "Welcome to Our World of",
-    "description": "Heading for the gallery introduction"
-  },
   "gallery.intro.heading1": {
-    "defaultMessage": "Poster Templates",
+    "defaultMessage": "PERSONALIZED POSTERS",
     "description": "Heading for the gallery introduction"
   },
   "gallery.intro.paragraph-1": {
@@ -845,10 +853,6 @@
   "gallery.intro.paragraph4": {
     "defaultMessage": "truly your own.",
     "description": "Fourth paragraph for the gallery introduction"
-  },
-  "gallery.intro.subheading": {
-    "defaultMessage": "Discover templates that you love and customize it to your liking.",
-    "description": "Subheading for the gallery introduction"
   },
   "gdpr.accept.all": {
     "defaultMessage": "Accept all",
@@ -987,10 +991,6 @@
   "kC19SY": {
     "defaultMessage": "Copy link",
     "description": "Copy link"
-  },
-  "kgJwWt": {
-    "defaultMessage": "Try it with your photo!",
-    "description": "Landing page presentation text"
   },
   "kkw5Qs": {
     "defaultMessage": "Share Project",
@@ -1306,6 +1306,10 @@
   "z3tRtr": {
     "defaultMessage": "Please input a message",
     "description": "Please input a message"
+  },
+  "zC0rY7": {
+    "defaultMessage": "Read more",
+    "description": "Gallery page header"
   },
   "zvRo+W": {
     "defaultMessage": "We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.",

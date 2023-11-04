@@ -241,7 +241,7 @@ export default function Navbar() {
       {!router.asPath.includes("edit") && globalDiscount &&
         <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
           <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
-            <span className='text-lg font-medium flex' style={{ fontFamily: "NunitoSans" }}>
+            <span className='text-lg font-medium flex flex-wrap justify-center' style={{ fontFamily: "NunitoSans" }}>
               <FaTags size={24} className='mr-1'/> {/* Adjust size, color, and spacing as needed */}
               &nbsp;
               <FormattedMessage

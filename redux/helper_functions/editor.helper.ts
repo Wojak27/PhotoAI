@@ -17,7 +17,6 @@ import { toaster } from '@functions/functions'
 import {
     EditorMode,
     EditorStateType,
-    ImageCallbacks,
 } from '@/types/componentTypes'
 import store, { useAppSelector } from '@redux/store';
 import { API_Editor_CreateProject_And_SaveImage_And_State } from '@redux/api_endpoints/editor.api.endpoint';
@@ -298,7 +297,7 @@ export const onResetScaleRef = (imageContainerRef: any) => {
     // onImageResize(1)
 }
 export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
-    onImageDragActivated(canvasRef, imageContainerRef, true)
+    // onImageDragActivated(canvasRef, imageContainerRef, true)
     onResetScaleRef(imageContainerRef)
 }
 

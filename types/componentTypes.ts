@@ -80,11 +80,6 @@ export type EditorStateType = {
 export type ImageCallbacks = {
   onCanvasRotate: () => void
   handleImageDrop: (e: File) => void
-  onImageDragActivated: (
-    canvasRef: any,
-    imageContainerRef: any,
-    reset?: any
-  ) => void
   onImageResize: (value: number | boolean, save?: boolean) => void
   onResetPosition: (canvasRef: any, imageContainerRef: any) => void
 }

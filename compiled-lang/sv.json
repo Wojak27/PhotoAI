@@ -587,6 +587,12 @@
       "value": "Släpp här!"
     }
   ],
+  "I5x46w": [
+    {
+      "type": 0,
+      "value": "Visa mindre"
+    }
+  ],
   "IRf3vz": [
     {
       "type": 0,
@@ -883,6 +889,12 @@
     {
       "type": 0,
       "value": "Sänder e-post..."
+    }
+  ],
+  "TJjcwB": [
+    {
+      "type": 0,
+      "value": "Utfoska Posters"
     }
   ],
   "UiKbh1": [
@@ -1219,6 +1231,12 @@
     {
       "type": 0,
       "value": "Justera den efter dina önskemål för att göra den perfekt för dig"
+    }
+  ],
+  "bQpzv8": [
+    {
+      "type": 0,
+      "value": "Skapa Din Poster"
     }
   ],
   "bhEhXe": [
@@ -2113,12 +2131,6 @@
       "value": "Jag har problem med eller frågor om min betalning."
     }
   ],
-  "rVQUI2": [
-    {
-      "type": 0,
-      "value": "fär 15% rabatt!"
-    }
-  ],
   "refunds": [
     {
       "type": 0,
@@ -2445,6 +2457,12 @@
     {
       "type": 0,
       "value": "Ange ett meddelande"
+    }
+  ],
+  "zC0rY7": [
+    {
+      "type": 0,
+      "value": "Läs mer"
     }
   ],
   "zvRo+W": [

@@ -1452,5 +1452,21 @@
     },
     "wMoBuS": {
         "defaultMessage": "för att få"
+    },
+    "I5x46w": {
+        "defaultMessage": "Visa mindre",
+        "description": "Gallery page header"
+    },
+    "TJjcwB": {
+        "defaultMessage": "Utfoska Posters",
+        "description": "Landing page presentation text"
+    },
+    "bQpzv8": {
+        "defaultMessage": "Skapa Din Poster",
+        "description": "Landing page presentation text"
+    },
+    "zC0rY7": {
+        "defaultMessage": "Läs mer",
+        "description": "Gallery page header"
     }
 }

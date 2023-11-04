@@ -1442,5 +1442,15 @@
     "rLLdJG": {
         "defaultMessage": "Djupet",
         "description": "Background"
+    },
+    "3zj2o4": {
+        "defaultMessage": "% rabatt!"
+    },
+    "cNGiSJ": {
+        "defaultMessage": "Använd koden",
+        "description": "scroll text "
+    },
+    "wMoBuS": {
+        "defaultMessage": "för att få"
     }
 }

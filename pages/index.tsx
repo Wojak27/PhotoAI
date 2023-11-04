@@ -226,36 +226,37 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             />
           </span>
           <br />
-          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
-            <span className='flex flex-row '>
-              <FaMagic size={27} className='mr-2 animate-pulse' />
-              <FormattedMessage
-                defaultMessage="Create Your Poster"
-                description="Landing page presentation text"
-              />
-            </span>
+          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] flex flex-row  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
+
+            <FaMagic size={27} className='mr-2 animate-pulse' />
+            <FormattedMessage
+              defaultMessage="Create Your Poster"
+              description="Landing page presentation text"
+            />
           </Link>
 
         </div>
       </div>
-      <span className='absolute top-0 bottom-0 right-0 left-0 hidden md:block'>
+      <span className='absolute top-0 bottom-0 right-0 left-0 hidden md:block' style={{
+        pointerEvents: "none",
+      }}>
         <span className='relative h-full w-full flex items-start'>
           <span className='flex items-center justify-end w-full sticky self-end '
             style={{
-              bottom:"-5px",
+              bottom: "-5px",
               // background: "linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.8828125) 55%, rgba(255,255,255,0) 100%)",
-              color:"rgb(33, 37, 41)"
+              color: "rgb(33, 37, 41)"
             }}
           >
             <span className='flex justify-end align-top  p-4 bg-white m-4 rounded-sm font-medium'>
-            <FormattedMessage
-              defaultMessage="Explore Templates"
-              description="Landing page presentation text"
-            />
-            &nbsp;
-            <span className='flex justify-center h-[20px]  animate-bounce' style={{ transform: "translateY(-90%)" }}>
-              <TfiAngleDown className="text-4xl text-gray-400" size={20} />
-            </span>
+              <FormattedMessage
+                defaultMessage="Explore Templates"
+                description="Landing page presentation text"
+              />
+              &nbsp;
+              <span className='flex justify-center h-[20px]  animate-bounce' style={{ transform: "translateY(-90%)" }}>
+                <TfiAngleDown className="text-4xl text-gray-400" size={20} />
+              </span>
             </span>
           </span>
         </span>

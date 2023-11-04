@@ -137,18 +137,28 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 defaultMessage={'From'}
               />
               &nbsp;
-              
+
               {
                 globalDiscount &&
                 <span className=''>
-                  {Math.round(item!.data!.price[localization.currency] - item!.data!.price[localization.currency] * globalDiscount.value*0.01)}
+                  {Math.round(item!.data!.price[localization.currency] - item!.data!.price[localization.currency] * globalDiscount.value * 0.01)}
                   &nbsp;{localization.currency}
                 </span>
               }
-              <span className='text-gray-400 px-2 text-xs line-through'>
-                {item?.data?.price[localization.currency]}
-                &nbsp;{localization.currency}
-              </span>
+              {
+                globalDiscount &&
+                <span className='text-gray-400 px-2 text-xs line-through'>
+                  {item?.data?.price[localization.currency]}
+                  &nbsp;{localization.currency}
+                </span>
+              }
+              {
+                !globalDiscount &&
+                <span className=''>
+                  {item?.data?.price[localization.currency]}
+                  &nbsp;{localization.currency}
+                </span>
+              }
 
             </span>
           </div>
