@@ -2,7 +2,7 @@ import style from '@styles/ArtsifaiDesign.module.scss'
 import { ButtonType } from '@/types/componentTypes'
 import { CSSProperties, FC, useRef, useState } from 'react'
 import aiStyle from '@styles/ArtsifaiDesign.module.scss'
-import {event} from "@providers/gdpr_provider";
+import { event } from "@providers/gdpr_provider";
 import styles from '@styles/Home.module.scss'
 import React from 'react'
 import Div from 'components/layout'
@@ -41,6 +41,8 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
     const [isHover, setIsHover] = useState<boolean>(false)
     const localization = useAppSelector(state => state.localization)
 
+    const globalDiscount = useAppSelector(state => state.localization.globalDiscount)
+
     const router = useRouter()
 
     return (
@@ -73,15 +75,16 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               </Link>
               } */}
 
-              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item?.data.inspirationHoverImage && isHover ? "opacity-0" : ""} transition-opacity duration-500`} style={{
+              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item?.data.inspirationHoverImage && isHover ? "opacity-100" : ""} transition-opacity duration-500`} style={{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
               }} >
                 {
                   (!hasImageLoaded || !item) &&
                   <span className='absolute w-fit h-fit top-0 left-0'>
-                    <Skeleton width={Math.min(300 / (4 / 3), maxSize / (4 / 3))+ "px"} height={Math.min(maxSize, 300) + "px"} />
+                    <Skeleton width={Math.min(300 / (4 / 3), maxSize / (4 / 3)) + "px"} height={Math.min(maxSize, 300) + "px"} />
                   </span>
                 }
+
 
                 <img
                   src={item?.src}
@@ -102,9 +105,14 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               </div>
               {
                 showHoverImage && !!item?.data.inspirationHoverImage &&
-                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${isHover ? "opacity-100" : ""} transition-opacity duration-500`}>
+                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${isHover ? "opacity-0" : "opacity-100"} transition-opacity duration-500`}>
                   <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height: "100%", width: "100%" }} />
                 </div>
+              }
+
+              {
+                globalDiscount &&
+                <span className="py-1 px-3 bg-white text-gray-800 font-medium absolute left-1 top-1">-{globalDiscount.value}%</span>
               }
 
             </div>
@@ -123,13 +131,26 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
             <span className={style.itemNameContainer}>
               {item?.data?.name || item?.data?.inspirationName || "No name"}
             </span>
-            <span className={style.priceContainer}>
+            <span className={` ${style.priceContainer}`}>
               <FormattedMessage
                 description={'From'}
                 defaultMessage={'From'}
               />
               &nbsp;
-              {item?.data?.price[localization.currency]}&nbsp;{localization.currency}</span>
+              
+              {
+                globalDiscount &&
+                <span className=''>
+                  {Math.round(item!.data!.price[localization.currency] - item!.data!.price[localization.currency] * globalDiscount.value*0.01)}
+                  &nbsp;{localization.currency}
+                </span>
+              }
+              <span className='text-gray-400 px-2 text-xs line-through'>
+                {item?.data?.price[localization.currency]}
+                &nbsp;{localization.currency}
+              </span>
+
+            </span>
           </div>
 
         </div>

@@ -14,6 +14,7 @@ import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem } from './arts
 import useMediaQuery from '@hooks/mediaquery'
 import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
 import { GalleryItemType } from '@backend_types'
+import { FormattedMessage } from 'react-intl'
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
@@ -119,17 +120,23 @@ export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data,
 
             <PresentationGallery titleComponent={
                 <div>
-                    <div  className={`${style.sectionHeader} h-2  w-full bg-stone-500 p-0`}/>
-                    <div  className={`${style.sectionHeader} h-4  w-full bg-stone-700 p-0`}/>
-                    <div className={`${style.sectionHeader} text-white bg-gradient-to-b from-transparent pb-4 pt-4 bg-stone-900`}
+                    {/* <div  className={`${style.sectionHeader} h-2  w-full bg-stone-500 p-0`}/> */}
+                    {/* <div  className={`${style.sectionHeader} h-4  w-full bg-stone-700 p-0`}/> */}
+                    <div className={`${style.sectionHeader} text-gray-700 p-0`}
 
                         style={{
+                            borderTop: "1px solid #e5e5e5",
                             fontFamily: "NunitoSans",
-                            fontSize: "3em",
+                            fontSize: "20px",
                         }}
                     >
-                        <span>
+                        <span className='p-2'>
                             {sectionName}
+                            &nbsp;
+                            <FormattedMessage
+                                id="gallery.intro.heading1"
+                                description="Heading for the gallery introduction"
+                                defaultMessage=" Collection" />
                         </span>
                     </div>
                 </div>
@@ -258,14 +265,14 @@ export const PresentationGallery: React.FC<{
     return (
         <div style={{ width: isDesktop ? "auto" : "100%" }} className="mb-24">
 
-            <div className="relative">
+            {/* <div className="relative">
                 <ARTSIFAI_HoverGalleryItem src={hoverImages?.src ? hoverImages.src : '/landing_mobile.jpg'} hoverSrc={hoverImages?.hoverSrc ? hoverImages.hoverSrc : '/Landing_slide.png'} className='max-h-96 object-cover w-full' isPublic={isPublic} updateImagesCallback={updateHoverImages} />
                 <div className='absolute bottom-0 left-0 right-0'>
-                    {titleComponent}
                 </div>
-            </div>
+            </div> */}
+            {titleComponent}
             <div
-                className='grid lg:grid-cols-4 md:gap-4 md:grid-cols-3 grid-cols-2 my-12'
+                className='grid lg:grid-cols-4 md:gap-4 md:grid-cols-3 grid-cols-2'
             >
                 {row.map((item: GalleryItemType, index) => (
                     <ARTSIFAI_GalleryItemComponent

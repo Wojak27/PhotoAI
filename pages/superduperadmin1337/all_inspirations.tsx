@@ -136,7 +136,7 @@ export const InspirationGallery: React.FC<{
         paddingRight: '2vw',
         paddingLeft: '2wv',
         gap: '20px',
-        paddingTop: '100px',
+        // paddingTop: '100px',
       }}
       
     >

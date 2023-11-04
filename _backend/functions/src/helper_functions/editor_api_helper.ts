@@ -878,7 +878,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
     ))
   }
 
-  if (background.options.midas_small.active && typeof background.options.background2?.value === "string") {
+  if (background.options.midas_small?.active && typeof background.options.background2?.value === "string") {
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
       editorState, background.options.background2.value, "style"
     ))
@@ -903,7 +903,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== 'bg' && 
       key !== 'deeplab' &&
       key !== 'midas_small' &&
-      (background.options.midas_small.active !== true || typeof background.options.background2?.value !== key)
+      (background.options.midas_small?.active !== true || typeof background.options.background2?.value !== key)
     ) {
       console.log("Pushing: ", key)
       const s = fs.createReadStream(resizedPath)

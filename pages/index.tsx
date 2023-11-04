@@ -3,6 +3,7 @@ import Head from 'next/head'
 import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
+import { FaMagic } from 'react-icons/fa'
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
@@ -41,6 +42,7 @@ import HowItWorks from '@components/page_sections/HowItWorks';
 import { svSEO } from 'seo/sv';
 import { enSEO } from 'seo/en';
 import { NextSeo } from 'next-seo';
+import { TfiAngleDown } from 'react-icons/tfi';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -73,8 +75,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            overflow: "hidden"
+            alignItems: 'center'
           }}
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
@@ -181,12 +182,12 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
   const textContainerHeight = 50
   return (
-    <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative overflow-hidden flex md:block flex-col'>
+    <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative flex md:block flex-col'>
       <div className='relative md:static h-[65vh] md:h-auto'>
         <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} alt="Poster of two women looking at the camera" />
       </div>
 
-      <div className='md:absolute relative h-full md:h-auto top-0 left-0 right-0 bottom-0 flex-[0_0_0%] flex'
+      <div className='md:absolute sticky h-full md:h-auto top-0 left-0 right-0 bottom-0 flex-[0_0_0%] flex'
         style={{
           padding: isHorizontal ? "10%" : "0",
           alignItems: isHorizontal ? "center" : "flex-end"
@@ -225,14 +226,42 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             />
           </span>
           <br />
-          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-sm' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
-            <FormattedMessage
-              defaultMessage="Try it with your photo!"
-              description="Landing page presentation text"
-            />
+          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
+            <span className='flex flex-row '>
+              <FaMagic size={27} className='mr-2 animate-pulse' />
+              <FormattedMessage
+                defaultMessage="Create Your Poster"
+                description="Landing page presentation text"
+              />
+            </span>
           </Link>
+
         </div>
       </div>
+      <span className='absolute top-0 bottom-0 right-0 left-0 hidden md:block'>
+        <span className='relative h-full w-full flex items-start'>
+          <span className='flex items-center justify-end w-full sticky self-end '
+            style={{
+              bottom:"-5px",
+              // background: "linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.8828125) 55%, rgba(255,255,255,0) 100%)",
+              color:"rgb(33, 37, 41)"
+            }}
+          >
+            <span className='flex justify-end align-top  p-4 bg-white m-4 rounded-sm font-medium'>
+            <FormattedMessage
+              defaultMessage="Explore Templates"
+              description="Landing page presentation text"
+            />
+            &nbsp;
+            <span className='flex justify-center h-[20px]  animate-bounce' style={{ transform: "translateY(-90%)" }}>
+              <TfiAngleDown className="text-4xl text-gray-400" size={20} />
+            </span>
+            </span>
+          </span>
+        </span>
+      </span>
+
+
     </div>
   )
 }

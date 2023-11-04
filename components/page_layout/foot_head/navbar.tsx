@@ -18,7 +18,7 @@ import {
   ArtMagicIcon,
   ArtOutlineMenuIcon,
 } from 'components/artsifai_design/artsifai_icons'
-import { useAppSelector } from '@redux/store'
+import { useAppDispatch, useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
@@ -37,6 +37,8 @@ import { SiKlarna } from 'react-icons/si'
 import { fetchActiveCurrencies, fetchExchangeRates } from '@admin_pages/base_prices'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getDB } from '@lib/firebase/firebaseConfig'
+import { FaPercent, FaRegStar, FaStar, FaTags } from 'react-icons/fa'
+import { ACTIONS_LOCALIZATION } from '@redux/actions'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -47,6 +49,7 @@ export default function Navbar() {
   const router = useRouter()
   const [visible, setVisible] = useState(false)
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
+  const globalDiscount = useAppSelector((state: RootReducerType) => state.localization.globalDiscount)
 
   const showDrawer = () => {
     setVisible(true)
@@ -151,7 +154,7 @@ export default function Navbar() {
     }
   }
 
-  const [discount, setDiscount] = useState<DB_Discount | undefined>(undefined)
+  const dispatch = useAppDispatch()
 
   async function fetchDiscount(callback: (discount: DB_Discount | undefined) => void) {
     // get discount codes
@@ -171,7 +174,7 @@ export default function Navbar() {
   useEffect(() => {
     fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
     fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
-    fetchDiscount((discount) => setDiscount(discount))
+    fetchDiscount((discount) => dispatch({ type: ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT, payload: discount }))
   }, [])
 
   useEffect(() => {
@@ -188,12 +191,12 @@ export default function Navbar() {
       console.log("handleRouteChange", url)
       const urlObj = new URL(url, window.location.origin);
       if (!urlObj.searchParams.has('curr') || !urlObj.searchParams.get('curr')?.includes(currency)) {
-      // if (!router.query.curr) {
-        try{
+        // if (!router.query.curr) {
+        try {
           console.log("No currency in url", urlObj.searchParams.get('curr'), currency)
           urlObj.searchParams.set('curr', currency as string);
           router.replace(urlObj.href);
-        }catch(e){
+        } catch (e) {
           console.log("Error setting currency in url", e)
         }
       }
@@ -235,11 +238,11 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      {!router.asPath.includes("edit") && discount &&
+      {!router.asPath.includes("edit") && globalDiscount &&
         <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
           <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
-            <span className='text-xl font-medium' style={{ fontFamily: "NunitoSans" }}>
-              <BsFillSuitHeartFill className='inline-block' size={28} />
+            <span className='text-lg font-medium flex' style={{ fontFamily: "NunitoSans" }}>
+              <FaTags size={24} className='mr-1'/> {/* Adjust size, color, and spacing as needed */}
               &nbsp;
               <FormattedMessage
                 defaultMessage={"Use code "}
@@ -247,14 +250,14 @@ export default function Navbar() {
               />
               &nbsp;
               <u>
-              {discount.code}
+                {globalDiscount.code}
               </u>
               &nbsp;
               <FormattedMessage
                 defaultMessage={"for"}
               />
               &nbsp;
-              {discount.value}
+              {globalDiscount.value}
               <FormattedMessage
                 defaultMessage={"% off!"}
               />

@@ -1,4 +1,4 @@
-import { DB_CartItemType, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
+import { DB_CartItemType, DB_Discount, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
 
 export type GalleryItemType = {
   src: string,
@@ -63,6 +63,7 @@ export const Localizations: LocalizationType[] = [
 export type LocalizationSettingsType = {
   localization: LocalizationType
   currency: CurrencyType
+  globalDiscount?: DB_Discount
 }
 
 export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[] }

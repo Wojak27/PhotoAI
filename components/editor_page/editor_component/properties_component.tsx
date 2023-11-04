@@ -957,6 +957,7 @@ const AddToCartButton: FC<{
             ) : (
               <AddToCartIcon />
             )}
+            &nbsp;
             {router.asPath.includes('_bg') &&
               !router.query.duplicate &&
               ACTIVE_EDITOR_STATE?.projectID &&

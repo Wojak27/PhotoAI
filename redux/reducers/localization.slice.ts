@@ -32,6 +32,11 @@ export default function localizationReducer(
                 ...state,
                 rates: action.payload
             }
+            case ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT:
+            return {
+                ...state,
+                globalDiscount: action.payload
+            }
         default:
             return state
     }
@@ -58,5 +63,9 @@ export const ReduxSlice_Localization = {
     setActiveCurrencies: function (newActiveCurrencies: CurrencyType[]) {
         const dispatch = store.dispatch
         dispatch({ type: ACTIONS_LOCALIZATION.SET_ACTIVE_CURRENCIES, payload: newActiveCurrencies })
+    },
+    setGlobalDiscount: function (newGlobalDiscount: CurrencyType[]) {
+        const dispatch = store.dispatch
+        dispatch({ type: ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT, payload: newGlobalDiscount })
     }
 }
