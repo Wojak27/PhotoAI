@@ -268,10 +268,6 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
               ...state.editorState.ACTIVE_EDITOR_STATE?.background,
               options: {
                 ...state.editorState.ACTIVE_EDITOR_STATE?.background.options,
-                deeplab: {
-                  ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.deeplab,
-                  value: action.payload.background.options.deeplab?.value
-                },
                 midas_small: {
                   ...state.editorState.ACTIVE_EDITOR_STATE?.background.options.midas_small,
                   value: action.payload.background.options.midas_small?.value

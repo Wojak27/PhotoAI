@@ -94,7 +94,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
   const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
   const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
-  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.deeplab?.active || CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
+  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
   const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
   const originalColorsForeground = CURRENT_CANVAS_STATE?.style?.checkbox?.value
   const originalColorsBackground = CURRENT_CANVAS_STATE?.background?.checkbox?.value
@@ -107,7 +107,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const defaultLength = defaultSentence.length
   const repeatTimes = 1000
 
-  const getImageforID = (selectedStyle:string, selectedStyleURL:string, originalColors:boolean): string => {
+  const getImageforID = (selectedStyle: string, selectedStyleURL: string, originalColors: boolean): string => {
     if (selectedStyle === "color") {
       return backgroundSVG!
     }
@@ -393,9 +393,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   const opacity = CURRENT_EDITOR_STATE.adjustments?.options.opacity.value
   const brightness = CURRENT_EDITOR_STATE.adjustments?.options.brightness.value
   const saturate = CURRENT_EDITOR_STATE.adjustments?.options.saturate.value
-  const segmenationMask = CURRENT_EDITOR_STATE.background?.options.deeplab?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.deeplab?.value : false
   const depthMask = CURRENT_EDITOR_STATE.background?.options.midas_small?.value !== "NO_SEGMENTATION" ? CURRENT_EDITOR_STATE.background?.options.midas_small?.value : false
-  const maskActive = CURRENT_EDITOR_STATE.background?.options.deeplab?.active
   const depthActive = CURRENT_EDITOR_STATE.background?.options.midas_small?.active
   const selectedStyleURL = CURRENT_EDITOR_STATE.style?.options[CURRENT_EDITOR_STATE.style.selected]
   const selectedStyle = CURRENT_EDITOR_STATE.style?.selected
@@ -403,24 +401,6 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
     left: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.left,
     top: CURRENT_EDITOR_STATE?.imagePos?.options?.position?.top,
   }
-
-  useEffect(() => {
-    if (typeof (segmenationMask) === "boolean" && segmenationMask === false && maskActive) {
-      toaster.info(
-        <FormattedMessage
-          defaultMessage={'Could not find background to remove'}
-          description={'No valid object detected'}
-        />
-      )
-      onSet_Current_Local_EditorState('background', {
-        option1: "deeplab",
-        data: {
-          value: segmenationMask,
-          active: false,
-        },
-      })
-    }
-  }, [segmenationMask, maskActive])
 
   return (
     <div
@@ -453,44 +433,33 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         sepia(${sepia}%) 
         saturate(${saturate}%)`,
         maskImage:
-          (segmenationMask && maskActive)
+          (depthMask && depthActive)
             ? ` 
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            'url(' + segmenationMask + ')'
-            }`
-            : (depthMask && depthActive)
-              ? ` 
               ${depthMask &&
-              depthMask !== 'none' &&
-              'url(' + depthMask + ')'
-              }` : 'none',
+            depthMask !== 'none' &&
+            'url(' + depthMask + ')'
+            }`
+            : 'none',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskImage:
-          (segmenationMask && maskActive)
+          (depthMask && depthActive)
             ? ` 
-              ${segmenationMask &&
-            segmenationMask !== 'none' &&
-            'url(' + segmenationMask + ')'
-            }`
-            : (depthMask && depthActive)
-              ? ` 
               ${depthMask &&
-              depthMask !== 'none' &&
-              'url(' + depthMask + ')'
-              }`
-              : 'none',
+            depthMask !== 'none' &&
+            'url(' + depthMask + ')'
+            }`
+            : 'none',
         maskSize:
-          (segmenationMask || depthMask)
+          depthMask
             ? 'contain, contain'
             : 'none',
         WebkitMaskSize:
-          (segmenationMask || depthMask) ? 'contain' : 'none',
+          depthMask ? 'contain' : 'none',
         maskClip:
-          (segmenationMask || depthMask) ? 'margin-box' : 'none',
+          depthMask ? 'margin-box' : 'none',
         WebkitMaskClip:
-          (segmenationMask || depthMask) ? 'margin-box' : 'none',
+          depthMask ? 'margin-box' : 'none',
         WebkitMaskPosition: 'center, center',
         maskPosition: 'center center',
         maskMode: 'alpha, luminance',

@@ -117,13 +117,7 @@ export async function getServerSideProps(
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data: DB_StyleObjectType = style.data() as DB_StyleObjectType
-    if (data.styleID === 'deeplab') {
-      segmentation['deeplab'] = {
-        ...data,
-        value: inspirationSettings?.background?.options.deeplab?.value || null,
-        active: inspirationSettings?.background?.options.deeplab?.active || null,
-      }
-    }else if (data.styleID === 'midas_small') {
+    if (data.styleID === 'midas_small') {
       segmentation['midas_small'] = {
         ...data,
         value: inspirationSettings?.background?.options.midas_small?.value || null,

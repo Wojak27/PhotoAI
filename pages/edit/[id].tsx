@@ -420,14 +420,7 @@ export async function getStaticProps(
         ...(docSnap.data().background as DB_BACKGROUND_TYPE),
         options: {
           ...docSnap.data().background?.options,
-          deeplab: {
-            ...segmentation.deeplab,
-            ...docSnap.data().background?.options?.deeplab,
-            currencies: segmentation.deeplab?.currencies || null,
-            value: new_Redux_EditorState.background?.options?.deeplab?.value || null,
-          },
           midas_small: {
-            ...segmentation.deeplab,
             ...docSnap.data().background?.options?.midas_small,
             currencies: segmentation.midas_small?.currencies || null,
             value: new_Redux_EditorState.background?.options?.midas_small?.value || null,
