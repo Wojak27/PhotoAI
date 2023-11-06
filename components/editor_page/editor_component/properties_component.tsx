@@ -71,7 +71,13 @@ const PropertiesComponent: FC<{}> = () => {
   const editorFirebaseState: any = useAppSelector(
     (state) => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  const items = EditorMenuGenerator(editorFirebaseState)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
+  const items = EditorMenuGenerator(editorFirebaseState, mode, isAdmin)
 
   const show = true
   return (
@@ -195,7 +201,7 @@ const AdaptivePropertiesComponent: React.FC<{
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
   const editorState = useAppSelector((state) => state.editor.editorState)
   const pageState = useAppSelector((state) => state.editor.pageState)
-  
+
   const mode = useAppSelector((state) => state.editor.pageState.mode)
   const [isAdmin, setIsAdmin] = useState<boolean>(false)
 

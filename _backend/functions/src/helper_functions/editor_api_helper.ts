@@ -332,10 +332,6 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
   const newState: DB_ProjectStateType = { ...projectState }
   // @ts-ignore
   newState.style.options = { ...styles, color: projectState.style.options.color || "#f3f" }
-  newState.background.options.deeplab = {
-    ...segmentation.deeplab,
-    value: ""
-  }
   newState.background.options.svgurl = {
     ...newState.background.options.svgurl,
     value: ""
@@ -982,9 +978,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
       console.log("Response: ")
       const newState = editorState
 
-      if (mode === "background") {
-        newState.background.options.deeplab.value = response.data.resurl
-      }else if (mode === 'depth') {
+      if (mode === 'depth') {
         newState.background.options.midas_small.value = response.data.resurl
       }else if (mode === 'style') {
         newState.style.options[modelName].value = response.data.resurl

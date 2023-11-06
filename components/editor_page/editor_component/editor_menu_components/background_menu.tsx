@@ -27,6 +27,56 @@ const BackgroundMenu: FC<{}> = () => {
 
   return (
     <div style={{ overflow: "hidden", width: "100%" }}>
+      <div className='flex flex-row justify-evenly bg-white-50 w-full' style={{ overflow: "auto" }}>
+
+        <ImageHolder
+          title={
+            <span className='text-lg'>
+              <FormattedMessage
+                defaultMessage={'Depth'}
+                description={'Background'}
+              />
+            </span>
+          }
+          imageUrl={backgroundItems.midas_small?.value ? backgroundItems.midas_small.value : undefined}
+          onClick={
+            backgroundItems.midas_small?.value !== "NO_SEGMENTATION" ?
+              () => {
+                event("style_clicked", {
+                  category: "Editor engagement",
+                  label: "Clicked on style: " + "background" + " " + "depth",
+                  title: key + " " + "depth"
+                });
+                onSelectionBoxClicked('background', "depth")
+                onSet_Current_Local_EditorState('background', {
+                  option1: "midas_small",
+                  data: {
+                    ...backgroundItems.midas_small,
+                    active: !backgroundItems.midas_small?.active,
+                  },
+                })
+                if(!backgroundItems.midas_small || !backgroundItems.midas_small.value){
+                  // Create new request for processing
+                  toaster.info("Need to implement new request for processing")
+                }
+              }
+              : () => {
+                toaster.info(
+                  <FormattedMessage
+                    defaultMessage={'Could not find background to remove'}
+                    description={'No valid object detected'}
+                  />
+                )
+              }
+          }
+          color={"black"}
+          showColorPicker={false}
+          currencies={backgroundItems.midas_small?.currencies}
+          computed={false}
+          selected={backgroundItems.midas_small?.active || false}
+        />
+
+      </div>
       <div style={{ height: "80%" }} className="h-full overflow-auto">
 
         <ItemHolderList style={{ margin: "0px", marginTop: "0" }} className={`overlay ${(!backgroundItems.midas_small?.active) && "active"}`}>

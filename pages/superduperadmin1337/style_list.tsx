@@ -39,6 +39,7 @@ import { useAppSelector } from '@redux/store'
 import { DB_StyleObjectType } from '_backend/functions/src/constants/DB_TYPES'
 import { CurrencyType, LocalizationReducerType } from '@backend_types'
 import { FaTrash } from 'react-icons/fa'
+import { EDITOR_MODES } from '@constants/projectConstants'
 const { Option } = Select
 
 const { Step } = Steps
@@ -65,7 +66,7 @@ function StyleContainerComponent(props: { style: DB_StyleObjectType, localizatio
     }} />
     <div className='flex flex-row p-2 gap-4'>
       <div>
-        <span><b>STYLE NAME:</b> {props.style.styleName}</span><br/>
+        <span><b>STYLE NAME:</b> {props.style.styleName}</span><br />
         <span><b>STYLE ID:</b> {props.style.styleID}</span><br />
         <span><b>
           Price:{' '}
@@ -177,37 +178,6 @@ function style_list() {
         setIsError(`Style does not exist! ${err}`)
         setIsLoading(false)
         setDroppedImage(undefined)
-      })
-  }
-
-  const handleEditStyleThumbnail = async (style: string): Promise<void> => {
-    const formData = new FormData()
-    const thumbnailImage = await onGetOriginalImageFromURL(cropData)
-    formData.append('image', thumbnailImage, thumbnailImage.name)
-    formData.append('style', style)
-    fetch(ADMIN_BACKEND_PATHS.CREATE_STYLE_THUMBNAIL, {
-      method: 'POST',
-      body: formData,
-    })
-      .then((res: any) => {
-        return res.blob()
-      })
-      .then((blob: Blob) => {
-        if (blob.size === 0) {
-          setIsLoading(false)
-          setIsError('Style does not exist!')
-          return
-        }
-        const styleThumbnail = blob
-        setStyledImage(styleThumbnail)
-        if (!styleID) {
-          setIsError(false)
-        }
-        setIsLoading(false)
-      })
-      .catch((err) => {
-        setIsError('Style does not exist!')
-        setIsLoading(false)
       })
   }
 
@@ -514,6 +484,7 @@ function style_list() {
     }
   }
 
+
   const onDeleteStyle = async (styleObject: DB_StyleObjectType) => {
     setEditingStyleObject(null)
     try {
@@ -531,6 +502,12 @@ function style_list() {
       toaster.error('Something went wrong, try again')
     }
   }
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
 
   const showNameEditModal = (id: string, name: string) => {
     onSetModalTitle('Edit Style Name')
@@ -608,13 +585,8 @@ function style_list() {
     let styles: any = {}
     let segmentation: any = {}
     itemsList.forEach((item: any) => {
-      if (item.styleID === 'deeplab') {
-        segmentation = {
-          deeplab: item,
-        }
-      } else {
-        styles[item.styleID] = item
-      }
+
+      styles[item.styleID] = item
     })
 
     let temp: any = {
@@ -636,7 +608,7 @@ function style_list() {
       },
     }
 
-    temp = EditorMenuGenerator(editorFirebaseState)
+    temp = EditorMenuGenerator(editorFirebaseState, mode, isAdmin)
     setItems(temp)
   }
   useEffect((): void => {

@@ -33,17 +33,14 @@ const menuItems = [
 ]
 
 export function EditorMenuGenerator(
-  editorFirebaseState: any
+  editorFirebaseState: any,
+  mode: any,
+  isAdmin: boolean
 ) {
   let items: any = []
-  const mode = useAppSelector((state) => state.editor.pageState.mode)
   // debugger
-  const [isAdmin, setIsAdmin] = useState<boolean>(false)
   
-  useEffect(() => {
-    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
-    setIsAdmin(isAdmin)
-  }, [mode])
+  
   if (!editorFirebaseState) return
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
     if (!menuItems.includes(key)) continue

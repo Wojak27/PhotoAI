@@ -519,7 +519,6 @@ export const onHandleInspirationChange =
             value: settingsToApply.style.options.color?.value || "#ffffff"
         }
         newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
-        newActiveEditorState.background.options.deeplab.active = settingsToApply.background.options.deeplab?.active || false
         try{
             newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small?.active || false
             newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
@@ -528,7 +527,6 @@ export const onHandleInspirationChange =
             console.log("Error in onHandleInspirationChange", e)
         }
         newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
-        newActiveEditorState.background.selected = settingsToApply.background.options.deeplab?.active ? "deeplab" : "none"
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
         newActiveEditorState.background.selected = settingsToApply.background.selected
@@ -580,7 +578,6 @@ export const recalculateProjectPrice = () => {
 
     // @ts-ignore
     const selectedStyle: DB_StyleObjectType = firebaseState.style?.options[firebaseState.style.selected]
-    const bgrmStyle: BackgroundRemovalStyleType = firebaseState.background?.options.deeplab!
     const activeCurrencies = localization.activeCurrencies
     if (selectedStyle?.currencies) {
         for (const key of localization.activeCurrencies) {
@@ -594,13 +591,6 @@ export const recalculateProjectPrice = () => {
             } catch (e) {
                 console.log("Error in recalculateProjectPrice", e)
             }
-        }
-    }
-    if (bgrmStyle.active && bgrmStyle.currencies) {
-        for (const key of localization.activeCurrencies) {
-            if (!(activeCurrencies.includes(key))) continue
-            if (key === "SEK") price[key] += bgrmStyle.currencies[key]
-            else price[key] += bgrmStyle.currencies["SEK"] * localization.rates[`SEK_${key}`].rate
         }
     }
     dispatch({

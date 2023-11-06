@@ -134,7 +134,6 @@ export type DB_BACKGROUND_TYPE = {
     }
     original: string
     none: string
-    deeplab: BackgroundRemovalStyleType
     background1: {
       value: string
     }
