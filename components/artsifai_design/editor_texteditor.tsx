@@ -40,9 +40,6 @@ export const EditorTextInput: FC<{
         left: '0px',
     }
 
-    const displayColorPicker: string | boolean = useAppSelector(
-        (state) => state.editor.editorState.displayColorPickerPopup
-    )
     const mode = useAppSelector((state) => state.editor.pageState.mode)
     const [isAdmin, setIsAdmin] = useState<boolean>(false)
 

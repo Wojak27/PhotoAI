@@ -210,8 +210,6 @@ export default function EditorPage({
             ?.length || 0) > 0)) &&
       (
         firebaseForeground && firebaseBackground &&
-        // firebaseBackground?.options.deeplab.active !== false ||
-        // firebaseBackground.options.deeplab.value ||
         ((firebaseBackground.options.midas_small?.active !== true) ||
           (firebaseBackground.options.midas_small?.value &&
             (firebaseBackground.options.background2?.value &&

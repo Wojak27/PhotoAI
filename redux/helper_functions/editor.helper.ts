@@ -258,7 +258,6 @@ export const onSet_Current_Local_EditorState = (
         temp[key1] = props.data
     }
     dispatch({ type: ACTIONS_EDITOR.UPDATE_ACTIVE_EDITOR_STATE, payload: { ...temp } })
-    recalculateProjectPrice()
 }
 
 
@@ -273,10 +272,8 @@ export const onImageResize = (value: number | boolean) => {
 export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectRatio: number): number => {
     console.log("onResetScaleAspectRatio", imgAspectRatio, containerAspectRatio)
     if (imgAspectRatio > containerAspectRatio) {
-        onImageResize(imgAspectRatio / containerAspectRatio)
         return imgAspectRatio / containerAspectRatio
     } else {
-        onImageResize(containerAspectRatio / imgAspectRatio)
         return containerAspectRatio / imgAspectRatio
     }
 }
@@ -593,6 +590,7 @@ export const recalculateProjectPrice = () => {
             }
         }
     }
+    if(firebaseState.price === price) return
     dispatch({
         type: ACTIONS_EDITOR.UPDATE_PRICE,
         payload: { price: price },

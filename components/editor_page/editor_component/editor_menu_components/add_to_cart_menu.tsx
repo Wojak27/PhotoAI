@@ -98,8 +98,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       })
       try {
         const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
-        const containerAspectRatio = (imageContainerRef as any).current.clientWidth / (imageContainerRef as any).current.clientHeight
-        const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio)
+        const containerAspectRatio = (imageContainerRef as any)?.current?.clientWidth / (imageContainerRef as any)?.current?.clientHeight || 0.72
+        const scale = 1.02
+        const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio) * scale
         const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
         if (!imageDropped) {
           toaster.error(<FormattedMessage
