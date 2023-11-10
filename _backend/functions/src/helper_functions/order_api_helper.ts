@@ -340,7 +340,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
         return false
     }
     // Determine if the image is using a style on top or color
-    if ((projectSettings.style.selected !== "color") || (projectSettings.background.options.background2?.value !== (undefined || null))) {
+    if ((projectSettings.style.selected !== "color") || (projectSettings.background.options.background2?.value !== (undefined && null))) {
         // Get the files location (could be the original inspiration files or user images)
         let storageLocation = FIREBASE_STORAGE.USER_PROJECTS + "/" + projectID
         if (projectSettings.params?.shouldCompute === false && !projectSettings.origStorageID.includes("_bg")) {
@@ -357,7 +357,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
             await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
             return false
         }
-        if (projectSettings.background.options.background2?.value !== (undefined || null)) {
+        if (projectSettings.background.selected === "background2" && projectSettings.background.options.background2?.value !== (undefined && null)) {
 
             const backgroundImageRes = await getUpscaledImage(projectID, projectSettings, storageLocation, projectSettings.background.options.background2!.value)
             if ( typeof backgroundImageRes === "boolean" || !(backgroundImageRes as AxiosResponse).data) {
