@@ -505,7 +505,7 @@ export const onHandleImageDrop = async (imageFile: File, imageScale: number, isI
 }
 
 
-export const onHandleInspirationChange =
+export const onHandleTemplateChange =
     (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
         const dispatch = store.dispatch
         const newActiveEditorState = { ...stateToApplyOn }
