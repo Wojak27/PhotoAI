@@ -14,7 +14,7 @@ import {
 } from './editor_menu_generator'
 import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
 import { useDropzone } from 'react-dropzone';
-import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetPosition, onResetScaleAspectRatio } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleImageDrop, onHandleInspirationChange, onResetPosition, onResetScaleAspectRatio, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
 import store, { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
@@ -200,6 +200,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       imageContainerRef
     )
   }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
+
+  useEffect(() => {
+    if(!activeProjectState?.dropdown?.selected) return
+    recalculateProjectPrice()
+  }, [activeProjectState?.dropdown?.selected])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
 
