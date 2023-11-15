@@ -562,6 +562,14 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   const onHandleSaveToCart = async () => {
     if (!activeEditorState) return
+    if (!activeEditorState.projectID){
+      return toaster.info(
+        <FormattedMessage
+          defaultMessage={'Drop Your Own Image'}
+          description={'Please add an image to the canvas before saving to cart'}
+          />
+      )
+    }
     dispatch({
       type: ACTIONS_EDITOR.SET_IS_ADD_TO_CART_LOADING,
       payload: true,
