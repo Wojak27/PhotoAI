@@ -444,7 +444,7 @@ $menu-component-min-height: 40px;
 }
 
 .listSubItemContainer {
-  overflow-y: auto;
+  overflow-y:  hidden;
   width: 100%;
   height: calc(100% - $menu-component-height);
   border-radius: 30px;
@@ -666,7 +666,6 @@ $menu-component-min-height: 40px;
   flex-wrap: wrap;
   justify-content: space-around;
   gap: 10px;
-  padding-top: 10px;
   padding-bottom: 10px;
   width: 100%;
   height: 100%;
