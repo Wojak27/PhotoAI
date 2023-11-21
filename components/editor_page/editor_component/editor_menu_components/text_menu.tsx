@@ -193,7 +193,7 @@ const TextMenu: FC<{}> = () => {
               menuID={menuID}
             />
           )}
-          {textsMenuObject && (
+          {textsMenuObject && (isAdmin ? true : (textsMenuObject?.options?.overlayText?.required)) && (
             <EditorTextInput
               textsMenuObject={textsMenuObject}
               defaultFontSize={8}

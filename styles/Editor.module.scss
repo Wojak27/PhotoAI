@@ -549,6 +549,17 @@ $menu-component-min-height: 40px;
   overflow: auto;
 }
 
+
+@keyframes borderPulsate {
+  75% {
+    box-shadow: 0 0 0 0px rgba(73,73,73,.7);
+  }
+
+  100% {
+    box-shadow: 0 0 0 10px rgba(73,73,73,0);
+  }
+}
+
 .listFooter {
   width: 100%;
   vertical-align: middle;
@@ -560,6 +571,15 @@ $menu-component-min-height: 40px;
   padding: 15px;
   color: white;
   font-size: 14px;
+  animation-name: borderPulsate;
+  animation-duration: 4s;
+  animation-timing-function: ease;
+  animation-delay: 0s;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+  animation-fill-mode: none;
+  animation-play-state: running;
+
   // font-family: $regular-font;
   cursor: pointer;
 }

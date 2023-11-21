@@ -65,8 +65,15 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const cropperRef = useRef<ReactCropperElement>(null);
   const [cropper, setCropper] = useState<any>()
 
-  const onCroppedImageConfirm = async () => {
+  const [blockUploadButton, setBlockUploadButton] = useState<boolean>(false)
 
+  useEffect(() => {
+    setBlockUploadButton(false)
+  }, [uploadModal.show])
+
+  const onCroppedImageConfirm = async () => {
+    if (blockUploadButton) return
+    setBlockUploadButton(true)
     if (typeof cropper === 'undefined') {
       setUploadModal({ show: false, image: null })
       toaster.error("No image selected")
@@ -384,7 +391,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         onOk={onCroppedImageConfirm}
         footer={
           <div className='flex flex-row w-full justify-end'>
-            <Button key="back" type='link' onClick={() => setUploadModal({ show: false, image: null })}>
+            <Button key="back" type='link' disabled={blockUploadButton} onClick={() => setUploadModal({ show: false, image: null })}>
               <FormattedMessage
                 defaultMessage="Cancel"
                 description="Editor add to cart menu cancel button"

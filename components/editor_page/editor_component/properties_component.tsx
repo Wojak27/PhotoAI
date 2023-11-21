@@ -957,14 +957,14 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={`${styles.listFooter} rounded-xl`}
+        className={`${styles.listFooter} rounded-xl `}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',
         }}
         disabled={isAddToButtonLoading}
       >
-        <div className={`${styles.addToCart} w-full justify-evenly`}>
+        <div className={`${styles.addToCart} w-full justify-evenly `}>
           <span className="flex">
             {isAddToButtonLoading ? (
               <Spinner animation={'border'} />
