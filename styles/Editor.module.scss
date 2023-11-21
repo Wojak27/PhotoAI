@@ -675,7 +675,6 @@ $menu-component-min-height: 40px;
   font-size: 20px;
   font-family: AlbertSans;
   border-radius: 30px;
-  padding-bottom: 30px;
   margin-top: 5px;
 
   &.textMenu {
@@ -766,6 +765,14 @@ div.textsContainer {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  width: 100%;
+}
+
+div.sizesContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  justify-content: flex-center;
   width: 100%;
 }
 

@@ -177,9 +177,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const [isAdmin, setIsAdmin] = useState<boolean>(false)
 
   useEffect(() => {
-        const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
-        setIsAdmin(isAdmin)
-    }, [mode])
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
 
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
@@ -213,7 +213,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   useEffect(() => {
-    if(!activeProjectState?.dropdown?.selected) return
+    if (!activeProjectState?.dropdown?.selected) return
     recalculateProjectPrice()
   }, [activeProjectState?.dropdown?.selected])
 
@@ -222,9 +222,50 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
-        <div className={`${styles.textsContainer} rounded-xl`} style={{ flex: "1" }}>
+        <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
+          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mr-2' style={{
+            backgroundColor: activeProjectState?.dropdown.selected === "small" ? "rgba(0,0,0,0.8)" : "transparent",
+            color: activeProjectState?.dropdown.selected === "small" ? "white" : "black"
+          }}
+            onClick={
+              (item: any) => {
+                onDropdownSelectionChange("dropdown", "small")
+
+              }
+            }
+          >
+            30/40cm
+          </button>
+          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
+            style={{
+              backgroundColor: activeProjectState?.dropdown.selected === "medium" ? "rgba(0,0,0,0.8)" : "transparent",
+              color: activeProjectState?.dropdown.selected === "medium" ? "white" : "black"
+            }}
+            onClick={
+              (item: any) => {
+                onDropdownSelectionChange("dropdown", "medium")
+
+              }
+            }
+          >
+            50/70cm
+          </button>
+          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
+            style={{
+              backgroundColor: activeProjectState?.dropdown.selected === "large" ? "rgba(0,0,0,0.8)" : "transparent",
+              color: activeProjectState?.dropdown.selected === "large" ? "white" : "black"
+            }}
+            onClick={
+              (item: any) => {
+                onDropdownSelectionChange("dropdown", "large")
+
+              }
+            }
+          >
+            70/100cm
+          </button>
           {/* <span>{key}</span> */}
-          <span
+          {/* <span
             style={{
               marginBottom: '10px',
             }}
@@ -262,7 +303,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   )
                 }
               )}
-          </Select>
+          </Select> */}
         </div>
         {!router.asPath.includes("_bg") &&
           <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
