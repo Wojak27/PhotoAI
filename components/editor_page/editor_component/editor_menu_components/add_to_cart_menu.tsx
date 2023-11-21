@@ -272,7 +272,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 role: 'button',
                 'aria-label': 'drag and drop area',
               })}
-              className='border-2 rounded-xl flex-row justify-content-center antialiased text-sm p-3'
+              className='border-2 rounded-2xl flex-row justify-content-center antialiased text-sm p-3'
               style={{
                 width: "100%",
                 backgroundColor: "#023047",
