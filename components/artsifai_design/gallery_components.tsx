@@ -27,6 +27,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   buttonType?: ButtonType
   dataTestid?: string
   showHoverImage?: boolean
+  showHoverFirst?: boolean
 }> = ({
   item,
   maxSize,
@@ -34,7 +35,8 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
   inEditorCallback,
   buttonType,
   dataTestid,
-  showHoverImage = false
+  showHoverImage = true,
+  showHoverFirst = false
 }) => {
 
     const [hasImageLoaded, setHasImageLoaded] = useState<boolean>(false)
@@ -75,7 +77,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               </Link>
               } */}
 
-              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${showHoverImage && !!item?.data.inspirationHoverImage && isHover ? "opacity-100" : ""} transition-opacity duration-500`} style={{
+              <div className={`relative flex flex-row w-full h-full justify-center items-center opacity-100 ${!!item?.data.inspirationHoverImage && showHoverImage && (isHover) ? "opacity-100" : ""} transition-opacity duration-500`} style={{
                 boxShadow: "0px 1px 7px 0px rgba(53, 5, 5, 0.2)"
               }} >
                 {
@@ -105,7 +107,7 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               </div>
               {
                 showHoverImage && !!item?.data.inspirationHoverImage &&
-                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${isHover ? "opacity-0" : "opacity-100"} transition-opacity duration-500`}>
+                <div className={`absolute top-0 left-0 right-0 bottom-0 grid items-center cursor-pointer overflow-hidden  opacity-0 ${(showHoverFirst ? isHover : !isHover) ? "opacity-0" : "opacity-100"} transition-opacity duration-500`}>
                   <img src={item.data.inspirationHoverImage} height={"100%"} width={"100%"} style={{ objectFit: "cover", height: "100%", width: "100%" }} />
                 </div>
               }
@@ -240,6 +242,7 @@ export function GalleryRow({
                 key={index}
                 inEditorCallback={editFinalInspirationCallback}
                 dataTestid="index_page_gallery_item"
+                showHoverFirst={index % 2 === 1}
               />
             )
           })}

@@ -444,7 +444,7 @@ $menu-component-min-height: 40px;
 }
 
 .listSubItemContainer {
-  overflow-y:  hidden;
+  overflow-y:  auto;
   width: 100%;
   height: calc(100% - $menu-component-height);
   border-radius: 30px;
@@ -558,6 +558,12 @@ $menu-component-min-height: 40px;
   100% {
     box-shadow: 0 0 0 10px rgba(73,73,73,0);
   }
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .listFooter {

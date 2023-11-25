@@ -282,6 +282,7 @@ export const PresentationGallery: React.FC<{
                         inEditorText={!isPublic ? inEditorText : "Make own"}
                         inEditorCallback={inEditorCallback}
                         showHoverImage={!!item?.data?.inspirationHoverImage || undefined}
+                        showHoverFirst={index % 2 === 1}
                     />
                 ))}
                 {

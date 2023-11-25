@@ -10,6 +10,7 @@ import { Button } from 'components/artsifai_design'
 
 // Styles
 import styles from '@styles/Cart.module.scss'
+import styles_editor from '@styles/Editor.module.scss'
 import { BACKEND_PATH, ROUTER_PATH } from '@constants/routes'
 import Link from 'next/link'
 import { FlexRow } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
@@ -168,7 +169,7 @@ const Cart: NextPage = () => {
   return (
     <>{
       (cartCount && cartCount > 0 && Object.keys(cartItems).length > 0) ?
-        (<Div className={styles.container} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
+        (<Div className={`${styles.container} relative pb-32`} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
               <h4>
@@ -287,14 +288,16 @@ const Cart: NextPage = () => {
 
             <div id="my-checkout-container" style={{ width: '100%' }}></div>
 
-            {
+            
+          </Div>
+          {
               isCheckoutOpen ?
                 <></>
                 :
-                <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center'>
-                  <div className='flex flex-row py-2 px-4 max-w-[640px] w-full
+                <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center sticky bottom-4 px-4'>
+                  <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
-                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer' onClick={() => {
+                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
                       getKlarnaCheckout()
                     }} >
                     <FormattedMessage
@@ -306,7 +309,6 @@ const Cart: NextPage = () => {
                   </div>
                 </div>
             }
-          </Div>
         </Div>) : ""}
       {
         (!cartCount || cartCount <= 0 || Object.keys(cartItems).length === 0) &&
