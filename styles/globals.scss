@@ -30,6 +30,14 @@ h2 {
   scroll-behavior: auto !important;
 }
 
+.grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px; // Adjust the gap as needed
+    align-items: center;
+}
+
+
 li a {
   color: white;
 }
