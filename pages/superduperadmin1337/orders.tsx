@@ -122,20 +122,29 @@ export function OrdersTable() {
     ];
 
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
-    const [gelatoLogs, loadingGelato, errorGelato] = useCollectionData(query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO)))
-    const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
-        useFirestoreHooks()
 
-    const getOrderFulfilment = async (order_id: string): Promise<DB_OrderFulfillmentType | false> => {
-        // get the project from the projectID using firebase
-        const getOrderFulfilment: DB_OrderFulfillmentType = (await getDocs(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT), where("orderID", "==", order_id))))?.docs[0]?.data() as DB_OrderFulfillmentType
+    const getOrderFulfillment = async (order_id: string): Promise<DB_OrderFulfillmentType | false> => {
+        try {
+            // Querying the collection for the specific order ID
+            const orderFulfillmentRef = collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT);
+            const querySnapshot = await getDocs(query(orderFulfillmentRef, where("orderID", "==", order_id)));
+            const querySnapshot1 = await getDocs(query(orderFulfillmentRef, where("orderID", "==", order_id)));
+            console.log("querySnapshot", querySnapshot1, querySnapshot1.docs[0].data())
 
-        if (!getOrderFulfilment) {
-            return false
+            // Check if the document exists
+            if (querySnapshot.empty) {
+                console.log("No matching documents.");
+                return false; // Return false if no matching document is found
+            }
+
+            // Extracting data from the first document
+            const orderFulfillmentData: DB_OrderFulfillmentType = querySnapshot.docs[0].data() as DB_OrderFulfillmentType;
+            return orderFulfillmentData;
+        } catch (error) {
+            console.error("Error fetching order fulfillment data:", error);
+            return false; // Return false in case of any errors
         }
-        return getOrderFulfilment
-
-    }
+    };
 
     const [tableData, setTableData] = useState<DataType[]>([])
     useEffect(() => {
@@ -167,7 +176,7 @@ export function OrdersTable() {
         <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]} expandable={{
             expandedRowRender: (record) => {
                 let oFulfillment: DB_OrderFulfillmentType | false = false
-                getOrderFulfilment(record.order_id).then((status) => {
+                getOrderFulfillment(record.order_id).then((status) => {
                     oFulfillment = status
                 })
                 console.log("pdfUrl", oFulfillment)
