@@ -85,16 +85,6 @@ export function OrdersTable() {
             key: 'locale',
         },
         {
-            title: 'Order Lines',
-            dataIndex: "orderLines",
-            key: 'orderLines',
-            render: (_: any, record: any) => (
-                <Space size="middle">
-                    <Button onClick={() => { }}>Show order details</Button>
-                </Space>
-            ),
-        },
-        {
             title: 'Shipping reference',
             dataIndex: "shipping_reference",
             key: 'shipping_reference',
@@ -175,12 +165,14 @@ export function OrdersTable() {
 
     return (
         <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]} expandable={{
-            expandedRowRender: (record) => <span className="flex flex-col"><p>Projects:</p>
+            expandedRowRender: (record) => <span className="flex flex-col">
+                <p><b>Purchase country:</b> {record.purchaseCountry}</p>
+                <p>Projects:</p>
                 {console.log("record", record)}
                 {
-                    record.orderLines.map((item: any) => {
+                    record.orderLines?.map((item: any) => {
                         console.log(item)
-                        let pdfUrl:string | boolean = ""
+                        let pdfUrl: string | boolean = ""
                         getPDFFromProjectID(item.reference).then((url) => {
                             pdfUrl = url
                         })
@@ -193,7 +185,7 @@ export function OrdersTable() {
                                 </b>
                                 {item.total_amount / 100}{record.purchaseCurrency}
                             </p>
-                            <p><b>Purchase country:</b> {record.purchaseCountry}</p>
+
                             {pdfUrl ? <a href={pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
                         </div>)
                     })
