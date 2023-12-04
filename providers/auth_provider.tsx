@@ -147,6 +147,7 @@ const AuthProvider = ({ children }: { children: any }) => {
     const db = getDB()
     const document = await getDoc(doc(db, path))
     if(!document.exists()){
+      return null
     }
     return document.data()
   }

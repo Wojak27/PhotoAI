@@ -134,26 +134,18 @@ export function OrdersTable() {
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
     const [gelatoLogs, loadingGelato, errorGelato] = useCollectionData(query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO)))
     const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
-    useFirestoreHooks()
+        useFirestoreHooks()
 
-    const getPDFStatusFromProjectID = (projectID: string):boolean => {
+    const getPDFFromProjectID = async (projectID: string): Promise<string | false> => {
         // get the project from the projectID using firebase
-        const project = getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
-        if (!project) return false
-        // get the pdf status from the project
-        const pdfStatus = (project as any).pdfUrl
-        if (!pdfStatus) return false
-        return true
-    } 
-    const getPDFFromProjectID = (projectID: string):string | false => {
-        // get the project from the projectID using firebase
-        const project = getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
+        const project = await getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
+        console.log("project", project)
         if (!project) return false
         // get the pdf status from the project
         const pdfStatus = (project as any).pdfUrl
         if (!pdfStatus) return false
         return (project as any).pdfUrl
-    } 
+    }
 
     const [tableData, setTableData] = useState<DataType[]>([])
     useEffect(() => {
@@ -188,20 +180,22 @@ export function OrdersTable() {
                 {
                     record.orderLines.map((item: any) => {
                         console.log(item)
-                        return <div className="flex gap-4 items-center border-y-2 p-2"><img src={item.image_url} height={50} width={50} /> <p>{item.reference}</p><p><b>Price:</b> {item.total_amount/100}{record.purchaseCurrency}</p> <p><b>Purchase country:</b> {record.purchaseCountry}</p>
-                        
-                        {
-                            gelatoLogs && gelatoLogs.map((log: any) => {
-                                if(log.order_id === record.gelattoResponse){
-                                    return <div className="flex gap-4 items-center border-y-2 p-2"><p>{log.log}</p><p>{log.timestamp}</p></div>
-                                }
-                            })
-                        }
-                        {
-                            getPDFStatusFromProjectID(item.projectID) ? <a href={getPDFFromProjectID(item.projectID) || ""} target="_blank">PDF</a> : "No PDF"
-                        }
-                        
-                        </div>
+                        let pdfUrl:string | boolean = ""
+                        getPDFFromProjectID(item.projectID).then((url) => {
+                            pdfUrl = url
+                        })
+                        return (<div className="flex gap-4 items-center border-y-2 p-2">
+                            <img src={item.image_url} height={50} width={50} />
+                            <p>{item.reference}
+                            </p>
+                            <p>
+                                <b>Price:
+                                </b>
+                                {item.total_amount / 100}{record.purchaseCurrency}
+                            </p>
+                            <p><b>Purchase country:</b> {record.purchaseCountry}</p>
+                            {pdfUrl ? <a href={pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
+                        </div>)
                     })
                 }
             </span>,
