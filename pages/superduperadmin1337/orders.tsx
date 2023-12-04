@@ -4,10 +4,10 @@ import { Button, Space, Table } from "antd"
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
 import { useEffect, useState } from "react"
 import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
-import { collection, query } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { getDB } from '../../lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '../../_backend/functions/src/constants/routes_firestore';
-import { DB_Order_Type } from '../../_backend/functions/src/constants/DB_TYPES';
+import { DB_OrderFulfillmentType, DB_Order_Type } from '../../_backend/functions/src/constants/DB_TYPES';
 import { BillingAddress, GELATO_ORDER_RESPONSE_TYPE } from "@backend_types"
 import { timeSince } from "@functions/functions"
 import axios_ from "@functions/axios"
@@ -126,15 +126,15 @@ export function OrdersTable() {
     const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
         useFirestoreHooks()
 
-    const getPDFFromProjectID = async (projectID: string): Promise<string | false> => {
+    const getOrderFulfilment = async (order_id: string): Promise<DB_OrderFulfillmentType | false> => {
         // get the project from the projectID using firebase
-        const project = await getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
-        console.log("project", project)
-        if (!project) return false
-        // get the pdf status from the project
-        const pdfStatus = (project as any).pdfUrl
-        if (!pdfStatus) return false
-        return (project as any).pdfUrl
+        const getOrderFulfilment: DB_OrderFulfillmentType = (await getDocs(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT), where("orderID", "==", order_id))))?.docs[0]?.data() as DB_OrderFulfillmentType
+
+        if (!getOrderFulfilment) {
+            return false
+        }
+        return getOrderFulfilment
+
     }
 
     const [tableData, setTableData] = useState<DataType[]>([])
@@ -165,32 +165,36 @@ export function OrdersTable() {
 
     return (
         <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]} expandable={{
-            expandedRowRender: (record) => <span className="flex flex-col">
-                <p><b>Purchase country:</b> {record.purchaseCountry}</p>
-                <p>Projects:</p>
-                {console.log("record", record)}
-                {
-                    record.orderLines?.map((item: any) => {
-                        console.log(item)
-                        let pdfUrl: string | boolean = ""
-                        getPDFFromProjectID(item.reference).then((url) => {
-                            pdfUrl = url
-                        })
-                        return (<div className="flex gap-4 items-center border-y-2 p-2">
-                            <img src={item.image_url} height={50} width={50} />
-                            <p>{item.reference}
-                            </p>
-                            <p>
-                                <b>Price:
-                                </b>
-                                {item.total_amount / 100}{record.purchaseCurrency}
-                            </p>
+            expandedRowRender: (record) => {
+                let oFulfillment: DB_OrderFulfillmentType | false = false
+                getOrderFulfilment(record.order_id).then((status) => {
+                    oFulfillment = status
+                })
+                console.log("pdfUrl", oFulfillment)
+                return (<span className="flex flex-col">
+                    <p><b>Purchase country:</b> {record.purchaseCountry}</p>
+                    <p>Projects:</p>
+                    {console.log("record", record)}
+                    {
+                        record.orderLines?.map((item: any) => {
+                            console.log(item)
 
-                            {pdfUrl ? <a href={pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
-                        </div>)
-                    })
-                }
-            </span>,
+                            return (<div className="flex gap-4 items-center border-y-2 p-2">
+                                <img src={item.image_url} height={50} width={50} />
+                                <p>{item.reference}
+                                </p>
+                                <p>
+                                    <b>Price:
+                                    </b>
+                                    {item.total_amount / 100}{record.purchaseCurrency}
+                                </p>
+
+                                {oFulfillment ? <a href={(oFulfillment.projectIDs[item.reference] as any).pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
+                            </div>)
+                        })
+                    }
+                </span>)
+            },
             rowExpandable: (record) => true,
         }} />
     )
