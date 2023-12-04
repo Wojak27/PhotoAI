@@ -181,7 +181,7 @@ export function OrdersTable() {
                     record.orderLines.map((item: any) => {
                         console.log(item)
                         let pdfUrl:string | boolean = ""
-                        getPDFFromProjectID(item.projectID).then((url) => {
+                        getPDFFromProjectID(item.reference).then((url) => {
                             pdfUrl = url
                         })
                         return (<div className="flex gap-4 items-center border-y-2 p-2">
