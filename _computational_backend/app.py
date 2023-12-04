@@ -520,7 +520,7 @@ def upscale_image():
     # image = cv2.filter2D(src=image, ddepth=-1, kernel=kernel)
     if("none" not in img_name):
         app.logger.info("Denoising image, since not original")
-        image = cv2.fastNlMeansDenoisingColored(image, None, 15, 15, 5, 7)
+        image = cv2.fastNlMeansDenoisingColored(image, None, 5, 5, 5, 7)
     styled_upscale_x4 = use_upscaling_x4(image, Model.ESPCN)
 
     cv2.imwrite(styled_path_crypt, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 100])

@@ -527,14 +527,29 @@ export const onHandleTemplateChange =
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
         newActiveEditorState.background.selected = settingsToApply.background.selected
-        newActiveEditorState.texts.options = settingsToApply.texts.options
         newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
         newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
             options: {
-                ...settingsToApply.texts.options
+            ...settingsToApply.texts.options,
+            title: {
+                ...settingsToApply.texts.options.title,
+                text: newActiveEditorState.texts.options.title.text
             },
+            description: {
+                ...settingsToApply.texts.options.description,
+                text: newActiveEditorState.texts.options.description.text
+            },
+            overlayText: {
+                ...settingsToApply.texts.options.overlayText,
+                text: newActiveEditorState.texts.options.overlayText.text
+            },
+            overlayTextDescription: {
+                ...settingsToApply.texts.options.overlayTextDescription,
+                text: newActiveEditorState.texts.options.overlayTextDescription.text
+            },
+        },
 
         }
         newActiveEditorState.position = settingsToApply.position

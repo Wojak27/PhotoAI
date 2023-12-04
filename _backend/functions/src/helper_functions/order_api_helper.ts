@@ -273,7 +273,7 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
     }
 }
 
-async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectStateType, storageLocation: string, styleID: string): Promise<AxiosResponse<any, any> | boolean> {
+async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectStateType, storageLocation: string, styleID: string, isOrig?:boolean): Promise<AxiosResponse<any, any> | boolean> {
     const storageHelper = new StorageManagerHelper()
     let tmpName = ""
     // TODO: Add option for original image printout
@@ -283,7 +283,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
     if (styleID !== "none") {
         let tmpList = (projectSettings.style.options[styleID].value!).split("/")
         tmpName = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
-        if (projectSettings.style.checkbox.value === true) {
+        if (isOrig !== undefined ? isOrig : projectSettings.style.checkbox.value === true) {
             tmpName = tmpName.split(".png")[0] + "_orig.png"
         }
         encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
@@ -359,7 +359,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
         }
         if (projectSettings.background.selected === "background2" && projectSettings.background.options.background2?.value !== (undefined && null)) {
 
-            const backgroundImageRes = await getUpscaledImage(projectID, projectSettings, storageLocation, projectSettings.background.options.background2!.value)
+            const backgroundImageRes = await getUpscaledImage(projectID, projectSettings, storageLocation, projectSettings.background.options.background2!.value, !!projectSettings.background.checkbox?.value)
             if ( typeof backgroundImageRes === "boolean" || !(backgroundImageRes as AxiosResponse).data) {
                 console.log("No data provided from the upscaling")
                 await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
