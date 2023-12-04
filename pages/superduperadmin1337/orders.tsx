@@ -122,27 +122,34 @@ export function OrdersTable() {
     ];
 
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
+    const [oFulfillment, setOFulfillment] = useState<{ [key: string]: DB_OrderFulfillmentType }>({})
 
-    const getOrderFulfillment = async (order_id: string): Promise<DB_OrderFulfillmentType | false> => {
+    const getOrderFulfillment = async (order_id: string)=> {
         try {
             // Querying the collection for the specific order ID
             const orderFulfillmentRef = collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT);
             const querySnapshot = await getDocs(query(orderFulfillmentRef, where("orderID", "==", order_id)));
-            const querySnapshot1 = await getDocs(query(orderFulfillmentRef, where("orderID", "==", order_id)));
-            console.log("querySnapshot", querySnapshot1, querySnapshot1.docs[0].data())
+            const fulfillmentData: DB_OrderFulfillmentType[] = [];
+            querySnapshot.forEach((doc) => {
+                // doc.data() is never undefined for query doc snapshots
+                console.log(doc.id, " => ", doc.data().orderID, order_id);
+                if (doc.data().orderID = order_id) {
+                    fulfillmentData.push(doc.data() as DB_OrderFulfillmentType);
+                }
+            });
 
-            // Check if the document exists
-            if (querySnapshot.empty) {
-                console.log("No matching documents.");
-                return false; // Return false if no matching document is found
+            if (fulfillmentData.length === 0) {
+                console.log("No data found");
             }
 
             // Extracting data from the first document
             const orderFulfillmentData: DB_OrderFulfillmentType = querySnapshot.docs[0].data() as DB_OrderFulfillmentType;
-            return orderFulfillmentData;
+            setOFulfillment((p: any) => ({
+                ...p,
+                [order_id]: orderFulfillmentData
+            }))
         } catch (error) {
             console.error("Error fetching order fulfillment data:", error);
-            return false; // Return false in case of any errors
         }
     };
 
@@ -172,14 +179,12 @@ export function OrdersTable() {
     }, [orders])
 
 
+
+
     return (
         <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]} expandable={{
             expandedRowRender: (record) => {
-                let oFulfillment: DB_OrderFulfillmentType | false = false
-                getOrderFulfillment(record.order_id).then((status) => {
-                    oFulfillment = status
-                })
-                console.log("pdfUrl", oFulfillment)
+
                 return (<span className="flex flex-col">
                     <p><b>Purchase country:</b> {record.purchaseCountry}</p>
                     <p>Projects:</p>
@@ -198,13 +203,15 @@ export function OrdersTable() {
                                     {item.total_amount / 100}{record.purchaseCurrency}
                                 </p>
 
-                                {oFulfillment ? <a href={(oFulfillment.projectIDs[item.reference] as any).pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
+                                {oFulfillment[record.order_id] ? <a href={(oFulfillment[record.order_id].projectIDs[item.reference] as any).pdfUrl} target="_blank">Download PDF</a> : <p>PDF not ready</p>}
                             </div>)
                         })
                     }
                 </span>)
             },
             rowExpandable: (record) => true,
+            expandRowByClick: true,
+            onExpand: (expanded, record) => getOrderFulfillment(record.order_id),
         }} />
     )
 
