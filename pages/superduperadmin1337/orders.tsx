@@ -1,6 +1,6 @@
 import Protected from "components/admin/protected"
 import { ADMIN_BACKEND_PATHS } from "@constants/routes"
-import { Button, Space, Table} from "antd"
+import { Button, Space, Table } from "antd"
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table"
 import { useEffect, useState } from "react"
 import { useCollection, useCollectionData } from 'react-firebase-hooks/firestore';
@@ -12,10 +12,12 @@ import { BillingAddress, GELATO_ORDER_RESPONSE_TYPE } from "@backend_types"
 import { timeSince } from "@functions/functions"
 import axios_ from "@functions/axios"
 import { toaster } from '../../helper_functions/functions';
+import { use } from "chai"
+import { AuthType, useFirestoreHooks } from "@providers/auth_provider"
 
 
 
-function Orders() {
+export function OrdersTable() {
 
     interface DataType {
         key: string;
@@ -65,7 +67,7 @@ function Orders() {
             title: 'Original Amount',
             dataIndex: 'originalAmount',
             key: 'originalAmount',
-            render: text => <span>{parseInt(text)/100}</span>,
+            render: text => <span>{parseInt(text) / 100}</span>,
         },
         {
             title: 'Currency',
@@ -131,9 +133,27 @@ function Orders() {
 
     const [orders, loading, error] = useCollection(query(collection(getDB(), FIRESTORE_COLLECTION.USER_TABLES.ORDERS.USER_ORDERS)))
     const [gelatoLogs, loadingGelato, errorGelato] = useCollectionData(query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.LOGS.GELATO)))
+    const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
+    useFirestoreHooks()
 
-    useEffect(() => {
-    }, [gelatoLogs])
+    const getPDFStatusFromProjectID = (projectID: string):boolean => {
+        // get the project from the projectID using firebase
+        const project = getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
+        if (!project) return false
+        // get the pdf status from the project
+        const pdfStatus = (project as any).pdfUrl
+        if (!pdfStatus) return false
+        return true
+    } 
+    const getPDFFromProjectID = (projectID: string):string | false => {
+        // get the project from the projectID using firebase
+        const project = getDocumentFromFirebase(FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS + "/" + projectID)
+        if (!project) return false
+        // get the pdf status from the project
+        const pdfStatus = (project as any).pdfUrl
+        if (!pdfStatus) return false
+        return (project as any).pdfUrl
+    } 
 
     const [tableData, setTableData] = useState<DataType[]>([])
     useEffect(() => {
@@ -160,15 +180,48 @@ function Orders() {
         })
     }, [orders])
 
+
+    return (
+        <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]} expandable={{
+            expandedRowRender: (record) => <span className="flex flex-col"><p>Projects:</p>
+                {console.log("record", record)}
+                {
+                    record.orderLines.map((item: any) => {
+                        console.log(item)
+                        return <div className="flex gap-4 items-center border-y-2 p-2"><img src={item.image_url} height={50} width={50} /> <p>{item.reference}</p><p><b>Price:</b> {item.total_amount/100}{record.purchaseCurrency}</p> <p><b>Purchase country:</b> {record.purchaseCountry}</p>
+                        
+                        {
+                            gelatoLogs && gelatoLogs.map((log: any) => {
+                                if(log.order_id === record.gelattoResponse){
+                                    return <div className="flex gap-4 items-center border-y-2 p-2"><p>{log.log}</p><p>{log.timestamp}</p></div>
+                                }
+                            })
+                        }
+                        {
+                            getPDFStatusFromProjectID(item.projectID) ? <a href={getPDFFromProjectID(item.projectID) || ""} target="_blank">PDF</a> : "No PDF"
+                        }
+                        
+                        </div>
+                    })
+                }
+            </span>,
+            rowExpandable: (record) => true,
+        }} />
+    )
+
+
+}
+
+function Orders() {
     return (
         <Protected>
-            <Table columns={columns} dataSource={tableData} loading={loading} sortDirections={["ascend", "descend"]}/>
+            <OrdersTable />
         </Protected>
     )
 }
 
 export const API_Order_Rerun_Fulfillment = async (order_id: string): Promise<boolean> => {
-    const response = await axios_.get(ADMIN_BACKEND_PATHS.RERUN_ORDER_FULFILLMENT+ "/" + order_id)
+    const response = await axios_.get(ADMIN_BACKEND_PATHS.RERUN_ORDER_FULFILLMENT + "/" + order_id)
     if (response.status === 200) {
         return true
     }

@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { Card } from 'antd'
 import { BiHomeAlt } from 'react-icons/bi'
 import { MdOutlineSpaceDashboard } from 'react-icons/md'
+import { OrdersTable } from './orders';
 
 function Index(): JSX.Element {
 
@@ -49,6 +50,9 @@ function Index(): JSX.Element {
         }
 
       </Card>
+      <div className='flex'>
+        <OrdersTable />
+      </div>
 
     </Protected>
   )
