@@ -89,7 +89,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             <Section className_Background='bg-white pt-8' >
               <HorizontalScrollGalleryIndexPage {...props} />
             </Section>
-            <Section className_Background='bg-white my-16'>
+            <Section className_Background='my-16 bg-gray-700'>
               <HowItWorks />
             </Section>
             <Section className_Background='bg-white pt-8'>
