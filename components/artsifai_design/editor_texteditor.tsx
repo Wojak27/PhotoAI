@@ -96,7 +96,7 @@ export const EditorTextInput: FC<{
                     <span style={{ display: "flex", width: "100%" }}>
                         {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
                         <Input
-                            defaultValue="Type here"
+                            defaultValue=""
                             addonBefore={
                                 <div style={{ display: "flex" }}>
 
@@ -136,42 +136,40 @@ export const EditorTextInput: FC<{
                             }
                             addonAfter={
 
-                                isAdmin ?
-                                    <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
-                                        <Input
-                                            type="checkbox"
-                                            // disabled={allDisabled}
-                                            title="active"
-                                            style={{ height: "20px", width: "20px", accentColor: "grey" }}
-                                            onChange={(e: any) => {
-                                                if (textsMenuItem.is_active) {
-                                                    onChangeTextActive(
-                                                        menuID,
-                                                        textsMenuItemKey,
-                                                        textsMenuItem.is_active
-                                                    )
-                                                } else {
-                                                    onRequiredChanged(
-                                                        menuID,
-                                                        textsMenuItemKey,
-                                                        textsMenuItem.required
-                                                    )
-                                                }
-                                            }}
-                                            checked={
-                                                textsMenuItem.is_active === true
-                                                    ? textsMenuItem.is_active
-                                                    : textsMenuItem.required
+                                (false && <div style={{ display: "flex", paddingLeft: "5px", paddingRight: "5px" }}>
+                                    <Input
+                                        type="checkbox"
+                                        // disabled={allDisabled}
+                                        title="active"
+                                        style={{ height: "20px", width: "20px", accentColor: "grey" }}
+                                        onChange={(e: any) => {
+                                            if (textsMenuItem.is_active) {
+                                                onChangeTextActive(
+                                                    menuID,
+                                                    textsMenuItemKey,
+                                                    textsMenuItem.is_active
+                                                )
+                                            } else {
+                                                onRequiredChanged(
+                                                    menuID,
+                                                    textsMenuItemKey,
+                                                    textsMenuItem.required
+                                                )
                                             }
-                                        />
-                                    </div> : ""
+                                        }}
+                                        checked={
+                                            textsMenuItem.is_active === true
+                                                ? textsMenuItem.is_active
+                                                : textsMenuItem.required
+                                        }
+                                    />
+                                </div>)
+
                             }
                             className={`${textsMenuItem.type === 'short' ? styles.textShort : styles.textLong
                                 }`}
                             disabled={
-                                typeof textsMenuItem.is_active === 'boolean'
-                                    ? !textsMenuItem.is_active
-                                    : !textsMenuItem.required
+                                isSubcomponent ? allDisabled : false
                             }
                             type="text"
                             style={{
@@ -188,6 +186,16 @@ export const EditorTextInput: FC<{
                                     data: e.target.value,
                                     value: 'text',
                                 })
+                                onChangeTextActive(
+                                    menuID,
+                                    textsMenuItemKey,
+                                    e.target.value !== "" ? false : true
+                                )
+                                onRequiredChanged(
+                                    menuID,
+                                    textsMenuItemKey,
+                                    e.target.value !== "" ? false : true
+                                )
                             }}
                         />
                     </span>}

@@ -1462,11 +1462,19 @@
         "description": "Landing page presentation text"
     },
     "bQpzv8": {
-        "defaultMessage": "Skapa Din Poster",
+        "defaultMessage": "Skapa Ditt Eget",
         "description": "Landing page presentation text"
     },
     "zC0rY7": {
         "defaultMessage": "Läs mer",
         "description": "Gallery page header"
+    },
+    "QTT1eo": {
+        "defaultMessage": "{step3} Anpassa affischen efter dina önskemål. Du kan ändra färger, lägga till text och naturligtvis utforska andra mallar med din bild.",
+        "description": "landing-1"
+    },
+    "eTUrI6": {
+        "defaultMessage": "Använd Egen Bild",
+        "description": "Please add an image to the canvas before saving to cart"
     }
 }

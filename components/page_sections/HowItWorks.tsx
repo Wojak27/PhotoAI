@@ -47,7 +47,7 @@ export default function HowItWorks() {
                         <div className="flex md:flex-row flex-col">
                             <div className='flex items-center flex-col justify-center text-justify aspect-w-1 aspect-h-1  p-12 flex-1'>
                                 <FormattedMessage
-                                    defaultMessage="{step3} Adjust the image to your liking using our built-in editor. You can crop, resize, apply filters, and more to make it perfect for you."
+                                    defaultMessage="{step3} Adjust the poster to your liking. You can change colors, add text and of course explore other templates using your image."
                                     values={{ step3: <h2><FormattedMessage defaultMessage="Third: " description="Step 3" /></h2> }}
                                     description="landing-1"
                                 />

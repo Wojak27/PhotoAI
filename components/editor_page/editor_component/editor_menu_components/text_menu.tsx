@@ -9,7 +9,7 @@ import { ItemHolderVertical } from './editor_menu_generator'
 import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
-  onDropdownSelectionChange,
+  onDropdownSelectionChange, onResetPosition,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
@@ -20,6 +20,7 @@ import { FaMinus } from 'react-icons/fa'
 import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
 import { TbLayoutAlignBottom, TbLayoutAlignCenter, TbLayoutAlignLeft, TbLayoutAlignMiddle, TbLayoutAlignRight, TbLayoutAlignTop } from 'react-icons/tb'
 import { FormattedMessage } from 'react-intl'
+import { useRefs } from '@providers/ref_provider'
 
 const { Option } = Select
 
@@ -157,86 +158,103 @@ const TextMenu: FC<{}> = () => {
     }
   }
 
+  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+
+  useEffect(() => {
+    onResetPosition(
+      canvasRef,
+      imageContainerRef
+    )
+  }, [canvasRef, imageContainerRef,CURRENT_CANVAS_STATE?.texts?.options.overlayText?.text, CURRENT_CANVAS_STATE?.texts?.options.overlayTextDescription?.text, CURRENT_CANVAS_STATE?.texts?.options.title?.text, CURRENT_CANVAS_STATE?.texts?.options.description?.text])
+
   return (
     <ItemHolderVertical className={`${styles.textMenu} flex-row`}>
       <>
         <div className={styles.textsContainer}>
 
-          {textsMenuObject && (isAdmin ? true : textsMenuObject?.options?.title?.required) && (
-            <EditorTextInput
-              textsMenuObject={textsMenuObject}
-              textsMenuItemKey={'title'}
-              defaultFontSize={4}
-              textsMenuItemTitle={<FormattedMessage
-                defaultMessage={"Bottom Text"}
-                description={"editor - bottom text"}
+          {textsMenuObject &&
+            // (isAdmin ? true : textsMenuObject?.options?.title?.required) && 
+            (
+              <EditorTextInput
+                textsMenuObject={textsMenuObject}
+                textsMenuItemKey={'title'}
+                defaultFontSize={4}
+                textsMenuItemTitle={<FormattedMessage
+                  defaultMessage={"Bottom Text"}
+                  description={"editor - bottom text"}
+                />
+                }
+                textsMenuItem={textsMenuObject?.options.title}
+                // allDisabled={!textsMenuObject?.options?.title?.required}
+                menuID={menuID}
               />
-              }
-              textsMenuItem={textsMenuObject?.options.title}
-              allDisabled={!textsMenuObject?.options?.title?.required}
-              menuID={menuID}
-            />
-          )}
-          {textsMenuObject && (isAdmin ? true : textsMenuObject?.options?.description?.required) && (
-            <EditorTextInput
-              textsMenuObject={textsMenuObject}
-              isSubcomponent={true}
-              defaultFontSize={2}
-              textsMenuItemTitle={
-                <FormattedMessage
-                  defaultMessage={"Bottom Text Description"}
-                  description={"editor - bottom text description"}
+            )}
+          {textsMenuObject && textsMenuObject?.options?.title?.required &&
+            // (isAdmin ? true : textsMenuObject?.options?.description?.required) && 
+            (
+              <EditorTextInput
+                textsMenuObject={textsMenuObject}
+                isSubcomponent={true}
+                defaultFontSize={2}
+                textsMenuItemTitle={
+                  <FormattedMessage
+                    defaultMessage={"Bottom Text Description"}
+                    description={"editor - bottom text description"}
+                  />}
+                textsMenuItemKey={'description'}
+                allDisabled={!textsMenuObject?.options?.title?.required}
+                textsMenuItem={textsMenuObject?.options.description}
+                menuID={menuID}
+              />
+            )}
+          {textsMenuObject &&
+            // (isAdmin ? true : (textsMenuObject?.options?.overlayText?.required)) && 
+            (
+              <EditorTextInput
+                textsMenuObject={textsMenuObject}
+                defaultFontSize={8}
+                textsMenuItemTitle={<FormattedMessage
+                  defaultMessage={"Canvas Text"}
+                  description={"editor - top text"}
                 />}
-              textsMenuItemKey={'description'}
-              allDisabled={!textsMenuObject?.options?.description?.required}
-              textsMenuItem={textsMenuObject?.options.description}
-              menuID={menuID}
-            />
-          )}
-          {textsMenuObject && (isAdmin ? true : (textsMenuObject?.options?.overlayText?.required)) && (
-            <EditorTextInput
-              textsMenuObject={textsMenuObject}
-              defaultFontSize={8}
-              textsMenuItemTitle={<FormattedMessage
-                defaultMessage={"Canvas Text"}
-                description={"editor - top text"}
-              />}
-              textsMenuItemKey={'overlayText'}
-              allDisabled={!textsMenuObject?.options?.overlayText?.required}
-              textsMenuItem={textsMenuObject?.options.overlayText || {
-                text: "Test",
-                color: "#000000",
-                required: false,
-                maxLen: 30
-              }}
-              menuID={menuID}
-              helperButtons={[getJustifyContentTextIcon(justifyContentSwitchState), getAlignItemsTextIcon(alignItemsSwitchState), getBreakLineTextIcon(breakLineSwitchState)]}
-            />
-          )}
-          {textsMenuObject && (isAdmin ? true : textsMenuObject.options?.overlayTextDescription?.required) && (
-            <EditorTextInput
-              textsMenuObject={textsMenuObject}
-              defaultFontSize={3}
-              textsMenuItemTitle={<FormattedMessage
-                defaultMessage={"Canvas Text Description"}
-                description={"editor - top text description"}
-              />}
-              isSubcomponent={true}
-              textsMenuItemKey={'overlayTextDescription'}
-              allDisabled={!textsMenuObject?.options?.overlayTextDescription?.required}
-              textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
-                maxLen: 30,
-                text: "Middle text description",
-                required: false,
-                color: "black",
-                positionY: "bottom",
-                positionX: "center",
-                hasLines: true
-              }}
-              menuID={menuID}
-              helperButtons={[getJustifyPosYIcon(justifyPosYSwitchState), getJustifyXIcon(justifyPosXSwitchState), getHasLineIcon(hasLineSwitchState)]}
-            />
-          )}
+                textsMenuItemKey={'overlayText'}
+                // allDisabled={!textsMenuObject?.options?.overlayText?.required}
+                textsMenuItem={textsMenuObject?.options.overlayText || {
+                  text: "Test",
+                  color: "#000000",
+                  required: false,
+                  maxLen: 30
+                }}
+                menuID={menuID}
+                helperButtons={[getJustifyContentTextIcon(justifyContentSwitchState), getAlignItemsTextIcon(alignItemsSwitchState), getBreakLineTextIcon(breakLineSwitchState)]}
+              />
+            )}
+          {textsMenuObject && textsMenuObject?.options?.overlayText?.required &&
+            // (isAdmin ? true : textsMenuObject.options?.overlayTextDescription?.required) && 
+            (
+              <EditorTextInput
+                textsMenuObject={textsMenuObject}
+                defaultFontSize={3}
+                textsMenuItemTitle={<FormattedMessage
+                  defaultMessage={"Canvas Text Description"}
+                  description={"editor - top text description"}
+                />}
+                isSubcomponent={true}
+                textsMenuItemKey={'overlayTextDescription'}
+                allDisabled={!textsMenuObject?.options?.overlayText?.required}
+                textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
+                  maxLen: 30,
+                  text: "Middle text description",
+                  required: false,
+                  color: "black",
+                  positionY: "bottom",
+                  positionX: "center",
+                  hasLines: true
+                }}
+                menuID={menuID}
+                helperButtons={[getJustifyPosYIcon(justifyPosYSwitchState), getJustifyXIcon(justifyPosXSwitchState), getHasLineIcon(hasLineSwitchState)]}
+              />
+            )}
 
           {
             isAdmin ?
@@ -284,22 +302,22 @@ const TextMenu: FC<{}> = () => {
       </>
       {
         isAdmin ?
-        <>
-        <div className='my-2'>
-          <span>
-            <FormattedMessage
-              defaultMessage={"Text Background Color"}
-              description={"editor - text background color"}
+          <>
+            <div className='my-2'>
+              <span>
+                <FormattedMessage
+                  defaultMessage={"Text Background Color"}
+                  description={"editor - text background color"}
+                />
+              </span>
+            </div>
+            <ColorPicker
+              color={currentBackgroundColor}
+              onChange={handlePickTextBackgroundColor}
+              onClose={() => { }}
+              show={true}
             />
-          </span>
-        </div>
-        <ColorPicker
-          color={currentBackgroundColor}
-          onChange={handlePickTextBackgroundColor}
-          onClose={() => { }}
-          show={true}
-        />
-      </> : ""}
+          </> : ""}
     </ItemHolderVertical>
   )
 }
