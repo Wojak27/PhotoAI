@@ -22,11 +22,11 @@ const handleMouseLeave = (e: MouseEvent<HTMLDivElement>) => {
 
 const ImageGrid: FC<ImageGridProps> = ({ imageUrls, alts }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full md:h-[70vh]">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full md:h-[45vh]">
       {imageUrls.map((url, index) => (
         <div
           key={index}
-          className="w-full relative group h-[65vh] md:h-full"
+          className="w-full relative group h-[50vh] md:h-full"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >

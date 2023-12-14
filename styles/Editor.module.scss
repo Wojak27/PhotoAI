@@ -566,6 +566,17 @@ $menu-component-min-height: 40px;
   z-index: 1;
 }
 
+.buttonPulsate{
+  animation-name: borderPulsate;
+  animation-duration: 4s;
+  animation-timing-function: ease;
+  animation-delay: 0s;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+  animation-fill-mode: none;
+  animation-play-state: running;
+}
+
 .listFooter {
   width: 100%;
   vertical-align: middle;

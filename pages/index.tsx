@@ -26,6 +26,7 @@ import {
 
 // Styles
 import styles from '@styles/Home.module.scss'
+import editorStyles from '@styles/Editor.module.scss'
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
 
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
@@ -84,7 +85,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
               <LandingFeatures />
             </Section>
             <Section className_Background='transparent' className_Container="pb-2">
-              <ImageGrid imageUrls={["/Before_after_Dog.jpg", "/Before_after_Outline.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
+              <ImageGrid imageUrls={["/Comparison_images2.jpg", "/Comparison_images_building.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
             </Section>
             <Section className_Background='bg-white pt-8' >
               <HorizontalScrollGalleryIndexPage {...props} />
@@ -92,7 +93,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             <Section className_Background='my-16 bg-gray-700'>
               <HowItWorks />
             </Section>
-            <Section className_Background='bg-white pt-8'>
+            <Section className_Background='bg-white pt-8' width_container={"1000px"}>
               <MissionTexts />
             </Section>
             <Section>
@@ -160,7 +161,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                   </h3>
                 </div>
                 <div className='grid place-items-center flex-1'>
-                  <Link href={ROUTER_PATH.GALLERY} className='artsifai-primary-bg border-2 hover:bg-black transition-all border-white p-4 cursor-pointer text-white text-center no-underline  max-w-sm text-lg rounded-sm'>
+                  <Link href={ROUTER_PATH.GALLERY} className={`artsifai-primary-bg border-2 hover:bg-[#A85932] transition-all border-white p-4 cursor-pointer rounded-lg text-white text-center no-underline  max-w-sm text-lg ${editorStyles.buttonPulsate}`}>
                     <FormattedMessage
                       defaultMessage="Browse our gallery"
                       description="Landing page presentation text"
@@ -226,9 +227,9 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             />
           </span>
           <br />
-          <Link className='artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] flex flex-row  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg' href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
+          <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
 
-            <FaMagic size={27} className='mr-2 animate-pulse' />
+            <FaMagic size={27} className='mr-2' />
             <FormattedMessage
               defaultMessage="Create Your Poster"
               description="Landing page presentation text"
@@ -379,20 +380,21 @@ const MissionTexts: FC<{}> = () => {
 
   return (
     <div className='w-full' style={{ maxWidth: "100%" }}>
+
       <div className='grid place-items-center'>
         <div className='max-w-[765px] text-center px-4'>
           <h3>
-            <FormattedMessage defaultMessage="Some of our categories" description="Landing categories" />
+            <FormattedMessage defaultMessage="Here is what you can Create with Artsifai" description="Landing categories" />
           </h3>
           <br />
           <br />
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-[100%] ">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-[100%] ">
 
-        <ParalaxCard imagePath={'/pick3_a.jpg'} overlayingImagePath={'/pick3_a.jpg'} text={
+        <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
           <FormattedMessage
-            defaultMessage="Nature"
+            defaultMessage="Paintings"
             description="Landing category Nature"
           />
         }
@@ -400,20 +402,20 @@ const MissionTexts: FC<{}> = () => {
         />
         <ParalaxCard imagePath={'/pick2_a.jpg'} overlayingImagePath={'/pick2_a.jpg'} reversed={true} text={
           <FormattedMessage
-            defaultMessage="Animals"
+            defaultMessage="Drawings"
             description="Landing category Animals"
           />
         }
           link={"/gallery/#gallery-1"}
         />
-        <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
+        {/* <ParalaxCard imagePath={'/pick1_a.jpg'} overlayingImagePath={'/pick1_a.jpg'} text={
           <FormattedMessage
             defaultMessage="People"
             description="Landing category People"
           />
         }
           link={"/gallery/#gallery-0"}
-        />
+        /> */}
 
       </div>
     </div>
