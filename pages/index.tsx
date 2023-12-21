@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { FC, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
-import { FaMagic } from 'react-icons/fa'
+import { FaImages, FaMagic } from 'react-icons/fa'
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
@@ -89,6 +89,16 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             </Section>
             <Section className_Background='bg-white pt-8' >
               <HorizontalScrollGalleryIndexPage {...props} />
+            </Section>
+            <Section className_Background='bg-white pt-8' className_Container="flex justify-center" >
+              <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={ROUTER_PATH.GALLERY}>
+
+                <FaImages size={27} className='mr-2' />
+                <FormattedMessage
+                  defaultMessage="Go to Template Gallery"
+                  description="Landing page presentation text"
+                />
+              </Link>
             </Section>
             <Section className_Background='my-16 bg-gray-700'>
               <HowItWorks />
@@ -298,7 +308,7 @@ export const HorizontalScrollGalleryIndexPage: React.FC<{
       >
         <h3>
           <FormattedMessage
-            defaultMessage="Popular Poster Templates"
+            defaultMessage="Suggested Poster Templates"
             description="Horizontal scroll header"
           /></h3>
       </div>

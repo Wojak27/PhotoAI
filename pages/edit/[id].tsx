@@ -64,6 +64,18 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
+      {
+        props.scrollGalleryInspirations && props.scrollGalleryInspirations.length > 0 &&
+        <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
+          <h3 className='px-8'>
+            <FormattedMessage
+              defaultMessage="More from that collection"
+              description="Mini gallery in editor title"
+            />
+          </h3>
+          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
+        </MaxWidth1500px>
+      }
       <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
         <div className='flex md:text-left md:justify-between flex-nowrap text-center justify-center w-full md:flex-row flex-col'>
           <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
@@ -119,18 +131,7 @@ const Editor: NextPage<EditorProps> = (props) => {
           </div>
         </div>
       </MaxWidth1500px>
-      {
-        props.scrollGalleryInspirations && props.scrollGalleryInspirations.length > 0 &&
-        <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
-          <h3 className='px-8'>
-            <FormattedMessage
-              defaultMessage="More from that collection"
-              description="Mini gallery in editor title"
-            />
-          </h3>
-          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
-        </MaxWidth1500px>
-      }
+
       <AddToCartModal
         showAddToCartModal={showAddToCartModal}
         thumbnailURL={thumbnailURL}
@@ -330,14 +331,14 @@ export async function getStaticProps(
     [key: string]: DB_StyleObjectType
   } = {}
   const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  let segmentation: {[key:string]:DB_StyleObjectType} = {}
+  let segmentation: { [key: string]: DB_StyleObjectType } = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as DB_StyleObjectType
     const newPrice = { ...data.currencies }
     for (const currency of availableCurrencies) {
-      try{
-        if(currency !== "SEK") newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
-      }catch(e){
+      try {
+        if (currency !== "SEK") newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
+      } catch (e) {
         console.log("error", e)
       }
     }
