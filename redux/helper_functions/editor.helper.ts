@@ -543,11 +543,11 @@ export const onHandleTemplateChange =
             },
             overlayText: {
                 ...settingsToApply.texts.options.overlayText,
-                text: newActiveEditorState.texts.options.overlayText.text
+                text: newActiveEditorState.texts.options.overlayText?.text || ""
             },
             overlayTextDescription: {
                 ...settingsToApply.texts.options.overlayTextDescription,
-                text: newActiveEditorState.texts.options.overlayTextDescription.text
+                text: newActiveEditorState.texts.options.overlayTextDescription?.text || ""
             },
         },
 
