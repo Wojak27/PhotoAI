@@ -57,8 +57,8 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
               data-text={!showHoverImage || router.asPath.includes("superduperadmin1337") ? inEditorText ? inEditorText : 'Make your own' : null}
               data-testid={dataTestid}
               style={{
-                height: Math.min(maxSize, 300) + "px",
-                width: Math.min(300 / (4 / 3), maxSize / (4 / 3)) + "px",
+                height: Math.min(maxSize, 250) + "px",
+                width: Math.min(250 / (4 / 3), maxSize / (4 / 3)) + "px",
               }}
               onClick={() => {
                 event("inspiration_clicked", {

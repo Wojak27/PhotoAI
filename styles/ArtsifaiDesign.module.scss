@@ -228,12 +228,13 @@
 .itemNameContainer {
   font-family: $functional-font;
   font-weight: 400;
-  font-size: 18px;
+  font-size: medium;
+  text-size-adjust: 50%;
   // max-width: 150px;
   // overflow: hidden;
   color: rgb(75, 75, 75);
   // text-overflow: ellipsis;
-  white-space: nowrap;
+  // white-space: nowrap;
 }
 
 .priceContainer {
