@@ -4,7 +4,6 @@ import StorageManagerHelper from '../misc/firebase_storage';
 import axiosRetry from 'axios-retry';
 import { DatabaseHandler } from '../misc/firebase_db';
 import axios, { AxiosResponse } from "axios";
-import FormData from 'form-data';
 import { renderPDFFromID, renderThumbnailFromID } from './inspirationCreation';
 import { DB_GelatoLogEntry, DB_OrderFulfillmentType, DB_Order_Type, DB_ProjectStateType } from '../constants/DB_TYPES';
 import { Change, EventContext } from 'firebase-functions/lib/v1/cloud-functions';
@@ -14,6 +13,7 @@ import { QueryDocumentSnapshot } from 'firebase-functions/v1/firestore';
 import { ProjectsFulfillmentStatusType, GELATO_ORDER_REQUEST_TYPE, GelatoItemRequest, CanvasSizeType, OrderConfirmationEmailType, CurrencyType, EmailItemTypes } from '../constants/types';
 import { GELATTO_ITEMS } from '../constants/constants_backend';
 import internal from 'stream';
+import Replicate from "replicate";
 
 export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, context: EventContext) => {
     const orderObj: DB_Order_Type = snapshot.data() as DB_Order_Type
@@ -275,52 +275,89 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
 
 async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectStateType, storageLocation: string, styleID: string, isOrig?:boolean): Promise<AxiosResponse<any, any> | boolean> {
     const storageHelper = new StorageManagerHelper()
+    const replicate = new Replicate({
+        auth: process.env.REPLICATE_API_TOKEN,
+        });
     let tmpName = ""
+    let publicUrl: string | boolean = false
     // TODO: Add option for original image printout
     // If the selected style is not color, upscale the image
     let file: boolean | internal.Readable = false
     let encryptedName: string | boolean = ""
     if (styleID !== "none") {
         let tmpList = (projectSettings.style.options[styleID].value!).split("/")
-        tmpName = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
+        tmpName = tmpList[tmpList.length - 1]
+        // tmpName = tmpList[tmpList.length - 1].replace("thumb_", "nothumb_")
         if (isOrig !== undefined ? isOrig : projectSettings.style.checkbox.value === true) {
             tmpName = tmpName.split(".png")[0] + "_orig.png"
         }
-        encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
-        // Handle cases for encrypted names with .png (bug from before)
-        file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        if (!file) {
-            encryptedName = encryptedName.replace(".png", "")
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (!file) {
-            tmpName = tmpName.split(".png")[0] // this should give us the original image name
-            encryptedName = DatabaseHandler.encryptValue(tmpName)
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
-        if (!file) {
-            encryptedName = encryptedName + ".png"
-            file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
-        }
+        //make file public
+        publicUrl = await storageHelper.makePublic(`${storageLocation}/${tmpName}`)
+        // encryptedName = DatabaseHandler.encryptValue(tmpName) + ".png"
+        // // Handle cases for encrypted names with .png (bug from before)
+        // file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        // if (!file) {
+        //     encryptedName = encryptedName.replace(".png", "")
+        //     file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        // }
+        // if (!file) {
+        //     tmpName = tmpName.split(".png")[0] // this should give us the original image name
+        //     encryptedName = DatabaseHandler.encryptValue(tmpName)
+        //     file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        // }
+        // if (!file) {
+        //     encryptedName = encryptedName + ".png"
+        //     file = await storageHelper.getFileFromPath(`${storageLocation}/${encryptedName}`)
+        // }
     } else {
         file = await storageHelper.getFileFromPath((projectSettings.style.options["none"] as any).fb_id)
         if (!!file) {
             encryptedName = "none.png"
             tmpName = "none.png"
         }
+        // make file public
+        publicUrl = await storageHelper.makePublic(`${storageLocation}/${encryptedName}`)
     }
 
     // Get the originally sized image encrypted name
 
-    if (typeof (file) === "boolean" || typeof (encryptedName) === "boolean") return false
-    // file exists, create a pdf
-    const formData = new FormData()
-    formData.append("image", file, encryptedName)
-    formData.append("projectID", projectID)
-    formData.append("img_name", tmpName.replace(".png", "") + ".png")
+    if (typeof (publicUrl) === "boolean") return false
+    // // file exists, create a pdf
+    // const formData = new FormData()
+    // formData.append("image", file, encryptedName)
+    // formData.append("projectID", projectID)
+    // formData.append("img_name", tmpName.replace(".png", "") + ".png")
     try{
-        const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
-        return res
+        // const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
+        const output = await replicate.run(
+        "daanelson/real-esrgan-a100:499940604f95b416c3939423df5c64a5c95cfd32b464d755dacfe2192a2de7ef",
+        {
+            input: {
+            image: publicUrl,
+            scale: 10,
+            face_enhance: false
+            }
+        }
+        );
+
+        // output is just the url in string format
+        // console.log(output);
+        // return res
+
+        // save the image from the url in the project bucket
+        if (typeof output !== "string") return false 
+        const upscaledUrl = `${storageLocation}/${tmpName.replace(".png", "_upscaled.png")}`
+        const res = await storageHelper.saveFileFromURL(output, upscaledUrl)
+        const upscalePublicUrl = await storageHelper.makePublic(upscaledUrl)
+        if (!res) return false
+
+        // it needs to have .data.resurl to be a valid response
+        // @ts-ignore 
+        return {
+            data: {
+                resurl: upscalePublicUrl
+            }
+        }
     }catch(e:any){
         console.log("Upscaling failed", e?.message || e)
         return false

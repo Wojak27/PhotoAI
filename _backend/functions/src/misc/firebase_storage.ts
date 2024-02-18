@@ -7,6 +7,7 @@ import sharp from "sharp";
 import * as gcs from '@google-cloud/storage';
 import { DB_File_Type } from "../constants/DB_TYPES";
 import { DatabaseHandler } from "./firebase_db";
+import axios from "axios";
 
 
 class StorageManagerHelper {
@@ -100,6 +101,41 @@ class StorageManagerHelper {
             })
         } catch (e: any) {
             return false
+        }
+    }
+
+    async makePublic(path: string): Promise<boolean | string> {
+        try {
+            const file = this.bucket!.file(path)
+            await file.makePublic()
+            return file.publicUrl()
+        } catch (e: any) {
+            return false
+        }
+    }
+
+    async saveFileFromURL(url: string, destination: string): Promise<boolean> {
+        try {
+            // Use Axios to get the file content from URL
+            const response = await axios({
+                url,
+                responseType: 'arraybuffer'
+            });
+
+            // Create a file object for the destination
+            const file = this.bucket!.file(destination);
+
+            // Convert the response data to a Buffer and save it to Firebase Storage
+            const buffer = Buffer.from(response.data, 'binary');
+            await file.save(buffer, {
+                metadata: { contentType: response.headers['content-type'] }
+            });
+
+            // Return true to indicate success
+            return true;
+        } catch (e) {
+            console.error('Error saving file from URL:', e);
+            return false;
         }
     }
 }
