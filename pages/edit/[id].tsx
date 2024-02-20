@@ -27,7 +27,7 @@ import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_T
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
 import { PriceType } from '../../_backend/functions/src/constants/types';
-import Image from 'next/image'
+import Image from 'next/legacy/image'
 import { FaPencilRuler, FaRegNewspaper, FaUser } from 'react-icons/fa'
 import { MdLocalShipping } from 'react-icons/md'
 import { IoLeafSharp } from 'react-icons/io5'

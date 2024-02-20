@@ -1,5 +1,5 @@
 import React, { FC, MouseEvent } from 'react';
-import Image from 'next/image';
+import Image from 'next/legacy/image';
 
 interface ImageGridProps {
   imageUrls: string[];

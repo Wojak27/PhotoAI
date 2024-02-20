@@ -3,7 +3,7 @@ import { FC, useEffect, useState } from 'react'
 
 import { Router, useRouter } from 'next/router'
 import { Modal } from 'antd'
-import Image from 'next/image'
+import Image from 'next/legacy/image'
 
 // Local imports
 import { Button } from 'components/artsifai_design'

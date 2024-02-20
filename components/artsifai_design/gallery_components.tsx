@@ -14,9 +14,8 @@ import { useRouter } from 'next/router';
 import { Button } from './buttons'
 import axios_ from '@functions/axios'
 import { ADMIN_BACKEND_PATHS } from '@constants/routes'
-import Image from 'next/image'
+import Image from 'next/legacy/image'
 import { FormattedMessage } from 'react-intl'
-import Link from 'next/link';
 import { useAppSelector } from '@redux/store';
 
 export const ARTSIFAI_GalleryItemComponent: FC<{

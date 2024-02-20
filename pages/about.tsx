@@ -4,7 +4,7 @@ import { Section } from 'components/editor_page/editor_component/editor_menu_com
 
 // Styles
 import style from '@styles/About.module.scss'
-import Image from 'next/image'
+import Image from 'next/legacy/image'
 import { FormattedMessage } from 'react-intl'
 import { FiInstagram, FiTruck } from 'react-icons/fi'
 import { TiLeaf } from 'react-icons/ti'

@@ -1,6 +1,6 @@
 import type { NextPage } from 'next'
 import Head from 'next/head'
-import Image from 'next/image'
+import Image from 'next/legacy/image'
 import { FC } from 'react'
 import styles from '../styles/Home.module.css'
 import { BsPlusLg, BsTrashFill } from 'react-icons/bs'

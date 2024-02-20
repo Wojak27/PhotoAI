@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, FC, ReactNode } from 'react'
 import Head from 'next/head'
 import { RxDot, RxDotFilled } from 'react-icons/rx'
-import ImageNext from 'next/image'
+import ImageNext from 'next/legacy/image'
 import { Modal } from 'react-bootstrap'
 import { useRouter } from 'next/router'
 import { useForm } from 'react-hook-form'

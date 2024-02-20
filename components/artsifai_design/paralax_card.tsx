@@ -1,7 +1,7 @@
 import { motion, useInView } from 'framer-motion';
 import CSS from 'csstype';
 import React, { ReactNode, useRef, useState } from 'react'
-import Image from 'next/image';
+import Image from 'next/legacy/image';
 import { FormattedMessage } from 'react-intl';
 import Link from 'next/link';
 

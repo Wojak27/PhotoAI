@@ -17,20 +17,22 @@ export const editorStateMigration = {
     1: (state: PersistedState) => (initialEditorState),
     2: (state: PersistedState) => ({ ...initialEditorState, ...state }),
     3: (state: PersistedState) => ({ ...initialEditorState, ...state }),
-    4: (state: PersistedState) => ({ ...initialEditorState, ...state })
+    4: (state: PersistedState) => ({ ...initialEditorState })
 }
 
 export const cartMigration = {
     0: (state: PersistedState) => ({ ...initialCartState, ...state }),
     1: (state: PersistedState) => ({ ...initialCartState, ...state }),
-    2: (state: PersistedState) => ({ ...initialCartState, ...state })
+    2: (state: PersistedState) => ({ ...initialCartState, ...state }),
+    3: (state: PersistedState) => ({ ...initialCartState}),
 }
 
 export const gdprMigration = {
     0: (state: PersistedState) => ({ ...initialGDPRState }),
     1: (state: PersistedState) => ({ ...initialGDPRState }),
     2: (state: PersistedState) => ({ ...initialGDPRState, ...state }),
-    3: (state: PersistedState) => ({ ...initialGDPRState, ...state })
+    3: (state: PersistedState) => ({ ...initialGDPRState, ...state }),
+    4: (state: PersistedState) => ({ ...initialGDPRState }),
 
 }
 
