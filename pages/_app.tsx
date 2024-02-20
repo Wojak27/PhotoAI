@@ -47,7 +47,11 @@ type AppPropsAuth = AppInitialProps & AppProps & {
 
 function MyApp({ Component, pageProps }: AppPropsAuth) {
   if (typeof (window) !== "undefined" && (window as any).KlarnaOnsiteService) {
-    (window as any).Klarna.OnsiteMessaging.refresh();
+    try {
+      (window as any).Klarna.OnsiteMessaging.refresh();
+    }catch(e){
+      console.error(e)
+    }
   }
   const router = useRouter()
   const loadLocaleData = (locale: LocalizationType): any => {
