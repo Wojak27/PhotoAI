@@ -322,7 +322,6 @@ export default function EditorPage({
                 width={500}
                 height={500}
                 alt='thumbnail'
-                fill
                 style={{ objectFit: 'contain' }}
                 placeholder="blur"
                 blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"

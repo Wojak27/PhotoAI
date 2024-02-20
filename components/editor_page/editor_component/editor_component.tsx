@@ -60,10 +60,11 @@ const EditorComponent: React.FC<EditorProps> = ({
   const { width, height } = useWindowSize()
 
   const canvasStyle = {
-    height: canvasHeight && typeof canvasHeight === "number" ? canvasHeight : 400,
-    width: canvasWidth && typeof canvasHeight === "number" ? canvasWidth : 300,
+    height: (canvasHeight ?  typeof canvasHeight === "number" ? Math.round(canvasHeight) : 400 : 400),
+    width: (canvasWidth ? typeof canvasHeight === "number" ? Math.round(canvasWidth) : 300 : 300),
     zIndex: '1',
   }
+  console.log("canvasStyle", canvasStyle)
 
   const {
     onHideDrawer,

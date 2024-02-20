@@ -12,7 +12,7 @@ const securityHeaders = [
 const nextConfig = {
   experimental: {
     scrollRestoration: true,
-    proxyTimeout: 2147483647,
+    proxyTimeout: 30,
   },
   images: {
     minimumCacheTTL: 3600,
