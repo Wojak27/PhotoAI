@@ -59,7 +59,7 @@
     "framer-motion": "^7.6.18",
     "loaders.css": "^0.1.2",
     "lodash": "^4.17.21",
-    "next": "^12.3.1",
+    "next": "^13.4.4",
     "next-intl": "^2.7.1",
     "next-seo": "^6.0.0",
     "nextjs-google-analytics": "^2.1.0",
