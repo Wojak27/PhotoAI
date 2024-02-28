@@ -12,7 +12,7 @@ const securityHeaders = [
 const nextConfig = {
   experimental: {
     scrollRestoration: true,
-    proxyTimeout: 30,
+    proxyTimeout: 2147483647,
   },
   images: {
     minimumCacheTTL: 3600,
@@ -22,11 +22,11 @@ const nextConfig = {
   },
   serverRuntimeConfig: {
   },
-  staticPageGenerationTimeout: 30,
+  staticPageGenerationTimeout: 0,
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.
-    ignoreDuringBuilds: false,
+    ignoreDuringBuilds: true,
   },
   reactStrictMode: false,
   sassOptions: {

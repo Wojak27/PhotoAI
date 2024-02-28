@@ -6,13 +6,13 @@ import { AnyAction } from '@reduxjs/toolkit'
 import { toaster } from '@functions/functions'
 import axios from 'axios'
 
-const initialState: InspirationsType = {
+export const initialTemplateState: InspirationsType = {
   currentLandingColumn: 'firstCol',
   templateGallery: {},
   finalGallery: {},
 }
 
-export default function inspirationsReducer(state = initialState, action: AnyAction): InspirationsType {
+export default function inspirationsReducer(state = initialTemplateState, action: AnyAction): InspirationsType {
   switch (action.type) {
     case ACTIONS_INSPIRATIONS.CHANGE_COL:
       return {

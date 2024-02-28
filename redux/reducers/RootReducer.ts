@@ -8,7 +8,7 @@ import cartReducer from './cart.slice'
 import gdprReducer, { GDPRType } from './GDPR.slice';
 import localizationReducer from './localization.slice';
 import { CartReduxStateType, LocalizationReducerType } from '@backend_types';
-import { editorStateMigration, localizationMigration, cartMigration, gdprMigration } from './migrations';
+import { editorStateMigration, localizationMigration, cartMigration, gdprMigration, templateStateMigration } from './migrations';
 import { EditorReducerStateType, InspirationsType } from '@redux/actions';
 
 const MIGRAION_DEBUG = false;
@@ -26,14 +26,12 @@ const localizationPersistConfig = {
   migrate: createMigrate(localizationMigration, { debug: MIGRAION_DEBUG })
 }
 
-const inspirationsPersistConfig = {
+const templatePersistConfig = {
   key: 'inspirations',
   storage: storage,
-  version:1,
-  migrate: (state: any) => {
-    console.log('Migration Running!')
-    return Promise.resolve(state)
-  }
+  version:2,
+  // @ts-ignore
+  migrate: createMigrate(templateStateMigration, { debug: MIGRAION_DEBUG })
 }
 
 const editorPersistConfig = {
@@ -63,7 +61,7 @@ const gdprPersistConfig = {
 const rootReducer = combineReducers({
   // Define a top-level state field named `todos`, handled by `todosReducer`
   cart: persistReducer(cartPersistConfig, cartReducer),
-  inspirations: persistReducer(inspirationsPersistConfig, inspirationsReducer),
+  inspirations: persistReducer(templatePersistConfig, inspirationsReducer),
   localization: persistReducer(localizationPersistConfig, localizationReducer),
   editor: persistReducer(editorPersistConfig, editorReducer),
   gdpr: persistReducer(gdprPersistConfig, gdprReducer)

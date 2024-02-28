@@ -329,6 +329,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
     // formData.append("img_name", tmpName.replace(".png", "") + ".png")
     try{
         // const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
+        console.log("Using replicate to upscale image")
         const output = await replicate.run(
         "daanelson/real-esrgan-a100:499940604f95b416c3939423df5c64a5c95cfd32b464d755dacfe2192a2de7ef",
         {
@@ -339,6 +340,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
             }
         }
         );
+        console.log("Image upscaled with replicate")
 
         // output is just the url in string format
         // console.log(output);
@@ -359,7 +361,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
             }
         }
     }catch(e:any){
-        console.log("Upscaling failed", e?.message || e)
+        console.log("Upscaling failed", e)
         return false
     }
 }
