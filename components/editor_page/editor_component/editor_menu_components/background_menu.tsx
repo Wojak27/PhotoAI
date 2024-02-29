@@ -17,13 +17,13 @@ const BackgroundMenu: FC<{}> = () => {
     state => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
   const value = ACTIVE_CANVAS_STATE?.background
-  if (!value) return null
-
-  if (!(ACTIVE_CANVAS_STATE?.background && ACTIVE_CANVAS_STATE?.style)) return <></>
-  const backgroundItems = ACTIVE_CANVAS_STATE.background.options
+  
+  const backgroundItems = ACTIVE_CANVAS_STATE?.background.options
   const dispatch = useAppDispatch()
-
+  
   const styles_list: DB_FOREGROUND_TYPE | undefined = ACTIVE_CANVAS_STATE?.style
+  if (!(ACTIVE_CANVAS_STATE?.background && ACTIVE_CANVAS_STATE?.style)) return <></>
+  if (!value || !backgroundItems || !styles_list) return <></>
 
   return (
     <div style={{ overflow: "hidden", width: "100%" }}>

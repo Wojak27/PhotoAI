@@ -91,7 +91,7 @@ function StyleContainerComponent(props: { style: DB_StyleObjectType, localizatio
 }
 
 
-function style_list() {
+const StyleList = () => {
   const [styleList, setStyleList] = useState<DB_StyleObjectType[]>([])
   const { getCollectionFromFirebase, getDocumentFromFirebase }: AuthType =
     useFirestoreHooks()
@@ -553,7 +553,7 @@ function style_list() {
         <Steps>
           {getSteps().map((step: any, index: number) => {
             return (
-              <Step status={step.status} title={step.title} icon={step.icon} />
+              <Step key={index} status={step.status} title={step.title} icon={step.icon} />
             )
           })}
         </Steps>
@@ -641,9 +641,9 @@ function style_list() {
           className='grid grid-cols-4 gap-4 w-full'
         >
           {styleList.length > 0 &&
-            styleList.map((style: DB_StyleObjectType) => {
+            styleList.map((style: DB_StyleObjectType, i) => {
               return (
-                <StyleContainerComponent onShowEditStyleModal={onShowEditStyleModal} style={style} currency={localization.currency} localization={localization}></StyleContainerComponent>
+                <StyleContainerComponent key={i} onShowEditStyleModal={onShowEditStyleModal} style={style} currency={localization.currency} localization={localization}></StyleContainerComponent>
               )
             })}
           {styleList.length === 0 && <div>No Styles yet</div>}
@@ -882,8 +882,8 @@ function style_list() {
   )
 }
 
-style_list.auth = true
+StyleList.auth = true
 
-export default style_list
+export default StyleList
 
 

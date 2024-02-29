@@ -63,7 +63,7 @@ const Cart: NextPage = () => {
   const [currentItem, setCurrentItem] = useState('')
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
-    
+
 
   const getKlarnaCheckout = async () => {
     const klarna_response = await axios_.get(
@@ -249,7 +249,7 @@ const Cart: NextPage = () => {
                     // For correct rounding of 0.005 use Epsilon
                     // https://stackoverflow.com/questions/11832914/how-to-round-to-at-most-2-decimal-places-if-necessary
                     cartTotPrice &&
-                    Math.round(cartTotPrice[localizationRedux.currency] * 0.2*100)/100
+                    Math.round(cartTotPrice[localizationRedux.currency] * 0.2 * 100) / 100
                   } {currency}
                 </span>
               </span>
@@ -288,27 +288,27 @@ const Cart: NextPage = () => {
 
             <div id="my-checkout-container" style={{ width: '100%' }}></div>
 
-            
+
           </Div>
           {
-              isCheckoutOpen ?
-                <></>
-                :
-                <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center sticky bottom-4 px-4'>
-                  <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
+            isCheckoutOpen ?
+              <></>
+              :
+              <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center sticky bottom-4 px-4'>
+                <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
                   justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
-                      getKlarnaCheckout()
-                    }} >
-                    <FormattedMessage
-                      defaultMessage="Place Order"
-                      description="Button for order placement with Klarna"
-                    />
-                    &nbsp;
-                    <BsEmojiHeartEyes size={25} />
-                  </div>
+                    getKlarnaCheckout()
+                  }} >
+                  <FormattedMessage
+                    defaultMessage="Place Order"
+                    description="Button for order placement with Klarna"
+                  />
+                  &nbsp;
+                  <BsEmojiHeartEyes size={25} />
                 </div>
-            }
+              </div>
+          }
         </Div>) : ""}
       {
         (!cartCount || cartCount <= 0 || Object.keys(cartItems).length === 0) &&
@@ -352,7 +352,9 @@ export const ItemHolder: FC<
 }) => {
     const router = useRouter()
 
-    const isDesktop = hideRemoveItem === true ? false : useMediaQuery('(min-width: 768px)')
+    const mediaQueryResult = useMediaQuery('(min-width: 768px)');
+    const isDesktop = hideRemoveItem ? false : mediaQueryResult;
+
     const currency = useAppSelector(
       (state: RootReducerType) => state.localization.currency
     )

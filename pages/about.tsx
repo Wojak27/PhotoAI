@@ -9,6 +9,7 @@ import { FormattedMessage } from 'react-intl'
 import { FiInstagram, FiTruck } from 'react-icons/fi'
 import { TiLeaf } from 'react-icons/ti'
 import { SiGumtree } from 'react-icons/si'
+import Link from 'next/link'
 
 const About: NextPage = () => {
   return (
@@ -18,7 +19,7 @@ const About: NextPage = () => {
           <Image
             src="/20230114_About Us Page_Header.jpg"
             alt="About us header"
-            style={{objectFit: 'cover'}}
+            style={{ objectFit: 'cover' }}
             width={1200}
             height={650}
           />
@@ -60,12 +61,14 @@ const About: NextPage = () => {
         </div>
         <br />
         <div className='about-us-description' style={{ textAlign: "center" }}>
-          <a href='/gallery' style={{color:"black"}}>
-          <FormattedMessage
-            id='about_us_gallery_link'
-            defaultMessage='See our gallery of poster templates here!'
-            description="About us gallery link" />
-          </a>
+          <Link href='/gallery' passHref>
+            <a style={{ color: "black" }}>
+              <FormattedMessage
+                id='about_us_gallery_link'
+                defaultMessage='See our gallery of poster templates here!'
+                description="About us gallery link" />
+            </a>
+          </Link>
         </div>
         <br />
         <br />
@@ -117,12 +120,14 @@ const About: NextPage = () => {
 
             &nbsp;
             <span>
-              <a href="/support">
-                <FormattedMessage
-                  id='about_us_description_8'
-                  defaultMessage='here'
-                  description="About us description 8" />
-              </a>
+              <Link href='/support' passHref>
+                <a>
+                  <FormattedMessage
+                    id='about_us_description_8'
+                    defaultMessage='here'
+                    description="About us description 8" />
+                </a>
+              </Link>
             </span>
             , <FormattedMessage
               id='about_us_description_9'

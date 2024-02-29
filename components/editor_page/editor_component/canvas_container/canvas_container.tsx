@@ -3,7 +3,7 @@ import { TextLoop } from 'react-text-loop-next'
 
 // Local components
 import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
-import Canvas, {  noMargin } from './canvas/canvas'
+import Canvas, { noMargin } from './canvas/canvas'
 
 // Styles
 import css from '@styles/Canvas.module.scss'
@@ -24,8 +24,9 @@ const CanvasContainer: React.FC<ImageProps> = ({
   editorPrintSettings,
   maxCanvasSize,
 }) => {
-  let isPrint =
-    !!maxCanvasSize || useAppSelector((state) => state.editor.pageState.isPrint)
+  const pageIsPrint = useAppSelector((state) => state.editor.pageState.isPrint);
+  let isPrint = !!maxCanvasSize || pageIsPrint;
+
   const editorState: EditorStateType = useAppSelector(
     (state) => state.editor.editorState
   )

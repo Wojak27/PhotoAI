@@ -562,12 +562,12 @@ const ListFooter: React.FC<{}> = ({ }) => {
 
   const onHandleSaveToCart = async () => {
     if (!activeEditorState) return
-    if (!activeEditorState.projectID){
+    if (!activeEditorState.projectID) {
       return toaster.info(
         <FormattedMessage
           defaultMessage={'Drop Your Own Image'}
           description={'Please add an image to the canvas before saving to cart'}
-          />
+        />
       )
     }
     dispatch({
@@ -928,7 +928,6 @@ const AddToCartButton: FC<{
   const ACTIVE_EDITOR_STATE: DB_ProjectStateType | null = useAppSelector(
     (state: RootReducerType) => state.editor.editorState.ACTIVE_EDITOR_STATE
   )
-  if (!ACTIVE_EDITOR_STATE) return <></>
   const cart = useAppSelector((state: RootReducerType) => state.cart)
   const isDesktop = useAppSelector((state) => state.editor.pageState.isDesktop)
   const price: PriceType | undefined = useAppSelector(
@@ -942,6 +941,7 @@ const AddToCartButton: FC<{
     (state) => state.editor.pageState.isElementLoading.isAddToCartLoading
   )
   const router = useRouter()
+  if (!ACTIVE_EDITOR_STATE) return <></>
   return (
     <div
       style={{
@@ -1033,13 +1033,14 @@ export const ListBody: React.FC<{
   const chosenEditor = useAppSelector(
     (state) => state.editor.editorState.chosenEditor.type
   )
-  const chosenIndex =
-    typeof currentRow === 'number'
-      ? currentRow
-      : useAppSelector(
-        (state) =>
-          state.editor.editorState.chosenEditor.currentRow[chosenEditor]
-      )
+  // Always call hooks at the top level
+  const editorState = useAppSelector(state => state.editor.editorState);
+
+  // Now, you can use editorState in your logic
+  const chosenIndex = typeof currentRow === 'number'
+    ? currentRow
+    : editorState.chosenEditor.currentRow[chosenEditor];
+
   const dispatch = useAppDispatch()
 
   let handleClick = callbackClick

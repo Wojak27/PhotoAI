@@ -141,7 +141,7 @@ export const InspirationGallery: React.FC<{
       
     >
       {firstRow.map((item: any, index) => (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }} key={index}>
           <ARTSIFAI_GalleryItemComponent
             item={item}
             key={index}

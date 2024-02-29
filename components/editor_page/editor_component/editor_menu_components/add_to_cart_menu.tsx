@@ -166,9 +166,15 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   }, [])
   const router = useRouter()
   const isImageDropLoading = useAppSelector(state => state.editor.pageState.isElementLoading.imageDrop)
+  // Call useAppSelector once at the top level
+  const inspirationProjects = useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS);
+  const userProjects = useAppSelector(state => state.editor.editorState.USER_PROJECTS);
+
+  // Conditionally assign the value based on your conditions
   const localUserProjects = session && router.asPath.includes("superduperadmin1337")
-    ? useAppSelector(state => state.editor.editorState.INSPIRATION_PROJECTS)
-    : useAppSelector(state => state.editor.editorState.USER_PROJECTS)
+    ? inspirationProjects
+    : userProjects;
+
 
   const CURRENT_TEMPLATE_SETTINGS = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const CURRENT_EDITOR_SETTINGS = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)

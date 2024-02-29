@@ -28,9 +28,9 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     state => state.editor.editorState?.canvasState
   )
 
-  const _printSettings = newEditorPrintSettings || useAppSelector(
-    state => state.editor.editorPrintSettings
-  )
+  const editorPrintSettings = useAppSelector(state => state.editor.editorPrintSettings);
+  const _printSettings = newEditorPrintSettings || editorPrintSettings;
+
 
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
   const router = useRouter()

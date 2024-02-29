@@ -99,23 +99,20 @@ export default function EditorPage({
     )
   }
 
-  const [snapshot, loading, error] = CURRENT_CANVAS_STATE?.projectID
-    ? useDocument(
-      doc(
-        getDB(),
-        FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS +
-        '/' +
-        CURRENT_CANVAS_STATE.projectID
-      )
+  const [snapshot, loading, error] = useDocument(CURRENT_CANVAS_STATE?.projectID
+    ?
+    doc(
+      getDB(),
+      FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS +
+      '/' +
+      CURRENT_CANVAS_STATE.projectID
+    ) : doc(
+      getDB(),
+      FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION +
+      '/' +
+      CURRENT_CANVAS_STATE?.inspirationID
     )
-    : useDocument(
-      doc(
-        getDB(),
-        FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION +
-        '/' +
-        CURRENT_CANVAS_STATE?.inspirationID
-      )
-    )
+  )
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
   useEffect(() => {
     if (!snapshot) return

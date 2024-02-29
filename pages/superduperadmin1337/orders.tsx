@@ -190,10 +190,10 @@ export function OrdersTable() {
                     <p>Projects:</p>
                     {console.log("record", record)}
                     {
-                        record.orderLines?.map((item: any) => {
+                        record.orderLines?.map((item: any, i:number) => {
                             console.log(item)
 
-                            return (<div className="flex gap-4 items-center border-y-2 p-2">
+                            return (<div key={i} className="flex gap-4 items-center border-y-2 p-2">
                                 <img src={item.image_url} height={50} width={50} />
                                 <p>{item.reference}
                                 </p>

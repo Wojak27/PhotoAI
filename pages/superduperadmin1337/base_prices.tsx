@@ -303,9 +303,9 @@ function BasePrices() {
                     <div>
                         {
                             // @ts-ignore
-                            record.currencies && record.currencies.map((currency) => {
+                            record.currencies && record.currencies.map((currency, index) => {
                                 return (
-                                    <div>
+                                    <div key={index}>
                                         {currency.price}
                                     </div>
                                 );
@@ -322,9 +322,9 @@ function BasePrices() {
                     <div>
                         {
                             // @ts-ignore
-                            record.currencies ? record.currencies.map((currency) => {
+                            record.currencies ? record.currencies.map((currency,i) => {
                                 return (
-                                    <div>
+                                    <div key={i}>
                                         {currency.currency}
                                     </div>
                                 );
@@ -548,12 +548,12 @@ function AddPriceModal(props: { isModalVisible: boolean,activeKey:number, handle
                                         }]} noStyle>
 
                                             <Select placeholder="Select a currency" disabled={props.editedBasePrice?.key === "" && props.editedBasePrice?.currencies?.length >= index ? true : false}>
-                                                {DefaultCurrencies.map(currency => {
+                                                {DefaultCurrencies.map((currency, i) => {
                                                     if (props.editedBasePrice?.currencies.find(item => item.currency === currency)) {
-                                                        return <Select.Option value={currency} disabled>{currency}</Select.Option>;
+                                                        return <Select.Option key={i} value={currency} disabled>{currency}</Select.Option>;
                                                     }
 
-                                                    return <Select.Option value={currency}>{currency}</Select.Option>;
+                                                    return <Select.Option key={i} value={currency}>{currency}</Select.Option>;
                                                 })}
                                             </Select>
                                         </Form.Item>
@@ -694,8 +694,8 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
                     </TabPane>
                     <TabPane tab="Error" key="2">
                         {currencyError?.length !== 0 ?
-                            currencyError.map((error) => (
-                                <div>
+                            currencyError.map((error, i) => (
+                                <div key={i}>
                                     <b>{error.currency}</b>
                                     : <span className='text-orange-600'>{error.error}</span>
                                 </div>)

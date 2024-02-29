@@ -255,6 +255,7 @@ function LandingPageInspirations() {
       setFirstCol((p: any) => [
         ...p,
         <AddMoreButton
+        key={p.length}
           onClick={() =>
             onShowAllInspirationsDrawer('firstCol')
           }
@@ -291,6 +292,7 @@ function LandingPageInspirations() {
           func((p: any) => [
             ...p,
             <AddMoreButton
+            key={p.length}
               onClick={() =>
                 onShowAllInspirationsDrawer('firstCol')
               }

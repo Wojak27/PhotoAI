@@ -60,7 +60,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const { width, height } = useWindowSize()
 
   const canvasStyle = {
-    height: (canvasHeight ?  typeof canvasHeight === "number" ? Math.round(canvasHeight) : 400 : 400),
+    height: (canvasHeight ? typeof canvasHeight === "number" ? Math.round(canvasHeight) : 400 : 400),
     width: (canvasWidth ? typeof canvasHeight === "number" ? Math.round(canvasWidth) : 300 : 300),
     zIndex: '1',
   }
@@ -180,9 +180,10 @@ const EditorComponent: React.FC<EditorProps> = ({
             gap: '10px',
           }}
         >
-          {searchImages.map((e: { bgUrl: string }) => {
+          {searchImages.map((e: { bgUrl: string }, index) => {
             return (
               <div
+                key={index}
                 className={styles.backgroundGalleryContainer}
                 onClick={() => {
                   onSet_Current_Local_EditorState('background', {
@@ -402,15 +403,15 @@ const EditorComponent: React.FC<EditorProps> = ({
                   backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
                 }}
               > */}
-                {/* <span className={styles.canvasSizeText}>
+              {/* <span className={styles.canvasSizeText}>
                   {`${canvasPhysicalWidth} x ${canvasPhysicalHeight} cm`}
                 </span> */}
-                {/* <div
+              {/* <div
                   ref={canvasButtonsRef}
                   className={`${styles.popupButtonsRow} ${styles.active
                     }`}
                 > */}
-                  {/* <div className={styles.popupButtonsRowSubContainer}>
+              {/* <div className={styles.popupButtonsRowSubContainer}>
 
                     {isPointerMouse && (
                       // Plus and minus
@@ -451,7 +452,7 @@ const EditorComponent: React.FC<EditorProps> = ({
                       />
                     </CanvasButton>
                   </div> */}
-                {/* </div> */}
+              {/* </div> */}
               {/* </div> */}
             </div>
           )

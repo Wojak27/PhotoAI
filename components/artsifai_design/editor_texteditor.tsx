@@ -242,9 +242,9 @@ export function SelectFontSize({ bigFonts, currentValue, onSelect, allDisabled }
     return (
         <Select onSelect={onSelect} value={currentValue ? currentValue : bigFonts ? 8 : 3} defaultValue={bigFonts ? 8 : 3} style={{ border: "none", fontFamily: 'Arial', width: "50px" }} disabled={allDisabled}>
             {
-                sizes.map((size) => {
+                sizes.map((size, index) => {
                     return (
-                        <Option value={size}>{size}</Option>
+                        <Option key={index} value={size}>{size}</Option>
                     )
                 })
             }
