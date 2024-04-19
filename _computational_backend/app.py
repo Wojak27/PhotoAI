@@ -10,10 +10,6 @@ import numpy as np
 from functools import partial
 import cv2
 import os
-import modelapi.AIM_triton_call as aim
-import modelapi.FST_triton_call as fst
-import modelapi.Midas_triton_call as midas
-import modelapi.Deeplab_triton_call as deeplab
 from datetime import datetime
 import uuid
 import json
@@ -21,9 +17,7 @@ import logging
 from flask_cors import CORS,cross_origin
 from firebase_admin import credentials, firestore, initialize_app, storage
 from PIL import Image
-from image_upscaling import use_upscaling_x4, use_upscaling_x8, Model
 from util.helper_functions import HelperFunctions
-from modelapi.FST_triton_call import resize_img
 from util.consts import *
 from flask import send_file
 from util.middleware import middleware
@@ -80,6 +74,7 @@ if URL:
 model_dir = "serving_models"
 
 styleList = [
+    "color_circle10",
     "dots",
     'food1',
     'kidensky',
@@ -105,43 +100,6 @@ def get_image_from_string(file):
     image = cv2.imdecode(npimg,cv2.IMREAD_COLOR)
     return image
 
-def segmentateImage(image, params):
-    app.logger.info("Segmentate image")
-    rotated = False
-    # check if image is vertical and rotate if needed
-    if(params.get("segmentation") == 'aim' or params.get("style") == 'aim_v2'):
-        if (image.shape[0] > image.shape[1]):
-            image = cv2.transpose(image)
-            rotated = True
-        seg = aim.run_inference(image, newURL=url,mode="HYBRID")
-    elif(params.get("segmentation") == "deeplab" or params.get("style") == "deeplab"):
-        app.logger.info("DEEPLAB")
-        # Deeplab
-        seg = deeplab.run_inference(image, url=url, app=app)
-        # Max value in 2d array
-        app.logger.info("Final max: {} min: {}".format(np.max(seg), np.min(seg)))
-        app.logger.info("number of pixels not equal to 0: {} ".format(np.count_nonzero(seg)))
-    elif(params.get("segmentation") == "per"):
-        # person segmentation
-        logging.info("Not implemented")
-    elif(params.get("segmentation") == "all"):
-        # all segmentation
-        logging.info("Not implemented")
-    else:
-        return None
-    # if image has been rotated, rotate back
-    if (rotated):
-        seg = cv2.transpose(seg)
-    return seg
-
-
-def styleImage(image, params):
-    if(params.get("style") in styleList):
-        if(params.get("style") in onnx_styleList):
-            return fst.run_inference(image, url=url, model_name = params.get("style"), max_size=MAX_IMAGE_SIZE, onnx=True)
-        return fst.run_inference(image, url=url, model_name = params.get("style"), max_size=MAX_IMAGE_SIZE)
-    else:
-        return None
 
 
 def load_model(url, model_name):
@@ -159,46 +117,64 @@ def run_onnx_inference(session, image):
     """Run ONNX inference using the loaded model."""
     inputs = {session.get_inputs()[0].name: preprocess_image(image)}
     outputs = session.run(None, inputs)
-    return outputs[0]
+    tmp = np.squeeze(outputs[0])
+    return tmp
 
-def computeDepth(image, params):
-    if(params.get("depth") == "midas_small" or params.get("style") == "midas_small"):
-        
-        return midas.run_inference(image,  url=url,model_name = params.get("depth") if params.get("depth") else params.get("style"))
-    else:
-        return None
-
-def styleImage_onnx(image, params):
+def styleImage_onnx(image, params,padding=50):
     style = params.get("style")
+    image = cv2.copyMakeBorder(image,padding,padding,padding,padding,cv2.BORDER_REFLECT)
     if style in styleList:
         model_name = style
-        session = load_model(os.path.join(model_dir,model_name,"1"), "model.onnx")
+        session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
         return run_onnx_inference(session, image)
     return None
 
 def computeDepth_onnx(image, params):
     model_key = "depth" if params.get("depth") else "style"
     model_name = params.get(model_key)
+    orig_shape = image.shape[0:2]
+    image = normilize_image(image)
+    image = resize_image(image, app)
     if model_name == "midas_small":
-        session = load_model(os.path.join(model_dir,model_name,"1"), "model.onnx")
-        return run_onnx_inference(session, image)
+        session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
+        image = np.transpose(image, [2,0,1])
+        resdata = run_onnx_inference(session, image)
+        print("Min: {}, Max: {}".format(np.min(resdata), np.max(resdata)))
+    
+        # A better function: tanh(24(x-0.2))+1
+        # resdata = np.tanh(resdata * 2) # apply tanh 
+        resdata = cv2.resize(resdata, (orig_shape[1], orig_shape[0]), interpolation=cv2.INTER_LANCZOS4 )
+        resdata = resdata - np.min(resdata)
+        resdata = resdata / np.max(resdata) # normalize to between -1 and 1
+        threshold = np.mean(resdata)
+        print("Threshold: {}".format(threshold))
+        resdata = (np.tanh(18*(resdata-threshold))+1)/2 # apply tanh
+        resdata = cv2.normalize(resdata, None, 0, 1.0, cv2.NORM_MINMAX, dtype=cv2.CV_32F)
+        resdata = resdata - np.min(resdata)
+        # resize to original image size
+        resdata = cv2.bilateralFilter(resdata,9,45,45)
+        resdata = resdata * 255
+        # smooth contour
+        
+        # cv2.imwrite("test.png", resdata)
+        if app:
+            app.logger.info("unique: {}".format(np.unique(resdata)))
+
+        return resdata
     return None
 
 def process_image(image, params):
     app.logger.info("Process image")
-    mask = None
     style = None
     depth = None
-    if (params.get("segmentation") and params.get("segmentation") != "midas_small"):
-        mask = segmentateImage(image, params)
-    elif (params.get("style") and params.get("style") != "midas_small"):
+    if (params.get("style") and params.get("style") != "midas_small"):
         # style = styleImage(image, params)
         style = styleImage_onnx(image, params)
     elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
         # depth = computeDepth(image, params)
         depth = computeDepth_onnx(image, params)
-    app.logger.info("mask {} style {}".format(type(mask), type(style)))
-    return [mask, style, depth]
+    app.logger.info("mask {} style {}".format(type(depth), type(style)))
+    return [ style, depth]
 
 @app.route('/create_style_thumbnail', methods=['POST'])
 def create_style_thumbnail():
@@ -213,12 +189,10 @@ def create_style_thumbnail():
     }
     app.logger.info("Params: {}".format(params))
     if (params.get("style")):
-        if (params.get("style") == "deeplab"):
-            style = segmentateImage(image, params)
-        elif(params.get("style") == "midas_small"):
-            style = computeDepth(image, params)
+        if(params.get("style") == "midas_small"):
+            style = computeDepth_onnx(image, params)
         else:
-            style = styleImage(image, params)
+            style = styleImage_onnx(image, params)
         if (style is not None):
             if request.form.get("style") == "deeplab":
                 style = style*255
@@ -324,63 +298,6 @@ def upload_to_firestorage(file_path: str, bucket: str, projectID: str, app: obje
         app.logger.error(f"Error uploading to Firebase: {e}")
         return ""
 
-def process_segmentation(seg_mask: np.ndarray, img_name: str, params: dict, app: object, is_debug: bool, bucket: str, projectID: str, mode: str) -> object:
-    """
-    Process the segmentation mask and return the response.
-
-    Parameters:
-    - seg_mask (np.ndarray): The segmentation mask.
-    - img_name (str): The name of the image.
-    - params (dict): The parameters dictionary.
-    - app (object): The app instance.
-    - is_debug (bool): Debug mode flag.
-    - bucket (str): The Firebase storage bucket.
-    - projectID (str): The project ID.
-    - mode (str): The mode of operation.
-
-    Returns:
-    - object: The response object.
-    """
-    
-    if(np.count_nonzero(seg_mask) < 200):
-        app.logger.info("No segmentation")
-        res = {
-            "resurl": "NO_SEGMENTATION",
-        }
-        return res
-    vectorPath = None
-    seg_path = "{}_seg_{}.png".format(img_name, params.get("segmentation"))
-    seg_path_full = "nothumb_{}_seg_{}.png".format(img_name, params.get("segmentation"))
-    # cv2.imwrite(seg_path, seg_mask, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
-    # Save the image with the alpha mask
-    if is_debug:
-        app.logger.info("Max value mask: {}, Min value mask: {}".format(np.amax(seg_mask), np.amin(seg_mask)))
-        app.logger.info("Shape: {}".format(seg_mask.shape))
-    if params.get("segmentation") == "deeplab":
-        seg_mask_full, vectorPath = deeplab.post_process(seg_mask, app=app)
-        app.logger.info("MAX value mask full: {}, Min value mask full: {}".format(np.amax(seg_mask_full), np.amin(seg_mask_full)))
-        seg_mask = resize_img(seg_mask_full, 700)
-    app.logger.info("Saving segmentation mask to {}".format(seg_mask.shape))
-    save_mask_with_alpha(seg_mask, seg_path)
-    resurl = upload_to_firestorage(seg_path, bucket, projectID, app, mode)
-    if(vectorPath):
-        svgurl = upload_to_firestorage(vectorPath, bucket, projectID, app, mode)
-    res = {"resurl": resurl}
-    if(svgurl):
-        res["svgurl"] = svgurl
-        
-    res = jsonify(res)
-    @res.call_on_close
-    def on_close():
-        img_save = Image.fromarray(seg_mask_full.astype(np.uint8))
-        save_mask_with_alpha(seg_mask_full, seg_path_full)
-        upload_to_firestorage(seg_path_full, bucket, projectID, app, mode)
-        os.remove(vectorPath)
-        os.remove(seg_path_full)
-        os.remove(seg_path)
-        gc.collect()
-    return res 
-
 def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mode, is_debug=False):
     """Process the depth mask and return the result URL."""
     
@@ -480,75 +397,15 @@ def perform_inference():
     logging.info("#################################### Inference ####################################")
     image, mode, params, img_name, projectID = preprocess_comp_request_data(request)
     
-    [seg_mask, styled, depth] = process_image(image, params)
+    [styled, depth] = process_image(image, params)
     # save images localy
-    if(seg_mask is not None):
-        return process_segmentation(seg_mask, img_name, params, app, is_debug, bucket, projectID, mode)
-    elif(depth is not None):
+    if(depth is not None):
         return process_depth_mask(depth, img_name, params, app, bucket, projectID, mode, is_debug)
     elif(styled is not None):
         return process_styled_image(styled, img_name, params, app, bucket, projectID, image, mode)
     else:
         gc.collect()
         return "Something went wrong", 500
-
-
-
-@app.route('/upscale', methods=['POST'])
-def upscale_image():
-    """
-        Inputs:
-        image: image file
-        projectID: string (project id of the image to upscale)
-        img_name: string (name of the image to save as)
-    """
-    logging.info("Upscale image requested")
-    if(request.files.get('image') is None):
-        return "No image file specified", 400
-    try:
-        data = request.form
-        app.logger.info("Received request with params: {}".format(data))
-    except:
-        return "Invalid request", 400
-    
-    if data is None:
-        return "No json data specified", 400
-    if(data.get('projectID') is None):
-        return "No projectID specified", 400
-    if(data.get('img_name') is None):
-        return "No img_name specified", 400
-    img_name = data.get("img_name")
-    projectID = data.get('projectID')
-    image = get_image_from_string(request.files.get('image').read())
-    image = resize_img(image, MAX_IMAGE_SIZE)
-    app.logger.info("Image shape: {}".format(image.shape))
-    upscaled_path = "upscaled_{}".format(img_name.split(".")[0]) # What is sent to print
-    styled_path_crypt = HelperFunctions().encryptValue(upscaled_path)+".png"
-    # styled_upscale_x4 = use_upscaling_x4(image, Model.EDSR)
-    # Sharpening filter (optional, not working well)
-    # kernel = np.array([[0, -1, 0],
-    #                [-1, 5,-1],
-    #                [0, -1, 0]])
-    # image = cv2.filter2D(src=image, ddepth=-1, kernel=kernel)
-    if("none" not in img_name):
-        app.logger.info("Denoising image, since not original")
-        image = cv2.fastNlMeansDenoisingColored(image, None, 5, 5, 5, 7)
-    styled_upscale_x4 = use_upscaling_x4(image, Model.ESPCN)
-
-    cv2.imwrite(styled_path_crypt, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 100])
-    firestorage_url = HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app)
-
-    app.logger.info("Image saved {}".format(styled_path_crypt))
-    res = jsonify({
-        "resurl": firestorage_url,
-    })
-    @res.call_on_close
-    def on_close():
-        os.remove(styled_path_crypt) 
-
-    app.logger.info("Image {} uploaded to firestorage".format(upscaled_path))
-    # return the urls and 200 status code
-    return res
 
 
 if __name__=="__main__":

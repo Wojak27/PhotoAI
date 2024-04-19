@@ -2,6 +2,15 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Backend: debug",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/_computational_backend/app.py",
+            "console": "integratedTerminal",
+            "cwd": "${fileDirname}",
+            "envFile": "${workspaceFolder}/_computational_backend/.env"
+        },
+        {
             "name": "Next.js: debug server-side",
             "type": "node-terminal",
             "request": "launch",

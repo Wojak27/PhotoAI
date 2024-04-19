@@ -3,7 +3,7 @@ services:
   
   backend:
     # runtime: nvidia
-    image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.3.0"
+    image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.3.8"
     # image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.2.0"
     # If error "docker endpoint for default not found" then run rm ~/.docker/contexts/meta/*/meta.json
     container_name: "photo_ai_backend_c"

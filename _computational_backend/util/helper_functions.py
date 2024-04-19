@@ -96,7 +96,8 @@ class HelperFunctions:
             dst = cv2.cvtColor(merged, inv_cvt_type).astype(np.float32)
             dst = self.toRGB(dst)
             return dst
-        except:
+        except Exception as e:
+            app.logger.info("Error in color conversion {}".format(str(e)))
             return False
 
     def encryptValue(self, value):

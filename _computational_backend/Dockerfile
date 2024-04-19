@@ -29,7 +29,7 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 # Copy your application files
 COPY util/ ./util/
 COPY serving_models/ ./serving_models/
-COPY app.py gunicorn.sh *.json ./
+COPY app.py gunicorn.sh *.json _version.py ./
 
 # Stage 2: Final stage
 FROM python:3.8-slim
