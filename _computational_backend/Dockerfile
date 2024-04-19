@@ -1,33 +1,80 @@
-# FROM nvcr.io/nvidia/tritonserver:23.04-py3
-# Build this image with:
-# ./compose.py --backend onnxruntime --repoagent checksum 
-# using the r23.01 repo of nvidias triton inference server
-FROM tritonserver:latest
-# IF want to use version 1 of cloud run, use 20.04 because of the Ubuntu 18.04 and onnxruntime not supporting older versions of Ubuntu (cloud run 1 runs on Ubuntu 18.04 or older)
-# FROM nvcr.io/nvidia/tritonserver:23.04-py3
-# https://github.com/triton-inference-server/server/issues/4504
+# Stage 1: Build stage
+FROM python:3.8-slim as builder
 WORKDIR /app
-# RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-keyring_1.0-1_all.deb
-# RUN dpkg -i cuda-keyring_1.0-1_all.deb
-RUN apt update && apt install -y \
-    build-essential \
-    python3 python3-dev \
-    imagemagick \
-    netcat \
-    potrace \
-    curl \
-    git
-RUN apt-get install ffmpeg libsm6 libxext6  -y
-RUN apt-get install -y gperf libgoogle-perftools-dev 
 
-RUN curl -O https://bootstrap.pypa.io/get-pip.py && \
-    python3 get-pip.py
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
-COPY . .
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
 
+# Install system dependencies
+# Add libgl1-mesa-glx for OpenCV's libGL dependency
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       ffmpeg \
+       libsm6 \
+       libxext6 \
+       libssl-dev \
+       libffi-dev \
+       build-essential \
+       libglib2.0-0 \
+       libgl1-mesa-glx \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements file
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --user -r requirements.txt
+
+# Copy your application files
+COPY util/ ./util/
+COPY serving_models/ ./serving_models/
+COPY app.py gunicorn.sh *.json ./
+
+# Stage 2: Final stage
+FROM python:3.8-slim
+WORKDIR /app
+
+# Copy only the necessary binaries and libraries from the builder stage
+COPY --from=builder /root/.local /root/.local
+COPY --from=builder /app /app
+
+# Set environment path to include user binaries
+ENV PATH=/root/.local/bin:$PATH
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
+
+# Expose the port your app runs on
 EXPOSE 5000
-COPY cloudrun.fix.sh cloudrun.fix.sh
-RUN pip install -r requirements.txt
-# This is a dummy entrypoint.
-ENTRYPOINT ["./cloudrun.fix.sh"]
+
+# Use the same entrypoint as before
+ENTRYPOINT ["./gunicorn.sh"]
+
+
+
+
+
+# Build this image with:
+# FROM python:3.8-slim
+# # IF want to use version 1 of cloud run, use 20.04 because of the Ubuntu 18.04 and onnxruntime not supporting older versions of Ubuntu (cloud run 1 runs on Ubuntu 18.04 or older)
+# WORKDIR /app
+
+# # Set environment variables
+# ENV PYTHONDONTWRITEBYTECODE 1
+# ENV PYTHONUNBUFFERED 1
+
+# RUN apt update && apt-get install ffmpeg libsm6 libxext6  -y --no-install-recommends
+
+# COPY requirements.txt requirements.txt
+# RUN pip install -r requirements.txt --no-cache-dir
+# COPY util/ .
+# COPY serving_models/ .
+# COPY app.py gunicorn.sh *.json ./
+
+# EXPOSE 5000
+# # This is a dummy entrypoint.
+# ENTRYPOINT ["./gunicorn.sh"]
+

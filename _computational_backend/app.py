@@ -1,4 +1,5 @@
 from _version import __version__
+import onnxruntime as ort
 from xmlrpc.client import Boolean
 from flask import Flask, jsonify, Response, request
 import deprecation
@@ -76,44 +77,19 @@ if is_debug:
 if URL:
     url = URL
 
+model_dir = "serving_models"
+
 styleList = [
-    "candy", 
-    "deeplab",
-    "ben_giles",
-    "color_spiral",
-    "color_spiral2", 
-    "feathers", 
-    "color_splash",
-    "blue1",
-    "flower1",
-    "abstract1",
+    "dots",
     'food1',
     'kidensky',
-    'la_muse',
-    "mosaic_100", 
-    "rain_princess",
-    "scream", 
-    "water_circle_1",
-    "sketch3", 
-    "style12_1",
-    "style12_jpg",
-    "water_color_circle",
-    "painting",
-    "color_circle13",
-    "color_circle10",
-    'style12',
-    'style11',
-    'style1',
-    'spiral',
-    "style12jpg",
-    "style1_1",
-    "style5",
-    "circles_2",
-    "style8_noborder",
-    "dots",
-    "mosaic_glass",
     "midas_small"
-    ]
+    "mosaic_glass",
+    "painting",
+    "style8_noborder",
+    'style11',
+    "style12_1",
+]
 
 onnx_styleList = [
 ]
@@ -167,12 +143,46 @@ def styleImage(image, params):
     else:
         return None
 
+
+def load_model(url, model_name):
+    """Load ONNX model from a URL."""
+    # Simulate loading from URL; in real cases, download the model and load it
+    session = ort.InferenceSession(f"{url}{model_name}.onnx")
+    return session
+
+def preprocess_image(image):
+    """Preprocess the image as required by the model."""
+    # Example preprocessing, adjust as needed
+    return np.expand_dims(np.array(image), axis=0).astype('float32')
+
+def run_onnx_inference(session, image):
+    """Run ONNX inference using the loaded model."""
+    inputs = {session.get_inputs()[0].name: preprocess_image(image)}
+    outputs = session.run(None, inputs)
+    return outputs[0]
+
 def computeDepth(image, params):
     if(params.get("depth") == "midas_small" or params.get("style") == "midas_small"):
         
         return midas.run_inference(image,  url=url,model_name = params.get("depth") if params.get("depth") else params.get("style"))
     else:
         return None
+
+def styleImage_onnx(image, params):
+    style = params.get("style")
+    if style in styleList:
+        model_name = style
+        session = load_model(os.path.join(model_dir,model_name,"1"), "model.onnx")
+        return run_onnx_inference(session, image)
+    return None
+
+def computeDepth_onnx(image, params):
+    model_key = "depth" if params.get("depth") else "style"
+    model_name = params.get(model_key)
+    if model_name == "midas_small":
+        session = load_model(os.path.join(model_dir,model_name,"1"), "model.onnx")
+        return run_onnx_inference(session, image)
+    return None
 
 def process_image(image, params):
     app.logger.info("Process image")
@@ -182,9 +192,11 @@ def process_image(image, params):
     if (params.get("segmentation") and params.get("segmentation") != "midas_small"):
         mask = segmentateImage(image, params)
     elif (params.get("style") and params.get("style") != "midas_small"):
-        style = styleImage(image, params)
+        # style = styleImage(image, params)
+        style = styleImage_onnx(image, params)
     elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
-        depth = computeDepth(image, params)
+        # depth = computeDepth(image, params)
+        depth = computeDepth_onnx(image, params)
     app.logger.info("mask {} style {}".format(type(mask), type(style)))
     return [mask, style, depth]
 
