@@ -84,6 +84,13 @@ export const API_Editor_CreateProject_And_SaveImage_And_State =
       // Get a new projectID for the user
       const projectID = createUserProjectID()
 
+      // send a warmup request to the computational backend and ignore the response
+      // This is to avoid the cold start of the computational backend
+      // axios({
+      //   url: process.env.COMPUTATIONAL_SERVER + "/warmup" as string,
+      //   method: "get"
+      // })
+
       // Add the relation to itself
       // This is where the files are originated
       editorState = {

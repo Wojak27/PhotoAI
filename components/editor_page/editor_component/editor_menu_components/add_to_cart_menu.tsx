@@ -134,7 +134,17 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     setUploadModal({ show: true, image: file })
   }
 
-
+  const handleWarmup = async () => {
+    try {
+      const response = await fetch('/api/warmup', {
+        method: 'GET', // Match the method used in your API route
+      });
+      const data = await response.json();
+      console.log('API Warmup initiated:', data.message);
+    } catch (error) {
+      console.error('Failed to initiate warmup:', error);
+    }
+  };
 
   const onImageDrop = (e: any) => {
     // What happens if user drag and drops an image
@@ -146,6 +156,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     } else {
       showDroppedImageModal(e[0])
     }
+    handleWarmup()
   }
 
   const [dragEnter, setDragEnter] = useState<boolean>(false)

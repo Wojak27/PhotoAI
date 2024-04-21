@@ -94,6 +94,12 @@ MAX_IMAGE_SIZE = 1024 #px
 def hello():
     return 'Hello World!'
 
+# Create a warmup route
+@app.route('/warmup', methods=['GET'])
+def warmup():
+    logging.info("Warmup done")
+    return 'Warmup done'
+
 def get_image_from_string(file):
     logging.info("iMAGE type: {}".format(type(file)))
     npimg = np.frombuffer(file, np.uint8)
@@ -120,13 +126,16 @@ def run_onnx_inference(session, image):
     tmp = np.squeeze(outputs[0])
     return tmp
 
-def styleImage_onnx(image, params,padding=50):
+def styleImage_onnx(image, params,padding=20):
     style = params.get("style")
     image = cv2.copyMakeBorder(image,padding,padding,padding,padding,cv2.BORDER_REFLECT)
     if style in styleList:
         model_name = style
         session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
-        return run_onnx_inference(session, image)
+        resdata = run_onnx_inference(session, image)
+        resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
+        resdata = resdata[padding:-padding,padding:-padding]
+        return resdata
     return None
 
 def computeDepth_onnx(image, params):
