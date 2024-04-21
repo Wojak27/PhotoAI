@@ -78,7 +78,7 @@ styleList = [
     "dots",
     'food1',
     'kidensky',
-    "midas_small"
+    "midas_small",
     "mosaic_glass",
     "painting",
     "style8_noborder",
@@ -130,11 +130,14 @@ def styleImage_onnx(image, params,padding=20):
     style = params.get("style")
     image = cv2.copyMakeBorder(image,padding,padding,padding,padding,cv2.BORDER_REFLECT)
     if style in styleList:
-        model_name = style
-        session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
-        resdata = run_onnx_inference(session, image)
+        if style == "mosaic_glass":
+            resdata = cv2.xphoto.oilPainting(image, 7, 1)
+        else:
+            model_name = style
+            session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
+            resdata = run_onnx_inference(session, image)
+            resdata = resdata[padding:-padding,padding:-padding]
         resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
-        resdata = resdata[padding:-padding,padding:-padding]
         return resdata
     return None
 
@@ -182,6 +185,7 @@ def process_image(image, params):
     elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
         # depth = computeDepth(image, params)
         depth = computeDepth_onnx(image, params)
+        
     app.logger.info("mask {} style {}".format(type(depth), type(style)))
     return [ style, depth]
 
