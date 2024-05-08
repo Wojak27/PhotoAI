@@ -1,7 +1,7 @@
 import { combineReducers } from 'redux'
 import inspirationsReducer from './admin/inspirations.slice'
 import editorReducer from './editor.slice'
-import storage from 'redux-persist/lib/storage';
+import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import { createMigrate, persistReducer } from 'redux-persist';
 
 import cartReducer from './cart.slice'
@@ -13,6 +13,22 @@ import { EditorReducerStateType, InspirationsType } from '@redux/actions';
 
 const MIGRAION_DEBUG = false;
 
+const createNoopStorage = () => {
+  return {
+    getItem(_key: any) {
+      return Promise.resolve(null);
+    },
+    setItem(_key: any, value: any) {
+      return Promise.resolve(value);
+    },
+    removeItem(_key: any) {
+      return Promise.resolve();
+    },
+  };
+};
+
+const storage = typeof window !== "undefined" ? createWebStorage("local") : createNoopStorage();
+
 const rootPersistConfig = {
   key: 'root',
   storage: storage,
@@ -21,7 +37,7 @@ const rootPersistConfig = {
 const localizationPersistConfig = {
   key: "localization",
   storage: storage,
-  version: 3,
+  version: 4,
   // @ts-ignore
   migrate: createMigrate(localizationMigration, { debug: MIGRAION_DEBUG })
 }
@@ -29,7 +45,7 @@ const localizationPersistConfig = {
 const templatePersistConfig = {
   key: 'inspirations',
   storage: storage,
-  version:2,
+  version:3,
   // @ts-ignore
   migrate: createMigrate(templateStateMigration, { debug: MIGRAION_DEBUG })
 }
@@ -37,7 +53,7 @@ const templatePersistConfig = {
 const editorPersistConfig = {
   key: 'editor',
   storage: storage,
-  version:4,
+  version:5,
   // @ts-ignore
   migrate: createMigrate(editorStateMigration, { debug: MIGRAION_DEBUG })
 }
@@ -45,7 +61,7 @@ const editorPersistConfig = {
 const cartPersistConfig = {
   key: 'cart',
   storage: storage,
-  version:3,
+  version:4,
   // @ts-ignore
   migrate: createMigrate(cartMigration, { debug: MIGRAION_DEBUG })
 }
@@ -53,7 +69,7 @@ const cartPersistConfig = {
 const gdprPersistConfig = {
   key: 'gdpr',
   storage: storage,
-  version:4,
+  version:5,
   // @ts-ignore
   migrate: createMigrate(gdprMigration, { debug: MIGRAION_DEBUG })
 }
@@ -67,7 +83,7 @@ const rootReducer = combineReducers({
   gdpr: persistReducer(gdprPersistConfig, gdprReducer)
 })
 
-export default persistReducer(rootPersistConfig, rootReducer)
+export default rootReducer
 
 
 export type RootReducerType = {

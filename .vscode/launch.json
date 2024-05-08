@@ -7,7 +7,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/_computational_backend/app.py",
             "console": "integratedTerminal",
-            "cwd": "${fileDirname}",
+            "cwd": "${workspaceFolder}/_computational_backend",
             "envFile": "${workspaceFolder}/_computational_backend/.env"
         },
         {

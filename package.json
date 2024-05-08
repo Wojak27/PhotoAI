@@ -39,6 +39,7 @@
   "dependencies": {
     "@react-firebase/auth": "^0.2.10",
     "@react-firebase/database": "^0.2.10",
+    "@react-native-async-storage/async-storage": "^1.23.1",
     "@types/formidable": "^2.0.5",
     "@vercel/analytics": "^0.1.10",
     "antd": "^5.0.5",

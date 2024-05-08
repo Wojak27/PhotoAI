@@ -367,7 +367,11 @@ def process_styled_image(styled, img_name, params, app, bucket, projectID, image
         cv2.imwrite(styled_path_orig_crypt, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         styled_orig_thumb = resize_img(styled_orig, PROCESSED_THUMBNAIL_SIZE)
         styled_orig_thumb_mini = resize_img(styled_orig, STYLE_THUMB_SIZE)
-        cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        try:
+            cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        except:
+            logging.info("Could not save orig.jpg image")
+            pass
         cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path_orig_thumb_mini, styled_orig_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb_mini, bucket, projectID, app, mode=mode)
