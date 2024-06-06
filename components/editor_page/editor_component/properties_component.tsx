@@ -244,7 +244,7 @@ const AdaptivePropertiesComponent: React.FC<{
       className={`${isDesktop
         ? styles.propertiesContainer
         : styles.mobilePropertiesContainer
-        } ${show && styles.active} h-[100%]`}
+        } ${show && styles.active} h-[100%] md:pr-1`}
       style={{
         // height: isDesktop ? canvasHeight : "auto",
         justifyContent: "flex-start",

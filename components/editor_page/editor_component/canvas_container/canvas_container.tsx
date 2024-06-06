@@ -64,8 +64,8 @@ const CanvasContainer: React.FC<ImageProps> = ({
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
         margin: `${!noMargin(borderSize) &&
-          Math.round(canvasUnit * canvasMargin) || "0"
-          }px`,
+          `${canvasMargin*2}` || "0"
+          }%`,
         backgroundColor: CURRENT_CANVAS_SETTINGS?.texts?.options?.background?.color || "white"
       }}
     >

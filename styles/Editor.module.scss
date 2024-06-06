@@ -129,8 +129,6 @@ $menu-component-min-height: 40px;
   min-width: $properties-min-width;
   justify-content: flex-start;
   font-size: 14px;
-  padding-left: 1em;
-  padding-right: 1em;
   z-index: 2;
 }
 
@@ -962,6 +960,7 @@ div.sizesContainer {
 
 .canvasContainer {
   margin: 0 auto;
+  width: 100%;
   display: grid;
   place-items: center;
   position: relative;

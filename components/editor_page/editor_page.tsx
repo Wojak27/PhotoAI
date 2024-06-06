@@ -281,9 +281,9 @@ export default function EditorPage({
   return (
     <RefProvider>
       <div className={`w-full flex justify-center ${styles.containerWrapper} relative`}>
-        {
+        {/* {
           loadingSkeleton
-        }
+        } */}
         <div
           className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
             } relative`}
@@ -291,6 +291,7 @@ export default function EditorPage({
             flexDirection: isDesktop ? 'row' : 'column-reverse',
             transition: 'all 0.5s ease',
             height: 'calc(100vh-80px)',
+            gap: '20px',
             paddingTop: isDesktop ? "80px" : "20px",
             alignItems: isDesktop ? "flex-start" : "center",
             paddingBottom: "80px",
@@ -303,10 +304,54 @@ export default function EditorPage({
           </Head>
 
 
-          <span className='flex-1'>
+          <span className='flex-1 relative w-full'>
+            <div className={`absolute 
+            top-0 left-0 right-0 bottom-0 w-full 
+            h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20
+            md:gap-11 gap-5
+            pointer-events-none
+            overflow-hidden 
+            transition-all ease-linear 
+            ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
+              style={{
+                transitionDelay: '0.5s',
+                transitionDuration: '0.5s',
+              }}
+            >
+              <Skeleton count={1} style={{
+                height: "100vh",
+                width: "100vw",
+                maxHeight: "100%",
+                top: "-1rem",
+                aspectRatio: "5/6",
+                borderRadius: '10px',
+              }} />
+            </div>
             <PropertiesComponent />
           </span>
-          <span className='flex-1'>
+          <span style={{ flex: isDesktop ? "1 1 50%" : "1 1 100vw", position:"relative" }}>
+            <div className={`absolute 
+            top-0 left-0 right-0 bottom-0 w-full 
+            h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20
+            md:gap-11 gap-5
+            pointer-events-none
+            overflow-hidden 
+            transition-all ease-linear 
+            ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
+              style={{
+                transitionDelay: '0.5s',
+                transitionDuration: '0.5s',
+              }}
+            >
+              <Skeleton count={1} style={{
+                height: "100vh",
+                width: "100vw",
+                top: "-1rem",
+                maxHeight: "100%",
+                aspectRatio: "5/6",
+                borderRadius: '10px',
+              }} />
+            </div>
             <EditorComponent />
           </span>
           <Modal

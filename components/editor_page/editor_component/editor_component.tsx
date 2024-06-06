@@ -47,17 +47,15 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
 
-  // const {
-  //   canvasWidth,
-  //   canvasHeight,
-  //   canvasPhysicalHeight,
-  //   canvasPhysicalWidth,
-  // }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
+  const {
+    canvasWidth,
+    canvasHeight,
+    canvasPhysicalHeight,
+    canvasPhysicalWidth,
+  }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
   const isDesktop = useAppSelector(
     state => state.editor.pageState.isDesktop
   )
-  const canvasWidth = isDesktop ? 450 : "90vw"
-  const canvasHeight = isDesktop ? 450*4/3 : "120vw"
 
   const { width, height } = useWindowSize()
 
@@ -351,11 +349,12 @@ const EditorComponent: React.FC<EditorProps> = ({
       className={`${styles.editorContainer} ${(print || !!editorPrintSettings) && styles.print}`}
       style={{
         boxSizing: isDesktop ? 'border-box' : 'content-box',
-        flex: isDesktop ? '1 1 auto' : '1 1',
+        flex: "1 1 auto",
         paddingBottom: 0,
         // margin: print ? "0" : isDesktop ? '150px' : `auto`,
         paddingTop: 0,
         width: '100%',
+        aspectRatio: canvasWidth ? `${canvasWidth}/${canvasHeight}` : '3/4',
         // minHeight: "300px",
         backgroundColor: 'transparent',
       }}
@@ -365,8 +364,8 @@ const EditorComponent: React.FC<EditorProps> = ({
           className={`${styles.canvas} ${print ? styles.print : ""} ${(print) ? styles.active : ""
             }`}
           style={{
-            height: canvasHeight || "300px",
-            width: canvasWidth || "250px",
+            height: "100%",
+            width: "100%",
             opacity: !canvasHeight ? 0 : 1,
             transition: "opacity 5s ease-in-out",
             backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
@@ -393,65 +392,6 @@ const EditorComponent: React.FC<EditorProps> = ({
                 backgroundColor: 'white',
               }}
             >
-              {/* <div
-                style={{
-                  ...canvasStyle,
-                  position: 'relative',
-                  // TODO: Fix this so that background shows up in the print
-                  backgroundColor: ACTIVE_CANVAS_STATE?.texts?.options?.background?.color || "white"
-                }}
-              > */}
-              {/* <span className={styles.canvasSizeText}>
-                  {`${canvasPhysicalWidth} x ${canvasPhysicalHeight} cm`}
-                </span> */}
-              {/* <div
-                  ref={canvasButtonsRef}
-                  className={`${styles.popupButtonsRow} ${styles.active
-                    }`}
-                > */}
-              {/* <div className={styles.popupButtonsRowSubContainer}>
-
-                    {isPointerMouse && (
-                      // Plus and minus
-                      <>
-                        <CanvasButton
-                          isDesktop={isDesktop}
-                          onClick={() => _onImageResize(true)}
-                          size={40}
-                        >
-                          <ArtPlusIcon size={30} />
-                        </CanvasButton>
-
-                        <CanvasButton
-                          isDesktop={isDesktop}
-                          onClick={() => _onImageResize(false)}
-                          size={40}
-                        >
-                          <ArtMinusIcon size={30} />
-                        </CanvasButton>
-                      </>
-                    )}
-
-                    <CanvasButton
-                      isDesktop={isDesktop}
-                      size={40}
-                      backgroundColor={'#023047'}
-                      onClick={() => {
-
-                        onResetPosition(
-                          canvasRef,
-                          imageContainerRef
-                        )
-                      }}
-                    >
-                      <AiOutlineCompress
-                        size={20}
-                        color={'white'}
-                      />
-                    </CanvasButton>
-                  </div> */}
-              {/* </div> */}
-              {/* </div> */}
             </div>
           )
         }
@@ -537,15 +477,13 @@ import { CheckboxHorizontal, FlexRow, ImageHolder } from './editor_menu_componen
 
 export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
 
-  const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize, undefined, editorPrintSettings)
-
   return (
     <div
       className={`${styles.canvas} ${maxCanvasSize ? styles.print : ""} ${(!!maxCanvasSize) ? styles.active : ""
         }`}
       style={{
-        height: canvasHeight,
-        width: canvasWidth
+        height: "100%",
+        width: "100%"
       }}
 
     >
