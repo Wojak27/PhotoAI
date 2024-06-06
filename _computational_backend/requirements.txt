@@ -25,3 +25,5 @@ Werkzeug<3.0.0
 deprecation==2.1.0
 onnxruntime==1.17.3
 gevent>=1.4
+meinheld
+greenlet==3.0.3

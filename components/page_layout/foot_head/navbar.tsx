@@ -238,32 +238,7 @@ export default function Navbar() {
           </span>
         </span>
       </aside>
-      {!router.asPath.includes("edit") && globalDiscount &&
-        <aside className='z-39 px-4 text-white bg-red-800 w-full  relative flex justify-center py-2'>
-          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full">
-            <span className='text-lg font-medium flex flex-wrap justify-center' style={{ fontFamily: "NunitoSans" }}>
-              <FaTags size={24} className='mr-1'/> {/* Adjust size, color, and spacing as needed */}
-              &nbsp;
-              <FormattedMessage
-                defaultMessage={"Use code "}
-                description={"scroll text "}
-              />
-              &nbsp;
-              <u>
-                {globalDiscount.code}
-              </u>
-              &nbsp;
-              <FormattedMessage
-                defaultMessage={"for"}
-              />
-              &nbsp;
-              {globalDiscount.value}
-              <FormattedMessage
-                defaultMessage={"% off!"}
-              />
-            </span>
-          </span>
-        </aside>}
+
       <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4 shadow-md`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
@@ -327,16 +302,21 @@ export default function Navbar() {
               </span>
             )
               :
-              <Link href="/">
+              <span onClick={() => router.push(ROUTER_PATH.HOME)} className="flex flex-row gap-2 cursor-pointer">
                 <img
                   src="/Artsifai_logo.svg"
                   width={70}
                   height={50}
-                  style={{
-                    backgroundColor: 'white',
-                  }}
                 />
-              </Link>
+                <span
+                  style={{
+                    fontFamily: 'SendFlowers',
+                    fontSize: '35px',
+                  }}
+                >
+                  Artsifai
+                </span>
+              </span>
             }
 
 
@@ -354,6 +334,36 @@ export default function Navbar() {
           </Div>
         </nav>
       </header>
+      {globalDiscount &&
+        <aside className='z-39 px-4 text-white bg-[#BF9892] w-full  relative flex flex-col justify-center py-2'>
+          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
+            <span className='text-sm font-medium flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
+              <b>
+                MOTHERS DAY SALE
+              </b>
+            </span>
+          </span>
+          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
+            <span className='text-sm font-extralight flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
+              &nbsp;
+              <FormattedMessage
+                defaultMessage={"Use code "}
+                description={"scroll text "}
+              />
+              &nbsp;
+              {globalDiscount.code}
+              &nbsp;
+              <FormattedMessage
+                defaultMessage={"for"}
+              />
+              &nbsp;
+              {globalDiscount.value}
+              <FormattedMessage
+                defaultMessage={"% off!"}
+              />
+            </span>
+          </span>
+        </aside>}
 
       <Drawer
         placement="left"
@@ -576,11 +586,9 @@ const Cart: FC<{ itemCount: number; onClick: Function }> = ({
   return (
     <div className={style.cartContainer} onClick={() => onClick()}>
       <ArtBagIcon />
-      {itemCount > 0 && (
         <span className={style.cartCount}>
           <b>{itemCount}</b>
         </span>
-      )}
     </div>
   )
 }

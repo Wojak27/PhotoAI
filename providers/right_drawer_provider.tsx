@@ -7,6 +7,7 @@ import {
 import useIsEditorDesktop from '@hooks/useIsEditorDesktop'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
+import useMediaQuery from '@hooks/mediaquery'
 
 
 type DrawerSizeType = '100vw' | '700px' | '300px'
@@ -33,7 +34,7 @@ function DrawerProvider({
   const [drawerExtra, setDrawerExtra] = useState<React.ReactNode>()
   const [drawerTitle, setDrawerTitle] = useState<React.ReactNode>()
   const editorState = useAppSelector(state => state.editor.editorState)
-  const isDesktop = useIsEditorDesktop(editorState)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const [drawerSize, setDrawerSize] = useState<DrawerSizeType>(
     isDesktop ? "100vw" : (defaultSize ? defaultSize : '300px')
   )

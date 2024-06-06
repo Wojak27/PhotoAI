@@ -22,7 +22,6 @@ import { Spinner } from 'react-bootstrap';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
-import useIsEditorDesktop from '@hooks/useIsEditorDesktop';
 import { useRefs } from '@providers/ref_provider';
 import { Button } from '@components/artsifai_design/buttons';
 import { toaster } from '@functions/functions';
@@ -30,6 +29,7 @@ import Skeleton from 'react-loading-skeleton';
 import { BsFillCloudUploadFill } from 'react-icons/bs';
 import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
 import { EDITOR_MODES } from '@constants/projectConstants';
+import useMediaQuery from '@hooks/mediaquery';
 
 const { Option } = Select
 
@@ -48,7 +48,7 @@ const fileTypes = {
 const AddToCartMenu: FC<{}> = ({ }) => {
   const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const editorState = useAppSelector(state => state.editor.editorState)
-  const isDesktop = useIsEditorDesktop(editorState)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
@@ -240,6 +240,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
         <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
+          <b>
+            <FormattedMessage
+              defaultMessage="Size"
+            />
+          </b>
           <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mr-2' style={{
             backgroundColor: activeProjectState?.dropdown.selected === "small" ? "rgba(0,0,0,0.8)" : "transparent",
             color: activeProjectState?.dropdown.selected === "small" ? "white" : "black"
@@ -251,7 +256,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }
             }
           >
-            30/40cm
+            30x40
           </button>
           <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
             style={{
@@ -265,7 +270,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }
             }
           >
-            50/70cm
+            50x70
           </button>
           <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
             style={{
@@ -279,48 +284,8 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }
             }
           >
-            70/100cm
+            70x100
           </button>
-          {/* <span>{key}</span> */}
-          {/* <span
-            style={{
-              marginBottom: '10px',
-            }}
-          >
-            <FormattedMessage
-              defaultMessage="Poster Size:"
-              description="Editor add to cart menu label for poster size"
-            />
-          </span>
-          <Select
-            dropdownStyle={{
-              borderRadius: '10px',
-            }}
-            bordered={false}
-            value={
-              activeProjectState &&
-              activeProjectState.dropdown &&
-              activeProjectState.dropdown.selected &&
-              `${activeProjectState.dropdown.selected} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`
-            }
-            onChange={(item: any) => {
-              onDropdownSelectionChange("dropdown", item)
-
-            }}
-          >
-            {activeProjectState?.dropdown &&
-              Object.keys(activeProjectState.dropdown.options).map(
-                (key: string, indexd: number) => {
-                  // @ts-ignore
-                  const value: any = activeProjectState?.dropdown.options[key].value
-                  return (
-                    <Option value={key} key={indexd} title={`${value.text} ${activeProjectState.dropdown.options[activeProjectState.dropdown.selected].text}`}>
-
-                    </Option>
-                  )
-                }
-              )}
-          </Select> */}
         </div>
         {!router.asPath.includes("_bg") &&
           <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
@@ -399,7 +364,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                 borderColor: "white",
                 justifyContent: "flex-start",
                 flex: "8",
-                minHeight: isDesktop ? "auto" : "300px",
               }}
             >
               {

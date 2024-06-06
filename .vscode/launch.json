@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Backend: debug",
+            "name": "ComputeBackend: debug",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/_computational_backend/app.py",

@@ -47,21 +47,23 @@ const EditorComponent: React.FC<EditorProps> = ({
 
   const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
 
-  const {
-    canvasWidth,
-    canvasHeight,
-    canvasPhysicalHeight,
-    canvasPhysicalWidth,
-  }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
+  // const {
+  //   canvasWidth,
+  //   canvasHeight,
+  //   canvasPhysicalHeight,
+  //   canvasPhysicalWidth,
+  // }: CanvasUnits = useCanvasUniformSize(null, editorState, editorPrintSettings)
   const isDesktop = useAppSelector(
     state => state.editor.pageState.isDesktop
   )
+  const canvasWidth = isDesktop ? 450 : "90vw"
+  const canvasHeight = isDesktop ? 450*4/3 : "120vw"
 
   const { width, height } = useWindowSize()
 
   const canvasStyle = {
-    height: (canvasHeight ? typeof canvasHeight === "number" ? Math.round(canvasHeight) : 400 : 400),
-    width: (canvasWidth ? typeof canvasHeight === "number" ? Math.round(canvasWidth) : 300 : 300),
+    height: canvasHeight,
+    width: canvasWidth,
     zIndex: '1',
   }
   console.log("canvasStyle", canvasStyle)
@@ -349,15 +351,11 @@ const EditorComponent: React.FC<EditorProps> = ({
       className={`${styles.editorContainer} ${(print || !!editorPrintSettings) && styles.print}`}
       style={{
         boxSizing: isDesktop ? 'border-box' : 'content-box',
-        flex: isDesktop ? '0 1 auto' : '1 1',
+        flex: isDesktop ? '1 1 auto' : '1 1',
         paddingBottom: 0,
         // margin: print ? "0" : isDesktop ? '150px' : `auto`,
         paddingTop: 0,
-        width: isDesktop
-          ? !print
-            ? canvasWidth * (1 / 0.75)
-            : canvasWidth
-          : '100%',
+        width: '100%',
         // minHeight: "300px",
         backgroundColor: 'transparent',
       }}

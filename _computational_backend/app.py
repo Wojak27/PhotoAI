@@ -1,4 +1,5 @@
 from _version import __version__
+from meinheld import server
 import onnxruntime as ort
 from xmlrpc.client import Boolean
 from flask import Flask, jsonify, Response, request
@@ -426,5 +427,7 @@ def perform_inference():
 
 
 if __name__=="__main__":
-    port = int(os.environ.get('PORT', 5000))
-    app.run(debug=is_debug, host='0.0.0.0', port=port)
+    # port = int(os.environ.get('PORT', 5000))
+    # app.run(debug=is_debug, host='0.0.0.0', port=port)
+    server.listen(("0.0.0.0", 5000))
+    server.run(app)

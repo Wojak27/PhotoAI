@@ -20,7 +20,6 @@ import {
   EditorProps,
   EditorStateType,
 } from '@/types/componentTypes'
-import useIsEditorDesktop from 'hooks/useIsEditorDesktop'
 import { useDocument } from 'react-firebase-hooks/firestore'
 import { Button } from 'components/artsifai_design'
 
@@ -78,7 +77,7 @@ export default function EditorPage({
   const firebaseBackground: DB_BACKGROUND_TYPE | undefined =
     CURRENT_CANVAS_STATE?.background
   const dispatch = useAppDispatch()
-  const isDesktop = useIsEditorDesktop(editorState)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   const [showEmailModal, setShowEmailModal] = useState<boolean>(false)
   const [showThumbnailModal, setShowThumbnailModal] = useState<boolean>(false)
   const [thumbnailURL, setThumbnailURL] = useState<string>('')
@@ -231,163 +230,178 @@ export default function EditorPage({
 
 
 
-  return (
-    <RefProvider>
-      <div
-        className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
-          } relative`}
-        style={{
-          flexDirection: isDesktop ? 'row' : 'column',
-          transition: 'all 0.5s ease',
-          height: 'calc(100vh-80px)',
-        }}
-      >
-        <Head>
-          <title>Creator Artsifai</title>
-          <meta name="description" content="Your photos, your art" />
-          <link rel="icon" href="/favicon.ico" />
-        </Head>
-        {
-          (
-            <div className={`absolute 
+  const loadingSkeleton = <div className={`absolute 
             top-0 left-0 w-full 
-            bottom-0 right-0
-            h-full flex flex-col 
-            md:flex-row 
-            items-center bg-white z-50 
+            h-full flex flex-col md:flex-row md:items-start items-center align-top bg-white z-20
+            md:gap-11 gap-5
             pointer-events-none 
             transition-all ease-linear 
             ${showLoadingScreen ? 'opacity-100' : 'opacity-0'}`}
-              style={
-                {
-                  transitionDelay: '0.5s',
-                  transitionDuration: '0.5s',
-                  gap: isDesktop ? '0px' : '50px',
-                  justifyContent: isDesktop ? 'center' : 'flex-start',
-                  paddingTop: isDesktop ? '0px' : "50px",
-                }
-              }
-            >
-              <Skeleton count={1} style={{
-                height: isDesktop ? '650px' : "400px",
-                width: isDesktop ? '500px' : "300px",
-                borderRadius: '10px',
-              }} />
+    style={{
+      transitionDelay: '0.5s',
+      transitionDuration: '0.5s',
+      justifyContent: isDesktop ? 'center' : "flex-start",
+      paddingTop: isDesktop ? "80px" : "20px",
+    }}
+  >
+    <Skeleton count={1} style={{
+      height: "37.5em",
+      aspectRatio: "5/6",
+      borderRadius: '10px',
+    }} />
+    <span className='flex flex-col items-center'>
+      <Skeleton count={1} style={{
+        marginLeft: "0px",
+        marginBottom: '10px',
+        height: '5em',
+        gap: '15px',
+        width: isDesktop ? '22em' : '30em',
+        borderRadius: '10px',
+      }} />
+      <Skeleton count={1} style={{
+        marginLeft: "0px",
+        marginBottom: '10px',
+        height: '22em',
+        gap: '15px',
+        width: isDesktop ? '22em' : '30em',
+        borderRadius: '10px',
+      }} />
+      <Skeleton count={1} style={{
+        marginLeft: "0px",
+        marginBottom: '10px',
+        height: '5em',
+        gap: '15px',
+        width: isDesktop ? '22em' : '30em',
+        borderRadius: '10px',
+      }} />
+    </span>
 
-              <Skeleton count={10} style={{
-                marginLeft: isDesktop ? '130px' : "0px",
-                marginBottom: '10px',
-                height: '50px',
-                gap: '15px',
-                width: '300px',
-                borderRadius: '10px',
-              }} />
 
-            </div>)
-        }
-        <ImageSlider>
-          <EditorComponent />
-        </ImageSlider>
+  </div>
+  return (
+    <RefProvider>
+      <div className={`w-full flex justify-center ${styles.containerWrapper} relative`}>
         {
-          isDesktop ? (
-            <span className='h-full flex items-center bg-white'>
-              <PropertiesComponent />
-            </span>)
-            : (
-              <PropertiesComponent />)
+          loadingSkeleton
         }
-        <Modal
-          size="lg"
-          aria-labelledby="contained-modal-title-vcenter"
-          centered
-          show={showThumbnailModal}
+        <div
+          className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''
+            } relative`}
+          style={{
+            flexDirection: isDesktop ? 'row' : 'column-reverse',
+            transition: 'all 0.5s ease',
+            height: 'calc(100vh-80px)',
+            paddingTop: isDesktop ? "80px" : "20px",
+            alignItems: isDesktop ? "flex-start" : "center",
+            paddingBottom: "80px",
+          }}
         >
-          <Modal.Header closeButton>
-            <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                width: '100%',
-                height: '500px',
-              }}
-            >
-              <ImageNext
-                src={thumbnailURL}
-                width={500}
-                height={500}
-                alt='thumbnail'
-                style={{ objectFit: 'contain' }}
-                placeholder="blur"
-                blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
-                onError={() => console.log('Could not load thumbnail')}
-              />
-            </div>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button
-              type="secondary"
-              onClick={() => {
-                setShowThumbnailModal(false)
-              }}
-            >
-              Close
-            </Button>
-          </Modal.Footer>
-        </Modal>
-        {
-          //Email modal
-        }
-        <Modal
-          size="sm"
-          aria-labelledby="contained-modal-title-vcenter"
-          centered
-          show={showEmailModal}
-        >
-          <Modal.Header closeButton>
-            <Modal.Title id="contained-modal-title-vcenter">
-              What's your email?
-            </Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <form
-              onSubmit={handleSubmit(() => API_Editor_SaveInspirationProject())}
-            >
-              <div style={{ display: 'flex' }}>
-                <input
-                  placeholder="Enter email"
-                  style={{
-                    borderRadius: '5px',
-                    height: '40px',
-                    padding: '10px',
-                    boxSizing: 'border-box',
-                    margin: 'auto',
-                    border: '1px solid rgb(140,140,140)',
-                  }}
-                  id="email"
-                  {...register('email', {
-                    required: 'required',
-                    pattern: {
-                      value: /\S+@\S+\.\S+/,
-                      message: 'Entered value does not match email format',
-                    },
-                  })}
-                  type="email"
+          <Head>
+            <title>Creator Artsifai</title>
+            <meta name="description" content="Your photos, your art" />
+            <link rel="icon" href="/favicon.ico" />
+          </Head>
+
+
+          <span className='flex-1'>
+            <PropertiesComponent />
+          </span>
+          <span className='flex-1'>
+            <EditorComponent />
+          </span>
+          <Modal
+            size="lg"
+            aria-labelledby="contained-modal-title-vcenter"
+            centered
+            show={showThumbnailModal}
+          >
+            <Modal.Header closeButton>
+              <Modal.Title id="contained-modal-title-vcenter">Done!</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  width: '100%',
+                  height: '500px',
+                }}
+              >
+                <ImageNext
+                  src={thumbnailURL}
+                  width={500}
+                  height={500}
+                  alt='thumbnail'
+                  style={{ objectFit: 'contain' }}
+                  placeholder="blur"
+                  blurDataURL="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.vecteezy.com%2F&psig=AOvVaw1jFroaPJ3tVjuWoHjI04Kq&ust=1651862824522000&source=images&cd=vfe&ved=0CAwQjRxqFwoTCPid49iCyfcCFQAAAAAdAAAAABAK"
+                  onError={() => console.log('Could not load thumbnail')}
                 />
-
-                <Button
-                  type="secondary"
-                  onClick={() => setShowEmailModal(false)}
-                >
-                  Close
-                </Button>
-                <button type="submit">Spara</button>
               </div>
-            </form>
-          </Modal.Body>
-        </Modal>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button
+                type="secondary"
+                onClick={() => {
+                  setShowThumbnailModal(false)
+                }}
+              >
+                Close
+              </Button>
+            </Modal.Footer>
+          </Modal>
+          {
+            //Email modal
+          }
+          <Modal
+            size="sm"
+            aria-labelledby="contained-modal-title-vcenter"
+            centered
+            show={showEmailModal}
+          >
+            <Modal.Header closeButton>
+              <Modal.Title id="contained-modal-title-vcenter">
+                What's your email?
+              </Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <form
+                onSubmit={handleSubmit(() => API_Editor_SaveInspirationProject())}
+              >
+                <div style={{ display: 'flex' }}>
+                  <input
+                    placeholder="Enter email"
+                    style={{
+                      borderRadius: '5px',
+                      height: '40px',
+                      padding: '10px',
+                      boxSizing: 'border-box',
+                      margin: 'auto',
+                      border: '1px solid rgb(140,140,140)',
+                    }}
+                    id="email"
+                    {...register('email', {
+                      required: 'required',
+                      pattern: {
+                        value: /\S+@\S+\.\S+/,
+                        message: 'Entered value does not match email format',
+                      },
+                    })}
+                    type="email"
+                  />
+
+                  <Button
+                    type="secondary"
+                    onClick={() => setShowEmailModal(false)}
+                  >
+                    Close
+                  </Button>
+                  <button type="submit">Spara</button>
+                </div>
+              </form>
+            </Modal.Body>
+          </Modal>
+        </div>
       </div>
     </RefProvider>
   )

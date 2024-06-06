@@ -211,7 +211,7 @@ const AdaptivePropertiesComponent: React.FC<{
   }, [mode])
 
 
-  const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
+  // const { canvasHeight }: CanvasUnits = useCanvasUniformSize(null, editorState)
 
   const onCloneClicked = async () => {
     const url = await API_Editor_CloneFinalInspiration(
@@ -247,32 +247,11 @@ const AdaptivePropertiesComponent: React.FC<{
         } ${show && styles.active} h-[100%]`}
       style={{
         // height: isDesktop ? canvasHeight : "auto",
-        height: canvasHeight,
+        justifyContent: "flex-start",
+        width: "100%"
       }}
     >
-      {isDesktop && <div>
-        <h4 className={`mt-[-50px] ml-4`}>
-          <b>
-            {editorState.EDITOR_TEMPLATE?.inspirationName}
-          </b>
-          &nbsp;
-          <FormattedMessage
-            defaultMessage="Template"
-          />
-        </h4>
-      </div>}
       <div className={styles.listContainer}>
-        {!isDesktop && <div>
-          <h4 className='p-2'>
-            <b>
-              {editorState.EDITOR_TEMPLATE?.inspirationName}
-            </b>
-            &nbsp;
-            <FormattedMessage
-              defaultMessage="Template"
-            />
-          </h4>
-        </div>}
         <div
           className={`${styles.tabContainer}`}
           style={{
@@ -288,7 +267,7 @@ const AdaptivePropertiesComponent: React.FC<{
                   }`}
                 onClick={() => setCurrent(index)}
               >
-                <span className={`${!isAdmin && "flex flex-row align-center text-lg gap-2 items-center"} ${index !== current && 'text-md'}`}>
+                <span className={`${!isAdmin && "flex flex-row align-center text-md gap-2 items-center"} ${index !== current && 'text-md'}`}>
                   {!item.icon && item.title}
                   {item.icon &&
                     getIcon(item.icon, { size: index === current ? 24 : 18 }, !isAdmin)}
@@ -303,16 +282,6 @@ const AdaptivePropertiesComponent: React.FC<{
               </div>
             ))}
         </div>
-        {/* {items[current]?.order !== 0 && (
-          <span
-            style={{
-              fontWeight: 'bold',
-              fontSize: '15px',
-            }}
-          >
-            {items.length > 1 && items[current]?.title}
-          </span>
-        )} */}
         <div className={`${styles.tabContent} ${styles.listSubItemContainer}`}>
           <div
             className={`${isDesktop ? styles.listContainer : styles.tabContentItem
@@ -322,7 +291,8 @@ const AdaptivePropertiesComponent: React.FC<{
           </div>
         </div>
 
-        <ListHeader />
+        {/* <ListHeader /> */}
+        &nbsp;
         <ListFooter />
       </div>
     </div>
@@ -749,7 +719,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
     useState<boolean>(false)
 
   return (
-    <span className="sticky bottom-0 w-full">
+    <span className="bottom-0 w-full">
       {mode !== EDITOR_MODES.INSPIRATION_CREATOR && (
         <AddToCartButton addToCart={onHandleSaveToCart} />
       )}
@@ -957,20 +927,20 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={`${styles.listFooter} rounded-xl `}
+        className={`${styles.listFooter} rounded-md `}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',
         }}
         disabled={isAddToButtonLoading}
       >
-        <div className={`${styles.addToCart} w-full justify-evenly `}>
+        <div className={`${styles.addToCart} w-full justify-center `}>
           <span className="flex">
-            {isAddToButtonLoading ? (
+            {isAddToButtonLoading && (
               <Spinner animation={'border'} />
-            ) : (
-              <AddToCartIcon />
-            )}
+            )
+              // : ( <AddToCartIcon />)
+            }
             &nbsp;
             {router.asPath.includes('_bg') &&
               !router.query.duplicate &&
@@ -982,14 +952,17 @@ const AddToCartButton: FC<{
               />
             ) : (
               <FormattedMessage
-                defaultMessage="Add to cart"
+                defaultMessage="ADD TO CART"
                 description="Editor Save to cart button text"
               />
             )}
           </span>
-          &nbsp;
-          {price && price[localization.currency]}{' '}
-          {price && localization.currency}
+          <span className='font-bold'>
+            (
+            {price && price[localization.currency]}{' '}
+            {price && localization.currency}
+            )
+          </span>
         </div>
       </button>
     </div>
@@ -1097,7 +1070,7 @@ const ListItem: React.FC<{
           />
           <span
             style={{
-              fontWeight: '600',
+              fontWeight: '400',
               fontFamily: 'AlbertSans',
             }}
           >
@@ -1128,14 +1101,14 @@ const getIcon = (name: string, properties: any, withText: boolean = false) => {
       return withText ? <>
         <ArtTextIcon {...properties} />
         <FormattedMessage
-          defaultMessage='Change text'
+          defaultMessage='TEXT & FONTS'
           description='Text' />
       </> : <ArtTextIcon {...properties} />
     case 'MdPhotoSizeSelectLarge':
       return withText ? <>
         <ArtBagAddIcon {...properties} size={30} />
         <FormattedMessage
-          defaultMessage='Pick Poster Size'
+          defaultMessage='FILTERS & SIZE'
           description='Add to cart' />
       </> : <ArtBagAddIcon {...properties} size={30} />
     case 'FaMagic':

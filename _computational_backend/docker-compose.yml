@@ -16,13 +16,13 @@ services:
       - CUDA_VISIBLE_DEVICES=-1
     # Limits should be the same as in the cloudrun
     mem_swappiness: 0
-    memswap_limit: 16256M
+    memswap_limit: 4096M
     tty: false
     deploy:
       resources:
         limits:
           cpus: "8"
-          memory: 16256M
+          memory: 4096M
     # host network environment
     ports:
       - "5000:5000"
