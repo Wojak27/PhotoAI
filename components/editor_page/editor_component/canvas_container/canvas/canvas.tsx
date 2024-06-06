@@ -20,6 +20,8 @@ import { useRouter } from 'next/router';
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { toaster } from '../../../../../helper_functions/functions';
 
+const fontScaling = 15;
+
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
@@ -35,8 +37,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
   const router = useRouter()
 
-  const { canvasUnit, canvasAspectRatio, canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
-  const CURRENT_CANVAS_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
+  const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
+  const CURRENT_EDITOR_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
 
   const isDrawerOpen = useAppSelector(
     state => state.editor.pageState.isDrawerOpen
@@ -44,31 +46,31 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
-    (CURRENT_CANVAS_STATE?.texts
-      ?.options?.textSize?.value || 10) / 10 || DEFAULT_FONT_SIZE
-  const backgroundColor = CURRENT_CANVAS_STATE
+    (CURRENT_EDITOR_STATE?.texts
+      ?.options?.textSize?.value || 10)*1000 || DEFAULT_FONT_SIZE
+  const backgroundColor = CURRENT_EDITOR_STATE
     ?.background?.options?.color?.value
-  const foregroundColor = CURRENT_CANVAS_STATE
+  const foregroundColor = CURRENT_EDITOR_STATE
     ?.style?.options?.color?.value
-  const textColor = CURRENT_CANVAS_STATE?.texts?.options.textColor
-  const sentenceText = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.text
-  const sentenceTextColor = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.color
-  const sentenceTextIsActive = CURRENT_CANVAS_STATE?.texts?.options?.overlay?.is_active
-  const titleText = CURRENT_CANVAS_STATE?.texts?.options?.title
-  const descriptionText = CURRENT_CANVAS_STATE?.texts?.options?.description
-  const borderSize = CURRENT_CANVAS_STATE?.position?.options?.borderSize?.value
-  const selectedBackground = CURRENT_CANVAS_STATE?.background?.selected
+  const textColor = CURRENT_EDITOR_STATE?.texts?.options.textColor
+  const sentenceText = CURRENT_EDITOR_STATE?.texts?.options?.overlay?.text
+  const sentenceTextColor = CURRENT_EDITOR_STATE?.texts?.options?.overlay?.color
+  const sentenceTextIsActive = CURRENT_EDITOR_STATE?.texts?.options?.overlay?.is_active
+  const titleText = CURRENT_EDITOR_STATE?.texts?.options?.title
+  const descriptionText = CURRENT_EDITOR_STATE?.texts?.options?.description
+  const borderSize = CURRENT_EDITOR_STATE?.position?.options?.borderSize?.value
+  const selectedBackground = CURRENT_EDITOR_STATE?.background?.selected
   const [backgroundSVG, setBackgroundSVG] = useState<string | undefined>(undefined)
   const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     if (selectedBackground === "background1") {
-      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      const bg = CURRENT_EDITOR_STATE?.background?.options[selectedBackground]?.value
       setBackgroundSVG(bg)
       setBackgroundImage(undefined)
     }
     if (selectedBackground === "background2") {
-      const bg = CURRENT_CANVAS_STATE?.background?.options[selectedBackground]?.value
+      const bg = CURRENT_EDITOR_STATE?.background?.options[selectedBackground]?.value
       setBackgroundSVG(undefined)
       setBackgroundImage(bg)
     }
@@ -78,30 +80,30 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     }
   }, [selectedBackground, isDrawerOpen])
 
-  const isBackgroundOriginalImageSelected = CURRENT_CANVAS_STATE?.background?.selected === "original"
-  const isBackgroundColorSelected = CURRENT_CANVAS_STATE?.background?.selected === "color"
-  const selectedForegroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
-    CURRENT_CANVAS_STATE?.style
+  const isBackgroundOriginalImageSelected = CURRENT_EDITOR_STATE?.background?.selected === "original"
+  const isBackgroundColorSelected = CURRENT_EDITOR_STATE?.background?.selected === "color"
+  const selectedForegroundStyleURL = CURRENT_EDITOR_STATE?.style?.options[
+    CURRENT_EDITOR_STATE?.style
       ?.selected || 0
   ]?.value
-  const selectedForegroundStyle = CURRENT_CANVAS_STATE?.style?.selected
+  const selectedForegroundStyle = CURRENT_EDITOR_STATE?.style?.selected
 
-  const selectedBackgroundStyleURL = CURRENT_CANVAS_STATE?.style?.options[
-    CURRENT_CANVAS_STATE?.background?.options?.background2?.value || 0
+  const selectedBackgroundStyleURL = CURRENT_EDITOR_STATE?.style?.options[
+    CURRENT_EDITOR_STATE?.background?.options?.background2?.value || 0
   ]?.value
-  const selectedBackgroundStyle = CURRENT_CANVAS_STATE?.style?.selected
+  const selectedBackgroundStyle = CURRENT_EDITOR_STATE?.style?.selected
 
-  const valueScale = CURRENT_CANVAS_STATE?.imagePos?.options?.scale?.value
-  const rotate = CURRENT_CANVAS_STATE?.position?.options?.rotate?.value
-  const svgOutline = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.value
-  const selectedBackgroundRemoval = CURRENT_CANVAS_STATE?.background?.options?.midas_small?.active
-  const svgActive = CURRENT_CANVAS_STATE?.background?.options?.svgurl?.active
-  const originalColorsForeground = CURRENT_CANVAS_STATE?.style?.checkbox?.value
-  const originalColorsBackground = CURRENT_CANVAS_STATE?.background?.checkbox?.value
+  const valueScale = CURRENT_EDITOR_STATE?.imagePos?.options?.scale?.value
+  const rotate = CURRENT_EDITOR_STATE?.position?.options?.rotate?.value
+  const svgOutline = CURRENT_EDITOR_STATE?.background?.options?.svgurl?.value
+  const selectedBackgroundRemoval = CURRENT_EDITOR_STATE?.background?.options?.midas_small?.active
+  const svgActive = CURRENT_EDITOR_STATE?.background?.options?.svgurl?.active
+  const originalColorsForeground = CURRENT_EDITOR_STATE?.style?.checkbox?.value
+  const originalColorsBackground = CURRENT_EDITOR_STATE?.background?.checkbox?.value
   const fontFamily = AVAILABLE_FONTS[
-    CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
+    CURRENT_EDITOR_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ] && AVAILABLE_FONTS[
-    CURRENT_CANVAS_STATE?.texts?.options?.fontfamily?.selected || "standard"
+    CURRENT_EDITOR_STATE?.texts?.options?.fontfamily?.selected || "standard"
   ]?.value || AVAILABLE_FONTS["standard"]?.value
   const defaultSentence = ` The bird is the word `
   const defaultLength = defaultSentence.length
@@ -127,6 +129,15 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
   const canvasMargin = 4
+  const contrast = CURRENT_EDITOR_STATE?.adjustments?.options.contrast.value
+  const blur = CURRENT_EDITOR_STATE?.adjustments?.options.blur.value
+  const grayscale = CURRENT_EDITOR_STATE?.adjustments?.options.grayscale.value
+  const hueRotate = CURRENT_EDITOR_STATE?.adjustments?.options.hueRotate.value
+  const invert = CURRENT_EDITOR_STATE?.adjustments?.options.invert.value
+  const sepia = CURRENT_EDITOR_STATE?.adjustments?.options.sepia.value
+  const opacity = CURRENT_EDITOR_STATE?.adjustments?.options.opacity.value
+  const brightness = CURRENT_EDITOR_STATE?.adjustments?.options.brightness.value
+  const saturate = CURRENT_EDITOR_STATE?.adjustments?.options.saturate.value
 
 
   return (
@@ -159,7 +170,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             className={`${cssText.contentContainer} ${cssText.overlay} ${canvasState.isMovingActive && cssText.isMoving
               } ${canvasState.isResizing && cssText.isResizing}`}
             style={{
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(1 * canvasUnit) : borderSize === 9 ? Math.round(2 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'black'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(1) : borderSize === 9 ? Math.round(2) : Math.round(borderSize / 2) : 0}% solid ${'black'}`,
               overflow: 'hidden',
               borderRadius: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? canvasWidth : 0}px`,
               width: `${borderSize === 5 || borderSize === 7 || borderSize === 9 ? Math.round(Math.max(canvasHeight, canvasWidth) / 2) + "px" : "100%"}`,
@@ -181,10 +192,51 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           >
             {
               selectedBackgroundRemoval &&
+
               <div
                 className={cssText.contentBg}
                 style={{
-                  fontSize: `${Math.round(fontSize * canvasUnit)}px`,
+                  fontSize: `${Math.round(fontSize)}%`,
+                  backgroundColor: "transparent",
+                  backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_EDITOR_STATE?.style?.options?.none?.value})` : `none`,
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: 'contain',
+                  backgroundPosition: "center center",
+                  color: textColor,
+                  transition: "all 0.2s linear",
+                  touchAction: 'none',
+                  left: CURRENT_EDITOR_STATE?.imagePos?.options.position.left,
+                  top: CURRENT_EDITOR_STATE?.imagePos?.options.position.top,
+                  transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+                  filter: `contrast(${contrast}%) 
+                        blur(${blur}px) 
+                        invert(${invert}%) 
+                        opacity(${opacity}%) 
+                        brightness(${brightness}%) 
+                        grayscale(${grayscale}%) 
+                        hue-rotate(${hueRotate}deg) 
+                        sepia(${sepia}%) 
+                        saturate(${saturate}%)`
+                }}>
+                {svgOutline && svgActive ?
+                  <svg
+                    data-src={svgOutline}
+                    width="100%"
+                    height="100%"
+                  >
+                  </svg>
+                  : <img width="300px" height="400px" src={selectedBackgroundRemoval && backgroundImage ? `url(${getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)})` : "none"} alt="image canvas" className={cssText.img} />
+                }
+              </div>
+
+            }
+            {
+              selectedBackgroundRemoval &&
+              
+              <div
+                className={cssText.contentBg}
+                style={{
+                  fontSize: `${Math.round(fontSize)}%`,
                   backgroundColor: "transparent",
                   // backgroundImage: isBackgroundOriginalImageSelected ? `url(${CURRENT_CANVAS_STATE?.style?.options?.none?.value})` : `none`,
                   backgroundImage: selectedBackgroundRemoval && backgroundImage ? `url(${getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)})` : "none",
@@ -194,9 +246,18 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   color: textColor,
                   transition: "all 0.2s linear",
                   touchAction: 'none',
-                  left: CURRENT_CANVAS_STATE?.imagePos?.options.position.left,
-                  top: CURRENT_CANVAS_STATE?.imagePos?.options.position.top,
+                  left: CURRENT_EDITOR_STATE?.imagePos?.options.position.left,
+                  top: CURRENT_EDITOR_STATE?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+                  filter: `contrast(${contrast}%) 
+                        blur(${blur}px) 
+                        invert(${invert}%) 
+                        opacity(${opacity}%) 
+                        brightness(${brightness}%) 
+                        grayscale(${grayscale}%) 
+                        hue-rotate(${hueRotate}deg) 
+                        sepia(${sepia}%) 
+                        saturate(${saturate}%)`
                 }}>
                 {svgOutline && svgActive &&
                   <svg
@@ -205,11 +266,16 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     height="100%"
                   >
                   </svg>}
+                  {
+                    selectedBackgroundRemoval && backgroundImage && (
+                      <img width="300px" height="400px" src={getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)} alt="image canvas" className={cssText.img} /> 
+                    )
+                  }
               </div>
             }
 
 
-            <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_CANVAS_STATE}>
+            <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_EDITOR_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
 
@@ -232,7 +298,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 <div
                   className={cssText.content}
                   style={{
-                    fontSize: `${Math.round(fontSize * canvasUnit)}px`,
+                    fontSize: `${Math.round(fontSize )}%`,
                     width: "100%",
                     height: "100%",
                     backgroundColor: foregroundColor,
@@ -259,10 +325,10 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
           </div>
           {
-            CURRENT_CANVAS_STATE?.texts.options.overlayText?.required &&
+            CURRENT_EDITOR_STATE?.texts.options.overlayText?.required &&
             <div style={{
               padding: noMargin(borderSize) ?
-                Math.round(canvasUnit * canvasMargin) : `${1 * canvasUnit}px`,
+                Math.round( canvasMargin) : `${1}%`,
               zIndex: "11",
               position: "absolute",
               top: 0,
@@ -272,60 +338,60 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               display: "flex",
               height: "100%",
               width: "100%",
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2 * canvasUnit) : borderSize === 9 ? Math.round(4 * canvasUnit) : Math.round(borderSize / 2 * canvasUnit) : 0}px solid ${'transparent'}`,
-              justifyContent: CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent,
-              alignItems: CURRENT_CANVAS_STATE.texts.options.overlayText.alignItems,
-              fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayText?.fontSize || 8) * canvasUnit}px`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2) : borderSize === 9 ? Math.round(4 ) : Math.round(borderSize / 2) : 0}% solid ${'transparent'}`,
+              justifyContent: CURRENT_EDITOR_STATE.texts.options.overlayText.justifyContent,
+              alignItems: CURRENT_EDITOR_STATE.texts.options.overlayText.alignItems,
+              fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8)*fontScaling}%`,
               fontFamily: fontFamily,
-              color: CURRENT_CANVAS_STATE?.texts.options.overlayText.color || "#000000"
+              color: CURRENT_EDITOR_STATE?.texts.options.overlayText.color || "#000000"
             }}>
               <span style={{
-                maxWidth: CURRENT_CANVAS_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                lineHeight: `${10 * canvasUnit * 1.15}px`,
+                maxWidth: CURRENT_EDITOR_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
+                lineHeight: `${10 * 1.15}%`,
                 display: "flex",
-                flexDirection: CURRENT_CANVAS_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
+                flexDirection: CURRENT_EDITOR_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
                 textAlign:
-                  CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
-                    CURRENT_CANVAS_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
+                  CURRENT_EDITOR_STATE.texts.options.overlayText.justifyContent === "center" ? "center" :
+                    CURRENT_EDITOR_STATE.texts.options.overlayText.justifyContent === "flex-end" ? "right" : "left"
               }}>
-                <span style={{ color: CURRENT_CANVAS_STATE?.texts.options.overlayText?.color || "black" }}>
-                  {CURRENT_CANVAS_STATE?.texts.options.overlayText?.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
+                <span style={{ color: CURRENT_EDITOR_STATE?.texts.options.overlayText?.color || "black" }}>
+                  {CURRENT_EDITOR_STATE?.texts.options.overlayText?.text || <FormattedMessage defaultMessage="Your text here" description="Default text for the text on canvas" />}
                 </span>
                 {
-                  CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.required ?
+                  CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.required ?
                     <div className='flex align-items-center' style={{
-                      fontSize: `${(CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * canvasUnit
-                        }px`,
-                      color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "black",
+                      fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * fontScaling
+                        }%`,
+                      color: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.color || "black",
                       display: "inline-flex",
                       lineHeight: "normal",
-                      justifyContent: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX || "center"
+                      justifyContent: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.positionX || "center"
                     }}>
                       {
-                        CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
-                          CURRENT_CANVAS_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
+                        CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                          CURRENT_EDITOR_STATE.texts.options.overlayTextDescription.positionX !== "flex-start" ?
                           <hr style={{
-                            color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                            height: `${Math.round(0.3 * canvasUnit)}px`,
+                            color: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                            height: `${Math.round(0.3)}%`,
                             width: "100%",
                             flexGrow: 0,
-                            margin: ` 0  ${Math.round(2 * canvasUnit)}px`,
+                            margin: ` 0  ${Math.round(2)}%`,
                             opacity: "1"
                           }} /> :
                           ""
                       }
                       <span style={{ lineHeight: "normal", minWidth: "fit-content" }}>
-                        {CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.text || <FormattedMessage defaultMessage="Your description here" description="Default text for the description on canvas" />}
+                        {CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.text || <FormattedMessage defaultMessage="Your description here" description="Default text for the description on canvas" />}
                       </span>
                       {
-                        CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.hasLines &&
-                          CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
+                        CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.hasLines &&
+                          CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.positionX !== "flex-end" ?
                           <hr style={{
-                            color: CURRENT_CANVAS_STATE?.texts.options.overlayTextDescription?.color || "#000000",
-                            height: `${Math.round(0.3 * canvasUnit)}px`,
+                            color: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.color || "#000000",
+                            height: `${Math.round(0.3)}%`,
                             width: "100%",
                             flexGrow: 0,
-                            margin: ` 0 ${Math.round(2 * canvasUnit)}px`,
+                            margin: ` 0 ${Math.round(2)}%`,
                             opacity: "1"
                           }} /> :
                           ""
@@ -356,11 +422,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
           >
             {
               titleText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "5%", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.title?.fontSize || 4) * canvasUnit)}px` }}>{titleText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "1%", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.title?.fontSize || 4)*fontScaling)}%` }}>{titleText?.text}</span>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_CANVAS_STATE?.texts.options.description?.fontSize || 2) * canvasUnit)}px`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.description?.fontSize || 2)*fontScaling)}%`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
@@ -376,10 +442,9 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
 
   const { imageContainerRef } = useRefs()
 
-  const { canvasUnit }: CanvasUnits = useCanvasUniformSize(maxCanvasSize || null, editorState)
   if (!CURRENT_EDITOR_STATE) return <></>
   const fontSize =
-    CURRENT_EDITOR_STATE.texts?.options.textSize?.value / 10
+    CURRENT_EDITOR_STATE.texts?.options.textSize?.value *100
   const color = CURRENT_EDITOR_STATE.background?.options.color.value
   const textColor = CURRENT_EDITOR_STATE.texts?.options.textColor
   const valueScale = CURRENT_EDITOR_STATE.imagePos?.options.scale.value
@@ -408,7 +473,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
       ref={imageContainerRef}
       id="image-canvas"
       style={{
-        fontSize: `${Math.round(fontSize * canvasUnit)}px`,
+        fontSize: `${Math.round(fontSize)}%`,
         // backgroundColor: selectedStyle === "color" ? selectedStyleURL?.value : color,
         color: textColor,
         cursor: editorState.canvasState.isMovingActive

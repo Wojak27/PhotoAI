@@ -58,13 +58,15 @@ export const EditorTextInput: FC<{
             className={styles.textsContainer}
             style={{
                 // fontFamily: textsMenuObject ? textsMenuObject.font_type : 'inherit',
+                flexDirection: 'row',
+                marginBottom: '10px',
             }}
         >
             {
                 isSubcomponent ?
-                    <span style={{ fontSize: "16px", paddingLeft: "30px" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                    <span style={{ fontSize: "16px", paddingLeft: "30px", flex:"1" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
                     :
-                    <span style={{ fontWeight: "600" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                    <span style={{ fontWeight: "600", flex:"1" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
             }
             <div
                 style={{
@@ -73,6 +75,7 @@ export const EditorTextInput: FC<{
                     width: '100%',
                     alignItems: 'center',
                     gap: '1px',
+                    flex: '2',
                 }}
             >
                 <Div style={popover} show={showColorPicker}>
@@ -96,6 +99,7 @@ export const EditorTextInput: FC<{
                     <span style={{ display: "flex", width: "100%" }}>
                         {isSubcomponent ? <MdSubdirectoryArrowRight size={30} /> : ""}
                         <Input
+                            allowClear
                             defaultValue=""
                             addonBefore={
                                 <div style={{ display: "flex" }}>

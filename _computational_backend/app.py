@@ -21,6 +21,7 @@ from PIL import Image
 from util.helper_functions import HelperFunctions
 from util.consts import *
 from flask import send_file
+import modelapi.Halftone as halftone
 from util.middleware import middleware
 logging.getLogger('flask_cors').level = logging.DEBUG
 # from google.cloud.firestore_v1.gapic import firestore_client
@@ -133,6 +134,9 @@ def styleImage_onnx(image, params,padding=20):
     if style in styleList:
         if style == "mosaic_glass":
             resdata = cv2.xphoto.oilPainting(image, 7, 1)
+        elif style == "dots":
+            resdata = halftone.Halftone("").get_halftone_image_from_image(Image.fromarray(image), style="grayscale", angles=[45], antialias=True, scale=1, sample=12)
+            resdata = np.array(resdata)
         else:
             model_name = style
             session = load_model(os.path.join(model_dir,model_name,"1"), "/model")

@@ -329,7 +329,7 @@ export default function EditorPage({
             </div>
             <PropertiesComponent />
           </span>
-          <span style={{ flex: isDesktop ? "1 1 50%" : "1 1 100vw", position:"relative" }}>
+          <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position:"relative" }}>
             <div className={`absolute 
             top-0 left-0 right-0 bottom-0 w-full 
             h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20
