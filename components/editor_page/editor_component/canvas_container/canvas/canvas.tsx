@@ -49,6 +49,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
         const containerWidth = canvasRef.current.offsetWidth;
         // Adjust the scaling factor for better results
         const newFontScale = containerWidth * 2 / 100;
+        if (newFontScale !== fontScale) setFontScale(newFontScale); // This gives a more reasonable scaling factor
         setFontScale(newFontScale); // This gives a more reasonable scaling factor
         console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth)
       }

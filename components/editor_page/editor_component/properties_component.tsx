@@ -78,6 +78,7 @@ import useMediaQuery from '@hooks/mediaquery'
 import { BsFillCloudUploadFill } from 'react-icons/bs'
 import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
+import { set } from 'lodash';
 
 const PropertiesComponent: FC<{ firstRow: any }> = ({ firstRow }) => {
   const defaultOpen: number = 0
@@ -472,8 +473,10 @@ const AddImage: FC<{}> = ({ }) => {
     const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
     setIsAdmin(isAdmin)
   }, [mode])
-
+  
+  const [collapseImagesContainer, setCollapseImagesContainer] = useState<boolean>(true)
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
+    setCollapseImagesContainer(true)
     const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
     if (!CURRENT_TEMPLATE_SETTINGS) return
     if (!!session && isAdmin) {
@@ -510,7 +513,6 @@ const AddImage: FC<{}> = ({ }) => {
   }, [activeProjectState?.dropdown?.selected])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
-  const [collapseImagesContainer, setCollapseImagesContainer] = useState<boolean>(true)
   return (
     <div className="flex justify-center w-full py-2">
       {!router.asPath.includes("_bg") &&
@@ -556,7 +558,7 @@ const AddImage: FC<{}> = ({ }) => {
               flex: "8",
             }}
           >
-            {
+            {/* {
               !isAdmin &&
               <>
                 <MiniGalleryHolder
@@ -566,7 +568,7 @@ const AddImage: FC<{}> = ({ }) => {
                   key="original"
                   isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
               </>
-            }
+            } */}
             {
               localUserProjects &&
               localUserProjects.map((item) => {
