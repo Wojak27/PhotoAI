@@ -44,6 +44,10 @@ import { svSEO } from 'seo/sv';
 import { enSEO } from 'seo/en';
 import { NextSeo } from 'next-seo';
 import { TfiAngleDown } from 'react-icons/tfi';
+import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component';
+import { getTemplatePreview, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
+import { ACTIONS_EDITOR } from '@redux/actions';
+import { useDispatch } from 'react-redux';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -384,6 +388,56 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
     }
   </>
 }
+
+export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow, currentCanvasState }) => {
+  const dispatch = useDispatch()
+  const onClick = (chosenEditorState: DB_ProjectStateType) => {
+    console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
+    const previousEditorState = currentCanvasState!.dropdown!.selected
+    if (!chosenEditorState) return
+
+    const tmp = chosenEditorState
+    tmp.dropdown.selected = previousEditorState
+    console.log("Setting template ...", chosenEditorState)
+    onHandleTemplateChange(currentCanvasState, tmp)
+    recalculateProjectPrice()
+    console.log("Setting template as active", chosenEditorState)
+
+
+  }
+  return <>
+    {
+      firstRow && firstRow.length > 0 ?
+        <div className='overflow-hidden'>
+          <ScrollMenu
+            LeftArrow={LeftArrow}
+            RightArrow={RightArrow}
+            options={{
+              ratio: 0.9,
+              rootMargin: "5px",
+              threshold: [0.1, 0.2, 0.5, 0.75, 0.95, 1]
+            }}
+          >
+            {firstRow.map((item: any, index: number) => (
+              <div>
+                <div
+                  onClick={() => onClick(item)}
+                  style={{ height: "160px", width: "120px" }}
+                  className="grid place-items-center" key={index}>
+                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={getTemplatePreview(currentCanvasState, item)!} />
+                </div>
+                <span style={{fontSize:"14px", textOverflow:"elipsis", overflow:"hidden", whiteSpace:"nowrap"}}>{item.inspirationName}</span>
+              </div>
+            ))}
+          </ScrollMenu>
+        </div>
+        : ""
+
+    }
+  </>
+}
+
+
 
 
 const MissionTexts: FC<{}> = () => {

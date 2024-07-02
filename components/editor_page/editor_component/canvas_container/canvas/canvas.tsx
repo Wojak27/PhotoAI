@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react'
+import { FC, useEffect, useRef, useState } from 'react'
 import "external-svg-loader";
 
 // Local imports
@@ -19,10 +19,14 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
 import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
 import { toaster } from '../../../../../helper_functions/functions';
+import useMediaQuery from '@hooks/mediaquery';
 
-const fontScaling = 15;
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
+  const [fontScale, setFontScale] = useState(16);
+  const containerRef = useRef(null);
+
+
   const editorState: EditorStateType = useAppSelector(
     state => state.editor.editorState
   )
@@ -35,6 +39,30 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
 
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+
+  useEffect(() => {
+    console.log("Canvas mounted")
+    const updateFontSize = () => {
+      // @ts-ignore
+      if (canvasRef?.current) {
+        // @ts-ignore
+        const containerWidth = canvasRef.current.offsetWidth;
+        // Adjust the scaling factor for better results
+        const newFontScale = containerWidth * 2 / 100;
+        setFontScale(newFontScale); // This gives a more reasonable scaling factor
+        console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth)
+      }
+    };
+
+    // Initial update
+    updateFontSize();
+
+    // Add resize listener
+    window.addEventListener('resize', updateFontSize);
+
+    // Cleanup
+    return () => window.removeEventListener('resize', updateFontSize);
+  }, []);
   const router = useRouter()
 
   const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
@@ -47,7 +75,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const DEFAULT_FONT_SIZE = 1
   const fontSize =
     (CURRENT_EDITOR_STATE?.texts
-      ?.options?.textSize?.value || 10)*1000 || DEFAULT_FONT_SIZE
+      ?.options?.textSize?.value || 10) * 1000 || DEFAULT_FONT_SIZE
   const backgroundColor = CURRENT_EDITOR_STATE
     ?.background?.options?.color?.value
   const foregroundColor = CURRENT_EDITOR_STATE
@@ -232,7 +260,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             }
             {
               selectedBackgroundRemoval &&
-              
+
               <div
                 className={cssText.contentBg}
                 style={{
@@ -266,11 +294,11 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                     height="100%"
                   >
                   </svg>}
-                  {
-                    selectedBackgroundRemoval && backgroundImage && (
-                      <img width="300px" height="400px" src={getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)} alt="image canvas" className={cssText.img} /> 
-                    )
-                  }
+                {
+                  selectedBackgroundRemoval && backgroundImage && (
+                    <img width="300px" height="400px" src={getImageforID(selectedBackgroundStyle!, selectedBackgroundStyleURL!, originalColorsBackground!)} alt="image canvas" className={cssText.img} />
+                  )
+                }
               </div>
             }
 
@@ -298,7 +326,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 <div
                   className={cssText.content}
                   style={{
-                    fontSize: `${Math.round(fontSize )}%`,
+                    fontSize: `${Math.round(fontSize)}%`,
                     width: "100%",
                     height: "100%",
                     backgroundColor: foregroundColor,
@@ -328,7 +356,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             CURRENT_EDITOR_STATE?.texts.options.overlayText?.required &&
             <div style={{
               padding: noMargin(borderSize) ?
-                Math.round( canvasMargin) : `${1}%`,
+                Math.round(canvasMargin) : `${1}%`,
               zIndex: "11",
               position: "absolute",
               top: 0,
@@ -338,10 +366,10 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               display: "flex",
               height: "100%",
               width: "100%",
-              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2) : borderSize === 9 ? Math.round(4 ) : Math.round(borderSize / 2) : 0}% solid ${'transparent'}`,
+              border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2) : borderSize === 9 ? Math.round(4) : Math.round(borderSize / 2) : 0}% solid ${'transparent'}`,
               justifyContent: CURRENT_EDITOR_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_EDITOR_STATE.texts.options.overlayText.alignItems,
-              fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8)*fontScaling}%`,
+              fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8) * fontScale}%`,
               fontFamily: fontFamily,
               color: CURRENT_EDITOR_STATE?.texts.options.overlayText.color || "#000000"
             }}>
@@ -360,7 +388,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                 {
                   CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.required ?
                     <div className='flex align-items-center' style={{
-                      fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * fontScaling
+                      fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * fontScale
                         }%`,
                       color: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.color || "black",
                       display: "inline-flex",
@@ -418,15 +446,16 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               textAlign: 'center',
               justifyContent: "flex-end",
               alignItems: "center",
+              fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.title?.fontSize || 4) * fontScale)}${"px"}`,
             }}
           >
             {
               titleText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "1%", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.title?.fontSize || 4)*fontScaling)}%` }}>{titleText?.text}</span>
+              <span style={{ fontFamily: fontFamily, width: "100%", color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "1%" }}>{titleText?.text}</span>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.description?.fontSize || 2)*fontScaling)}%`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.description?.fontSize || 2) * fontScale)}${"px"}`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
@@ -444,7 +473,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
 
   if (!CURRENT_EDITOR_STATE) return <></>
   const fontSize =
-    CURRENT_EDITOR_STATE.texts?.options.textSize?.value *100
+    CURRENT_EDITOR_STATE.texts?.options.textSize?.value * 100
   const color = CURRENT_EDITOR_STATE.background?.options.color.value
   const textColor = CURRENT_EDITOR_STATE.texts?.options.textColor
   const valueScale = CURRENT_EDITOR_STATE.imagePos?.options.scale.value

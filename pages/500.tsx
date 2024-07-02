@@ -9,6 +9,6 @@ export default function Custom500() {
     status="500"
     title="500"
     subTitle="Sorry, something went wrong."
-    extra={<Button type="primary" onClick={()=>router.push(ROUTER_PATH.HOME)}>Back Home</Button>}
+    extra={<Button type="link" onClick={()=>router.push(ROUTER_PATH.HOME)}>Back Home</Button>}
   />
 }

@@ -74,6 +74,7 @@ export type EditorStateType = {
   EDITOR_TEMPLATE: DB_ProjectStateType | null
   USER_PROJECTS: DB_ProjectStateType[]
   INSPIRATION_PROJECTS: DB_ProjectStateType[]
+  AVAILABLE_TEMPLATES: DB_ProjectStateType[]
   canvasState: CanvasStateType
 }
 
@@ -105,8 +106,9 @@ export type EditorProps = {
   backgroundEditorTemplate: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
-  scrollGalleryInspirations?:GalleryItemType[]
+  scrollGalleryInspirations?:DB_ProjectStateType[]
   translations?: any
+  firstRow?: any
 }
 
 export type PropertiesCallbacksType = {

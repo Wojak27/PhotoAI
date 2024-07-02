@@ -30,6 +30,7 @@ import { BsFillCloudUploadFill } from 'react-icons/bs';
 import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
 import { EDITOR_MODES } from '@constants/projectConstants';
 import useMediaQuery from '@hooks/mediaquery';
+import { HorizontalScrollGallery, HorizontalTemplateGallery } from 'pages';
 
 const { Option } = Select
 
@@ -53,7 +54,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
   const [image, setImage] = useState("")
-
+  const availableTemplates:DB_ProjectStateType[] | undefined = useAppSelector(state => state.editor.editorState.AVAILABLE_TEMPLATES)
   useEffect(() => {
     if (!uploadModal.show) return
     if (!uploadModal.image) return
@@ -289,84 +290,18 @@ const AddToCartMenu: FC<{}> = ({ }) => {
         </div>
         {!router.asPath.includes("_bg") &&
           <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
-            <button
-              {...getRootProps({
-                onClick: (event: any) => console.log(event),
-                role: 'button',
-                'aria-label': 'drag and drop area',
-              })}
-              className='border-2 rounded-2xl flex-row justify-content-center antialiased text-sm p-3'
-              style={{
-                width: "100%",
-                backgroundColor: "#023047",
-                color: "white",
-                opacity: dragEnter ? "0.7" : "1",
-                cursor: "pointer",
-              }}
-              onDragOver={onDragEnter}
-              onDragStart={onDragEnter}
-              onDragExit={onDragExit}
-              onDragLeave={onDragExit}
-              disabled={isImageDropLoading}
-            >
-              <input {...getInputProps()} disabled={isImageDropLoading} />
-              <div
-                className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
-                style={{
-                  height: "50px",
-                  width: "100%",
-                  backgroundColor: "#023047",
-                  color: "white",
-                  pointerEvents: "none"
-                }}
-                {...getRootProps()}
-              >
-                {
-                  isImageDropLoading ?
-                    <Spinner animation={'border'} /> :
-                    <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
-                }
-                {
-                  dragEnter ?
-                    <span>
-                      <FormattedMessage
-                        defaultMessage="Drop Here!"
-                        description="Editor add to cart menu Drop Image text on image drop"
-                      />
-                    </span> :
-                    <span>{
-                      isImageDropLoading ?
-                        <FormattedMessage
-                          defaultMessage="Creating project"
-                          description="Editor add to cart menu Drop Image text on image drop"
-                        /> :
-                        <FormattedMessage
-                          defaultMessage="Drop YOUR image here!"
-                          description="Editor add to cart menu Drop Image text"
-                        />
-
-                    }
-
-
-                    </span>}
-              </div>
-            </button>
             <div className='w-full'>
               <b>
-                <FormattedMessage
-                  defaultMessage="Your Images"
-                />
+                {isAdmin ?
+                  <FormattedMessage
+                    defaultMessage="Your Images"
+                  /> :
+                  <FormattedMessage
+                    defaultMessage="Templates"
+                  />}
               </b>
             </div>
-            <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
-              style={{
-                backgroundColor: "rgba(255,255,255,0.2)",
-                borderColor: "white",
-                justifyContent: "flex-start",
-                flex: "8",
-              }}
-            >
-              {
+              {/* {
                 !isAdmin &&
                 <>
                   <MiniGalleryHolder
@@ -389,9 +324,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
                   )
                 })
+              } */}
+              {
+                !isAdmin && activeProjectState &&
+                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={activeProjectState} />
               }
 
-            </div>
           </div>}
       </>
       <Modal

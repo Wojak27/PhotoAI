@@ -162,6 +162,14 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           },
         },
       }
+    case ACTIONS_EDITOR.SET_AVAILABLE_TEMPLATES:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          AVAILABLE_TEMPLATES: action.payload,
+        },
+      }
     case ACTIONS_EDITOR.SET_PROJECT_ID:
       return {
         ...state,

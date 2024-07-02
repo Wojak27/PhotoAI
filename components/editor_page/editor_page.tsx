@@ -52,11 +52,33 @@ import useMediaQuery from '@hooks/mediaquery'
 import { is } from 'cypress/types/bluebird'
 import Skeleton from 'react-loading-skeleton'
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export default function EditorPage({
   backgroundEditorTemplate,
   projectOrInspirationID,
   mode,
+  scrollGalleryInspirations:firstRow,
 }: EditorProps) {
+
   const {
     register,
     handleSubmit,
@@ -84,6 +106,14 @@ export default function EditorPage({
   const session = useSession()
   const canvasProperties = useCanvasUniformSize(null, editorState)
   const router = useRouter()
+
+  useEffect(() => {
+    dispatch({
+      type: ACTIONS_EDITOR.SET_AVAILABLE_TEMPLATES,
+      payload: firstRow,
+    })
+    console.log('firstRow', firstRow)
+  }, [firstRow])
 
   const initEditor = async ({
     downloadOriginalImage,
@@ -304,7 +334,7 @@ export default function EditorPage({
           </Head>
 
 
-          <span className='flex-1 relative w-full'>
+          <span className='relative w-0' style={{flex:"1 1 0"}}>
             <div className={`absolute 
             top-0 left-0 right-0 bottom-0 w-full 
             h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20
@@ -327,9 +357,9 @@ export default function EditorPage({
                 borderRadius: '10px',
               }} />
             </div>
-            <PropertiesComponent />
+            <PropertiesComponent firstRow={firstRow}/>
           </span>
-          <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position:"relative" }}>
+          <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position:"relative", width:"100%" }}>
             <div className={`absolute 
             top-0 left-0 right-0 bottom-0 w-full 
             h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20

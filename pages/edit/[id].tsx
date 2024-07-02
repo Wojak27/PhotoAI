@@ -60,6 +60,7 @@ const Editor: NextPage<EditorProps> = (props) => {
   const showShareModal: boolean = useAppSelector(
     state => state.editor.pageState.showShareModal
   )
+  console.log("props.scrollGalleryInspirations", props)
 
   return (
     <div>
@@ -73,7 +74,7 @@ const Editor: NextPage<EditorProps> = (props) => {
               description="Mini gallery in editor title"
             />
           </h3>
-          <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} />
+          {/* <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} /> */}
         </MaxWidth1500px>
       }
       <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
@@ -435,7 +436,7 @@ export async function getStaticProps(
       last_modified: Date.now()
     }
   }
-  let scrollGalleryInspirations: GalleryItemType[] = []
+  let scrollGalleryInspirations: DB_ProjectStateType[] = []
   if (isInspiration) {
     // Fetch inspirations from the same section
     const inspirationRef = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION), where("inspirations", "array-contains", projectID))
@@ -450,20 +451,7 @@ export async function getStaticProps(
         const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
         if (inspirationRef.exists()) {
           const inspirationData = inspirationRef.data() as DB_ProjectStateType
-          const price = getProjectPriceFromState(inspirationData, styles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
-          scrollGalleryInspirations.push({
-            src: inspirationData.inspirationThumbnail as string,
-            buttonText: "Make own",
-            data: {
-              inspirationID: inspirationData.inspirationID as string,
-              title: inspirationData.inspirationName as string,
-              id: inspirationData.inspirationID as string,
-              name: inspirationData.inspirationName as string,
-              inspirationName: inspirationData.inspirationName as string,
-              price: price,
-              inspirationHoverImage: inspirationData.inspirationHoverImage as string || null,
-            }
-          })
+          scrollGalleryInspirations.push(inspirationData)
         }
 
       }

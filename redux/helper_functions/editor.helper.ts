@@ -561,6 +561,57 @@ export const onHandleTemplateChange =
             },
         })
     }
+
+    export const getTemplatePreview =
+    (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
+        const dispatch = store.dispatch
+        const newActiveEditorState = { ...stateToApplyOn }
+        if (!newActiveEditorState.background || !stateToApplyOn.background) return
+        newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.style.options.color = {
+            ...newActiveEditorState.style.options.color,
+            value: settingsToApply.style.options.color?.value || "#ffffff"
+        }
+        newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
+        try{
+            newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small?.active || false
+            newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
+
+        }catch(e){
+            console.log("Error in onHandleInspirationChange", e)
+        }
+        newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
+        newActiveEditorState.background.options.color = settingsToApply.background.options.color
+        newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
+        newActiveEditorState.background.selected = settingsToApply.background.selected
+        newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
+        newActiveEditorState.adjustments = settingsToApply.adjustments
+        newActiveEditorState.texts = {
+            ...settingsToApply.texts,
+            options: {
+            ...settingsToApply.texts.options,
+            title: {
+                ...settingsToApply.texts.options.title,
+                text: ""
+            },
+            description: {
+                ...settingsToApply.texts.options.description,
+                text: ""
+            },
+            overlayText: {
+                ...settingsToApply.texts.options.overlayText,
+                text: ""
+            },
+            overlayTextDescription: {
+                ...settingsToApply.texts.options.overlayTextDescription,
+                text: ""
+            },
+        },
+
+        }
+        newActiveEditorState.position = settingsToApply.position
+        return newActiveEditorState
+    }
 export const escFunction = (event: any) => {
     const dispatch = store.dispatch
     if (event.key === 'Escape') {
