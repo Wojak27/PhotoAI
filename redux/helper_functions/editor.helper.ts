@@ -589,32 +589,35 @@ export const onHandleTemplateChange =
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
             options: {
-            ...settingsToApply.texts.options,
-            title: {
-                ...settingsToApply.texts.options.title,
-                text: ""
+                ...settingsToApply.texts.options,
+                title: {
+                    ...settingsToApply.texts.options.title,
+                    text: ""
+                },
+                description: {
+                    ...settingsToApply.texts.options.description,
+                    text: ""
+                },
+                overlayText: {
+                    ...settingsToApply.texts.options.overlayText,
+                    text: ""
+                },
+                overlayTextDescription: {
+                    ...settingsToApply.texts.options.overlayTextDescription,
+                    text: ""
+                },
             },
-            description: {
-                ...settingsToApply.texts.options.description,
-                text: ""
-            },
-            overlayText: {
-                ...settingsToApply.texts.options.overlayText,
-                text: ""
-            },
-            overlayTextDescription: {
-                ...settingsToApply.texts.options.overlayTextDescription,
-                text: ""
-            },
-        },
-
+            
         }
-        newActiveEditorState.position = settingsToApply.position
-        return newActiveEditorState
+        newActiveEditorState.position = {...settingsToApply.position}
+        // newActiveEditorState.position.options.borderSize.value = -1
+        const tmp = Object.assign({}, newActiveEditorState)
+        tmp.position.options.borderSize.value = 0 // This causes a bug
+        return tmp
     }
-export const escFunction = (event: any) => {
-    const dispatch = store.dispatch
-    if (event.key === 'Escape') {
+    export const escFunction = (event: any) => {
+        const dispatch = store.dispatch
+        if (event.key === 'Escape') {
         dispatch({
             type: ACTIONS_EDITOR.INACTIVATE_ALL_CANVAS_BUTTONS,
             payload: false,

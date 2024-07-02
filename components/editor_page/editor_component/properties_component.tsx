@@ -77,8 +77,9 @@ import { useDropzone } from 'react-dropzone'
 import useMediaQuery from '@hooks/mediaquery'
 import { BsFillCloudUploadFill } from 'react-icons/bs'
 import { useRefs } from '@providers/ref_provider';
+import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
 
-const PropertiesComponent: FC<{firstRow:any}> = ({firstRow}) => {
+const PropertiesComponent: FC<{ firstRow: any }> = ({ firstRow }) => {
   const defaultOpen: number = 0
 
   const editorFirebaseState: any = useAppSelector(
@@ -509,24 +510,49 @@ const AddImage: FC<{}> = ({ }) => {
   }, [activeProjectState?.dropdown?.selected])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
-
+  const [collapseImagesContainer, setCollapseImagesContainer] = useState<boolean>(true)
   return (
     <div className="flex justify-center w-full py-2">
       {!router.asPath.includes("_bg") &&
-        <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
+        <div className='w-full h-full scrolling-auto overflow-auto' style={{ flex: "8" }} >
 
-          <div className='w-full'>
+          <div 
+          style={{
+            border: "1px solid rgb(240,240,240)",
+            backgroundColor: "rgba(235,235,235,0.2)",
+            cursor: "pointer",
+          }}
+          className='w-full text-center rounded-md inline-flex justify-center items-center' onClick={() => { setCollapseImagesContainer((p: any) => !p) }}>
+            {
+              collapseImagesContainer ?
+                <FaAngleDown size={20} /> :
+                <FaAngleUp size={20} />
+            }
             <b>
-              <FormattedMessage
-                defaultMessage="Your Images"
-              />
+              {
+                collapseImagesContainer ?
+                  <FormattedMessage
+                    defaultMessage="Show Uploaded Images"
+                    description="Editor add to cart menu show images button"
+                  /> :
+                  <FormattedMessage
+                    defaultMessage="Hide Uploaded Images"
+                    description="Editor add to cart menu hide images button"
+                  />
+              }
             </b>
+            {
+              collapseImagesContainer ?
+                <FaAngleDown size={20} /> :
+                <FaAngleUp size={20} />
+            }
           </div>
           <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
             style={{
               backgroundColor: "rgba(255,255,255,0.2)",
               borderColor: "white",
               justifyContent: "flex-start",
+              display: collapseImagesContainer ? "none" : "grid",
               flex: "8",
             }}
           >
@@ -562,19 +588,19 @@ const AddImage: FC<{}> = ({ }) => {
               role: 'button',
               'aria-label': 'drag and drop area',
             })}
-            className='border-2 rounded-2xl flex-row justify-content-center antialiased text-sm p-3'
+            className='border-2 rounded-2xl flex-row justify-content-center antialiased text-sm p-1 w-full'
             style={{
 
             }}
           >
             <input {...getInputProps()} disabled={isImageDropLoading} />
             <div
-              className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
+              className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center text-center items-center gap-1 w-full antialiased text-sm p-1'
               style={{
-                height: "50px",
+                height: "25px",
                 width: "100%",
-                backgroundColor: "#023047",
-                color: "white",
+                // backgroundColor: "#023047",
+                // color: "white",
                 pointerEvents: "none"
               }}
               {...getRootProps()}
@@ -582,17 +608,17 @@ const AddImage: FC<{}> = ({ }) => {
               {
                 isImageDropLoading ?
                   <Spinner animation={'border'} /> :
-                  <ArtCloudArrowDownIcon size={20} className="animate-bounce duration-300" />
+                  <ArtCloudArrowDownIcon size={20} />
               }
 
-              <span>{
+              <span className=''>{
                 isImageDropLoading ?
                   <FormattedMessage
                     defaultMessage="Creating project"
                     description="Editor add to cart menu Drop Image text on image drop"
                   /> :
                   <FormattedMessage
-                    defaultMessage="Drop YOUR image here!"
+                    defaultMessage="Upload New Image"
                     description="Editor add to cart menu Drop Image text"
                   />
 

@@ -421,12 +421,16 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             {firstRow.map((item: any, index: number) => (
               <div>
                 <div
-                  onClick={() => onClick(item)}
+                  onClick={() => onClick({...item})}
                   style={{ height: "160px", width: "120px" }}
                   className="grid place-items-center" key={index}>
-                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={getTemplatePreview(currentCanvasState, item)!} />
+                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={getTemplatePreview({...currentCanvasState}, {...item})!} />
                 </div>
-                <span style={{fontSize:"14px", textOverflow:"elipsis", overflow:"hidden", whiteSpace:"nowrap"}}>{item.inspirationName}</span>
+                <div style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", width: "120px" }}>
+                  <span style={{ fontSize: "14px",overflow: "hidden", whiteSpace: "nowrap"}}>
+                    {item.inspirationName}
+                  </span>
+                </div>
               </div>
             ))}
           </ScrollMenu>

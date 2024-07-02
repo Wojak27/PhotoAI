@@ -334,7 +334,7 @@ export default function EditorPage({
           </Head>
 
 
-          <span className='relative w-0' style={{flex:"1 1 0"}}>
+          <span className='relative md:w-0 w-full' style={{flex:"1 1 0"}}>
             <div className={`absolute 
             top-0 left-0 right-0 bottom-0 w-full 
             h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20
