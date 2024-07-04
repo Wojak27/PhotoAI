@@ -45,7 +45,7 @@ import { enSEO } from 'seo/en';
 import { NextSeo } from 'next-seo';
 import { TfiAngleDown } from 'react-icons/tfi';
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component';
-import { getTemplatePreview, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
+import { getTemplatePreview, onHandleFilterChange, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { useDispatch } from 'react-redux';
 import { useAppDispatch, useAppSelector } from '@redux/store';
@@ -432,7 +432,7 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     const tmp = chosenEditorState
     tmp.dropdown.selected = previousEditorState
     console.log("Setting template ...", chosenEditorState)
-    onHandleTemplateChange(currentCanvasState, tmp)
+    onHandleFilterChange(currentCanvasState, tmp)
     recalculateProjectPrice()
     console.log("Setting template as active", chosenEditorState)
 
@@ -443,10 +443,10 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     const tmp = []
     for (let i=0;i<templatesArray.length;i++){
       const template = templatesArray[i]
-      tmp.push(getTemplatePreview({ ...currentCanvasState }, { ...template })!)
+      tmp.push(getTemplatePreview(currentCanvasState, template ))
     }
     setComputedTemplatesArray(tmp)
-  },[])
+  },[currentCanvasState.inspirationID, currentCanvasState.projectID])
   return <>
     {
       computedTemplatesArray && computedTemplatesArray.length > 0 ?
@@ -461,9 +461,9 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             }}
           >
             {computedTemplatesArray.map((template: any, index: number) => (
-              <div>
+              <div key={index}>
                 <div
-                  onClick={() => onClick({ ...template })}
+                  onClick={() => onClick(templatesArray[index])}
                   style={{ height: "160px", width: "120px" }}
                   className="grid place-items-center" key={index}>
                   <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={template} />

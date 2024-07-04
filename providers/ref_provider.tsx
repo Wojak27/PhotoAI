@@ -6,13 +6,16 @@ type RefProviderType = EditorStateRefsType
 const RefContext = createContext({} as RefProviderType)
 
 function RefProvider({ children }: { children: any }) {
-  const refs = {
-    canvasButtonsRef: useRef<HTMLDivElement>(null),
-    imageContainerRef: useRef<HTMLDivElement>(null),
-    canvasRef: useRef<HTMLDivElement>(null),
-    imageRef: useRef<HTMLImageElement>(null),
-  }
-  return <RefContext.Provider value={refs}>{children}</RefContext.Provider>
+    const canvasButtonsRef = useRef<HTMLDivElement>(null)
+    const imageContainerRef = useRef<HTMLDivElement>(null)
+    const canvasRef = useRef<HTMLDivElement>(null)
+    const imageRef= useRef<HTMLImageElement>(null)
+  return <RefContext.Provider value={{
+    canvasButtonsRef:canvasButtonsRef,
+    imageContainerRef:imageContainerRef,
+    canvasRef:canvasRef,
+    imageRef:imageRef
+  }}>{children}</RefContext.Provider>
 }
 
 export const useRefs = (): EditorStateRefsType => {

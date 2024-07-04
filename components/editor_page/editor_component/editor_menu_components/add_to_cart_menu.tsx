@@ -223,12 +223,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
   }
 
-  useEffect(() => {
-    onResetPosition(
-      canvasRef,
-      imageContainerRef
-    )
-  }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   useEffect(() => {
     if (!activeProjectState?.dropdown?.selected) return
@@ -326,7 +320,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             } 
               {
                 !isAdmin && activeProjectState &&
-                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={{...activeProjectState}} />
+                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={activeProjectState} />
               }
 
           </div>}

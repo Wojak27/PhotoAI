@@ -17,6 +17,7 @@ import { AVAILABLE_FONTS } from '@constants/projectConstants';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
+import { onResetPosition } from '@redux/helper_functions/editor.helper';
 
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
@@ -33,31 +34,21 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const editorPrintSettings = useAppSelector(state => state.editor.editorPrintSettings);
   const _printSettings = newEditorPrintSettings || editorPrintSettings;
 
-
-  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const { imageRef, imageContainerRef } = useRefs()
 
   const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
-  const updateFontSize = useCallback(() => {
+
+  useEffect(() => {
+
     if (canvasRef?.current) {
       const containerWidth = canvasRef.current.offsetWidth;
       const newFontScale = (containerWidth * 2) / 100;
       setFontScale(newFontScale);
       console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth);
     }
-  }, []);
+  }, [canvasRef?.current?.offsetWidth]);
 
-  useEffect(() => {
-    console.log("Canvas mounted");
-
-    // Initial update
-    updateFontSize();
-
-    // Add resize listener
-    window.addEventListener('resize', updateFontSize);
-
-    // Cleanup
-    return () => window.removeEventListener('resize', updateFontSize);
-  }, [updateFontSize]);
   const router = useRouter()
 
   const CURRENT_EDITOR_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
@@ -162,6 +153,12 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const saturate = CURRENT_EDITOR_STATE?.adjustments?.options.saturate.value
 
 
+  useEffect(() => {
+    onResetPosition(
+      canvasRef,
+      imageContainerRef
+    )
+  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown.selected, CURRENT_EDITOR_STATE?.projectID])
   return (
     <span
       style={{
@@ -172,12 +169,13 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
         height: `100%`,
         width: `100%`,
       }}
-      ref={canvasRef}
+      ref={maxCanvasSize ? undefined : canvasRef}
     >
       <div
         className={cssText.container}
         style={{
         }}
+        ref={canvasRef}
       >
         <div className={cssText.container}
           style={{
@@ -363,13 +361,14 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               border: `${(borderSize && !noBorder(borderSize) && borderSize !== 5) ? borderSize === 7 ? Math.round(2) : borderSize === 9 ? Math.round(4) : Math.round(borderSize / 2) : 0}% solid ${'transparent'}`,
               justifyContent: CURRENT_EDITOR_STATE.texts.options.overlayText.justifyContent,
               alignItems: CURRENT_EDITOR_STATE.texts.options.overlayText.alignItems,
-              fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8) * fontScale}%`,
+              fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8) * fontScale}px`,
+              lineHeight: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8) * fontScale * 1.05}px`,
               fontFamily: fontFamily,
               color: CURRENT_EDITOR_STATE?.texts.options.overlayText.color || "#000000"
             }}>
               <span style={{
                 maxWidth: CURRENT_EDITOR_STATE.texts.options.overlayText.breakLine === "vertical" ? "min-content" : "max-content",
-                lineHeight: `${10 * 1.15}%`,
+                lineHeight: `${(CURRENT_EDITOR_STATE?.texts.options.overlayText?.fontSize || 8) * fontScale * 1.2}px`,
                 display: "flex",
                 flexDirection: CURRENT_EDITOR_STATE?.texts.options?.overlayTextDescription?.positionY === "top" ? "column-reverse" : "column",
                 textAlign:
@@ -383,7 +382,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.required ?
                     <div className='flex align-items-center' style={{
                       fontSize: `${(CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.fontSize || 3) * fontScale
-                        }%`,
+                        }px`,
                       color: CURRENT_EDITOR_STATE?.texts.options.overlayTextDescription?.color || "black",
                       display: "inline-flex",
                       lineHeight: "normal",

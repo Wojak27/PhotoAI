@@ -14,6 +14,7 @@ import { useAppSelector } from '@redux/store'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { FormattedMessage } from 'react-intl'
+import { useRefs } from '@providers/ref_provider'
 
 interface ImageProps {
   editorPrintSettings?: DB_ProjectStateType
@@ -39,11 +40,6 @@ const CanvasContainer: React.FC<ImageProps> = ({
   const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
 
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
-  const { canvasUnit } = useCanvasUniformSize(
-    maxCanvasSize || null,
-    editorState,
-    editorPrintSettings
-  )
   const canvasMargin = 4
 
   const [canvasLoading, setCanvasLoading] = useState<boolean>(true)
@@ -58,13 +54,13 @@ const CanvasContainer: React.FC<ImageProps> = ({
     }
 
   }, [isLoading, canvasLoading])
-
+  const { canvasRef, canvasButtonsRef, imageContainerRef } = useRefs()
   return (
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
         margin: `${!noMargin(borderSize) &&
-          `${canvasMargin*2}` || "0"
+          `${canvasMargin * 2}` || "0"
           }%`,
         backgroundColor: CURRENT_CANVAS_SETTINGS?.texts?.options?.background?.color || "white"
       }}
@@ -148,7 +144,7 @@ const CanvasContainer: React.FC<ImageProps> = ({
         >
         </div>
       ) : (
-        <div className={`${css.imageContainer}`}>
+        <div className={`${css.imageContainer}`} ref={canvasRef}>
           <Canvas
             maxCanvasSize={maxCanvasSize}
             newEditorPrintSettings={editorPrintSettings}

@@ -562,11 +562,73 @@ export const onHandleTemplateChange =
         })
     }
 
+    export const onHandleFilterChange =
+    (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
+        const dispatch = store.dispatch
+        const newActiveEditorState = { ...stateToApplyOn }
+        if (!newActiveEditorState.background || !stateToApplyOn.background) return
+        newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.style.options.color = {
+            ...newActiveEditorState.style.options.color,
+            value: settingsToApply.style.options.color?.value || "#ffffff"
+        }
+        newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
+        try {
+            newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small?.active || false
+            newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
+
+        } catch (e) {
+            console.log("Error in onHandleInspirationChange", e)
+        }
+        newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
+        newActiveEditorState.background.options.color = settingsToApply.background.options.color
+        newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
+        newActiveEditorState.background.selected = settingsToApply.background.selected
+        newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
+        newActiveEditorState.adjustments = settingsToApply.adjustments
+        newActiveEditorState.texts = {
+            ...newActiveEditorState.texts,
+            options: {
+                ...settingsToApply.texts.options,
+                title: {
+                    ...settingsToApply.texts.options.title,
+                    text: newActiveEditorState.texts.options.title.text,
+                    required: !!newActiveEditorState.texts.options.title.required && newActiveEditorState.texts.options.title?.text !== ""
+                },
+                description: {
+                    ...settingsToApply.texts.options.description,
+                    text: newActiveEditorState.texts.options.description.text,
+                    required: !!newActiveEditorState.texts.options.description.required&& newActiveEditorState.texts.options.description?.text !== ""
+                },
+                overlayText: {
+                    ...settingsToApply.texts.options.overlayText,
+                    text: newActiveEditorState.texts.options.overlayText?.text,
+                    required: !!newActiveEditorState.texts.options.overlayText?.required && newActiveEditorState.texts.options.overlayText?.text !== ""
+                },
+                overlayTextDescription: {
+                    ...settingsToApply.texts.options.overlayTextDescription,
+                    text: newActiveEditorState.texts.options.overlayTextDescription?.text,
+                    required: !!newActiveEditorState.texts.options.overlayTextDescription?.required&& newActiveEditorState.texts.options.overlayTextDescription?.text !== ""
+                },
+            },
+
+        }
+        newActiveEditorState.position = settingsToApply.position
+        dispatch({
+            type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
+            payload: {
+                mergedProjectState: newActiveEditorState,
+                originalFirabaseState: settingsToApply,
+            },
+        })
+    }
+
 export const getTemplatePreview =
     (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.inspirationName = settingsToApply.inspirationName
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"
@@ -591,19 +653,23 @@ export const getTemplatePreview =
                 ...settingsToApply.texts.options,
                 title: {
                     ...settingsToApply.texts.options.title,
-                    text: ""
+                    text: "",
+                    required:false
                 },
                 description: {
                     ...settingsToApply.texts.options.description,
-                    text: ""
+                    text: "",
+                    required:false
                 },
                 overlayText: {
                     ...settingsToApply.texts.options.overlayText,
-                    text: ""
+                    text: "",
+                    required:false
                 },
                 overlayTextDescription: {
                     ...settingsToApply.texts.options.overlayTextDescription,
-                    text: ""
+                    text: "",
+                    required:false
                 },
             },
 

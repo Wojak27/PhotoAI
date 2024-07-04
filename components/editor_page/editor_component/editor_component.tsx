@@ -45,7 +45,7 @@ const EditorComponent: React.FC<EditorProps> = ({
   const ACTIVE_CANVAS_STATE: DB_ProjectStateType = editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
   const TEMPLATE_CANVAS_STATE: DB_ProjectStateType = editorPrintSettings || editorState.EDITOR_TEMPLATE
 
-  const { canvasButtonsRef, imageContainerRef, canvasRef } = useRefs()
+  const { canvasButtonsRef } = useRefs()
 
   const {
     canvasWidth,
@@ -301,13 +301,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
 
-  // useEffect(() => {
-  //   onImageDragActivated(
-  //     canvasRef,
-  //     imageContainerRef,
-  //   )
-  //   return
-  // }, [])
 
   if (canvasHeight === undefined || canvasWidth === undefined) {
     return <Skeleton width={250} height={300} />
