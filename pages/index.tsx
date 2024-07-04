@@ -48,6 +48,9 @@ import { CanvasRenderComponent } from '@components/editor_page/editor_component/
 import { getTemplatePreview, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { useDispatch } from 'react-redux';
+import { useAppDispatch, useAppSelector } from '@redux/store';
+import { EDITOR_MODES } from '@constants/projectConstants';
+import { useAuth } from '@providers/auth_provider';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -389,10 +392,41 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
   </>
 }
 
-export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow, currentCanvasState }) => {
+export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow: templatesArray, currentCanvasState }) => {
+  const mode = useAppSelector((state) => state.editor.pageState.mode)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+
+  useEffect(() => {
+    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
+    setIsAdmin(isAdmin)
+  }, [mode])
+  // const onClick = (chosenEditorState: DB_ProjectStateType) => {
+  //   const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
+  //   if (!CURRENT_TEMPLATE_SETTINGS) return
+  //   if (!!session && isAdmin) {
+  //     dispatch({
+  //       type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+  //       payload: chosenEditorState
+  //     })
+  //   } else {
+  //     if (CURRENT_EDITOR_SETTINGS?.projectID === chosenEditorState.projectID) return
+  //     if (!chosenEditorState.projectID) {
+  //       dispatch({
+  //         type: ACTIONS_EDITOR.SET_TEMPLATE_AS_ACTIVE
+  //       })
+  //       return
+  //     }
+  //     const tmp = CURRENT_TEMPLATE_SETTINGS
+  //     tmp.dropdown.selected = previousEditorState
+  //     onHandleTemplateChange({...chosenEditorState}, {...tmp})
+  //     recalculateProjectPrice()
+
+  //   }
+  // }
+
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
-    const previousEditorState = currentCanvasState!.dropdown!.selected
+    const previousEditorState = {...currentCanvasState}!.dropdown!.selected
     if (!chosenEditorState) return
 
     const tmp = chosenEditorState
@@ -404,9 +438,18 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
 
 
   }
+  const [computedTemplatesArray, setComputedTemplatesArray] = useState<any[]>([])
+  useEffect(()=>{
+    const tmp = []
+    for (let i=0;i<templatesArray.length;i++){
+      const template = templatesArray[i]
+      tmp.push(getTemplatePreview({ ...currentCanvasState }, { ...template })!)
+    }
+    setComputedTemplatesArray(tmp)
+  },[])
   return <>
     {
-      firstRow && firstRow.length > 0 ?
+      computedTemplatesArray && computedTemplatesArray.length > 0 ?
         <div className='overflow-hidden'>
           <ScrollMenu
             LeftArrow={LeftArrow}
@@ -417,17 +460,17 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
               threshold: [0.1, 0.2, 0.5, 0.75, 0.95, 1]
             }}
           >
-            {firstRow.map((item: any, index: number) => (
+            {computedTemplatesArray.map((template: any, index: number) => (
               <div>
                 <div
-                  onClick={() => onClick({...item})}
+                  onClick={() => onClick({ ...template })}
                   style={{ height: "160px", width: "120px" }}
                   className="grid place-items-center" key={index}>
-                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={getTemplatePreview({...currentCanvasState}, {...item})!} />
+                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={template} />
                 </div>
                 <div style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", width: "120px" }}>
-                  <span style={{ fontSize: "14px",overflow: "hidden", whiteSpace: "nowrap"}}>
-                    {item.inspirationName}
+                  <span style={{ fontSize: "14px", overflow: "hidden", whiteSpace: "nowrap" }}>
+                    {template.inspirationName}
                   </span>
                 </div>
               </div>

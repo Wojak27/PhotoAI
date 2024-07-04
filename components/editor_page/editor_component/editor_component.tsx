@@ -280,15 +280,6 @@ const EditorComponent: React.FC<EditorProps> = ({
   }
 
   useEffect(() => {
-    if (width && height && !print) {
-      dispatch({
-        type: ACTIONS_EDITOR.SET_WINDOW_RATIO,
-        payload: height / width,
-      })
-    }
-  }, [width, height])
-
-  useEffect(() => {
     if (print) {
       dispatch({ type: ACTIONS_EDITOR.SET_IS_PRINT, payload: print })
     }

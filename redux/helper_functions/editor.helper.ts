@@ -609,7 +609,7 @@ export const getTemplatePreview =
 
         }
         newActiveEditorState.position = { ...settingsToApply.position }
-        // newActiveEditorState.position.options.borderSize.value = -1
+        newActiveEditorState.position.options.borderSize.value = -1
         const tmp = Object.assign({}, newActiveEditorState)
         tmp.position.options.borderSize.value = 0 // This causes a bug
         return tmp

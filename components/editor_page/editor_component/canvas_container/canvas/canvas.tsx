@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, useState } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import "external-svg-loader";
 
 // Local imports
@@ -17,14 +17,10 @@ import { AVAILABLE_FONTS } from '@constants/projectConstants';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { useRouter } from 'next/router';
-import { onSet_Current_Local_EditorState } from '@redux/helper_functions/editor.helper';
-import { toaster } from '../../../../../helper_functions/functions';
-import useMediaQuery from '@hooks/mediaquery';
 
 
 const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
   const [fontScale, setFontScale] = useState(16);
-  const containerRef = useRef(null);
 
 
   const editorState: EditorStateType = useAppSelector(
@@ -40,33 +36,30 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
-  // useEffect(() => {
-  //   console.log("Canvas mounted")
-  //   const updateFontSize = () => {
-  //     // @ts-ignore
-  //     if (canvasRef?.current) {
-  //       // @ts-ignore
-  //       const containerWidth = canvasRef.current.offsetWidth;
-  //       // Adjust the scaling factor for better results
-  //       const newFontScale = containerWidth * 2 / 100;
-  //       if (newFontScale !== fontScale) setFontScale(newFontScale); // This gives a more reasonable scaling factor
-  //       setFontScale(newFontScale); // This gives a more reasonable scaling factor
-  //       console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth)
-  //     }
-  //   };
+  const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
+  const updateFontSize = useCallback(() => {
+    if (canvasRef?.current) {
+      const containerWidth = canvasRef.current.offsetWidth;
+      const newFontScale = (containerWidth * 2) / 100;
+      setFontScale(newFontScale);
+      console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth);
+    }
+  }, []);
 
-  //   // Initial update
-  //   updateFontSize();
+  useEffect(() => {
+    console.log("Canvas mounted");
 
-  //   // Add resize listener
-  //   window.addEventListener('resize', updateFontSize);
+    // Initial update
+    updateFontSize();
 
-  //   // Cleanup
-  //   return () => window.removeEventListener('resize', updateFontSize);
-  // }, []);
+    // Add resize listener
+    window.addEventListener('resize', updateFontSize);
+
+    // Cleanup
+    return () => window.removeEventListener('resize', updateFontSize);
+  }, [updateFontSize]);
   const router = useRouter()
 
-  const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
   const CURRENT_EDITOR_STATE = (_printSettings || editorState.ACTIVE_EDITOR_STATE)
 
   const isDrawerOpen = useAppSelector(

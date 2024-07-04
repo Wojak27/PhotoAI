@@ -109,7 +109,7 @@
     "autoprefixer": "^10.4.10",
     "babel-plugin-formatjs": "^10.3.35",
     "concurrently": "^7.4.0",
-    "cypress": "^13.13.0",
+    "cypress": "^10.3.0",
     "cypress-file-upload": "^5.0.8",
     "cypress-pipe": "^2.0.0",
     "eslint": "^8.8.0",

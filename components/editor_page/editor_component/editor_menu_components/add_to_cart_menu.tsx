@@ -310,19 +310,20 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
                 </>
               }
-              {
-                localUserProjects &&
-                localUserProjects.map((item) => {
-                  return (
-                    <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
-                      key={item.projectID || item.inspirationID}
-                      onClick={() => onClick(item)} isActive={(isAdmin ?
-                        CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
-                        CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
+            */}
+            {
+              localUserProjects &&
+              localUserProjects.map((item) => {
+                return (
+                  <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
+                    key={item.projectID || item.inspirationID}
+                    onClick={() => onClick(item)} isActive={(isAdmin ?
+                      CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
+                      CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
-                  )
-                })
-              } */}
+                )
+              })
+            } 
               {
                 !isAdmin && activeProjectState &&
                 <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={{...activeProjectState}} />

@@ -412,14 +412,11 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
 
   const handleWarmup = async () => {
     try {
-      console.log("SEnding Warmup request")
       const response = await fetch('/api/warmup', {
         method: 'GET', // Match the method used in your API route
       });
       const data = await response.json();
-      console.log('API Warmup initiated:', data.message);
     } catch (error) {
-      console.error('Failed to initiate warmup:', error);
     }
   };
 
