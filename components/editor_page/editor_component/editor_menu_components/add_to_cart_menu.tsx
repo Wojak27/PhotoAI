@@ -235,8 +235,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     recalculateProjectPrice()
   }, [activeProjectState?.dropdown?.selected])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
-
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
@@ -327,7 +325,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               } */}
               {
                 !isAdmin && activeProjectState &&
-                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={activeProjectState} />
+                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={{...activeProjectState}} />
               }
 
           </div>}

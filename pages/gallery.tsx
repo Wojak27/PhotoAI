@@ -126,7 +126,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
               </b>
             </p>
           </section>
-          <Section className_Container='flex flex-col items-center justify-center' style_Container={{ fontFamily: "NunitoSans" }}>
+          <Section classNameContainer='flex flex-col items-center justify-center' styleContainer={{ fontFamily: "NunitoSans" }}>
             <h3>
               <b>
                 <FormattedMessage

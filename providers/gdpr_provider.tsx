@@ -121,8 +121,8 @@ const GDPRComponent: FC<{
             className={`relative h-full grid place-items-center ${styles.gdprContentContainer} transition-all`}
           >
             <Section
-              className_Background={`${styles.hoverComponent}`}
-              className_Container={`${styles.hoverComponentContainer} transition-all`}
+              classNameBackground={`${styles.hoverComponent}`}
+              classNameContainer={`${styles.hoverComponentContainer} transition-all`}
             >
               <div className={`${styles.gdprHeader}`}>
                 <div className={`${styles.gdprText}`} style={{ flex: '3' }}>

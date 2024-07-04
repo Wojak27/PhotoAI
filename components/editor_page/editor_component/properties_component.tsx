@@ -321,7 +321,7 @@ const fileTypes = {
   'image/jpg': ['.jpg', '.jpeg'],
 }
 
-const AddImage: FC<{}> = ({ }) => {
+export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
   const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
   const editorState = useAppSelector(state => state.editor.editorState)
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -412,6 +412,7 @@ const AddImage: FC<{}> = ({ }) => {
 
   const handleWarmup = async () => {
     try {
+      console.log("SEnding Warmup request")
       const response = await fetch('/api/warmup', {
         method: 'GET', // Match the method used in your API route
       });
@@ -473,7 +474,7 @@ const AddImage: FC<{}> = ({ }) => {
     const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
     setIsAdmin(isAdmin)
   }, [mode])
-  
+
   const [collapseImagesContainer, setCollapseImagesContainer] = useState<boolean>(true)
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     setCollapseImagesContainer(true)
@@ -513,18 +514,19 @@ const AddImage: FC<{}> = ({ }) => {
   }, [activeProjectState?.dropdown?.selected])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
+  console.log("User Projects: ", userProjects, "len:", userProjects.length)
   return (
-    <div className="flex justify-center w-full py-2">
+    <div className={`flex justify-center w-full py-2`} style={fullPage ? { height: "80vh", width: "100vw" } : {}} >
       {!router.asPath.includes("_bg") &&
-        <div className='w-full h-full scrolling-auto overflow-auto' style={{ flex: "8" }} >
+        <div className='w-full h-full scrolling-auto overflow-auto' style={fullPage ? { justifyItems: "center", alignContent: "center", textAlign: "center" } : { flex: "8" }} >
 
-          <div 
-          style={{
-            border: "1px solid rgb(240,240,240)",
-            backgroundColor: "rgba(235,235,235,0.2)",
-            cursor: "pointer",
-          }}
-          className='w-full text-center rounded-md inline-flex justify-center items-center' onClick={() => { setCollapseImagesContainer((p: any) => !p) }}>
+          {userProjects.length > 0 && <div
+            style={{
+              border: "1px solid rgb(240,240,240)",
+              backgroundColor: "rgba(235,235,235,0.2)",
+              cursor: "pointer",
+            }}
+            className='w-full text-center rounded-md inline-flex justify-center items-center' onClick={() => { setCollapseImagesContainer((p: any) => !p) }}>
             {
               collapseImagesContainer ?
                 <FaAngleDown size={20} /> :
@@ -548,7 +550,7 @@ const AddImage: FC<{}> = ({ }) => {
                 <FaAngleDown size={20} /> :
                 <FaAngleUp size={20} />
             }
-          </div>
+          </div>}
           <div className='w-full h-full min-h-500px box-border border-1 grid rounded-xl grid-cols-3 row-gap-2 col-gap-4'
             style={{
               backgroundColor: "rgba(255,255,255,0.2)",
@@ -558,17 +560,6 @@ const AddImage: FC<{}> = ({ }) => {
               flex: "8",
             }}
           >
-            {/* {
-              !isAdmin &&
-              <>
-                <MiniGalleryHolder
-                  urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
-                  onClick={() => onClick(templateProject!)}
-                  isOriginal={true}
-                  key="original"
-                  isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
-              </>
-            } */}
             {
               localUserProjects &&
               localUserProjects.map((item) => {
@@ -584,20 +575,19 @@ const AddImage: FC<{}> = ({ }) => {
             }
 
           </div>
+
           <button
             {...getRootProps({
               onClick: (event: any) => console.log(event),
               role: 'button',
               'aria-label': 'drag and drop area',
             })}
-            className='border-2 rounded-2xl flex-row justify-content-center antialiased text-sm p-1 w-full'
-            style={{
-
-            }}
+            className={`flex-row justify-content-center antialiased text-sm p-1 w-full`}
+            style={fullPage ? { display: "none" } : {}}
           >
             <input {...getInputProps()} disabled={isImageDropLoading} />
             <div
-              className='border-2 border-dotted border-white-900 rounded-xl flex flex-row justify-center text-center items-center gap-1 w-full antialiased text-sm p-1'
+              className='flex flex-row justify-center text-center items-center gap-1 w-full antialiased text-sm p-1'
               style={{
                 height: "25px",
                 width: "100%",
@@ -628,6 +618,68 @@ const AddImage: FC<{}> = ({ }) => {
 
 
               </span>
+            </div>
+          </button>
+          <button
+            {...getRootProps({
+              onClick: (event: any) => console.log(event),
+              role: 'button',
+              'aria-label': 'drag and drop area',
+            })}
+            className='border-2 border-black border-dashed rounded-3xl flex-row justify-content-center antialiased text-sm p-3 h-[70vh] w-full max-w-[1024px]'
+            style={fullPage ? {
+              width: "100%",
+              backgroundColor: "white",
+              opacity: dragEnter ? "0.4" : "0.7",
+              cursor: "pointer",
+            } : {
+              display: "none"
+            }}
+            onDragOver={onDragEnter}
+            onDragStart={onDragEnter}
+            onDragExit={onDragExit}
+            onDragLeave={onDragExit}
+            disabled={isImageDropLoading}
+          >
+            <input {...getInputProps()} disabled={isImageDropLoading} />
+            <div
+              className='flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
+              style={{
+                height: "50px",
+                width: "100%",
+                fontSize: 36,
+                pointerEvents: "none"
+              }}
+              {...getRootProps()}
+            >
+              {
+                isImageDropLoading ?
+                  <Spinner animation={'border'}/> :
+                  <ArtCloudArrowDownIcon size={40} className="animate-bounce duration-300" />
+              }
+              {
+                dragEnter ?
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Drop Here!"
+                      description="Editor add to cart menu Drop Image text on image drop"
+                    />
+                  </span> :
+                  <span>{
+                    isImageDropLoading ?
+                      <FormattedMessage
+                        defaultMessage="Creating project"
+                        description="Editor add to cart menu Drop Image text on image drop"
+                      /> :
+                      <FormattedMessage
+                        defaultMessage="Drop YOUR image here!"
+                        description="Editor add to cart menu Drop Image text"
+                      />
+
+                  }
+
+
+                  </span>}
             </div>
           </button>
 
@@ -1341,7 +1393,7 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={`${styles.listFooter} rounded-md `}
+        className={`${styles.listFooter} rounded-md bg-[rgb(51,51,51)] ${!ACTIVE_EDITOR_STATE.projectID ? "cursor-pointer" : "cursor-not-allowed"}`}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',

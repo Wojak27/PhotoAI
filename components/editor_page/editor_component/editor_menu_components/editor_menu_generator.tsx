@@ -219,13 +219,13 @@ export const MaxWidth700px: FC<{
 export const Section: FC<{
   children?: any
   props?: any
-  style_Container?: any
-  width_container?: string | number
-  width_background?: string | number
+  styleContainer?: any
+  widthContainer?: string | number
+  widthBackground?: string | number
   backgroundImage?: boolean
-  className_Background?: any
-  className_Container?: any
-}> = ({ children, props, style_Container: styleContainer, backgroundImage, className_Background, className_Container, width_background = "100%", width_container = "1200px" }) => {
+  classNameBackground?: any
+  classNameContainer?: any
+}> = ({ children, props, styleContainer: styleContainer, backgroundImage, classNameBackground: className_Background, classNameContainer: className_Container, widthBackground: width_background = "100%", widthContainer: width_container = "1200px" }) => {
   return (
     <div
       className={className_Background}

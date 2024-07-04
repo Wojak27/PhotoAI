@@ -211,7 +211,7 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className='z-40 px-4 text-white bg-black w-content h-[5%] flex justify-center py-1 sticky top-0'>
+      <aside className='z-40 px-4 text-white bg-[rgb(51,51,51)] w-content h-[5%] flex justify-center py-1 sticky top-0'>
         <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
           <span className='flex flex-1 justify-start'></span>
           <span className='scroller'>
@@ -222,8 +222,8 @@ export default function Navbar() {
                 })
               }
             </span>
-            <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ left: "0", height: "30px", width: "1px" }}></div>
-            <div className='absolute shadow-[0_0_20px_35px_rgba(0,0,0,1)] bg-black' style={{ right: "0", height: "30px", width: "1px" }}></div>
+            <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ left: "0", height: "30px", width: "1px" }}></div>
+            <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ right: "0", height: "30px", width: "1px" }}></div>
           </span>
           <span
             onClick={onOpenLanguageCurrencyDialog}
@@ -335,7 +335,7 @@ export default function Navbar() {
         </nav>
       </header>
       {globalDiscount &&
-        <aside className='z-39 px-4 text-white bg-[#BF9892] w-full  relative flex flex-col justify-center py-2'>
+        <aside className='z-39 px-4 text-white bg-[#BF9892] w-full  relative flex flex-col justify-center items-center py-2'>
           <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
             <span className='text-sm font-medium flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
               <b>

@@ -587,13 +587,15 @@ $menu-component-min-height: 40px;
   animation-direction: normal;
   animation-fill-mode: none;
   animation-play-state: running;
+  border: solid rgb(31, 31, 31) 2px;
 
   // font-family: $regular-font;
   cursor: pointer;
 }
 
 .listFooter:hover {
-  background-color: $artsifai-light-grey-complementary;
+  background-color: rgb(31, 31, 31);
+  border: solid rgb(31, 31, 31) 2px;
 }
 
 .maxWidth1500px {

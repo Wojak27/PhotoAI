@@ -14,7 +14,7 @@ import Link from 'next/link'
 const About: NextPage = () => {
   return (
     <div className={style.container}>
-      <Section className_Background='bg-[#E5E5E5] '>
+      <Section classNameBackground='bg-[#E5E5E5] '>
         <div className='h-[auto] flex'>
           <Image
             src="/20230114_About Us Page_Header.jpg"
@@ -42,7 +42,7 @@ const About: NextPage = () => {
           </h3>
         </div>
       </Section>
-      <Section style_Container={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
+      <Section styleContainer={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
 
         <br />
         <div className='about-us-description'>

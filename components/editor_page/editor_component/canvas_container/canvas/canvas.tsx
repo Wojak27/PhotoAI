@@ -40,30 +40,30 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
-  useEffect(() => {
-    console.log("Canvas mounted")
-    const updateFontSize = () => {
-      // @ts-ignore
-      if (canvasRef?.current) {
-        // @ts-ignore
-        const containerWidth = canvasRef.current.offsetWidth;
-        // Adjust the scaling factor for better results
-        const newFontScale = containerWidth * 2 / 100;
-        if (newFontScale !== fontScale) setFontScale(newFontScale); // This gives a more reasonable scaling factor
-        setFontScale(newFontScale); // This gives a more reasonable scaling factor
-        console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth)
-      }
-    };
+  // useEffect(() => {
+  //   console.log("Canvas mounted")
+  //   const updateFontSize = () => {
+  //     // @ts-ignore
+  //     if (canvasRef?.current) {
+  //       // @ts-ignore
+  //       const containerWidth = canvasRef.current.offsetWidth;
+  //       // Adjust the scaling factor for better results
+  //       const newFontScale = containerWidth * 2 / 100;
+  //       if (newFontScale !== fontScale) setFontScale(newFontScale); // This gives a more reasonable scaling factor
+  //       setFontScale(newFontScale); // This gives a more reasonable scaling factor
+  //       console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth)
+  //     }
+  //   };
 
-    // Initial update
-    updateFontSize();
+  //   // Initial update
+  //   updateFontSize();
 
-    // Add resize listener
-    window.addEventListener('resize', updateFontSize);
+  //   // Add resize listener
+  //   window.addEventListener('resize', updateFontSize);
 
-    // Cleanup
-    return () => window.removeEventListener('resize', updateFontSize);
-  }, []);
+  //   // Cleanup
+  //   return () => window.removeEventListener('resize', updateFontSize);
+  // }, []);
   const router = useRouter()
 
   const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)

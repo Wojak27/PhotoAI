@@ -4,7 +4,7 @@ import axios from 'axios';
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   const url = '/compute/warmup';
-
+  
   // Fire-and-Forget the external request
   axios({
     method: 'GET', // or use req.method if method should be dynamic

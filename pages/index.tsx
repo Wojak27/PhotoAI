@@ -85,16 +85,16 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
             <Header goToLink={props.firstRow ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
-            <Section className_Background='bg-transparent'>
+            <Section classNameBackground='bg-transparent'>
               <LandingFeatures />
             </Section>
-            <Section className_Background='transparent' className_Container="pb-2">
+            <Section classNameBackground='transparent' classNameContainer="pb-2">
               <ImageGrid imageUrls={["/Comparison_images2.jpg", "/Comparison_images_building.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
             </Section>
-            <Section className_Background='bg-white pt-8' >
+            <Section classNameBackground='bg-white pt-8' >
               <HorizontalScrollGalleryIndexPage {...props} />
             </Section>
-            <Section className_Background='bg-white pt-8' className_Container="flex justify-center" >
+            <Section classNameBackground='bg-white pt-8' classNameContainer="flex justify-center" >
               <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={ROUTER_PATH.GALLERY}>
 
                 <FaImages size={27} className='mr-2' />
@@ -104,10 +104,10 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                 />
               </Link>
             </Section>
-            <Section className_Background='my-16 bg-gray-700'>
+            <Section classNameBackground='my-16 bg-gray-700'>
               <HowItWorks />
             </Section>
-            <Section className_Background='bg-white pt-8' width_container={"1000px"}>
+            <Section classNameBackground='bg-white pt-8' widthContainer={"1000px"}>
               <MissionTexts />
             </Section>
             <Section>
@@ -165,7 +165,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             </Section>
 
 
-            <Section className_Background='artsifai-primary-bg h-96'>
+            <Section classNameBackground='artsifai-primary-bg h-96'>
               <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
                 <div className='grid items-center md:justify-right justify-center text-white flex-1'>
                   <h3 className='sm:text-center md:text-right '>
@@ -390,7 +390,6 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
 }
 
 export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow, currentCanvasState }) => {
-  const dispatch = useDispatch()
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
     const previousEditorState = currentCanvasState!.dropdown!.selected

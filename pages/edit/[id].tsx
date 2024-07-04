@@ -20,7 +20,7 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
 import { HorizontalScrollGallery } from 'pages'
-import { MaxWidth1500px } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
+import { MaxWidth1500px, Section } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
 import { CurrencyType, DB_EXCHANGE_RATES_TYPE, GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
@@ -33,6 +33,7 @@ import { MdLocalShipping } from 'react-icons/md'
 import { IoLeafSharp } from 'react-icons/io5'
 import { AiFillSetting } from 'react-icons/ai'
 import { RiUserStarFill } from 'react-icons/ri'
+import TrustpilotWidget from '@components/page_layout/trustpilot_widget'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
 
@@ -57,6 +58,8 @@ const Editor: NextPage<EditorProps> = (props) => {
   )
   const thumbnailURL: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.thumbnailURL)
   const projectID: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.projectID)
+  
+
   const showShareModal: boolean = useAppSelector(
     state => state.editor.pageState.showShareModal
   )
@@ -65,73 +68,28 @@ const Editor: NextPage<EditorProps> = (props) => {
   return (
     <div>
       <EditorPage {...props} />
-      {
-        props.scrollGalleryInspirations && props.scrollGalleryInspirations.length > 0 &&
-        <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em", textAlign: "left" }}>
-          <h3 className='px-8'>
-            <FormattedMessage
-              defaultMessage="More from that collection"
-              description="Mini gallery in editor title"
-            />
-          </h3>
-          {/* <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} /> */}
-        </MaxWidth1500px>
-      }
-      <MaxWidth1500px styleContainer={{ width: "1000px", marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
-        <div className='flex md:text-left md:justify-between flex-nowrap text-center justify-center w-full md:flex-row flex-col'>
-          <div className='px-4 min-w-[300px] w-full md:w-auto text-center md:text-left'>
-            <h2>
-              <FormattedMessage
-                defaultMessage="A purchase you'll love"
-                description="Mini gallery in editor title"
-              />
-            </h2>
-            <span className='flex flex-col justify-center h-full'>
-              <ul className='list-none p-0 flex flex-col justify-between items-center md:items-start'>
-                <li className='text-black mt-4 flex items-center'>
-                  <GiPapers className='mr-2' />
-                  <FormattedMessage
-                    defaultMessage="High-quality 200g/m², durable paper."
-                    description="Mini gallery in editor title"
-                  />
-                </li>
-                <li className='text-black mt-4 flex items-center'>
-                  <MdLocalShipping className='mr-2' />
-                  <FormattedMessage
-                    defaultMessage="Fast and free delivery"
-                    description="Mini gallery in editor title"
-                  />
-                </li>
-                <li className='text-black mt-4 flex items-center'>
-                  <IoLeafSharp className='mr-2' />
-                  <FormattedMessage
-                    defaultMessage="Eco-friendly and safe packaging."
-                    description="Mini gallery in editor title"
-                  />
-                </li>
-                <li className='text-black mt-4 flex items-center'>
-                  <RiUserStarFill className='mr-2' />
-                  <FormattedMessage
-                    defaultMessage="Personalised posters that make your home unique."
-                    description="Mini gallery in editor title"
-                  />
-                </li>
-                <li className='text-black mt-4 flex items-center'>
-                  <FaPencilRuler className='mr-2' />
-                  <FormattedMessage
-                    defaultMessage="Designed with love in Norrköping, Sweden."
-                    description="Mini gallery in editor title"
-                  />
-                </li>
-              </ul>
-
-            </span>
-          </div>
-          <div className='flex md:justify-end w-full md:w-auto justify-center mt-4 md:mt-0'>
-            <Image src="/angele-kamp-TXZLx4y8kEY-unsplash.jpg" width={400} height={400} loading='lazy' objectFit='cover' alt='paper sheets on a surface' />
-          </div>
-        </div>
-      </MaxWidth1500px>
+      <Section widthContainer={"700px"} styleContainer={{ marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
+        <TrustpilotWidget />
+      </Section>
+      <Section widthContainer={"700px"} styleContainer={{ marginBottom: "5em", textAlign: "left", fontFamily: "Montserrat", fontSize:"0.9rem" }}>
+        <h3 className='px-8 text-center'>
+          <FormattedMessage
+            defaultMessage="OUR PROMISE TO YOU"
+            description="Mini gallery in editor title"
+          />
+        </h3>
+        <p className='text-justify pt-4'>
+          We created Artsfai to make it easy to create beautiful, personal wall art from your photos.
+          <br />
+          <br />
+          Our filters have been designed to provide you with art styles that will fit perfectly in your home - while allowing you to instantly review and chose your favorite designs.
+          All of our posters are printed on premium 200gsm poster paper. We work with a number of professional printers across Europe, and always choose the one closest to you to minimize our transport footprint.
+          <br />
+          <br />
+          We offer free delivery on all orders and will make sure you’ll receive your posters within 3-5 business days.
+        </p>
+        {/* <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} /> */}
+      </Section>
 
       <AddToCartModal
         showAddToCartModal={showAddToCartModal}

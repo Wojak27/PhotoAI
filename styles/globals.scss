@@ -805,6 +805,23 @@ input {
 .artsifai-primary-sup-bg {
   background-color: $artsifai-primary-color-complementary;
 }
+.ant-carousel .slick-prev,
+.ant-carousel .slick-prev:hover {
+  left: 10px;
+  z-index: 2;
+  color: black;
+  font-size: 30px;
+  height: 30px;
+}
+
+.ant-carousel .slick-next,
+.ant-carousel .slick-next:hover {
+  right: 10px;
+  z-index: 2;
+  color: black;
+  font-size: 30px;
+  height: 30px;
+}
 
 
 

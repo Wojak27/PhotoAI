@@ -22,7 +22,7 @@ import {
   ArtPlusIcon,
 } from 'components/artsifai_design/artsifai_icons'
 import { ACTIONS_EDITOR } from '@redux/actions'
-import { getEditorBackgrounds, isCanvasLoading, onCanvasRotate, onImageDragActivated, onImageResize, onResetPosition, onSelectionBoxClicked, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
+import { getEditorBackgrounds, onSet_Current_Local_EditorState, onStartNewInspirationProject, onUnsplashedSearch } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 
 interface EditorProps {
@@ -307,31 +307,8 @@ const EditorComponent: React.FC<EditorProps> = ({
     }
   }, [editorPrintSettings])
 
-  const _onImageResize = useCallback(
-    (isIncrement: boolean) => {
-      if (!editorState.ACTIVE_EDITOR_STATE) return
-      if (!editorState.ACTIVE_EDITOR_STATE.imagePos) return
-      let value = editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.value
-      const stepSize = editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.step
-      if (
-        !isIncrement &&
-        value - stepSize < editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.min
-      ) {
-        return
-      }
-      if (
-        isIncrement &&
-        value + stepSize > editorState.ACTIVE_EDITOR_STATE.imagePos.options.scale.max
-      ) {
-        return
-      }
-      const newValue = value + (isIncrement ? stepSize : -stepSize)
-      onImageResize(newValue)
-    },
-    [editorState.ACTIVE_EDITOR_STATE]
-  )
+  
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
-  const pageState = useAppSelector((state) => state.editor.pageState)
 
   // useEffect(() => {
   //   onImageDragActivated(
@@ -379,7 +356,7 @@ const EditorComponent: React.FC<EditorProps> = ({
               <Skeleton width={"100%"} height={"100%"} />
           }
         </div>
-        {
+        {/* {
           // Only in editor mode
           !print && !(editorState.ACTIVE_EDITOR_STATE?.isFinal && pageState.mode === "inspiration_creator") && (
             <div
@@ -394,7 +371,7 @@ const EditorComponent: React.FC<EditorProps> = ({
             >
             </div>
           )
-        }
+        } */}
       </div>
 
       <Modal open={showDeleteModal}
