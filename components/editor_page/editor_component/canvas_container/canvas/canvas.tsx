@@ -35,7 +35,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const _printSettings = newEditorPrintSettings || editorPrintSettings;
 
   const canvasRef = useRef<HTMLDivElement>(null)
-  const { imageRef, imageContainerRef } = useRefs()
+  const { imageRef, imageContainerRef, canvasRef:cRef } = useRefs()
 
   const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
 
@@ -175,7 +175,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
         className={cssText.container}
         style={{
         }}
-        ref={canvasRef}
+        ref={maxCanvasSize ? undefined :cRef}
       >
         <div className={cssText.container}
           style={{

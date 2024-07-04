@@ -160,12 +160,12 @@ const TextMenu: FC<{}> = () => {
 
   const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
 
-  useEffect(() => {
-    onResetPosition(
-      canvasRef,
-      imageContainerRef
-    )
-  }, [canvasRef, imageContainerRef,CURRENT_CANVAS_STATE?.texts?.options.overlayText?.text, CURRENT_CANVAS_STATE?.texts?.options.overlayTextDescription?.text, CURRENT_CANVAS_STATE?.texts?.options.title?.text, CURRENT_CANVAS_STATE?.texts?.options.description?.text])
+  // useEffect(() => {
+  //   onResetPosition(
+  //     canvasRef,
+  //     imageContainerRef
+  //   )
+  // }, [canvasRef, imageContainerRef,CURRENT_CANVAS_STATE?.texts?.options.overlayText?.text, CURRENT_CANVAS_STATE?.texts?.options.overlayTextDescription?.text, CURRENT_CANVAS_STATE?.texts?.options.title?.text, CURRENT_CANVAS_STATE?.texts?.options.description?.text])
 
   return (
     <ItemHolderVertical className={`${styles.textMenu} flex-row`}>

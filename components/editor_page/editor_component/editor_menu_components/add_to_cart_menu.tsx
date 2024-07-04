@@ -223,6 +223,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
   }
 
+  // useEffect(() => {
+  //   onResetPosition(
+  //     canvasRef,
+  //     imageContainerRef
+  //   )
+  // }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   useEffect(() => {
     if (!activeProjectState?.dropdown?.selected) return
