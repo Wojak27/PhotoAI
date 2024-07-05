@@ -11,10 +11,10 @@ export default function Footer() {
       <Section widthContainer={"900px"} styleContainer={{ backgroundColor: "transparent" }}>
 
         <div className='container pt-32'>
-          <div className='row'>
+          <div className='flex flex-wrap md:flex-row flex-col items-center md:items-start'>
             <div className='col'>
-              <div className="container">
-                <div className="flex flex-wrap md:flex-row flex-col">
+              <div className="md:w-auto">
+                <div className="row">
                   <div className="col">
                     <h2 className={style.h2}>
                       <FormattedMessage
@@ -106,10 +106,9 @@ export default function Footer() {
                 <div
                   style={{
                     width: 'auto',
-                    padding: '10px 30px',
                     display: "inline-flex",
                   }}
-                  className='md:gap-4 gap-1'
+                  className='md:gap-4 gap-1 flex-wrap mt-8 md:mt-0 justify-center md:justify-start'
                 >
                   <img src="https://x.klarnacdn.net/payment-method/assets/badges/generic/klarna.svg" height={40} width={100} />
                   <img src="/Mastercard-logo.png" height={30} width={70} />
