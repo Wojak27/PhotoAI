@@ -27,8 +27,8 @@ const TrustpilotWidget: React.FC = () => {
     const getTrustpilotStars = () => (
         <div className='flex flex-row align-middle justify-center p-3 gap-1'>
             {[...Array(5)].map((_, i) => (
-                <div className='w-8 h-8 bg-green-600 grid place-items-center'>
-                <SiTrustpilot key={i} className="w-5 h-5 text-white fill-current" />
+                <div key={i} className='w-8 h-8 bg-green-600 grid place-items-center'>
+                    <SiTrustpilot key={i} className="w-5 h-5 text-white fill-current" />
                 </div>
             ))}
         </div>
