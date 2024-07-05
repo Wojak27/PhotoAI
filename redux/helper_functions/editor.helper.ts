@@ -626,25 +626,37 @@ export const onHandleFilterChange =
 export const getTemplatePreview =
     (stateToApplyOn: DB_ProjectStateType, template: DB_ProjectStateType) => {
         const settingsToApply = { ...template }
-        const newActiveEditorState = { ...stateToApplyOn }
+        const newActiveEditorState = { ...stateToApplyOn, inspirationName: settingsToApply.inspirationName }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
-        newActiveEditorState.inspirationName = settingsToApply.inspirationName
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"
         }
-        newActiveEditorState.background.options.svgurl.active = settingsToApply.background.options.svgurl.active
-        try {
-            newActiveEditorState.background.options.midas_small.active = settingsToApply.background.options.midas_small?.active || false
-            newActiveEditorState.background.options.background2 = settingsToApply.background.options.background2
 
-        } catch (e) {
-            console.log("Error in onHandleInspirationChange", e)
+        newActiveEditorState.background = {
+            ...newActiveEditorState.background,
+            checkbox: {
+                ...settingsToApply.background.checkbox || { value: false }
+            },
+            selected: settingsToApply.background.selected,
+            options: {
+                ...newActiveEditorState.background.options,
+                svgurl: {
+                    ...newActiveEditorState.background.options.svgurl,
+                    active: settingsToApply.background.options.svgurl.active
+                },
+                midas_small: {
+                    ...newActiveEditorState.background.options.midas_small,
+                    active: settingsToApply.background.options.midas_small.active
+                },
+                background1: {
+                    ...settingsToApply.background.options.background1,
+                },
+                background2: {
+                    ...settingsToApply.background.options.background2!,
+                },
+            }
         }
-        newActiveEditorState.background.checkbox = settingsToApply.background.checkbox || { value: false }
-        newActiveEditorState.background.options.color = settingsToApply.background.options.color
-        newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
-        newActiveEditorState.background.selected = settingsToApply.background.selected
         // newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
         newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
