@@ -31,10 +31,10 @@ h2 {
 }
 
 .grid-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px; // Adjust the gap as needed
-    align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px; // Adjust the gap as needed
+  align-items: center;
 }
 
 
@@ -75,6 +75,7 @@ canvas {
   // src: url(../fonts/SendFlowers-Regular.ttf);
   src: url(../fonts/Cookie-Regular.ttf);
 }
+
 @font-face {
   font-family: Montserrat;
   // src: url(../fonts/SendFlowers-Regular.ttf);
@@ -662,88 +663,114 @@ input {
   0% {
     opacity: 1;
   }
-  17%{
+
+  17% {
     opacity: 1;
   }
+
   33% {
     opacity: 0;
   }
-  50%{
+
+  50% {
     opacity: 0;
   }
+
   66% {
     opacity: 0;
   }
-  83%{
+
+  83% {
     opacity: 0;
   }
-  100%{
+
+  100% {
     opacity: 1;
 
   }
 }
+
 @keyframes FadeIn2 {
   0% {
     opacity: 0;
   }
-  17%{
+
+  17% {
     opacity: 0;
   }
+
   23% {
     opacity: 1;
   }
+
   33% {
     opacity: 1;
   }
-  50%{
+
+  50% {
     opacity: 1;
   }
+
   66% {
     opacity: 0;
   }
-  76%{
+
+  76% {
     opacity: 0;
   }
-  83%{
+
+  83% {
     opacity: 0;
   }
-  100%{
+
+  100% {
     opacity: 0;
 
   }
 }
+
 @keyframes FadeIn3 {
   0% {
     opacity: 0;
   }
-  17%{
+
+  17% {
     opacity: 0;
   }
+
   33% {
     opacity: 0;
   }
+
   45% {
     opacity: 0;
   }
-  50%{
+
+  50% {
     opacity: 0;
   }
+
   56% {
     opacity: 1;
   }
+
   66% {
     opacity: 1;
   }
-  76%{
+
+  76% {
     opacity: 1;
   }
-  83%{
+
+  83% {
     opacity: 1;
   }
-  93%{
+
+  93% {
     opacity: 0;
   }
-  100%{
+
+  100% {
     opacity: 0;
 
   }
@@ -752,9 +779,9 @@ input {
 .paralax-child {
   animation-iteration-count: infinite;
   animation-direction: alternate;
-  position:absolute;
-  top:0;
-  left:0;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 
@@ -805,6 +832,7 @@ input {
 .artsifai-primary-sup-bg {
   background-color: $artsifai-primary-color-complementary;
 }
+
 .ant-carousel .slick-prev,
 .ant-carousel .slick-prev:hover {
   left: 10px;
@@ -822,6 +850,7 @@ input {
   font-size: 30px;
   height: 30px;
 }
+
 
 
 

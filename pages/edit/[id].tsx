@@ -58,7 +58,7 @@ const Editor: NextPage<EditorProps> = (props) => {
   )
   const thumbnailURL: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.thumbnailURL)
   const projectID: string | undefined = useAppSelector((state: RootReducerType) => state.editor.pageState.projectID)
-  
+
 
   const showShareModal: boolean = useAppSelector(
     state => state.editor.pageState.showShareModal
@@ -71,7 +71,7 @@ const Editor: NextPage<EditorProps> = (props) => {
       <Section widthContainer={"700px"} styleContainer={{ marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
         <TrustpilotWidget />
       </Section>
-      <Section widthContainer={"700px"} styleContainer={{ marginBottom: "5em", textAlign: "left", fontFamily: "Montserrat", fontSize:"0.9rem" }}>
+      <Section widthContainer={"700px"} styleContainer={{ marginBottom: "5em", textAlign: "left", fontFamily: "Montserrat", fontSize: "0.9rem" }}>
         <h3 className='px-8 text-center'>
           <FormattedMessage
             defaultMessage="OUR PROMISE TO YOU"
@@ -405,7 +405,6 @@ export async function getStaticProps(
     // get inspiration data
     if (sectionInspirations?.inspirations?.length > 0) {
       for (const inspirationID of sectionInspirations?.inspirations) {
-        if (inspirationID === projectID) continue
         const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))
         if (inspirationRef.exists()) {
           const inspirationData = inspirationRef.data() as DB_ProjectStateType

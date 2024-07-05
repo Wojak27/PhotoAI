@@ -397,6 +397,8 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
 export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow, currentCanvasState }) => {
 
   const [templatesArray, setTemplatesArray] = useState<DB_ProjectStateType[]>(firstRow)
+  const dispatch = useDispatch()
+  const EDITOR_STATE = useAppSelector(state => state.editor.editorState)
 
   useEffect(() => {
     setTemplatesArray(firstRow)
@@ -415,7 +417,10 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     onHandleFilterChange(currentCanvasState, tmp)
     recalculateProjectPrice()
     console.log("Setting template as active", chosenEditorState)
-    setSelectedFilter(chosenEditorState?.inspirationID || "")
+    dispatch({
+      type: ACTIONS_EDITOR.SET_CURRENT_EDITOR_TEMPLATE,
+      payload: chosenEditorState
+    })
   }, [currentCanvasState])
 
   const [computedTemplatesArray, setComputedTemplatesArray] = useState<[DB_ProjectStateType, boolean][]>([])
@@ -443,7 +448,7 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             }}
           >
             {computedTemplatesArray.map((templateObj: any, index: number) => (
-              <div key={index} style={(templatesArray && (selectedFilter === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center" } : { cursor: "pointer", display: "grid", placeItems: "center" }}>
+              <div key={index} style={(templatesArray && (EDITOR_STATE.EDITOR_TEMPLATE?.inspirationID === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center", borderRadius: "5px", marginBottom: "0.25rem" } : { cursor: "pointer", display: "grid", placeItems: "center", marginBottom: "0.25rem" }}>
                 <div
                   onClick={() => onClick(firstRow[index])}
                   style={{ height: "140px", width: "110px", padding: "5px" }}

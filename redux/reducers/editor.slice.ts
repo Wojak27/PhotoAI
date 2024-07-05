@@ -17,6 +17,14 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
           EDITOR_TEMPLATE: action.payload.backgroundEditorState,
         },
       }
+    case ACTIONS_EDITOR.SET_CURRENT_EDITOR_TEMPLATE:
+      return {
+        ...state,
+        editorState: {
+          ...state.editorState,
+          EDITOR_TEMPLATE: action.payload,
+        },
+      }
     case ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING:
       return {
         ...state,
