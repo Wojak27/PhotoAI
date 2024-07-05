@@ -1562,7 +1562,7 @@ const getIcon = (name: string, properties: any, withText: boolean = false) => {
       return withText ? <>
         <ArtBagAddIcon {...properties} size={30} />
         <FormattedMessage
-          defaultMessage='TEMPLATES & SIZE'
+          defaultMessage='FILTERS & SIZE'
           description='Add to cart' />
       </> : <ArtBagAddIcon {...properties} size={30} />
     case 'FaMagic':

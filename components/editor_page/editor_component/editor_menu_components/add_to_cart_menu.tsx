@@ -171,7 +171,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                     defaultMessage="Your Images"
                   /> :
                   <FormattedMessage
-                    defaultMessage="Templates"
+                    defaultMessage="Filters"
                   />}
               </span>
             </div>
