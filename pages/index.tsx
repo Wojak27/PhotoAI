@@ -393,13 +393,8 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
 }
 
 export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow: templatesArray, currentCanvasState }) => {
-  const mode = useAppSelector((state) => state.editor.pageState.mode)
-  const [isAdmin, setIsAdmin] = useState<boolean>(false)
+ 
 
-  useEffect(() => {
-    const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
-    setIsAdmin(isAdmin)
-  }, [mode])
   // const onClick = (chosenEditorState: DB_ProjectStateType) => {
   //   const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
   //   if (!CURRENT_TEMPLATE_SETTINGS) return
@@ -424,6 +419,8 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
   //   }
   // }
 
+  const [selectedFilter, setSelectedFilter] = useState<string>("")
+
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
     const previousEditorState = {...currentCanvasState}!.dropdown!.selected
@@ -435,13 +432,15 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     onHandleFilterChange(currentCanvasState, tmp)
     recalculateProjectPrice()
     console.log("Setting template as active", chosenEditorState)
+    setSelectedFilter(chosenEditorState?.inspirationID || "")
 
 
   }
   const [computedTemplatesArray, setComputedTemplatesArray] = useState<any[]>([])
   useEffect(()=>{
     const tmp = []
-    for (let i=0;i<templatesArray.length;i++){
+    if (!templatesArray) return
+    for (let i=0;i<templatesArray?.length;i++){
       const template = templatesArray[i]
       tmp.push(getTemplatePreview(currentCanvasState, template ))
     }
@@ -452,8 +451,8 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
       computedTemplatesArray && computedTemplatesArray.length > 0 ?
         <div className='overflow-hidden'>
           <ScrollMenu
-            LeftArrow={LeftArrow}
-            RightArrow={RightArrow}
+            // LeftArrow={LeftArrow}
+            // RightArrow={RightArrow}
             options={{
               ratio: 0.9,
               rootMargin: "5px",
@@ -461,10 +460,10 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             }}
           >
             {computedTemplatesArray.map((template: any, index: number) => (
-              <div key={index}>
+              <div key={index} style={(templatesArray&&(selectedFilter===templatesArray[index]?.inspirationID)) ? {backgroundColor:"rgba(0,0,0,0.1)", cursor:"pointer", display:"grid", placeItems:"center"}:{cursor:"pointer", display:"grid", placeItems:"center"}}>
                 <div
                   onClick={() => onClick(templatesArray[index])}
-                  style={{ height: "160px", width: "120px" }}
+                  style={{ height: "140px", width: "110px",padding:"5px" }}
                   className="grid place-items-center" key={index}>
                   <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={template} />
                 </div>

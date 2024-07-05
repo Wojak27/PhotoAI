@@ -153,12 +153,12 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const saturate = CURRENT_EDITOR_STATE?.adjustments?.options.saturate.value
 
 
-  useEffect(() => {
-    onResetPosition(
-      canvasRef,
-      imageContainerRef
-    )
-  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown.selected, CURRENT_EDITOR_STATE?.projectID])
+  // useEffect(() => {
+  //   onResetPosition(
+  //     canvasRef,
+  //     imageContainerRef
+  //   )
+  // }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown.selected, CURRENT_EDITOR_STATE?.projectID])
   return (
     <span
       style={{

@@ -238,12 +238,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
-        <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
-          <b>
+          <span>
             <FormattedMessage
               defaultMessage="Size"
             />
-          </b>
+          </span>
+        <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
           <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mr-2' style={{
             backgroundColor: activeProjectState?.dropdown.selected === "small" ? "rgba(0,0,0,0.8)" : "transparent",
             color: activeProjectState?.dropdown.selected === "small" ? "white" : "black"
@@ -287,9 +287,9 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           </button>
         </div>
         {!router.asPath.includes("_bg") &&
-          <div className='w-full h-full scrolling-auto rounded-xl overflow-auto' style={{ flex: "8" }} >
+          <div className='w-full h-full scrolling-auto overflow-auto' style={{ flex: "8" }} >
             <div className='w-full'>
-              <b>
+              <span>
                 {isAdmin ?
                   <FormattedMessage
                     defaultMessage="Your Images"
@@ -297,7 +297,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   <FormattedMessage
                     defaultMessage="Templates"
                   />}
-              </b>
+              </span>
             </div>
               {/* {
                 !isAdmin &&

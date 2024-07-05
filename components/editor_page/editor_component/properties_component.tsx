@@ -498,12 +498,12 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
     }
   }
 
-  // useEffect(() => {
-  //   onResetPosition(
-  //     canvasRef,
-  //     imageContainerRef
-  //   )
-  // }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
+// useEffect(() => {
+//   onResetPosition(
+//     canvasRef,
+//     imageContainerRef
+//   )
+// }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
   useEffect(() => {
     if (!activeProjectState?.dropdown?.selected) return
