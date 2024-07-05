@@ -38,7 +38,6 @@ export function EditorMenuGenerator(
   isAdmin: boolean
 ) {
   let items: any = []
-  // debugger
   
   
   if (!editorFirebaseState) return

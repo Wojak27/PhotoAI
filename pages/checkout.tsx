@@ -404,16 +404,16 @@ export const ItemHolder: FC<
             }
           </div>
           <div
-            style={{ height: "250px", width: "250px" }}
+            style={{ height: "250px", width: "188px" }}
             className="grid place-items-center"
           >
             {
               project === null && type === "project" &&
-              <Skeleton height={240} width={240} />
+              <Skeleton height={250} width={188} />
             }
             {
               !!project && type === "project" &&
-              <CanvasRenderComponent maxCanvasSize={isDesktop ? 250 : 300} editorPrintSettings={project} />
+              <CanvasRenderComponent maxCanvasSize={isDesktop ? 250 : 300} editorPrintSettings={project} passRef={true} />
             }
           </div>
         </div>

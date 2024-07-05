@@ -20,7 +20,7 @@ import { useRouter } from 'next/router';
 import { onResetPosition } from '@redux/helper_functions/editor.helper';
 
 
-const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType }> = ({ maxCanvasSize, newEditorPrintSettings }) => {
+const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType, passRef?:boolean }> = ({ maxCanvasSize, newEditorPrintSettings, passRef }) => {
   const [fontScale, setFontScale] = useState(16);
 
 
@@ -169,7 +169,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
         height: `100%`,
         width: `100%`,
       }}
-      ref={maxCanvasSize ? undefined : canvasRef}
+      ref={maxCanvasSize && !passRef ? undefined : canvasRef}
     >
       <div
         className={cssText.container}

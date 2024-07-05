@@ -19,11 +19,13 @@ import { useRefs } from '@providers/ref_provider'
 interface ImageProps {
   editorPrintSettings?: DB_ProjectStateType
   maxCanvasSize?: number
+  passRef?: boolean
 }
 
 const CanvasContainer: React.FC<ImageProps> = ({
   editorPrintSettings,
   maxCanvasSize,
+  passRef
 }) => {
   const pageIsPrint = useAppSelector((state) => state.editor.pageState.isPrint);
   let isPrint = !!maxCanvasSize || pageIsPrint;
@@ -148,6 +150,7 @@ const CanvasContainer: React.FC<ImageProps> = ({
           <Canvas
             maxCanvasSize={maxCanvasSize}
             newEditorPrintSettings={editorPrintSettings}
+            passRef={passRef}
           />
         </div>
       )}

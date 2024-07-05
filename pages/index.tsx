@@ -1,6 +1,6 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC, useContext, useEffect, useState } from 'react'
+import { FC, useCallback, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import { useRouter } from 'next/router'
 import { FaImages, FaMagic } from 'react-icons/fa'
@@ -421,7 +421,8 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
 
   const [selectedFilter, setSelectedFilter] = useState<string>("")
 
-  const onClick = (chosenEditorState: DB_ProjectStateType) => {
+  // onClick useCallBack
+  const onClick = useCallback((chosenEditorState: DB_ProjectStateType) => {
     console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
     const previousEditorState = {...currentCanvasState}!.dropdown!.selected
     if (!chosenEditorState) return
@@ -435,7 +436,8 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     setSelectedFilter(chosenEditorState?.inspirationID || "")
 
 
-  }
+  }, [currentCanvasState])
+
   const [computedTemplatesArray, setComputedTemplatesArray] = useState<any[]>([])
   useEffect(()=>{
     const tmp = []

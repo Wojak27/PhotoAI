@@ -436,7 +436,7 @@ import { set } from 'react-hook-form'
 import Skeleton from 'react-loading-skeleton'
 import { CheckboxHorizontal, FlexRow, ImageHolder } from './editor_menu_components/editor_menu_generator'
 
-export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType }) {
+export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings, passRef }: { maxCanvasSize: number, editorPrintSettings: DB_ProjectStateType, passRef?:boolean }) {
 
   return (
     <div
@@ -448,7 +448,7 @@ export function CanvasRenderComponent({ maxCanvasSize, editorPrintSettings }: { 
       }}
 
     >
-      <CanvasContainer editorPrintSettings={editorPrintSettings} maxCanvasSize={maxCanvasSize} />
+      <CanvasContainer editorPrintSettings={editorPrintSettings} maxCanvasSize={maxCanvasSize} passRef={passRef} />
     </div>
   )
 }

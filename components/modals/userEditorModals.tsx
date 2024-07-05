@@ -108,7 +108,6 @@ export const AddToCartModal: FC<{
                   showModal: false
                 },
               })
-              router.push("/gallery")
             }}
           >
             <ArtGrid />
@@ -144,8 +143,8 @@ export const AddToCartModal: FC<{
             >
               {
                 !!activeProjectSettings &&
-                <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)" }}>
-                  <CanvasRenderComponent maxCanvasSize={isDesktop ? 400 : 300} editorPrintSettings={activeProjectSettings} />
+                <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)", height:isDesktop?400:300, width:isDesktop?300:225 }}>
+                  <CanvasRenderComponent maxCanvasSize={isDesktop ? 400 : 300} editorPrintSettings={activeProjectSettings} passRef={true} />
                 </div>
               }
             </Div>
