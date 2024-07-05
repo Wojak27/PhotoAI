@@ -624,10 +624,9 @@ export const onHandleFilterChange =
     }
 
 export const getTemplatePreview =
-    (stateToApplyOn: DB_ProjectStateType, template: DB_ProjectStateType) => {
+    (stateToApplyOn: DB_ProjectStateType, template: DB_ProjectStateType): [DB_ProjectStateType, boolean] => {
         const settingsToApply = { ...template }
         const newActiveEditorState = { ...stateToApplyOn, inspirationName: settingsToApply.inspirationName }
-        if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"
@@ -703,8 +702,27 @@ export const getTemplatePreview =
                 }
             }
         }
+        let isLoading = true
+        const firebaseBackground = tmp.background
+        const firebaseForeground = tmp.style
+        if (
+            (firebaseForeground?.selected === 'color' ||
+                (firebaseForeground?.options[firebaseForeground?.selected]?.value &&
+                    (firebaseForeground.options[firebaseForeground.selected].value
+                        ?.length || 0) > 0)) &&
+            (
+                firebaseForeground && firebaseBackground &&
+                ((firebaseBackground.options.midas_small?.active !== true) ||
+                    (firebaseBackground.options.midas_small?.value &&
+                        (firebaseBackground.options.background2?.value &&
+                            firebaseForeground.options[firebaseBackground.options.background2.value]?.value))))
+        ) {
+            if (isLoading) {
+                isLoading = false
+            }
+        }
         console.log("newActiveEditorState", newActiveEditorState.style.selected, "settingsToApply", settingsToApply.style.selected)
-        return tmp
+        return [tmp, isLoading]
     }
 export const escFunction = (event: any) => {
     const dispatch = store.dispatch

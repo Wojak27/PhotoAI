@@ -52,6 +52,7 @@ import { useAppDispatch, useAppSelector } from '@redux/store';
 import { EDITOR_MODES } from '@constants/projectConstants';
 import { useAuth } from '@providers/auth_provider';
 import { use } from 'chai';
+import Skeleton from 'react-loading-skeleton';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -417,17 +418,17 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     setSelectedFilter(chosenEditorState?.inspirationID || "")
   }, [currentCanvasState])
 
-  const [computedTemplatesArray, setComputedTemplatesArray] = useState<any[]>([])
+  const [computedTemplatesArray, setComputedTemplatesArray] = useState<[DB_ProjectStateType, boolean][]>([])
   useEffect(() => {
-    const tmp = []
+    const tmp: [DB_ProjectStateType, boolean][] = []
     if (!templatesArray) return
     for (let i = 0; i < templatesArray?.length; i++) {
       const template = { ...templatesArray[i] }
-      console.log("currentCanvasState", currentCanvasState.style.selected, "template", template.style.selected)
+      console.log("currentCanvasState", currentCanvasState.style, "template", template.style)
       tmp.push(getTemplatePreview({ ...currentCanvasState }, template))
     }
     setComputedTemplatesArray(tmp)
-  }, [currentCanvasState.inspirationID, currentCanvasState.projectID])
+  }, [currentCanvasState.inspirationID, currentCanvasState.projectID, currentCanvasState.style, currentCanvasState.background])
   return <>
     {
       computedTemplatesArray && computedTemplatesArray.length > 0 ?
@@ -441,17 +442,21 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
               threshold: [0.1, 0.2, 0.5, 0.75, 0.95, 1]
             }}
           >
-            {computedTemplatesArray.map((template: any, index: number) => (
+            {computedTemplatesArray.map((templateObj: any, index: number) => (
               <div key={index} style={(templatesArray && (selectedFilter === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center" } : { cursor: "pointer", display: "grid", placeItems: "center" }}>
                 <div
                   onClick={() => onClick(firstRow[index])}
                   style={{ height: "140px", width: "110px", padding: "5px" }}
                   className="grid place-items-center" key={index}>
-                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={{ ...template }} />
+                  {
+                    templateObj[1] ?
+                      <Skeleton width={110} height={140} /> :
+                      <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={{ ...templateObj[0] }} />
+                  }
                 </div>
-                <div style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", width: "120px" }}>
+                <div style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", width: "120px" }}>
                   <span style={{ fontSize: "14px", overflow: "hidden", whiteSpace: "nowrap", textAlign: "center" }}>
-                    {{ ...template }.inspirationName}
+                    {{ ...templateObj[0] }.inspirationName}
                   </span>
                 </div>
               </div>

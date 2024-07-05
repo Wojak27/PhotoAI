@@ -1,49 +1,28 @@
-import { FC, useCallback, useEffect, useRef, useState } from 'react'
-import { event } from "nextjs-google-analytics";
-import { Modal, Select, Spin } from 'antd'
-
-import Cropper, { ReactCropperElement } from "react-cropper";
+import { FC, useEffect, useState } from 'react'
+import { Select } from 'antd'
 import "cropperjs/dist/cropper.css";
 
 // Styles
 import styles from '@styles/Editor.module.scss'
 import { useRouter } from 'next/router'
-import { ROUTER_PATH } from '@constants/routes'
 import {
   ItemHolderVertical,
 } from './editor_menu_generator'
-import { ArtCloudArrowDownIcon } from 'components/artsifai_design/artsifai_icons'
-import { useDropzone } from 'react-dropzone';
 import { onDropdownSelectionChange, onHandleImageDrop, onHandleTemplateChange, onResetPosition, onResetScaleAspectRatio, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
-import store, { useAppSelector, useAppDispatch } from '@redux/store';
+import { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
-import { Spinner } from 'react-bootstrap';
 import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
-import { useRefs } from '@providers/ref_provider';
-import { Button } from '@components/artsifai_design/buttons';
-import { toaster } from '@functions/functions';
-import Skeleton from 'react-loading-skeleton';
-import { BsFillCloudUploadFill } from 'react-icons/bs';
-import { onGetOriginalImageFromURL } from 'util/getImageFromURL';
 import { EDITOR_MODES } from '@constants/projectConstants';
-import useMediaQuery from '@hooks/mediaquery';
-import { HorizontalScrollGallery, HorizontalTemplateGallery } from 'pages';
+import { HorizontalTemplateGallery } from 'pages';
 
 const { Option } = Select
 
 export type FrameTypesType = {
   id: string
   name: string
-}
-
-
-const fileTypes = {
-  'image/png': ['.png'],
-  'image/jpeg': ['.jpg', '.jpeg'],
-  'image/jpg': ['.jpg', '.jpeg'],
 }
 
 const AddToCartMenu: FC<{}> = ({ }) => {

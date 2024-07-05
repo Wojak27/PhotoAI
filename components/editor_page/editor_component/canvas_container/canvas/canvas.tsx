@@ -20,7 +20,7 @@ import { useRouter } from 'next/router';
 import { onResetPosition } from '@redux/helper_functions/editor.helper';
 
 
-const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType, passRef?:boolean }> = ({ maxCanvasSize, newEditorPrintSettings, passRef }) => {
+const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectStateType, passRef?: boolean }> = ({ maxCanvasSize, newEditorPrintSettings, passRef }) => {
   const [fontScale, setFontScale] = useState(16);
 
 
@@ -35,7 +35,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
   const _printSettings = newEditorPrintSettings || editorPrintSettings;
 
   const canvasRef = useRef<HTMLDivElement>(null)
-  const { imageRef, imageContainerRef, canvasRef:cRef } = useRefs()
+  const { imageRef, imageContainerRef, canvasRef: cRef } = useRefs()
 
   const { canvasHeight, canvasWidth } = useCanvasUniformSize(maxCanvasSize || null, editorState, _printSettings || undefined)
 
@@ -158,7 +158,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       canvasRef,
       imageContainerRef
     )
-  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown.selected, CURRENT_EDITOR_STATE?.projectID])
+  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown?.selected, CURRENT_EDITOR_STATE?.projectID])
   return (
     <span
       style={{
@@ -175,7 +175,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
         className={cssText.container}
         style={{
         }}
-        ref={maxCanvasSize ? undefined :cRef}
+        ref={maxCanvasSize ? undefined : cRef}
       >
         <div className={cssText.container}
           style={{
@@ -345,7 +345,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
           </div>
           {
-            CURRENT_EDITOR_STATE?.texts.options.overlayText?.required &&
+            CURRENT_EDITOR_STATE?.texts?.options?.overlayText?.required &&
             <div style={{
               padding: noMargin(borderSize) ?
                 Math.round(canvasMargin) : `${1}%`,
