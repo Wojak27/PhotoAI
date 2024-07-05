@@ -498,17 +498,13 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
     }
   }
 
-// useEffect(() => {
-//   onResetPosition(
-//     canvasRef,
-//     imageContainerRef
-//   )
-// }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
+useEffect(() => {
+  onResetPosition(
+    canvasRef,
+    imageContainerRef
+  )
+}, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
-  useEffect(() => {
-    if (!activeProjectState?.dropdown?.selected) return
-    recalculateProjectPrice()
-  }, [activeProjectState?.dropdown?.selected])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
   console.log("User Projects: ", userProjects, "len:", userProjects.length)
