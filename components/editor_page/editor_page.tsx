@@ -251,20 +251,20 @@ export default function EditorPage({
     <RefProvider>
       <div className={`w-full flex justify-center ${styles.containerWrapper} relative`}>
         {
-          // (
-            (isAdmin && !editorState.ACTIVE_EDITOR_STATE?.inspirationID) 
-          // || (!isAdmin && (editorState.USER_PROJECTS.length === 0))) 
+          (
+            (isAdmin && !editorState.ACTIVE_EDITOR_STATE?.inspirationID && editorState.INSPIRATION_PROJECTS.length === 0) 
+          || (!isAdmin && (editorState.USER_PROJECTS.length === 0))) 
           && (
             <div><AddImage fullPage={true} /></div>
           )
         }
         {
-          // (
-            (isAdmin && editorState.ACTIVE_EDITOR_STATE?.inspirationID) 
+          (
+            (isAdmin && (editorState.ACTIVE_EDITOR_STATE?.inspirationID || editorState.INSPIRATION_PROJECTS.length !== 0)) 
             || (!isAdmin 
-              // && (editorState.USER_PROJECTS.length !== 0)
+              && (editorState.USER_PROJECTS.length !== 0)
             )
-          // ) 
+          ) 
             && (
             <div
               className={`${styles.container} ${!isDesktop ? styles.containerMobile : ''

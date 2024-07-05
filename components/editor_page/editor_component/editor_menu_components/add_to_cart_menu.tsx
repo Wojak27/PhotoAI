@@ -54,7 +54,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
   const [image, setImage] = useState("")
-  const availableTemplates:DB_ProjectStateType[] | undefined = useAppSelector(state => state.editor.editorState.AVAILABLE_TEMPLATES)
+  const availableTemplates: DB_ProjectStateType[] | undefined = useAppSelector(state => state.editor.editorState.AVAILABLE_TEMPLATES)
   useEffect(() => {
     if (!uploadModal.show) return
     if (!uploadModal.image) return
@@ -238,11 +238,11 @@ const AddToCartMenu: FC<{}> = ({ }) => {
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
       <>
-          <span>
-            <FormattedMessage
-              defaultMessage="Size"
-            />
-          </span>
+        <span>
+          <FormattedMessage
+            defaultMessage="Size"
+          />
+        </span>
         <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
           <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mr-2' style={{
             backgroundColor: activeProjectState?.dropdown.selected === "small" ? "rgba(0,0,0,0.8)" : "transparent",
@@ -287,7 +287,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           </button>
         </div>
         {!router.asPath.includes("_bg") &&
-          <div className='w-full h-full scrolling-auto overflow-auto' style={{ flex: "8" }} >
+          <div className={`w-full h-full scrolling-auto overflow-auto `} style={{ flex: "8" }} >
             <div className='w-full'>
               <span>
                 {isAdmin ?
@@ -299,7 +299,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   />}
               </span>
             </div>
-              {/* {
+            {/* {
                 !isAdmin &&
                 <>
                   <MiniGalleryHolder
@@ -312,22 +312,24 @@ const AddToCartMenu: FC<{}> = ({ }) => {
               }
             */}
             {
-              localUserProjects &&
-              localUserProjects.map((item) => {
-                return (
-                  <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
-                    key={item.projectID || item.inspirationID}
-                    onClick={() => onClick(item)} isActive={(isAdmin ?
-                      CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
-                      CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
+              isAdmin && localUserProjects &&
+              <div className={`${isAdmin && "grid grid-cols-4"}`}>
+                {localUserProjects.map((item) => {
+                  return (
+                    <MiniGalleryHolder urlImg={item.style?.options?.none?.value || ""}
+                      key={item.projectID || item.inspirationID}
+                      onClick={() => onClick(item)} isActive={(isAdmin ?
+                        CURRENT_EDITOR_SETTINGS?.inspirationID === item.inspirationID :
+                        CURRENT_EDITOR_SETTINGS?.projectID === item.projectID)} />
 
-                )
-              })
-            } 
-              {
-                !isAdmin && activeProjectState &&
-                <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={activeProjectState} />
-              }
+                  )
+                })}
+              </div>
+            }
+            {
+              !isAdmin && activeProjectState &&
+              <HorizontalTemplateGallery firstRow={availableTemplates} currentCanvasState={activeProjectState} />
+            }
 
           </div>}
       </>
