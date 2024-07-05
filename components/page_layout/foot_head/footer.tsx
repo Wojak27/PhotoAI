@@ -14,7 +14,7 @@ export default function Footer() {
           <div className='row'>
             <div className='col'>
               <div className="container">
-                <div className="row">
+                <div className="flex flex-wrap md:flex-row flex-col">
                   <div className="col">
                     <h2 className={style.h2}>
                       <FormattedMessage
@@ -38,8 +38,8 @@ export default function Footer() {
                         />
                       </Link>
                     </li>
-                    
-                    
+
+
                     <li>
                       <a className='text-decoration-none ' href={'/sitemap.xml'} >
                         Sitemap
@@ -108,8 +108,8 @@ export default function Footer() {
                     width: 'auto',
                     padding: '10px 30px',
                     display: "inline-flex",
-                    gap: "4rem"
                   }}
+                  className='md:gap-4 gap-1'
                 >
                   <img src="https://x.klarnacdn.net/payment-method/assets/badges/generic/klarna.svg" height={40} width={100} />
                   <img src="/Mastercard-logo.png" height={30} width={70} />
