@@ -51,6 +51,7 @@ import { useDispatch } from 'react-redux';
 import { useAppDispatch, useAppSelector } from '@redux/store';
 import { EDITOR_MODES } from '@constants/projectConstants';
 import { useAuth } from '@providers/auth_provider';
+import { use } from 'chai';
 
 export type LandingPageProps = {
   firstRow: GalleryItemType[]
@@ -392,39 +393,19 @@ export const HorizontalScrollGallery: React.FC<{ firstRow: GalleryItemType[] }> 
   </>
 }
 
-export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow: templatesArray, currentCanvasState }) => {
- 
+export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType[], currentCanvasState: DB_ProjectStateType }> = ({ firstRow, currentCanvasState }) => {
 
-  // const onClick = (chosenEditorState: DB_ProjectStateType) => {
-  //   const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
-  //   if (!CURRENT_TEMPLATE_SETTINGS) return
-  //   if (!!session && isAdmin) {
-  //     dispatch({
-  //       type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
-  //       payload: chosenEditorState
-  //     })
-  //   } else {
-  //     if (CURRENT_EDITOR_SETTINGS?.projectID === chosenEditorState.projectID) return
-  //     if (!chosenEditorState.projectID) {
-  //       dispatch({
-  //         type: ACTIONS_EDITOR.SET_TEMPLATE_AS_ACTIVE
-  //       })
-  //       return
-  //     }
-  //     const tmp = CURRENT_TEMPLATE_SETTINGS
-  //     tmp.dropdown.selected = previousEditorState
-  //     onHandleTemplateChange({...chosenEditorState}, {...tmp})
-  //     recalculateProjectPrice()
+  const [templatesArray, setTemplatesArray] = useState<DB_ProjectStateType[]>(firstRow)
 
-  //   }
-  // }
-
+  useEffect(() => {
+    setTemplatesArray(firstRow)
+  }, [firstRow])
   const [selectedFilter, setSelectedFilter] = useState<string>("")
 
   // onClick useCallBack
   const onClick = useCallback((chosenEditorState: DB_ProjectStateType) => {
     console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
-    const previousEditorState = {...currentCanvasState}!.dropdown!.selected
+    const previousEditorState = { ...currentCanvasState }!.dropdown!.selected
     if (!chosenEditorState) return
 
     const tmp = chosenEditorState
@@ -434,20 +415,19 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     recalculateProjectPrice()
     console.log("Setting template as active", chosenEditorState)
     setSelectedFilter(chosenEditorState?.inspirationID || "")
-
-
   }, [currentCanvasState])
 
   const [computedTemplatesArray, setComputedTemplatesArray] = useState<any[]>([])
-  useEffect(()=>{
+  useEffect(() => {
     const tmp = []
     if (!templatesArray) return
-    for (let i=0;i<templatesArray?.length;i++){
-      const template = templatesArray[i]
-      tmp.push(getTemplatePreview(currentCanvasState, template ))
+    for (let i = 0; i < templatesArray?.length; i++) {
+      const template = { ...templatesArray[i] }
+      console.log("currentCanvasState", currentCanvasState.style.selected, "template", template.style.selected)
+      tmp.push(getTemplatePreview({ ...currentCanvasState }, template))
     }
     setComputedTemplatesArray(tmp)
-  },[currentCanvasState.inspirationID, currentCanvasState.projectID])
+  }, [currentCanvasState.inspirationID, currentCanvasState.projectID])
   return <>
     {
       computedTemplatesArray && computedTemplatesArray.length > 0 ?
@@ -462,16 +442,16 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             }}
           >
             {computedTemplatesArray.map((template: any, index: number) => (
-              <div key={index} style={(templatesArray&&(selectedFilter===templatesArray[index]?.inspirationID)) ? {backgroundColor:"rgba(0,0,0,0.1)", cursor:"pointer", display:"grid", placeItems:"center"}:{cursor:"pointer", display:"grid", placeItems:"center"}}>
+              <div key={index} style={(templatesArray && (selectedFilter === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center" } : { cursor: "pointer", display: "grid", placeItems: "center" }}>
                 <div
-                  onClick={() => onClick(templatesArray[index])}
-                  style={{ height: "140px", width: "110px",padding:"5px" }}
+                  onClick={() => onClick(firstRow[index])}
+                  style={{ height: "140px", width: "110px", padding: "5px" }}
                   className="grid place-items-center" key={index}>
-                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={template} />
+                  <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={{ ...template }} />
                 </div>
                 <div style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", width: "120px" }}>
-                  <span style={{ fontSize: "14px", overflow: "hidden", whiteSpace: "nowrap" }}>
-                    {template.inspirationName}
+                  <span style={{ fontSize: "14px", overflow: "hidden", whiteSpace: "nowrap", textAlign: "center" }}>
+                    {{ ...template }.inspirationName}
                   </span>
                 </div>
               </div>

@@ -562,7 +562,7 @@ export const onHandleTemplateChange =
         })
     }
 
-    export const onHandleFilterChange =
+export const onHandleFilterChange =
     (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
         const dispatch = store.dispatch
         const newActiveEditorState = { ...stateToApplyOn }
@@ -598,7 +598,7 @@ export const onHandleTemplateChange =
                 description: {
                     ...settingsToApply.texts.options.description,
                     text: newActiveEditorState.texts.options.description.text,
-                    required: !!newActiveEditorState.texts.options.description.required&& newActiveEditorState.texts.options.description?.text !== ""
+                    required: !!newActiveEditorState.texts.options.description.required && newActiveEditorState.texts.options.description?.text !== ""
                 },
                 overlayText: {
                     ...settingsToApply.texts.options.overlayText,
@@ -608,7 +608,7 @@ export const onHandleTemplateChange =
                 overlayTextDescription: {
                     ...settingsToApply.texts.options.overlayTextDescription,
                     text: newActiveEditorState.texts.options.overlayTextDescription?.text,
-                    required: !!newActiveEditorState.texts.options.overlayTextDescription?.required&& newActiveEditorState.texts.options.overlayTextDescription?.text !== ""
+                    required: !!newActiveEditorState.texts.options.overlayTextDescription?.required && newActiveEditorState.texts.options.overlayTextDescription?.text !== ""
                 },
             },
 
@@ -624,10 +624,10 @@ export const onHandleTemplateChange =
     }
 
 export const getTemplatePreview =
-    (stateToApplyOn: DB_ProjectStateType, settingsToApply: DB_ProjectStateType) => {
+    (stateToApplyOn: DB_ProjectStateType, template: DB_ProjectStateType) => {
+        const settingsToApply = { ...template }
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
-        newActiveEditorState.style.selected = settingsToApply.style.selected
         newActiveEditorState.inspirationName = settingsToApply.inspirationName
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
@@ -645,7 +645,7 @@ export const getTemplatePreview =
         newActiveEditorState.background.options.color = settingsToApply.background.options.color
         newActiveEditorState.background.options.background1 = settingsToApply.background.options.background1
         newActiveEditorState.background.selected = settingsToApply.background.selected
-        newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
+        // newActiveEditorState.dropdown.selected = settingsToApply.dropdown.selected
         newActiveEditorState.adjustments = settingsToApply.adjustments
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
@@ -654,30 +654,44 @@ export const getTemplatePreview =
                 title: {
                     ...settingsToApply.texts.options.title,
                     text: "",
-                    required:false
+                    required: false
                 },
                 description: {
                     ...settingsToApply.texts.options.description,
                     text: "",
-                    required:false
+                    required: false
                 },
                 overlayText: {
                     ...settingsToApply.texts.options.overlayText,
                     text: "",
-                    required:false
+                    required: false
                 },
                 overlayTextDescription: {
                     ...settingsToApply.texts.options.overlayTextDescription,
                     text: "",
-                    required:false
+                    required: false
                 },
             },
 
         }
         newActiveEditorState.position = { ...settingsToApply.position }
-        newActiveEditorState.position.options.borderSize.value = -1
+        console.log("newActiveEditorState", newActiveEditorState.style.selected, "settingsToApply", settingsToApply.style.selected)
+        newActiveEditorState.style = {
+            ...newActiveEditorState.style,
+            selected: settingsToApply.style.selected
+        }
         const tmp = Object.assign({}, newActiveEditorState)
-        tmp.position.options.borderSize.value = 0 // This causes a bug
+        tmp.position = {
+            ...tmp.position,
+            options: {
+                ...tmp.position.options,
+                borderSize: {
+                    ...tmp.position.options.borderSize,
+                    value: -1
+                }
+            }
+        }
+        console.log("newActiveEditorState", newActiveEditorState.style.selected, "settingsToApply", settingsToApply.style.selected)
         return tmp
     }
 export const escFunction = (event: any) => {

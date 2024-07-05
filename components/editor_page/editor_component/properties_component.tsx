@@ -261,7 +261,6 @@ const AdaptivePropertiesComponent: React.FC<{
         : styles.mobilePropertiesContainer
         } ${show && styles.active} h-[100%] md:pr-1`}
       style={{
-        // height: isDesktop ? canvasHeight : "auto",
         justifyContent: "flex-start",
         width: "100%",
       }}
@@ -322,10 +321,6 @@ const fileTypes = {
 }
 
 export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
-  const activeProjectState = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE)
-  const editorState = useAppSelector(state => state.editor.editorState)
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const templateProject = useAppSelector(state => state.editor.editorState.EDITOR_TEMPLATE)
   const session = useAuth()
   const [uploadModal, setUploadModal] = useState<{ show: boolean, image: any | null }>({ show: false, image: null })
   const [image, setImage] = useState("")
@@ -475,7 +470,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
   const [collapseImagesContainer, setCollapseImagesContainer] = useState<boolean>(true)
   const onClick = (chosenEditorState: DB_ProjectStateType) => {
     setCollapseImagesContainer(true)
-    const previousEditorState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
+    const previousEditorDropdownState = CURRENT_EDITOR_SETTINGS!.dropdown!.selected
     if (!CURRENT_TEMPLATE_SETTINGS) return
     if (!!session && isAdmin) {
       dispatch({
@@ -491,19 +486,19 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
         return
       }
       const tmp = CURRENT_TEMPLATE_SETTINGS
-      tmp.dropdown.selected = previousEditorState
+      tmp.dropdown.selected = previousEditorDropdownState
       onHandleTemplateChange(chosenEditorState, tmp)
       recalculateProjectPrice()
 
     }
   }
 
-useEffect(() => {
-  onResetPosition(
-    canvasRef,
-    imageContainerRef
-  )
-}, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
+  // useEffect(() => {
+  //   onResetPosition(
+  //     canvasRef,
+  //     imageContainerRef
+  //   )
+  // }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
 
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
@@ -647,7 +642,7 @@ useEffect(() => {
             >
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'}/> :
+                  <Spinner animation={'border'} /> :
                   <ArtCloudArrowDownIcon size={40} className="animate-bounce duration-300" />
               }
               {
