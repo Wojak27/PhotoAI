@@ -833,25 +833,26 @@ input {
   background-color: $artsifai-primary-color-complementary;
 }
 
-.ant-carousel .slick-prev,
-.ant-carousel .slick-prev:hover {
+button.slick-arrow.slick-prev::before {
   left: 10px;
   z-index: 2;
-  color: black;
+  color: gray;
   font-size: 30px;
-  height: 30px;
+  content: "❮" !important;
 }
 
-.ant-carousel .slick-next,
-.ant-carousel .slick-next:hover {
-  right: 10px;
+button.slick-arrow.slick-next::before:hover {
+  color: black;
+}
+
+button.slick-arrow.slick-prev::before:hover {
+  color: black;
+}
+
+button.slick-arrow.slick-next::before {
+  left: 10px;
   z-index: 2;
-  color: black;
+  color: gray;
   font-size: 30px;
-  height: 30px;
+  content: "❯" !important;
 }
-
-
-
-
-@import '../node_modules/bootstrap/scss/bootstrap';

@@ -224,7 +224,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   backgroundPosition: "center center",
                   color: textColor,
                   transition: "all 0.2s linear",
-                  touchAction: 'none',
+                  // touchAction: 'none',
                   left: CURRENT_EDITOR_STATE?.imagePos?.options.position.left,
                   top: CURRENT_EDITOR_STATE?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
@@ -265,7 +265,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   backgroundPosition: "center center",
                   color: textColor,
                   transition: "all 0.2s linear",
-                  touchAction: 'none',
+                  // touchAction: 'none',
                   left: CURRENT_EDITOR_STATE?.imagePos?.options.position.left,
                   top: CURRENT_EDITOR_STATE?.imagePos?.options.position.top,
                   transform: `scale(${valueScale}) rotate(${rotate}deg)`,
@@ -298,7 +298,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             <CanvasLayer maxCanvasSize={maxCanvasSize} CURRENT_EDITOR_STATE={CURRENT_EDITOR_STATE}>
               <div style={{
                 position: "relative", width: "100%", height: "100%",
-
+                // touchAction: 'none',
 
               }}>
 
@@ -310,9 +310,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   ref={imageRef}
                   style={{
                     display: selectedForegroundStyle === "color" ? "none" : "block",
-                    cursor: editorState.canvasState.isMoving
-                      ? 'grabbing'
-                      : 'grab',
+                    // touchAction: 'none',
                   }}
                 />
                 <div
@@ -498,12 +496,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         fontSize: `${Math.round(fontSize)}%`,
         // backgroundColor: selectedStyle === "color" ? selectedStyleURL?.value : color,
         color: textColor,
-        cursor: editorState.canvasState.isMovingActive
-          ? editorState.canvasState.isMoving
-            ? 'grabbing'
-            : 'grab'
-          : 'default',
-        touchAction: 'none',
+        // touchAction: 'none',
         left: imagePosition.left,
         top: imagePosition.top,
         transition: 'all 0.2s linear',
