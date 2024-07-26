@@ -3,8 +3,9 @@ import { Modal, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { AuthType, useFirestoreHooks } from '@providers/auth_provider';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
-import firebase from '@lib/firebase/firebaseConfig';
-import StyleComparisonTable from './stylecomparisontable';
+import StyleComparisonTable, { StyleTableData } from './stylecomparisontable';
+import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons';
+import { set } from 'lodash';
 
 interface PreviewImage {
     file: File;
@@ -13,11 +14,21 @@ interface PreviewImage {
 
 const ImageStyles: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
+
+    const [styleTableData, setStyleTableData] = useState<StyleTableData[]>([]);
+
+    useEffect(() => {
+        setStyleTableData(dummyData);
+    }, []);
     const [testImages, setTestImages] = useState<string[]>([
         "/20230104_Landing Page_Header_1.jpg",
     ]);
     const [newImages, setNewImages] = useState<PreviewImage[]>([]);
     const { getDocumentFromFirebase }: AuthType = useFirestoreHooks();
+
+    const onShowModal = () => {
+        // setIsModalVisible(true);
+    };
 
     useEffect(() => {
         fetchTestImages();
@@ -34,12 +45,12 @@ const ImageStyles: React.FC = () => {
         setIsModalVisible(true);
     };
 
-    const handleCancel = () => {
+    const handleTestImageCancel = () => {
         setIsModalVisible(false);
         setNewImages([]);
     };
 
-    const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleTestImageFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (files) {
             const newPreviewImages: PreviewImage[] = Array.from(files).map(file => ({
@@ -50,28 +61,14 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const handleUpload = async () => {
+    const handleTestImagesUpload = async () => {
         if (testImages.length + newImages.length > 20) {
             message.error('Maximum of 20 test images allowed.');
             return;
         }
 
         try {
-            const uploadPromises = newImages.map(async (image) => {
-                const storageRef = firebase.storage().ref();
-                const fileRef = storageRef.child(`test-images/${image.file.name}`);
-                await fileRef.put(image.file);
-                return fileRef.getDownloadURL();
-            });
 
-            const newUrls = await Promise.all(uploadPromises);
-            const updatedImages = [...testImages, ...newUrls];
-
-            await firebase.firestore().doc(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES).set({ images: updatedImages });
-
-            setTestImages(updatedImages);
-            setNewImages([]);
-            setIsModalVisible(false);
             message.success('Images uploaded successfully.');
         } catch (error) {
             console.error("Error uploading files: ", error);
@@ -80,19 +77,7 @@ const ImageStyles: React.FC = () => {
     };
 
     const handleRemove = async (url: string) => {
-        try {
-            const storageRef = firebase.storage().refFromURL(url);
-            await storageRef.delete();
 
-            const updatedImages = testImages.filter(img => img !== url);
-            await firebase.firestore().doc(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES).set({ images: updatedImages });
-
-            setTestImages(updatedImages);
-            message.success('Image removed successfully.');
-        } catch (error) {
-            console.error("Error removing file: ", error);
-            message.error('Failed to remove image.');
-        }
     };
 
     return (
@@ -137,12 +122,21 @@ const ImageStyles: React.FC = () => {
                     <p>No test images available. Please add some using the "Manage Test Images" button.</p>
                 </div>
             )}
-            <StyleComparisonTable />
+            <StyleComparisonTable tableData={styleTableData} />
+
+            {
+                testImages.length > 0 &&
+                <button
+                    style={{ position: 'fixed', right: '50px', bottom: '50px', fontSize: '30px', backgroundColor: "purple", padding: "0.5em", borderRadius: "50%", color: "white" }}
+                    onClick={onShowModal}
+                >
+                    <ArtPlusIcon />
+                </button>}
 
             <Modal
                 title="Manage Test Images"
                 visible={isModalVisible}
-                onCancel={handleCancel}
+                onCancel={handleTestImageCancel}
                 footer={null}
                 width={800}
             >
@@ -150,7 +144,7 @@ const ImageStyles: React.FC = () => {
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={handleFileSelect}
+                    onChange={handleTestImageFileSelect}
                     style={{ marginBottom: '20px' }}
                 />
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
@@ -178,7 +172,7 @@ const ImageStyles: React.FC = () => {
                 </div>
                 {newImages.length > 0 && (
                     <button
-                        onClick={handleUpload}
+                        onClick={handleTestImagesUpload}
                         style={{
                             backgroundColor: "green",
                             padding: "0.5em",
@@ -220,3 +214,57 @@ const ImageStyles: React.FC = () => {
 };
 
 export default ImageStyles;
+
+const dummyData: StyleTableData[] = [
+    {
+        key: '1',
+        styleName: 'Vintage',
+        sourceImage: '/pick1_a.jpg',
+        isFavorite: true,
+        processedImages: [
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+        ],
+    },
+    {
+        key: '2',
+        styleName: 'Old',
+        isFavorite: false,
+        sourceImage: '/pick1_a.jpg',
+        processedImages: [
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+        ],
+    },
+    {
+        key: '3',
+        styleName: 'Oldschool',
+        sourceImage: '/pick1_a.jpg',
+        isFavorite: false,
+        processedImages: [
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+        ],
+    }
+];

@@ -225,7 +225,7 @@ export type DB_Discount = {
   main?: boolean;
   maxUses: number;
   uses: number;
-} & ({"type": "percent"} | {"type": "currency", currency: string});
+} & ({ "type": "percent" } | { "type": "currency", currency: string });
 
 
 export type DB_ProjectStateType = {
@@ -241,7 +241,7 @@ export type DB_ProjectStateType = {
   texts: DB_TEXT_TYPE
   adjustments: DB_ADJUSTMENTS_TYPE
   last_modified: number
-  inspirationHoverImage?:string
+  inspirationHoverImage?: string
   isPurchased?: boolean
   params?: {
     shouldCompute?: boolean
@@ -276,7 +276,6 @@ export type DB_CartItemsObjectType = {
   [key: string]: DB_CartItemType
 }
 
-
 export type DB_StyleObjectType = {
   styleID: string
   styleName: string
@@ -286,6 +285,18 @@ export type DB_StyleObjectType = {
   active?: boolean
   currencies?: PriceType
   selectedCurrency?: CurrencyType
+}
+
+type DB_ImageStyleExampleType = {
+  name: string
+  imageSrc: string
+  storagePath: string
+  publicURL: string
+}
+export interface DB_StyleImageType extends DB_StyleObjectType {
+  sourceStyleImage: string
+  exampleImages: DB_ImageStyleExampleType[]
+  isFavorite: boolean
 }
 
 export type DB_BasePriceType = {
@@ -366,31 +377,31 @@ export type OrderStatusType = 'PENDING' | 'FULFILLED' | 'CANCELLED' | 'FAILED' |
 export type GelatoStatusType = 'created' | 'uploading' | 'passed' | 'failed' | 'canceled' | 'printed' | 'shipped'
 // We keep the original order from 
 export type DB_Order_Type = KLARNA_ORDER_OBJECT_TYPE & {
-  gelattoOrderResponse : string | null,
+  gelattoOrderResponse: string | null,
   gelattoFullfillmentStatus?: GelatoStatusType
   timestamp: number,
 }
 
 export type DB_Gallery_Subsection = {
-  id:string
-  converImage:string | null
-  hoverImage:string | null
-  name:string
-  nameID?:string // Identifier for translations
-  order:number
-  inspirations:string[]
+  id: string
+  converImage: string | null
+  hoverImage: string | null
+  name: string
+  nameID?: string // Identifier for translations
+  order: number
+  inspirations: string[]
 }
 
 export type DB_File_Type = {
-  fileLink:string
-  fileName:string
-  filePath:string
-  timestamp:number
+  fileLink: string
+  fileName: string
+  filePath: string
+  timestamp: number
 }
 
 
 export type DB_DefaultLogEntry = DefaultLogEntry & {
-  timestamp:string|number,
+  timestamp: string | number,
 }
 
 export type DB_GelatoLogEntry = {
@@ -398,14 +409,14 @@ export type DB_GelatoLogEntry = {
   status: GelatoStatusType,
   request_body: GELATO_ORDER_REQUEST_TYPE,
   error?: any,
-  timestamp:string|number,
+  timestamp: string | number,
 }
 
 export type DB_OrderFulfillmentType = {
   orderID: string,
   fulfillmentStatus: FulfillmentStatusType,
-  creationDate:number,
-  fulfillmentDate?: number|null,
+  creationDate: number,
+  fulfillmentDate?: number | null,
   projectIDs: ProjectsFulfillmentStatusType,
 }
 

@@ -464,7 +464,6 @@ const StyleList = () => {
         )
     }
   }
-  useEffect(() => { }, [styleList])
 
   const handleNext = (nextStep: number): void => {
     switch (nextStep) {

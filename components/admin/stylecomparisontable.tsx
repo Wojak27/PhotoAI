@@ -1,66 +1,19 @@
 import React, { useRef, useState } from 'react';
 import { Table, Modal, Image } from 'antd';
 import { ExpandAltOutlined } from '@ant-design/icons';
+import { is } from 'cypress/types/bluebird';
 
-interface StyleData {
+export interface StyleTableData {
     key: string;
     styleName: string;
     sourceImage: string;
+    isFavorite: boolean;
     processedImages: string[];
 }
 
-const dummyData: StyleData[] = [
-    {
-        key: '1',
-        styleName: 'Vintage',
-        sourceImage: '/pick1_a.jpg',
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    },
-    {
-        key: '2',
-        styleName: 'Old',
-        sourceImage: '/pick1_a.jpg',
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    },
-    {
-        key: '3',
-        styleName: 'Oldschool',
-        sourceImage: '/pick1_a.jpg',
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    }
-];
 
-const StyleComparisonTable: React.FC = () => {
+
+const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ tableData }) => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const previewContainerRef = useRef<HTMLDivElement>(null);
@@ -127,7 +80,7 @@ const StyleComparisonTable: React.FC = () => {
     return (
         <div style={{ padding: '24px' }}>
             <h2>Style Comparison Table</h2>
-            <Table pagination={{ position: ["topLeft", "bottomLeft"] }} columns={columns} dataSource={dummyData} style={{ overflow: "auto" }} />
+            <Table pagination={{ position: ["topLeft", "bottomLeft"] }} columns={columns} dataSource={tableData} style={{ overflow: "auto" }} />
             <div
                 ref={previewContainerRef}
                 style={{
