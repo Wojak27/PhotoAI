@@ -4,7 +4,7 @@ export const FIRESTORE_COLLECTION = {
   ACTIVE_CURRENCIES: {
     _: "/activeCurrencies",
   },
-  CALCULATE_STYLE:{
+  CALCULATE_STYLE: {
     _: "/calculateStyle",
   },
   DISCOUNTS: {
@@ -49,19 +49,20 @@ export const FIRESTORE_COLLECTION = {
       INSPIRATION: '/admin_tables/inspirations/inspiration'
     },
     STYLES: {
-      STYLES_ALL: '/admin_tables/styles/styles_all'
+      STYLES_LEGACY: '/admin_tables/styles/styles_all',
+      TEST_IMAGES: '/admin_tables/styles/testImages/testImages',
     },
     PAGES: {
       PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',
       LANDING_PAGE_DRAFT: '/admin_tables/pages/landing_page_draft'
     },
-    FILES:{
-      _:"/admin_tables/other/files",
-      EMAIL:"/admin_tables/other/emailFiles",
+    FILES: {
+      _: "/admin_tables/other/files",
+      EMAIL: "/admin_tables/other/emailFiles",
     },
-    LOGS:{
-      _:"/admin_tables/logs/default",
-      GELATO:"/admin_tables/logs/gelato",
+    LOGS: {
+      _: "/admin_tables/logs/default",
+      GELATO: "/admin_tables/logs/gelato",
     }
   },
   TEMPLATES: {

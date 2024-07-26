@@ -168,7 +168,7 @@ export async function EDITOR_FUNCTION_SaveEditorProject(
       const url = FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
       await db.doc(url + '/' + projectID).set(newSettings)
       return newSettings
-        
+
     }
     newEditorState.projectID = projectID
     const newSettings = { ...newEditorState, last_modified: Date.now() }
@@ -317,7 +317,7 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
     [key: string]: DB_StyleObjectType
   } = projectState.style.options as any
   const db = admin.firestore()
-  const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL).get()
+  const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY).get()
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as any
@@ -449,7 +449,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
       key !== 'none' &&
       key !== 'color' &&
       key !== availStyles.selected &&
-      key !== 'bg' && 
+      key !== 'bg' &&
       key !== 'deeplab' &&
       key !== 'midas_small' &&
       (background.options.midas_small?.active !== true || typeof background.options.background2?.value !== key)
@@ -533,7 +533,7 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
 
       if (mode === 'depth') {
         newState.background.options.midas_small.value = response.data.resurl
-      }else if (mode === 'style') {
+      } else if (mode === 'style') {
         newState.style.options[modelName].value = response.data.resurl
         //@ts-ignore
         newState.style.options[modelName].thumb = "mini_" + response.data.resurl

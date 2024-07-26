@@ -82,7 +82,7 @@ function BasePrices() {
 
     const fetchStyles = async () => {
         setLoading(true);
-        const stylesCollection = collection(db, FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL);
+        const stylesCollection = collection(db, FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY);
         const stylesSnapshot = await getDocs(stylesCollection);
         const stylesData: DB_StyleObjectType[] = stylesSnapshot.docs.map((doc) => {
             return {
@@ -322,7 +322,7 @@ function BasePrices() {
                     <div>
                         {
                             // @ts-ignore
-                            record.currencies ? record.currencies.map((currency,i) => {
+                            record.currencies ? record.currencies.map((currency, i) => {
                                 return (
                                     <div key={i}>
                                         {currency.currency}
@@ -367,7 +367,7 @@ function BasePrices() {
 
     const [modalMode, setModalMode] = useState<ModalMode>(ModalModes.add);
 
-    const exchangeRateColumns:any = [
+    const exchangeRateColumns: any = [
         { title: 'Exchange', dataIndex: 'key', key: 'key', },
         { title: 'Exchange Rate', dataIndex: 'rate', key: 'rate', },
         {
@@ -379,7 +379,7 @@ function BasePrices() {
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
                     }}>Edit</a>
-                    <Popconfirm title="Sure to delete?" onConfirm={() => {}}>
+                    <Popconfirm title="Sure to delete?" onConfirm={() => { }}>
                         <a>Delete</a>
                     </Popconfirm>
                 </Space>
@@ -495,7 +495,7 @@ export default BasePrices;
 
 
 
-function AddPriceModal(props: { isModalVisible: boolean,activeKey:number, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
+function AddPriceModal(props: { isModalVisible: boolean, activeKey: number, handleCancel: () => void, form: any, onFinish: (values: any) => void, editedBasePrice: BasePrice | undefined, exchangeForm: any, onExchangeFinish: (values: any) => void, length: number, mode: "add" | "edit" }) {
     return (<Modal title="Add Price" open={props.isModalVisible} onCancel={props.handleCancel} footer={null}>
         <Tabs defaultActiveKey={props.activeKey.toString()} >
             <TabPane tab="Add Price" key="1">
@@ -722,11 +722,11 @@ export async function fetchActiveCurrencies(callback?: (currencies: CurrencyType
     }
 };
 
-export async function fetchExchangeRates(callback: (exchangeRates: DB_EXCHANGE_RATES_TYPE) => void):Promise<DB_EXCHANGE_RATES_TYPE | undefined> {
+export async function fetchExchangeRates(callback: (exchangeRates: DB_EXCHANGE_RATES_TYPE) => void): Promise<DB_EXCHANGE_RATES_TYPE | undefined> {
     try {
         const db = getDB();
         const snapshot = await getDocs(collection(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._));
-        const exchangeRates: DB_EXCHANGE_RATES_TYPE = snapshot.docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{}) as DB_EXCHANGE_RATES_TYPE; 
+        const exchangeRates: DB_EXCHANGE_RATES_TYPE = snapshot.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {}) as DB_EXCHANGE_RATES_TYPE;
         if (callback) callback(exchangeRates)
         return exchangeRates;
     } catch (error) {

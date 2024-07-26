@@ -31,7 +31,7 @@ export const getGalleryPageData = async (collectionPath: string) => {
 
     let styleRef: any = null
 
-    styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+    styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
 
     if (!styleRef) {
         return {
@@ -61,7 +61,7 @@ export const getGalleryPageData = async (collectionPath: string) => {
             const availableCurrRef = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
             const availableCurrencies = [...(await getDocs(availableCurrRef)).docs.map((doc) => doc.id), "SEK"] as CurrencyType[]
             const exchangeRatesRef = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
-            const exchangeRates = (await getDocs(exchangeRatesRef)).docs.reduce((obj, item) => ({...obj, [item.id]: item.data()}) ,{});
+            const exchangeRates = (await getDocs(exchangeRatesRef)).docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {});
             console.log("exchangeRates", exchangeRates)
             inspiration.price = getProjectPriceFromState(inspiration, stylesObject, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
             const inspirationGalleryItem: GalleryItemType = {

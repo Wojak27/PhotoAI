@@ -17,10 +17,10 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
     return form.parse(req, async (err: any, f: any, files: any) => {
         const file = files.image
         const fields = { ...f }
-        const styleObject:DB_StyleObjectType = JSON.parse(fields.styleObject)
+        const styleObject: DB_StyleObjectType = JSON.parse(fields.styleObject)
         const styleID = styleObject.styleID
         const styleName = styleObject.styleName
-        if(!styleObject.currencies){
+        if (!styleObject.currencies) {
             styleObject.currencies = {
                 "SEK": 100
             }
@@ -49,7 +49,7 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
                     temporaryHold: false,
                 })
                 await db
-                    .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+                    .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
                     .doc(styleID)
                     .set({
                         styleID: styleID,
@@ -66,7 +66,7 @@ export const API_CreateStyle_FromObject = async (req: Request, res: Response): P
         }
         if (update) {
             await db
-                .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+                .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
                 .doc(styleID)
                 .update(styleObject)
             return res.status(200).send({ message: 'Project updated' })
@@ -85,7 +85,7 @@ export const API_UpdateStyleObject_In_Firebase = async (req: Request, res: Respo
 export const API_DeleteStyle_From_Firebase = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const styleID: string = req.params.id
     await DatabaseHandler.deleteDocumentFromCollection(
-        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
         styleID
     )
     return res.status(200).send({

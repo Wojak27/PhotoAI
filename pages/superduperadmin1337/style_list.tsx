@@ -56,7 +56,7 @@ function StyleContainerComponent(props: { style: DB_StyleObjectType, localizatio
     border: `1px solid ${props.style.currencies ? 'lightgrey' : 'red'}`,
     width: '100%',
     height: 'auto',
-    borderRadius: '10%',
+    maxWidth: '300px',
     overflow: 'hidden'
   }}>
     <img src={props.style.styleImage} height={200} width={200} style={{
@@ -111,7 +111,7 @@ const StyleList = () => {
 
   useEffect((): void => {
     getCollectionFromFirebase(
-      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
+      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY
     ).then((styles: any) => {
       styles = styles.map((object: any) => {
         const imageURL: string = object.image
@@ -250,7 +250,7 @@ const StyleList = () => {
       setCropData('#')
       setStyleName('')
       getCollectionFromFirebase(
-        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY
       )
         .then((styles: any) => {
           setStyleList(styles)
@@ -580,7 +580,7 @@ const StyleList = () => {
 
   const getItems = async (): Promise<any> => {
     const itemsList: any[] = await firestoreHooks.getCollectionFromFirebase(
-      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL
+      FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY
     )
     let styles: any = {}
     let segmentation: any = {}
@@ -631,14 +631,14 @@ const StyleList = () => {
   )
 
   return (
-    <Protected>
+    <>
       <div
         style={{
           width: '100%',
         }}
       >
         <div
-          className='grid grid-cols-4 gap-4 w-full'
+          className='flex gap-10 w-full'
         >
           {styleList.length > 0 &&
             styleList.map((style: DB_StyleObjectType, i) => {
@@ -648,14 +648,12 @@ const StyleList = () => {
             })}
           {styleList.length === 0 && <div>No Styles yet</div>}
 
-          <Button
-            type="primary"
-            icon={<ArtPlusIcon />}
-            size={'large'}
-            shape="circle"
-            style={{ position: 'fixed', right: '50px', bottom: '50px' }}
+          <button
+            style={{ position: 'fixed', right: '50px', bottom: '50px', fontSize: '30px', backgroundColor: "purple", padding: "0.5em", borderRadius: "50%", color: "white" }}
             onClick={onShowModal}
-          />
+          >
+            <ArtPlusIcon />
+          </button>
         </div>
         <div style={{ maxWidth: '400px', minWidth: '350px', height: 'auto' }}>
         </div>
@@ -711,7 +709,6 @@ const StyleList = () => {
             padding: '10px',
             alignItems: 'center',
             height: 'auto',
-            borderRadius: '10%',
             overflow: 'hidden',
           }}
         >
@@ -878,12 +875,45 @@ const StyleList = () => {
           </div>
         </div>
       </Modal>
-    </Protected >
+    </>
   )
 }
 
-StyleList.auth = true
+import { Tabs } from 'antd'
+import ImageStyles from '@components/admin/imagestyleslist'
 
-export default StyleList
+const { TabPane } = Tabs
+
+
+const TabbedStylesPage = () => {
+  const [activeTab, setActiveTab] = useState<string>('1')
+
+  const handleTabChange = (key: string) => {
+    setActiveTab(key)
+  }
+
+  return (
+    <Protected>
+      <div style={{ width: '100%' }}>
+        <Tabs activeKey={activeTab} onChange={handleTabChange}>
+          <TabPane tab="Editor Styles" key="1">
+            <StyleList />
+          </TabPane>
+          <TabPane tab="Legacy Styles" key="2">
+            <StyleList />
+          </TabPane>
+          <TabPane tab="Image Styles" key="3">
+            <ImageStyles />
+          </TabPane>
+        </Tabs>
+      </div>
+    </Protected>
+  )
+}
+
+TabbedStylesPage.auth = true
+
+export default TabbedStylesPage
+
 
 

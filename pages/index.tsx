@@ -542,7 +542,7 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
 
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
 
   if (!styleRef) {
     return { items: [] }

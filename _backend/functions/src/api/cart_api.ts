@@ -118,16 +118,16 @@ export const API_Cart_AddCurrentProjectToCart = async (req: Request, res: Respon
    * currentProjectObject: JSON.stringify(currentProjectObject)
    */
 
-  let locale:string = req.query.loc as string || "sv"
-  let currency:string = req.query.curr as CurrencyType || "SEK"
-  const localization:LocalizationSettingsType = {
+  let locale: string = req.query.loc as string || "sv"
+  let currency: string = req.query.curr as CurrencyType || "SEK"
+  const localization: LocalizationSettingsType = {
     localization: locale as LocalizationType,
     currency: currency as CurrencyType
   }
 
   const form = new formidable.IncomingForm()
 
-  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?: boolean}, _files: any) => {
+  return form.parse(req, async (_err: any, fields: { currentProjectID: string, cartID: string | undefined, currentProjectObject: string, duplicate?: boolean }, _files: any) => {
     const projectID: string = fields.currentProjectID;
     const cartID: string | null = fields.cartID || null;
     const projectSettings: DB_ProjectStateType = JSON.parse(fields.currentProjectObject) as DB_ProjectStateType
@@ -384,7 +384,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
     // }
   }
 
-  const stylesList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+  const stylesList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
   if (!stylesList || stylesList.length === 0) return response.status(200).send({
     error: 'No styles found',
   })
@@ -455,7 +455,7 @@ export const RestGetKlarnaIFrame = async (req: any, response: any) => {
       // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',
     },
     "shipping_countries": ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"]
-,
+    ,
     "options": {
       "allow_separate_shipping_address": true,
       "shipping_details": 'Delivered within 3-5 working days',

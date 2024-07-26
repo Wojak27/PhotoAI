@@ -174,7 +174,7 @@ export const API_ADMIN_Upload_ImageFile = async (
     const fileName = uuidv4() // Rename the original image to format with the same uuid4 as the project
     const full_filename = fileName + '.png'
     try {
-      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, {documentName:fileName}) as any
+      const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, { documentName: fileName }) as any
       backgroundDB.isPublic = !backgroundDB.isPublic
       await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
       // TODO: FIX THIS RETURN
@@ -219,7 +219,7 @@ export const API_ADMIN_Toggle_Public_Background = async (
 ): Promise<any> => {
   const fileName = req.params.fileName
   try {
-    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, {documentName:fileName}) as any
+    const backgroundDB: DB_Background_Type = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, { documentName: fileName }) as any
     backgroundDB.isPublic = !backgroundDB.isPublic
     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.BACKGROUND.BACKGROUNDS, fileName, backgroundDB)
   } catch (error: any) {
@@ -233,8 +233,8 @@ export const API_Recalculate_InspirationProject_Styles_FromID = async (
   res: Response
 ): Promise<any> => {
   const projectID = req.params.projectID
-  const editorState = await getProjectFromID({projectID: projectID, isUserProject: false})
-  if (!editorState) return res.status(404).send({error: "Project not found"})
+  const editorState = await getProjectFromID({ projectID: projectID, isUserProject: false })
+  if (!editorState) return res.status(404).send({ error: "Project not found" })
   return await PROCESS_InspirationProject(editorState, projectID)
 }
 
@@ -399,7 +399,7 @@ export const API_DeleteInspiration_FromID = async (
   const projectID = req.params.projectID
   console.log('Delete project')
 
-  return DELETE_FUNCTION_ProjectFromID({ projectID: projectID})
+  return DELETE_FUNCTION_ProjectFromID({ projectID: projectID })
     .then(() => {
       return res.status(200).send('Project deleted')
     })
@@ -414,7 +414,7 @@ export const API_CreateStyle_FromObject = async (
   return form.parse(req, async (err: any, f: any, files: any) => {
     const imageFile = files.image
     const fields = { ...f }
-    const styleObject:DB_StyleObjectType = JSON.parse(fields.styleObject)
+    const styleObject: DB_StyleObjectType = JSON.parse(fields.styleObject)
     const styleID = styleObject.styleID
     const styleName = styleObject.styleName
     const update = fields.update
@@ -441,7 +441,7 @@ export const API_CreateStyle_FromObject = async (
           temporaryHold: false,
         })
         await DatabaseHandler.setDocumentInCollection<DB_StyleObjectType>(
-          FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
+          FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
           styleID,
           {
             styleID: styleID,
@@ -458,7 +458,7 @@ export const API_CreateStyle_FromObject = async (
     }
     if (update) {
       await db
-        .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+        .collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
         .doc(styleID)
         .update(styleObject)
       return res.status(200).send({ message: 'Project updated' })
@@ -481,7 +481,7 @@ export const API_Style_Delete_From_Database = async (
 ): Promise<Response<any | ErrorType>> => {
   const styleID: string = req.params.id
   await DatabaseHandler.deleteDocumentFromCollection(
-    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL,
+    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
     styleID
   )
   return res.status(200).send({
@@ -590,7 +590,7 @@ export const API_ADMIN_Upload_Inspiration_HoverImage = async (
       //     isPublic: false,
       //     fileName: filename
       // }
-      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, {documentName:inspirationID}) as any
+      const inspirationObject: DB_ProjectStateType = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, { documentName: inspirationID }) as any
       inspirationObject.inspirationHoverImage = up[0].metadata.mediaLink
       await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID, { ...inspirationObject })
       return res.status(200).send({ message: "Hover image uploaded" })

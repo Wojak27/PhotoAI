@@ -105,7 +105,7 @@ export async function getServerSideProps(
   const inspirationSettings: DB_ProjectStateType = docSnap.data() as any
   let styleRef: any = null
 
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_ALL)
+  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
 
   if (!styleRef) {
     return {
@@ -123,8 +123,8 @@ export async function getServerSideProps(
         value: inspirationSettings?.background?.options.midas_small?.value || null,
         active: inspirationSettings?.background?.options.midas_small?.active || null,
       }
-    } 
-    
+    }
+
     else {
       styles[data.styleID] = {
         ...data,
