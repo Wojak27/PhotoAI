@@ -388,7 +388,7 @@ li {
 .ant-select {
   border-radius: 7px !important;
   border: 1px solid rgb(200, 200, 200) !important;
-  // background-color: rgb(245, 245, 245) !important;
+  background-color: rgb(245, 245, 245) !important;
   height: 42px !important;
   font-size: 18px !important;
   padding: 5px;
@@ -404,6 +404,10 @@ li {
   margin-top: 30px;
   margin-bottom: 30px;
   // transition: all 0.5s;
+}
+
+img.ant-image-preview-img {
+  display: inline-block;
 }
 
 *::-webkit-scrollbar {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Table, Modal, Image } from 'antd';
 import { ExpandAltOutlined } from '@ant-design/icons';
 
@@ -18,6 +18,12 @@ const dummyData: StyleData[] = [
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
         ],
     },
     {
@@ -25,6 +31,12 @@ const dummyData: StyleData[] = [
         styleName: 'Old',
         sourceImage: '/pick1_a.jpg',
         processedImages: [
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
@@ -38,6 +50,12 @@ const dummyData: StyleData[] = [
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
             "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
+            "/20230104_Landing Page_Header_1.jpg",
         ],
     }
 ];
@@ -45,6 +63,7 @@ const dummyData: StyleData[] = [
 const StyleComparisonTable: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
+    const previewContainerRef = useRef<HTMLDivElement>(null);
 
     const showModal = (images: string[]) => {
         setSelectedImages(images);
@@ -69,8 +88,8 @@ const StyleComparisonTable: React.FC = () => {
                 <Image
                     src={text}
                     alt="Source Style"
-                    width={100}
-                    height={100}
+                    width={200}
+                    height={200}
                     style={{ objectFit: 'cover' }}
                 />
             ),
@@ -81,17 +100,20 @@ const StyleComparisonTable: React.FC = () => {
             key: 'processedImages',
             render: (images: string[]) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    {images.slice(0, 3).map((img, index) => (
+                    {images.slice(0, 20).map((img, index) => (
                         <Image
                             key={index}
                             src={img}
                             alt={`Processed Image ${index + 1}`}
-                            width={50}
-                            height={50}
+                            width={200}
+                            height={200}
                             style={{ objectFit: 'cover' }}
+                            preview={{
+                                getContainer: () => previewContainerRef.current as HTMLElement,
+                            }}
                         />
                     ))}
-                    {images.length > 3 && (
+                    {images.length > 20 && (
                         <ExpandAltOutlined
                             onClick={() => showModal(images)}
                             style={{ fontSize: '24px', cursor: 'pointer' }}
@@ -105,7 +127,16 @@ const StyleComparisonTable: React.FC = () => {
     return (
         <div style={{ padding: '24px' }}>
             <h2>Style Comparison Table</h2>
-            <Table columns={columns} dataSource={dummyData} />
+            <Table pagination={{ position: ["topLeft", "bottomLeft"] }} columns={columns} dataSource={dummyData} style={{ overflow: "auto" }} />
+            <div
+                ref={previewContainerRef}
+                style={{
+                    position: 'fixed',
+                    top: '50%',
+                    left: '50%',
+                    zIndex: 1000,
+                }}
+            />
             <Modal
                 title="All Processed Images"
                 visible={isModalVisible}
