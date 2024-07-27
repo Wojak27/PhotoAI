@@ -93,7 +93,7 @@ class BaseOptions():
         # modify model-related parser options
         model_name = opt.model
         model_option_setter = models.get_option_setter(model_name)
-        parser = model_option_setter(parser, self.isTrain)
+        parser = model_option_setter(parser, False)
         if self.cmd_line is None:
             opt, _ = parser.parse_known_args()  # parse again with new defaults
         else:
@@ -102,7 +102,7 @@ class BaseOptions():
         # modify dataset-related parser options
         dataset_name = opt.dataset_mode
         dataset_option_setter = data.get_option_setter(dataset_name)
-        parser = dataset_option_setter(parser, self.isTrain)
+        parser = dataset_option_setter(parser, False)
 
         # save and return the parser
         self.parser = parser
@@ -143,7 +143,6 @@ class BaseOptions():
     def parse(self):
         """Parse our options, create checkpoints directory suffix, and set up gpu device."""
         opt = self.gather_options()
-        opt.isTrain = self.isTrain   # train or test
 
         # process opt.suffix
         if opt.suffix:

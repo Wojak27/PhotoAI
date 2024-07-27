@@ -32,10 +32,8 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 RUN pip install --no-cache-dir --user  \
     Pillow==8.3.1 \
     python-multipart==0.0.5 \
-    opencv-python-headless \
     pytz \
     PyYAML \
-    scikit-image \
     dill \
     oauth2client>=4.0.0 \
     future \
@@ -43,8 +41,7 @@ RUN pip install --no-cache-dir --user  \
     visdom>=0.1.8.8 \
     packaging \
     GPUtil>=1.4.0 \
-    scipy \
-    kornia
+    scipy
 
 # Explicitly install gunicorn
 RUN pip install --no-cache-dir --user gunicorn
@@ -56,6 +53,7 @@ COPY app.py gunicorn.sh *.json _version.py ./
 
 # Stage 2: Final stage
 FROM pytorch/pytorch:1.11.0-cuda11.3-cudnn8-runtime
+# FROM python:3.8-slim
 WORKDIR /app
 
 # Copy only the necessary binaries and libraries from the builder stage

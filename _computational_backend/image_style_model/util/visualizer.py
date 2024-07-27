@@ -64,7 +64,7 @@ class Visualizer():
             self.display_id = np.random.randint(100000) * 10  # just a random display id
         else:
             self.display_id = opt.display_id
-        self.use_html = opt.isTrain and not opt.no_html
+        self.use_html = False
         self.win_size = opt.display_winsize
         self.name = opt.name
         self.port = opt.display_port

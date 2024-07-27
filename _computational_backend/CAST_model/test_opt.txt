@@ -16,7 +16,6 @@
                 init_gain: 0.02                          
                 init_type: xavier                        
                  input_nc: 3                             
-                  isTrain: False                         	[default: None]
                lambda_CYC: 4.0                           
            lambda_GAN_D_A: 1.0                           
            lambda_GAN_D_B: 1.0                           

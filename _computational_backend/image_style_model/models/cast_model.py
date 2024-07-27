@@ -1,14 +1,8 @@
-import itertools
 import torch
 from .base_model import BaseModel
-from . import networks
 from . import net
-from . import MSP
-import util.util as util
-from image_style_model.util.image_pool import ImagePool
 import torch.nn as nn
 from torch.nn import init
-import kornia.augmentation as K
 
 class CASTModel(BaseModel):
     """ This class implements CAST model.
@@ -53,30 +47,7 @@ class CASTModel(BaseModel):
         self.visual_names = ['real_A', 'fake_B', 'real_B']
         
 
-        if self.opt.lambda_GAN_G_A > 0.0 and self.isTrain:
-            self.loss_names += [ 'G_A']
-        if self.opt.lambda_GAN_G_B > 0.0 and self.isTrain:
-            self.loss_names += [ 'G_B']
-
-        if self.opt.lambda_GAN_D_A > 0.0 and self.isTrain:
-            self.loss_names += ['D_A']
-        if self.opt.lambda_GAN_D_B > 0.0 and self.isTrain:
-            self.loss_names += ['D_B']
-
-        if self.opt.lambda_NCE_G > 0.0 and self.isTrain:
-            self.loss_names += [ 'G_NCE_style']
-
-        if self.opt.lambda_NCE_D > 0.0 and self.isTrain:
-            self.loss_names += [ 'NCE_D']
-
-        if self.opt.lambda_CYC > 0.0 and self.isTrain:
-            self.visual_names += ['rec_A', 'rec_B']
-            self.loss_names += ['cyc']
-
-        if self.isTrain:
-            self.model_names = ['AE','Dec_A', 'Dec_B', 'D', 'P_style', 'D_A', 'D_B']
-        else:  # during test time, only load G
-            self.model_names = ['AE','Dec_A', 'Dec_B']
+        self.model_names = ['AE','Dec_A', 'Dec_B']
 
         # define networks 
         
@@ -89,45 +60,6 @@ class CASTModel(BaseModel):
         init_net(self.netAE, 'normal', 0.02, self.gpu_ids)  
         init_net(self.netDec_A, 'normal', 0.02, self.gpu_ids)  
         init_net(self.netDec_B, 'normal', 0.02, self.gpu_ids)
-
-        if self.isTrain:       
-            style_vgg = MSP.vgg
-            style_vgg.load_state_dict(torch.load('models/style_vgg.pth'))
-            style_vgg = nn.Sequential(*list(style_vgg.children()))
-            self.netD = MSP.StyleExtractor(style_vgg, self.gpu_ids)  
-            self.netP_style = MSP.Projector(self.gpu_ids)  
-            init_net(self.netD, 'normal', 0.02, self.gpu_ids) 
-            init_net(self.netP_style, 'normal', 0.02, self.gpu_ids)
-            
-            self.netD_A = networks.define_D(opt.output_nc, opt.ndf, opt.netD, opt.n_layers_D,
-                                            opt.crop_size, opt.feature_dim, opt.max_conv_dim,
-                                            opt.normD, opt.init_type, opt.init_gain, opt.no_antialias,
-                                            self.gpu_ids, opt)
-            self.netD_B = networks.define_D(opt.output_nc, opt.ndf, opt.netD, opt.n_layers_D,
-                                            opt.crop_size, opt.feature_dim, opt.max_conv_dim,
-                                            opt.normD, opt.init_type, opt.init_gain, opt.no_antialias,
-                                            self.gpu_ids, opt)        
-
-            self.fake_pool = ImagePool(opt.pool_size)  # create image buffer to store previously generated images
-            self.criterionGAN = networks.GANLoss(opt.gan_mode).to(self.device)
-            self.nce_layers = [int(i) for i in self.opt.nce_layers.split(',')]
-
-            self.nce_loss = MSP.InfoNCELoss(opt.temperature, opt.hypersphere_dim, 
-                                             opt.queue_size).to(self.device)
-            self.mse_loss = nn.MSELoss()
-            
-            self.patch_sampler = K.RandomResizedCrop((256,256),scale=(0.8,1.0),ratio=(0.75,1.33)).to(self.device)
-            
-            self.criterionCyc = torch.nn.L1Loss().to(self.device)
-            self.optimizer_G = torch.optim.Adam(itertools.chain(self.netAE.parameters(), self.netDec_A.parameters(), self.netDec_B.parameters()),
-                                                lr=opt.lr_G, betas=(opt.beta1, opt.beta2))
-            self.optimizer_D = torch.optim.Adam(itertools.chain(self.netD_A.parameters(), self.netD_B.parameters()),
-                                                lr=opt.lr_D, betas=(opt.beta1, opt.beta2))
-            self.optimizer_D_NCE = torch.optim.Adam(itertools.chain(self.netD.parameters(), self.netP_style.parameters()),
-                                                lr=opt.lr_D_NCE, betas=(opt.beta1, opt.beta2))
-            self.optimizers.append(self.optimizer_G)
-            self.optimizers.append(self.optimizer_D)
-            self.optimizers.append(self.optimizer_D_NCE)
 
 
     def optimize_parameters(self):
@@ -177,14 +109,6 @@ class CASTModel(BaseModel):
 
         self.real_A_feat = self.netAE(self.real_A, self.real_B)  # G_A(A)
         self.fake_B = self.netDec_B(self.real_A_feat)
-        if self.isTrain: 
-            self.real_B_feat = self.netAE(self.real_B, self.real_A)  # G_A(A)
-            self.fake_A = self.netDec_A(self.real_B_feat)
-            if self.opt.lambda_CYC > 0.0:
-                self.rec_A_feat = self.netAE(self.fake_B, self.real_A)
-                self.rec_B_feat = self.netAE(self.fake_A, self.real_B)
-                self.rec_A = self.netDec_A(self.rec_A_feat)
-                self.rec_B = self.netDec_B(self.rec_B_feat)
 
     def backward_D_basic(self, netD, content,style, fake):
         """Calculate GAN loss for the discriminator
@@ -353,8 +277,9 @@ def init_net(net, init_type='normal', init_gain=0.02, gpu_ids=[]):
     Return an initialized network.
     """
     if len(gpu_ids) > 0:
-        assert(torch.cuda.is_available())
-        net.to(gpu_ids[0])
-        net = torch.nn.DataParallel(net, gpu_ids)  # multi-GPUs
+        if torch.cuda.is_available():
+            net.to(gpu_ids[0])
+        else:
+            net.to(torch.device('cpu'))
     init_weights(net, init_type, init_gain=init_gain)
     return net
