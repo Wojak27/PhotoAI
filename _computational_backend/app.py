@@ -1,3 +1,4 @@
+import time
 from _version import __version__
 from image_style_model.onnx_endpoint import image_style_transfer
 from meinheld import server
@@ -433,8 +434,10 @@ def process_styled_image(styled, img_name, params, app, bucket, projectID, image
 def perform_inference():
     logging.info("#################################### Inference ####################################")
     image, mode, params, img_name, projectID, styleImage = preprocess_comp_request_data(request)
-    
+    start_time = time.time()
     [styled, depth] = process_image(image, params, styleImage=styleImage)
+    end_time = time.time()
+    print("Time taken: "+str(end_time-start_time)+" seconds")
     # save images localy
     if(depth is not None):
         return process_depth_mask(depth, img_name, params, app, bucket, projectID, mode, is_debug)

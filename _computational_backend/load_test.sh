@@ -8,13 +8,14 @@ send_styled_request() {
   local response=$(curl --location --request POST 'localhost:5000/predict' \
   --form "projectID=\"nonesadasd_bg\"" \
   --form "image=@\"$image_path\"" \
+  --form "style_image=@\"$image_path\"" \
   --form 'mode="s_bg"' \
   --form "params=\"{\\\"style\\\":\\\"$style\\\"}\"" \
   --silent)
   local end_time=$(date +%s%N)
   local duration=$((end_time - start_time))
   echo "Response for style $style: $response"
-  milliseconds=$((nanoseconds / 1000000))
+  milliseconds=$((duration / 1000000))
   echo "Response time for style $style: $milliseconds milliseconds"
 }
 
@@ -35,7 +36,7 @@ fi
 image_path="$1"
 repeat_count="$2"
 max_parallel=16
-styles=("midas_small" "painting" "mosaic_glass")
+styles=("midas_small" "painting" "mosaic_glass" "style_image")
 total_time=0
 total_requests=0
 

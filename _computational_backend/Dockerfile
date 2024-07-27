@@ -1,8 +1,8 @@
 # Stage 1: Build stage
 # for CPU:
-# FROM python:3.8-slim as builder
+FROM python:3.8-slim as builder
 # for GPU:
-FROM pytorch/pytorch:1.11.0-cuda11.3-cudnn8-runtime as builder
+# FROM pytorch/pytorch:1.11.0-cuda11.3-cudnn8-runtime as builder
 WORKDIR /app
 
 # Set environment variables
@@ -40,7 +40,6 @@ RUN pip install --no-cache-dir --user  \
     dominate>=2.4.0 \
     visdom>=0.1.8.8 \
     packaging \
-    GPUtil>=1.4.0 \
     scipy
 
 # Explicitly install gunicorn
@@ -52,8 +51,8 @@ COPY serving_models/ ./serving_models/
 COPY app.py gunicorn.sh *.json _version.py ./
 
 # Stage 2: Final stage
-FROM pytorch/pytorch:1.11.0-cuda11.3-cudnn8-runtime
-# FROM python:3.8-slim
+# FROM pytorch/pytorch:1.11.0-cuda11.3-cudnn8-runtime
+FROM python:3.8-slim
 WORKDIR /app
 
 # Copy only the necessary binaries and libraries from the builder stage
