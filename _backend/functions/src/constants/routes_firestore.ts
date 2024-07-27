@@ -84,6 +84,7 @@ export const FIREBASE_STORAGE = {
   ADMIN_INSPIRATIONS: "adminFiles/inspirations",
   ADMIN_STYLES: "adminFiles/styles",
   ADMIN_TEST_IMAGES: "adminFiles/testImages",
+  ADMIN_STYLE_EXAMPLE_IMAGES: "adminFiles/styleExampleImages",
   ADMIN_BACKGROUNDS: "adminFiles/backgrounds",
   ADMIN_FILES: "adminFiles/other_files",
 };

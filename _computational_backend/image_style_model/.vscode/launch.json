@@ -1,0 +1,42 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: CAST Inference (Conda)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/inference.py",
+            "args": [
+                "--dataroot", "/home/karolwojtulewicz/code/CAST_pytorch/datasets/small_dataset",
+                "--name", "/home/karolwojtulewicz/code/CAST_pytorch/CAST_model"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "python": "/home/karolwojtulewicz/anaconda3/envs/artsifai_new_styletransfer/bin/python",
+            "conda": {
+                "env": "artsifai_new_styletransfer",
+                "activateEnvironment": true
+            }
+        },{
+            "name": "Python: CAST Test (Conda)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/test.py",
+            "args": [
+                "--dataroot", "/home/karolwojtulewicz/code/CAST_pytorch/datasets/small_dataset",
+                "--name", "/home/karolwojtulewicz/code/CAST_pytorch/CAST_model"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "python": "/home/karolwojtulewicz/anaconda3/envs/artsifai_new_styletransfer/bin/python",
+            "conda": {
+                "env": "artsifai_new_styletransfer",
+                "activateEnvironment": true
+            }
+        }
+    ]
+}

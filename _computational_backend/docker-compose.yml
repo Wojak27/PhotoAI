@@ -1,6 +1,6 @@
 version: "3.9"
 services:
-  
+
   backend:
     # runtime: nvidia
     image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.4.5"
@@ -21,7 +21,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "4"
+          cpus: "8"
           memory: 4096M
     # host network environment
     ports:
@@ -30,7 +30,7 @@ services:
       - "host.docker.internal:host-gateway"
     # links:
     #   - "ai"
-    entrypoint: ["/bin/bash", "gunicorn.sh"]
+    entrypoint: [ "/bin/bash", "gunicorn.sh" ]
     # entrypoint:
     #    [
     #      /bin/sh,

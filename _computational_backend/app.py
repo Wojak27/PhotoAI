@@ -1,4 +1,5 @@
 from _version import __version__
+from image_style_model.app import image_style_transfer
 from meinheld import server
 import onnxruntime as ort
 from xmlrpc.client import Boolean
@@ -131,20 +132,24 @@ def run_onnx_inference(session, image):
 def styleImage_onnx(image, params,padding=20):
     style = params.get("style")
     image = cv2.copyMakeBorder(image,padding,padding,padding,padding,cv2.BORDER_REFLECT)
-    if style in styleList:
-        if style == "mosaic_glass":
-            resdata = cv2.xphoto.oilPainting(image, 7, 1)
-        elif style == "dots":
-            resdata = halftone.Halftone("").get_halftone_image_from_image(Image.fromarray(image), style="grayscale", angles=[45], antialias=True, scale=1, sample=12)
-            resdata = np.array(resdata)
-        else:
-            model_name = style
-            session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
-            resdata = run_onnx_inference(session, image)
-            resdata = resdata[padding:-padding,padding:-padding]
-        resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
-        return resdata
-    return None
+    if style == "mosaic_glass":
+        resdata = cv2.xphoto.oilPainting(image, 7, 1)
+    elif style == "dots":
+        resdata = halftone.Halftone("").get_halftone_image_from_image(Image.fromarray(image), style="grayscale", angles=[45], antialias=True, scale=1, sample=12)
+        resdata = np.array(resdata)
+    else:
+        model_name = style
+        session = load_model(os.path.join(model_dir,model_name,"1"), "/model")
+        resdata = run_onnx_inference(session, image)
+        resdata = resdata[padding:-padding,padding:-padding]
+    resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
+    return resdata
+
+def styleImage_with_image(image, styleImage, params):
+    
+    resdata = image_style_transfer(styleImage, image, MAX_IMAGE_SIZE)
+    return resdata
+    
 
 def computeDepth_onnx(image, params):
     model_key = "depth" if params.get("depth") else "style"
@@ -180,13 +185,19 @@ def computeDepth_onnx(image, params):
         return resdata
     return None
 
-def process_image(image, params):
+def process_image(image, params, styleImage=None):
     app.logger.info("Process image")
     style = None
     depth = None
     if (params.get("style") and params.get("style") != "midas_small"):
         # style = styleImage(image, params)
-        style = styleImage_onnx(image, params)
+        style = params.get("style")
+        if style in styleList:
+            style = styleImage_onnx(image, params)
+        elif styleImage is not None:
+            style = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage), params)
+        else:
+            style = None
     elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
         # depth = computeDepth(image, params)
         depth = computeDepth_onnx(image, params)
@@ -271,11 +282,15 @@ def preprocess_comp_request_data(request):
     params = data.get('params')
     params = json.loads(params)
     image = get_image_from_string(request.files.get('image').read())
+    try:
+        styleImage = get_image_from_string(request.files.get('style_image').read())
+    except:
+        styleImage = None
     mode = params.get("mode")
     app.logger.info("Image shape: {}".format(image.shape))
     app.logger.info("Image mode: {}".format(mode))
     app.logger.info("Params: {}".format(params))
-    return image, mode, params, img_name, projectID
+    return image, mode, params, img_name, projectID, styleImage
     
     
 # https://github.com/triton-inference-server/onnxruntime_backend/issues/102
@@ -417,9 +432,9 @@ def process_styled_image(styled, img_name, params, app, bucket, projectID, image
 @app.route("/predict", methods=['GET','POST'])
 def perform_inference():
     logging.info("#################################### Inference ####################################")
-    image, mode, params, img_name, projectID = preprocess_comp_request_data(request)
+    image, mode, params, img_name, projectID, styleImage = preprocess_comp_request_data(request)
     
-    [styled, depth] = process_image(image, params)
+    [styled, depth] = process_image(image, params, styleImage=styleImage)
     # save images localy
     if(depth is not None):
         return process_depth_mask(depth, img_name, params, app, bucket, projectID, mode, is_debug)
@@ -428,6 +443,12 @@ def perform_inference():
     else:
         gc.collect()
         return "Something went wrong", 500
+
+    
+@app.route("/compute_example_image_style", methods=['GET','POST'])
+def compute_example_image_style():
+    logging.info("#################################### Compute Example Image Style ####################################")
+    return "Something went wrong", 500
 
 
 if __name__=="__main__":
