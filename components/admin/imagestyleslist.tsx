@@ -15,6 +15,8 @@ interface PreviewImage {
     preview: string;
 }
 
+const TEST_IMAGES_LIMIT = 12;
+
 const ImageStyles: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -22,6 +24,7 @@ const ImageStyles: React.FC = () => {
     const [testImages, setTestImages] = useState<DB_ImageType[]>([]);
     const [newImages, setNewImages] = useState<PreviewImage[]>([]);
     const { getDocumentFromFirebase }: AuthType = useFirestoreHooks();
+
 
     useEffect(() => {
         setStyleTableData(dummyData);
@@ -42,14 +45,25 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const showManageTestImagesModal = () => {
-        // add all test images to the modal
-        const currentTestImages: PreviewImage[] = testImages.map((image: DB_ImageType) => ({
-            file: new File([], image.name),
-            preview: image.imageSrc
-        }));
-        setNewImages(currentTestImages);
-        setIsModalVisible(true);
+    const showManageTestImagesModal = async () => {
+        try {
+            const currentTestImages: PreviewImage[] = await Promise.all(
+                testImages.map(async (image: DB_ImageType) => {
+                    const response = await fetch(image.imageSrc);
+                    const blob = await response.blob();
+                    return {
+                        file: new File([blob], image.name, { type: blob.type }),
+                        preview: image.imageSrc
+                    };
+                })
+            );
+
+            setNewImages(currentTestImages);
+            setIsModalVisible(true);
+        } catch (error) {
+            console.error('Error preparing images for modal:', error);
+            // Handle the error appropriately, maybe show an error message to the user
+        }
     };
 
     const handleTestImageModalCancel = () => {
@@ -69,8 +83,8 @@ const ImageStyles: React.FC = () => {
     };
 
     const handleTestImagesModalUpload = async () => {
-        if (testImages.length + newImages.length > 20) {
-            message.error('Maximum of 20 test images allowed.');
+        if (newImages.length > TEST_IMAGES_LIMIT) {
+            message.error(`You can only have a maximum of ${TEST_IMAGES_LIMIT} test images.`);
             return;
         }
 
@@ -88,10 +102,6 @@ const ImageStyles: React.FC = () => {
             console.error("Error uploading files: ", error);
             message.error('Failed to upload images.');
         }
-    };
-
-    const handleRemove = async (url: string) => {
-
     };
 
     return (
@@ -151,13 +161,16 @@ const ImageStyles: React.FC = () => {
                 footer={null}
                 width={800}
             >
-                <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleTestImageFileSelect}
-                    style={{ marginBottom: '20px' }}
-                />
+                {
+                    newImages.length < TEST_IMAGES_LIMIT &&
+                    <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleTestImageFileSelect}
+                        style={{ marginBottom: '20px' }}
+                    />
+                }
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
                     {newImages.map((image, index) => (
                         <div key={index} style={{ position: 'relative', width: '120px' }}>
