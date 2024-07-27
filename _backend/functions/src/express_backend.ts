@@ -18,7 +18,7 @@ import {
 } from './api/editor_api/user_editor_api'
 import {
   API_Cart_AddItemToCart,
-  RestGetKlarnaIFrame,
+  API_GetKlarnaIFrame,
   API_UpdateItemAmount_In_CartObject,
   API_Cart_GetCartItemsFromID,
   API_Cart_RemoveItemFromCart,
@@ -26,12 +26,12 @@ import {
 } from './api/cart_api'
 import {
   API_Gallery_SavePageDraft,
-  RestSaveGalleryPagePublic,
-  RestSaveLandingPageDraft,
-  RestSaveLandingPagePublic,
+  API_SaveGalleryPagePublic,
+  API_SaveLandingPageDraft,
+  API_SaveLandingPagePublic,
 } from './api/landing_page_api'
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_ImageFile, API_ADMIN_Upload_Inspiration_HoverImage, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./api/editor_api/inspiration_editor_api";
-import { API_DeleteStyle_From_Firebase, API_UpdateStyleObject_In_Firebase } from "./api/editor_api/styles_creation_api";
+import { API_DeleteStyle_From_Firebase, API_UpdateTestImages } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder, API_SendSupportEmail, API_TEST_SEND_ORDER_CONFIRMATION_EMAIL } from "./helper_functions/send_email";
 import { API_Cart_GetKlarnaConfirmationIFrame } from './api/cart_api';
 import { API_Order_KLARNA_Push, API_TEST_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
@@ -90,32 +90,7 @@ app.get(
   API_Editor_GetUserProjectFromID
 )
 
-app.get(
-  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT}/:projectID`,
-  API_Editor_GetInspirationProjectFromID
-)
 
-// Create style
-app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
-
-// Update style
-app.post(
-  `${ADMIN_BACKEND_PATHS.UPDATE_STYLE_NAME}/:id`,
-  API_UpdateStyleObject_In_Firebase
-)
-
-// delete style
-app.delete(
-  `${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`,
-  API_DeleteStyle_From_Firebase
-)
-
-
-
-app.get(
-  `${ADMIN_BACKEND_PATHS.RECALCULATE_INSPIRATION_STYLES}/:projectID`,
-  API_Recalculate_InspirationProject_Styles_FromID
-)
 
 app.post(BACKEND_PATH.SET_EMAIL_REMINDER, API_SaveUserProjectAndSetReminder);
 
@@ -123,6 +98,7 @@ app.post(BACKEND_PATH.SET_EMAIL_REMINDER, API_SaveUserProjectAndSetReminder);
 
 // *********************************************************** EDITOR - ADMIN PANEL ***********************************************************
 
+// Create project and upload image
 app.post(
   ADMIN_BACKEND_PATHS.UPLOAD_IMAGE_AND_CREATE_PROJECT,
   API_ADMIN_Editor_CreateProject_And_SaveImage_And_State
@@ -134,25 +110,42 @@ app.post(
   API_Editor_CreateFinalInspiration_FromID
 )
 
+// Upload SVG background
 app.post(
   `${ADMIN_BACKEND_PATHS.UPLOAD_SVG_BACKGROUND}`,
   API_ADMIN_Upload_SVG_Background
 )
 
+// Upload inspiration hover image
 app.post(
   `${ADMIN_BACKEND_PATHS.UPLOAD_INSPIRATION_HOVER_IMAGE}/:projectID`,
   API_ADMIN_Upload_Inspiration_HoverImage
 )
 
+// Toggle public background
 app.get(
   `${ADMIN_BACKEND_PATHS.TOGGLE_PUBLIC_BACKGROUND}/:fileName`,
   API_ADMIN_Toggle_Public_Background
 )
 
+// Get inspiration thumbnail from ID
 app.get(
   `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_THUMBNAIL}/:projectID`,
   API_Editor_GetInspirationThumbnail_FromID
 )
+
+// Get inspiration project from ID
+app.get(
+  `${ADMIN_BACKEND_PATHS.GET_INSPIRATION_PROJECT}/:projectID`,
+  API_Editor_GetInspirationProjectFromID
+)
+
+// Recalculate styles
+app.get(
+  `${ADMIN_BACKEND_PATHS.RECALCULATE_INSPIRATION_STYLES}/:projectID`,
+  API_Recalculate_InspirationProject_Styles_FromID
+)
+
 
 // Update inspiration
 app.post(
@@ -166,14 +159,43 @@ app.delete(
   API_DeleteInspiration_FromID
 )
 
+// Clone final inspiration
 app.get(
   ADMIN_BACKEND_PATHS.CLONE_FINAL_INSPIRATION + '/:projectID',
   API_Editor_CloneFinalInspiration
 )
 
+// Duplicate project from existing inspiration
 app.post(
   ADMIN_BACKEND_PATHS.SAVE_FROM_EXISTING_INSPIRATION + '/:projectID',
   API_Editor_DuplicateProject_From_ExistingInspiration
+)
+
+
+// ****************************************** STYLES ******************************************
+
+// Create style
+app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
+
+// delete style
+app.delete(
+  `${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`,
+  API_DeleteStyle_From_Firebase
+)
+
+// ****************************************** IMAGE STYLES ******************************************
+
+// Update Test Images
+
+app.post(ADMIN_BACKEND_PATHS.UPDATE_TEST_IMAGES, API_UpdateTestImages)
+
+// Create style
+app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
+
+// delete style
+app.delete(
+  `${ADMIN_BACKEND_PATHS.DELETE_STYLE}/:id`,
+  API_DeleteStyle_From_Firebase
 )
 
 
@@ -200,29 +222,22 @@ app.delete(
 // Get items from cart
 app.get(`${BACKEND_PATH.GET_CART_ITEMS}/:cartID`, API_Cart_GetCartItemsFromID);
 
-// app.post(BACKEND_PATH.SET_REMINDER, RestSaveUserProjectAndSetReminder);
 
-app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, RestGetKlarnaIFrame)
+app.get(`${BACKEND_PATH.GET_KLARNA_IFRAME}/:cartID`, API_GetKlarnaIFrame)
 app.get(`${BACKEND_PATH.GET_KLARNA_CONFIRMATION_IFRAME}/:orderID`, API_Cart_GetKlarnaConfirmationIFrame)
 
 app.post(`${BACKEND_PATH.KLARNA_PUSH_URL}`, API_Order_KLARNA_Push)
 app.post(`${BACKEND_PATH.GELATO_ORDER_UPDATES}`, API_Order_Gelato_Updates)
-/*
-app.post(`${BACKEND_PATH.KLARNA_NOTIFICATION_URL}`, API_Order_KLARNA_Notification)
-app.post(`${BACKEND_PATH.KLARNA_VALIDATION_URL}`, API_Order_KLARNA_Validation)
-*/
 
 // ******************************************** ADMIN PANEL ********************************************
 
-app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT, RestSaveLandingPageDraft);
+app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_DRAFT, API_SaveLandingPageDraft);
 
-
-app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC, RestSaveLandingPagePublic);
-
+app.post(ADMIN_BACKEND_PATHS.SAVE_LANDING_PAGE_PUBLIC, API_SaveLandingPagePublic);
 
 app.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, API_Gallery_SavePageDraft)
 
-app.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, RestSaveGalleryPagePublic)
+app.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, API_SaveGalleryPagePublic)
 
 app.post(
   `${ADMIN_BACKEND_PATHS.UPLOAD_FILE}`,

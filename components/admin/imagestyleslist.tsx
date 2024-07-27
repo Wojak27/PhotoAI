@@ -5,7 +5,10 @@ import { AuthType, useFirestoreHooks } from '@providers/auth_provider';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import StyleComparisonTable, { StyleTableData } from './stylecomparisontable';
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons';
-import { set } from 'lodash';
+import { DB_ImageType } from '@db_types';
+import { ADMIN_BACKEND_PATHS } from '@constants/routes';
+import axios from 'axios';
+import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
 
 interface PreviewImage {
     file: File;
@@ -16,15 +19,13 @@ const ImageStyles: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
 
     const [styleTableData, setStyleTableData] = useState<StyleTableData[]>([]);
+    const [testImages, setTestImages] = useState<DB_ImageType[]>([]);
+    const [newImages, setNewImages] = useState<PreviewImage[]>([]);
+    const { getDocumentFromFirebase }: AuthType = useFirestoreHooks();
 
     useEffect(() => {
         setStyleTableData(dummyData);
     }, []);
-    const [testImages, setTestImages] = useState<string[]>([
-        "/20230104_Landing Page_Header_1.jpg",
-    ]);
-    const [newImages, setNewImages] = useState<PreviewImage[]>([]);
-    const { getDocumentFromFirebase }: AuthType = useFirestoreHooks();
 
     const onShowModal = () => {
         // setIsModalVisible(true);
@@ -41,11 +42,17 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const showModal = () => {
+    const showManageTestImagesModal = () => {
+        // add all test images to the modal
+        const currentTestImages: PreviewImage[] = testImages.map((image: DB_ImageType) => ({
+            file: new File([], image.name),
+            preview: image.imageSrc
+        }));
+        setNewImages(currentTestImages);
         setIsModalVisible(true);
     };
 
-    const handleTestImageCancel = () => {
+    const handleTestImageModalCancel = () => {
         setIsModalVisible(false);
         setNewImages([]);
     };
@@ -61,15 +68,22 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const handleTestImagesUpload = async () => {
+    const handleTestImagesModalUpload = async () => {
         if (testImages.length + newImages.length > 20) {
             message.error('Maximum of 20 test images allowed.');
             return;
         }
 
         try {
-
+            const formData = new FormData();
+            newImages.forEach(image => {
+                formData.append(image.file.name, image.file);
+            });
+            const headers = await getFirebaseToken();
+            await axios.post(ADMIN_BACKEND_PATHS.UPDATE_TEST_IMAGES, formData, headers)
             message.success('Images uploaded successfully.');
+            fetchTestImages();
+            handleTestImageModalCancel();
         } catch (error) {
             console.error("Error uploading files: ", error);
             message.error('Failed to upload images.');
@@ -82,18 +96,14 @@ const ImageStyles: React.FC = () => {
 
     return (
         <div style={{ padding: '24px' }}>
-            <h2>Image Styles</h2>
+            <h2>Test Images</h2>
             <button
-                onClick={showModal}
+                onClick={showManageTestImagesModal}
                 style={{
-                    marginBottom: '20px',
-                    backgroundColor: "blue",
-                    padding: "0.5em",
-                    color: "white",
-                    borderRadius: "5px",
                     border: "none",
                     cursor: "pointer"
                 }}
+                className='mb-4 bg-blue-600 py-2 px-4 text-white rounded-md'
             >
                 Manage Test Images
             </button>
@@ -105,14 +115,15 @@ const ImageStyles: React.FC = () => {
                     marginBottom: '20px',
                     padding: '10px',
                     border: '1px solid #e8e8e8',
-                    borderRadius: '5px'
+                    borderRadius: '5px',
+                    overflow: 'auto'
                 }}>
-                    {testImages.map((url, index) => (
+                    {testImages.map((testImage: DB_ImageType, index: number) => (
                         <div key={index} style={{ display: 'inline-block', marginRight: '10px' }}>
                             <img
-                                src={url}
+                                src={testImage.imageSrc}
                                 alt={`Test Image ${index + 1}`}
-                                style={{ width: '100px', height: '100px', objectFit: 'cover' }}
+                                style={{ width: '150px', height: '150px', objectFit: 'cover' }}
                             />
                         </div>
                     ))}
@@ -136,7 +147,7 @@ const ImageStyles: React.FC = () => {
             <Modal
                 title="Manage Test Images"
                 visible={isModalVisible}
-                onCancel={handleTestImageCancel}
+                onCancel={handleTestImageModalCancel}
                 footer={null}
                 width={800}
             >
@@ -172,7 +183,7 @@ const ImageStyles: React.FC = () => {
                 </div>
                 {newImages.length > 0 && (
                     <button
-                        onClick={handleTestImagesUpload}
+                        onClick={handleTestImagesModalUpload}
                         style={{
                             backgroundColor: "green",
                             padding: "0.5em",
@@ -182,32 +193,10 @@ const ImageStyles: React.FC = () => {
                             cursor: "pointer"
                         }}
                     >
-                        Confirm Upload
+                        Confirm Changes
                     </button>
                 )}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '20px' }}>
-                    {testImages.map((url, index) => (
-                        <div key={index} style={{ position: 'relative', width: '120px' }}>
-                            <img
-                                src={url}
-                                alt={`Test Image ${index + 1}`}
-                                style={{ width: '100%', height: '120px', objectFit: 'cover' }}
-                            />
-                            <DeleteOutlined
-                                onClick={() => handleRemove(url)}
-                                style={{
-                                    position: 'absolute',
-                                    top: '5px',
-                                    right: '5px',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-                                    padding: '5px',
-                                    borderRadius: '50%',
-                                    cursor: 'pointer'
-                                }}
-                            />
-                        </div>
-                    ))}
-                </div>
+
             </Modal>
         </div>
     );

@@ -1,7 +1,7 @@
 {
   "extends": [
-    "next/core-web-vitals"
-    // "plugin:@typescript-eslint/recommended",
+    "next/core-web-vitals",
+    "plugin:@typescript-eslint/recommended"
     // "prettier"
   ],
   "rules": {
@@ -22,7 +22,10 @@
   "overrides": [
     {
       // enable the rule specifically for TypeScript files
-      "files": ["*.ts", "*.tsx"]
+      "files": [
+        "*.ts",
+        "*.tsx"
+      ]
       // "rules": {
       //   "@typescript-eslint/explicit-function-return-type": ["error"]
       // }

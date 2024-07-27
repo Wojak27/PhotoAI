@@ -77,4 +77,5 @@ export const ADMIN_BACKEND_PATHS = {
   UPLOAD_INSPIRATION_HOVER_IMAGE: ADMIN_BASE_PATH + '/upload_inspiration_hover_image',
   UPLOAD_FILE: ADMIN_BASE_PATH + '/upload_file_to_bucket',
   RERUN_ORDER_FULFILLMENT: ADMIN_BASE_PATH + '/rerun_order_fulfillment',
+  UPDATE_TEST_IMAGES: ADMIN_BASE_PATH + '/update_test_images',
 }

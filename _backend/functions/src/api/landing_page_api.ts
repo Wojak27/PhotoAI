@@ -7,7 +7,7 @@ import admin from "firebase-admin";
 // @ts-ignore
 import formidable from "formidable-serverless";
 
-export const RestSaveLandingPageDraft = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_SaveLandingPageDraft = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
@@ -25,7 +25,7 @@ export const RestSaveLandingPageDraft = async (req: Request, res: Response): Pro
   });
 }
 
-export const RestSaveLandingPagePublic = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_SaveLandingPagePublic = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {
@@ -62,7 +62,7 @@ export const API_Gallery_SavePageDraft = async (req: Request, res: Response): Pr
   });
 }
 
-export const RestSaveGalleryPagePublic = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+export const API_SaveGalleryPagePublic = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
   const db = admin.firestore();
   const form = new formidable.IncomingForm();
   return form.parse(req, async (err: any, fields: any, files: any) => {

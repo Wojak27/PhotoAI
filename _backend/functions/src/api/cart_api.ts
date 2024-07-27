@@ -340,7 +340,7 @@ export const API_Cart_GetKlarnaConfirmationIFrame = async (req: any, response: a
 
 
 // /projectID?loc=sv
-export const RestGetKlarnaIFrame = async (req: any, response: any) => {
+export const API_GetKlarnaIFrame = async (req: any, response: any) => {
   console.log('Get klarna iframe')
   // Create a klarna Iframe based on the cart provided
   const cartID = req.params.cartID

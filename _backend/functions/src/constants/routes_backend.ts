@@ -10,7 +10,6 @@ export const ADMIN_BACKEND_PATHS = {
   REMOVE_INSPIRATION_FROM_LANDING:
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
-  UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
   SEND_EMAIL: ADMIN_BASE_PATH + '/create_email',
   GET_EMAILS: ADMIN_BASE_PATH + '/get_emails',
@@ -32,6 +31,7 @@ export const ADMIN_BACKEND_PATHS = {
   UPLOAD_FILE: ADMIN_BASE_PATH + '/upload_file_to_bucket',
   UPLOAD_INSPIRATION_HOVER_IMAGE: ADMIN_BASE_PATH + '/upload_inspiration_hover_image',
   RERUN_ORDER_FULFILLMENT: ADMIN_BASE_PATH + '/rerun_order_fulfillment',
+  UPDATE_TEST_IMAGES: ADMIN_BASE_PATH + '/update_test_images',
 }
 
 export const BACKEND_PATH = {
@@ -62,8 +62,8 @@ export const BACKEND_PATH = {
   GET_KLARNA_IFRAME: '/get_klarna_iframe',
   GET_KLARNA_CONFIRMATION_IFRAME: '/get_klarna_confirmation_iframe',
   KLARNA_PUSH_URL: '/order_confirmation',
-  KLARNA_VALIDATION_URL:'/order_validation',
-  KLARNA_NOTIFICATION_URL:'/order_notification',
+  KLARNA_VALIDATION_URL: '/order_validation',
+  KLARNA_NOTIFICATION_URL: '/order_notification',
   CREATE_PDF: '/create_pdf',
   GELATO_ORDER_UPDATES: '/gelato_order_updates',
 

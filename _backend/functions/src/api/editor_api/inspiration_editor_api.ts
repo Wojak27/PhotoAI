@@ -406,6 +406,8 @@ export const API_DeleteInspiration_FromID = async (
     .catch((error: any) => res.status(500).send(error))
 }
 
+
+
 export const API_CreateStyle_FromObject = async (
   req: Request,
   res: Response

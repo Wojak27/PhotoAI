@@ -287,16 +287,19 @@ export type DB_StyleObjectType = {
   selectedCurrency?: CurrencyType
 }
 
-type DB_ImageStyleExampleType = {
+export type DB_ImageType = {
   name: string
   imageSrc: string
   storagePath: string
-  publicURL: string
 }
-export interface DB_StyleImageType extends DB_StyleObjectType {
-  sourceStyleImage: string
-  exampleImages: DB_ImageStyleExampleType[]
+
+export interface DB_StyleImageObjectType extends DB_StyleObjectType {
+  styleSourceImage: string
   isFavorite: boolean
+}
+export interface DB_StyleImageExamplesType {
+  styleID: string
+  exampleImages: DB_ImageType[]
 }
 
 export type DB_BasePriceType = {

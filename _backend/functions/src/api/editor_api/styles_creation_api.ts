@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { Response, Request } from 'express'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
-import { DB_StyleObjectType } from '../../constants/DB_TYPES';
+import { DB_ImageType, DB_StyleObjectType } from '../../constants/DB_TYPES';
 
 export const API_CreateStyle_FromObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const form = new formidable.IncomingForm()
@@ -92,4 +92,81 @@ export const API_DeleteStyle_From_Firebase = async (req: Request, res: Response)
         message: 'delete style',
     })
 }
+
+export const API_UpdateTestImages = async (
+    req: Request,
+    res: Response
+): Promise<Response<any | ErrorType>> => {
+    const form = new formidable.IncomingForm()
+    // Delete all images in the test images collection
+    const db = admin.firestore()
+    const testImages = await db
+        .doc(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES)
+        .get()
+    if (testImages.exists) {
+        const images = testImages.data()
+        if (images) {
+            images.images.forEach(async (image: any) => {
+                const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+                await bucket.file(image.storagePath).delete()
+            })
+        }
+    }
+    // Parse the request and save all images to the storage
+    return form.parse(req, async (err: any, fields: any, files: any) => {
+        if (err) {
+            return res
+                .status(500)
+                .send('Something went wrong while parsing request' + err)
+        }
+        // iterate through all files and create a new image object for each. Do this with promise.all
+        const promises = Object.keys(files).map(async (key) => {
+            const file = files[key]
+            // create a hash for the file with files name and files size
+            const filename = file.size + file.name
+            const bucket = admin.storage().bucket(USER_FILES_BUCKET_NAME)
+            let destination = FIREBASE_STORAGE.ADMIN_TEST_IMAGES
+            destination += '/'
+            const options = {
+                destination: destination + filename,
+                public: true,
+            }
+            try {
+                // Save the image to the storage
+                let up = await bucket.upload(file.path, options)
+                await bucket.file(destination + filename).setMetadata({
+                    temporaryHold: false,
+                })
+                // Create the image object with the public url and storage path
+                // return {
+                //     url: up[0].metadata.mediaLink,
+                // }
+                const mediaLink = up[0].metadata.mediaLink
+                const storagePath = destination + filename
+                // Create the image object with the public url and storage path
+                const imageObject: DB_ImageType = {
+                    name: file.name,
+                    imageSrc: mediaLink,
+                    storagePath: storagePath,
+                }
+                return imageObject
+            }
+            catch (e: any) {
+                return res.status(500).send(e)
+            }
+        })
+        // If all images are saved successfully, update Test Images collection
+        const result = await Promise.all(promises)
+        const db = admin.firestore()
+        await db
+            .doc(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES)
+            .set({
+                images: result,
+            })
+        // return with success message
+        return res.status(200).send({ message: 'Test images updated' })
+    }
+    )
+}
+
 
