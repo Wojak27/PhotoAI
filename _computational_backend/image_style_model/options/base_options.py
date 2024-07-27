@@ -3,7 +3,6 @@ import os
 from image_style_model.util import util
 import torch
 import image_style_model.models as models
-import image_style_model.data as data
 
 
 class BaseOptions():
@@ -98,11 +97,6 @@ class BaseOptions():
             opt, _ = parser.parse_known_args()  # parse again with new defaults
         else:
             opt, _ = parser.parse_known_args(self.cmd_line)  # parse again with new defaults
-
-        # modify dataset-related parser options
-        dataset_name = opt.dataset_mode
-        dataset_option_setter = data.get_option_setter(dataset_name)
-        parser = dataset_option_setter(parser, False)
 
         # save and return the parser
         self.parser = parser

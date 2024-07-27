@@ -1,5 +1,5 @@
 from _version import __version__
-from image_style_model.app import image_style_transfer
+from image_style_model.onnx_endpoint import image_style_transfer
 from meinheld import server
 import onnxruntime as ort
 from xmlrpc.client import Boolean
