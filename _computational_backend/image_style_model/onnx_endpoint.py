@@ -2,15 +2,11 @@ import sys
 import os
 import numpy as np
 import onnxruntime as ort
-import torchvision.transforms as transforms
 
 original_argv = sys.argv.copy()
 sys.argv = sys.argv[:1]  # Keep only the script name
 
 from PIL import Image
-import io
-from image_style_model.models import create_model
-from image_style_model.options.test_options import TestOptions
 import os
 
 IMAGE_SIZE = 1024
