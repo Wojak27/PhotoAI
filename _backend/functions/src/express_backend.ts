@@ -31,7 +31,7 @@ import {
   API_SaveLandingPagePublic,
 } from './api/landing_page_api'
 import { API_ADMIN_Editor_CreateProject_And_SaveImage_And_State, API_ADMIN_Toggle_Public_Background, API_ADMIN_Upload_ImageFile, API_ADMIN_Upload_Inspiration_HoverImage, API_ADMIN_Upload_SVG_Background, API_CreateStyle_FromObject, API_DeleteInspiration_FromID, API_Editor_CloneFinalInspiration, API_Editor_CreateFinalInspiration_FromID, API_Editor_GetInspirationProjectFromID, API_Editor_GetInspirationThumbnail_FromID, API_Recalculate_InspirationProject_Styles_FromID, API_UpdateInspirationObject_In_Firebase } from "./api/editor_api/inspiration_editor_api";
-import { API_DeleteStyle_From_Firebase, API_UpdateTestImages } from "./api/editor_api/styles_creation_api";
+import { API_DeleteStyle_From_Firebase, API_StyleCreation_CreateImageStyle, API_UpdateTestImages } from "./api/editor_api/styles_creation_api";
 import { API_SaveUserProjectAndSetReminder, API_SendSupportEmail, API_TEST_SEND_ORDER_CONFIRMATION_EMAIL } from "./helper_functions/send_email";
 import { API_Cart_GetKlarnaConfirmationIFrame } from './api/cart_api';
 import { API_Order_KLARNA_Push, API_TEST_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
@@ -190,7 +190,7 @@ app.delete(
 app.post(ADMIN_BACKEND_PATHS.UPDATE_TEST_IMAGES, API_UpdateTestImages)
 
 // Create style
-app.post(ADMIN_BACKEND_PATHS.CREATE_STYLE, API_CreateStyle_FromObject)
+app.post(ADMIN_BACKEND_PATHS.CREATE_IMAGE_STYLE, API_StyleCreation_CreateImageStyle)
 
 // delete style
 app.delete(

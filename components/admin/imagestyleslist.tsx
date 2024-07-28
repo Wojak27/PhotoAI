@@ -127,7 +127,7 @@ const ImageStyles: React.FC = () => {
 
 
     const fetchTestImages = async () => {
-        const doc = await getDocumentFromFirebase(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES);
+        const doc = await getDocumentFromFirebase(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.TEST_IMAGES_DOC);
         if (doc && doc.images) {
             setTestImages(doc.images);
         }

@@ -146,7 +146,7 @@ def styleImage_onnx(image, params,padding=20):
     resdata = cv2.cvtColor(resdata, cv2.COLOR_BGR2RGB)
     return resdata
 
-def styleImage_with_image(image, styleImage, params):
+def styleImage_with_image(image, styleImage):
     
     resdata = image_style_transfer(styleImage, image, MAX_IMAGE_SIZE)
     return resdata
@@ -196,7 +196,7 @@ def process_image(image, params, styleImage=None):
         if style in styleList:
             style = styleImage_onnx(image, params)
         elif styleImage is not None:
-            style = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage), params)
+            style = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage))
         else:
             style = None
     elif (params.get("depth") or params.get("style") == "midas_small"  or params.get("segmentation") == "midas_small"):
@@ -292,6 +292,45 @@ def preprocess_comp_request_data(request):
     app.logger.info("Image mode: {}".format(mode))
     app.logger.info("Params: {}".format(params))
     return image, mode, params, img_name, projectID, styleImage
+
+def preprocess_stylecomp_request_data(request):
+    print("Request files: ", request.files)
+    if(request and request.form):
+        print("got request with params:", request.form)
+    else:
+        print("got request without params:", request)
+    if(request.files.get('image') is None):
+        return "No image file specified", 400
+    try:
+        data = request.form
+        app.logger.info("Received request with params: {}".format(data))
+    except:
+        return "Invalid request", 400
+    
+    if data is None:
+        return "No json data specified", 400
+    if(data.get('params') is None):
+        return "No parameters specified", 400
+    if(data.get('projectID') is None):
+        return "No projectID specified", 400
+    if(data.get('img_name')):
+        # Create a function to see if we have segmentation and style images
+        # in local storage and if no, check firestorage and if there is nothing, run the inference
+        # and save the result to local storage
+        img_name = data.get('img_name')
+    else:
+        img_name = str(uuid.uuid1())
+    params = data.get('params')
+    params = json.loads(params)
+    image = get_image_from_string(request.files.get('image').read())
+    try:
+        styleImage = get_image_from_string(request.files.get('style_image').read())
+    except:
+        styleImage = None
+    app.logger.info("Image shape: {}".format(image.shape))
+    app.logger.info("Params: {}".format(params))
+    # image, params, img_name, styleImage
+    return image, params, img_name, styleImage
     
     
 # https://github.com/triton-inference-server/onnxruntime_backend/issues/102
@@ -327,7 +366,7 @@ def upload_to_firestorage(file_path: str, bucket: str, projectID: str, app: obje
     - str: The URL of the uploaded file.
     """
     try:
-        return HelperFunctions().upload_file_to_firestorage(file_path, bucket, projectID=projectID, app=app, mode=mode)
+        return HelperFunctions().upload_style_example_to_firestorage(file_path, bucket, projectID=projectID, app=app, mode=mode)
     except Exception as e:
         app.logger.error(f"Error uploading to Firebase: {e}")
         return ""
@@ -395,16 +434,16 @@ def process_styled_image(styled, img_name, params, app, bucket, projectID, image
             pass
         cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
         cv2.imwrite(styled_path_orig_thumb_mini, styled_orig_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
-        HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb_mini, bucket, projectID, app, mode=mode)
-        resurl_orig = HelperFunctions().upload_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)
+        HelperFunctions().upload_project_file_to_firestorage(styled_path_orig_thumb_mini, bucket, projectID, app, mode=mode)
+        resurl_orig = HelperFunctions().upload_project_file_to_firestorage(styled_path_orig_thumb, bucket, projectID, app, mode=mode)
 
     # cv2.imwrite(styled_path, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
     cv2.imwrite(styled_path_crypt, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
     cv2.imwrite(styled_path_thumb, styled_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
     cv2.imwrite(styled_path_thumb_mini, styled_thumb_mini, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
     app.logger.info("Image saved {}".format(styled_path))
-    HelperFunctions().upload_file_to_firestorage(styled_path_thumb_mini, bucket, projectID, app, mode=mode)
-    resurl = HelperFunctions().upload_file_to_firestorage(styled_path_thumb, bucket, projectID, app, mode=mode)
+    HelperFunctions().upload_project_file_to_firestorage(styled_path_thumb_mini, bucket, projectID, app, mode=mode)
+    resurl = HelperFunctions().upload_project_file_to_firestorage(styled_path_thumb, bucket, projectID, app, mode=mode)
     app.logger.info("Image saved {}".format(styled_orig_thumb))
     if params.get("original_colors") and type(styled_orig) != Boolean:
         resurl = resurl_orig
@@ -413,14 +452,91 @@ def process_styled_image(styled, img_name, params, app, bucket, projectID, image
     res = jsonify({"resurl": resurl})
     @res.call_on_close
     def on_close():
-        HelperFunctions().upload_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
-        HelperFunctions().upload_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
+        HelperFunctions().upload_project_file_to_firestorage(styled_path_crypt, bucket, projectID, app, mode=mode, crypto_name=styled_path_crypt)
+        HelperFunctions().upload_project_file_to_firestorage(styled_path_orig_crypt, bucket, projectID, app,mode=mode, crypto_name=styled_path_orig_crypt)
         os.remove(styled_path_crypt) 
         os.remove(styled_path_orig_crypt) 
         os.remove(styled_path_thumb) 
         os.remove(styled_path_orig_thumb) 
         os.remove(styled_path_thumb_mini) 
         os.remove(styled_path_orig_thumb_mini) 
+        gc.collect()
+
+    app.logger.info("Image {} uploaded to firestorage".format(styled_path))
+    app.logger.info("Image {} uploaded to firestorage".format(styled_path_orig))
+    # return the urls and 200 status code
+    return res
+
+#styled, img_name, app, bucket, styleID, image
+def process_example_image_style(styled, img_name, app, bucket, styleID, image):
+    app.logger.info("Styled shape: {}".format(styled.shape))
+    styled_path = "nothumb_{}_styled_{}".format(img_name, styleID) # What is sent to print
+    styled_path_crypt = HelperFunctions().encryptValue(styled_path)+".png"
+    styled_path_thumb = "thumb_{}_styled_{}.png".format(img_name, styleID) # What user sees in the browser
+    app.logger.info("Image before path: {}".format(image.shape))
+    app.logger.info("Stylized before path: {}".format(styled.shape))
+    styled_orig = HelperFunctions().convert_to_original_colors(image.copy(), styled.copy(), app)
+    if(type(styled_orig) == Boolean):
+        return "Could not convert to original colors", 400
+    
+    # styled_upscale_x4 = use_upscaling_x4(styled, Model.ESPCN)
+    # styled_thumb = resize_img(styled_upscale_x4, 700)
+    
+    styled_thumb = resize_img(styled, PROCESSED_THUMBNAIL_SIZE)
+    if(type(styled_orig) != Boolean):
+        # Test a different method of upscaling
+        # If we have original colors, save the styled image
+        styled_path_orig = "nothumb_{}_styled_{}_orig".format(img_name, styleID) # What is sent to print
+        styled_path_orig_crypt = HelperFunctions().encryptValue(styled_path_orig)+ ".png"
+        styled_path_orig_thumb = "thumb_{}_styled_{}_orig.png".format(img_name, styleID) # What user sees in the browser
+        cv2.imwrite(styled_path_orig_crypt, styled_orig, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        styled_orig_thumb = resize_img(styled_orig, PROCESSED_THUMBNAIL_SIZE)
+        try:
+            cv2.imwrite("orig.jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        except:
+            logging.info("Could not save orig.jpg image")
+            pass
+        cv2.imwrite(styled_path_orig_thumb, styled_orig_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        origThumbURL, origThumbPath = HelperFunctions().upload_style_example_to_firestorage(styled_path_orig_thumb, bucket, styleID, app)
+
+    # cv2.imwrite(styled_path, styled_upscale_x4, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+    cv2.imwrite(styled_path_crypt, styled, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+    cv2.imwrite(styled_path_thumb, styled_thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+    app.logger.info("Image saved {}".format(styled_path))
+    styledThumbURL, styledThumbPath = HelperFunctions().upload_style_example_to_firestorage(styled_path_thumb, bucket, styleID, app)
+    app.logger.info("Image saved {}".format(styled_orig_thumb))
+
+    styledURL, styledPath = HelperFunctions().upload_style_example_to_firestorage(styled_path_crypt, bucket, styleID, app, crypto_name=styled_path_crypt)
+    origURL, origPath = HelperFunctions().upload_style_example_to_firestorage(styled_path_orig_crypt, bucket, styleID, app, crypto_name=styled_path_orig_crypt)
+    #{exampleImages:{ style: DB_ImageType, orig: DB_ImageType }, exampleImagesThumbnail:{ style: DB_ImageType, orig: DB_ImageType }}
+    res = jsonify({"exampleImages": {
+        "style": {
+            "name": styled_path_crypt,
+            "imageSrc": styledURL,
+            "storagePath": styledPath,
+                },
+        "orig": {
+            "name": styled_path_orig_crypt,
+            "imageSrc": origURL,
+            "storagePath": origPath
+        }
+    }, "exampleImagesThumbnail": {
+        "style": {
+            "name": styled_path_thumb,
+            "imageSrc": styledThumbURL,
+            "storagePath": styledThumbPath,},
+        "orig": {
+            "name": styled_path_orig_thumb,
+            "imageSrc": origThumbURL,
+            "storagePath": origThumbPath
+        }
+    }})
+    @res.call_on_close
+    def on_close():
+        os.remove(styled_path_crypt) 
+        os.remove(styled_path_orig_crypt) 
+        os.remove(styled_path_thumb) 
+        os.remove(styled_path_orig_thumb) 
         gc.collect()
 
     app.logger.info("Image {} uploaded to firestorage".format(styled_path))
@@ -448,10 +564,24 @@ def perform_inference():
         return "Something went wrong", 500
 
     
-@app.route("/compute_example_image_style", methods=['GET','POST'])
+@app.route("/style_example_image", methods=['POST'])
 def compute_example_image_style():
-    logging.info("#################################### Compute Example Image Style ####################################")
-    return "Something went wrong", 500
+    logging.info("#################################### STYLE EXAMPLES PROCESSING ####################################")
+    image, params, img_name, styleImage = preprocess_stylecomp_request_data(request)
+    app.logger.info("Process image")
+    styled = None
+    if (params.get("style")):
+        # style = styleImage(image, params)
+        styleID = params.get("style")
+        if styleImage is not None:
+            styled = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage))
+        
+
+    if(styled is not None):
+        return process_example_image_style(styled, img_name, app, bucket, styleID, image)
+    else:
+        gc.collect()
+        return "Something went wrong", 500
 
 
 if __name__=="__main__":

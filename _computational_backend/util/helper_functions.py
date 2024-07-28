@@ -13,7 +13,7 @@ class HelperFunctions:
         pass
 
 
-    def upload_file_to_firestorage(self, filename, bucket,projectID, app, mode="bg", crypto_name=None):
+    def upload_project_file_to_firestorage(self, filename, bucket,projectID, app, mode="bg", crypto_name=None):
         app.logger.info("Uploading file to firestorage")
         path = userProjects if (projectID.split("_")[1].find("bg") != -1) else adminInspirations
         app.logger.info("Mode: {} path: {} split:{}".format(mode,path, projectID.split("_")[1]))
@@ -42,6 +42,35 @@ class HelperFunctions:
                 tries += 1
                 app.logger.info("Failed to upload file to firestorage, retrying"+ str(tries))
         return path
+    
+    def upload_style_example_to_firestorage(self, filename, bucket,styleID, app, crypto_name=None):
+        app.logger.info("Uploading file to firestorage")
+        publicURL = styleExampleImages
+        tries = 0
+        while tries < 3:
+            try:
+                firebasePath = publicURL + "/" + styleID + "/"+ filename
+                if crypto_name is not None:
+                    firebasePath = publicURL + "/" + styleID + "/"+ crypto_name
+                blob = bucket.blob(firebasePath)
+                blob.upload_from_filename(filename, timeout=300)
+                blob.make_public()
+                blob.temporary_hold = False
+                blob.patch()
+                app.logger.info("File {} uploaded to (public path) {}".format(filename, blob.public_url))
+                app.logger.info("File {} uploaded to (path) {}".format(filename, blob.path))
+                publicURL = blob.public_url.replace("/"+storageBucketName+"/", "/image/")
+                publicURL = "/image/"+publicURL.split("/image/")[1]
+                app.logger.info("File {} uploaded to (result path) {}".format(filename, publicURL))
+                break
+            except:
+                if tries == 2:
+                    app.logger.info("Failed to upload file to firestorage")
+                    publicURL = None
+                    break
+                tries += 1
+                app.logger.info("Failed to upload file to firestorage, retrying"+ str(tries))
+        return publicURL, firebasePath
 
     def toBGR(self, img):
         imgpost = np.copy(img)

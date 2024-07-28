@@ -50,7 +50,8 @@ export const FIRESTORE_COLLECTION = {
     },
     STYLES: {
       STYLES_LEGACY: '/admin_tables/styles/styles_all',
-      TEST_IMAGES: '/admin_tables/styles/testImages/testImages',
+      TEST_IMAGES_DOC: '/admin_tables/styles/testImages/testImages',
+      TEST_IMAGES_COLLECTION: '/admin_tables/styles/testImages',
       IMAGE_STYLE_EXAMPLE_IMAGES: '/admin_tables/styles/imageStyleExamples',
       IMAGE_STYLES: '/admin_tables/styles/imageStyles',
       EDITOR_STYLES: '/admin_tables/styles/editorStyles',

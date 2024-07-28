@@ -2,6 +2,7 @@ import { FIRESTORE_COLLECTION } from "./constants/routes_firestore";
 import * as functions from "firebase-functions";
 import { PUBSUB_PROCESS_UserProject, PUBSUB_PROCESS_InspirationProject } from "./helper_functions/editor_api_helper";
 import { PUBSUB_OrderCreated, PUBSUB_OrderFulfillmentCreated, PUBSUB_OrderFulfillmentUpdated } from "./helper_functions/order_api_helper";
+import { PUBSUB_ProcessImageStyleExampleImages } from "./helper_functions/stylecreation_api_helper";
 
 export const userEditorProjectProcessing = functions
   .region("europe-west3")
@@ -40,3 +41,8 @@ export const orderFulfillmentUpdate = functions
   .region("europe-west3")
   .firestore.document(FIRESTORE_COLLECTION.USER_TABLES.ORDERS.ORDER_FULFILLMENT + `/{uid}`)
   .onUpdate(PUBSUB_OrderFulfillmentUpdated);
+
+export const processExampleImages_ImageStyle = functions
+  .region("europe-west3")
+  .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES + `/{uid}`)
+  .onCreate(PUBSUB_ProcessImageStyleExampleImages);
