@@ -1,18 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Upload, message } from 'antd';
+import { Checkbox, Modal, Switch, Upload, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { AuthType, useFirestoreHooks } from '@providers/auth_provider';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import StyleComparisonTable, { StyleTableData } from './stylecomparisontable';
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons';
-import { DB_ImageType } from '@db_types';
+import { DB_ImageType, DB_StyleImageExamplesType, DB_StyleImageObjectType } from '@db_types';
 import { ADMIN_BACKEND_PATHS } from '@constants/routes';
 import axios from 'axios';
-import { getFirebaseToken } from '@lib/firebase/firebaseConfig';
+import { useDocument, useCollectionData } from 'react-firebase-hooks/firestore'
+import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig';
 
 interface PreviewImage {
     file: File;
     preview: string;
+}
+
+export interface StyleTableDataRaw {
+    styleID: string
+    styleData: DB_StyleImageObjectType
+    styleExamples: DB_StyleImageExamplesType
 }
 
 const TEST_IMAGES_LIMIT = 12;
@@ -25,12 +32,98 @@ const ImageStyles: React.FC = () => {
     const [newImages, setNewImages] = useState<PreviewImage[]>([]);
     const { getDocumentFromFirebase }: AuthType = useFirestoreHooks();
     const [isUploadModalVisible, setIsUploadModalVisible] = useState(false);
+    const [showOriginalColors, setShowOriginalColors] = useState(false);
+    const [styleTableDataRaw, setStyleTableDataRaw] = useState<StyleTableDataRaw[]>([]);
+    const [snapshotImageStyles, loadingImageStyles, errorImageStyles] = useCollectionData(query(collection(
+        getDB(),
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES
+    )))
+    const [snapshotExamples, loadingExamples, errorExamples] = useCollectionData(query(collection(
+        getDB(),
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES
+    )))
+
+    const [isTableLoading, setIsTableLoading] = useState(true);
 
 
     useEffect(() => {
-        setStyleTableData(dummyData);
+        // setStyleTableData(dummyData);
         fetchTestImages();
     }, []);
+
+    useEffect(() => {
+        // Manage the data from the snapshot here
+        if ((loadingExamples || loadingImageStyles) && !isTableLoading) {
+            setIsTableLoading(true);
+            return;
+        }
+        if ((errorExamples || errorImageStyles) && isTableLoading) {
+            setIsTableLoading(false);
+            message.error('Failed to load data');
+            return;
+        }
+        if (!snapshotImageStyles || !snapshotExamples) {
+            return;
+        }
+        // If we have data from both collections, we can now create the table data
+        const imageStyles: { [key: string]: DB_StyleImageObjectType } = {};
+        snapshotImageStyles.forEach((doc) => {
+            const data: DB_StyleImageObjectType = doc as any
+            imageStyles[data.styleID] = data;
+        })
+
+        // Assign the examples to the styles
+        const styleTableData: StyleTableDataRaw[] = [];
+        snapshotExamples.forEach((doc) => {
+            const data: DB_StyleImageExamplesType = doc as any
+            const styleID = data.styleID;
+            try {
+                if (imageStyles[styleID]) {
+                    styleTableData.push({
+                        styleID,
+                        styleData: imageStyles[styleID],
+                        styleExamples: data
+                    })
+                }
+
+            } catch (e) {
+                console.error(e)
+                message.error('Failed to load data for style: ' + styleID);
+            }
+        })
+
+        // Now we can create the table data
+        setStyleTableDataRaw(styleTableData);
+
+
+    }, [snapshotImageStyles, snapshotExamples, loadingImageStyles, loadingExamples, errorImageStyles, errorExamples])
+
+    useEffect(() => {
+        if (!isTableLoading) {
+            setIsTableLoading(true);
+        }
+        const tableData: StyleTableData[] = styleTableDataRaw.map((styleData) => {
+            const { styleID, styleData: style, styleExamples } = styleData;
+            let processedImages: string[] = [];
+            const styleColor = styleExamples.exampleImages.styleColor;
+            const origColor = styleExamples.exampleImages.origColor;
+            if (showOriginalColors) {
+                processedImages = origColor[Object.keys(origColor)[0]].map((img) => img.imageSrc);
+            } else {
+                processedImages = styleColor[Object.keys(styleColor)[0]].map((img) => img.imageSrc);
+            }
+            return {
+                key: styleID,
+                styleName: style.styleName,
+                sourceImage: style.styleImage || '',
+                isFavorite: style.isFavorite,
+                processedImages
+            }
+        })
+        setStyleTableData(tableData);
+        setIsTableLoading(false);
+    }, [styleTableDataRaw, showOriginalColors])
+
 
 
     const fetchTestImages = async () => {
@@ -143,6 +236,9 @@ const ImageStyles: React.FC = () => {
                     <p>No test images available. Please add some using the "Manage Test Images" button.</p>
                 </div>
             )}
+            <Checkbox checked={showOriginalColors} onChange={() => setShowOriginalColors(p => !p)} >
+                Show Original Colors
+            </Checkbox>
             <StyleComparisonTable tableData={styleTableData} />
 
             {
@@ -220,6 +316,9 @@ export default ImageStyles;
 import { PlusOutlined } from '@ant-design/icons';
 import type { RcFile, UploadProps } from 'antd/es/upload';
 import type { UploadFile } from 'antd/es/upload/interface';
+import { collection, query } from 'firebase/firestore';
+import { m } from 'framer-motion';
+import { create, set } from 'lodash';
 
 interface AntdImageUploadModalProps {
     isOpen: boolean;

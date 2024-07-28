@@ -51,6 +51,9 @@ export const FIRESTORE_COLLECTION = {
     STYLES: {
       STYLES_LEGACY: '/admin_tables/styles/styles_all',
       TEST_IMAGES: '/admin_tables/styles/testImages/testImages',
+      IMAGE_STYLE_EXAMPLE_IMAGES: '/admin_tables/styles/imageStyleExamples',
+      IMAGE_STYLES: '/admin_tables/styles/imageStyles',
+      EDITOR_STYLES: '/admin_tables/styles/editorStyles',
     },
     PAGES: {
       PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',

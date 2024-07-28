@@ -294,12 +294,18 @@ export type DB_ImageType = {
 }
 
 export interface DB_StyleImageObjectType extends DB_StyleObjectType {
-  styleSourceImage: string
   isFavorite: boolean
 }
 export interface DB_StyleImageExamplesType {
   styleID: string
-  exampleImages: DB_ImageType[]
+  exampleImages: {
+    styleColor: {
+      [key: string]: DB_ImageType[] // key is original style name with underscore _orig
+    }
+    origColor: {
+      [key: string]: DB_ImageType[] // key is original style name with underscore _orig
+    }
+  }
 }
 
 export type DB_BasePriceType = {

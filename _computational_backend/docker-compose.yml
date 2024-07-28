@@ -22,7 +22,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "8"
+          cpus: "4"
           memory: 2048M
     # host network environment
     ports:
