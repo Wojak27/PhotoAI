@@ -82,7 +82,7 @@ export const API_StyleCreation_CreateImageStyle = async (req: Request, res: Resp
         const file = files.styleImage
         const fields = { ...f }
         const styleObject: DB_StyleImageObjectType = JSON.parse(fields.styleObject)
-        const styleID = fields.styleID
+        const styleID = styleObject.styleID
         const styleName = styleObject.styleName
         styleObject.currencies = {
             "SEK": 0

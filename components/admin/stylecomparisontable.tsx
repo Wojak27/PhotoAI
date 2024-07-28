@@ -3,22 +3,24 @@ import { Table, Modal, Image } from 'antd';
 import { ExpandAltOutlined } from '@ant-design/icons';
 import { is } from 'cypress/types/bluebird';
 
+
+export type ProcessedImageType = { thumbUrl: string, url: string }
 export interface StyleTableData {
     key: string;
     styleName: string;
     sourceImage: string;
     isFavorite: boolean;
-    processedImages: string[];
+    processedImages: ProcessedImageType[];
 }
 
 
 
 const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ tableData }) => {
     const [isModalVisible, setIsModalVisible] = useState(false);
-    const [selectedImages, setSelectedImages] = useState<string[]>([]);
+    const [selectedImages, setSelectedImages] = useState<ProcessedImageType[]>([]);
     const previewContainerRef = useRef<HTMLDivElement>(null);
 
-    const showModal = (images: string[]) => {
+    const showModal = (images: ProcessedImageType[]) => {
         setSelectedImages(images);
         setIsModalVisible(true);
     };
@@ -51,18 +53,19 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             title: 'Processed Test Images',
             dataIndex: 'processedImages',
             key: 'processedImages',
-            render: (images: string[]) => (
+            render: (images: ProcessedImageType[]) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                     {images.slice(0, 20).map((img, index) => (
                         <Image
                             key={index}
-                            src={img}
+                            src={img.thumbUrl}
                             alt={`Processed Image ${index + 1}`}
                             width={200}
                             height={200}
                             style={{ objectFit: 'cover' }}
                             preview={{
                                 getContainer: () => previewContainerRef.current as HTMLElement,
+                                src: img.url,
                             }}
                         />
                     ))}
@@ -92,7 +95,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             />
             <Modal
                 title="All Processed Images"
-                visible={isModalVisible}
+                open={isModalVisible}
                 onCancel={handleCancel}
                 footer={null}
                 width={800}
@@ -101,7 +104,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
                     {selectedImages.map((img, index) => (
                         <Image
                             key={index}
-                            src={img}
+                            src={img.thumbUrl}
                             alt={`Processed Image ${index + 1}`}
                             width={150}
                             height={150}

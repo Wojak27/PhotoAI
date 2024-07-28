@@ -46,7 +46,7 @@ export async function API_SaveUserProjectAndSetReminder(req: Request, res: Respo
     const db: Firestore = admin.firestore();
     const locale: string = req.query.loc as string;
     const currency: string = req.query.curr as string;
-    const localization:LocalizationSettingsType = {
+    const localization: LocalizationSettingsType = {
         localization: locale as "en" | "sv",
         currency: currency as CurrencyType
     }
@@ -494,6 +494,9 @@ const testOrderJson = {
 }
 
 export const API_TEST_SEND_ORDER_CONFIRMATION_EMAIL = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
+    if (process.env.MODE !== "DEV") {
+        return res.status(403).send({ message: "Not available" })
+    }
 
     await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_CONFIRMATION, uniqueId(), testOrderJson)
     return res.status(200).send("Test order email sent")

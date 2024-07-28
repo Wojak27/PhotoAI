@@ -79,4 +79,5 @@ export const DEBUG_PATHS = {
   START_ORDER_FULLFILLMENT_PROCEDURE: DEBUG_PREFIX + "/fullfill_order",
   TEST_PDF_CREATION: DEBUG_PREFIX + "/test_pdf_creation",
   TEST_ORDER_CONFIRMATION_EMAIL: DEBUG_PREFIX + "/test_order_confirmation_email",
+  TEST_IMAGE_STYLE_EXAMPLE_GENERATION: DEBUG_PREFIX + "/test_image_style_example_generation",
 }

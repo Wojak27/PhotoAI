@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Checkbox, Modal, Switch, Upload, message } from 'antd';
+import { Checkbox, Input, Modal, Switch, Upload, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { AuthType, useFirestoreHooks } from '@providers/auth_provider';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
-import StyleComparisonTable, { StyleTableData } from './stylecomparisontable';
+import StyleComparisonTable, { ProcessedImageType, StyleTableData } from './stylecomparisontable';
 import { ArtPlusIcon } from '@components/artsifai_design/artsifai_icons';
 import { DB_ImageType, DB_StyleImageExamplesType, DB_StyleImageObjectType } from '@db_types';
 import { ADMIN_BACKEND_PATHS } from '@constants/routes';
 import axios from 'axios';
 import { useDocument, useCollectionData } from 'react-firebase-hooks/firestore'
 import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig';
+import { API_StyleCreation_CreateImageStyle } from '@redux/api_endpoints/style_creation.api.endpoint';
 
 interface PreviewImage {
     file: File;
@@ -60,8 +61,10 @@ const ImageStyles: React.FC = () => {
         if ((errorExamples || errorImageStyles) && isTableLoading) {
             setIsTableLoading(false);
             message.error('Failed to load data');
+            console.log(errorExamples, errorImageStyles);
             return;
         }
+        console.log('Snapshot data:', snapshotImageStyles, snapshotExamples);
         if (!snapshotImageStyles || !snapshotExamples) {
             return;
         }
@@ -104,13 +107,15 @@ const ImageStyles: React.FC = () => {
         }
         const tableData: StyleTableData[] = styleTableDataRaw.map((styleData) => {
             const { styleID, styleData: style, styleExamples } = styleData;
-            let processedImages: string[] = [];
+            let processedImages: ProcessedImageType[] = [];
+            const styleColorThumb = styleExamples.exampleImagesThumbnail.styleColor;
+            const origColorThumb = styleExamples.exampleImagesThumbnail.origColor;
             const styleColor = styleExamples.exampleImages.styleColor;
             const origColor = styleExamples.exampleImages.origColor;
             if (showOriginalColors) {
-                processedImages = origColor[Object.keys(origColor)[0]].map((img) => img.imageSrc);
+                processedImages = testImages.map(img => origColorThumb[img.name] ? { thumbUrl: origColorThumb[img.name].imageSrc, url: origColor[img.name].imageSrc } : { thumbUrl: '', url: '' });
             } else {
-                processedImages = styleColor[Object.keys(styleColor)[0]].map((img) => img.imageSrc);
+                processedImages = testImages.map(img => styleColorThumb[img.name] ? { thumbUrl: styleColorThumb[img.name].imageSrc, url: styleColor[img.name].imageSrc } : { thumbUrl: '', url: '' });
             }
             return {
                 key: styleID,
@@ -192,10 +197,16 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const handleImageStyleUpload = async (file: File) => {
+    const handleImageStyleUpload = async (file: File, styleName: string) => {
         console.log('Uploading file:', file);
-        setIsUploadModalVisible(false);
-    };
+        const response: boolean = await API_StyleCreation_CreateImageStyle(file, styleName);
+        if (response) {
+            message.success('Style uploaded successfully.');
+        } else {
+            message.error('Failed to upload style.');
+            setIsUploadModalVisible(false);
+        };
+    }
 
     return (
         <div style={{ padding: '24px' }}>
@@ -252,7 +263,7 @@ const ImageStyles: React.FC = () => {
 
             <Modal
                 title="Manage Test Images"
-                visible={isModalVisible}
+                open={isModalVisible}
                 onCancel={handleTestImageModalCancel}
                 footer={null}
                 width={800}
@@ -317,13 +328,11 @@ import { PlusOutlined } from '@ant-design/icons';
 import type { RcFile, UploadProps } from 'antd/es/upload';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { collection, query } from 'firebase/firestore';
-import { m } from 'framer-motion';
-import { create, set } from 'lodash';
 
 interface AntdImageUploadModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onUpload: (file: File) => void;
+    onUpload: (file: File, styleName: string) => void;
 }
 
 const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onClose, onUpload }) => {
@@ -331,6 +340,7 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
     const [previewOpen, setPreviewOpen] = useState(false);
     const [previewImage, setPreviewImage] = useState('');
     const [previewTitle, setPreviewTitle] = useState('');
+    const [styleName, setStyleName] = useState('');
 
     const handleCancel = () => setPreviewOpen(false);
 
@@ -338,7 +348,6 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
         if (!file.url && !file.preview) {
             file.preview = await getBase64(file.originFileObj as RcFile);
         }
-
         setPreviewImage(file.url || (file.preview as string));
         setPreviewOpen(true);
         setPreviewTitle(file.name || file.url!.substring(file.url!.lastIndexOf('/') + 1));
@@ -346,7 +355,6 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
 
     const handleChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
         setFileList(newFileList);
-
     };
 
     const uploadButton = (
@@ -363,6 +371,12 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
             footer={null}
             onCancel={onClose}
         >
+            <Input
+                placeholder="Enter style name"
+                value={styleName}
+                onChange={(e) => setStyleName(e.target.value)}
+                style={{ marginBottom: 16 }}
+            />
             <Upload
                 listType="picture-card"
                 fileList={fileList}
@@ -386,10 +400,14 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
                 <img alt="example" style={{ width: '100%' }} src={previewImage} />
             </Modal>
             {
-                fileList.length > 0 &&
+                fileList.length > 0 && styleName &&
                 <button
                     style={{ backgroundColor: "green", padding: "0.5em", color: "white", borderRadius: "5px", border: "none", cursor: "pointer" }}
-                    onClick={() => onUpload(fileList[0].originFileObj as File)}
+                    onClick={() => {
+                        onUpload(fileList[0].originFileObj as File, styleName)
+                        setFileList([]);
+                        setStyleName('');
+                    }}
                 >
                     Confirm and Process Style
                 </button>
@@ -405,58 +423,3 @@ const getBase64 = (file: RcFile): Promise<string> =>
         reader.onload = () => resolve(reader.result as string);
         reader.onerror = (error) => reject(error);
     });
-
-
-const dummyData: StyleTableData[] = [
-    {
-        key: '1',
-        styleName: 'Vintage',
-        sourceImage: '/pick1_a.jpg',
-        isFavorite: true,
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    },
-    {
-        key: '2',
-        styleName: 'Old',
-        isFavorite: false,
-        sourceImage: '/pick1_a.jpg',
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    },
-    {
-        key: '3',
-        styleName: 'Oldschool',
-        sourceImage: '/pick1_a.jpg',
-        isFavorite: false,
-        processedImages: [
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-            "/20230104_Landing Page_Header_1.jpg",
-        ],
-    }
-];

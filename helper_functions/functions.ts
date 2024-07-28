@@ -1,5 +1,3 @@
-import axios_ from '@functions/axios';
-import { ADMIN_BACKEND_PATHS, BACKEND_PATH } from '@constants/routes'
 import { toast } from 'react-toastify';
 import { ReactNode } from 'react';
 
@@ -136,7 +134,7 @@ interface IResizeImageOptions {
   maxSize: number;
   file: File;
 }
-export const resizeImageFile = (settings: IResizeImageOptions):Promise<any> => {
+export const resizeImageFile = (settings: IResizeImageOptions): Promise<any> => {
   const file = settings.file;
   const maxSize = settings.maxSize;
   const reader = new FileReader();
@@ -144,28 +142,28 @@ export const resizeImageFile = (settings: IResizeImageOptions):Promise<any> => {
   const canvas = document.createElement('canvas');
   const dataURItoBlob = (dataURI: string) => {
     const bytes = dataURI.split(',')[0].indexOf('base64') >= 0 ?
-        atob(dataURI.split(',')[1]) :
-        unescape(dataURI.split(',')[1]);
+      atob(dataURI.split(',')[1]) :
+      unescape(dataURI.split(',')[1]);
     const mime = dataURI.split(',')[0].split(':')[1].split(';')[0];
     const max = bytes.length;
     const ia = new Uint8Array(max);
     for (var i = 0; i < max; i++) ia[i] = bytes.charCodeAt(i);
-    return new Blob([ia], {type:mime});
+    return new Blob([ia], { type: mime });
   };
   const resize = () => {
     let width = image.width;
     let height = image.height;
 
     if (width > height) {
-        if (width > maxSize) {
-            height *= maxSize / width;
-            width = maxSize;
-        }
+      if (width > maxSize) {
+        height *= maxSize / width;
+        width = maxSize;
+      }
     } else {
-        if (height > maxSize) {
-            width *= maxSize / height;
-            height = maxSize;
-        }
+      if (height > maxSize) {
+        width *= maxSize / height;
+        height = maxSize;
+      }
     }
 
     canvas.width = width;
@@ -177,15 +175,15 @@ export const resizeImageFile = (settings: IResizeImageOptions):Promise<any> => {
   };
 
   return new Promise((ok, no) => {
-      if (!file.type.match(/image.*/)) {
-        no(new Error("Not an image"));
-        return;
-      }
+    if (!file.type.match(/image.*/)) {
+      no(new Error("Not an image"));
+      return;
+    }
 
-      reader.onload = (readerEvent: any) => {
-        image.onload = () => ok(resize());
-        image.src = readerEvent.target.result;
-      };
-      reader.readAsDataURL(file);
-  })    
+    reader.onload = (readerEvent: any) => {
+      image.onload = () => ok(resize());
+      image.src = readerEvent.target.result;
+    };
+    reader.readAsDataURL(file);
+  })
 };

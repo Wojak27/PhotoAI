@@ -684,7 +684,7 @@ function ActiveCurrenciesButton({ activeCurrencies, currencyError }: Props) {
 
             <Modal
                 title="Currency Information"
-                visible={isModalVisible}
+                open={isModalVisible}
                 footer={null}
                 onCancel={() => setIsModalVisible(false)}
             >

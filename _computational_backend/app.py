@@ -294,43 +294,38 @@ def preprocess_comp_request_data(request):
     return image, mode, params, img_name, projectID, styleImage
 
 def preprocess_stylecomp_request_data(request):
-    print("Request files: ", request.files)
-    if(request and request.form):
-        print("got request with params:", request.form)
-    else:
-        print("got request without params:", request)
-    if(request.files.get('image') is None):
-        return "No image file specified", 400
+    app.logger.info(f"Request files: {request.files}")
+    app.logger.info(f"Request form: {request.form}")
+
+    if not request.files.get('image'):
+        raise ValueError("No image file specified")
+
     try:
         data = request.form
-        app.logger.info("Received request with params: {}".format(data))
-    except:
-        return "Invalid request", 400
+        app.logger.info(f"Received request with params: {data}")
+    except Exception as e:
+        raise ValueError(f"Invalid request: {str(e)}")
+
+    if not data:
+        raise ValueError("No form data specified")
+    if 'style' not in data:
+        raise ValueError("No style specified")
+
+    img_name = data.get('img_name', str(uuid.uuid1()))
+    styleID = data.get('style')
     
-    if data is None:
-        return "No json data specified", 400
-    if(data.get('params') is None):
-        return "No parameters specified", 400
-    if(data.get('projectID') is None):
-        return "No projectID specified", 400
-    if(data.get('img_name')):
-        # Create a function to see if we have segmentation and style images
-        # in local storage and if no, check firestorage and if there is nothing, run the inference
-        # and save the result to local storage
-        img_name = data.get('img_name')
-    else:
-        img_name = str(uuid.uuid1())
-    params = data.get('params')
-    params = json.loads(params)
-    image = get_image_from_string(request.files.get('image').read())
+    image = get_image_from_string(request.files['image'].read())
+    app.logger.info(f"Image shape: {image.shape}")
+
     try:
-        styleImage = get_image_from_string(request.files.get('style_image').read())
-    except:
+        styleImage = get_image_from_string(request.files['style_image'].read())
+    except Exception as e:
+        app.logger.warning(f"Failed to load style image: {str(e)}")
         styleImage = None
-    app.logger.info("Image shape: {}".format(image.shape))
-    app.logger.info("Params: {}".format(params))
-    # image, params, img_name, styleImage
-    return image, params, img_name, styleImage
+
+    app.logger.info(f"StyleID: {styleID}")
+    
+    return image, styleID, img_name, styleImage
     
     
 # https://github.com/triton-inference-server/onnxruntime_backend/issues/102
@@ -566,23 +561,40 @@ def perform_inference():
     
 @app.route("/style_example_image", methods=['POST'])
 def compute_example_image_style():
-    logging.info("#################################### STYLE EXAMPLES PROCESSING ####################################")
-    image, params, img_name, styleImage = preprocess_stylecomp_request_data(request)
-    app.logger.info("Process image")
-    styled = None
-    if (params.get("style")):
-        # style = styleImage(image, params)
-        styleID = params.get("style")
-        if styleImage is not None:
-            styled = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage))
+    try:
+        logging.info("#################################### STYLE EXAMPLES PROCESSING ####################################")
+        app.logger.info("Preprocessing request data")
         
-
-    if(styled is not None):
-        return process_example_image_style(styled, img_name, app, bucket, styleID, image)
-    else:
+        image, styleID, img_name, styleImage = preprocess_stylecomp_request_data(request)
+        
+        app.logger.info(f"Preprocessed data: image shape: {image.shape if image is not None else 'None'}, "
+                        f"img_name: {img_name}, "
+                        f"styleImage shape: {styleImage.shape if styleImage is not None else 'None'}")
+        
+        styled = None
+        app.logger.info(f"StyleID: {styleID}")
+        if styleImage is not None:
+            app.logger.info("Applying style to image")
+            styled = styleImage_with_image(Image.fromarray(image), Image.fromarray(styleImage))
+        else:
+            app.logger.warning("StyleImage is None")
+            return "Style image is None", 400
+        
+        if styled is not None:
+            app.logger.info("Processing styled image")
+            return process_example_image_style(styled, img_name, app, bucket, styleID, image)
+        else:
+            app.logger.error("Styling process failed")
+            return "Styling process failed", 500
+    except ValueError as ve:
+        app.logger.error(f"ValueError in preprocess_stylecomp_request_data: {str(ve)}")
+        return f"Error in preprocessing data: {str(ve)}", 400
+    except Exception as e:
+        app.logger.error(f"An error occurred: {str(e)}")
+        return f"An error occurred: {str(e)}", 500
+    finally:
         gc.collect()
-        return "Something went wrong", 500
-
+        
 
 if __name__=="__main__":
     # port = int(os.environ.get('PORT', 5000))
