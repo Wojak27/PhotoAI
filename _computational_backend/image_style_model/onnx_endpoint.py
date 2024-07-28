@@ -54,7 +54,7 @@ def postprocess_image(array):
     array = np.squeeze(array, axis=0)
     
     # Denormalize from [-1, 1] to [0, 1]
-    array = (array + 1) / 2
+    array = (array + array.min()) / (array.max() - array.min())
     
     # Transpose from (C, H, W) to (H, W, C)
     array = array.transpose(-1, 1, 0)
