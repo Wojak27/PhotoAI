@@ -113,9 +113,9 @@ const ImageStyles: React.FC = () => {
             const styleColor = styleExamples.exampleImages.styleColor;
             const origColor = styleExamples.exampleImages.origColor;
             if (showOriginalColors) {
-                processedImages = testImages.map(img => origColorThumb[img.name] ? { thumbUrl: origColorThumb[img.name].imageSrc, url: origColor[img.name].imageSrc } : { thumbUrl: '', url: '' });
+                processedImages = styleData.styleExamples.processingImages.map(img_name => origColorThumb[img_name] ? { thumbUrl: origColorThumb[img_name].imageSrc, url: origColor[img_name].imageSrc } : { thumbUrl: '', url: '' });
             } else {
-                processedImages = testImages.map(img => styleColorThumb[img.name] ? { thumbUrl: styleColorThumb[img.name].imageSrc, url: styleColor[img.name].imageSrc } : { thumbUrl: '', url: '' });
+                processedImages = styleData.styleExamples.processingImages.map(img_name => styleColorThumb[img_name] ? { thumbUrl: styleColorThumb[img_name].imageSrc, url: styleColor[img_name].imageSrc } : { thumbUrl: '', url: '' });
             }
             return {
                 key: styleID,
@@ -204,8 +204,8 @@ const ImageStyles: React.FC = () => {
             message.success('Style uploaded successfully.');
         } else {
             message.error('Failed to upload style.');
-            setIsUploadModalVisible(false);
         };
+        setIsUploadModalVisible(false);
     }
 
     return (
@@ -382,6 +382,7 @@ const AntdImageUploadModal: React.FC<AntdImageUploadModalProps> = ({ isOpen, onC
                 fileList={fileList}
                 onPreview={handlePreview}
                 onChange={handleChange}
+                accept='image/png, image/jpeg, image/jpg'
                 beforeUpload={(file) => {
                     const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
                     if (!isJpgOrPng) {

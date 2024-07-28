@@ -8,7 +8,7 @@ import { editorSettingsCleanup, cartCleanup, migrations } from './pubsub';
 
 import admin from "firebase-admin";
 // @ts-ignore
-import { userEditorProjectProcessing, inspirationEditorProjectProcessing, orderFulfillmentCreated, orderFulfillmentUpdate } from "./firestore_functions";
+import { userEditorProjectProcessing, inspirationEditorProjectProcessing, orderFulfillmentCreated, orderFulfillmentUpdate, processExampleImages_ImageStyle } from "./firestore_functions";
 admin.initializeApp();
 const backend = functions.region("europe-west3").runWith({
   // Ensure the function has enough memory and time
@@ -29,6 +29,7 @@ export {
   inspirationEditorProjectProcessing,
   orderFulfillmentCreated,
   orderFulfillmentUpdate,
-  supportEmail
+  supportEmail,
+  processExampleImages_ImageStyle
   // migrations
 };

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Table, Modal, Image } from 'antd';
 import { ExpandAltOutlined } from '@ant-design/icons';
 import { is } from 'cypress/types/bluebird';
+import Skeleton from 'react-loading-skeleton';
 
 
 export type ProcessedImageType = { thumbUrl: string, url: string }
@@ -56,18 +57,19 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             render: (images: ProcessedImageType[]) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                     {images.slice(0, 20).map((img, index) => (
-                        <Image
-                            key={index}
-                            src={img.thumbUrl}
-                            alt={`Processed Image ${index + 1}`}
-                            width={200}
-                            height={200}
-                            style={{ objectFit: 'cover' }}
-                            preview={{
-                                getContainer: () => previewContainerRef.current as HTMLElement,
-                                src: img.url,
-                            }}
-                        />
+                        img.thumbUrl && img.thumbUrl !== '' ?
+                            <Image
+                                key={index}
+                                src={img.thumbUrl}
+                                alt={`Processed Image ${index + 1}`}
+                                width={200}
+                                height={200}
+                                style={{ objectFit: 'cover' }}
+                                preview={{
+                                    getContainer: () => previewContainerRef.current as HTMLElement,
+                                    src: img.url,
+                                }}
+                            /> : <Skeleton width={200} height={200} />
                     ))}
                     {images.length > 20 && (
                         <ExpandAltOutlined
@@ -102,14 +104,15 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             >
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
                     {selectedImages.map((img, index) => (
-                        <Image
-                            key={index}
-                            src={img.thumbUrl}
-                            alt={`Processed Image ${index + 1}`}
-                            width={150}
-                            height={150}
-                            style={{ objectFit: 'cover' }}
-                        />
+                        img.thumbUrl && img.thumbUrl !== '' ?
+                            <Image
+                                key={index}
+                                src={img.thumbUrl}
+                                alt={`Processed Image ${index + 1}`}
+                                width={150}
+                                height={150}
+                                style={{ objectFit: 'cover' }}
+                            /> : <Skeleton width={150} height={150} />
                     ))}
                 </div>
             </Modal>

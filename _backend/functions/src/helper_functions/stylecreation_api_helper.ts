@@ -75,11 +75,10 @@ const ProcessImageStyleExampleImages = async (data: DB_StyleImageObjectType) => 
     );
 
     // Pair each image with the style image and send it to the style creation API
-    const processedImages = await Promise.all(downloadedTestImages.map(testImage =>
-        sendToStyleCreationAPI(styleImage.buffer, testImage.buffer, data.styleID, testImage.name)
-    ));
+    // Usage
+    const updatedDBEntry = await processImagesAndUpdateFirebase(styleImage, downloadedTestImages, data);
 
-    console.log(`Processed Images For Style: ${data.styleID}`, processedImages);
+    console.log(`Processed Images For Style: ${data.styleID}`, updatedDBEntry);
 
 
     return true;
@@ -97,19 +96,18 @@ async function downloadImage(path: string, name: string): Promise<{ buffer: Buff
 async function sendToStyleCreationAPI(styleImage: Buffer, testImage: Buffer, styleID: string, imgName: string): Promise<{ exampleImages: { style: DB_ImageType, orig: DB_ImageType }, exampleImagesThumbnail: { style: DB_ImageType, orig: DB_ImageType } }> {
     const apiUrl = process.env.COMPUTATIONAL_SERVER + '/style_example_image';
     const formData = new FormData();
-    // Append style image
+
     formData.append('style_image', Readable.from(styleImage), {
         filename: 'style.png',
         contentType: 'image/png'
     });
 
-    // Append test image
     formData.append('image', Readable.from(testImage), {
         filename: 'test.png',
         contentType: 'image/png'
     });
 
-    formData.append("img_name", "testImage.png");
+    formData.append("img_name", imgName);
     formData.append('style', styleID);
 
     const response = await axios({
@@ -121,26 +119,45 @@ async function sendToStyleCreationAPI(styleImage: Buffer, testImage: Buffer, sty
         timeout: 60000 // 60 seconds timeout
     });
 
-    // Update the DB entry with the processed images
-    const imageExamplesDBEntry: DB_StyleImageExamplesType = await DatabaseHandler.getDocumentFromCollection(
-        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES,
-        { documentName: styleID }
-    ) as DB_StyleImageExamplesType;
-    // Update the DB entry with the processed images
-    const res: { exampleImages: { style: DB_ImageType, orig: DB_ImageType }, exampleImagesThumbnail: { style: DB_ImageType, orig: DB_ImageType } } = response.data;
-    imageExamplesDBEntry.exampleImages.styleColor[imgName] = res.exampleImages.style;
-    imageExamplesDBEntry.exampleImages.origColor[imgName] = res.exampleImages.orig;
-    imageExamplesDBEntry.exampleImagesThumbnail.styleColor[imgName] = res.exampleImagesThumbnail.style;
-    imageExamplesDBEntry.exampleImagesThumbnail.origColor[imgName] = res.exampleImagesThumbnail.orig;
-
-    await DatabaseHandler.setDocumentInCollection(
-        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES,
-        styleID,
-        imageExamplesDBEntry
-    );
-
     return response.data;
 }
+
+async function processImagesAndUpdateFirebase(styleImage: { buffer: Buffer }, downloadedTestImages: { buffer: Buffer, name: string }[], data: { styleID: string }) {
+    let imageExamplesDBEntry: DB_StyleImageExamplesType = await DatabaseHandler.getDocumentFromCollection(
+        FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES,
+        { documentName: data.styleID }
+    ) as DB_StyleImageExamplesType;
+
+    for (const testImage of downloadedTestImages) {
+        try {
+            const res = await sendToStyleCreationAPI(styleImage.buffer, testImage.buffer, data.styleID, testImage.name);
+
+            // Update the DB entry with the processed images
+            imageExamplesDBEntry.exampleImages.styleColor[testImage.name] = res.exampleImages.style;
+            imageExamplesDBEntry.exampleImages.origColor[testImage.name] = res.exampleImages.orig;
+            imageExamplesDBEntry.exampleImagesThumbnail.styleColor[testImage.name] = res.exampleImagesThumbnail.style;
+            imageExamplesDBEntry.exampleImagesThumbnail.origColor[testImage.name] = res.exampleImagesThumbnail.orig;
+
+            // Update Firebase after each successful processing
+            await DatabaseHandler.setDocumentInCollection(
+                FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES,
+                data.styleID,
+                imageExamplesDBEntry
+            );
+
+            console.log(`Successfully processed and updated Firebase for image: ${testImage.name}`);
+        } catch (error) {
+            console.error(`Error processing image ${testImage.name}:`, error);
+            // Optionally, you can choose to continue with the next image or break the loop
+            // If you want to stop processing on the first error, uncomment the next line:
+            // break;
+        }
+    }
+
+    return imageExamplesDBEntry;
+}
+
+
 
 
 export { downloadImage, sendToStyleCreationAPI };
