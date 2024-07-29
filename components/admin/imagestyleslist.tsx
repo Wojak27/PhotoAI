@@ -64,7 +64,6 @@ const ImageStyles: React.FC = () => {
             console.log(errorExamples, errorImageStyles);
             return;
         }
-        console.log('Snapshot data:', snapshotImageStyles, snapshotExamples);
         if (!snapshotImageStyles || !snapshotExamples) {
             return;
         }

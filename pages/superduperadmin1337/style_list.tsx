@@ -17,7 +17,7 @@ import Search from 'antd/lib/input/Search'
 import { useEffect, useState } from 'react'
 import { FileUploader } from 'react-drag-drop-files'
 import axios from 'axios'
-import { getFirebaseToken } from '@lib/firebase/firebaseConfig'
+import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig'
 import {
   deleteStyle,
   saveStyleName,
@@ -880,6 +880,8 @@ const StyleList = () => {
 
 import { Tabs } from 'antd'
 import ImageStyles from '@components/admin/imagestyleslist'
+import { useCollectionData } from 'react-firebase-hooks/firestore'
+import { collection, query } from 'firebase/firestore'
 
 const { TabPane } = Tabs
 
@@ -890,6 +892,10 @@ const TabbedStylesPage = () => {
   const handleTabChange = (key: string) => {
     setActiveTab(key)
   }
+  const [editorStyles, loadingEditorStyles, errorEditorStyles] = useCollectionData(query(collection(
+    getDB(),
+    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.EDITOR_STYLES
+  )))
 
   return (
     <Protected>

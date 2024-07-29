@@ -76,10 +76,20 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             dataIndex: 'styleName',
             key: 'styleName',
             render: (text: string, record: StyleTableData) => (
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <span>{text}</span>
+                    {record.isFavorite && <span>⭐</span>}
+                </div>
+            ),
+        },
+        {
+            title: 'Actions',
+            dataIndex: 'styleName',
+            key: 'styleName',
+            render: (text: string, record: StyleTableData) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexDirection: "column" }}>
-                    <span >{record.isFavorite ? text + " ⭐️" : text}</span>
                     {record && <span onClick={() => toggleIsFavorite(record.key)} className={`border-2 py-1 px-2 rounded-lg cursor-pointer`}>{record.isFavorite ? "Undo Favorite" : "Make Favorite"}</span>}
-                    {<span onClick={() => handleDelete(record.key, record.styleName)} className={`py-1 px-2 rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
+                    {!record.isFavorite && <span onClick={() => handleDelete(record.key, record.styleName)} className={`py-1 px-2 rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
                 </div>
             ),
         },
