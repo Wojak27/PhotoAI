@@ -10,7 +10,7 @@ import { ADMIN_BACKEND_PATHS } from '@constants/routes';
 import axios from 'axios';
 import { useDocument, useCollectionData } from 'react-firebase-hooks/firestore'
 import { getDB, getFirebaseToken } from '@lib/firebase/firebaseConfig';
-import { API_StyleCreation_CreateImageStyle } from '@redux/api_endpoints/style_creation.api.endpoint';
+import { API_StyleCreation_CreateImageStyle } from '@redux/api_endpoints/style_management.api.endpoint';
 
 interface PreviewImage {
     file: File;

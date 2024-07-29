@@ -9,7 +9,7 @@ sys.argv = sys.argv[:1]  # Keep only the script name
 from PIL import Image
 import os
 
-IMAGE_SIZE = 1024
+MAX_IMAGE_SIZE = 1024
 model_dir = "serving_models"
 
 def load_model(url, model_name):
@@ -28,7 +28,7 @@ def normalize(image):
     x = (x - MEAN[:, None, None]) / STD[:, None, None]
     return x
 
-def preprocess_image(image, size=IMAGE_SIZE):
+def preprocess_image(image, size=MAX_IMAGE_SIZE):
     # Resize
     image = image.resize((size, int(size*(3/4))), Image.LANCZOS)
     
@@ -54,7 +54,7 @@ def postprocess_image(array):
     array = np.squeeze(array, axis=0)
     
     # Denormalize from [-1, 1] to [0, 1]
-    array = (array + array.min()) / (array.max() - array.min())
+    array = (array + np.abs(np.min([array.min(),0]))) / (array.max() + np.abs(np.min([array.min(),0])))
     
     # Transpose from (C, H, W) to (H, W, C)
     array = array.transpose(-1, 1, 0)
@@ -66,9 +66,9 @@ def postprocess_image(array):
     # Convert to PIL Image
     return Image.fromarray(img_array)
 
-def image_style_transfer(style_img, content_img, IMAGE_SIZE=IMAGE_SIZE):
+def image_style_transfer(style_img, content_img, IMAGE_SIZE=MAX_IMAGE_SIZE):
     # Process style image
-    style_tensor = preprocess_image(style_img)
+    style_tensor = preprocess_image(style_img, IMAGE_SIZE)
 
     
     content_tensor = preprocess_image(content_img)

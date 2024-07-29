@@ -10,7 +10,8 @@ import { v4 as uuidv4 } from 'uuid'
 import { Response, Request } from 'express'
 import { DatabaseHandler } from '../../misc/firebase_db'
 import { ErrorType } from '../../constants/types'
-import { DB_ImageType, DB_StyleImageObjectType, DB_StyleObjectType } from '../../constants/DB_TYPES';
+import { DB_ImageType, DB_StyleImageExamplesType, DB_StyleImageObjectType, DB_StyleObjectType } from '../../constants/DB_TYPES';
+import * as gcs from '@google-cloud/storage';
 
 export const API_CreateStyle_FromObject = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     const form = new formidable.IncomingForm()
@@ -233,3 +234,63 @@ export const API_UpdateTestImages = async (
 }
 
 
+export const API_DeleteImageStyleWithExamples = async (styleID: string): Promise<void> => {
+    try {
+        const storage = new gcs.Storage();
+        const db = admin.firestore()
+        // 1. Delete the style document
+        const styleDocRef = db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES).doc(styleID)
+        const styleDoc = await styleDocRef.get()
+
+        if (!styleDoc.exists) {
+            throw new Error('Style document not found');
+        }
+
+        const styleData = styleDoc.data() as DB_StyleImageObjectType;
+
+        // Delete the style image if it exists
+        if (styleData.imagePath) {
+            await storage.bucket(USER_FILES_BUCKET_NAME).file(styleData.imagePath).delete();
+        }
+
+        await styleDocRef.delete();
+
+        // 2. Delete the associated image examples document
+        const examplesDocRef = db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLE_EXAMPLE_IMAGES).doc(styleID);
+        const examplesDoc = await examplesDocRef.get();
+
+        if (examplesDoc.exists) {
+            const examplesData = examplesDoc.data() as DB_StyleImageExamplesType;
+
+            // Delete all images in storage
+            const deletePromises: Promise<any>[] = [];
+
+            // Helper function to delete images
+            const deleteImages = (images: { [key: string]: DB_ImageType }) => {
+                Object.values(images).forEach(image => {
+                    deletePromises.push(storage.bucket(USER_FILES_BUCKET_NAME).file(image.storagePath).delete());
+                });
+            };
+
+
+            // Delete style color images
+            deleteImages(examplesData.exampleImages.styleColor);
+            deleteImages(examplesData.exampleImagesThumbnail.styleColor);
+
+            // Delete original color images
+            deleteImages(examplesData.exampleImages.origColor);
+            deleteImages(examplesData.exampleImagesThumbnail.origColor);
+
+            // Wait for all image deletions to complete
+            await Promise.all(deletePromises);
+
+            // Delete the examples document
+            await examplesDocRef.delete();
+        }
+
+        console.log(`Style ${styleID} and associated data deleted successfully`);
+    } catch (error) {
+        console.error('Error deleting style:', error);
+        throw error;
+    }
+}
