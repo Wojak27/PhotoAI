@@ -11,6 +11,7 @@ export const ADMIN_BACKEND_PATHS = {
     ADMIN_BASE_PATH + '/remove_inspiration_from_landing',
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
   CREATE_IMAGE_STYLE: ADMIN_BASE_PATH + '/create_image_style',
+  DELETE_IMAGE_STYLE: ADMIN_BASE_PATH + '/delete_image_style',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',
   SEND_EMAIL: ADMIN_BASE_PATH + '/create_email',
   GET_EMAILS: ADMIN_BASE_PATH + '/get_emails',

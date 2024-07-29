@@ -234,8 +234,9 @@ export const API_UpdateTestImages = async (
 }
 
 
-export const API_DeleteImageStyleWithExamples = async (styleID: string): Promise<void> => {
+export const API_DeleteImageStyleWithExamples = async (req: Request, res: Response): Promise<Response<any | ErrorType>> => {
     try {
+        const styleID = req.params.id;
         const storage = new gcs.Storage();
         const db = admin.firestore()
         // 1. Delete the style document
@@ -289,8 +290,9 @@ export const API_DeleteImageStyleWithExamples = async (styleID: string): Promise
         }
 
         console.log(`Style ${styleID} and associated data deleted successfully`);
+        return res.status(200).send({ message: 'Style and associated data deleted successfully' });
     } catch (error) {
         console.error('Error deleting style:', error);
-        throw error;
+        return res.status(500).send({ error: 'Error deleting style' });
     }
 }

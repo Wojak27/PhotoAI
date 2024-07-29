@@ -8,6 +8,7 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { DB_StyleImageObjectType } from '@db_types';
+import { API_StyleCreation_DeleteImageStyle } from '@redux/api_endpoints/style_management.api.endpoint';
 
 
 export type ProcessedImageType = { thumbUrl: string, url: string }
@@ -23,7 +24,7 @@ export interface StyleTableData {
 
 const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ tableData }) => {
     const [isAddStyleModalVisible, setIsAddStyleModalVisible] = useState(false);
-    const [deleteModalProps, setDeleteModalProps] = useState<{ visible: boolean, key: string }>({ visible: false, key: '' });
+    const [deleteModalProps, setDeleteModalProps] = useState<{ visible: boolean, styleID: string, styleName: string }>({ visible: false, styleID: '', styleName: '' });
     const [selectedImages, setSelectedImages] = useState<ProcessedImageType[]>([]);
     const previewContainerRef = useRef<HTMLDivElement>(null);
 
@@ -36,8 +37,8 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
         setIsAddStyleModalVisible(false);
     };
 
-    const handleDelete = (key: string) => {
-        setDeleteModalProps({ visible: true, key });
+    const handleDelete = (styleID: string, styleName: string) => {
+        setDeleteModalProps({ visible: true, styleID: styleID, styleName: styleName });
     }
 
     const toggleIsFavorite = async (key: string) => {
@@ -78,7 +79,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexDirection: "column" }}>
                     <span >{record.isFavorite ? text + " ⭐️" : text}</span>
                     {record && <span onClick={() => toggleIsFavorite(record.key)} className={`border-2 py-1 px-2 rounded-lg cursor-pointer`}>{record.isFavorite ? "Undo Favorite" : "Make Favorite"}</span>}
-                    {<span onClick={() => handleDelete(record.key)} className={`py-1 px-2 rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
+                    {<span onClick={() => handleDelete(record.key, record.styleName)} className={`py-1 px-2 rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
                 </div>
             ),
         },
@@ -161,6 +162,26 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
                             /> : <Skeleton width={150} height={150} />
                     ))}
                 </div>
+            </Modal>
+
+            <Modal
+                title="Delete Style"
+                open={deleteModalProps.visible}
+                okButtonProps={{ danger: true }}
+                onOk={async () => {
+                    // delete style
+                    const result = await API_StyleCreation_DeleteImageStyle(deleteModalProps.styleID);
+                    if (result) {
+                        message.success('Style deleted successfully');
+                    } else {
+                        message.error('Failed to delete style');
+                    }
+                    setDeleteModalProps({ visible: false, styleID: '', styleName: '' });
+                }
+                }
+                onCancel={() => setDeleteModalProps({ visible: false, styleID: '', styleName: '' })}
+            >
+                <p>Are you sure you want to delete {deleteModalProps.styleName} style?</p>
             </Modal>
         </div>
     );

@@ -24,3 +24,14 @@ export const API_StyleCreation_CreateImageStyle = async (styleImage: File, style
         return false
     }
 }
+
+export const API_StyleCreation_DeleteImageStyle = async (styleID: string): Promise<boolean> => {
+    const headers = await getFirebaseToken()
+    try {
+        await axios.delete(ADMIN_BACKEND_PATHS.DELETE_IMAGE_STYLE + "/" + styleID, headers)
+        return true
+    } catch (error: any) {
+        console.error("Failed style deletion with error: " + error)
+        return false
+    }
+}
