@@ -586,9 +586,9 @@ const Cart: FC<{ itemCount: number; onClick: Function }> = ({
   return (
     <div className={style.cartContainer} onClick={() => onClick()}>
       <ArtBagIcon />
-        <span className={style.cartCount}>
-          <b>{itemCount}</b>
-        </span>
+      <span className={style.cartCount}>
+        <b>{itemCount}</b>
+      </span>
     </div>
   )
 }

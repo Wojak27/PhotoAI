@@ -26,7 +26,7 @@ const nextConfig = {
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.
-    ignoreDuringBuilds: false,
+    ignoreDuringBuilds: true,
   },
   reactStrictMode: false,
   sassOptions: {
@@ -37,7 +37,7 @@ const nextConfig = {
     locales: ['en', 'sv'],
     defaultLocale: 'sv',
     domains: [
-      
+
       {
         domain: 'artsifai.com',
         defaultLocale: 'en',

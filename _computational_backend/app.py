@@ -346,26 +346,6 @@ def save_mask_with_alpha(mask: np.ndarray, path: str) -> None:
         app.logger.error(f"Error saving mask: {e}")
         
 
-def upload_to_firestorage(file_path: str, bucket: str, projectID: str, app: object, mode: str) -> str:
-    """
-    Upload a file to Firebase storage.
-
-    Parameters:
-    - file_path (str): The path of the file to be uploaded.
-    - bucket (str): The Firebase storage bucket.
-    - projectID (str): The project ID.
-    - app (object): The app instance.
-    - mode (str): The mode of operation.
-
-    Returns:
-    - str: The URL of the uploaded file.
-    """
-    try:
-        return HelperFunctions().upload_style_example_to_firestorage(file_path, bucket, projectID=projectID, app=app, mode=mode)
-    except Exception as e:
-        app.logger.error(f"Error uploading to Firebase: {e}")
-        return ""
-
 def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mode, is_debug=False):
     """Process the depth mask and return the result URL."""
     
@@ -380,7 +360,7 @@ def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mod
         app.logger.info("Shape: {}".format(depth_mask.shape))
 
     save_mask_with_alpha(depth_mask, depth_path)
-    resurl = upload_to_firestorage(depth_path, bucket, projectID, app, mode)
+    resurl = HelperFunctions().upload_style_example_to_firestorage(depth_path, bucket, projectID=projectID, app=app, mode=mode)
 
     res = {"resurl": resurl}
     res = jsonify(res)
