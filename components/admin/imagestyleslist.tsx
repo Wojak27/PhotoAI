@@ -116,8 +116,11 @@ const ImageStyles: React.FC = () => {
             } else {
                 processedImages = styleData.styleExamples.processingImages.map(img_name => styleColorThumb[img_name] ? { thumbUrl: styleColorThumb[img_name].imageSrc, url: styleColor[img_name].imageSrc } : { thumbUrl: '', url: '' });
             }
+            console.log("Style Data", styleData);
+
             return {
                 key: styleID,
+                price: styleData.styleData.currencies || null,
                 styleName: style.styleName,
                 sourceImage: style.styleImage || '',
                 isFavorite: style.isFavorite,

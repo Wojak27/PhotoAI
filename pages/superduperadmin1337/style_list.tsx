@@ -892,23 +892,16 @@ const TabbedStylesPage = () => {
   const handleTabChange = (key: string) => {
     setActiveTab(key)
   }
-  const [editorStyles, loadingEditorStyles, errorEditorStyles] = useCollectionData(query(collection(
-    getDB(),
-    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.EDITOR_STYLES
-  )))
 
   return (
     <Protected>
       <div style={{ width: '100%' }}>
         <Tabs activeKey={activeTab} onChange={handleTabChange}>
-          <TabPane tab="Editor Styles" key="1">
-            <StyleList />
+          <TabPane tab="Image Styles" key="1">
+            <ImageStyles />
           </TabPane>
           <TabPane tab="Legacy Styles" key="2">
             <StyleList />
-          </TabPane>
-          <TabPane tab="Image Styles" key="3">
-            <ImageStyles />
           </TabPane>
         </Tabs>
       </div>

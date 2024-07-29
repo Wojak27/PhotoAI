@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Table, Modal, Image, message } from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
+import { Table, Modal, Image, message, Form, Input, Select, Button } from 'antd';
 import { ExpandAltOutlined } from '@ant-design/icons';
 import { is } from 'cypress/types/bluebird';
 import Skeleton from 'react-loading-skeleton';
@@ -9,6 +9,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { DB_StyleImageObjectType } from '@db_types';
 import { API_StyleCreation_DeleteImageStyle } from '@redux/api_endpoints/style_management.api.endpoint';
+import { PriceType } from '@backend_types';
 
 
 export type ProcessedImageType = { thumbUrl: string, url: string }
@@ -16,6 +17,7 @@ export interface StyleTableData {
     key: string;
     styleName: string;
     sourceImage: string;
+    price: PriceType | null;
     isFavorite: boolean;
     processedImages: ProcessedImageType[];
 }
@@ -27,6 +29,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
     const [deleteModalProps, setDeleteModalProps] = useState<{ visible: boolean, styleID: string, styleName: string }>({ visible: false, styleID: '', styleName: '' });
     const [selectedImages, setSelectedImages] = useState<ProcessedImageType[]>([]);
     const previewContainerRef = useRef<HTMLDivElement>(null);
+    const [editModalProps, setEditModalProps] = useState<{ open: boolean, documentId: string, styleName: string }>({ open: false, documentId: '', styleName: '' });
 
     const showAddStyleModal = (images: ProcessedImageType[]) => {
         setSelectedImages(images);
@@ -39,6 +42,9 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
 
     const handleDelete = (styleID: string, styleName: string) => {
         setDeleteModalProps({ visible: true, styleID: styleID, styleName: styleName });
+    }
+    const handleEditImageStyle = (styleID: string, styleName: string) => {
+        setEditModalProps({ open: true, documentId: styleID, styleName: styleName });
     }
 
     const toggleIsFavorite = async (key: string) => {
@@ -55,7 +61,10 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
 
             const document = docSnap.data() as DB_StyleImageObjectType;
 
-
+            if (document.currencies === undefined) {
+                message.error('Please set the price for this style first');
+                return;
+            }
             // 3. Update the isFavorite value
             await updateDoc(docRef, {
                 isFavorite: !document.isFavorite
@@ -76,9 +85,10 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             dataIndex: 'styleName',
             key: 'styleName',
             render: (text: string, record: StyleTableData) => (
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <span>{text}</span>
-                    {record.isFavorite && <span>⭐</span>}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', flexDirection: "column" }}>
+                    <span><b>Name:</b>{record.isFavorite && <span>⭐</span>}&nbsp;{text}</span>
+                    <span><b>Price:</b> {record.price ? "SEK: " + record.price["SEK"] : "not set"}</span>
+
                 </div>
             ),
         },
@@ -88,8 +98,9 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             key: 'styleName',
             render: (text: string, record: StyleTableData) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexDirection: "column" }}>
-                    {record && <span onClick={() => toggleIsFavorite(record.key)} className={`border-2 py-1 px-2 rounded-lg cursor-pointer`}>{record.isFavorite ? "Undo Favorite" : "Make Favorite"}</span>}
-                    {!record.isFavorite && <span onClick={() => handleDelete(record.key, record.styleName)} className={`py-1 px-2 rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
+                    {record && <span onClick={() => toggleIsFavorite(record.key)} className={`border-2 py-1 px-2 rounded-lg w-full text-center cursor-pointer`}>{record.isFavorite ? "Undo Favorite" : "Make Favorite"}</span>}
+                    {<span onClick={() => handleEditImageStyle(record.key, record.styleName)} className={`py-1 px-2 rounded-lg w-full text-center bg-blue-500 text-white cursor-pointer`}>Edit Style 📝</span>}
+                    {!record.isFavorite && <span onClick={() => handleDelete(record.key, record.styleName)} className={`py-1 px-2 w-full text-center rounded-lg bg-red-900 text-white cursor-pointer`}>Delete Style 🗑️</span>}
                 </div>
             ),
         },
@@ -193,8 +204,109 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             >
                 <p>Are you sure you want to delete {deleteModalProps.styleName} style?</p>
             </Modal>
+            <EditImageStyleModal visible={editModalProps.open} onCancel={() => setEditModalProps({ open: false, documentId: '', styleName: '' })} styleID={editModalProps.documentId} />
         </div>
     );
 };
+
+interface EditModalProps {
+    visible: boolean;
+    onCancel: () => void;
+    styleID: string;
+}
+
+const EditImageStyleModal: React.FC<EditModalProps> = ({ visible, onCancel, styleID: styleID }) => {
+    const [form] = Form.useForm();
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const fetchDocument = async () => {
+            if (visible) {
+                try {
+                    const docRef = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES, styleID);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        const data = docSnap.data() as DB_StyleImageObjectType;
+                        form.setFieldsValue({
+                            styleName: data.styleName,
+                            currency: data.currencies?.SEK ? 'SEK' : undefined,
+                            amount: data.currencies?.SEK,
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error fetching document:', error);
+                    message.error('Failed to fetch document');
+                }
+            }
+        };
+
+        fetchDocument();
+    }, [visible, styleID, form]);
+
+    const handleSubmit = async (values: any) => {
+        setLoading(true);
+        try {
+            const docRef = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES, styleID);
+            await updateDoc(docRef, {
+                styleName: values.styleName,
+                currencies: {
+                    SEK: values.amount,
+                },
+            });
+            message.success('Document updated successfully');
+            onCancel();
+        } catch (error) {
+            console.error('Error updating document:', error);
+            message.error('Failed to update document');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <Modal
+            open={visible}
+            title="Edit Style"
+            onCancel={onCancel}
+            footer={null}
+            className="max-w-md"
+        >
+            <Form form={form} onFinish={handleSubmit} layout="vertical">
+                <Form.Item
+                    name="styleName"
+                    label="Style Name"
+                    rules={[{ required: true, message: 'Please enter the style name' }]}
+                >
+                    <Input className="w-full" />
+                </Form.Item>
+                <Form.Item
+                    name="currency"
+                    label="Currency"
+                    rules={[{ required: true, message: 'Please select a currency' }]}
+                >
+                    <Select className="w-full">
+                        <Select.Option value="SEK">SEK</Select.Option>
+                    </Select>
+                </Form.Item>
+                <Form.Item
+                    name="amount"
+                    label="Amount"
+                    rules={[{ required: true, message: 'Please enter the amount' }]}
+                >
+                    <Input type="number" className="w-full" />
+                </Form.Item>
+                <Form.Item>
+                    <div className="flex justify-end space-x-2">
+                        <Button onClick={onCancel}>Cancel</Button>
+                        <Button className='bg-blue-600' type="primary" htmlType="submit" loading={loading}>
+                            Save
+                        </Button>
+                    </div>
+                </Form.Item>
+            </Form>
+        </Modal>
+    );
+};
+
 
 export default StyleComparisonTable;

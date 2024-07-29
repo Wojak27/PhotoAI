@@ -54,7 +54,6 @@ export const FIRESTORE_COLLECTION = {
       TEST_IMAGES_COLLECTION: '/admin_tables/styles/testImages',
       IMAGE_STYLE_EXAMPLE_IMAGES: '/admin_tables/styles/imageStyleExamples',
       IMAGE_STYLES: '/admin_tables/styles/imageStyles',
-      EDITOR_STYLES: '/admin_tables/styles/editorStyles',
     },
     PAGES: {
       PUBLIC_COLLECTION_DRAFT: '/admin_tables/pages/public_collection_draft',
