@@ -62,6 +62,7 @@ export const ADMIN_BACKEND_PATHS = {
   CREATE_STYLE: ADMIN_BASE_PATH + '/create_style',
   CREATE_IMAGE_STYLE: ADMIN_BASE_PATH + '/create_image_style',
   DELETE_IMAGE_STYLE: ADMIN_BASE_PATH + '/delete_image_style',
+  GET_INSPIRATION_PDF: ADMIN_BASE_PATH + '/get_inspiration_pdf',
   CREATE_STYLE_THUMBNAIL: '/compute/create_style_thumbnail',
   UPDATE_STYLE_NAME: ADMIN_BASE_PATH + '/update_style_name',
   DELETE_STYLE: ADMIN_BASE_PATH + '/delete_style',

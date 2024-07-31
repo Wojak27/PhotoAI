@@ -82,4 +82,5 @@ export const DEBUG_PATHS = {
   TEST_ORDER_CONFIRMATION_EMAIL: DEBUG_PREFIX + "/test_order_confirmation_email",
   TEST_IMAGE_STYLE_EXAMPLE_GENERATION: DEBUG_PREFIX + "/test_image_style_example_generation",
   TEST_RECOMPUTE_STYLE_FOR_PROJECT: DEBUG_PREFIX + "/test_recompute_style_for_project",
+  TEST_PROCESS_INSPIRATION_PROJECT: DEBUG_PREFIX + "/test_process_inspiration_project",
 }

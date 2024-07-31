@@ -432,12 +432,12 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   }
 
   if (background.options.midas_small?.active && typeof background.options.background2?.value === "string") {
-    const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
+    const styleObject = availStyles.options[background.options.background2.value] as DB_StyleObjectType | DB_StyleImageObjectType
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
       editorState, background.options.background2.value, styleObject, "style"
     ))
   }
-  const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
+  const styleObject = availStyles.options['midas_small'] as DB_StyleObjectType | DB_StyleImageObjectType
   // promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
   promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'midas_small', styleObject, 'depth'))
   try {
@@ -462,7 +462,7 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
     ) {
       console.log("Pushing: ", styleID)
       const s = fs.createReadStream(resizedPath)
-      const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
+      const styleObject = availStyles.options[styleID] as DB_StyleObjectType | DB_StyleImageObjectType
       promises.push(EDITOR_COMPUTE_style(s, projectID, isInspiration,
         editorState, styleID, styleObject, "style"
       ))
@@ -508,18 +508,22 @@ export async function EDITOR_COMPUTE_style(
     formData.append('projectID', projectID);
 
     // Check if the styleObject is of type DB_StyleImageObjectType and has an imagePath
-    if ('isFavorite' in styleObject && styleObject.imagePath) {
+    const tmp = styleObject as DB_StyleImageObjectType;
+    if (tmp.isFavorite && tmp.imagePath) {
       try {
         // Download the image from Firebase Storage
-        const [imageBuffer] = await admin.storage().bucket(USER_FILES_BUCKET_NAME).file(styleObject.imagePath).download();
+        const [imageBuffer] = await admin.storage().bucket(USER_FILES_BUCKET_NAME).file(tmp.imagePath).download();
         const styleImageStream = Readable.from(imageBuffer);
 
         // Add the style image to the form data
-        formData.append('style_image', styleImageStream, 'style.jpg');
+        formData.append('style_image', styleImageStream, {
+          filename: 'style.png',
+          contentType: 'image/png'
+        });
 
-        console.log(`Downloaded and added style image from path: ${styleObject.imagePath}`);
+        console.log(`Downloaded and added style image from path: ${tmp.imagePath}`);
       } catch (error) {
-        console.error(`Error downloading image from path: ${styleObject.imagePath}`, error);
+        console.error(`Error downloading image from path: ${tmp.imagePath}`, error);
         return reject(`Error downloading image for style: ${styleID}`);
       }
     }
@@ -584,6 +588,9 @@ export async function EDITOR_COMPUTE_style(
 }
 
 export const API_TEST_RecomputeStyleForProject = async (req: Request, res: Response): Promise<any> => {
+  if (process.env.MODE !== "DEV") {
+    return res.status(403).send({ message: "Not available" })
+  }
   const form = new formidable.IncomingForm();
 
   return form.parse(req, async (err: any, fields: formidable.Fields) => {
@@ -642,6 +649,49 @@ export const API_TEST_RecomputeStyleForProject = async (req: Request, res: Respo
 
     } catch (error) {
       console.error("Error processing style:", error);
+      return res.status(500).send("Internal server error");
+    }
+  });
+};
+
+export const API_TEST_PROCESS_InspirationProject = async (req: Request, res: Response): Promise<any> => {
+  if (process.env.MODE !== "DEV") {
+    return res.status(403).send({ message: "Not available" })
+  }
+  // Create a query against the collection
+  // const editorState = snapshot.data() as DB_ProjectStateType
+  // console.log("Request for processing: ", editorState)
+  // if (!editorState) {
+  //   console.log("No editor state")
+  //   return
+  // }
+  // if (editorState.params?.shouldCompute !== true) return
+  // await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, editorState.inspirationID!)
+  // console.log("Inspiration project processed")
+  // return;
+  const form = new formidable.IncomingForm();
+  return form.parse(req, async (err: any, fields: formidable.Fields) => {
+    if (err) {
+      return res.status(400).send("Error parsing form data");
+    }
+
+    const projectID = fields.projectID as string;
+    const isInspiration = projectID.includes("_inspiration");
+
+    try {
+      const editorState = await getProjectFromID({ projectID, isUserProject: !isInspiration });
+      if (!editorState) {
+        return res.status(404).send("Project not found");
+      }
+      if (editorState.params?.shouldCompute !== true) return
+      await EDITOR_COMPUTE_StyleProcessing_QUEUE(editorState, true, editorState.inspirationID!)
+      console.log("Inspiration project processed")
+
+
+
+      return res.status(200).send(`Processed inspiration project: ${projectID}`);
+    } catch (error) {
+      console.error("Error processing inspiration project:", error);
       return res.status(500).send("Internal server error");
     }
   });

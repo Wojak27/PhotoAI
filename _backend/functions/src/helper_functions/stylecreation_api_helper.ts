@@ -18,6 +18,9 @@ export const PUBSUB_ProcessImageStyleExampleImages = async (snapshot: QueryDocum
 }
 
 export const API_TEST_ProcessImageStyleExampleImages = async (req: Request, res: Response) => {
+    if (process.env.MODE !== "DEV") {
+        return res.status(403).send({ message: "Not available" })
+    }
     const form = new formidable.IncomingForm();
     return form.parse(req, async (err: any, fields: any) => {
         const styleID = fields.styleID;

@@ -360,7 +360,7 @@ def process_depth_mask(depth_mask, img_name, params, app, bucket, projectID, mod
         app.logger.info("Shape: {}".format(depth_mask.shape))
 
     save_mask_with_alpha(depth_mask, depth_path)
-    resurl = HelperFunctions().upload_style_example_to_firestorage(depth_path, bucket, projectID=projectID, app=app, mode=mode)
+    resurl = HelperFunctions().upload_project_file_to_firestorage(depth_path, bucket, projectID=projectID, app=app, mode=mode)
 
     res = {"resurl": resurl}
     res = jsonify(res)

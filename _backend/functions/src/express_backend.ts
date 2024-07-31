@@ -36,7 +36,7 @@ import { API_SaveUserProjectAndSetReminder, API_SendSupportEmail, API_TEST_SEND_
 import { API_Cart_GetKlarnaConfirmationIFrame } from './api/cart_api';
 import { API_Order_KLARNA_Push, API_TEST_Order_Start, API_TestPDF_Creation, API_Order_Rerun_Fulfillment, API_Order_Gelato_Updates } from './api/order_api';
 import { API_TEST_ProcessImageStyleExampleImages } from "./helper_functions/stylecreation_api_helper";
-import { API_TEST_RecomputeStyleForProject } from "./helper_functions/editor_api_helper";
+import { API_TEST_PROCESS_InspirationProject, API_TEST_RecomputeStyleForProject } from "./helper_functions/editor_api_helper";
 
 // For cors
 app.use(cors)
@@ -261,6 +261,7 @@ app.post(DEBUG_PATHS.TEST_PDF_CREATION, API_TestPDF_Creation);
 app.post(DEBUG_PATHS.TEST_ORDER_CONFIRMATION_EMAIL, API_TEST_SEND_ORDER_CONFIRMATION_EMAIL);
 app.get(DEBUG_PATHS.TEST_IMAGE_STYLE_EXAMPLE_GENERATION, API_TEST_ProcessImageStyleExampleImages);
 app.post(DEBUG_PATHS.TEST_RECOMPUTE_STYLE_FOR_PROJECT, API_TEST_RecomputeStyleForProject);
+app.post(DEBUG_PATHS.TEST_PROCESS_INSPIRATION_PROJECT, API_TEST_PROCESS_InspirationProject)
 
 
 
