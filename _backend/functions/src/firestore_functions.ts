@@ -43,6 +43,8 @@ export const orderFulfillmentUpdate = functions
   .onUpdate(PUBSUB_OrderFulfillmentUpdated);
 
 export const processExampleImages_ImageStyle = functions
-  .region("europe-west3")
+  .region("europe-west3").runWith({
+    timeoutSeconds: 540,
+  })
   .firestore.document(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES + `/{uid}`)
-  .onCreate(PUBSUB_ProcessImageStyleExampleImages);
+  .onCreate(PUBSUB_ProcessImageStyleExampleImages)
