@@ -1,6 +1,6 @@
 import time
 from _version import __version__
-from image_style_model.onnx_endpoint import image_style_transfer
+
 from meinheld import server
 import onnxruntime as ort
 from xmlrpc.client import Boolean
@@ -24,6 +24,7 @@ from util.helper_functions import HelperFunctions
 from util.consts import *
 from flask import send_file
 import modelapi.Halftone as halftone
+import modelapi.image_style_call as image_style_model
 from util.middleware import middleware
 logging.getLogger('flask_cors').level = logging.DEBUG
 # from google.cloud.firestore_v1.gapic import firestore_client
@@ -148,7 +149,7 @@ def styleImage_onnx(image, params,padding=20):
 
 def styleImage_with_image(image, styleImage):
     
-    resdata = image_style_transfer(styleImage, image, MAX_IMAGE_SIZE)
+    resdata = image_style_model.image_style_transfer(styleImage, image, MAX_IMAGE_SIZE)
     return resdata
     
 

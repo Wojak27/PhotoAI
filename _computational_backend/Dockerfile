@@ -29,25 +29,13 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir --user -r requirements.txt
 
-RUN pip install --no-cache-dir --user  \
-    Pillow==8.3.1 \
-    python-multipart==0.0.5 \
-    pytz \
-    PyYAML \
-    dill \
-    oauth2client>=4.0.0 \
-    future \
-    dominate>=2.4.0 \
-    visdom>=0.1.8.8 \
-    packaging \
-    scipy
-
 # Explicitly install gunicorn
 RUN pip install --no-cache-dir --user gunicorn
 
 # Copy your application files
 COPY util/ ./util/
 COPY serving_models/ ./serving_models/
+COPY modelapi/ ./modelapi/
 COPY app.py gunicorn.sh *.json _version.py ./
 
 # Stage 2: Final stage

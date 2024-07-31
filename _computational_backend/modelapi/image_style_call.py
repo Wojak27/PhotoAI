@@ -3,9 +3,6 @@ import os
 import numpy as np
 import onnxruntime as ort
 
-original_argv = sys.argv.copy()
-sys.argv = sys.argv[:1]  # Keep only the script name
-
 from PIL import Image
 import os
 
