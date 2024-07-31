@@ -23,7 +23,7 @@ export interface StyleTableDataRaw {
     styleExamples: DB_StyleImageExamplesType
 }
 
-const TEST_IMAGES_LIMIT = 12;
+const TEST_IMAGES_LIMIT = 30;
 
 const ImageStyles: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
