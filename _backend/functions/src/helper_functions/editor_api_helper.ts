@@ -15,15 +15,18 @@ import { DELETE_FUNCTION_ProjectFromID } from './delete_project'
 import { DocumentSnapshot, QueryDocumentSnapshot } from 'firebase-functions/v1/firestore'
 import { CRON_DELETE_PROJECT_RETURN_TYPE, Editor_Modes, ErrorType, GetProjectFromID_Type } from '../constants/types'
 import _ from 'lodash'
-import { Response } from 'express'
+import { Response, Request } from 'express'
 import { EventContext } from 'firebase-functions/v1'
 import axios from 'axios'
 import { Readable } from 'stream';
 import { StorageRelationHandler } from '../misc/storageRelationHandler';
 import { DatabaseHandler } from '../misc/firebase_db';
 import { DocumentData, Query } from 'firebase-admin/firestore';
-import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType, DB_BACKGROUND_TYPE } from '../constants/DB_TYPES';
+import { DB_FOREGROUND_TYPE, DB_ProjectStateType, DB_StyleObjectType, DB_ReminderEmailType, DB_BACKGROUND_TYPE, DB_StyleImageObjectType } from '../constants/DB_TYPES';
 import sharp from 'sharp'
+
+// @ts-ignore
+import formidable from 'formidable-serverless'
 
 process.setMaxListeners(Infinity); // <== Important line
 // import axiosRetry from 'axios-retry';
@@ -422,18 +425,21 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   if (!availStyles) return
   console.log('Run style')
   if (availStyles.selected !== "color" && availStyles.selected !== "none") {
+    const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
-      editorState, availStyles.selected, "style"
+      editorState, availStyles.selected, styleObject, "style"
     ))
   }
 
   if (background.options.midas_small?.active && typeof background.options.background2?.value === "string") {
+    const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
     promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration,
-      editorState, background.options.background2.value, "style"
+      editorState, background.options.background2.value, styleObject, "style"
     ))
   }
+  const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
   // promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'deeplab', 'background'))
-  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'midas_small', 'depth'))
+  promises.push(EDITOR_COMPUTE_style(stream, projectID, isInspiration, editorState, 'midas_small', styleObject, 'depth'))
   try {
     await Promise.all(promises)
   } catch (e) {
@@ -443,23 +449,24 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
   promises = []
   const keys = Object.keys(availStyles.options)
   for (let i = 0; i < keys.length; i++) {
-    const key = keys[i]
+    const styleID = keys[i]
 
     if (
-      key !== 'none' &&
-      key !== 'color' &&
-      key !== availStyles.selected &&
-      key !== 'bg' &&
-      key !== 'deeplab' &&
-      key !== 'midas_small' &&
-      (background.options.midas_small?.active !== true || typeof background.options.background2?.value !== key)
+      styleID !== 'none' &&
+      styleID !== 'color' &&
+      styleID !== availStyles.selected &&
+      styleID !== 'bg' &&
+      styleID !== 'deeplab' &&
+      styleID !== 'midas_small' &&
+      (background.options.midas_small?.active !== true || typeof background.options.background2?.value !== styleID)
     ) {
-      console.log("Pushing: ", key)
+      console.log("Pushing: ", styleID)
       const s = fs.createReadStream(resizedPath)
+      const styleObject = availStyles.options[availStyles.selected] as DB_StyleObjectType | DB_StyleImageObjectType
       promises.push(EDITOR_COMPUTE_style(s, projectID, isInspiration,
-        editorState, key, "style"
+        editorState, styleID, styleObject, "style"
       ))
-      console.log("Pushed: ", key)
+      console.log("Pushed: ", styleID)
     }
     if (promises.length >= ((process.env.MODE as string) === "DEV" ? 2 : 2) || i === keys.length - 1) {
       try {
@@ -476,46 +483,60 @@ export const EDITOR_COMPUTE_StyleProcessing_QUEUE = async (editorState: DB_Proje
 export type ProcessingModes = "style" | "background" | "depth"
 
 
-export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: string, isInspiration: boolean, editorState: DB_ProjectStateType, modelName: string, mode: ProcessingModes): Promise<string | void> {
-  // Form data in for loop: https:
-  // https://stackoverflow.com/questions/64380515/multiple-iterations-of-async-await-not-working-as-intended-in-for-loop
+export async function EDITOR_COMPUTE_style(
+  imageFile: Readable,
+  projectID: string,
+  isInspiration: boolean,
+  editorState: DB_ProjectStateType,
+  styleID: string,
+  styleObject: DB_StyleObjectType | DB_StyleImageObjectType,
+  mode: ProcessingModes
+): Promise<string | void> {
   const promise = new Promise<string | void>(async (resolve, reject) => {
-    const db: Firestore = admin.firestore()
-    console.log("Processing: ", modelName, " mode: ", mode, " isInspiration: ", isInspiration, " projectID: ", projectID,)
-    if (!modelName) throw new Error('Model name is not defined')
-    if (!mode) throw new Error('Key is not defined')
-    if (modelName === 'none' || modelName === 'color' || (mode === "style" && modelName === "midas_small")) {
-      console.log("Skipping: ", modelName, "mode: ", mode)
-      return reject(`Skipping: ${modelName} mode: ${mode}`)
+    const db: Firestore = admin.firestore();
+    console.log("Processing: ", styleID, " mode: ", mode, " isInspiration: ", isInspiration, " projectID: ", projectID);
+
+    if (!styleID) throw new Error('Model name is not defined');
+    if (!mode) throw new Error('Key is not defined');
+    if (styleID === 'none' || styleID === 'color' || (mode === "style" && styleID === "midas_small")) {
+      console.log("Skipping: ", styleID, "mode: ", mode);
+      return reject(`Skipping: ${styleID} mode: ${mode}`);
     }
 
-    const formData = new FormData()
-    formData.append(
-      'image',
-      imageFile,
-      'orig.jpg'
-    )
-    formData.append('projectID', projectID)
-    let params: any = {}
-    if (mode === 'background') {
-      params = {
-        segmentation: modelName,
-      }
-    } else if (mode === 'style') {
-      params = {
-        style: modelName,
-      }
-    } else if (mode === 'depth') {
-      params = {
-        depth: modelName,
+    const formData = new FormData();
+    formData.append('image', imageFile, 'orig.jpg');
+    formData.append('projectID', projectID);
+
+    // Check if the styleObject is of type DB_StyleImageObjectType and has an imagePath
+    if ('isFavorite' in styleObject && styleObject.imagePath) {
+      try {
+        // Download the image from Firebase Storage
+        const [imageBuffer] = await admin.storage().bucket(USER_FILES_BUCKET_NAME).file(styleObject.imagePath).download();
+        const styleImageStream = Readable.from(imageBuffer);
+
+        // Add the style image to the form data
+        formData.append('style_image', styleImageStream, 'style.jpg');
+
+        console.log(`Downloaded and added style image from path: ${styleObject.imagePath}`);
+      } catch (error) {
+        console.error(`Error downloading image from path: ${styleObject.imagePath}`, error);
+        return reject(`Error downloading image for style: ${styleID}`);
       }
     }
-    formData.append('mode', "s_bg")
-    formData.append('params', JSON.stringify(params))
-    // console.log("Form data: ", formData)
+
+    let params: any = {};
+    if (mode === 'background') {
+      params = { segmentation: styleID };
+    } else if (mode === 'style') {
+      params = { style: styleID };
+    } else if (mode === 'depth') {
+      params = { depth: styleID };
+    }
+    formData.append('mode', "s_bg");
+    formData.append('params', JSON.stringify(params));
+
     try {
-      console.log("Sending request to: ", process.env.COMPUTATIONAL_SERVER + "/predict" as string)
-      // console.log("Form data: ", formData)
+      console.log("Sending request to: ", process.env.COMPUTATIONAL_SERVER + "/predict" as string);
       const response = await axios({
         url: process.env.COMPUTATIONAL_SERVER + "/predict" as string,
         method: "post",
@@ -526,95 +547,102 @@ export async function EDITOR_COMPUTE_style(imageFile: Readable, projectID: strin
           ...formData.getHeaders()
         },
         timeout: 1000 * 60
-      })
-      formData.destroy()
-      console.log("Response: ")
-      const newState = editorState
+      });
 
+      formData.destroy();
+      console.log("Response received");
+
+      const newState = editorState;
       if (mode === 'depth') {
-        newState.background.options.midas_small.value = response.data.resurl
+        newState.background.options.midas_small.value = response.data.resurl;
       } else if (mode === 'style') {
-        newState.style.options[modelName].value = response.data.resurl
+        newState.style.options[styleID].value = response.data.resurl;
         //@ts-ignore
-        newState.style.options[modelName].thumb = "mini_" + response.data.resurl
+        newState.style.options[styleID].thumb = "mini_" + response.data.resurl;
       }
 
-      // SVG border around the segmentation
       if (response.data.svgurl) {
-        newState.background.options.svgurl.value = response.data.svgurl
+        newState.background.options.svgurl.value = response.data.svgurl;
       }
+
       try {
-        console.log("Saving computed project: ", modelName)
-        await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration)
-        console.log("Saved computed project: ", modelName)
-        return resolve()
+        console.log("Saving computed project: ", styleID);
+        await EDITOR_FUNCTION_SaveEditorProject(projectID, newState, db, isInspiration);
+        console.log("Saved computed project: ", styleID);
+        return resolve();
       } catch (e) {
-        console.log("Could not save project: ", e)
-        return reject("Could not process style: " + modelName)
+        console.log("Could not save project: ", e);
+        return reject("Could not process style: " + styleID);
       }
     } catch (e) {
-      console.log("Could not process style: ", modelName)
-      return reject("Could not process style: " + modelName)
+      console.log("Could not process style: ", styleID, " error: ", e);
+      return reject("Could not process style: " + styleID + " error: " + e);
     }
-  })
-  return promise
+  });
+
+  return promise;
 }
 
-/**
- *
- *
-// Try it out
+export const API_TEST_RecomputeStyleForProject = async (req: Request, res: Response): Promise<any> => {
+  const form = new formidable.IncomingForm();
 
-import axios from 'axios';
-*/
+  return form.parse(req, async (err: any, fields: formidable.Fields) => {
+    if (err) {
 
-// type PromiseRetryType = {promise:Promise<any>, retries:number, timeout:number}
+      return res.status(400).send("Error parsing form data");
+    }
 
-// async function executeQueue(promises:Promise<any>[]){
-//     let activePromises = 0;
-//     let activePromisesList: Promise<any>[] = [];
-//     let retryPromises: PromiseRetryType[] = [];
-//     let fulfilledPromises = 0;
-//     const allPromisesLen = promises.length;
-//     const initialTimeout = 1000;
-//     const backoffFactor = 2;
-//     while (fulfilledPromises < allPromisesLen) {
-//         if (activePromises < 2) {
-//             let promise = promises.shift() as Promise<any>;
-//             activePromisesList.push(promise);
-//             activePromises++;
-//             if(activePromises <2 && promises.length !== 0) continue;
-//             try {
-//                 await Promise.all(activePromisesList);
-//                 activePromises--;
-//                 fulfilledPromises++;
-//                 activePromisesList.shift();
-//             } catch (error) {
-//                 console.log('Error in promise retry queue: ')
-//                 activePromises--;
-//                 retryPromises.push({promise, retries:1, timeout:initialTimeout});
-//             }
-//         }
-//         if (activePromises === 0 && retryPromises.length > 0) {
-//             let {promise, retries, timeout} = retryPromises.shift() as PromiseRetryType;
-//             activePromises++;
-//             try {
-//                 await promise;
-//                 activePromises--;
-//                 fulfilledPromises++;
-//             } catch (error) {
-//                 activePromises--;
-//                 if (retries < 5) {
-//                     console.log('Retrying promise');
-//                     retryPromises.push({promise, retries:retries+1, timeout: timeout*backoffFactor});
-//                     await new Promise(resolve => setTimeout(resolve, timeout));
-//                 }
-//             }
-//         }
-//     }
-//     console.log('All promises fulfilled');
-// }
-/**
- * 
-executeQueue();
- */
+    const projectID = fields.projectID as string;
+    const isInspiration = projectID.includes("_inspiration");
+
+    try {
+      const editorState = await getProjectFromID({ projectID, isUserProject: !isInspiration });
+      if (!editorState) {
+
+        return res.status(404).send("Project not found");
+      }
+
+      const styleID = fields.styleID as string;
+      // const styleObject = editorState.style.options[styleID] as DB_StyleObjectType | DB_StyleImageObjectType;
+      // get style from db
+      const styleObject = await DatabaseHandler.getDocumentFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES, { documentName: styleID }) as DB_StyleObjectType | DB_StyleImageObjectType;
+
+      if (!styleObject || styleID === 'none' || styleID === 'color') {
+
+        return res.status(404).send("Style not found");
+      }
+
+      if (!(editorState.style.options.none as DB_StyleObjectType).fb_id) {
+
+        return res.status(404).send("Original image not found");
+      }
+
+      const origImagePath = (editorState.style.options.none as DB_StyleObjectType).fb_id
+      if (!origImagePath) return
+      const ref = admin.storage().bucket(USER_FILES_BUCKET_NAME).file(origImagePath)
+      if (!ref.exists) return
+
+      const filePath = "/tmp/" + origImagePath.split('/').pop()
+      await ref.download({ destination: filePath })
+      const resizedPath = "/tmp/" + origImagePath.split('/').pop() + "_resized"
+      await sharp(filePath).resize(1024).withMetadata().toFile(resizedPath)
+      let stream = fs.createReadStream(resizedPath)
+      stream.on('error', function (error) {
+        console.log(`error: ${error.message}`);
+      })
+
+      stream.on('data', (chunk) => {
+        // console.log(chunk);
+      });
+      const imageFile = fs.createReadStream(resizedPath)
+
+      await EDITOR_COMPUTE_style(imageFile, projectID, isInspiration, editorState, styleID, styleObject, "style");
+
+      return res.status(200).send(`Processed style: ${styleID} for project: ${projectID}`);
+
+    } catch (error) {
+      console.error("Error processing style:", error);
+      return res.status(500).send("Internal server error");
+    }
+  });
+};

@@ -68,6 +68,7 @@ export type DB_FOREGROUND_TYPE = {
     [key: 'color' | 'none' | string]:
     | DB_StyleObjectType
     | DB_FOREGROUND_COLOR_TYPE
+    | DB_StyleImageObjectType
   }
   selected: string
   type: 'selection'

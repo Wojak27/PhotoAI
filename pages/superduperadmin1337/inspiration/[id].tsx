@@ -1,5 +1,5 @@
 import { GetServerSidePropsContext } from 'next'
-import { collection, doc, getDoc, getDocs, query, QuerySnapshot } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, QuerySnapshot, where } from 'firebase/firestore'
 // import { useSession } from 'next-auth/react'
 
 // Local imports
@@ -103,35 +103,40 @@ export async function getServerSideProps(
   }
 
   const inspirationSettings: DB_ProjectStateType = docSnap.data() as any
-  let styleRef: any = null
-
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
-
-  if (!styleRef) {
-    return {
-      notFound: true,
-    }
-  }
   let styles: DB_StyleObjectType | any = {}
-  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
   let segmentation: any = {}
-  for (const style of styleSnap.docs) {
-    const data: DB_StyleObjectType = style.data() as DB_StyleObjectType
-    if (data.styleID === 'midas_small') {
-      segmentation['midas_small'] = {
-        ...data,
-        value: inspirationSettings?.background?.options.midas_small?.value || null,
-        active: inspirationSettings?.background?.options.midas_small?.active || null,
-      }
-    }
 
-    else {
-      styles[data.styleID] = {
-        ...data,
-        value: inspirationSettings?.style?.options[data.styleID]?.value || null,
-      }
+  // Fetch legacy styles (only midas_small)
+  const legacyStyleRef = doc(
+    getDB(),
+    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
+    'midas_small'
+  )
+  const legacyStyleSnap = await getDoc(legacyStyleRef)
+
+  if (legacyStyleSnap.exists()) {
+    const data: DB_StyleObjectType = legacyStyleSnap.data() as DB_StyleObjectType
+    segmentation['midas_small'] = {
+      ...data,
+      value: inspirationSettings?.background?.options.midas_small?.value || null,
+      active: inspirationSettings?.background?.options.midas_small?.active || null,
     }
   }
+
+  // Fetch new image styles with isFavorite = true
+  const imageStyleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES)
+  const favoriteStylesQuery = query(imageStyleRef, where("isFavorite", "==", true))
+  const imageStyleSnap: QuerySnapshot<unknown> = await getDocs(favoriteStylesQuery)
+
+  // Process favorite image styles
+  imageStyleSnap.forEach((doc) => {
+    const data: DB_StyleObjectType = doc.data() as DB_StyleObjectType
+    styles[data.styleID] = {
+      ...data,
+      value: inspirationSettings?.style?.options[data.styleID]?.value || null,
+    }
+  })
+
   inspirationSettings.style!.options = {
     ...styles,
   }

@@ -2,7 +2,7 @@ version: "3.9"
 services:
 
   backend:
-    runtime: nvidia
+    # runtime: nvidia
     image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.4.5"
     # image: "europe-west4-docker.pkg.dev/artsifai-demo/artsifai-demo-images/photo_ai_backend:v1.0.2.0"
     # If error "docker endpoint for default not found" then run rm ~/.docker/contexts/meta/*/meta.json
@@ -13,17 +13,17 @@ services:
       - .env
     environment:
       - DEBUG=True
-      - CUDA_VISIBLE_DEVICES=all
-      # - CUDA_VISIBLE_DEVICES=-1
+      # - CUDA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=-1
       # Limits should be the same as in the cloudrun
     mem_swappiness: 0
-    memswap_limit: 2048M
+    memswap_limit: 4096M
     tty: false
     deploy:
       resources:
         limits:
           cpus: "4"
-          memory: 2048M
+          memory: 4096M
     # host network environment
     ports:
       - "5000:5000"
