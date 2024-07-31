@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Checkbox, Input, Modal, Switch, Upload, message } from 'antd';
+import { Checkbox, Input, Modal, Spin, Switch, Upload, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { AuthType, useFirestoreHooks } from '@providers/auth_provider';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
@@ -24,6 +24,7 @@ export interface StyleTableDataRaw {
 }
 
 const TEST_IMAGES_LIMIT = 30;
+const MAX_DIMENSION = 1024;
 
 const ImageStyles: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -177,19 +178,73 @@ const ImageStyles: React.FC = () => {
         }
     };
 
-    const handleTestImagesModalUpload = async () => {
+    interface ImageFile {
+        file: File;
+        // Add other properties if needed
+    }
+
+    const resizeImage = (file: File): Promise<File> => {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (event: ProgressEvent<FileReader>) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_DIMENSION) {
+                            height *= MAX_DIMENSION / width;
+                            width = MAX_DIMENSION;
+                        }
+                    } else {
+                        if (height > MAX_DIMENSION) {
+                            width *= MAX_DIMENSION / height;
+                            height = MAX_DIMENSION;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx?.drawImage(img, 0, 0, width, height);
+
+                    canvas.toBlob((blob) => {
+                        if (blob) {
+                            resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+                        } else {
+                            throw new Error('Failed to create blob from canvas');
+                        }
+                    }, 'image/jpeg');
+                };
+                img.src = event.target?.result as string;
+            };
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const [isTestImageUploadLoading, setIsTestImageUploadLoading] = useState(false);
+
+    const handleTestImagesModalUpload = async (): Promise<void> => {
         if (newImages.length > TEST_IMAGES_LIMIT) {
             message.error(`You can only have a maximum of ${TEST_IMAGES_LIMIT} test images.`);
             return;
         }
-
+        setIsTestImageUploadLoading(true);
         try {
             const formData = new FormData();
-            newImages.forEach(image => {
+            const resizedImages: ImageFile[] = await Promise.all(newImages.map(async (image: ImageFile) => {
+                const resizedFile = await resizeImage(image.file);
+                return { ...image, file: resizedFile };
+            }));
+
+            resizedImages.forEach(image => {
                 formData.append(image.file.name, image.file);
             });
+
             const headers = await getFirebaseToken();
-            await axios.post(ADMIN_BACKEND_PATHS.UPDATE_TEST_IMAGES, formData, headers)
+            await axios.post(ADMIN_BACKEND_PATHS.UPDATE_TEST_IMAGES, formData, headers);
             message.success('Images uploaded successfully.');
             fetchTestImages();
             handleTestImageModalCancel();
@@ -197,6 +252,7 @@ const ImageStyles: React.FC = () => {
             console.error("Error uploading files: ", error);
             message.error('Failed to upload images.');
         }
+        setIsTestImageUploadLoading(false);
     };
 
     const handleImageStyleUpload = async (file: File, styleName: string) => {
@@ -305,16 +361,19 @@ const ImageStyles: React.FC = () => {
                 </div>
                 {newImages.length > 0 && (
                     <button
+                        disabled={isTestImageUploadLoading}
                         onClick={handleTestImagesModalUpload}
                         style={{
-                            backgroundColor: "green",
+                            backgroundColor: "white",
                             padding: "0.5em",
-                            color: "white",
                             borderRadius: "5px",
-                            border: "none",
-                            cursor: "pointer"
+                            border: "1px solid black",
+                            cursor: "pointer",
+                            display: "flex",
+                            flexDirection: "row",
                         }}
                     >
+                        {isTestImageUploadLoading ? <Spin /> : ""}
                         Confirm Changes
                     </button>
                 )}
@@ -330,6 +389,9 @@ import { PlusOutlined } from '@ant-design/icons';
 import type { RcFile, UploadProps } from 'antd/es/upload';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { collection, query } from 'firebase/firestore';
+import { set } from 'lodash';
+import { is } from 'cypress/types/bluebird';
+import { Spinner } from 'react-bootstrap';
 
 interface AntdImageUploadModalProps {
     isOpen: boolean;
