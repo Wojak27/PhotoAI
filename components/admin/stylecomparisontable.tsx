@@ -10,6 +10,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import { DB_StyleImageObjectType } from '@db_types';
 import { API_StyleCreation_DeleteImageStyle } from '@redux/api_endpoints/style_management.api.endpoint';
 import { PriceType } from '@backend_types';
+import { TEST_IMAGES_LIMIT } from './imagestyleslist';
 
 
 export type ProcessedImageType = { thumbUrl: string, url: string }
@@ -124,7 +125,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
             key: 'processedImages',
             render: (images: ProcessedImageType[]) => (
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    {images.slice(0, 20).map((img, index) => (
+                    {images.slice(0, TEST_IMAGES_LIMIT).map((img, index) => (
                         img.thumbUrl && img.thumbUrl !== '' ?
                             <Image
                                 key={index}
@@ -139,7 +140,7 @@ const StyleComparisonTable: React.FC<{ tableData: StyleTableData[] }> = ({ table
                                 }}
                             /> : <Skeleton width={200} height={200} />
                     ))}
-                    {images.length > 20 && (
+                    {images.length > TEST_IMAGES_LIMIT && (
                         <ExpandAltOutlined
                             onClick={() => showAddStyleModal(images)}
                             style={{ fontSize: '24px', cursor: 'pointer' }}
