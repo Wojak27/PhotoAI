@@ -7,3 +7,9 @@ firebase_backend/
 *.JPEG
 **/__pycache__/**
 *.pyc
+kubernetes-manifests/
+model_converters/
+test_imgs/
+upscaling_models/
+triton_server/
+_serving_models_old/

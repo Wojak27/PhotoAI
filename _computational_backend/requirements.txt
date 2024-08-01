@@ -1,14 +1,11 @@
 numpy==1.22.2
 grpcio==1.51.1
-imageio
-moviepy
 Flask==2.0.3
 opencv-python-headless==4.5.5.64
 opencv-contrib-python==4.5.5.64
 # requests[security]
 ptvsd==4.3.2 # Required for debugging.
 cryptography
-scikit-image==0.19.2
 pyOpenSSL
 # tritonclient[all]==2.30.0
 google-cloud-firestore==2.3.4
