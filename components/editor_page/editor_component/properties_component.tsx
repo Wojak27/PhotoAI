@@ -1417,7 +1417,7 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={`${styles.listFooter} rounded-md bg-[rgb(51,51,51)] ${!ACTIVE_EDITOR_STATE.projectID ? "cursor-pointer" : "cursor-not-allowed"}`}
+        className={`${styles.listFooter} rounded-md bg-[rgb(51,51,51)] ${ACTIVE_EDITOR_STATE.projectID ? "cursor-pointer" : "cursor-not-allowed"}`}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',
