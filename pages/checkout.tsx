@@ -39,8 +39,7 @@ import { FormattedMessage } from 'react-intl'
 import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import axios from 'axios'
 import { BsEmojiHeartEyes } from 'react-icons/bs'
-import { get } from 'lodash'
-import { CurrencyType } from '@backend_types'
+import { Spinner } from 'react-bootstrap'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -66,6 +65,7 @@ const Cart: NextPage = () => {
 
 
   const getKlarnaCheckout = async () => {
+    setIsGettingKlarna(true)
     const klarna_response = await axios_.get(
       discount ?
         BACKEND_PATH.GET_KLARNA_IFRAME +
@@ -101,6 +101,7 @@ const Cart: NextPage = () => {
       parentNode.appendChild(newScriptTag)
     }
     setIsCheckoutOpen(true)
+    setIsGettingKlarna(false)
   }
   // TODO: Will need to combine these two functions, not now though
 
@@ -138,6 +139,8 @@ const Cart: NextPage = () => {
   //   }
 
   // }, [cartReduxObject.KlarnaOrderID])
+
+  const [isGettingKlarna, setIsGettingKlarna] = useState(false)
 
   const handleDeleteItem = async () => {
     setConfirmLoading(true)
@@ -294,19 +297,20 @@ const Cart: NextPage = () => {
             isCheckoutOpen ?
               <></>
               :
-              <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center sticky bottom-4 px-4'>
-                <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
+              <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center bottom-4 px-4'>
+                <button className={`flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
-                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
+                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all ${isGettingKlarna ? "cursor-not-allowed" : "cursor-pointer"} ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
                     getKlarnaCheckout()
-                  }} >
+                  }} disabled={isGettingKlarna} >
+                  {isGettingKlarna ? <Spinner animation="border" variant="light" /> : ""}
                   <FormattedMessage
                     defaultMessage="Place Order"
                     description="Button for order placement with Klarna"
                   />
                   &nbsp;
                   <BsEmojiHeartEyes size={25} />
-                </div>
+                </button>
               </div>
           }
         </Div>) : ""}

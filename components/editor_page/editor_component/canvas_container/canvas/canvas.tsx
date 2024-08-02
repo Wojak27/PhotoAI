@@ -174,6 +174,18 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       <div
         className={cssText.container}
         style={{
+          paddingTop: `${!noMargin(borderSize) &&
+            `${Math.round(canvasMargin * 1.5)}` || "0"
+            }%`,
+          paddingLeft: `${!noMargin(borderSize) &&
+            `${Math.round(canvasMargin * 1.5)}` || "0"
+            }%`,
+          paddingRight: `${!noMargin(borderSize) &&
+            `${Math.round(canvasMargin * 1.5)}` || "0"
+            }%`,
+          paddingBottom: `${!titleText?.required && !noMargin(borderSize) &&
+            `${Math.round(canvasMargin * 1.5)}` || "0"
+            }%`,
         }}
         ref={maxCanvasSize ? undefined : cRef}
       >
@@ -182,7 +194,8 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
             display: borderSize && noBorder(borderSize) ? 'block' : 'flex',
             justifyContent: "center",
             position: 'relative',
-            flex: "18"
+            flex: "18",
+
           }}
         >
 
@@ -435,18 +448,24 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               zIndex: 10,
               flex: "2",
               textAlign: 'center',
-              justifyContent: "flex-end",
+              justifyContent: "center",
+              paddingTop: `${!noMargin(borderSize) &&
+                `${Math.round(canvasMargin / 2 * 1.5)}` || "0"
+                }%`,
+              paddingBottom: `${!noMargin(borderSize) &&
+                `${Math.round(canvasMargin / 2 * 1.5)}` || "0"
+                }%`,
               alignItems: "center",
               fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.title?.fontSize || 4) * fontScale)}${"px"}`,
             }}
           >
             {
               titleText?.required &&
-              <span style={{ fontFamily: fontFamily, width: "100%", color: `${titleText?.color}`, lineHeight: "normal", paddingTop: "1%" }}>{titleText?.text}</span>
+              <span style={{ fontFamily: fontFamily, width: "100%", lineHeight: "100%", color: `${titleText?.color}` }}>{titleText?.text}</span>
             }
             {
               descriptionText?.required &&
-              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "normal", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.description?.fontSize || 2) * fontScale)}${"px"}`, }}>{descriptionText?.text}</span>
+              <span style={{ fontFamily: fontFamily, color: `${descriptionText?.color}`, lineHeight: "100%", fontSize: `${Math.round((CURRENT_EDITOR_STATE?.texts.options.description?.fontSize || 2) * fontScale)}${"px"}`, }}>{descriptionText?.text}</span>
             }
           </div>}
       </div>
