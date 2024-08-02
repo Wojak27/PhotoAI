@@ -286,41 +286,43 @@ export async function getStaticProps(
   let new_Redux_EditorState: DB_ProjectStateType = {
     ...(docSnap.data() as DB_ProjectStateType),
   }
-  const styles: {
-    [key: string]: DB_StyleObjectType
-  } = {}
-  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  let segmentation: { [key: string]: DB_StyleObjectType } = {}
-  for (const style of styleSnap.docs) {
-    const data = style.data() as DB_StyleObjectType
-    const newPrice = { ...data.currencies }
-    for (const currency of availableCurrencies) {
-      try {
-        if (currency !== "SEK") newPrice[currency] = newPrice["SEK"] * exchangeRates[`SEK_${currency}`].rate
-      } catch (e) {
-        console.log("error", e)
-      }
+  let favoriteStyles: DB_StyleObjectType | any = {}
+  let segmentation: any = {}
+
+  // Fetch legacy styles (only midas_small)
+  const legacyStyleRef = doc(
+    getDB(),
+    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
+    'midas_small'
+  )
+  const legacyStyleSnap = await getDoc(legacyStyleRef)
+
+  if (legacyStyleSnap.exists()) {
+    const data: DB_StyleObjectType = legacyStyleSnap.data() as DB_StyleObjectType
+    segmentation['midas_small'] = {
+      ...data,
+      value: new_Redux_EditorState?.background?.options.midas_small?.value || null,
+      active: new_Redux_EditorState?.background?.options.midas_small?.active || null,
     }
-    if (data.styleID === 'deeplab') {
-      // change the price here
-      segmentation['deeplab'] = {
-        ...data,
-        currencies: newPrice
-      }
-    } else if (data.styleID === 'midas_small') {
-      // change the price here
-      segmentation['midas_small'] = {
-        ...data,
-        currencies: newPrice
-      }
-    } else {
-      // change the price here
-      styles[data.styleID] = {
-        ...new_Redux_EditorState.style?.options[data.styleID],
-        ...data,
-        currencies: newPrice,
-      }
+  }
+
+  // Fetch new image styles with isFavorite = true
+  const imageStyleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES)
+  const favoriteStylesQuery = query(imageStyleRef, where("isFavorite", "==", true))
+  const imageStyleSnap: QuerySnapshot<unknown> = await getDocs(favoriteStylesQuery)
+
+  // Process favorite image styles
+  imageStyleSnap.forEach((doc) => {
+    const data: DB_StyleObjectType = doc.data() as DB_StyleObjectType
+    favoriteStyles[data.styleID] = {
+      ...data,
+      value: new_Redux_EditorState?.style?.options[data.styleID]?.value || null,
     }
+  })
+  console.log("Favorite styles", favoriteStyles)
+
+  new_Redux_EditorState.style!.options = {
+    ...favoriteStyles,
   }
 
   let basePriceRef: any = null
@@ -340,7 +342,7 @@ export async function getStaticProps(
   })
 
 
-  const price = getProjectPriceFromState(origProjectEditorState, styles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
+  const price = getProjectPriceFromState(origProjectEditorState, favoriteStyles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
 
   if (isInspiration) {
     new_Redux_EditorState = {
@@ -372,7 +374,7 @@ export async function getStaticProps(
       style: {
         ...origProjectEditorState.style,
         options: {
-          ...styles,
+          ...favoriteStyles,
           color: origProjectEditorState?.style?.options?.color as DB_FOREGROUND_COLOR_TYPE || null,
         },
       },

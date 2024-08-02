@@ -37,7 +37,6 @@ function AllInspirationsPage() {
           onClick={() => {
             modalHooks.onHideModal()
             API_DeleteFinalInspiration_FromID(projectID).then(() => {
-              router.reload()
             })
           }}
         >
@@ -138,7 +137,7 @@ export const InspirationGallery: React.FC<{
         gap: '20px',
         // paddingTop: '100px',
       }}
-      
+
     >
       {firstRow.map((item: any, index) => (
         <div style={{ display: 'flex', flexDirection: 'column' }} key={index}>

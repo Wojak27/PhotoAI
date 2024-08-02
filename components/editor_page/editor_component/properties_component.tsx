@@ -355,13 +355,17 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
       return
     }
     // Do something with the files
+    const croppedDataURL = cropper.getCroppedCanvas().toDataURL()
+    const file = await onGetOriginalImageFromURL(croppedDataURL)
 
-    const file = await onGetOriginalImageFromURL(cropper.getCroppedCanvas().toDataURL())
+    // Capture the file name here, with a fallback
+    const fileName = file?.name || `image_${Date.now()}.jpg`
+
     // What happens when user uploads an image
     setDragEnter(false)
     const isInspirationCreator = !!session && (editorMode === "inspiration_creator")
-    const imageConatiner = new Image()
-    imageConatiner.onerror = () => {
+    const imageContainer = new Image()
+    imageContainer.onerror = () => {
       toaster.error("Image is not valid")
       dispatch({
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
@@ -369,26 +373,59 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
       })
       setUploadModal({ show: false, image: null })
     }
-    imageConatiner.onload = async () => {
+    imageContainer.onload = async () => {
       dispatch({
         type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
         payload: true
       })
       try {
-        const imageAspectRatio = imageConatiner.naturalWidth / imageConatiner.naturalHeight
+        const { width, height } = imageContainer
+        let newWidth = width
+        let newHeight = height
+
+        if (width > height && width > 1024) {
+          newWidth = 1024
+          newHeight = Math.round((height / width) * 1024)
+        } else if (height > 1024) {
+          newHeight = 1024
+          newWidth = Math.round((width / height) * 1024)
+        }
+
+        // Create a canvas to resize the image
+        const canvas = document.createElement('canvas')
+        canvas.width = newWidth
+        canvas.height = newHeight
+        const ctx = canvas.getContext('2d')
+
+        if (ctx === null) {
+          throw new Error("Unable to get 2D context for canvas")
+        }
+
+        ctx.drawImage(imageContainer, 0, 0, newWidth, newHeight)
+
+        // Convert canvas to Blob
+        const resizedBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95))
+
+        if (resizedBlob === null) {
+          throw new Error("Failed to create blob from canvas")
+        }
+
+        // Convert Blob to File
+        const resizedFile = new File([resizedBlob], fileName, { type: 'image/jpeg', lastModified: Date.now() })
+
+        const imageAspectRatio = newWidth / newHeight
         const containerAspectRatio = (imageContainerRef as any)?.current?.clientWidth / (imageContainerRef as any)?.current?.clientHeight || 0.72
         const scale = 1.02
         const newScale = onResetScaleAspectRatio(imageAspectRatio, containerAspectRatio) * scale
-        const imageDropped = await onHandleImageDrop(file, newScale, isInspirationCreator)
+        const imageDropped = await onHandleImageDrop(resizedFile, newScale, isInspirationCreator)
         if (!imageDropped) {
           toaster.error(<FormattedMessage
-            defaultMessage="Problem occured while dropping image, try again"
+            defaultMessage="Problem occurred while dropping image, try again"
           />)
         }
-
       } catch (err) {
         toaster.error(<FormattedMessage
-          defaultMessage="Problem occured while uploading image, try again"
+          defaultMessage="Problem occurred while uploading image, try again"
         />)
       }
       dispatch({
@@ -397,8 +434,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
       })
       setUploadModal({ show: false, image: null })
     }
-    imageConatiner.src = URL.createObjectURL(file)
-
+    imageContainer.src = croppedDataURL
   }
 
   const showDroppedImageModal = async (file: any) => {

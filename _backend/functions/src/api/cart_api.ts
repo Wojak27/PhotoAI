@@ -384,7 +384,15 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
     // }
   }
 
-  const stylesList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
+  const stylesListLegacy = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
+  const stylesListImage = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES)
+  if (!stylesListLegacy || stylesListLegacy.length === 0) return response.status(200).send({
+    error: 'No styles found',
+  })
+  if (!stylesListImage || stylesListImage.length === 0) return response.status(200).send({
+    error: 'No styles found',
+  })
+  const stylesList = stylesListLegacy.concat(stylesListImage)
   if (!stylesList || stylesList.length === 0) return response.status(200).send({
     error: 'No styles found',
   })
@@ -439,12 +447,12 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
 
    */
   // TODO: Make the purchase country and currency automatic, SEK for now
-  const data = JSON.stringify({
+  const d = {
     "purchase_country": purchaseCountry,
     "purchase_currency": currency,
     "locale": locale,
     "order_amount": totPrice! * 100,
-    "order_tax_amount": (totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100, // ??????
+    "order_tax_amount": Math.floor((totPrice! - (totPrice!) / (1 + getTaxProcentage('SE'))) * 100), // ??????
     "order_lines": purchasedItems,
     "merchant_urls": {
       "terms": process.env.FRONTEND_DOMAIN + '/terms',
@@ -474,7 +482,8 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
         }
       ],
     }
-  })
+  }
+  const data = JSON.stringify(d)
 
   try {
     const res = await axios({
@@ -488,6 +497,7 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json;charset=UTF-8',
+        'Klarna-Partner': "string"
       },
     })
     // console.log('REs: ', res)

@@ -251,7 +251,7 @@ const EditImageStyleModal: React.FC<EditModalProps> = ({ visible, onCancel, styl
             await updateDoc(docRef, {
                 styleName: values.styleName,
                 currencies: {
-                    SEK: values.amount,
+                    SEK: parseInt(values.amount),
                 },
             });
             message.success('Document updated successfully');

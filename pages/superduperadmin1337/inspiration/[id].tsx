@@ -103,7 +103,7 @@ export async function getServerSideProps(
   }
 
   const inspirationSettings: DB_ProjectStateType = docSnap.data() as any
-  let styles: DB_StyleObjectType | any = {}
+  let favoriteStyles: DB_StyleObjectType | any = {}
   let segmentation: any = {}
 
   // Fetch legacy styles (only midas_small)
@@ -131,14 +131,15 @@ export async function getServerSideProps(
   // Process favorite image styles
   imageStyleSnap.forEach((doc) => {
     const data: DB_StyleObjectType = doc.data() as DB_StyleObjectType
-    styles[data.styleID] = {
+    favoriteStyles[data.styleID] = {
       ...data,
       value: inspirationSettings?.style?.options[data.styleID]?.value || null,
     }
   })
+  console.log("Favorite styles", favoriteStyles)
 
   inspirationSettings.style!.options = {
-    ...styles,
+    ...favoriteStyles,
   }
 
   let basePriceRef: any = null
@@ -178,7 +179,7 @@ export async function getServerSideProps(
   const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
   const availableCurrenciesSnap = await getDocs(availableCurrencies)
   const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
-  inspirationSettings.price = getProjectPriceFromState(inspirationSettings, styles, basePriceObject, exchangeRatesData, availableCurrenciesData, { size: "small" }),
+  inspirationSettings.price = getProjectPriceFromState(inspirationSettings, favoriteStyles, basePriceObject, exchangeRatesData, availableCurrenciesData, { size: "small" }),
 
     inspirationSettings.background!.options = {
       ...inspirationSettings.background!.options,

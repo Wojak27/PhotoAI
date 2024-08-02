@@ -89,7 +89,8 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
           }}
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
-            <Header goToLink={props.firstRow ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
+
+            <Header goToLink={props.firstRow.length > 0 ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
             <Section classNameBackground='bg-transparent'>
               <LandingFeatures />
             </Section>
