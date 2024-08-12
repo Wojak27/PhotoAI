@@ -78,12 +78,6 @@ function AllInspirationsPage() {
           marginBottom: "30px"
         }}
       >
-        <Button
-          type="primary"
-          onClick={() => router.push(ADMIN_PATHS.INSPIRATION_CREATOR)}
-        >
-          Go to inspiration creator
-        </Button>
       </div>
       <AllInspirationsTable deleteDialog={onShowDeleteDialog} viewProject={viewProject} />
     </Protected>

@@ -20,6 +20,7 @@ import { BsCartCheck, BsGrid3X3Gap, BsGrid3X3GapFill, BsImages } from 'react-ico
 import { RiPagesFill, RiPagesLine } from 'react-icons/ri'
 import { FaRegImages } from 'react-icons/fa'
 import { MdOutlineSpaceDashboard } from 'react-icons/md'
+import { IoCreateOutline } from 'react-icons/io5'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -41,11 +42,15 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       route: ADMIN_BASE_PATH,
     },
     {
-      name: <span className='flex items-baseline'><BsGrid3X3Gap /> &nbsp; Public inspiration gallery</span>,
+      name: <span className='flex items-baseline'><IoCreateOutline /> &nbsp; Template Creator</span>,
+      route: ADMIN_PATHS.INSPIRATION_CREATOR,
+    },
+    {
+      name: <span className='flex items-baseline'><BsGrid3X3Gap /> &nbsp; Public Templates Gallery</span>,
       route: ADMIN_PATHS.PUBLIC_INSPIRATIONS_GALLERY,
     },
     {
-      name: <span className='flex items-baseline'><BsImages /> &nbsp; All inspirations</span>,
+      name: <span className='flex items-baseline'><BsImages /> &nbsp; All Templates</span>,
       route: ADMIN_PATHS.ALL_INSPIRATIONS,
     },
     {
