@@ -3,6 +3,7 @@ import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
 import { Button, GalleryItemComponent } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
+import { v4 as uuidv4 } from 'uuid';
 import { ROUTER_PATH } from '@constants/routes'
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { InspirationGallery as AllInspirationsGallery } from '@admin_pages/all_inspirations'
@@ -15,6 +16,7 @@ import useMediaQuery from '@hooks/mediaquery'
 import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
 import { GalleryItemType } from '@backend_types'
 import { FormattedMessage } from 'react-intl'
+import { message } from 'antd'
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
     const modalHooks: ModalProviderType = useModalHooks()
@@ -25,7 +27,9 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     const galleryInspirations = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
     const hoverImages = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.hoverImages)
 
-
+    useEffect(() => {
+        console.log("AdminGalleryPageSection", sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages)
+    }, [sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages])
     const onShowDeleteDialog = (item: any) => {
         const inspirationID = item.data.inspirationID;
         modalHooks.onSetModalTitle('Delete Inspiration')
@@ -77,11 +81,17 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                                     &nbsp;
                                 </span>
                                 <EditText defaultValue={sectionOrder?.toString() || "0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
+                                    // check if the input is a number between 1 and the number of sections
+                                    if (isNaN(e.value) || parseInt(e.value) < 1 || parseInt(e.value) >= Object.keys(galleryInspirations).length) {
+                                        message.error("Numbering must be a number between 1 and " + Object.keys(galleryInspirations).length)
+                                        return
+                                    }
                                     dispatch({
                                         type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
                                         payload: { sectionId: sectionID, order: parseInt(e.value) }
                                     })
-                                }} />
+                                }}
+                                />
                                 {
                                     session &&
                                     <Button type="danger" onClick={() => {
@@ -175,21 +185,22 @@ export const PresentationGallery: React.FC<{
     } = useDrawerHooks()
 
 
-    const testDrawer = useCallback(() => {
+    const testDrawer = () => {
         onSetDrawerTitle('All created inspirations')
         onSetDrawerContent(
             <AllInspirationsGallery
                 maxSize={200}
+                reloadToken={uuidv4()}
                 inEditorText="Add to gallery"
                 inEditorCallback={session && pathIncludesAdmin() === true ?
-                    (event: any) => addInspirationToColumnHelper(event, subGalleryID) :
+                    (event: any) => addInspirationToColumnHelper(event, subGalleryID, onHideDrawer, dispatch) :
                     () => console.log("You need to be an admin to add inspirations to the gallery")}
                 deleteCallback={() => { }}
             />
         )
         onSetDrawerSize('100vw')
         onShowDrawer()
-    }, [subGalleryID])
+    }
 
 
     useEffect(() => {
@@ -210,36 +221,7 @@ export const PresentationGallery: React.FC<{
     }, [galleryRedux])
 
 
-    const addInspirationToColumnHelper = (inspirationData: { src: string, buttonText: string, data: DB_ProjectStateType }, currentCol: any) => {
-        const inspiration = inspirationData.data
-        console.log("addInspirationToColumnHelper", inspiration, currentCol)
-        const item: GalleryItemType = {
-            src: inspiration.inspirationThumbnail || "",
-            buttonText: "Make own",
-            data: {
-                inspirationID: inspiration.inspirationID || "",
-                projectID: "",
-                title: inspiration.inspirationName || "",
-                description: "",
-                id: inspiration.inspirationID || "",
-                name: inspiration.inspirationName || "",
-                inspirationName: inspiration.inspirationName || "",
-                price: inspiration.price || {
-                    "SEK": 200
-                },
-                inspirationHoverImage: inspiration.inspirationHoverImage || null
-            }
-        }
 
-        onHideDrawer()
-        dispatch({
-            type: ACTIONS_INSPIRATIONS.ADD_INSPIRATION_TO_GALLERY,
-            payload: {
-                inspiration: item,
-                sectionName: subGalleryID,
-            },
-        })
-    }
 
     const updateHoverImages = (imageUrl: string, isHover: boolean) => {
         if (isHover) {
@@ -289,7 +271,7 @@ export const PresentationGallery: React.FC<{
                     !isPublic &&
                     <ARTSIFAI_GalleryItemComponent
                         item={{
-                            src: "/plusImage.png",
+                            src: "/plus_icon.png",
                             buttonText: 'Add new',
                             data: {
                                 inspirationID: '',
@@ -308,6 +290,37 @@ export const PresentationGallery: React.FC<{
             </div>
         </div>
     )
+}
+
+export const addInspirationToColumnHelper = (inspirationData: { src: string, buttonText: string, data: DB_ProjectStateType }, subGalleryID: any, callback: Function, dispatch: any) => {
+    const inspiration = inspirationData.data
+    console.log("addInspirationToColumnHelper", inspiration, subGalleryID)
+    const item: GalleryItemType = {
+        src: inspiration.inspirationThumbnail || "",
+        buttonText: "Make own",
+        data: {
+            inspirationID: inspiration.inspirationID || "",
+            projectID: "",
+            title: inspiration.inspirationName || "",
+            description: "",
+            id: inspiration.inspirationID || "",
+            name: inspiration.inspirationName || "",
+            inspirationName: inspiration.inspirationName || "",
+            price: inspiration.price || {
+                "SEK": 200
+            },
+            inspirationHoverImage: inspiration.inspirationHoverImage || null
+        }
+    }
+
+    callback()
+    dispatch({
+        type: ACTIONS_INSPIRATIONS.ADD_INSPIRATION_TO_GALLERY,
+        payload: {
+            inspiration: item,
+            sectionName: subGalleryID,
+        },
+    })
 }
 
 export default AdminGalleryPageSection

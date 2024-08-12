@@ -19,7 +19,7 @@ export default function inspirationsReducer(state = initialTemplateState, action
         ...state,
         currentLandingColumn: action.payload.currentLandingColumn,
       }
-    case ACTIONS_INSPIRATIONS.ADD_SUB_GALLERY:
+    case ACTIONS_INSPIRATIONS.CREATE_SUB_GALLERY:
       return {
         ...state,
         templateGallery: {
@@ -62,6 +62,20 @@ export default function inspirationsReducer(state = initialTemplateState, action
           },
         },
       }
+    case ACTIONS_INSPIRATIONS.REORDER_GALLERY_SECTION:
+      console.log(action.payload)
+      return {
+        ...state,
+        templateGallery: {
+          ...state.templateGallery,
+          [action.payload.sectionID]: {
+            ...state.templateGallery[action.payload.sectionID],
+            inspirations: [
+              ...action.payload.inspirations
+            ],
+          },
+        },
+      }
     case ACTIONS_INSPIRATIONS.SET_GALLERY_HOVER_IMAGE_1:
       return {
         ...state,
@@ -69,9 +83,9 @@ export default function inspirationsReducer(state = initialTemplateState, action
           ...state.templateGallery,
           [action.payload.sectionName]: {
             ...state.templateGallery[action.payload.sectionName],
-            hoverImages:{
-            ...state.templateGallery[action.payload.sectionName].hoverImages,
-            src:action.payload.imageName
+            hoverImages: {
+              ...state.templateGallery[action.payload.sectionName].hoverImages,
+              src: action.payload.imageName
 
             }
           },
@@ -84,9 +98,9 @@ export default function inspirationsReducer(state = initialTemplateState, action
           ...state.templateGallery,
           [action.payload.sectionName]: {
             ...state.templateGallery[action.payload.sectionName],
-            hoverImages:{
-            ...state.templateGallery[action.payload.sectionName].hoverImages,
-            hoverSrc:action.payload.imageName
+            hoverImages: {
+              ...state.templateGallery[action.payload.sectionName].hoverImages,
+              hoverSrc: action.payload.imageName
 
             }
           },
@@ -171,12 +185,12 @@ export const saveGalleryDraft =
     const promise = new Promise(async (resolve: any, reject: any) => {
       const state = store.getState()
       const formData = new FormData()
-      
+
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      try{
+      try {
         await axios_.post(ADMIN_BACKEND_PATHS.SAVE_GALLERY_TEMPLATE, formData)
         toaster.success("Updated gallery draft")
-      }catch(e){
+      } catch (e) {
         toaster.error("Could not update gallery draft")
       }
       resolve()
@@ -192,14 +206,14 @@ export const makeGalleryPublic =
       const state = store.getState()
       const formData = new FormData()
       formData.append('data', JSON.stringify(state.inspirations.templateGallery))
-      try{
+      try {
         await axios_.post(ADMIN_BACKEND_PATHS.MAKE_GALLERY_PUBLIC, formData)
         toaster.success("Updated public gallery")
         dispatch({
           type: ACTIONS_INSPIRATIONS.SET_GALLERY,
           payload: { gallery: state.inspirations.templateGallery },
         })
-      }catch(e){
+      } catch (e) {
         toaster.error("Could not update public gallery")
       }
       resolve()

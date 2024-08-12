@@ -4,7 +4,7 @@ import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
 import axios from 'axios'
-import { collection, getDocs, query } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { API_DeleteFinalInspiration_FromID } from '@redux/reducers/admin/inspirations.slice'
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
@@ -13,8 +13,9 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import AllInspirationsTable, { InspirationTableItemType } from 'components/admin/all_inspirations_table'
 import { Select } from 'antd'
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
-import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { DB_Gallery_Subsection, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import useMediaQuery from '@hooks/mediaquery'
+import { set } from 'lodash'
 const { Option } = Select;
 
 function AllInspirationsPage() {
@@ -89,35 +90,63 @@ export const InspirationGallery: React.FC<{
   inEditorText?: string
   inEditorCallback?: Function
   deleteCallback: Function
-}> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback }) => {
+  showAllTemplates?: boolean
+  reloadToken?: string
+}> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback, showAllTemplates, reloadToken }) => {
   const [firstRow, setFirstRow] = useState<InspirationTableItemType[]>([])
 
   useEffect(() => {
+    setFirstRow([])
     const getInspirations = async () => {
-      const q = query(
-        collection(
-          getDB(),
-          FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+      let q = null
+      if (!showAllTemplates) {
+        console.log("showAllTemplates false")
+        const mainGallery = query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT), where("name", "==", "main-section"))
+        let d = await getDocs(mainGallery)
+        let data: [string, DB_Gallery_Subsection][] = []
+        data = d.docs.map((doc) => {
+          return doc.data()
+        }) as any
+        console.log("data", data)
+        // @ts-ignore
+        const allowedInspirations = data[0].inspirations
+        q = query(
+          collection(
+            getDB(),
+            FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+          ),
+          where('inspirationID', 'in', allowedInspirations)
         )
-      )
+      }
+      else {
+        console.log("showAllTemplates")
+        q = query(
+          collection(
+            getDB(),
+            FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+          )
+        )
+      }
+
       const querySnapshot = await getDocs(q)
+      const templates: any = []
       querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots
         const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
         if (data.isFinal) {
-          setFirstRow((p: any) => [
-            ...p,
-            {
-              src: data.thumbnail,
-              buttonText: 'Mybutton',
-              data: { ...data, inspirationID: doc.id },
-            },
-          ])
+
+          templates.push({
+            src: data.thumbnail,
+            buttonText: 'Mybutton',
+            data: { ...data, inspirationID: doc.id },
+          },
+          )
         }
       })
+      setFirstRow(templates)
     }
     getInspirations()
-  }, [])
+  }, [showAllTemplates, reloadToken])
 
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
