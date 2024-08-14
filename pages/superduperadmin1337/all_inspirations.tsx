@@ -96,57 +96,76 @@ export const InspirationGallery: React.FC<{
   const [firstRow, setFirstRow] = useState<InspirationTableItemType[]>([])
 
   useEffect(() => {
-    setFirstRow([])
+    setFirstRow([]);
+
     const getInspirations = async () => {
-      let q = null
+      let templates: any[] = [];
+
       if (!showAllTemplates) {
-        console.log("showAllTemplates false")
-        const mainGallery = query(collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT), where("name", "==", "main-section"))
-        let d = await getDocs(mainGallery)
-        let data: [string, DB_Gallery_Subsection][] = []
-        data = d.docs.map((doc) => {
-          return doc.data()
-        }) as any
-        console.log("data", data)
-        // @ts-ignore
-        const allowedInspirations = data[0].inspirations
-        q = query(
-          collection(
-            getDB(),
-            FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
-          ),
-          where('inspirationID', 'in', allowedInspirations)
-        )
-      }
-      else {
-        console.log("showAllTemplates")
-        q = query(
+        console.log("showAllTemplates false");
+        const mainGallery = query(
+          collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT),
+          where("name", "==", "main-section")
+        );
+        const mainGallerySnapshot = await getDocs(mainGallery);
+        const data = mainGallerySnapshot.docs.map(doc => doc.data() as DB_Gallery_Subsection);
+        console.log("data", data);
+
+        const allowedInspirations = data[0].inspirations;
+
+        const inspirationsRef = collection(
+          getDB(),
+          FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
+        );
+        const q1 = query(inspirationsRef, where('inspirationID', 'in', allowedInspirations));
+        const q2 = query(inspirationsRef, where('origStorageID', 'in', allowedInspirations));
+
+        const [snapshot1, snapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+
+        const processSnapshot = (snapshot: any) => {
+          snapshot.forEach((doc: any) => {
+            const data = doc.data() as DB_ProjectStateType;
+            if (data.isFinal) {
+              templates.push({
+                src: data.thumbnail,
+                buttonText: 'Mybutton',
+                data: { ...data, inspirationID: doc.id },
+              });
+            }
+          });
+        };
+
+        processSnapshot(snapshot1);
+        processSnapshot(snapshot2);
+
+        // Remove duplicates
+        templates = Array.from(new Set(templates.map(item => JSON.stringify(item)))).map(item => JSON.parse(item));
+      } else {
+        console.log("showAllTemplates true");
+        const q = query(
           collection(
             getDB(),
             FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
           )
-        )
+        );
+        const querySnapshot = await getDocs(q);
+        querySnapshot.forEach((doc) => {
+          const data = doc.data() as DB_ProjectStateType;
+          if (data.isFinal) {
+            templates.push({
+              src: data.thumbnail,
+              buttonText: 'Mybutton',
+              data: { ...data, inspirationID: doc.id },
+            });
+          }
+        });
       }
 
-      const querySnapshot = await getDocs(q)
-      const templates: any = []
-      querySnapshot.forEach((doc) => {
-        // doc.data() is never undefined for query doc snapshots
-        const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
-        if (data.isFinal) {
+      setFirstRow(templates);
+    };
 
-          templates.push({
-            src: data.thumbnail,
-            buttonText: 'Mybutton',
-            data: { ...data, inspirationID: doc.id },
-          },
-          )
-        }
-      })
-      setFirstRow(templates)
-    }
-    getInspirations()
-  }, [showAllTemplates, reloadToken])
+    getInspirations();
+  }, [showAllTemplates, reloadToken]);
 
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
