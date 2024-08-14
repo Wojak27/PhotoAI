@@ -4,6 +4,7 @@ import React, { FC, useState } from 'react'
 import { Drawer } from 'antd'
 import { CiDiscount1 } from 'react-icons/ci'
 import { CloseButton } from 'react-bootstrap'
+import Image from 'next/image'
 
 // Local imports
 import { ADMIN_BASE_PATH, ADMIN_PATHS } from '@constants/admin'
@@ -91,29 +92,39 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       <div className={styles.signedInStatus}>
         <span className={`nojs-show ${!user ? styles.loading : styles.loaded}`}>
           {user && (
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
               <ArtOutlineMenuIcon
                 onClick={showDrawer}
-                style={{ cursor: 'pointer', float: 'left' }}
+                style={{ cursor: 'pointer', marginRight: '20px' }}
                 size={30}
               />
 
-              <span
-                className={styles.signedInText}
-                style={{ marginLeft: '40px' }}
-              >
-                <small>Signed in as</small>
-                <br />
-                <strong> {user.displayName}</strong>
+              {user.photoURL && (
+                <div style={{ marginRight: '10px' }}>
+                  <Image
+                    src={user.photoURL}
+                    alt="User profile"
+                    width={40}
+                    height={40}
+                    style={{ borderRadius: '50%' }}
+                  />
+                </div>
+              )}
+
+              <span className={styles.signedInText}>
+                <strong>{user.displayName}</strong>
               </span>
-              <Button
-                type="success"
-                onClick={signOut}
-                style={{ float: 'right' }}
-              >
-                Sign out &nbsp;
-                <ArtSignOutIcon size={20} />
-              </Button>
+
+              <div style={{ marginLeft: 'auto' }}>
+                <Button
+                  type="success"
+                  onClick={signOut}
+                >
+                  Sign out &nbsp;
+                  <ArtSignOutIcon size={20} />
+                </Button>
+              </div>
+
               {drawerButton}
             </div>
           )}

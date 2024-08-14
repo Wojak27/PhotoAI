@@ -110,7 +110,8 @@ const nextConfig = {
       'firestore.googleapis.com',
       'api.unsplash.com',
       'images.unsplash.com',
-      'picsum.photos'
+      'picsum.photos',
+      'lh3.googleusercontent.com'
     ],
   },
 }
