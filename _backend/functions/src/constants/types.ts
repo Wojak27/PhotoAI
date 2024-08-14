@@ -13,6 +13,7 @@ export type GalleryItemType = {
     inspirationName?: string,
     price: PriceType
     inspirationHoverImage?: string | null
+    origStorageID?: string
   },
 }
 
@@ -48,7 +49,7 @@ export const DefaultCurrencies: CurrencyType[] = [
   'SEK', 'EUR'
 ]
 
-export type DB_EXCHANGE_RATES_TYPE = { [key: `${'SEK_'}${string}`]: {rate:number} }
+export type DB_EXCHANGE_RATES_TYPE = { [key: `${'SEK_'}${string}`]: { rate: number } }
 
 export type PriceType = {
   [key: CurrencyType | string]: number
@@ -66,7 +67,7 @@ export type LocalizationSettingsType = {
   globalDiscount?: DB_Discount
 }
 
-export type LocalizationReducerType = LocalizationSettingsType & {  rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[] }
+export type LocalizationReducerType = LocalizationSettingsType & { rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[] }
 
 // type: 'physical',
 // reference: '19-402-USA',
@@ -581,6 +582,8 @@ export type Gallery_SubsectionComponent = {
   order?: number
   inspirations: GalleryItemType[]
 }
+
+export type GalleryPageType = { [key: string]: Gallery_SubsectionComponent }
 
 
 export type LogType = "ERROR" | "INFO"

@@ -4,7 +4,7 @@ import AdminGalleryPageSection, { addInspirationToColumnHelper } from 'component
 import { makeGalleryPublic, saveGalleryDraft } from '@redux/reducers/admin/inspirations.slice'
 import style from "@styles/Gallery.module.scss"
 import { v4 as uuidv4 } from 'uuid';
-import { Tabs } from 'antd';
+import { Tabs, message } from 'antd';
 import { FC, useCallback, useEffect } from 'react'
 import { AuthType, useFirestoreHooks, useSession } from '@providers/auth_provider'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
@@ -21,16 +21,17 @@ import type { DragEndEvent } from '@dnd-kit/core';
 import { useDrawerHooks } from '@providers/right_drawer_provider'
 import { useRouter } from 'next/router'
 import { Modal } from 'antd'
+import { GalleryItemType, GalleryPageType } from '@backend_types'
 
 const { TabPane } = Tabs
 
 export default function PublicInspirationsPage_ADMIN() {
   const subGalleries = useAppSelector(
     state => state.inspirations.templateGallery
-  )
+  ) as GalleryPageType
   const subGalleriesFinal = useAppSelector(
     state => state.inspirations.finalGallery
-  )
+  ) as GalleryPageType
   const dispatch = useAppDispatch()
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function PublicInspirationsPage_ADMIN() {
                   const gallery = subGalleries[key]
                   if (gallery.name === "main-section") {
                     return (
-                      <AdminGalleryMainSection key={gallery.id} sectionID={gallery.id} />
+                      <AdminGalleryMainSection key={gallery.id} sectionID={gallery.id} subgGalleries={subGalleries} />
                     )
                   }
                   return (
@@ -203,7 +204,7 @@ const Row = ({ children, ...props }: RowProps) => {
   );
 };
 
-const AdminGalleryMainSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
+const AdminGalleryMainSection: FC<{ sectionID: string, isPublic?: boolean, subgGalleries?: GalleryPageType }> = ({ sectionID, isPublic = false, subgGalleries }) => {
   const sectionName: string = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.name)
   const dataSource = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
 
@@ -251,15 +252,60 @@ const AdminGalleryMainSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     inspirationID: "",
     inspirationName: "",
   })
+  const checkInspirationInGalleries = (
+    inspirationID: string,
+    origStorageID: string | undefined,
+    galleries: GalleryPageType
+  ): string[] => {
+    const presentInGalleries: string[] = [];
 
-  const onShowDeleteDialog = (item: any) => {
+    for (const [galleryKey, gallery] of Object.entries(galleries)) {
+      for (const inspiration of gallery.inspirations) {
+        if (
+          inspiration.data.inspirationID === inspirationID ||
+          inspiration.data.origStorageID === inspirationID ||
+          inspiration.data.inspirationID === origStorageID ||
+          inspiration.data.origStorageID === origStorageID
+        ) {
+          presentInGalleries.push(gallery.name || galleryKey);
+          break; // Move to next gallery after finding a match
+        }
+      }
+    }
+
+    return presentInGalleries;
+  };
+
+  const onShowDeleteDialog = (item: GalleryItemType) => {
     const inspirationID = item.data.inspirationID;
+    const origStorageID = item.data.origStorageID;
+    if (subgGalleries) {
+      const [, ...remainingGalleries] = Object.entries(subgGalleries);
+      const galleriesWithoutFirst = Object.fromEntries(remainingGalleries);
+      const presentInGalleries = checkInspirationInGalleries(inspirationID, origStorageID, galleriesWithoutFirst);
+
+      if (presentInGalleries.length > 0) {
+        const galleryList = presentInGalleries.join(', ');
+        const messageContent = `Cannot delete inspiration "${item.data.name}" (ID: ${inspirationID}) as it's present in the following galleries: ${galleryList}`;
+
+        message.error({
+          content: messageContent,
+          duration: 5, // Display for 5 seconds
+          style: {
+            marginTop: '20vh', // Adjust as needed
+          },
+        });
+
+        return; // Prevent dialog from showing
+      }
+    }
+
     setDeleteTemplateDialog({
       show: true,
       inspirationID,
       inspirationName: item.data.name,
-    })
-  }
+    });
+  };
   const columns: TableColumnsType<InspirationData> = [
     {
       title: 'Image',

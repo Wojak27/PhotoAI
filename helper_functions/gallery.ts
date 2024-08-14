@@ -1,11 +1,11 @@
-import { CurrencyType, GalleryItemType, Gallery_SubsectionComponent } from "@backend_types"
+import { CurrencyType, GalleryItemType, GalleryPageType, Gallery_SubsectionComponent } from "@backend_types"
 import { BasePriceObjectType, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType } from "@db_types"
 import { createFirebaseApp, getDB } from "@lib/firebase/firebaseConfig"
 import { QuerySnapshot, collection, doc, getDoc, getDocs, query } from "firebase/firestore"
 import { FIRESTORE_COLLECTION } from '../_backend/functions/src/constants/routes_firestore';
 import { getProjectPriceFromState } from "_backend/functions/src/util/util";
 
-export const getGalleryPageData = async (collectionPath: string) => {
+export const getGalleryPageData = async (collectionPath: string): Promise<GalleryPageType | { notFound: true } | false> => {
     createFirebaseApp()
     const q = query(collection(getDB(), collectionPath))
     let d = await getDocs(q)
@@ -78,7 +78,8 @@ export const getGalleryPageData = async (collectionPath: string) => {
                     price: inspiration.price || {
                         "SEK": 200
                     },
-                    inspirationHoverImage: inspiration.inspirationHoverImage || null
+                    inspirationHoverImage: inspiration.inspirationHoverImage || null,
+                    origStorageID: inspiration.origStorageID || "",
                 }
             }
             newSubgalleryObject.inspirations.push(inspirationGalleryItem)
