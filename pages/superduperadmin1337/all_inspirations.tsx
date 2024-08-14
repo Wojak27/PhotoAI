@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { Button } from 'components/artsifai_design'
 import { useRouter } from 'next/router'
 import { ROUTER_PATH } from '@constants/routes'
+import { LoadingOutlined } from '@ant-design/icons'
 import axios from 'axios'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { getDB } from '@lib/firebase/firebaseConfig'
@@ -11,50 +12,141 @@ import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import AllInspirationsTable, { InspirationTableItemType } from 'components/admin/all_inspirations_table'
-import { Select } from 'antd'
+import { Modal, Select, message } from 'antd'
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import { DB_Gallery_Subsection, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import useMediaQuery from '@hooks/mediaquery'
 import { set } from 'lodash'
+import { getGalleryPageData } from '@functions/gallery'
+import { GalleryPageType } from '@backend_types'
 const { Option } = Select;
 
 function AllInspirationsPage() {
   const router = useRouter()
   const modalHooks: ModalProviderType = useModalHooks()
 
-  const onShowDeleteDialog = (inspirationID: string) => {
-    const projectID = inspirationID
-    modalHooks.onSetModalTitle('Delete Inspiration')
-    modalHooks.onSetModalContent(
-      <div>
-        <p>Are you sure you want to delete this inspiration?</p>
-        <p>This action cannot be undone.</p>
-      </div>
-    )
-    modalHooks.onSetModalFooter(
-      <>
-        <Button
-          type="primary"
-          onClick={() => {
-            modalHooks.onHideModal()
-            API_DeleteFinalInspiration_FromID(projectID).then(() => {
-            })
-          }}
-        >
-          Yes
-        </Button>
-        <Button
-          type="secondary"
-          onClick={() => {
-            modalHooks.onHideModal()
-          }}
-        >
-          No
-        </Button>
-      </>
-    )
-    modalHooks.onShowModal()
-  }
+  const checkInspirationInGalleries = (
+    inspirationID: string,
+    galleries: GalleryPageType,
+    galleryType: 'draft' | 'final'
+  ): string[] => {
+    const presentInGalleries: string[] = [];
+    for (const [galleryKey, gallery] of Object.entries(galleries)) {
+      if (gallery.inspirations.some(inspiration =>
+        inspiration.data.inspirationID === inspirationID
+      )) {
+        presentInGalleries.push(`${gallery.name || galleryKey} (${galleryType})`);
+      }
+    }
+    return presentInGalleries;
+  };
+
+  const onShowDeleteDialog = async (inspirationID: string, isFinal: boolean) => {
+    let loadingModal: any;
+
+    const showLoadingModal = () => {
+      loadingModal = Modal.info({
+        title: 'Checking Galleries',
+        content: 'Please wait while we check the galleries...',
+        icon: <LoadingOutlined />,
+        okButtonProps: { style: { display: 'none' } }
+      });
+    };
+
+    const hideLoadingModal = () => {
+      if (loadingModal) {
+        loadingModal.destroy();
+      }
+    };
+
+    const checkGalleries = async () => {
+      showLoadingModal();
+      try {
+        // Fetch both draft and final galleries
+        const draftGalleriesResult = await getGalleryPageData(FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT);
+        const finalGalleriesResult = await getGalleryPageData(FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION);
+
+        // Check if the results are valid GalleryPageType objects
+        if (!draftGalleriesResult || 'notFound' in draftGalleriesResult) {
+          throw new Error('Failed to fetch draft galleries');
+        }
+        if (!finalGalleriesResult || 'notFound' in finalGalleriesResult) {
+          throw new Error('Failed to fetch final galleries');
+        }
+
+        // Now TypeScript knows these are GalleryPageType
+        const draftGalleries: GalleryPageType = draftGalleriesResult;
+        const finalGalleries: GalleryPageType = finalGalleriesResult;
+
+        // Check inspiration presence in both gallery types
+        const presentInDraft = checkInspirationInGalleries(inspirationID, draftGalleries, 'draft');
+        const presentInFinal = checkInspirationInGalleries(inspirationID, finalGalleries, 'final');
+
+        // Combine results
+        const allPresentGalleries = [...presentInDraft, ...presentInFinal];
+
+        if (allPresentGalleries.length > 0) {
+          const galleryList = allPresentGalleries.map(gallery => `• ${gallery}`).join('\n');
+          const messageContent = (
+            <div>
+              <p>Cannot delete inspiration:</p>
+              <p><strong>{inspirationID}</strong></p>
+              <p>It's present in the following galleries:</p>
+              <pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
+                {galleryList}
+              </pre>
+            </div>
+          );
+          Modal.error({
+            title: 'Unable to Delete Inspiration',
+            content: messageContent,
+            okText: 'OK',
+            width: 500, // Adjust this value as needed
+          });
+          return false;
+        }
+
+        console.log("allPresentGalleries", allPresentGalleries);
+        return true;
+      } catch (error) {
+        console.error('Error checking galleries:', error);
+        message.error('An error occurred while checking galleries. Please try again.');
+        return false;
+      } finally {
+        hideLoadingModal();
+      }
+    };
+
+    const canDelete = isFinal ? await checkGalleries() : true;
+
+    if (canDelete) {
+      Modal.confirm({
+        title: 'Delete Inspiration',
+        content: (
+          <div>
+            <p>Are you sure you want to delete this inspiration?</p>
+            <p>This action cannot be undone.</p>
+          </div>
+        ),
+        onOk: () => {
+          return API_DeleteFinalInspiration_FromID(inspirationID).then(() => {
+            // Handle successful deletion (e.g., refresh gallery list)
+            message.success('Inspiration deleted successfully');
+          }).catch((error) => {
+            console.error('Error deleting inspiration:', error);
+            message.error('Failed to delete inspiration. Please try again.');
+          });
+        },
+        onCancel: () => {
+          // Do nothing, modal will close automatically
+        },
+        okText: 'Yes',
+        cancelText: 'No',
+        okButtonProps: { type: 'primary' },
+        cancelButtonProps: { type: 'default' },
+      });
+    }
+  };
 
   const editFinalInspiration = (item: any) => {
     router.push(

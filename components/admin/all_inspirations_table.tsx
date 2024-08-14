@@ -1,5 +1,5 @@
 import { FIRESTORE_COLLECTION } from '@backend_constants';
-import {  PriceType } from '@backend_types';
+import { PriceType } from '@backend_types';
 import { Button } from 'components/artsifai_design';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { Switch, Table } from 'antd';
@@ -53,7 +53,10 @@ const columns: ColumnsType<InspirationTableItemType> = [
             }}>
                 <Button type='danger' onClick={() => record.viewProject(record.inspirationID)}>View inspiration</Button>,
                 {/* <Button onClick={() => { }}>Duplicate and start new project</Button>, */}
-                <Button onClick={() => record.deleteCallback(record.inspirationID)} type="danger-light">Delete</Button>,
+                <Button onClick={() => {
+                    console.log(record)
+                    record.deleteCallback(record.inspirationID, record.isFinal || false)
+                }} type="danger-light">Delete</Button>,
             </div>
     },
 ];
@@ -65,14 +68,14 @@ export type InspirationTableItemType = {
     inspirationName?: string,
     price: PriceType,
     key: string,
-    isFinal: string,
+    isFinal?: boolean,
     usedIn?: string[],
-    deleteCallback: (inspirationID: string) => void
+    deleteCallback: (inspirationID: string, isFinal: boolean) => void
     viewProject: (id: string) => void
 }
 
 
-const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string) => void, viewProject: (id: string) => void }> = ({ deleteDialog, viewProject }) => {
+const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string, isFinal: boolean) => void, viewProject: (id: string) => void }> = ({ deleteDialog, viewProject }) => {
     const [fixedTop, setFixedTop] = useState(false);
     const [tableData, setTableData] = useState<InspirationTableItemType[]>([])
 

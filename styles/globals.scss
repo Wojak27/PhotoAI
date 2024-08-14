@@ -860,3 +860,7 @@ button.slick-arrow.slick-next::before {
   font-size: 30px;
   content: "❯" !important;
 }
+
+.ant-btn-primary {
+  background-color: $color-primary !important;
+}
