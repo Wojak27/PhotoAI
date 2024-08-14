@@ -1,14 +1,16 @@
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { PriceType } from '@backend_types';
 import { Button } from 'components/artsifai_design';
+import { Button as AntButton, InputRef } from 'antd';
 import { getDB } from '@lib/firebase/firebaseConfig';
-import { Switch, Table } from 'antd';
+import { SearchOutlined, CloseCircleFilled } from '@ant-design/icons';
+import { Input, Switch, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { collection, getDocs, query } from 'firebase/firestore';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 
-const columns: ColumnsType<InspirationTableItemType> = [
+const columns: ColumnsType<TemplateTableItemType> = [
     {
         title: '',
         key: 'thumbnail',
@@ -45,7 +47,7 @@ const columns: ColumnsType<InspirationTableItemType> = [
         key: 'operation',
         fixed: 'right',
         width: 100,
-        render: (_: any, record: InspirationTableItemType) =>
+        render: (_: any, record: TemplateTableItemType) =>
             <div style={{
                 display: "flex",
                 flexDirection: "column",
@@ -61,23 +63,25 @@ const columns: ColumnsType<InspirationTableItemType> = [
     },
 ];
 
+export type TemplateTableItemType = {
+    inspirationID: string;
+    thumbnail: string;
+    inspirationName: string;
+    price: PriceType;
+    key: string;
+    isFinal: boolean;
+    usedIn?: string[];
+    deleteCallback: (inspirationID: string, isFinal: boolean) => void;
+    viewProject: (id: string) => void;
+};
 
-export type InspirationTableItemType = {
-    inspirationID: string,
-    thumbnail: string,
-    inspirationName?: string,
-    price: PriceType,
-    key: string,
-    isFinal?: boolean,
-    usedIn?: string[],
-    deleteCallback: (inspirationID: string, isFinal: boolean) => void
-    viewProject: (id: string) => void
-}
-
-
-const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string, isFinal: boolean) => void, viewProject: (id: string) => void }> = ({ deleteDialog, viewProject }) => {
-    const [fixedTop, setFixedTop] = useState(false);
-    const [tableData, setTableData] = useState<InspirationTableItemType[]>([])
+const AllInspirationsTable: React.FC<{
+    deleteDialog: (inspirationID: string, isFinal: boolean) => void;
+    viewProject: (id: string) => void;
+}> = ({ deleteDialog, viewProject }) => {
+    const [tableData, setTableData] = useState<TemplateTableItemType[]>([]);
+    const [searchText, setSearchText] = useState<{ [key: string]: string }>({});
+    const searchInputRef = useRef<{ [key: string]: InputRef | null }>({});
 
     const getInspirations = async () => {
         const q = query(
@@ -85,28 +89,143 @@ const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string, isF
                 getDB(),
                 FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION
             )
-        )
-        const querySnapshot = await getDocs(q)
+        );
+        const querySnapshot = await getDocs(q);
+        const newData: TemplateTableItemType[] = [];
         querySnapshot.forEach((doc) => {
-            // doc.data() is never undefined for query doc snapshots
-            const data: DB_ProjectStateType = doc.data() as DB_ProjectStateType
-            setTableData((p: any) => [
-                ...p,
-                {
+            const data = doc.data() as DB_ProjectStateType;
+            if (data.inspirationID && data.thumbnail && data.inspirationName && data.price) {
+                newData.push({
+                    key: doc.id,
                     thumbnail: data.thumbnail,
                     inspirationID: data.inspirationID,
                     inspirationName: data.inspirationName,
-                    isFinal: data.isFinal,
+                    isFinal: data.isFinal || false,
                     price: data.price,
                     deleteCallback: deleteDialog,
-                    viewProject: viewProject
-                },
-            ])
-        })
-    }
+                    viewProject: viewProject,
+                });
+            }
+        });
+        setTableData(newData);
+    };
+
     useEffect(() => {
-        getInspirations()
-    }, [])
+        getInspirations();
+    }, []);
+
+    const handleSearch = (value: string, dataIndex: string) => {
+        setSearchText({
+            ...searchText,
+            [dataIndex]: value,
+        });
+    };
+
+    const handleReset = (dataIndex: string) => {
+        setSearchText((prevSearchText) => ({
+            ...prevSearchText,
+            [dataIndex]: '',
+        }));
+        if (searchInputRef.current[dataIndex]) {
+            searchInputRef.current[dataIndex]!.input!.value = '';
+        }
+    };
+
+    const getColumnSearchProps = (dataIndex: keyof TemplateTableItemType) => ({
+        filterDropdown: ({ setSelectedKeys, selectedKeys }: any) => (
+            <Input
+                ref={(node) => {
+                    if (node) {
+                        searchInputRef.current[dataIndex] = node;
+                    }
+                }}
+                placeholder={`Search ${dataIndex}`}
+                value={selectedKeys[0]}
+                onChange={(e) => {
+                    setSelectedKeys(e.target.value ? [e.target.value] : []);
+                    handleSearch(e.target.value, dataIndex);
+                    // Reset other search fields
+                    Object.keys(searchText).forEach((key) => {
+                        if (key !== dataIndex) {
+                            handleReset(key);
+                        }
+                    });
+                }}
+                style={{ width: 200, marginBottom: 8, display: 'inline-flex' }}
+                suffix={
+                    selectedKeys[0] ? (
+                        <CloseCircleFilled
+                            onClick={() => handleReset(dataIndex)}
+                            style={{ cursor: 'pointer' }}
+                        />
+                    ) : (
+                        <SearchOutlined />
+                    )
+                }
+            />
+        ),
+        filterIcon: (filtered: boolean) => (
+            <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+        ),
+        onFilter: (value: string, record: TemplateTableItemType) =>
+            record[dataIndex].toString().toLowerCase().includes((value as string).toLowerCase()),
+        filteredValue: searchText[dataIndex] ? [searchText[dataIndex]] : null,
+    });
+
+    const columns: ColumnsType<TemplateTableItemType> = [
+        {
+            title: '',
+            key: 'thumbnail',
+            dataIndex: 'thumbnail',
+            width: 50,
+            render: (url: string) => <img src={url} height={200} width={200} alt="Inspiration thumbnail" />,
+        },
+        {
+            title: 'Template Name',
+            width: 100,
+            dataIndex: 'inspirationName',
+            key: 'inspirationName',
+            ...getColumnSearchProps('inspirationName'),
+        },
+        {
+            title: 'Template ID',
+            width: 100,
+            dataIndex: 'inspirationID',
+            key: 'inspirationID',
+            sorter: (a: TemplateTableItemType, b: TemplateTableItemType) =>
+                a.inspirationID.localeCompare(b.inspirationID),
+            ...getColumnSearchProps('inspirationID'),
+        },
+        {
+            title: 'Is Final',
+            width: 100,
+            dataIndex: 'isFinal',
+            key: 'isFinal',
+            render: (value: boolean) => <b>{value ? "IS FINAL" : ""}</b>,
+        },
+        {
+            title: '',
+            key: 'operation',
+            width: 100,
+            render: (_: any, record: TemplateTableItemType) => (
+                <div style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-end",
+                }}>
+                    <Button type='danger' onClick={() => record.viewProject(record.inspirationID)}>
+                        View Template
+                    </Button>
+                    <Button
+                        onClick={() => record.deleteCallback(record.inspirationID, record.isFinal)}
+                        type="danger-light"
+                    >
+                        Delete
+                    </Button>
+                </div>
+            ),
+        },
+    ];
 
     return (
         <div style={{
@@ -115,20 +234,13 @@ const AllInspirationsTable: React.FC<{ deleteDialog: (inspirationID: string, isF
             display: "flex",
             justifyContent: "center"
         }}>
-            <div
-                style={{
-                    width: "1400px",
-                    maxWidth: "100%"
-                }}
-            >
-
+            <div style={{ width: "1400px", maxWidth: "100%" }}>
                 <Table
                     columns={columns}
                     dataSource={tableData}
                     sortDirections={['descend', 'ascend']}
                 />
             </div>
-
         </div>
     );
 };

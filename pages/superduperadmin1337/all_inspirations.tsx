@@ -11,7 +11,7 @@ import { API_DeleteFinalInspiration_FromID } from '@redux/reducers/admin/inspira
 import { useModalHooks, ModalProviderType } from '@providers/modal_provider'
 import { ADMIN_PATHS } from '@constants/admin'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
-import AllInspirationsTable, { InspirationTableItemType } from 'components/admin/all_inspirations_table'
+import AllInspirationsTable, { TemplateTableItemType } from 'components/admin/all_inspirations_table'
 import { Modal, Select, message } from 'antd'
 import { ARTSIFAI_GalleryItemComponent } from 'components/artsifai_design/gallery_components'
 import { DB_Gallery_Subsection, DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
@@ -185,7 +185,7 @@ export const InspirationGallery: React.FC<{
   showAllTemplates?: boolean
   reloadToken?: string
 }> = ({ maxSize, inEditorCallback, inEditorText, deleteCallback, showAllTemplates, reloadToken }) => {
-  const [firstRow, setFirstRow] = useState<InspirationTableItemType[]>([])
+  const [firstRow, setFirstRow] = useState<TemplateTableItemType[]>([])
 
   useEffect(() => {
     setFirstRow([]);
