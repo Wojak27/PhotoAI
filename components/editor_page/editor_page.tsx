@@ -309,7 +309,11 @@ export default function EditorPage({
                     borderRadius: '10px',
                   }} />
                 </div>
-                <PropertiesComponent firstRow={firstRow} />
+                {
+                  CURRENT_CANVAS_STATE
+                  &&
+                  <PropertiesComponent editorFirebaseState={CURRENT_CANVAS_STATE} />
+                }
               </span>
               <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position: "relative", width: isDesktop ? "0" : "100%" }}>
                 <div className={`absolute 

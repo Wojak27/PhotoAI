@@ -38,15 +38,15 @@ export function EditorMenuGenerator(
   isAdmin: boolean
 ) {
   let items: any = []
-  
-  
+
+
   if (!editorFirebaseState) return
   for (const [key, value] of Object.entries(editorFirebaseState) as any) {
     if (!menuItems.includes(key)) continue
     let obj = {}
     if (value?.type === 'position' || value?.type === 'metadata') {
       continue
-    } else if (!ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key) && !isAdmin) {
+    } else if ((!ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key) && !isAdmin) || (isAdmin && (editorFirebaseState.origStorageID !== editorFirebaseState.inspirationID) && !ALLOWED_PUBLIC_EDITOR_PROPERTIES.includes(key))) {
       continue
     } else if (key === 'style') {
       obj = {

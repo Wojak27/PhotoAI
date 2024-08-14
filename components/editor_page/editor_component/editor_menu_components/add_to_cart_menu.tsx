@@ -145,6 +145,10 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           <div className={`w-full h-full scrolling-auto overflow-auto `} style={{ flex: "8" }} >
             <div className='w-full'>
               <span>
+                <p className='text-xs'>
+                  {isAdmin && (activeProjectState?.inspirationID !== activeProjectState?.origStorageID) ? `Derived from: ${activeProjectState?.origStorageID}` : ""}
+                </p>
+
                 {isAdmin ?
                   <FormattedMessage
                     defaultMessage="Your Images"

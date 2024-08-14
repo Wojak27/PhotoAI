@@ -80,19 +80,20 @@ import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { set } from 'lodash';
 
-const PropertiesComponent: FC<{ firstRow: any }> = ({ firstRow }) => {
+const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
   const defaultOpen: number = 0
 
-  const editorFirebaseState: any = useAppSelector(
-    (state) => state.editor.editorState.ACTIVE_EDITOR_STATE
-  )
+  const [items, setItems] = useState<any>([])
   const [isAdmin, setIsAdmin] = useState<boolean>(false)
   const mode = useAppSelector((state) => state.editor.pageState.mode)
   useEffect(() => {
     const isAdmin = mode === EDITOR_MODES.INSPIRATION_CREATOR
     setIsAdmin(isAdmin)
-  }, [mode])
-  const items = EditorMenuGenerator(editorFirebaseState, mode, isAdmin)
+    const it = EditorMenuGenerator(editorFirebaseState, mode, isAdmin)
+    setItems(it)
+    console.log("Items: ", it)
+  }, [mode, editorFirebaseState])
+
 
   const show = true
   return (
