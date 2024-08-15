@@ -58,10 +58,11 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
       name: <span className='flex items-baseline'><RiPagesFill /> &nbsp; Style List</span>,
       route: ADMIN_PATHS.STYLE_LIST,
     },
+    // {
+    //   name: <span className='flex items-baseline'><RiPagesLine /> &nbsp; Landing page</span>,
+    //   route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
+    // }, 
     {
-      name: <span className='flex items-baseline'><RiPagesLine /> &nbsp; Landing page</span>,
-      route: ADMIN_PATHS.LANDING_PAGE_INSPIRATIONS,
-    }, {
       name: <span className='flex items-baseline'><BsCartCheck /> &nbsp; Orders</span>,
       route: ADMIN_PATHS.ORDERS,
     },

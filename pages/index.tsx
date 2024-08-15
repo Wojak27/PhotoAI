@@ -9,7 +9,7 @@ import { FaImages, FaMagic } from 'react-icons/fa'
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage } from 'react-intl';
-import { BasePriceObjectType, DB_Discount, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
+import { BasePriceObjectType, DB_Discount, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/legacy/image';
 import { CurrencyType, GalleryItemType } from '@backend_types';
 import { PriceType } from '../_backend/functions/src/constants/types';
@@ -55,7 +55,7 @@ import { use } from 'chai';
 import Skeleton from 'react-loading-skeleton';
 
 export type LandingPageProps = {
-  firstRow: GalleryItemType[]
+  firstTemplate: string
 }
 
 export const getSEOConfig = (language: string) => {
@@ -90,15 +90,12 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
         >
           <div style={{ width: "100%", maxWidth: "100%" }}>
 
-            <Header goToLink={props.firstRow.length > 0 ? "/edit/projectID=" + props.firstRow[0].data.inspirationID : undefined} />
+            <Header goToLink={"/edit/projectID=" + props.firstTemplate} />
             <Section classNameBackground='bg-transparent'>
               <LandingFeatures />
             </Section>
             <Section classNameBackground='transparent' classNameContainer="pb-2">
               <ImageGrid imageUrls={["/Comparison_images2.jpg", "/Comparison_images_building.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
-            </Section>
-            <Section classNameBackground='bg-white pt-8' >
-              <HorizontalScrollGalleryIndexPage {...props} />
             </Section>
             <Section classNameBackground='bg-white pt-8' classNameContainer="flex justify-center" >
               <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={ROUTER_PATH.GALLERY}>
@@ -524,16 +521,11 @@ const MissionTexts: FC<{}> = () => {
   )
 }
 
-export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType[], promo?: number }> => {
+export const prepareLandingPageData = async (): Promise<{ items: string, promo?: number }> => {
   createFirebaseApp()
 
-  let basePriceRef: any = null
-
-  basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
-
-  if (!basePriceRef) {
-    return { items: [] }
-  }
+  // Fetch base prices
+  const basePriceRef = collection(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._)
   const basePriceSnap: QuerySnapshot<unknown> = await getDocs(basePriceRef)
   let basePriceObject: BasePriceObjectType = {}
   basePriceSnap?.forEach((doc) => {
@@ -541,71 +533,26 @@ export const prepareLandingPageData = async (): Promise<{ items: GalleryItemType
     basePriceObject[doc.id] = data
   })
 
-  let styleRef: any = null
+  // Query the public gallery collection for main-section
+  const publicGalleryRef = collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION)
+  const mainSectionQuery = query(publicGalleryRef, where("name", "==", "main-section"))
+  const mainSectionSnap = await getDocs(mainSectionQuery)
 
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
+  let firstInspirationID = ""
 
-  if (!styleRef) {
-    return { items: [] }
-  }
-  const stylesObject: {
-    [key: string]: DB_StyleObjectType
-  } = {}
-  const styleSnap: QuerySnapshot<unknown> = await getDocs(styleRef)
-  styleSnap?.forEach((doc) => {
-    const data = doc.data() as any
-    stylesObject[doc.id] = data
-  })
-  const firstRow = doc(
-    getDB(),
-    FIRESTORE_COLLECTION.TEMPLATES.PAGES.LANDING_PAGE_FINAL + '/firstCol'
-  )
+  if (!mainSectionSnap.empty) {
+    const mainSectionDoc = mainSectionSnap.docs[0]
+    const mainSectionData = mainSectionDoc.data() as DB_Gallery_Subsection
 
-  const exchangeRates = collection(getDB(), FIRESTORE_COLLECTION.EXCHANGE_RATES._)
-  const exchangeRatesSnap = await getDocs(exchangeRates)
-  const exchangeRatesData = exchangeRatesSnap.docs.reduce((obj, item) => ({ ...obj, [item.id]: item.data() }), {})
-
-  const availableCurrencies = collection(getDB(), FIRESTORE_COLLECTION.ACTIVE_CURRENCIES._)
-  const availableCurrenciesSnap = await getDocs(availableCurrencies)
-  const availableCurrenciesData = [...availableCurrenciesSnap.docs.map((item) => item.id), "SEK"] as CurrencyType[]
-
-  const firstRowSnap = await getDoc(firstRow)
-  const rows = [firstRowSnap]
-  const firstRowData: GalleryItemType[] = []
-  for (let index = 0; index < rows.length; index++) {
-    const row = rows[index]
-    if (row.exists()) {
-      for (let i = 0; i < row.data().inspirations.length; i++) {
-        const inspiration = row.data().inspirations[i]
-        const q = doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION + "/" + inspiration.inspirationID)
-        const insp: DB_ProjectStateType = (await getDoc(q)).data() as any
-        inspiration.inspirationHoverImage = insp.inspirationHoverImage
-
-        const price: PriceType = getProjectPriceFromState(inspiration, stylesObject, { ...basePriceObject }, exchangeRatesData, availableCurrenciesData, { size: "small" })
-        if (inspiration) {
-          if (index === 0) {
-            firstRowData.push({
-              // @ts-ignore
-              src: inspiration.inspirationThumbnail,
-              buttonText: 'My button',
-              data: {
-                inspirationID: inspiration.inspirationID!,
-                projectID: "",
-                title: inspiration.inspirationName,
-                description: inspiration.inspirationName,
-                id: inspiration.inspirationID!,
-                name: inspiration.inspirationName,
-                inspirationName: inspiration.inspirationName,
-                price: price,
-                inspirationHoverImage: inspiration.inspirationHoverImage || null,
-              }
-            })
-          }
-        }
-      }
+    if (mainSectionData.inspirations && mainSectionData.inspirations.length > 0) {
+      firstInspirationID = mainSectionData.inspirations[0]
     }
   }
-  return { items: firstRowData, promo: basePriceObject.PROMO && typeof basePriceObject.PROMO === "number" ? basePriceObject.PROMO : undefined }
+
+  return {
+    items: firstInspirationID,
+    promo: basePriceObject.PROMO && typeof basePriceObject.PROMO === "number" ? basePriceObject.PROMO : undefined
+  }
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
@@ -614,7 +561,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
 
   return {
     props: {
-      firstRow: items,
+      firstTemplate: items,
       promo: promo || null
     }, // will be passed to the page component as props
     revalidate: 60,
