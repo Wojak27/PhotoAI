@@ -239,7 +239,6 @@ export async function getStaticProps(
     docRef = doc(getDB(), path, projectID as string)
   } else {
     // project needst to be initiated
-
     if (id !== EDITOR_MODES.EDITOR) {
       return {
         notFound: true,
@@ -274,55 +273,42 @@ export async function getStaticProps(
     }
   }
 
-  let styleRef: any = null
-
-  styleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY)
-
-  if (!styleRef) {
-    return {
-      notFound: true,
-    }
-  }
   let new_Redux_EditorState: DB_ProjectStateType = {
     ...(docSnap.data() as DB_ProjectStateType),
   }
-  let favoriteStyles: DB_StyleObjectType | any = {}
-  let segmentation: any = {}
+  let favoriteStyles: { [key: string]: DB_StyleObjectType } = {}
 
-  // Fetch legacy styles (only midas_small)
-  const legacyStyleRef = doc(
-    getDB(),
-    FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY,
-    'midas_small'
-  )
-  const legacyStyleSnap = await getDoc(legacyStyleRef)
+  // Fetch all image styles that need to be computed
+  const imageStyleToProcessRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES_TO_PROCESS)
+  const imageStyleToProcessSnap = await getDocs(imageStyleToProcessRef)
 
-  if (legacyStyleSnap.exists()) {
-    const data: DB_StyleObjectType = legacyStyleSnap.data() as DB_StyleObjectType
-    segmentation['midas_small'] = {
-      ...data,
-      value: new_Redux_EditorState?.background?.options.midas_small?.value || null,
-      active: new_Redux_EditorState?.background?.options.midas_small?.active || null,
+  // Fetch all image styles
+  const imageStyleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES)
+  const allImageStylesSnap = await getDocs(imageStyleRef)
+
+  const allImageStyles = allImageStylesSnap.docs.reduce((acc, doc) => {
+    acc[doc.id] = doc.data() as DB_StyleObjectType
+    return acc
+  }, {} as { [key: string]: DB_StyleObjectType })
+
+  // Process styles to be computed
+  for (const doc of imageStyleToProcessSnap.docs) {
+    const styleID = doc.id
+    favoriteStyles[styleID] = {
+      ...allImageStyles[styleID],
+      value: new_Redux_EditorState?.style?.options[styleID]?.value || undefined,
+
     }
   }
 
-  // Fetch new image styles with isFavorite = true
-  const imageStyleRef = collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES)
-  const favoriteStylesQuery = query(imageStyleRef, where("isFavorite", "==", true))
-  const imageStyleSnap: QuerySnapshot<unknown> = await getDocs(favoriteStylesQuery)
-
-  // Process favorite image styles
-  imageStyleSnap.forEach((doc) => {
-    const data: DB_StyleObjectType = doc.data() as DB_StyleObjectType
-    favoriteStyles[data.styleID] = {
-      ...data,
-      value: new_Redux_EditorState?.style?.options[data.styleID]?.value || null,
-    }
-  })
   console.log("Favorite styles", favoriteStyles)
 
-  new_Redux_EditorState.style!.options = {
-    ...favoriteStyles,
+  new_Redux_EditorState.style = {
+    ...new_Redux_EditorState.style,
+    options: {
+      ...favoriteStyles,
+      color: new_Redux_EditorState?.style?.options?.color as DB_FOREGROUND_COLOR_TYPE || null,
+    },
   }
 
   let basePriceRef: any = null
@@ -340,7 +326,6 @@ export async function getStaticProps(
     const data = doc.data() as any
     basePriceObject[doc.id] = data
   })
-
 
   const price = getProjectPriceFromState(origProjectEditorState, favoriteStyles, basePriceObject, exchangeRates, availableCurrencies, { size: "small" })
 
@@ -384,7 +369,7 @@ export async function getStaticProps(
           ...docSnap.data().background?.options,
           midas_small: {
             ...docSnap.data().background?.options?.midas_small,
-            currencies: segmentation.midas_small?.currencies || null,
+            currencies: null,
             value: new_Redux_EditorState.background?.options?.midas_small?.value || null,
           },
           svgurl: {
@@ -412,7 +397,6 @@ export async function getStaticProps(
           const inspirationData = inspirationRef.data() as DB_ProjectStateType
           scrollGalleryInspirations.push(inspirationData)
         }
-
       }
     }
   }

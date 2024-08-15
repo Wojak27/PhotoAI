@@ -287,6 +287,10 @@ export type DB_StyleObjectType = {
   currencies?: PriceType
   selectedCurrency?: CurrencyType
 }
+export interface DB_StyleImageObjectType extends DB_StyleObjectType {
+  isFavorite: boolean
+  imagePath?: string
+}
 
 export type DB_ImageType = {
   name: string
@@ -294,10 +298,6 @@ export type DB_ImageType = {
   storagePath: string
 }
 
-export interface DB_StyleImageObjectType extends DB_StyleObjectType {
-  isFavorite: boolean
-  imagePath?: string
-}
 export interface DB_StyleImageExamplesType {
   styleID: string
   processingImages: string[]
