@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Form, Input, Button, Modal, Select, Tabs, notification, Space, Popconfirm } from 'antd';
+import { Table, Form, Input, Button, Modal, Select, Tabs, Space, Popconfirm, Card, InputNumber, Typography } from 'antd';
+import { MinusCircleOutlined, PlusOutlined, DollarOutlined, ShoppingOutlined } from '@ant-design/icons';
+import { FaExclamationCircle } from 'react-icons/fa';
 import { doc, getDoc, getDocs, setDoc, collection, addDoc, deleteDoc } from "firebase/firestore";
 import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { toaster } from '@functions/functions';
 import { DefaultCurrencies, CurrencyType, PriceType, DB_EXCHANGE_RATES_TYPE } from '@backend_types';
-import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DB_StyleObjectType } from '@db_types';
-import { FaExclamationCircle } from 'react-icons/fa';
-import { type } from 'os';
+
+const { TabPane } = Tabs;
+const { Option } = Select;
+const { Text } = Typography;
 
 
 interface BasePriceCurrency {
@@ -55,8 +58,78 @@ interface ExchangeRate {
 }
 
 const db = getDB();
-const { TabPane } = Tabs;
 
+interface ThresholdType {
+    [currency: string]: number;
+}
+
+const FreeShippingThresholdComponent: React.FC<{
+    selectedCurrency: string,
+    thresholds: ThresholdType,
+    setThresholds: React.Dispatch<React.SetStateAction<ThresholdType>>
+}> = ({ selectedCurrency, thresholds, setThresholds }) => {
+    const [loading, setLoading] = useState<boolean>(true);
+
+    useEffect(() => {
+        fetchThresholds();
+    }, []);
+
+    const fetchThresholds = async () => {
+        try {
+            const db = getDB();
+            const thresholdDoc = await getDoc(doc(db, FIRESTORE_COLLECTION.SETTINGS.FREE_SHIPPING_THRESHOLD));
+            if (thresholdDoc.exists()) {
+                setThresholds(thresholdDoc.data() as ThresholdType);
+            } else {
+                setThresholds({});
+            }
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching thresholds:", error);
+            toaster.error('Failed to fetch free shipping thresholds');
+            setLoading(false);
+        }
+    };
+
+    const updateThreshold = async () => {
+        try {
+            const db = getDB();
+            await setDoc(doc(db, FIRESTORE_COLLECTION.SETTINGS.FREE_SHIPPING_THRESHOLD), thresholds, { merge: true });
+            toaster.success('Free shipping threshold updated successfully');
+        } catch (error) {
+            console.error("Error updating threshold:", error);
+            toaster.error('Failed to update free shipping threshold');
+        }
+    };
+
+    const handleThresholdChange = (value: number | null) => {
+        setThresholds(prev => ({ ...prev, [selectedCurrency]: value || 0 }));
+    };
+
+    return (
+        <Card title="Free Shipping Threshold" extra={<ShoppingOutlined />} loading={loading}>
+            <Space direction="vertical" >
+                <Space align="center" style={{ width: '100%' }}>
+                    <InputNumber
+                        value={thresholds[selectedCurrency] || 0}
+                        onChange={handleThresholdChange}
+                        min={0}
+                        step={0.01}
+                        precision={2}
+                        prefix={<DollarOutlined />}
+                        style={{ width: '100%' }}
+                    />
+                    <Text strong style={{ fontSize: '16px' }}>
+                        {selectedCurrency}
+                    </Text>
+                </Space>
+                <Button type="primary" onClick={updateThreshold} style={{ width: '100%' }}>
+                    Update Threshold
+                </Button>
+            </Space>
+        </Card>
+    );
+};
 
 
 
@@ -74,6 +147,8 @@ function BasePrices() {
     const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
     const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
     const [currentModalTab, setCurrentModalTab] = useState<number>(1);
+    const [selectedCurrency, setSelectedCurrency] = useState<string>('');
+    const [thresholds, setThresholds] = useState<ThresholdType>({});
 
     function handleCurrentCurrencyChange(value: CurrencyType) {
         setChosenCurrency(value);
@@ -195,6 +270,15 @@ function BasePrices() {
         fetchExchangeRates();
     }, []);
 
+    const handleCurrencyChange = (value: string) => {
+        setSelectedCurrency(value);
+    };
+    useEffect(() => {
+        if (activeCurrencies.length > 0 && !selectedCurrency) {
+            setSelectedCurrency(activeCurrencies[0]);
+        }
+    }, [activeCurrencies, selectedCurrency]);
+
     const onFinish = async (values: BasePrice) => {
         const docRef = doc(db, FIRESTORE_COLLECTION.BASE_PRICES._, values.key);
         const newData: any = {}
@@ -297,22 +381,12 @@ function BasePrices() {
     const basePriceColumns = [
         { title: 'Document ID', dataIndex: 'key', key: 'key', },
         {
-            title: 'Price', key: 'price',
-            render: (text: any, record: BasePrice) => {
-                return (
-                    <div>
-                        {
-                            // @ts-ignore
-                            record.currencies && record.currencies.map((currency, index) => {
-                                return (
-                                    <div key={index}>
-                                        {currency.price}
-                                    </div>
-                                );
-                            }) || null
-                        }
-                    </div>
-                );
+            title: `Price (${selectedCurrency})`,
+            dataIndex: 'currencies',
+            key: 'price',
+            render: (currencies: BasePriceCurrency[]) => {
+                const currency = currencies.find(c => c.currency === selectedCurrency);
+                return currency ? currency.price : 'N/A';
             }
         },
         {
@@ -351,17 +425,25 @@ function BasePrices() {
         }
     ];
 
+    const deleteExchangeRate = async (key: string) => {
+        try {
+            const db = getDB();
+            await deleteDoc(doc(db, FIRESTORE_COLLECTION.EXCHANGE_RATES._, key));
+            toaster.success('Exchange rate deleted successfully');
+            fetchExchangeRates(); // Refresh the exchange rates list
+        } catch (error) {
+            console.error("Error deleting exchange rate:", error);
+            toaster.error('Failed to delete exchange rate');
+        }
+    };
+
     const stylePricesColumns = [
-        { title: 'StyleID', dataIndex: 'styleName', key: 'styleName', },
+        { title: 'StyleID', dataIndex: 'styleName', key: 'styleName' },
         {
-            title: 'Price', dataIndex: 'stylePrice', key: 'stylePrice',
-            render: (stylePrice: PriceType) => {
-                return (
-                    <div>
-                        {chosenCurrency}: {stylePrice[chosenCurrency]}
-                    </div>
-                );
-            }
+            title: `Price (${selectedCurrency})`,
+            dataIndex: 'stylePrice',
+            key: 'stylePrice',
+            render: (stylePrice: PriceType) => stylePrice[selectedCurrency] || 'N/A'
         },
     ];
 
@@ -379,7 +461,12 @@ function BasePrices() {
                         setModalMode(ModalModes.edit);
                         setBasePriceModalVisible(true);
                     }}>Edit</a>
-                    <Popconfirm title="Sure to delete?" onConfirm={() => { }}>
+                    <Popconfirm
+                        title="Are you sure you want to delete this exchange rate?"
+                        onConfirm={() => deleteExchangeRate(record.key)}
+                        okText="Yes"
+                        cancelText="No"
+                    >
                         <a>Delete</a>
                     </Popconfirm>
                 </Space>
@@ -399,13 +486,13 @@ function BasePrices() {
         setIsModalVisible(false);
     };
 
+
+
     useEffect(() => {
-        getActiveCurrencies(basePrices, exchangeRates);
-    }, [basePrices, exchangeRates]);
+        getActiveCurrencies(basePrices, exchangeRates, thresholds);
+    }, [basePrices, exchangeRates, thresholds]);
 
-
-
-    const getActiveCurrencies = (basePrices: BasePrice[], exchangeRates: ExchangeRate[]) => {
+    const getActiveCurrencies = (basePrices: BasePrice[], exchangeRates: ExchangeRate[], thresholds: ThresholdType) => {
         let newActiveCurrencies: string[] = ['SEK'];
         let newCurrencyError: CurrencyError[] = [];
         let foundCurrencies: string[] = [];
@@ -446,6 +533,16 @@ function BasePrices() {
             }
         });
 
+        // Check for inconsistent threshold values
+        const nonZeroThresholds = Object.entries(thresholds).filter(([_, value]) => value !== 0);
+        if (nonZeroThresholds.length > 0) {
+            newActiveCurrencies.forEach(currency => {
+                if (!(currency in thresholds) || thresholds[currency] === 0) {
+                    newCurrencyError.push({ currency: currency, error: "Inconsistent free shipping threshold" });
+                }
+            });
+        }
+
         setActiveCurrencies(newActiveCurrencies);
         setCurrencyError(newCurrencyError);
     };
@@ -453,36 +550,76 @@ function BasePrices() {
 
     return (
         <Protected>
-            <div>
-                <div className='w-full flex justify-between'>
-                    <button
+            <div className="space-y-4">
+                <div className='w-full flex justify-between items-center'>
+                    <Button
+                        type="primary"
+                        icon={<PlusOutlined />}
                         onClick={showModal}
-                        className="inline-flex items-center px-4 py-2 bg-blue-500 text-white border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                     >
                         Add Price / Exchange Rate
-                    </button>
-                    <ActiveCurrenciesButton activeCurrencies={activeCurrencies} currencyError={currencyError} />
+                    </Button>
+                    <Space>
+                        <Select
+                            style={{ width: 120 }}
+                            value={selectedCurrency}
+                            onChange={handleCurrencyChange}
+                            placeholder="Select currency"
+                        >
+                            {activeCurrencies.map(currency => (
+                                <Option key={currency} value={currency}>{currency}</Option>
+                            ))}
+                        </Select>
+                        <ActiveCurrenciesButton activeCurrencies={activeCurrencies} currencyError={currencyError} />
+                    </Space>
                 </div>
 
-                <AddPriceModal mode={modalMode} activeKey={currentModalTab} isModalVisible={isModalVisible} form={form} exchangeForm={exchangeForm} editedBasePrice={editedBasePrice} onFinish={onFinish} onExchangeFinish={onExchangeFinish} handleCancel={handleCancel} length={activeCurrencies.length}></AddPriceModal>
-                <Tabs defaultActiveKey="1">
+                <FreeShippingThresholdComponent
+                    selectedCurrency={selectedCurrency}
+                    thresholds={thresholds}
+                    setThresholds={setThresholds}
+                />
+
+                <AddPriceModal
+                    mode={modalMode}
+                    activeKey={currentModalTab}
+                    isModalVisible={isModalVisible}
+                    form={form}
+                    exchangeForm={exchangeForm}
+                    editedBasePrice={editedBasePrice}
+                    onFinish={onFinish}
+                    onExchangeFinish={onExchangeFinish}
+                    handleCancel={handleCancel}
+                    length={activeCurrencies.length}
+                />
+
+                <Tabs defaultActiveKey="1" type="card">
                     <TabPane tab="Base Prices" key="1">
-                        <Table columns={basePriceColumns} dataSource={basePrices} loading={loading} />
+                        <Table
+                            columns={basePriceColumns}
+                            dataSource={basePrices}
+                            loading={loading}
+                            pagination={{ pageSize: 10 }}
+                            scroll={{ x: true }}
+                        />
                     </TabPane>
                     <TabPane tab="Exchange Rates" key="2">
-                        <Table columns={exchangeRateColumns} dataSource={exchangeRates} loading={loading} />
+                        <Table
+                            columns={exchangeRateColumns}
+                            dataSource={exchangeRates}
+                            loading={loading}
+                            pagination={{ pageSize: 10 }}
+                            scroll={{ x: true }}
+                        />
                     </TabPane>
                     <TabPane tab="Style Prices" key="3">
-                        <Select
-                            defaultValue={chosenCurrency}
-                            style={{ width: 120 }}
-                            onChange={handleCurrentCurrencyChange}
-                            options={
-                                getAvailabeCurrencies().map((currency) => {
-                                    return { label: currency, value: currency }
-                                })}
+                        <Table
+                            columns={stylePricesColumns}
+                            dataSource={stylePrices}
+                            loading={loading}
+                            pagination={{ pageSize: 10 }}
+                            scroll={{ x: true }}
                         />
-                        <Table columns={stylePricesColumns} dataSource={stylePrices} loading={loading} />
                     </TabPane>
                 </Tabs>
             </div>

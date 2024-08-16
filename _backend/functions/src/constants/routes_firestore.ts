@@ -4,6 +4,10 @@ export const FIRESTORE_COLLECTION = {
   ACTIVE_CURRENCIES: {
     _: "/activeCurrencies",
   },
+  SETTINGS: {
+    _: "/settings",
+    FREE_SHIPPING_THRESHOLD: "/settings/freeShippingThreshold",
+  },
   CALCULATE_STYLE: {
     _: "/calculateStyle",
   },

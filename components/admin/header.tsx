@@ -22,6 +22,7 @@ import { RiPagesFill, RiPagesLine } from 'react-icons/ri'
 import { FaRegImages } from 'react-icons/fa'
 import { MdOutlineSpaceDashboard } from 'react-icons/md'
 import { IoCreateOutline } from 'react-icons/io5'
+import { GrMoney } from 'react-icons/gr'
 
 // The approach used in this component shows how to build a sign in and sign out
 // component that works on pages which support both client and server side
@@ -73,6 +74,10 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
     {
       name: <span className='flex items-baseline'><CiDiscount1 /> &nbsp; Discounts</span>,
       route: ADMIN_PATHS.DISCOUNTS,
+    },
+    {
+      name: <span className='flex items-baseline'><GrMoney /> &nbsp; Prices</span>,
+      route: ADMIN_PATHS.PRICES,
     },
   ]
 
