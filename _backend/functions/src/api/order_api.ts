@@ -69,11 +69,11 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
             console.log("Could not create an order object")
             return res.status(500).send({})
         }
-        for(const line of klarnaOrderData.order_lines) {
+        for (const line of klarnaOrderData.order_lines) {
             const projectID = line.reference
             const projectSettings = await getProjectFromID({ projectID: projectID, isUserProject: true })
             if (!projectSettings) {
-                // Could be a discount code
+                // Could be a discount code or shipping or something else
                 continue;
             }
             // Set projects isPurchased to true
@@ -85,7 +85,7 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
                 line.image_url = thumb
             }
         }
-            
+
         await axios({
             method: 'post',
             url: process.env.KLARNA_BASE_URL + '/ordermanagement/v1/orders/' + klarnaOrderID + '/acknowledge',
@@ -145,7 +145,7 @@ export const API_Order_KLARNA_Push = async (req: Request, res: Response): Promis
                     imageUrl: line.image_url || "",
                 } as EmailItemTypes;
             }) as EmailItemTypes[],
-            order_tax: (klarnaOrderData.order_amount*0.2 / 100).toString(),
+            order_tax: (klarnaOrderData.order_amount * 0.2 / 100).toString(),
         }
 
         // Send email to customer by inserting it to the email table
@@ -278,7 +278,7 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
         // Send email to customer by inserting it to the email table
         console.log("Sending email to customer, order shipped")
 
-        const orderSentEmail:OrderSentEmailType = {
+        const orderSentEmail: OrderSentEmailType = {
             order_number: orderDoc.order_id,
             order_date: orderDoc.created_at,
             order_total: (orderDoc.order_amount / 100).toString(),
@@ -308,12 +308,13 @@ export async function API_Order_Gelato_Updates(req: Request, res: Response): Pro
                     imageUrl: line.image_url || "",
                 } as EmailItemTypes;
             }) as EmailItemTypes[],
-            order_tax: (orderDoc.order_amount*0.2 / 100).toString(),
+            order_tax: (orderDoc.order_amount * 0.2 / 100).toString(),
             tracking: gelatoUpdate.items.map((item) => {
                 return {
                     url: item.fulfillments[0].trackingUrl,
                     number: item.fulfillments[0].trackingCode
-                } as {url: string, number: string}})
+                } as { url: string, number: string }
+            })
         }
         await DatabaseHandler.setDocumentInCollection(FIRESTORE_COLLECTION.ADMIN_TABLES.EMAIL.ORDER_SENT, orderID, orderSentEmail)
     }

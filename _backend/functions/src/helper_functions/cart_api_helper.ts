@@ -16,6 +16,7 @@ import {
   KlarnaOrderItemType,
   KlarnaDiscountType,
   LocalizationSettingsType,
+  KlarnaOrderShippingType,
 } from "../constants/types";
 import { EDITOR_FUNCTION_SaveEditorProject, getProjectFromID } from "./editor_api_helper";
 import { DELETE_FUNCTION_ProjectFromID } from "./delete_project";
@@ -230,7 +231,7 @@ export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjec
     }
   }
   if (!cartState) return null;
-  let price:PriceType = {};
+  let price: PriceType = {};
   for (let i = 0; i < cartState.length; i++) {
     const cartItem: DB_CartItemType = cartState[i];
     if (cartItem.type === "project") {
@@ -240,8 +241,8 @@ export const getCartPriceFromIDOrObject = async ({ cartID, cartObject, newProjec
       }
       if (projectState) {
         if (projectState.price) {
-          for(let currency in projectState.price){
-            if(price[currency] === undefined) price[currency] = 0;
+          for (let currency in projectState.price) {
+            if (price[currency] === undefined) price[currency] = 0;
             price[currency] += projectState.price![currency] as number;
           }
         }
@@ -330,7 +331,7 @@ export const getPriceAndItemsFromCartIDAndLocalization = async (
   currency: CurrencyType,
   style_list_object: { [key: string]: DB_StyleObjectType },
   base_price_object: BasePriceObjectType,
-): Promise<[number | null, (KlarnaOrderItemType | KlarnaDiscountType)[] | null]> => {
+): Promise<[number | null, (KlarnaOrderItemType | KlarnaDiscountType | KlarnaOrderShippingType)[] | null]> => {
   const promise = new Promise<[number | null, KlarnaOrderItemType[] | null]>(
     async (resolve: any, reject: any) => {
       let cartState: DB_CartItemType[];

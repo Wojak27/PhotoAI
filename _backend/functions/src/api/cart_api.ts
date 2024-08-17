@@ -22,7 +22,9 @@ import {
   LocalizationReducerType,
   LocalizationSettingsType,
   LocalizationType,
+  PriceType,
   RESPONSE_TYPE_PROJECT_ADDED,
+  ThresholdType,
 } from '../constants/types'
 import { Request, Response } from 'express'
 import { Editor_CreateUserProjectID, doesInspirationExistWithID, doesUserProjectExistWithID } from '../util/editor_util';
@@ -347,7 +349,10 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
   const locale = req.query.locale
   const currency = req.query.currency
   const purchaseCountry = req.query.country
-  const basePriceList = await DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.BASE_PRICES._)
+  const [basePriceList, thresholdDoc] = await Promise.all([
+    DatabaseHandler.getDocumentsFromCollection(FIRESTORE_COLLECTION.BASE_PRICES._),
+    (await admin.firestore().doc(FIRESTORE_COLLECTION.SETTINGS.FREE_SHIPPING_THRESHOLD).get()).data()
+  ]);
 
   if (!basePriceList || basePriceList.length === 0) return response.status(200).send({
     error: 'No base price list found',
@@ -360,6 +365,7 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
       [doc.id]: doc.snapshot.data()
     }
   })
+  const freeShippingThreshold = thresholdDoc ? thresholdDoc as ThresholdType : null
 
   // Check if a discount code is provided
   const discountCode = req.query.discountCode;
@@ -435,10 +441,29 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
 
 
 
-  if (totPrice === 0) {
+  if (totPrice <= 0) {
     return response.status(200).send({
-      error: 'Price was 0',
+      error: 'Price equal or less than 0',
     })
+  }
+  // Handle shipping based on threshold
+  let shippingC: PriceType = Object.assign({}, basePriceObject["SHIPPING"]) as PriceType
+
+  if (freeShippingThreshold && !(totPrice >= freeShippingThreshold[currency])) {
+    const shippingCost = shippingC[currency] * 100
+    const shippingTaxAmount = (shippingCost - shippingCost / (getTaxProcentage('SE') + 1))
+    totPrice += shippingC[currency]
+    const shippingItem = {
+      "type": "shipping_fee",
+      "reference": "SHIPPING",
+      "name": "Shipping",
+      "quantity": 1,
+      "tax_rate": getTaxProcentage('SE') * 10000,
+      "total_amount": Math.round(shippingCost),
+      "total_tax_amount": shippingTaxAmount,
+      "unit_price": Math.round(shippingCost)
+    }
+    purchasedItems.push(shippingItem)
   }
   /**
    * shipping countries
@@ -457,7 +482,7 @@ export const API_GetKlarnaIFrame = async (req: any, response: any) => {
     "merchant_urls": {
       "terms": process.env.FRONTEND_DOMAIN + '/terms',
       "checkout": process.env.FRONTEND_DOMAIN + '/checkout?klarna_order_id={checkout.order.id}',
-      "confirmation": process.env.FRONTEND_DOMAIN + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
+      "confirmation": (process.env.FRONTEND_DOMAIN || process.env.FRONTEND_DOMAIN) + "/" + locale + '/order_confirmation?klarna_order_id={checkout.order.id}',
       "push": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_confirmation?klarna_order_id={checkout.order.id}',
       // "validation": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_validation',
       // "notification": process.env.KLARNA_PUSH_DOMAIN + '/backend/order_notification',

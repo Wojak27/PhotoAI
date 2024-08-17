@@ -79,6 +79,7 @@ import { BsFillCloudUploadFill } from 'react-icons/bs'
 import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { set } from 'lodash';
+import { getCurrencySymbol } from 'util/currencies';
 
 const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
   const defaultOpen: number = 0
@@ -1376,7 +1377,7 @@ const CreateInspirationButton: FC<{
       >
         Price:{' '}
         {firebaseState?.price && firebaseState.price[localization.currency]}{' '}
-        {localization.currency}
+        {getCurrencySymbol(localization.currency)}
         &nbsp; See preview
       </div>
     </>
@@ -1418,7 +1419,7 @@ const AddToCartButton: FC<{
         Save for later{' '}
       </a> */}
       <button
-        className={`${styles.listFooter} rounded-md bg-[rgb(51,51,51)] ${!ACTIVE_EDITOR_STATE.projectID ? "cursor-pointer" : "cursor-not-allowed"}`}
+        className={`${styles.listFooter} rounded-md bg-[rgb(51,51,51)] ${ACTIVE_EDITOR_STATE.projectID ? "cursor-pointer" : "cursor-not-allowed"}`}
         onClick={addToCart}
         style={{
           boxSizing: 'border-box',
@@ -1451,7 +1452,7 @@ const AddToCartButton: FC<{
           <span className='font-bold'>
             (
             {price && price[localization.currency]}{' '}
-            {price && localization.currency}
+            {price && getCurrencySymbol(localization.currency)}
             )
           </span>
         </div>

@@ -7,6 +7,7 @@ export const FIRESTORE_COLLECTION = {
   SETTINGS: {
     _: "/settings",
     FREE_SHIPPING_THRESHOLD: "/settings/freeShippingThreshold",
+    FREE_SHIPPING_THRESHOLD_DOC_NAME: "freeShippingThreshold",
   },
   CALCULATE_STYLE: {
     _: "/calculateStyle",

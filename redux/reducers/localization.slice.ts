@@ -4,7 +4,7 @@ import store from '@redux/store'
 import { AnyAction } from '@reduxjs/toolkit';
 import Router from 'next/router';
 
-export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", rates: {}, activeCurrencies: [] };
+export const initialLocalizationType: LocalizationReducerType = { localization: "sv", currency: "SEK", rates: {}, activeCurrencies: [], freeShippingThreshold: {} };
 
 
 export default function localizationReducer(
@@ -32,10 +32,15 @@ export default function localizationReducer(
                 ...state,
                 rates: action.payload
             }
-            case ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT:
+        case ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT:
             return {
                 ...state,
                 globalDiscount: action.payload
+            }
+        case ACTIONS_LOCALIZATION.UPDATE_FREE_SHIPPING_THRESHOLD:
+            return {
+                ...state,
+                freeShippingThreshold: action.payload
             }
         default:
             return state

@@ -17,6 +17,7 @@ import { ADMIN_BACKEND_PATHS } from '@constants/routes'
 import Image from 'next/legacy/image'
 import { FormattedMessage } from 'react-intl'
 import { useAppSelector } from '@redux/store';
+import { getCurrencySymbol } from 'util/currencies';
 
 export const ARTSIFAI_GalleryItemComponent: FC<{
   item?: GalleryItemType
@@ -143,21 +144,21 @@ export const ARTSIFAI_GalleryItemComponent: FC<{
                 globalDiscount &&
                 <span className=''>
                   {Math.round(item!.data!.price[localization.currency] - item!.data!.price[localization.currency] * globalDiscount.value * 0.01)}
-                  &nbsp;{localization.currency}
+                  &nbsp;{getCurrencySymbol(localization.currency)}
                 </span>
               }
               {
                 globalDiscount &&
                 <span className='text-gray-400 px-2 text-xs line-through'>
                   {item?.data?.price[localization.currency]}
-                  &nbsp;{localization.currency}
+                  &nbsp;{getCurrencySymbol(localization.currency)}
                 </span>
               }
               {
                 !globalDiscount &&
                 <span className=''>
                   {item?.data?.price[localization.currency]}
-                  &nbsp;{localization.currency}
+                  &nbsp;{getCurrencySymbol(localization.currency)}
                 </span>
               }
 

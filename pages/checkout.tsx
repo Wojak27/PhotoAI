@@ -40,19 +40,29 @@ import { DB_CartItemsObjectType, DB_ProjectStateType } from '_backend/functions/
 import axios from 'axios'
 import { BsEmojiHeartEyes } from 'react-icons/bs'
 import { get } from 'lodash'
-import { CurrencyType } from '@backend_types'
+import { doc, getDoc } from 'firebase/firestore'
+import { FIRESTORE_COLLECTION } from '@backend_constants'
+import { getDB } from '@lib/firebase/firebaseConfig'
+import { use } from 'chai'
+import { getCurrencySymbol } from 'util/currencies'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
   const cartItems: DB_CartItemsObjectType | undefined = useAppSelector(state => state.cart.items)
-  const cartTotPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
+  const cartItemsPrice: PriceType | null = useAppSelector((state: RootReducerType) => state.cart.totPrice)
+  const [cartTotPrice, setCartTotPrice] = useState<PriceType | null>(null)
   const cartCount = useAppSelector(state => state.cart.count)
   const cartID = useAppSelector((state: RootReducerType) => state.cart.cartID)
   const [discount, setDiscount] = useState("")
   const [discountApplied, setDiscountApplied] = useState(false)
+  const [shippingPrice, setShippingPrice] = useState<PriceType | null>(null)
   const localizationRedux: LocalizationReducerType = useAppSelector(
     (state: RootReducerType) => state.localization
   )
+  const freeShippingThreshold = useAppSelector(
+    (state: RootReducerType) => state.localization.freeShippingThreshold
+  )
+
 
   const [requestMade, setRequestMade] = useState<{
     iframe: boolean,
@@ -66,41 +76,46 @@ const Cart: NextPage = () => {
 
 
   const getKlarnaCheckout = async () => {
-    const klarna_response = await axios_.get(
-      discount ?
-        BACKEND_PATH.GET_KLARNA_IFRAME +
-        `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}&discountCode=${discount}`
-        :
-        BACKEND_PATH.GET_KLARNA_IFRAME +
-        `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
-    )
-    var checkoutContainer = document.getElementById('my-checkout-container')
-    if (!checkoutContainer) return
-    if (!klarna_response || klarna_response.data === '') return
-    // @ts-ignore
-    const innerHTML = klarna_response.data.iframe
-    const discountStatus = klarna_response.data.discount
-    if (discountStatus === "error") {
-      toaster.error(<FormattedMessage defaultMessage="Discount code is invalid" />)
-      setDiscount("")
-    } else if (discountStatus === "success") {
-      toaster.success(<FormattedMessage defaultMessage="Discount applied successfully" />)
-      setDiscountApplied(true)
+    try {
+      const klarna_response = await axios_.get(
+        discount ?
+          BACKEND_PATH.GET_KLARNA_IFRAME +
+          `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}&discountCode=${discount}`
+          :
+          BACKEND_PATH.GET_KLARNA_IFRAME +
+          `/${cartID}?locale=${localizationRedux.localization}&currency=${localizationRedux.currency}&country=${"SE"}`
+      )
+      var checkoutContainer = document.getElementById('my-checkout-container')
+      if (!checkoutContainer) return
+      if (!klarna_response || klarna_response.data === '') return
+      // @ts-ignore
+      const innerHTML = klarna_response.data.iframe
+      const discountStatus = klarna_response.data.discount
+      if (discountStatus === "error") {
+        toaster.error(<FormattedMessage defaultMessage="Discount code is invalid" />)
+        setDiscount("")
+      } else if (discountStatus === "success") {
+        toaster.success(<FormattedMessage defaultMessage="Discount applied successfully" />)
+        setDiscountApplied(true)
+      }
+      checkoutContainer.innerHTML = innerHTML
+        .replace(/\\"/g, '"')
+        .replace(/\\n/g, '')
+      var scriptsTags = checkoutContainer.getElementsByTagName('script')
+      for (var i = 0; i < scriptsTags.length; i++) {
+        var parentNode = scriptsTags[i].parentNode
+        if (!parentNode) return
+        var newScriptTag = document.createElement('script')
+        newScriptTag.type = 'text/javascript'
+        newScriptTag.text = scriptsTags[i].text
+        parentNode.removeChild(scriptsTags[i])
+        parentNode.appendChild(newScriptTag)
+      }
+      setIsCheckoutOpen(true)
+
+    } catch (e) {
+      toaster.error("Could not get Klarna checkout")
     }
-    checkoutContainer.innerHTML = innerHTML
-      .replace(/\\"/g, '"')
-      .replace(/\\n/g, '')
-    var scriptsTags = checkoutContainer.getElementsByTagName('script')
-    for (var i = 0; i < scriptsTags.length; i++) {
-      var parentNode = scriptsTags[i].parentNode
-      if (!parentNode) return
-      var newScriptTag = document.createElement('script')
-      newScriptTag.type = 'text/javascript'
-      newScriptTag.text = scriptsTags[i].text
-      parentNode.removeChild(scriptsTags[i])
-      parentNode.appendChild(newScriptTag)
-    }
-    setIsCheckoutOpen(true)
   }
   // TODO: Will need to combine these two functions, not now though
 
@@ -138,6 +153,61 @@ const Cart: NextPage = () => {
   //   }
 
   // }, [cartReduxObject.KlarnaOrderID])
+
+  const getShippingPrice = async () => {
+    console.log("Getting free shipping threshold");
+
+    const shippingPriceRef = doc(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._, "SHIPPING");
+
+    try {
+      const docSnapshot = await getDoc(shippingPriceRef);
+
+      if (docSnapshot.exists()) {
+        const shippingPriceData = docSnapshot.data() as PriceType;
+        console.log("Free shipping thresholds: ", shippingPriceData);
+
+        // Check if the threshold data is not empty
+        if (Object.keys(shippingPriceData).length > 0) {
+          return shippingPriceData;
+        } else {
+          console.log("Free shipping threshold document is empty");
+          return undefined;
+        }
+      } else {
+        console.log("No free shipping threshold document found");
+        return undefined;
+      }
+    } catch (error) {
+      console.error("Error fetching free shipping threshold:", error);
+      return undefined;
+    }
+  }
+
+  useEffect(() => {
+    getShippingPrice().then((data) => {
+      if (data) {
+        console.log("Free shipping threshold data: ", data);
+        setShippingPrice(data);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (cartItemsPrice && cartItemsPrice !== null && shippingPrice) {
+      if (cartItemsPrice[currency] >= freeShippingThreshold[currency]) {
+        setCartTotPrice(cartItemsPrice)
+      } else {
+        const newPrice = { ...cartItemsPrice }
+        for (const currency in newPrice) {
+          newPrice[currency] += shippingPrice[currency]
+        }
+        setCartTotPrice(newPrice)
+      }
+
+    }
+
+  }, [cartItemsPrice])
+
 
   const handleDeleteItem = async () => {
     setConfirmLoading(true)
@@ -234,41 +304,69 @@ const Cart: NextPage = () => {
 
             </p>
           </Modal>
-
-          <Div className={styles.cartTotalPriceContainer}>
-            <div className="flex flex-row justify-end items-end">
-              <span className='text-gray-300'>
-                <span>
+          <Div className={`w-[1000px] max-w-full flex flex-row mb-0 bg-white items-center justify-end p-[20px] overflow-hidden`}>
+            {
+              shippingPrice && cartTotPrice && cartItemsPrice && cartItemsPrice[currency] >= freeShippingThreshold[currency] ?
+                <div>
                   <FormattedMessage
-                    defaultMessage="Tax"
-                    description="Tax text" />
-                </span>
-                &nbsp;
-                <span>
-                  {
-                    // For correct rounding of 0.005 use Epsilon
-                    // https://stackoverflow.com/questions/11832914/how-to-round-to-at-most-2-decimal-places-if-necessary
-                    cartTotPrice &&
-                    (Math.round(cartTotPrice[localizationRedux.currency] * 0.2 * 100) / 100).toFixed(2)
-                  } {currency}
-                </span>
-              </span>
-              &nbsp;
-              <span className="text-xl">
-                <span>
-                  <FormattedMessage
-                    defaultMessage={"Total:"
-                    }
-                    description="Total text"
+                    defaultMessage="Free shipping"
+                    description="Free shipping text"
                   />
+                </div>
+                :
+                shippingPrice ?
+                  <div>
+                    <FormattedMessage
+                      defaultMessage="Shipping"
+                      description="Shipping text"
+                    />: &nbsp;
+                    {shippingPrice[currency]} {getCurrencySymbol(currency)}
+                  </div>
+                  :
+                  <Skeleton height={30} width={100} />
+            }
+          </Div>
+
+          <Div className={`${styles.cartTotalPriceContainer} overflow-hidden`}>
+            {cartTotPrice ?
+              <div className="flex flex-row justify-end items-end">
+                <span className='text-gray-300'>
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Tax"
+                      description="Tax text" />
+                  </span>
+                  &nbsp;
+                  <span>
+                    {
+                      // For correct rounding of 0.005 use Epsilon
+                      // https://stackoverflow.com/questions/11832914/how-to-round-to-at-most-2-decimal-places-if-necessary
+                      cartTotPrice &&
+                      (Math.round(cartTotPrice[localizationRedux.currency] * 0.2 * 100) / 100).toFixed(2)
+                    } {getCurrencySymbol(currency)}
+                  </span>
                 </span>
                 &nbsp;
-                <span className="font-semibold">
-                  {cartTotPrice && cartTotPrice[currency]?.toFixed(2)} {currency}
+                <span className="text-xl">
+                  <span>
+                    <FormattedMessage
+                      defaultMessage={"Total:"
+                      }
+                      description="Total text"
+                    />
+                  </span>
+                  &nbsp;
+                  <span className="font-semibold">
+                    {cartTotPrice[currency]?.toFixed(2)} {getCurrencySymbol(currency)}
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+              :
+              <Skeleton height={30} width={100} />
+            }
+
           </Div>
+
           <Div className={styles.cartTotalPriceContainer} style={{ flexDirection: "column" }}>
             <div className='flex md:flex-row flex-col justify-start w-full relative items-end mb-4 gap-2 max-w-[640px] p-[15px]'>
               <div className='w-full md:w-auto'>
@@ -294,7 +392,7 @@ const Cart: NextPage = () => {
             isCheckoutOpen ?
               <></>
               :
-              <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center sticky bottom-4 px-4'>
+              <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center bottom-4 px-4'>
                 <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
                   justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
@@ -444,9 +542,9 @@ export const ItemHolder: FC<
                     {
                       hideRemoveItem &&
                       <span>
-                        {!!price && Object.keys(price).length > 0 ? price[currency] : ''}
+                        {!!price && Object.keys(price).length > 0 ? price[currency].toFixed(2) : ''}
                         &nbsp;
-                        {!!price && Object.keys(price).length > 0 ? currency : ''}
+                        {!!price && Object.keys(price).length > 0 ? getCurrencySymbol(currency) : ''}
                       </span>
                     }
                   </h4>
@@ -532,9 +630,9 @@ export const ItemHolder: FC<
                       !hideRemoveItem &&
                       <div className="flex md:w-2/12 w-full md:justify-end justify-center text-xl antialiased font-semibold uppercase">
                         <span>
-                          {!!price ? price[currency] : 'Not set'}
+                          {!!price ? price[currency].toFixed(2) : 'Not set'}
                           &nbsp;
-                          {currency}
+                          {getCurrencySymbol(currency)}
                         </span>
                       </div>}
                   </div>

@@ -22,10 +22,10 @@ import { useAppDispatch, useAppSelector } from '@redux/store'
 import Div from 'components/layout'
 import { FiTruck } from 'react-icons/fi'
 import { Button } from 'components/artsifai_design'
-import { CartItemContainerType, CurrencyType, DefaultCurrencies, Localizations, LocalizationType, PriceType } from '@backend_types'
+import { CartItemContainerType, CurrencyType, DefaultCurrencies, Localizations, LocalizationType, PriceType, ThresholdType } from '@backend_types'
 import { Currency } from 'firebase/analytics'
 import { ReduxSlice_Localization } from '@redux/reducers/localization.slice'
-import { FormattedMessage } from 'react-intl'
+import { FormattedMessage, FormattedNumber } from 'react-intl'
 import Link from 'next/link'
 import { onSetCartDrawerState } from '@redux/reducers/cart.slice'
 import { RootReducerType } from '@redux/reducers/RootReducer'
@@ -39,6 +39,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { FaPercent, FaRegStar, FaStar, FaTags } from 'react-icons/fa'
 import { ACTIONS_LOCALIZATION } from '@redux/actions'
+import { getCurrencySymbol } from 'util/currencies'
 
 export default function Navbar() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -50,6 +51,7 @@ export default function Navbar() {
   const [visible, setVisible] = useState(false)
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
   const globalDiscount = useAppSelector((state: RootReducerType) => state.localization.globalDiscount)
+  const freeShippingThreshold = useAppSelector((state: RootReducerType) => state.localization.freeShippingThreshold)
 
   const showDrawer = () => {
     setVisible(true)
@@ -91,13 +93,27 @@ export default function Navbar() {
     <FormattedMessage
       defaultMessage="Delivery in 3-5 days"
       description="scroll text "
-    /> <FiTruck /></>, <><SiKlarna /><FormattedMessage
+    /> <FiTruck /></>, <><FormattedMessage
+      defaultMessage="Free shipping over {threshold}"
+      description="scroll text with free shipping threshold"
+      values={{
+        threshold: (
+          <>
+            <FormattedNumber
+              value={freeShippingThreshold[currency]}
+              style="decimal"
+              minimumFractionDigits={0}
+              maximumFractionDigits={0}
+            />
+            {' '}
+            {getCurrencySymbol(currency)}
+          </>
+        ),
+      }}
+    /></>, <><SiKlarna /><FormattedMessage
       defaultMessage="Klarna checkout"
       description="scroll text "
-    /> </>, <><FormattedMessage
-      defaultMessage="Always free delivery 🥳🎉"
-      description="scroll text "
-    /></>];
+    /> </>];
 
   type LangCurrDialogType = {
     show: boolean
@@ -170,11 +186,41 @@ export default function Navbar() {
     return callback(undefined)
   }
 
+  async function fetchFreeShippingThreshold(callback: (threshold: ThresholdType | undefined) => void) {
+    console.log("Getting free shipping threshold");
+
+    const thresholdRef = doc(getDB(), FIRESTORE_COLLECTION.SETTINGS.FREE_SHIPPING_THRESHOLD);
+
+    try {
+      const docSnapshot = await getDoc(thresholdRef);
+
+      if (docSnapshot.exists()) {
+        const thresholdData = docSnapshot.data() as ThresholdType;
+        console.log("Free shipping thresholds: ", thresholdData);
+
+        // Check if the threshold data is not empty
+        if (Object.keys(thresholdData).length > 0) {
+          return callback(thresholdData);
+        } else {
+          console.log("Free shipping threshold document is empty");
+          return callback(undefined);
+        }
+      } else {
+        console.log("No free shipping threshold document found");
+        return callback(undefined);
+      }
+    } catch (error) {
+      console.error("Error fetching free shipping threshold:", error);
+      return callback(undefined);
+    }
+  }
+
   const activeCurrencies = useAppSelector(state => state.localization.activeCurrencies)
   useEffect(() => {
     fetchActiveCurrencies((currencies) => ReduxSlice_Localization.setActiveCurrencies(currencies))
     fetchExchangeRates((rates) => ReduxSlice_Localization.setExchangeRates(rates))
     fetchDiscount((discount) => dispatch({ type: ACTIONS_LOCALIZATION.SET_GLOBAL_DISCOUNT, payload: discount }))
+    fetchFreeShippingThreshold((threshold) => dispatch({ type: ACTIONS_LOCALIZATION.UPDATE_FREE_SHIPPING_THRESHOLD, payload: threshold }))
   }, [])
 
   useEffect(() => {
@@ -436,7 +482,7 @@ export default function Navbar() {
               <span className="font-semibold">
                 {!!cartTotPrice ? cartTotPrice[currency] : ''}
                 &nbsp;
-                {!!cartTotPrice && !!cartCount && cartCount > 0 ? currency : ''}
+                {!!cartTotPrice && !!cartCount && cartCount > 0 ? getCurrencySymbol(currency) : ''}
               </span>
             </span>
           </span>

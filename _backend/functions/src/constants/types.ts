@@ -1,5 +1,9 @@
 import { DB_CartItemType, DB_Discount, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
 
+export interface ThresholdType {
+  [currency: string]: number;
+}
+
 export type GalleryItemType = {
   src: string,
   buttonText: string,
@@ -67,7 +71,7 @@ export type LocalizationSettingsType = {
   globalDiscount?: DB_Discount
 }
 
-export type LocalizationReducerType = LocalizationSettingsType & { rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[] }
+export type LocalizationReducerType = LocalizationSettingsType & { rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[], freeShippingThreshold: ThresholdType }
 
 // type: 'physical',
 // reference: '19-402-USA',
@@ -265,6 +269,15 @@ export type KlarnaDiscountType = {
   type: "physical" | "discount";
   unit_price: number;
 }
+export type KlarnaOrderShippingType = {
+  quantity: number;
+  tax_rate: number;
+  name: string;
+  total_amount: number;
+  total_tax_amount: number;
+  unit_price: number;
+  type: string;
+};
 
 export type KlarnaOrderItemType = {
   type: string

@@ -7,7 +7,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import Protected from '@components/admin/protected';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { toaster } from '@functions/functions';
-import { DefaultCurrencies, CurrencyType, PriceType, DB_EXCHANGE_RATES_TYPE } from '@backend_types';
+import { DefaultCurrencies, CurrencyType, PriceType, DB_EXCHANGE_RATES_TYPE, ThresholdType } from '@backend_types';
 import { DB_StyleObjectType } from '@db_types';
 
 const { TabPane } = Tabs;
@@ -59,9 +59,7 @@ interface ExchangeRate {
 
 const db = getDB();
 
-interface ThresholdType {
-    [currency: string]: number;
-}
+
 
 const FreeShippingThresholdComponent: React.FC<{
     selectedCurrency: string,
@@ -142,7 +140,6 @@ function BasePrices() {
     const [exchangeForm] = Form.useForm();
     const [styles, setStyles] = useState<DB_StyleObjectType[]>([]);
     const [stylePrices, setStylePrices] = useState<StylePrice[]>([]);
-    const [chosenCurrency, setChosenCurrency] = useState<CurrencyType>('SEK');
     const [editedBasePrice, setBasePrice] = useState<BasePrice | undefined>(initialBasePrice)
     const [activeCurrencies, setActiveCurrencies] = useState<string[]>([]);
     const [currencyError, setCurrencyError] = useState<CurrencyError[]>([]);
@@ -150,9 +147,8 @@ function BasePrices() {
     const [selectedCurrency, setSelectedCurrency] = useState<string>('');
     const [thresholds, setThresholds] = useState<ThresholdType>({});
 
-    function handleCurrentCurrencyChange(value: CurrencyType) {
-        setChosenCurrency(value);
-    }
+
+
 
 
     const fetchStyles = async () => {
