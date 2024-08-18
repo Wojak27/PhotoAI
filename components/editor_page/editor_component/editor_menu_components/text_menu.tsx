@@ -229,7 +229,7 @@ const TextMenu: FC<{}> = () => {
                   style={{
                     fontFamily: 'AlbertSans',
                     color:
-                      borders?.options.borderSize.value === 0
+                      borders?.options.borderSize.value !== -1 // only when it is not cover, will change later
                         ? 'white'
                         : styles.primaryColor,
                     border: `1px solid #023047`,
@@ -246,7 +246,7 @@ const TextMenu: FC<{}> = () => {
                     })
                   }}
                   active={
-                    borders.options.borderSize.value === 0
+                    borders.options.borderSize.value !== -1
                   }
                 >
                   <FormattedMessage
