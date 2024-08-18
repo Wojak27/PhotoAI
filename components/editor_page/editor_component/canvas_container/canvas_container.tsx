@@ -56,14 +56,12 @@ const CanvasContainer: React.FC<ImageProps> = ({
     }
 
   }, [isLoading, canvasLoading])
-  const { canvasRef, canvasButtonsRef, imageContainerRef } = useRefs()
+  const { canvasRef } = useRefs()
   return (
     <div
       className={`${styles.canvasImage}  ${styles.active}`}
       style={{
-        margin: `${!noMargin(borderSize) &&
-          `${canvasMargin * 2}` || "0"
-          }%`,
+
         backgroundColor: CURRENT_CANVAS_SETTINGS?.texts?.options?.background?.color || "white"
       }}
     >

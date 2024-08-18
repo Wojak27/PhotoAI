@@ -45,6 +45,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { use } from 'chai'
 import { getCurrencySymbol } from 'util/currencies'
+import { Spinner } from 'react-bootstrap'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -76,6 +77,7 @@ const Cart: NextPage = () => {
 
 
   const getKlarnaCheckout = async () => {
+    setIsGettingKlarna(true)
     try {
       const klarna_response = await axios_.get(
         discount ?
@@ -116,6 +118,7 @@ const Cart: NextPage = () => {
     } catch (e) {
       toaster.error("Could not get Klarna checkout")
     }
+    setIsGettingKlarna(false)
   }
   // TODO: Will need to combine these two functions, not now though
 
@@ -153,6 +156,8 @@ const Cart: NextPage = () => {
   //   }
 
   // }, [cartReduxObject.KlarnaOrderID])
+
+  const [isGettingKlarna, setIsGettingKlarna] = useState(false)
 
   const getShippingPrice = async () => {
     console.log("Getting free shipping threshold");
@@ -393,18 +398,19 @@ const Cart: NextPage = () => {
               <></>
               :
               <div style={{ width: "100%", textAlign: "center" }} className='flex flex-col items-center bottom-4 px-4'>
-                <div className={`flex flex-row py-2 px-4 max-w-[640px] w-full
+                <button className={`flex flex-row py-2 px-4 max-w-[640px] w-full
                   rounded-md text-white text-xl font-semibold
-                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all cursor-pointer ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
+                  justify-center items-center bg-green-600 hover:bg-green-700 transition-all ${isGettingKlarna ? "cursor-not-allowed" : "cursor-pointer"} ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
                     getKlarnaCheckout()
-                  }} >
+                  }} disabled={isGettingKlarna} >
+                  {isGettingKlarna ? <Spinner animation="border" variant="light" /> : ""}
                   <FormattedMessage
                     defaultMessage="Place Order"
                     description="Button for order placement with Klarna"
                   />
                   &nbsp;
                   <BsEmojiHeartEyes size={25} />
-                </div>
+                </button>
               </div>
           }
         </Div>) : ""}
