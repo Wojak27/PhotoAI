@@ -242,12 +242,12 @@ const Cart: NextPage = () => {
         (<Div className={`${styles.container} relative pb-32`} show={cartCount !== 0 && cartCount > 0 && Object.keys(cartItems).length > 0}>
           <Div className={styles.cartContainer}>
             <Div className={styles.cartPageHeader}>
-              <h4>
+              <h2>
                 <FormattedMessage
                   defaultMessage={"Checkout"}
                   description={"Checkout page header"}
                 />
-              </h4>
+              </h2>
             </Div>
 
             {!!cartItems && Object.keys(cartItems).length && Object.keys(cartItems).length > 0 ?
@@ -412,12 +412,12 @@ const Cart: NextPage = () => {
         (!cartCount || cartCount <= 0 || Object.keys(cartItems).length === 0) &&
         <Div className={styles.container}>
           <div className={styles.cartContainer} style={{ height: '50vh' }}>
-            <h4>
+            <h2>
               <FormattedMessage
                 defaultMessage="Your cart is empty"
                 description="Cart is empty text"
               />
-            </h4>
+            </h2>
             <span>
               <Link href={ROUTER_PATH.HOME}>
                 <span><FormattedMessage
@@ -518,7 +518,6 @@ export const ItemHolder: FC<
         {
           <div className={styles.content} style={
             !isDesktop ? {
-              paddingTop: "50px",
               alignContent: "center"
             } : {}}>
             {
