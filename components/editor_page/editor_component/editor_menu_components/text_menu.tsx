@@ -10,6 +10,7 @@ import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
   onDropdownSelectionChange, onResetPosition,
+  onSet_Current_Local_EditorState,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { AiOutlineAlignCenter, AiOutlineAlignLeft, AiOutlineAlignRight, AiOutlineMinus, AiOutlineVerticalAlignBottom, AiOutlineVerticalAlignMiddle, AiOutlineVerticalAlignTop } from 'react-icons/ai'
@@ -21,6 +22,7 @@ import { EditorTextInput } from 'components/artsifai_design/editor_texteditor'
 import { TbLayoutAlignBottom, TbLayoutAlignCenter, TbLayoutAlignLeft, TbLayoutAlignMiddle, TbLayoutAlignRight, TbLayoutAlignTop } from 'react-icons/tb'
 import { FormattedMessage } from 'react-intl'
 import { useRefs } from '@providers/ref_provider'
+import { Button } from '@components/artsifai_design/buttons'
 
 const { Option } = Select
 
@@ -30,6 +32,7 @@ const TextMenu: FC<{}> = () => {
   const textsMenuObject = useAppSelector(
     (state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts
   )
+  const borders = useAppSelector(state => state.editor.editorState.ACTIVE_EDITOR_STATE?.position)
   const menuID = 'texts'
 
   const overlayTextObject = useAppSelector((state) => state.editor.editorState.ACTIVE_EDITOR_STATE?.texts.options.overlayText)
@@ -169,6 +172,101 @@ const TextMenu: FC<{}> = () => {
 
   return (
     <ItemHolderVertical className={`${styles.textMenu} flex-row`}>
+      {borders && Object.entries(borders.options).map(
+        ([keyv, valuev]: [string, any], indexc: number) => {
+          if (keyv !== 'borderSize') {
+            return
+          }
+          return (
+            <div className={styles.textsContainer} key={indexc}>
+              <span>
+                <FormattedMessage
+                  defaultMessage={"Border"}
+                  description={"editor - border size"}
+                />
+              </span>
+              <div
+                style={{
+                  display: 'flex',
+                  width: '100%',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                }}
+              >
+
+                <Button
+                  type="secondary-small"
+                  style={{
+                    fontFamily: 'AlbertSans',
+                    color:
+                      borders?.options.borderSize.value === -1
+                        ? 'white'
+                        : styles.primaryColor,
+                    border: `1px solid #023047`,
+                    flex: '1',
+                    display: 'grid',
+                    placeItems: 'center',
+                    textAlign: 'center',
+                  }}
+                  onClick={() => {
+                    onSet_Current_Local_EditorState("position", {
+                      option1: "borderSize",
+                      data: -1,
+                      value: true,
+                    })
+                  }}
+                  active={
+                    borders.options.borderSize.value === -1
+                  }
+                >
+                  <FormattedMessage
+                    defaultMessage={"Cover"}
+                    description={"editor - border size"}
+                  />
+                </Button>
+                <Button
+                  type="secondary-small"
+                  style={{
+                    fontFamily: 'AlbertSans',
+                    color:
+                      borders?.options.borderSize.value === 0
+                        ? 'white'
+                        : styles.primaryColor,
+                    border: `1px solid #023047`,
+                    flex: '1',
+                    display: 'grid',
+                    placeItems: 'center',
+                    textAlign: 'center',
+                  }}
+                  onClick={() => {
+                    onSet_Current_Local_EditorState("position", {
+                      option1: "borderSize",
+                      data: 0,
+                      value: true,
+                    })
+                  }}
+                  active={
+                    borders.options.borderSize.value === 0
+                  }
+                >
+                  <FormattedMessage
+                    defaultMessage={"White"}
+                    description={"editor - border size"}
+                  />
+                </Button>
+              </div>
+
+              {/* {isInspirationCreatorAndAdmin && (
+                    <span>
+                      <br />
+                      <input type="checkbox" title='required' id="reqired" onChange={(e: any) => { requiredChanged(key, keyv, valuev.required) }} defaultChecked={valuev.required} />
+                      <label htmlFor='required'> &nbsp; required</label>
+                    </span>
+                  )} */}
+            </div>
+          )
+        }
+      )}
       <>
         <div className={styles.textsContainer}>
 
@@ -180,7 +278,7 @@ const TextMenu: FC<{}> = () => {
                 textsMenuItemKey={'title'}
                 defaultFontSize={4}
                 textsMenuItemTitle={<FormattedMessage
-                  defaultMessage={"Bottom Text"}
+                  defaultMessage={"Heading"}
                   description={"editor - bottom text"}
                 />
                 }
@@ -189,16 +287,16 @@ const TextMenu: FC<{}> = () => {
                 menuID={menuID}
               />
             )}
-          {textsMenuObject && textsMenuObject?.options?.title?.required &&
+          {textsMenuObject &&
+            // textsMenuObject?.options?.title?.required &&
             // (isAdmin ? true : textsMenuObject?.options?.description?.required) && 
             (
               <EditorTextInput
                 textsMenuObject={textsMenuObject}
-                isSubcomponent={true}
                 defaultFontSize={2}
                 textsMenuItemTitle={
                   <FormattedMessage
-                    defaultMessage={"Bottom Text Description"}
+                    defaultMessage={"Subheading"}
                     description={"editor - bottom text description"}
                   />}
                 textsMenuItemKey={'description'}
@@ -208,7 +306,7 @@ const TextMenu: FC<{}> = () => {
               />
             )}
           {textsMenuObject &&
-            // (isAdmin ? true : (textsMenuObject?.options?.overlayText?.required)) && 
+            (isAdmin ? true : (textsMenuObject?.options?.overlayText?.required)) &&
             (
               <EditorTextInput
                 textsMenuObject={textsMenuObject}
@@ -220,7 +318,7 @@ const TextMenu: FC<{}> = () => {
                 textsMenuItemKey={'overlayText'}
                 // allDisabled={!textsMenuObject?.options?.overlayText?.required}
                 textsMenuItem={textsMenuObject?.options.overlayText || {
-                  text: "Test",
+                  text: "",
                   color: "#000000",
                   required: false,
                   maxLen: 30
@@ -230,13 +328,13 @@ const TextMenu: FC<{}> = () => {
               />
             )}
           {textsMenuObject && textsMenuObject?.options?.overlayText?.required &&
-            // (isAdmin ? true : textsMenuObject.options?.overlayTextDescription?.required) && 
+            (isAdmin ? true : textsMenuObject.options?.overlayTextDescription?.required) &&
             (
               <EditorTextInput
                 textsMenuObject={textsMenuObject}
                 defaultFontSize={3}
                 textsMenuItemTitle={<FormattedMessage
-                  defaultMessage={"Canvas Text Description"}
+                  defaultMessage={"Canvas Subtext"}
                   description={"editor - top text description"}
                 />}
                 isSubcomponent={true}
@@ -244,7 +342,7 @@ const TextMenu: FC<{}> = () => {
                 allDisabled={!textsMenuObject?.options?.overlayText?.required}
                 textsMenuItem={textsMenuObject?.options?.overlayTextDescription || {
                   maxLen: 30,
-                  text: "Middle text description",
+                  text: "",
                   required: false,
                   color: "black",
                   positionY: "bottom",
@@ -257,47 +355,46 @@ const TextMenu: FC<{}> = () => {
             )}
 
           {
-            isAdmin ?
-              <>
-                <span>
-                  <FormattedMessage
-                    defaultMessage={"Font Family"}
-                    description={"editor - font family"}
-                  />
-                </span>
-                <Select
-                  bordered={false}
-                  value={
-                    AVAILABLE_FONTS[
+            <>
+              <span>
+                <FormattedMessage
+                  defaultMessage={"Font Family"}
+                  description={"editor - font family"}
+                />
+              </span>
+              <Select
+                bordered={false}
+                value={
+                  AVAILABLE_FONTS[
+                  textsMenuObject?.options.fontfamily.selected || "standard"
+                  ] && AVAILABLE_FONTS[
                     textsMenuObject?.options.fontfamily.selected || "standard"
-                    ] && AVAILABLE_FONTS[
-                      textsMenuObject?.options.fontfamily.selected || "standard"
-                    ]?.text || AVAILABLE_FONTS["standard"]?.text
-                  }
-                  onChange={(item: any) => {
-                    onDropdownSelectionChange(menuID, item)
-                  }}
-                >
-                  {AVAILABLE_FONTS &&
-                    Object.keys(AVAILABLE_FONTS).map(
-                      (item: string, indexd: number) => {
-                        const value =
-                          AVAILABLE_FONTS[item]
-                        return (
-                          <Option value={item} key={indexd}>
-                            <span
-                              style={{
-                                fontFamily: value.value,
-                              }}
-                            >
-                              {value.text}
-                            </span>
-                          </Option>
-                        )
-                      }
-                    )}
-                </Select>
-              </> : ""}
+                  ]?.text || AVAILABLE_FONTS["standard"]?.text
+                }
+                onChange={(item: any) => {
+                  onDropdownSelectionChange(menuID, item)
+                }}
+              >
+                {AVAILABLE_FONTS &&
+                  Object.keys(AVAILABLE_FONTS).map(
+                    (item: string, indexd: number) => {
+                      const value =
+                        AVAILABLE_FONTS[item]
+                      return (
+                        <Option value={item} key={indexd}>
+                          <span
+                            style={{
+                              fontFamily: value.value,
+                            }}
+                          >
+                            {value.text}
+                          </span>
+                        </Option>
+                      )
+                    }
+                  )}
+              </Select>
+            </>}
         </div>
       </>
       {
