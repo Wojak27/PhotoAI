@@ -10,6 +10,7 @@ export type Language = {
 
 export type Translation = {
     id: string;
+    objectID: string;
     date: Date;
     localityId: string;
     message: string;
@@ -44,7 +45,7 @@ export const useTranslations = (langrefID: string) => {
         try {
             const q = query(
                 collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._),
-                where('projectId', '==', langrefID),
+                where('objectID', '==', langrefID),
             );
             const querySnapshot = await getDocs(q);
             const translationsData = querySnapshot.docs.map(doc => ({
@@ -74,12 +75,12 @@ export const useTranslations = (langrefID: string) => {
         try {
             const docRef = await addDoc(collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._), {
                 ...newTranslation,
-                projectId: langrefID,
+                objectID: langrefID,
                 date: Timestamp.now(),
             });
 
             const addedTranslation: Translation = {
-                id: langrefID,
+                id: docRef.id,
                 ...newTranslation,
                 date: new Date(),
             };
@@ -93,7 +94,7 @@ export const useTranslations = (langrefID: string) => {
         }
     };
 
-    const updateTranslation = async (translationId: string, updatedFields: Partial<Omit<Translation, 'id' | 'date' | 'projectId' | 'type'>>) => {
+    const updateTranslation = async (translationId: string, updatedFields: Partial<Omit<Translation, 'id' | 'date' | 'objectID'>>) => {
         try {
             const translationRef = doc(db, FIRESTORE_COLLECTION.TRANSLATIONS._, translationId);
             await updateDoc(translationRef, {

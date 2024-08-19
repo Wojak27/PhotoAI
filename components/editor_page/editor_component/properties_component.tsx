@@ -84,6 +84,9 @@ import { set } from 'lodash';
 import { getCurrencySymbol } from 'util/currencies';
 import { Translation, useTranslations } from 'util/translationsHook';
 import Paragraph from 'antd/es/skeleton/Paragraph';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { FIRESTORE_COLLECTION } from '@backend_constants';
+import { getDB } from '@lib/firebase/firebaseConfig';
 
 const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
   const defaultOpen: number = 0
@@ -315,10 +318,97 @@ const AdaptivePropertiesComponent: React.FC<{
         &nbsp;
         <ListFooter />
         <AddImage />
+        <FirebaseTranslationDisplay origStorageID={editorState.EDITOR_TEMPLATE?.inspirationID || ''} />
       </div>
     </div>
   )
 }
+
+interface FirebaseTranslationDisplayProps {
+  origStorageID: string;
+}
+
+interface FirebaseTranslationDisplayProps {
+  origStorageID: string;
+}
+
+const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({ origStorageID }) => {
+  const locale = useAppSelector(state => state.localization.localization);
+  const [translation, setTranslation] = useState<Translation | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const db = getDB();
+    const fetchTranslation = async () => {
+      setTranslation(null);
+      setLoading(true);
+      setError(null);
+      try {
+        const translationsRef = collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._);
+        const q = query(
+          translationsRef,
+          where('objectID', '==', origStorageID),
+          where('localityId', '==', locale)
+        );
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+          const doc = querySnapshot.docs[0];
+          const data = doc.data() as Translation;
+          setTranslation({
+            ...data
+          });
+        } else {
+          setError(`No translation found for ID: ${origStorageID} and locale: ${locale}`);
+        }
+      } catch (err) {
+        console.error('Error fetching translation:', err);
+        setError('Failed to fetch translation');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTranslation();
+  }, [origStorageID, locale]);
+
+  return (
+    // <Card style={{ width: '100%', marginTop: 16 }}>
+    //   <Title level={4}>Translation for ID: {origStorageID}</Title>
+    //   <Text strong>Current Locale: {locale}</Text>
+    //   {loading ? (
+    //     <Spin size="large" />
+    //   ) : error ? (
+    //     <Text type="danger">{error}</Text>
+    //   ) : translation ? (
+    //     <>
+    //       <Text style={{ display: 'block', marginTop: 16 }}>Message: {translation.message}</Text>
+    //       <Text>Last Updated: {translation.date.toLocaleString()}</Text>
+    //     </>
+    //   ) : (
+    //     <Text>No translation available</Text>
+    //   )}
+    // </Card>
+    <>{
+      translation ?
+        <span className='w-full text-left'>
+          <b>
+            <FormattedMessage
+              defaultMessage="Filter Description"
+              description="Filter description"
+            />
+          </b>
+          <p>
+            {
+              translation.message
+            }
+          </p>
+        </span> : <></>}
+    </>
+  );
+};
+
 
 const fileTypes = {
   'image/png': ['.png'],
@@ -842,6 +932,7 @@ const FinalTemplateProperties: FC<{
         await addTranslation({
           localityId: selectedLanguage,
           message: translationText,
+          objectID: inspirationSettings.origStorageID,
         });
       }
       setShowTranslationModal(false);
@@ -1756,4 +1847,5 @@ export default PropertiesComponent
 function dispatch(arg0: { type: string }) {
   throw new Error('Function not implemented.')
 }
+
 
