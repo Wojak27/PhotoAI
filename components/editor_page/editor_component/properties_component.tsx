@@ -887,6 +887,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
 
 const { Title, Text } = Typography;
 const { Option } = Select;
+const { TextArea } = Input;
 
 const FinalTemplateProperties: FC<{
   onCloneClicked: () => void;
@@ -1014,6 +1015,16 @@ const FinalTemplateProperties: FC<{
         />
       )}
 
+      {!allTranslationsPresent && (
+        <Alert
+          message="Missing Translations"
+          description="One or more translations are missing. Please add all required translations."
+          type="warning"
+          showIcon
+          style={{ marginTop: 10, marginBottom: 10 }}
+        />
+      )}
+
       <AntButton
         onClick={() => {
           setEditingTranslation(null);
@@ -1080,11 +1091,12 @@ const FinalTemplateProperties: FC<{
         onCancel={() => setShowTranslationModal(false)}
         okButtonProps={{ disabled: !translationText || !selectedLanguage }}
       >
-        <Input
+        <TextArea
           placeholder="Enter translation text"
           value={translationText}
           onChange={(e) => setTranslationText(e.target.value)}
           style={{ marginBottom: 10 }}
+          rows={4}
         />
         <Select
           style={{ width: '100%' }}
