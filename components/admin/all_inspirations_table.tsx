@@ -6,7 +6,7 @@ import { getDB } from '@lib/firebase/firebaseConfig';
 import { SearchOutlined, CloseCircleFilled } from '@ant-design/icons';
 import { Input, Switch, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { collection, getDocs, query } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import React, { useEffect, useRef, useState } from 'react';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 
@@ -73,6 +73,8 @@ export type TemplateTableItemType = {
     usedIn?: string[];
     deleteCallback: (inspirationID: string, isFinal: boolean) => void;
     viewProject: (id: string) => void;
+    hasTranslations: boolean;
+    translationsCount: number;
 };
 
 const AllInspirationsTable: React.FC<{
@@ -92,9 +94,20 @@ const AllInspirationsTable: React.FC<{
         );
         const querySnapshot = await getDocs(q);
         const newData: TemplateTableItemType[] = [];
-        querySnapshot.forEach((doc) => {
+
+        for (const doc of querySnapshot.docs) {
             const data = doc.data() as DB_ProjectStateType;
             if (data.inspirationID && data.thumbnail && data.inspirationName && data.price) {
+                // Check for existing translations
+                const translationsQuery = query(
+                    collection(getDB(), FIRESTORE_COLLECTION.TRANSLATIONS._),
+                    where('objectID', '==', data.origStorageID)
+                );
+                const translationsSnapshot = await getDocs(translationsQuery);
+
+                const hasTranslations = !translationsSnapshot.empty;
+                const translationsCount = translationsSnapshot.size;
+
                 newData.push({
                     key: doc.id,
                     thumbnail: data.thumbnail,
@@ -104,9 +117,11 @@ const AllInspirationsTable: React.FC<{
                     price: data.price,
                     deleteCallback: deleteDialog,
                     viewProject: viewProject,
+                    hasTranslations,
+                    translationsCount,
                 });
             }
-        });
+        }
         setTableData(newData);
     };
 
@@ -202,6 +217,17 @@ const AllInspirationsTable: React.FC<{
             dataIndex: 'isFinal',
             key: 'isFinal',
             render: (value: boolean) => <b>{value ? "IS FINAL" : ""}</b>,
+        },
+        {
+            title: 'Translations',
+            width: 100,
+            dataIndex: 'translationsCount',
+            key: 'translations',
+            render: (count: number, record: TemplateTableItemType) => (
+                <span style={{ color: record.hasTranslations ? 'green' : 'red' }}>
+                    {record.hasTranslations ? `${count} translation(s)` : 'No translations'}
+                </span>
+            ),
         },
         {
             title: '',

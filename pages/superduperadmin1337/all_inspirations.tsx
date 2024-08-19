@@ -241,16 +241,28 @@ export const InspirationGallery: React.FC<{
           )
         );
         const querySnapshot = await getDocs(q);
-        querySnapshot.forEach((doc) => {
+
+        const finalTemplates = querySnapshot.docs.filter(doc => doc.data().isFinal);
+
+        for (const doc of finalTemplates) {
           const data = doc.data() as DB_ProjectStateType;
-          if (data.isFinal) {
-            templates.push({
-              src: data.thumbnail,
-              buttonText: 'Mybutton',
-              data: { ...data, inspirationID: doc.id },
-            });
-          }
-        });
+
+          // Check for existing translations
+          const translationsQuery = query(
+            collection(getDB(), FIRESTORE_COLLECTION.TRANSLATIONS._),
+            where('objectID', '==', data.origStorageID)
+          );
+          const translationsSnapshot = await getDocs(translationsQuery);
+
+          const hasTranslations = !translationsSnapshot.empty;
+          const translationsCount = translationsSnapshot.size;
+
+          templates.push({
+            src: data.thumbnail,
+            buttonText: 'Mybutton',
+            data: { ...data, inspirationID: doc.id, hasTranslations, translationsCount },
+          });
+        }
       }
 
       setFirstRow(templates);
@@ -269,9 +281,7 @@ export const InspirationGallery: React.FC<{
         paddingRight: '2vw',
         paddingLeft: '2wv',
         gap: '20px',
-        // paddingTop: '100px',
       }}
-
     >
       {firstRow.map((item: any, index) => (
         <div style={{ display: 'flex', flexDirection: 'column' }} key={index}>
@@ -285,6 +295,11 @@ export const InspirationGallery: React.FC<{
           <Button onClick={() => deleteCallback(item)} type="danger">
             Delete Inspiration
           </Button>
+          <div style={{ marginTop: '5px', color: item.data.hasTranslations ? 'green' : 'red' }}>
+            {item.data.hasTranslations
+              ? `${item.data.translationsCount} translation(s) found`
+              : 'No translations found'}
+          </div>
         </div>
       ))}
       {firstRow.length < 1 && (
