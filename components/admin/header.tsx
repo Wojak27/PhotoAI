@@ -21,7 +21,7 @@ import { BsCartCheck, BsGrid3X3Gap, BsGrid3X3GapFill, BsImages } from 'react-ico
 import { RiPagesFill, RiPagesLine } from 'react-icons/ri'
 import { FaRegImages } from 'react-icons/fa'
 import { MdOutlineSpaceDashboard } from 'react-icons/md'
-import { IoCreateOutline } from 'react-icons/io5'
+import { IoCreateOutline, IoSettingsOutline } from 'react-icons/io5'
 import { GrMoney } from 'react-icons/gr'
 
 // The approach used in this component shows how to build a sign in and sign out
@@ -78,6 +78,10 @@ const Header: FC<{ drawerButton?: React.ReactNode }> = ({ drawerButton }) => {
     {
       name: <span className='flex items-baseline'><GrMoney /> &nbsp; Prices</span>,
       route: ADMIN_PATHS.PRICES,
+    },
+    {
+      name: <span className='flex items-baseline'><IoSettingsOutline /> &nbsp; Settings</span>,
+      route: ADMIN_PATHS.SETTINGS,
     },
   ]
 

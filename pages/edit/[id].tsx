@@ -221,6 +221,7 @@ export async function getStaticProps(
   context: any
 ): Promise<{ props: EditorProps; revalidate: 1 } | { notFound: boolean }> {
   const { locale } = context
+  console.log("locale", locale)
   const id = context.params.id
   let projectID = ''
   if (id?.includes('projectID')) {

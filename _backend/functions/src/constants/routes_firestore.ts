@@ -8,6 +8,10 @@ export const FIRESTORE_COLLECTION = {
     _: "/settings",
     FREE_SHIPPING_THRESHOLD: "/settings/freeShippingThreshold",
     FREE_SHIPPING_THRESHOLD_DOC_NAME: "freeShippingThreshold",
+    LANGUAGES: "/settings/languages",
+  },
+  TRANSLATIONS: {
+    _: "/translations",
   },
   CALCULATE_STYLE: {
     _: "/calculateStyle",

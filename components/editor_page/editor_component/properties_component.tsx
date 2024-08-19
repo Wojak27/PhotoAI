@@ -1,7 +1,9 @@
-import { useState, FC, useEffect, useCallback, useRef } from 'react'
+import { useState, FC, useEffect, useCallback, useRef, useMemo } from 'react'
 import Cropper, { ReactCropperElement } from 'react-cropper'
 import 'cropperjs/dist/cropper.css'
 import Skeleton from 'react-loading-skeleton';
+import { Button as AntButton, Card, Spin, Typography, Alert, message, Space } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 
 // Local imports
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -36,7 +38,7 @@ import {
   ArtShareIcon,
   ArtTextIcon,
 } from 'components/artsifai_design/artsifai_icons'
-import { Modal } from 'antd'
+import { Input, List, Modal, Select } from 'antd'
 import { Button } from 'components/artsifai_design/buttons'
 import { Spinner } from 'react-bootstrap'
 import { ROUTER_PATH } from '@constants/routes'
@@ -80,6 +82,8 @@ import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { set } from 'lodash';
 import { getCurrencySymbol } from 'util/currencies';
+import { Translation, useTranslations } from 'util/translationsHook';
+import Paragraph from 'antd/es/skeleton/Paragraph';
 
 const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
   const defaultOpen: number = 0
@@ -791,45 +795,91 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
   )
 }
 
+const { Title, Text } = Typography;
+const { Option } = Select;
+
 const FinalTemplateProperties: FC<{
-  onCloneClicked: () => void
-  inspirationSettings: DB_ProjectStateType
+  onCloneClicked: () => void;
+  inspirationSettings: DB_ProjectStateType;
 }> = ({ onCloneClicked, inspirationSettings }) => {
-  const [showModal, setShowModal] = useState<boolean>(false)
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showTranslationModal, setShowTranslationModal] = useState<boolean>(false);
+  const [translationText, setTranslationText] = useState<string>('');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+  const [editingTranslation, setEditingTranslation] = useState<Translation | null>(null);
+  const [selectedTranslationId, setSelectedTranslationId] = useState<string | null>(null);
+
+  const {
+    availableLanguages,
+    translations,
+    loading,
+    error,
+    addTranslation,
+    updateTranslation
+  } = useTranslations(inspirationSettings.origStorageID);
+
+  const usedLanguages = useMemo(() => new Set(translations.map(t => t.localityId)), [translations]);
+  const allTranslationsPresent = useMemo(() => usedLanguages.size === availableLanguages.length, [usedLanguages, availableLanguages]);
+
+  // Preselect the first translation when translations are loaded
+  useEffect(() => {
+    if (translations.length > 0 && !selectedTranslationId) {
+      setSelectedTranslationId(translations[0].id);
+    }
+  }, [translations, selectedTranslationId]);
+
+  const handleAddOrUpdateTranslation = async () => {
+    if (translationText && selectedLanguage) {
+      if (editingTranslation) {
+        await updateTranslation(editingTranslation.id, {
+          message: translationText,
+        });
+      } else {
+        if (usedLanguages.has(selectedLanguage)) {
+          message.error('A translation for this language already exists.');
+          return;
+        }
+        await addTranslation({
+          localityId: selectedLanguage,
+          message: translationText,
+        });
+      }
+      setShowTranslationModal(false);
+      setTranslationText('');
+      setSelectedLanguage('');
+      setEditingTranslation(null);
+    }
+  };
+
+  const handleEditTranslation = () => {
+    const translation = translations.find(t => t.id === selectedTranslationId);
+    if (translation) {
+      setEditingTranslation(translation);
+      setTranslationText(translation.message);
+      setSelectedLanguage(translation.localityId);
+      setShowTranslationModal(true);
+    }
+  };
+
+  const selectedTranslation = useMemo(() =>
+    translations.find(t => t.id === selectedTranslationId),
+    [translations, selectedTranslationId]
+  );
+
   return (
-    <div
-      style={{
-        width: '500px',
-        maxWidth: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        margin: '20px',
-        padding: '20px',
-        backgroundColor: 'lightcyan',
-      }}
-    >
-      <h2>{inspirationSettings.inspirationName} </h2>
+    <Card style={{ width: 500, maxWidth: '100%' }}>
+      <Title level={2}>{inspirationSettings.inspirationName}</Title>
+      <Text strong>InspirationID:</Text>
+      <Text>{inspirationSettings.inspirationID}</Text>
       <br />
-      <span>
-        <b>InspirationID:</b>
-        <br />
-        <span>{inspirationSettings.inspirationID}</span>
-      </span>
+      <Text strong>Files in:</Text>
+      <Text>{inspirationSettings.origStorageID}</Text>
       <br />
-      <span>
-        <b>Files in:</b>
-        <br />
-        <span>{inspirationSettings.origStorageID}</span>
-      </span>
-      <br />
-      <span>
+      <Text>
         This is a final inspiration which means it cannot be edited, however you
         can clone it and start a new project
-      </span>
-      <br />
-      <div className="flex justify-center w-full py-2">
+      </Text>
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '20px 0' }}>
         {inspirationSettings.inspirationHoverImage &&
           inspirationSettings.inspirationHoverImage.includes(
             inspirationSettings.inspirationID!
@@ -838,19 +888,22 @@ const FinalTemplateProperties: FC<{
             height={200}
             width={200}
             src={inspirationSettings.inspirationHoverImage}
+            alt="Inspiration hover thumbnail"
           />
         ) : (
-          <b>
-            <u>!!! There is no hover thumbnail for this inspiration !!!</u>
-          </b>
+          <Text strong underline>
+            !!! There is no hover thumbnail for this inspiration !!!
+          </Text>
         )}
       </div>
-      <Button onClick={onCloneClicked}>CREATE NEW PROJECT</Button>
-      <Button
-        type="link"
-        onClick={() => {
-          setShowModal(true)
-        }}
+      <AntButton onClick={onCloneClicked} type="primary" block>
+        CREATE NEW PROJECT
+      </AntButton>
+      <AntButton
+        onClick={() => setShowModal(true)}
+        icon={<EditOutlined />}
+        block
+        style={{ marginTop: 10 }}
       >
         {inspirationSettings.inspirationHoverImage &&
           inspirationSettings.inspirationHoverImage.includes(
@@ -858,20 +911,109 @@ const FinalTemplateProperties: FC<{
           )
           ? 'Change hover thumbnail'
           : 'Add hover thumbnail'}
-      </Button>
+      </AntButton>
+
+      {error && (
+        <Alert
+          message="Failed to fetch translations"
+          description={error}
+          type="error"
+          showIcon
+          style={{ marginTop: 10, marginBottom: 10 }}
+        />
+      )}
+
+      <AntButton
+        onClick={() => {
+          setEditingTranslation(null);
+          setTranslationText('');
+          setSelectedLanguage('');
+          setShowTranslationModal(true);
+        }}
+        icon={<PlusOutlined />}
+        block
+        style={{ marginTop: 10 }}
+        disabled={loading || !!error || allTranslationsPresent}
+      >
+        Add Template Description Translation
+      </AntButton>
+
+      <div style={{ marginTop: 20 }}>
+        <Text strong>Translations:</Text>
+        {loading ? (
+          <Spin size="small" />
+        ) : translations.length === 0 ? (
+          <Text type="warning"> No translations available</Text>
+        ) : (
+          <Space direction="vertical" style={{ width: '100%', marginTop: 10 }}>
+            <Select
+              style={{ width: '100%' }}
+              placeholder="Select a translation"
+              onChange={setSelectedTranslationId}
+              value={selectedTranslationId}
+            >
+              {translations.map((translation) => (
+                <Option key={translation.id} value={translation.id}>
+                  {availableLanguages.find(lang => lang.id === translation.localityId)?.name}
+                </Option>
+              ))}
+            </Select>
+            {selectedTranslation && (
+              <>
+                <Card size="small">
+                  <Text strong>{availableLanguages.find(lang => lang.id === selectedTranslation.localityId)?.name}:</Text>
+                  <div>{selectedTranslation.message}</div>
+                </Card>
+                <AntButton
+                  onClick={handleEditTranslation}
+                  icon={<EditOutlined />}
+                >
+                  Edit Selected Translation
+                </AntButton>
+              </>
+            )}
+          </Space>
+        )}
+      </div>
+
       <NewHoverThumbModalComponent
         inspirationID={inspirationSettings.inspirationID!}
-        onCancel={() => {
-          setShowModal(false)
-        }}
-        onSubmit={() => {
-          setShowModal(false)
-        }}
+        onCancel={() => setShowModal(false)}
+        onSubmit={() => setShowModal(false)}
         show={showModal}
       />
-    </div>
-  )
-}
+      <Modal
+        title={editingTranslation ? "Edit Translation" : "Add Translation"}
+        open={showTranslationModal}
+        onOk={handleAddOrUpdateTranslation}
+        onCancel={() => setShowTranslationModal(false)}
+        okButtonProps={{ disabled: !translationText || !selectedLanguage }}
+      >
+        <Input
+          placeholder="Enter translation text"
+          value={translationText}
+          onChange={(e) => setTranslationText(e.target.value)}
+          style={{ marginBottom: 10 }}
+        />
+        <Select
+          style={{ width: '100%' }}
+          placeholder="Select language"
+          value={selectedLanguage}
+          onChange={setSelectedLanguage}
+          disabled={!!editingTranslation}
+        >
+          {availableLanguages
+            .filter(lang => editingTranslation ? lang.id === editingTranslation.localityId : !usedLanguages.has(lang.id))
+            .map((lang) => (
+              <Option key={lang.id} value={lang.id}>
+                {lang.name}
+              </Option>
+            ))}
+        </Select>
+      </Modal>
+    </Card>
+  );
+};
 
 export function NewHoverThumbModalComponent({
   inspirationID,
