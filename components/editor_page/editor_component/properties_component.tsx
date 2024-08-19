@@ -341,7 +341,6 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
   useEffect(() => {
     const db = getDB();
     const fetchTranslation = async () => {
-      setTranslation(null);
       setLoading(true);
       setError(null);
       try {
@@ -365,6 +364,7 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
       } catch (err) {
         console.error('Error fetching translation:', err);
         setError('Failed to fetch translation');
+        setTranslation(null);
       } finally {
         setLoading(false);
       }
@@ -404,7 +404,8 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
               translation.message
             }
           </p>
-        </span> : <></>}
+        </span> :
+        <></>}
     </>
   );
 };
