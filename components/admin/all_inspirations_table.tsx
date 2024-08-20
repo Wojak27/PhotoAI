@@ -183,7 +183,7 @@ const AllInspirationsTable: React.FC<{
             <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
         ),
         onFilter: (value: string, record: TemplateTableItemType) =>
-            record[dataIndex].toString().toLowerCase().includes((value as string).toLowerCase()),
+            record && record[dataIndex]?.toString().toLowerCase().includes((value as string).toLowerCase()),
         filteredValue: searchText[dataIndex] ? [searchText[dataIndex]] : null,
     });
 

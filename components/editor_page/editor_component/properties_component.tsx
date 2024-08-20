@@ -67,7 +67,7 @@ import {
   recalculateProjectPrice,
 } from '@redux/helper_functions/editor.helper'
 import { useAppSelector, useAppDispatch } from '@redux/store'
-import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
+import { DB_ProjectStateType, DB_Translation } from '_backend/functions/src/constants/DB_TYPES'
 import { FormattedMessage } from 'react-intl'
 import { FileUploader } from 'react-drag-drop-files'
 import axios_ from '@functions/axios'
@@ -82,7 +82,7 @@ import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
 import { set } from 'lodash';
 import { getCurrencySymbol } from 'util/currencies';
-import { Translation, useTranslations } from 'util/translationsHook';
+import { useTranslations } from 'util/translationsHook';
 import Paragraph from 'antd/es/skeleton/Paragraph';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
@@ -334,7 +334,7 @@ interface FirebaseTranslationDisplayProps {
 
 const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({ origStorageID }) => {
   const locale = useAppSelector(state => state.localization.localization);
-  const [translation, setTranslation] = useState<Translation | null>(null);
+  const [translation, setTranslation] = useState<DB_Translation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -354,7 +354,7 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
 
         if (!querySnapshot.empty) {
           const doc = querySnapshot.docs[0];
-          const data = doc.data() as Translation;
+          const data = doc.data() as DB_Translation;
           setTranslation({
             ...data
           });
@@ -898,7 +898,7 @@ const FinalTemplateProperties: FC<{
   const [showTranslationModal, setShowTranslationModal] = useState<boolean>(false);
   const [translationText, setTranslationText] = useState<string>('');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
-  const [editingTranslation, setEditingTranslation] = useState<Translation | null>(null);
+  const [editingTranslation, setEditingTranslation] = useState<DB_Translation | null>(null);
   const [selectedTranslationId, setSelectedTranslationId] = useState<string | null>(null);
 
   const {

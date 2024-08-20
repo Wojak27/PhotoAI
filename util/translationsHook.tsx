@@ -1,24 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
-import { collection, getDocs, addDoc, query, where, Timestamp, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, query, where, Timestamp, doc, getDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { getDB } from '@lib/firebase/firebaseConfig';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
+import { DB_Language, DB_Translation } from '@db_types';
 
-export type Language = {
-    id: string;
-    name: string;
-};
 
-export type Translation = {
-    id: string;
-    objectID: string;
-    date: Date;
-    localityId: string;
-    message: string;
-};
 
-export const useTranslations = (langrefID: string) => {
-    const [availableLanguages, setAvailableLanguages] = useState<Language[]>([]);
-    const [translations, setTranslations] = useState<Translation[]>([]);
+export const useTranslations = (objectID: string) => {
+    const [availableLanguages, setAvailableLanguages] = useState<DB_Language[]>([]);
+    const [translations, setTranslations] = useState<DB_Translation[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const db = getDB();
@@ -41,24 +31,46 @@ export const useTranslations = (langrefID: string) => {
         }
     }, [db]);
 
+    const deleteAllTranslations = async () => {
+        try {
+            const q = query(
+                collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._),
+                where('objectID', '==', objectID)
+            );
+            const querySnapshot = await getDocs(q);
+            const batch = writeBatch(db);
+
+            querySnapshot.docs.forEach((doc) => {
+                batch.delete(doc.ref);
+            });
+
+            await batch.commit();
+            setTranslations([]);
+        } catch (err) {
+            setError('Failed to delete translations');
+            console.error(err);
+            throw err;
+        }
+    };
+
     const fetchTranslations = useCallback(async () => {
         try {
             const q = query(
                 collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._),
-                where('objectID', '==', langrefID),
+                where('objectID', '==', objectID),
             );
             const querySnapshot = await getDocs(q);
             const translationsData = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data(),
                 date: doc.data().date.toDate(),
-            } as Translation));
+            } as DB_Translation));
             setTranslations(translationsData);
         } catch (err) {
             setError('Failed to fetch translations');
             console.error(err);
         }
-    }, [db, langrefID]);
+    }, [db, objectID]);
 
     useEffect(() => {
         setLoading(true);
@@ -71,15 +83,15 @@ export const useTranslations = (langrefID: string) => {
             });
     }, [fetchLanguages, fetchTranslations]);
 
-    const addTranslation = async (newTranslation: Omit<Translation, 'id' | 'date'>) => {
+    const addTranslation = async (newTranslation: Omit<DB_Translation, 'id' | 'date'>) => {
         try {
             const docRef = await addDoc(collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._), {
                 ...newTranslation,
-                objectID: langrefID,
+                objectID: objectID,
                 date: Timestamp.now(),
             });
 
-            const addedTranslation: Translation = {
+            const addedTranslation: DB_Translation = {
                 id: docRef.id,
                 ...newTranslation,
                 date: new Date(),
@@ -94,7 +106,7 @@ export const useTranslations = (langrefID: string) => {
         }
     };
 
-    const updateTranslation = async (translationId: string, updatedFields: Partial<Omit<Translation, 'id' | 'date' | 'objectID'>>) => {
+    const updateTranslation = async (translationId: string, updatedFields: Partial<Omit<DB_Translation, 'id' | 'date' | 'objectID'>>) => {
         try {
             const translationRef = doc(db, FIRESTORE_COLLECTION.TRANSLATIONS._, translationId);
             await updateDoc(translationRef, {
@@ -133,6 +145,7 @@ export const useTranslations = (langrefID: string) => {
         addTranslation,
         updateTranslation,
         deleteTranslation,
-        refreshTranslations: fetchTranslations
+        refreshTranslations: fetchTranslations,
+        deleteAllTranslations
     };
 };

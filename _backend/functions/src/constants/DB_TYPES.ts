@@ -452,3 +452,16 @@ export type DB_ReminderEmailType = {
   authorEmail: string,
   project_thumbnail: string,
 }
+
+export type DB_Language = {
+  id: string;
+  name: string;
+};
+
+export type DB_Translation = {
+  id: string;
+  objectID: string;
+  date: Date;
+  localityId: string;
+  message: string;
+};

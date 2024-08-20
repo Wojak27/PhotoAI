@@ -1,4 +1,4 @@
-import React, { FC, ReactNode, useCallback, useEffect, useState } from 'react'
+import React, { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import style from '@styles/Gallery.module.scss'
 import { ModalProviderType, useModalHooks } from '@providers/modal_provider'
 import { Button, GalleryItemComponent } from 'components/artsifai_design'
@@ -13,39 +13,72 @@ import { ACTIONS_INSPIRATIONS } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
 import { ARTSIFAI_GalleryItemComponent, ARTSIFAI_HoverGalleryItem } from './artsifai_design/gallery_components'
 import useMediaQuery from '@hooks/mediaquery'
-import { DB_ProjectStateType } from '../_backend/functions/src/constants/DB_TYPES';
+import { DB_ProjectStateType, DB_Translation } from '../_backend/functions/src/constants/DB_TYPES';
 import { GalleryItemType } from '@backend_types'
+import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { FormattedMessage } from 'react-intl'
-import { message } from 'antd'
+import { Alert, Card, Modal, Select, Space, Spin, message } from 'antd'
+import { useTranslations } from 'util/translationsHook'
+import TextArea from 'antd/lib/input/TextArea';
+import Text from 'antd/lib/typography/Text';
+import { Button as AntButton } from 'antd'
+
+const { Option } = Select;
 
 const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = ({ sectionID, isPublic = false }) => {
-    const modalHooks: ModalProviderType = useModalHooks()
-    const session = useSession()
-    const dispatch = useAppDispatch()
-    const sectionName: string = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.name)
-    const sectionOrder: number = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.order)
-    const galleryInspirations = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations)
-    const hoverImages = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.hoverImages)
+    const modalHooks: ModalProviderType = useModalHooks();
+    const session = useSession();
+    const dispatch = useAppDispatch();
+    const sectionName: string = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.name);
+    const sectionOrder: number = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.order);
+    const galleryInspirations = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.inspirations);
+    const hoverImages = useAppSelector(state => state.inspirations[isPublic ? "finalGallery" : "templateGallery"][sectionID]?.hoverImages);
+
+    const [showTranslationModal, setShowTranslationModal] = useState<boolean>(false);
+    const [translationText, setTranslationText] = useState<string>('');
+    const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+    const [editingTranslation, setEditingTranslation] = useState<DB_Translation | null>(null);
+    const [selectedTranslationId, setSelectedTranslationId] = useState<string | null>(null);
+
+    const {
+        availableLanguages,
+        translations,
+        loading,
+        error,
+        addTranslation,
+        updateTranslation,
+        deleteAllTranslations
+    } = useTranslations(sectionID);
+
+    const usedLanguages = useMemo(() => new Set(translations.map(t => t.localityId)), [translations]);
+    const allTranslationsPresent = useMemo(() => usedLanguages.size === availableLanguages.length, [usedLanguages, availableLanguages]);
 
     useEffect(() => {
-        console.log("AdminGalleryPageSection", sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages)
-    }, [sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages])
+        if (translations.length > 0 && !selectedTranslationId) {
+            setSelectedTranslationId(translations[0].id);
+        }
+    }, [translations, selectedTranslationId]);
+
+    useEffect(() => {
+        console.log("AdminGalleryPageSection", sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages);
+    }, [sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages]);
+
     const onShowDeleteDialog = (item: any) => {
         const inspirationID = item.data.inspirationID;
-        modalHooks.onSetModalTitle('Delete Inspiration')
+        modalHooks.onSetModalTitle('Delete Inspiration');
         modalHooks.onSetModalContent(
             <div>
                 <p>Are you sure you want to delete this inspiration?</p>
                 <p>This action cannot be undone.</p>
             </div>
-        )
+        );
         modalHooks.onSetModalFooter(
             <>
                 <Button
                     type='primary'
                     onClick={() => {
                         modalHooks.onHideModal();
-                        dispatch({ type: ACTIONS_INSPIRATIONS.REMOVE_INSPIRATION_FROM_GALLERY, payload: { inspirationId: inspirationID, sectionId: sectionID } })
+                        dispatch({ type: ACTIONS_INSPIRATIONS.REMOVE_INSPIRATION_FROM_GALLERY, payload: { inspirationId: inspirationID, sectionId: sectionID } });
                     }}
                 >
                     Yes
@@ -59,18 +92,79 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                     No
                 </Button>
             </>
-        )
-        modalHooks.onShowModal()
-    }
-    const isDesktop = useMediaQuery('(min-width: 768px)')
+        );
+        modalHooks.onShowModal();
+    };
+
+    const handleAddOrUpdateTranslation = async () => {
+        if (translationText && selectedLanguage) {
+            if (editingTranslation) {
+                await updateTranslation(editingTranslation.id, {
+                    message: translationText,
+                });
+            } else {
+                if (usedLanguages.has(selectedLanguage)) {
+                    message.error('A translation for this language already exists.');
+                    return;
+                }
+                await addTranslation({
+                    localityId: selectedLanguage,
+                    message: translationText,
+                    objectID: sectionID,
+                });
+            }
+            setShowTranslationModal(false);
+            setTranslationText('');
+            setSelectedLanguage('');
+            setEditingTranslation(null);
+        }
+    };
+
+    const handleEditTranslation = () => {
+        const translation = translations.find(t => t.id === selectedTranslationId);
+        if (translation) {
+            setEditingTranslation(translation);
+            setTranslationText(translation.message);
+            setSelectedLanguage(translation.localityId);
+            setShowTranslationModal(true);
+        }
+    };
+
+    const selectedTranslation = useMemo(() =>
+        translations.find(t => t.id === selectedTranslationId),
+        [translations, selectedTranslationId]
+    );
+
+    const isDesktop = useMediaQuery('(min-width: 768px)');
+
+    const handleDeleteSubGallery = async () => {
+        try {
+            await deleteAllTranslations();
+        } catch (err) {
+            console.error('Failed to delete translations:', err);
+            message.error('Failed to delete translations');
+        }
+        try {
+            dispatch({
+                type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY,
+                payload: {
+                    sectionId: sectionID
+                }
+            });
+            message.success('Subgallery and associated translations deleted successfully');
+        } catch (err) {
+            console.error('Failed to delete subgallery', err);
+            message.error('Failed to delete subgallery');
+        }
+    };
+
     return (
         <>
-
             <PresentationGallery
                 titleComponent={
                     <div className={style.sectionHeader} style={{ color: "black" }}>
                         <EditText defaultValue={sectionName} readonly={isPublic} onSave={(e: any) => {
-                            dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } })
+                            dispatch({ type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_NAME, payload: { sectionId: sectionID, name: e.value } });
                         }} />
                         &nbsp;
                         {
@@ -81,15 +175,14 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                                     &nbsp;
                                 </span>
                                 <EditText defaultValue={sectionOrder?.toString() || "0"} style={{ fontFamily: "Arial", fontSize: "20px" }} onSave={(e: any) => {
-                                    // check if the input is a number between 1 and the number of sections
                                     if (isNaN(e.value) || parseInt(e.value) < 1 || parseInt(e.value) >= Object.keys(galleryInspirations).length) {
-                                        message.error("Numbering must be a number between 1 and " + Object.keys(galleryInspirations).length)
-                                        return
+                                        message.error("Numbering must be a number between 1 and " + Object.keys(galleryInspirations).length);
+                                        return;
                                     }
                                     dispatch({
                                         type: ACTIONS_INSPIRATIONS.CHANGE_SECTION_ORDER,
                                         payload: { sectionId: sectionID, order: parseInt(e.value) }
-                                    })
+                                    });
                                 }}
                                 />
                                 {
@@ -99,20 +192,131 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
                                             type: ACTIONS_INSPIRATIONS.REMOVE_SUB_GALLERY, payload: {
                                                 sectionId: sectionID
                                             }
-                                        })
+                                        });
+                                        handleDeleteSubGallery();
                                     }
                                     }>
                                         Delete
-                                    </Button>}
+                                    </Button>
+                                }
                             </>
                         }
-
                     </div>
                 }
-                galleryRedux={galleryInspirations} subGalleryID={sectionID} maxSize={isDesktop ? 300 : 200} inEditorText={"Delete"} inEditorCallback={onShowDeleteDialog} isPublic={isPublic} hoverImages={hoverImages} />
+                galleryRedux={galleryInspirations}
+                subGalleryID={sectionID}
+                maxSize={isDesktop ? 300 : 200}
+                inEditorText={"Delete"}
+                inEditorCallback={onShowDeleteDialog}
+                isPublic={isPublic}
+                hoverImages={hoverImages}
+            />
+
+            {error && (
+                <Alert
+                    message="Failed to fetch translations"
+                    description={error}
+                    type="error"
+                    showIcon
+                    style={{ marginTop: 10, marginBottom: 10 }}
+                />
+            )}
+
+            {!allTranslationsPresent && (
+                <Alert
+                    message="Missing Translations"
+                    description="One or more translations are missing. Please add all required translations."
+                    type="warning"
+                    showIcon
+                    style={{ marginTop: 10, marginBottom: 10 }}
+                />
+            )}
+
+            <AntButton
+                onClick={() => {
+                    setEditingTranslation(null);
+                    setTranslationText('');
+                    setSelectedLanguage('');
+                    setShowTranslationModal(true);
+                }}
+                icon={<PlusOutlined />}
+                style={{ marginTop: 10 }}
+                disabled={loading || !!error || allTranslationsPresent}
+            >
+                Add Gallery Description Translation
+            </AntButton>
+
+            <div style={{ marginTop: 20 }}>
+                <Text strong>Translations:</Text>
+                {loading ? (
+                    <Spin size="small" />
+                ) : translations.length === 0 ? (
+                    <Text type="warning"> No translations available</Text>
+                ) : (
+                    <Space direction="vertical" style={{ width: '100%', marginTop: 10 }}>
+                        <Select
+                            style={{ width: '100%' }}
+                            placeholder="Select a translation"
+                            onChange={setSelectedTranslationId}
+                            value={selectedTranslationId}
+                        >
+                            {translations.map((translation) => (
+                                <Option key={translation.id} value={translation.id}>
+                                    {availableLanguages.find(lang => lang.id === translation.localityId)?.name}
+                                </Option>
+                            ))}
+                        </Select>
+                        {selectedTranslation && (
+                            <>
+                                <Card size="small">
+                                    <Text strong>{availableLanguages.find(lang => lang.id === selectedTranslation.localityId)?.name}:</Text>
+                                    <div>{selectedTranslation.message}</div>
+                                </Card>
+                                <AntButton
+                                    onClick={handleEditTranslation}
+                                    icon={<EditOutlined />}
+                                >
+                                    Edit Selected Translation
+                                </AntButton>
+                            </>
+                        )}
+                    </Space>
+                )}
+            </div>
+
+            <Modal
+                title={editingTranslation ? "Edit Translation" : "Add Translation"}
+                open={showTranslationModal}
+                onOk={handleAddOrUpdateTranslation}
+                onCancel={() => setShowTranslationModal(false)}
+                okButtonProps={{ disabled: !translationText || !selectedLanguage }}
+            >
+                <TextArea
+                    placeholder="Enter translation text"
+                    value={translationText}
+                    onChange={(e) => setTranslationText(e.target.value)}
+                    style={{ marginBottom: 10 }}
+                    rows={4}
+                />
+                <Select
+                    style={{ width: '100%' }}
+                    placeholder="Select language"
+                    value={selectedLanguage}
+                    onChange={setSelectedLanguage}
+                    disabled={!!editingTranslation}
+                >
+                    {availableLanguages
+                        .filter(lang => editingTranslation ? lang.id === editingTranslation.localityId : !usedLanguages.has(lang.id))
+                        .map((lang) => (
+                            <Option key={lang.id} value={lang.id}>
+                                {lang.name}
+                            </Option>
+                        ))}
+                </Select>
+            </Modal>
         </>
-    )
-}
+    );
+};
 
 export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data, id }) => {
     const sectionName: string = data.name

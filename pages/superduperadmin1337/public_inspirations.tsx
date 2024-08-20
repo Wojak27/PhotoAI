@@ -97,7 +97,7 @@ export default function PublicInspirationsPage_ADMIN() {
                 })
             }
             {
-              Object.keys(subGalleries).length === 1 ?
+              Object.keys(subGalleries).length > 0 ?
                 // @ts-ignore
                 Object.values(subGalleries)[0].inspirations.length !== 0 &&
                 <Button

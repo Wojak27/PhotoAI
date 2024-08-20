@@ -36,9 +36,6 @@ export default function inspirationsReducer(state = initialTemplateState, action
       let tmp = { ...state.templateGallery }
       delete tmp[action.payload.sectionId]
       tmp = Object.entries(tmp).map(([key, value]: any) => {
-        if (value.order > state.templateGallery[action.payload.sectionId].order) {
-          value.order--
-        }
         return [key, value]
       })
       tmp = Object.fromEntries(tmp)
