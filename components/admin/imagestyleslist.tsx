@@ -389,9 +389,6 @@ import { PlusOutlined } from '@ant-design/icons';
 import type { RcFile, UploadProps } from 'antd/es/upload';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { collection, query } from 'firebase/firestore';
-import { set } from 'lodash';
-import { is } from 'cypress/types/bluebird';
-import { Spinner } from 'react-bootstrap';
 
 interface AntdImageUploadModalProps {
     isOpen: boolean;

@@ -45,7 +45,7 @@ import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { getDB } from '@lib/firebase/firebaseConfig'
 import { use } from 'chai'
 import { getCurrencySymbol } from 'util/currencies'
-import { Spinner } from 'react-bootstrap'
+import { ScaleLoader as Spinner } from 'react-spinners'
 
 const Cart: NextPage = () => {
   const currency = useAppSelector((state: RootReducerType) => state.localization.currency)
@@ -403,7 +403,7 @@ const Cart: NextPage = () => {
                   justify-center items-center bg-green-600 hover:bg-green-700 transition-all ${isGettingKlarna ? "cursor-not-allowed" : "cursor-pointer"} ${styles_editor.listFooter} ${styles_editor.sticky}`} onClick={() => {
                     getKlarnaCheckout()
                   }} disabled={isGettingKlarna} >
-                  {isGettingKlarna ? <Spinner animation="border" variant="light" /> : ""}
+                  {isGettingKlarna ? <Spinner height={20} color="#ffffff" /> : ""}
                   <FormattedMessage
                     defaultMessage="Place Order"
                     description="Button for order placement with Klarna"

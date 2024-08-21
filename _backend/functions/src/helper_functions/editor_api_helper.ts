@@ -314,13 +314,24 @@ export async function getProjectFromID(
 }
 
 
-
+// here is the issue
 export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType): Promise<DB_ProjectStateType> => {
   const styles: {
     [key: string]: DB_StyleObjectType
   } = projectState.style.options as any
   const db = admin.firestore()
   const styleSnap = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.STYLES_LEGACY).get()
+  const imageStyleToProcessRef = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES_TO_PROCESS).get()
+  const imageStyleToProcessSnap = imageStyleToProcessRef.docs
+
+  // Fetch all image styles
+  const imageStyleRef = await db.collection(FIRESTORE_COLLECTION.ADMIN_TABLES.STYLES.IMAGE_STYLES).get()
+  const allImageStylesSnap = imageStyleRef.docs
+
+  const allImageStyles = allImageStylesSnap.reduce((acc, doc) => {
+    acc[doc.id] = doc.data() as DB_StyleObjectType
+    return acc
+  }, {} as { [key: string]: DB_StyleObjectType })
   let segmentation: any = {}
   for (const style of styleSnap.docs) {
     const data = style.data() as any
@@ -330,6 +341,12 @@ export const EDITOR_ResetStyle_Values = async (projectState: DB_ProjectStateType
       styles[data.styleID] = {
         ...data,
       }
+    }
+  }
+  for (const style of imageStyleToProcessSnap) {
+    const styleID = style.id
+    styles[styleID] = {
+      ...allImageStyles[styleID],
     }
   }
   const newState: DB_ProjectStateType = { ...projectState }

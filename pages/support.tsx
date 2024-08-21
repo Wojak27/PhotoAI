@@ -12,7 +12,7 @@ import { Cascader, Checkbox, Form, Input, InputNumber, Select, Upload, UploadFil
 import TextArea from 'antd/lib/input/TextArea'
 import { FormattedMessage } from 'react-intl'
 import de from '@lang/de.json';
-import { Spinner } from 'react-bootstrap'
+import { ScaleLoader as Spinner } from 'react-spinners'
 import { toaster, toBase64, resizeImageFile } from '../helper_functions/functions';
 import { SupportEmailContentType, SupportTypeType } from '@backend_types'
 import axios from 'axios'
@@ -479,7 +479,7 @@ export default function Support() {
                         defaultMessage='Sending email...'
                         description={`Email sent`} />
                       &nbsp;
-                      <Spinner style={{ height: "20px", width: "20px" }} animation={'border'} />
+                      <Spinner height={20} color="#ffffff" />
                     </>
                     :
                     <FormattedMessage

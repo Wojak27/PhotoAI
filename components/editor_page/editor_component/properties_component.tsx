@@ -40,7 +40,7 @@ import {
 } from 'components/artsifai_design/artsifai_icons'
 import { Input, List, Modal, Select } from 'antd'
 import { Button } from 'components/artsifai_design/buttons'
-import { Spinner } from 'react-bootstrap'
+import { ScaleLoader as Spinner } from 'react-spinners'
 import { ROUTER_PATH } from '@constants/routes'
 import { RootReducerType } from '@redux/reducers/RootReducer'
 import { EditText } from 'react-edit-text'
@@ -720,7 +720,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             >
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'} /> :
+                <Spinner height={20} color="#ffffff" /> :
                   <ArtCloudArrowDownIcon size={20} />
               }
 
@@ -775,7 +775,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             >
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'} /> :
+                <Spinner height={20} color="#ffffff" />:
                   <ArtCloudArrowDownIcon size={40} className="animate-bounce duration-300" />
               }
               {
@@ -834,7 +834,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             <Button key="submit" type="primary" onClick={onCroppedImageConfirm}>
               {
                 isImageDropLoading ?
-                  <Spinner animation={'border'} /> : <BsFillCloudUploadFill size={20} />
+                <Spinner height={20} color="#ffffff" /> : <BsFillCloudUploadFill size={20} />
               }
               &nbsp;
               <FormattedMessage
@@ -1581,7 +1581,7 @@ const ListFooter: React.FC<{}> = ({ }) => {
                           placeItems: 'center',
                         }}
                       >
-                        <Spinner animation="border" variant="primary" />
+                        <Spinner height={20} color="#ffffff" />
                       </div>
                     </div>
                   </div>
@@ -1675,7 +1675,7 @@ const AddToCartButton: FC<{
         <div className={`${styles.addToCart} w-full justify-center `}>
           <span className="flex">
             {isAddToButtonLoading && (
-              <Spinner animation={'border'} />
+              <Spinner height={20} color="#ffffff" />
             )
               // : ( <AddToCartIcon />)
             }

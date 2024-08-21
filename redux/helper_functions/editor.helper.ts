@@ -488,7 +488,7 @@ export const setIsCanvasLoading = (isLoading: boolean) => {
 export const onHandleImageDrop = async (imageFile: File, imageScale: number, isInspirationEditor?: boolean): Promise<boolean> => {
 
     // Just get the image and the editor stat
-    // setIsCanvasLoading(true)
+    setIsCanvasLoading(true)
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
         currentCanvasState.imagePos.options.scale.value = imageScale

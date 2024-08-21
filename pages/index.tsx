@@ -401,7 +401,6 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
   useEffect(() => {
     setTemplatesArray(firstRow)
   }, [firstRow])
-  const [selectedFilter, setSelectedFilter] = useState<string>("")
 
   // onClick useCallBack
   const onClick = useCallback((chosenEditorState: DB_ProjectStateType) => {
@@ -453,7 +452,8 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
                   className="grid place-items-center" key={index}>
                   {
                     templateObj[1] ?
-                      <Skeleton width={110} height={140} /> :
+                      <Skeleton width={110} height={140} />
+                      :
                       <CanvasRenderComponent maxCanvasSize={50} editorPrintSettings={{ ...templateObj[0] }} />
                   }
                 </div>

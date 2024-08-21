@@ -39,10 +39,8 @@ const CanvasContainer: React.FC<ImageProps> = ({
   const CURRENT_CANVAS_SETTINGS =
     editorPrintSettings || editorState.ACTIVE_EDITOR_STATE
 
-  const borderSize = CURRENT_CANVAS_SETTINGS?.position?.options?.borderSize?.value
 
   const isLoading = useAppSelector((state) => state.editor.pageState.isLoading)
-  const canvasMargin = 4
 
   const [canvasLoading, setCanvasLoading] = useState<boolean>(true)
 

@@ -31,7 +31,7 @@ import { setRedux_CartState } from '@redux/reducers/cart.slice'
 import { FormattedMessage } from 'react-intl'
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES'
 import { ViberShareButton, FacebookShareButton, WhatsappShareButton, ViberIcon, WhatsappIcon, FacebookIcon } from 'react-share'
-import { Spinner } from 'react-bootstrap'
+import { ScaleLoader as Spinner } from 'react-spinners'
 import useMediaQuery from '@hooks/mediaquery'
 
 export const AddToCartModal: FC<{
@@ -143,7 +143,7 @@ export const AddToCartModal: FC<{
             >
               {
                 !!activeProjectSettings &&
-                <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)", height:isDesktop?400:300, width:isDesktop?300:225 }}>
+                <div style={{ boxShadow: "0 5px 10px 4px rgb(0,0,0,0.2)", height: isDesktop ? 400 : 300, width: isDesktop ? 300 : 225 }}>
                   <CanvasRenderComponent maxCanvasSize={isDesktop ? 400 : 300} editorPrintSettings={activeProjectSettings} passRef={true} />
                 </div>
               }
@@ -257,7 +257,7 @@ export const EmailReminderModal: FC<{ showEmailReminderModal: boolean }> = ({
               <ArtBellRingingIcon size={25} />
             ) : (
               isLoading ?
-                <Spinner animation={'border'} /> :
+              <Spinner height={20} color="#ffffff" /> :
                 <ArtBellIcon size={25} />
             )}
           </button>
