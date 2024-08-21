@@ -52,7 +52,7 @@ export const PUBSUB_OrderCreated = async (snapshot: QueryDocumentSnapshot, conte
         city: orderObj.shipping_address.city,
         country: orderObj.shipping_address.country,
         address_line_1: orderObj.shipping_address.street_address,
-        order_tax: (orderObj.captured_amount * 0.2 / 100).toString(),
+        order_tax: (orderObj.order_amount * 0.2 / 100).toString(),
         address_line_2: orderObj.shipping_address.street_address2,
         billing_first_name: orderObj.billing_address.given_name,
         billing_last_name: orderObj.billing_address.family_name,
@@ -273,11 +273,11 @@ export const getGelatoProductUID = (size: CanvasSizeType) => {
     }
 }
 
-async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectStateType, storageLocation: string, styleID: string, isOrig?:boolean): Promise<AxiosResponse<any, any> | boolean> {
+async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectStateType, storageLocation: string, styleID: string, isOrig?: boolean): Promise<AxiosResponse<any, any> | boolean> {
     const storageHelper = new StorageManagerHelper()
     const replicate = new Replicate({
         auth: process.env.REPLICATE_API_TOKEN,
-        });
+    });
     let tmpName = ""
     let publicUrl: string | boolean = false
     // TODO: Add option for original image printout
@@ -327,18 +327,18 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
     // formData.append("image", file, encryptedName)
     // formData.append("projectID", projectID)
     // formData.append("img_name", tmpName.replace(".png", "") + ".png")
-    try{
+    try {
         // const res = await axios.post((process.env.COMPUTATIONAL_SERVER as string) + "/upscale", formData)
         console.log("Using replicate to upscale image")
         const output = await replicate.run(
-        "daanelson/real-esrgan-a100:499940604f95b416c3939423df5c64a5c95cfd32b464d755dacfe2192a2de7ef",
-        {
-            input: {
-            image: publicUrl,
-            scale: 10,
-            face_enhance: false
+            "daanelson/real-esrgan-a100:499940604f95b416c3939423df5c64a5c95cfd32b464d755dacfe2192a2de7ef",
+            {
+                input: {
+                    image: publicUrl,
+                    scale: 10,
+                    face_enhance: false
+                }
             }
-        }
         );
         console.log("Image upscaled with replicate")
 
@@ -347,7 +347,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
         // return res
 
         // save the image from the url in the project bucket
-        if (typeof output !== "string") return false 
+        if (typeof output !== "string") return false
         const upscaledUrl = `${storageLocation}/${tmpName.replace(".png", "_upscaled.png")}`
         const res = await storageHelper.saveFileFromURL(output, upscaledUrl)
         const upscalePublicUrl = await storageHelper.makePublic(upscaledUrl)
@@ -360,7 +360,7 @@ async function getUpscaledImage(projectID: string, projectSettings: DB_ProjectSt
                 resurl: upscalePublicUrl
             }
         }
-    }catch(e:any){
+    } catch (e: any) {
         console.log("Upscaling failed", e)
         return false
     }
@@ -391,7 +391,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
 
         const foregroundImageRes = await getUpscaledImage(projectID, projectSettings, storageLocation, projectSettings.style.selected)
         console.log("Image upscaled")
-        if ( typeof foregroundImageRes === "boolean" || !(foregroundImageRes as AxiosResponse).data) {
+        if (typeof foregroundImageRes === "boolean" || !(foregroundImageRes as AxiosResponse).data) {
             console.log("No data provided from the upscaling")
             await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
             return false
@@ -399,7 +399,7 @@ export async function Create_PDF_And_Thumb_From_ProjectID(projectID: string): Pr
         if (projectSettings.background.selected === "background2" && projectSettings.background.options.background2?.value !== (undefined && null)) {
 
             const backgroundImageRes = await getUpscaledImage(projectID, projectSettings, storageLocation, projectSettings.background.options.background2!.value, !!projectSettings.background.checkbox?.value)
-            if ( typeof backgroundImageRes === "boolean" || !(backgroundImageRes as AxiosResponse).data) {
+            if (typeof backgroundImageRes === "boolean" || !(backgroundImageRes as AxiosResponse).data) {
                 console.log("No data provided from the upscaling")
                 await DatabaseHandler.createLogEntry({ message: "PDF failed", param: projectID, error: "No data provided from the upscaling", type: "INFO" })
                 return false
