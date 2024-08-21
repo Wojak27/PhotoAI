@@ -17,6 +17,7 @@ import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import { EDITOR_MODES } from '@constants/projectConstants';
 import { HorizontalTemplateGallery } from 'pages';
+import { useRefs } from '@providers/ref_provider';
 
 const { Option } = Select
 
@@ -78,17 +79,12 @@ const AddToCartMenu: FC<{}> = ({ }) => {
     }
   }
 
-  // useEffect(() => {
-  //   onResetPosition(
-  //     canvasRef,
-  //     imageContainerRef
-  //   )
-  // }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
+  const selectCanvasSize = (size: "medium" | "small" | "large") => {
+    onDropdownSelectionChange("dropdown", size)
 
-  useEffect(() => {
-    if (!activeProjectState?.dropdown?.selected) return
-    recalculateProjectPrice()
-  }, [activeProjectState?.dropdown?.selected])
+  }
+
+
 
   return (
     <ItemHolderVertical style={{ flexDirection: "column" }}>
@@ -105,7 +101,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
           }}
             onClick={
               (item: any) => {
-                onDropdownSelectionChange("dropdown", "small")
+                selectCanvasSize("small")
 
               }
             }
@@ -119,7 +115,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }}
             onClick={
               (item: any) => {
-                onDropdownSelectionChange("dropdown", "medium")
+                selectCanvasSize("medium")
 
               }
             }
@@ -133,7 +129,7 @@ const AddToCartMenu: FC<{}> = ({ }) => {
             }}
             onClick={
               (item: any) => {
-                onDropdownSelectionChange("dropdown", "large")
+                selectCanvasSize("large")
 
               }
             }
@@ -158,18 +154,6 @@ const AddToCartMenu: FC<{}> = ({ }) => {
                   />}
               </span>
             </div>
-            {/* {
-                !isAdmin &&
-                <>
-                  <MiniGalleryHolder
-                    urlImg={templateProject?.style?.options[templateProject?.style?.selected]?.value || ""}
-                    onClick={() => onClick(templateProject!)}
-                    isOriginal={true}
-                    key="original"
-                    isActive={!CURRENT_EDITOR_SETTINGS?.projectID} />
-                </>
-              }
-            */}
             {
               isAdmin && localUserProjects &&
               <div className={`${isAdmin && "grid grid-cols-4"}`}>

@@ -9,7 +9,7 @@ import { ItemHolderVertical } from './editor_menu_generator'
 import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
-  onDropdownSelectionChange, onResetPosition,
+  onDropdownSelectionChange, 
   onSet_Current_Local_EditorState,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
@@ -160,15 +160,6 @@ const TextMenu: FC<{}> = () => {
         return <TbLayoutAlignTop size={35} onClick={() => { setAlignItemsSwitchState("center") }} />
     }
   }
-
-  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
-
-  // useEffect(() => {
-  //   onResetPosition(
-  //     canvasRef,
-  //     imageContainerRef
-  //   )
-  // }, [canvasRef, imageContainerRef,CURRENT_CANVAS_STATE?.texts?.options.overlayText?.text, CURRENT_CANVAS_STATE?.texts?.options.overlayTextDescription?.text, CURRENT_CANVAS_STATE?.texts?.options.title?.text, CURRENT_CANVAS_STATE?.texts?.options.description?.text])
 
   return (
     <ItemHolderVertical className={`${styles.textMenu} flex-row`}>

@@ -61,7 +61,6 @@ import {
   onGetOriginalImageFromURL,
   onHandleImageDrop,
   onHandleTemplateChange,
-  onResetPosition,
   onResetScaleAspectRatio,
   onShowAddToCartModal,
   recalculateProjectPrice,
@@ -374,22 +373,6 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
   }, [origStorageID, locale]);
 
   return (
-    // <Card style={{ width: '100%', marginTop: 16 }}>
-    //   <Title level={4}>Translation for ID: {origStorageID}</Title>
-    //   <Text strong>Current Locale: {locale}</Text>
-    //   {loading ? (
-    //     <Spin size="large" />
-    //   ) : error ? (
-    //     <Text type="danger">{error}</Text>
-    //   ) : translation ? (
-    //     <>
-    //       <Text style={{ display: 'block', marginTop: 16 }}>Message: {translation.message}</Text>
-    //       <Text>Last Updated: {translation.date.toLocaleString()}</Text>
-    //     </>
-    //   ) : (
-    //     <Text>No translation available</Text>
-    //   )}
-    // </Card>
     <>{
       translation ?
         <span className='w-full text-left'>
@@ -429,7 +412,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
   }, [uploadModal])
 
   const editorMode = useAppSelector(state => state.editor.pageState.mode)
-  const { canvasButtonsRef, imageContainerRef, canvasRef, imageRef } = useRefs()
+  const { imageContainerRef } = useRefs()
   const cropperRef = useRef<ReactCropperElement>(null);
   const [cropper, setCropper] = useState<any>()
 
@@ -441,6 +424,10 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
 
   const onCroppedImageConfirm = async () => {
     if (blockUploadButton) return
+    dispatch({
+      type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
+      payload: true
+    })
     setBlockUploadButton(true)
     if (typeof cropper === 'undefined') {
       setUploadModal({ show: false, image: null })
@@ -471,10 +458,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
       setUploadModal({ show: false, image: null })
     }
     imageContainer.onload = async () => {
-      dispatch({
-        type: ACTIONS_EDITOR.SET_IS_IMAGE_DROP_LOADING,
-        payload: true
-      })
+
       try {
         const { width, height } = imageContainer
         let newWidth = width
@@ -626,14 +610,6 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
     }
   }
 
-  // useEffect(() => {
-  //   onResetPosition(
-  //     canvasRef,
-  //     imageContainerRef
-  //   )
-  // }, [canvasRef, imageContainerRef, activeProjectState?.dropdown.selected, activeProjectState?.projectID])
-
-
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
   console.log("User Projects: ", userProjects, "len:", userProjects.length)
   return (
@@ -720,7 +696,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             >
               {
                 isImageDropLoading ?
-                <Spinner height={20} color="#ffffff" /> :
+                  <Spinner height={20} color="#ffffff" /> :
                   <ArtCloudArrowDownIcon size={20} />
               }
 
@@ -775,7 +751,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             >
               {
                 isImageDropLoading ?
-                <Spinner height={20} color="#ffffff" />:
+                  <Spinner height={20} color="#ffffff" /> :
                   <ArtCloudArrowDownIcon size={40} className="animate-bounce duration-300" />
               }
               {
@@ -834,7 +810,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
             <Button key="submit" type="primary" onClick={onCroppedImageConfirm}>
               {
                 isImageDropLoading ?
-                <Spinner height={20} color="#ffffff" /> : <BsFillCloudUploadFill size={20} />
+                  <Spinner height={20} color="#ffffff" /> : <BsFillCloudUploadFill size={20} />
               }
               &nbsp;
               <FormattedMessage

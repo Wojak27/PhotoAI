@@ -138,6 +138,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     return selectedStyleURL!
   }
 
+
   useEffect(() => {
   }, [isBackgroundOriginalImageSelected, isBackgroundColorSelected])
 
@@ -155,7 +156,6 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
 
   useEffect(() => {
     onResetPosition(
-      canvasRef,
       imageContainerRef
     )
   }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown?.selected, CURRENT_EDITOR_STATE?.projectID])
@@ -222,6 +222,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
               maskPosition: "center center",
 
             }}
+            ref={maxCanvasSize ? undefined : imageContainerRef}
           >
             {
               selectedBackgroundRemoval &&
@@ -319,11 +320,9 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
                   src={getImageforID(selectedForegroundStyle!, selectedForegroundStyleURL!, originalColorsForeground!)}
                   alt="image canvas"
                   className={cssText.img}
-                  // onLoadedData={() => onImgLoad(true)}
                   ref={imageRef}
                   style={{
                     display: selectedForegroundStyle === "color" ? "none" : "block",
-                    // touchAction: 'none',
                   }}
                 />
                 <div
@@ -479,7 +478,6 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   )
 
 
-  const { imageContainerRef } = useRefs()
 
   if (!CURRENT_EDITOR_STATE) return <></>
   const fontSize =
@@ -509,7 +507,6 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
   return (
     <div
       className={cssText.contentBg}
-      ref={imageContainerRef}
       id="image-canvas"
       style={{
         fontSize: `${Math.round(fontSize)}%`,
@@ -519,7 +516,7 @@ const CanvasLayer: FC<{ children: any, maxCanvasSize?: number, CURRENT_EDITOR_ST
         left: imagePosition.left,
         top: imagePosition.top,
         transition: 'all 0.2s linear',
-        transform: `scale(${valueScale}) rotate(${rotate}deg)`,
+        transform: `scale(${maxCanvasSize && maxCanvasSize <= 50 ? 1.02 : valueScale}) rotate(${rotate}deg)`, // if its lower or equal to 50 it is filter image
 
         filter: `
         contrast(${contrast}%) 

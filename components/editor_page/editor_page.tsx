@@ -35,7 +35,6 @@ import { API_Editor_SaveInspirationProject } from '@redux/api_endpoints/editor.a
 import {
   initEditorSettings,
   EditorInitAction,
-  onDragElement,
   setIsCanvasLoading,
   onReturnEditorInitAction,
 } from '@redux/helper_functions/editor.helper'
@@ -207,13 +206,6 @@ export default function EditorPage({
     dispatch({ type: ACTIONS_EDITOR.SET_IS_DESKTOP, payload: isDesktop })
   }, [isDesktop])
 
-  const { imageContainerRef, canvasRef } = useRefs()
-  useEffect(() => {
-    // Remove on drag listener
-    if (editorState?.canvasState?.isMovingActive === false) {
-      onDragElement(canvasRef, imageContainerRef, true)
-    }
-  }, [editorState?.canvasState?.isMovingActive])
 
   const [showLoadingScreen, setShowLoadingScreen] = useState<boolean>(true)
   useEffect(() => {

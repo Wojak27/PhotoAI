@@ -29,150 +29,6 @@ import { DB_Background_Type, DB_ProjectStateType, DB_SIZE_MENU_TYPE } from '_bac
 import { BackgroundRemovalStyleType, CartReduxStateType, DefaultCurrencies, CurrencyType, LocalizationReducerType } from '@backend_types';
 import { DB_StyleObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 
-
-export const onImageDragActivated = (
-    canvasRef: any,
-    imageContainerRef: any,
-    reset?: any
-) => {
-    if (canvasRef?.current && imageContainerRef) {
-        onDragElement(canvasRef.current, imageContainerRef)
-    }
-    if (reset) {
-        updateImagePosition("0%", "0%")
-    }
-}
-
-export const onDragElement = (
-    elmnt: any,
-    imageContainerRef: any,
-    cancel?: boolean
-) => {
-    const getState: RootReducerType = store.getState()
-    const dispatch = store.dispatch
-    const firebaseState: DB_ProjectStateType | null =
-        getState.editor.editorState.ACTIVE_EDITOR_STATE
-    if (!firebaseState) return
-    const onTouchStartEvent = (e: any) => {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        dragMouseDown(e)
-    }
-    if (!elmnt) return
-    if (cancel) {
-        elmnt.onmousedown = () => { }
-        elmnt.removeEventListener('touchstart', onTouchStartEvent, false)
-        return
-    }
-
-    var pos1 = 0,
-        pos2 = 0,
-        pos3 = 0,
-        pos4 = 0
-    elmnt.onmousedown = dragMouseDown
-    let evCache = new Array()
-    elmnt.addEventListener('touchstart', onTouchStartEvent, { passive: false })
-
-    function dragMouseDown(e: any) {
-        evCache.push(e)
-        e = e || window.event
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        // get the mouse cursor position at startup:
-        pos3 = e.clientX
-        pos4 = e.clientY
-        document.onmouseup = closeDragElement
-        document.ontouchend = closeDragElement
-        // call a function whenever the cursor moves:
-        document.onmousemove = elementDrag
-        document.ontouchmove = elementPinch
-
-    }
-
-    function elementPinch(ev: any) {
-        ev = ev || window.event
-        ev.preventDefault()
-        ev.stopImmediatePropagation()
-        // get the mouse cursor position at startup:
-        // Find this event in the cache and update its record with this event
-        for (var i = 0; i < evCache.length; i++) {
-            if (ev.pointerId == evCache[i].pointerId) {
-                evCache[0] = evCache[i]
-                evCache[i] = ev
-                break
-            }
-        }
-        // If two pointers are down, check for pinch gestures
-        if (evCache.length == 2) {
-            const firebaseState: DB_ProjectStateType | null = getState.editor.editorState.ACTIVE_EDITOR_STATE
-            if (firebaseState && !firebaseState.imagePos) return
-            // Calculate the distance between the two pointers
-            const aOld = evCache[0].touches[0].clientX - evCache[0].touches[1].clientX
-            const bOld = evCache[0].touches[0].clientY - evCache[0].touches[1].clientY
-            const cOld = Math.sqrt(aOld * aOld + bOld * bOld)
-            const aNew = evCache[1].touches[0].clientX - evCache[1].touches[1].clientX
-            const bNew = evCache[1].touches[0].clientY - evCache[1].touches[1].clientY
-            const cNew = Math.sqrt(aNew * aNew + bNew * bNew)
-            let curDiff = (cOld - cNew) / (cNew + cOld)
-            let newScale =
-                (curDiff) * (firebaseState && firebaseState?.imagePos?.options?.scale?.value || 1) +
-                (firebaseState && firebaseState.imagePos?.options?.scale?.value || 1)
-            if (
-                firebaseState && (firebaseState.imagePos.options.scale.min <= newScale) &&
-                (newScale <= firebaseState.imagePos.options.scale.max)
-            ) {
-                dispatch({
-                    type: ACTIONS_EDITOR.UPDATE_LAYER_SCALE,
-                    payload: newScale
-                })
-            }
-        } else {
-            elementDrag(ev)
-        }
-    }
-
-    function elementDrag(e: any) {
-        e = e || window.event
-
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        // calculate the new cursor position:
-        if (e.type === 'touchmove') {
-            pos1 = pos3 - e.touches[0].clientX
-            pos2 = pos4 - e.touches[0].clientY
-            pos3 = e.touches[0].clientX
-            pos4 = e.touches[0].clientY
-        } else {
-            pos1 = pos3 - e.clientX
-            pos2 = pos4 - e.clientY
-            pos3 = e.clientX
-            pos4 = e.clientY
-        }
-        // set the element's new position:
-        if (imageContainerRef) {
-            imageContainerRef.current.style.top =
-                (imageContainerRef.current.offsetTop - pos2) / imageContainerRef.current.offsetHeight * 100 + '%'
-            imageContainerRef.current.style.left =
-                (imageContainerRef.current.offsetLeft - pos1) / imageContainerRef.current.offsetWidth * 100 + '%'
-        }
-    }
-
-    function closeDragElement() {
-        // stop moving when mouse button is released:
-        // @ts-ignore
-        document.onmouseup = null
-        document.onmousemove = null
-        document.ontouchend = null
-        document.ontouchmove = null
-        evCache = new Array()
-        updateImagePosition(
-            imageContainerRef.current.style.left,
-            imageContainerRef.current.style.top
-        )
-        dispatch({ type: ACTIONS_EDITOR.SET_IMAGE_MOVING, payload: false })
-    }
-}
-
 export const updateImagePosition = (left: string, top: string) => {
     onSet_Current_Local_EditorState('imagePos', {
         option1: 'position',
@@ -278,10 +134,12 @@ export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectR
     }
 }
 export const onResetScaleRef = (imageContainerRef: any) => {
-    if (!imageContainerRef?.current?.firstChild?.firstChild) return
-    if (imageContainerRef.current.firstChild?.firstChild?.naturalWidth && imageContainerRef.current.firstChild?.firstChild?.naturalHeight) {
-        const imgAspectRatio = imageContainerRef.current.firstChild?.firstChild?.naturalWidth / imageContainerRef.current.firstChild?.firstChild?.naturalHeight
-        const containerAspectRatio = imageContainerRef.current.offsetWidth / imageContainerRef.current.offsetHeight
+    const child = imageContainerRef?.current?.lastChild?.firstChild?.firstChild
+    if (!child) return
+    const current = imageContainerRef.current
+    if (child.naturalWidth && child.naturalHeight) {
+        const imgAspectRatio = child.naturalWidth / child.naturalHeight
+        const containerAspectRatio = current.clientWidth / current.clientHeight
         const scalar = 1.02
         if (imgAspectRatio > containerAspectRatio) {
             onImageResize(imgAspectRatio / containerAspectRatio * scalar)
@@ -293,8 +151,7 @@ export const onResetScaleRef = (imageContainerRef: any) => {
     // console.log("onResetScale to 1")
     // onImageResize(1)
 }
-export const onResetPosition = (canvasRef: any, imageContainerRef: any) => {
-    // onImageDragActivated(canvasRef, imageContainerRef, true)
+export const onResetPosition = (imageContainerRef: any) => {
     onResetScaleRef(imageContainerRef)
 }
 
@@ -491,7 +348,10 @@ export const onHandleImageDrop = async (imageFile: File, imageScale: number, isI
     setIsCanvasLoading(true)
     const currentCanvasState = store.getState().editor.editorState.ACTIVE_EDITOR_STATE
     if (currentCanvasState) {
-        currentCanvasState.imagePos.options.scale.value = imageScale
+        currentCanvasState.imagePos.options.scale = {
+            ...currentCanvasState.imagePos.options.scale,
+            value: imageScale
+        }
         currentCanvasState.imagePos.options.position = { left: "0%", top: "0%" }
         // Needs to await because the projectID is created there
         try {
@@ -613,7 +473,7 @@ export const onHandleFilterChange =
             },
 
         }
-        newActiveEditorState.position = settingsToApply.position
+        // newActiveEditorState.position = settingsToApply.position
         dispatch({
             type: ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES,
             payload: {
