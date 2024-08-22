@@ -19,14 +19,12 @@ import {
   API_Editor_GetInspirationProjectFromID,
   API_Editor_ShareProject,
 } from '@redux/api_endpoints/editor.api.endpoint'
-import { CanvasUnits, GenericPropsFunctionType } from '@/types/componentTypes'
+import { GenericPropsFunctionType } from '@/types/componentTypes'
 import Router, { useRouter } from 'next/router'
-import useCanvasUniformSize from '@hooks/useCanvasUniformSize'
 import {
   ArtAdjustIcon,
   ArtAngleRightIcon,
   ArtBackIcon,
-  ArtBagAddIcon,
   ArtBagIcon,
   ArtBorderIcon,
   ArtCatIcon,
@@ -86,6 +84,7 @@ import Paragraph from 'antd/es/skeleton/Paragraph';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { FIRESTORE_COLLECTION } from '@backend_constants';
 import { getDB } from '@lib/firebase/firebaseConfig';
+import { MdOutlinePhotoFilter } from 'react-icons/md';
 
 const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
   const defaultOpen: number = 0
@@ -1820,11 +1819,11 @@ const getIcon = (name: string, properties: any, withText: boolean = false) => {
       </> : <ArtTextIcon {...properties} />
     case 'MdPhotoSizeSelectLarge':
       return withText ? <>
-        <ArtBagAddIcon {...properties} size={30} />
+        <MdOutlinePhotoFilter {...properties} size={30} />
         <FormattedMessage
           defaultMessage='FILTERS & SIZE'
           description='Add to cart' />
-      </> : <ArtBagAddIcon {...properties} size={30} />
+      </> : <MdOutlinePhotoFilter {...properties} size={30} />
     case 'FaMagic':
       return <ArtMagicIcon {...properties} />
     default:
