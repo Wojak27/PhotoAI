@@ -461,7 +461,7 @@ export type DB_Language = {
 export type DB_Translation = {
   id: string;
   objectID: string;
-  date: Date;
+  date: Date | null;
   localityId: string;
   message: string;
 };

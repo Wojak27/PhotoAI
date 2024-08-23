@@ -318,7 +318,7 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     );
 };
 
-export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data, id }) => {
+export const PublicGalleryPageSection: FC<{ data: any; id?: string, description?: DB_Translation }> = ({ data, id, description }) => {
     const sectionName: string = data.name
 
     const router = useRouter()
@@ -332,7 +332,7 @@ export const PublicGalleryPageSection: FC<{ data: any; id?: string }> = ({ data,
     return (
         <span id={id} className='md:w-auto w-full'>
 
-            <PresentationGallery titleComponent={
+            <PresentationGallery description={description} titleComponent={
                 <div>
                     {/* <div  className={`${style.sectionHeader} h-2  w-full bg-stone-500 p-0`}/> */}
                     {/* <div  className={`${style.sectionHeader} h-4  w-full bg-stone-700 p-0`}/> */}
@@ -369,7 +369,8 @@ export const PresentationGallery: React.FC<{
     inEditorText?: string
     inEditorCallback?: Function
     isPublic?: boolean
-}> = ({ subGalleryID, maxSize, inEditorCallback, hoverImages, inEditorText, isPublic, galleryRedux, titleComponent }) => {
+    description?: DB_Translation
+}> = ({ subGalleryID, maxSize, inEditorCallback, hoverImages, inEditorText, isPublic, galleryRedux, titleComponent, description }) => {
 
     const [row, setRow] = useState<GalleryItemType[]>([])
     const isDesktop = useMediaQuery('(min-width: 767px)')
@@ -457,6 +458,7 @@ export const PresentationGallery: React.FC<{
                 </div>
             </div> */}
             {titleComponent}
+            <GalleryDescription description={description} />
             <div
                 className='grid lg:grid-cols-4 md:gap-4 md:grid-cols-3 grid-cols-2'
             >
@@ -526,5 +528,20 @@ export const addInspirationToColumnHelper = (inspirationData: { src: string, but
         },
     })
 }
+
+export const GalleryDescription: React.FC<{
+    description?: DB_Translation
+}> = ({ description }) => {
+    return (
+        <div>
+            {description && (
+                <div className='text-gray-700'>
+                    {description.message}
+                </div>
+            )}
+        </div>
+    )
+}
+
 
 export default AdminGalleryPageSection

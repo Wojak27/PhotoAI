@@ -1,6 +1,6 @@
 import { ReactNode } from "react"
-import { DB_ProjectStateType } from "_backend/functions/src/constants/DB_TYPES"
-import { GalleryItemType } from "@backend_types"
+import { DB_ProjectStateType, DB_Translation } from "_backend/functions/src/constants/DB_TYPES"
+import { GalleryItemType, ReduxTranslationsType } from "@backend_types"
 
 export type ModalSizeType = 'sm' | 'lg' | 'xl' | undefined
 export type ModalHooksType = {
@@ -106,8 +106,8 @@ export type EditorProps = {
   backgroundEditorTemplate: any
   projectOrInspirationID: boolean | string
   mode: EditorMode
-  scrollGalleryInspirations?:DB_ProjectStateType[]
-  translations?: any
+  scrollGalleryInspirations?: DB_ProjectStateType[]
+  translations: ReduxTranslationsType
   firstRow?: any
 }
 

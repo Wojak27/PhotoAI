@@ -10,13 +10,29 @@ import { PublicGalleryPageSection } from 'components/gallery_section'
 import { getGalleryPageData } from '@functions/gallery'
 import { FormattedMessage } from 'react-intl'
 import { Section } from '@components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useMediaQuery from '@hooks/mediaquery';
+import { DB_Translation } from '@db_types';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { getDB } from '@lib/firebase/firebaseConfig';
+import { ReduxTranslationsType } from '@backend_types';
+import { useDispatch } from 'react-redux';
+import { ACTIONS_LOCALIZATION } from '@redux/actions';
+import { useAppSelector } from '@redux/store';
 
-const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => {
+const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTranslationsType }> = ({ galleryData, translations: loc }) => {
 
   const [collapsed, setCollapsed] = useState(true);
   const mediaquery = useMediaQuery({ query: '(max-width: 768px)' })
+  const locale = useAppSelector(state => state.localization.localization)
+  const translations = useAppSelector(state => state.localization.translations)
+
+  // update the translations
+  const dispatch = useDispatch()
+  useEffect(() => {
+    if (!loc) return
+    dispatch({ type: ACTIONS_LOCALIZATION.SET_TRANSLATIONS, payload: loc })
+  }, [loc])
 
   return (
     <div className={`${styles.container}`} id='public-page-container'>
@@ -155,9 +171,9 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
         >
           {
             collapsed ?
-            <FormattedMessage defaultMessage='Read more' description='Gallery page header' />
-            :
-            <FormattedMessage defaultMessage='Read less' description='Gallery page header' />
+              <FormattedMessage defaultMessage='Read more' description='Gallery page header' />
+              :
+              <FormattedMessage defaultMessage='Read less' description='Gallery page header' />
           }
         </span>
       </div>
@@ -168,7 +184,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
         .sort((a: any, b: any) => a[1].order - b[1].order)
         .map(([key, value]: any, index: number) => {
           const gallery = galleryData[key]
-          return <PublicGalleryPageSection key={gallery.id} data={gallery} id={'gallery-' + index} />
+          return <PublicGalleryPageSection description={translations[locale][gallery.id] || undefined} key={gallery.id} data={gallery} id={'gallery-' + index} />
         })}
     </div>
   )
@@ -177,10 +193,25 @@ const GalleryPage_Public: NextPage<{ galleryData: any }> = ({ galleryData }) => 
 export async function getStaticProps(context: GetStaticPropsContext) {
   let arr: any = await getGalleryPageData(FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION)
   if (!arr) arr = {}
+  const { locale } = context
+
+  // load translations from the database for the current locale
+  const translationsRef = query(collection(getDB(), FIRESTORE_COLLECTION.TRANSLATIONS._), where("localityId", "==", locale))
+  const translationsSnap = await getDocs(translationsRef)
+  let translations = {}
+  translationsSnap.forEach((doc) => {
+    const data = doc.data() as DB_Translation
+    data.date = null
+    translations = {
+      ...translations,
+      [data.objectID]: data
+    }
+  })
 
   return {
     props: {
       galleryData: arr,
+      translations
     }, // will be passed to the page component as props
     revalidate: 60,
   }

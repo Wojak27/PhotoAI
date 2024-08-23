@@ -336,40 +336,51 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // useEffect(() => {
+  //   const db = getDB();
+  //   const fetchTranslation = async () => {
+  //     setLoading(true);
+  //     setError(null);
+  //     try {
+  //       const translationsRef = collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._);
+  //       const q = query(
+  //         translationsRef,
+  //         where('objectID', '==', origStorageID),
+  //         where('localityId', '==', locale)
+  //       );
+  //       const querySnapshot = await getDocs(q);
+
+  //       if (!querySnapshot.empty) {
+  //         const doc = querySnapshot.docs[0];
+  //         const data = doc.data() as DB_Translation;
+  //         setTranslation({
+  //           ...data
+  //         });
+  //       } else {
+  //         setError(`No translation found for ID: ${origStorageID} and locale: ${locale}`);
+  //       }
+  //     } catch (err) {
+  //       console.error('Error fetching translation:', err);
+  //       setError('Failed to fetch translation');
+  //       setTranslation(null);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchTranslation();
+  // }, [origStorageID, locale]);
+
+  // Get translations from redux
+  const translations = useAppSelector(state => state.localization.translations);
+  const fetchTranslation = () => {
+    if (!translations) return;
+    const translation = translations[locale][origStorageID];
+    setTranslation(translation);
+  }
   useEffect(() => {
-    const db = getDB();
-    const fetchTranslation = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const translationsRef = collection(db, FIRESTORE_COLLECTION.TRANSLATIONS._);
-        const q = query(
-          translationsRef,
-          where('objectID', '==', origStorageID),
-          where('localityId', '==', locale)
-        );
-        const querySnapshot = await getDocs(q);
-
-        if (!querySnapshot.empty) {
-          const doc = querySnapshot.docs[0];
-          const data = doc.data() as DB_Translation;
-          setTranslation({
-            ...data
-          });
-        } else {
-          setError(`No translation found for ID: ${origStorageID} and locale: ${locale}`);
-        }
-      } catch (err) {
-        console.error('Error fetching translation:', err);
-        setError('Failed to fetch translation');
-        setTranslation(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchTranslation();
-  }, [origStorageID, locale]);
+  }, [translations, locale, origStorageID]);
 
   return (
     <>{

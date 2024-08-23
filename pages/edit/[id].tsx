@@ -1,11 +1,10 @@
 import { NextPage } from 'next'
 import { doc, getDoc, query, collection, getDocs, DocumentReference, DocumentSnapshot, QuerySnapshot, DocumentData, CollectionReference, where, limit } from 'firebase/firestore'
 import { useEffect } from "react"
-import { GiPapers } from 'react-icons/gi'
 
 // Local imports
 import { createFirebaseApp, getDB } from '@lib/firebase/firebaseConfig'
-import { EditorProps, EditorStateType } from '@/types/componentTypes'
+import { EditorProps } from '@/types/componentTypes'
 import EditorPage from 'components/editor_page/editor_page'
 import { EDITOR_MODES } from '@constants/projectConstants'
 import {
@@ -16,23 +15,16 @@ import {
 
 import { FIRESTORE_COLLECTION } from '@backend_constants'
 import { RootReducerType } from '@redux/reducers/RootReducer'
-import { ACTIONS_EDITOR } from '@redux/actions'
+import { ACTIONS_EDITOR, ACTIONS_LOCALIZATION } from '@redux/actions'
 import { useAppDispatch, useAppSelector } from '@redux/store'
-import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE } from '_backend/functions/src/constants/DB_TYPES'
-import { HorizontalScrollGallery } from 'pages'
-import { MaxWidth1500px, Section } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
+import { DB_BACKGROUND_TYPE, DB_FOREGROUND_COLOR_TYPE, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType, DB_SVG_TYPE, DB_Translation } from '_backend/functions/src/constants/DB_TYPES'
+import { Section } from '../../components/editor_page/editor_component/editor_menu_components/editor_menu_generator';
 import { FormattedMessage } from 'react-intl'
 import { CurrencyType, DB_EXCHANGE_RATES_TYPE, GalleryItemType, Gallery_SubsectionComponent } from '@backend_types'
 import { BasePriceObjectType } from '../../_backend/functions/src/constants/DB_TYPES';
 import { PAPER_TYPES } from '../../_backend/functions/src/constants/constants_backend';
 import { getProjectPriceFromState } from '../../_backend/functions/src/util/util';
 import { PriceType } from '../../_backend/functions/src/constants/types';
-import Image from 'next/legacy/image'
-import { FaPencilRuler, FaRegNewspaper, FaUser } from 'react-icons/fa'
-import { MdLocalShipping } from 'react-icons/md'
-import { IoLeafSharp } from 'react-icons/io5'
-import { AiFillSetting } from 'react-icons/ai'
-import { RiUserStarFill } from 'react-icons/ri'
 import TrustpilotWidget from '@components/page_layout/trustpilot_widget'
 // editorSettings contains the default settings for the editor if the project is newly initialized
 // if the project is already initialized, the settings with the user choices are loaded
@@ -48,6 +40,17 @@ const Editor: NextPage<EditorProps> = (props) => {
       payload: EDITOR_MODES.INSPIRATION_TEMPLATE
     })
   }, [])
+
+  useEffect(() => {
+    console.log("Translations", props.translations)
+    if (!props.translations) return
+    // save translations to redux
+    dispatch({
+      type: ACTIONS_LOCALIZATION.SET_TRANSLATIONS,
+      payload: props.translations
+    })
+  }
+    , [props.translations])
 
 
   const showAddToCartModal: boolean = useAppSelector(
@@ -414,13 +417,30 @@ export async function getStaticProps(
     // this fixes compatibility issues with older projects
     new_Redux_EditorState["inspirationID"] = projectID;
   }
+  console.log("locale", locale)
+  // load translations from the database for the current locale
+  const translations: { [key: string]: DB_Translation } = {}
+  try {
+    const translationsRef = query(collection(getDB(), FIRESTORE_COLLECTION.TRANSLATIONS._), where("localityId", "==", locale))
+    const translationsSnap = await getDocs(translationsRef)
+    translationsSnap.forEach((doc) => {
+      const data = doc.data() as DB_Translation
+      data.date = null
+      translations[data.objectID] = data
+    })
+
+    console.log("Translations", translations)
+  } catch (e) {
+    console.log("Error loading translations", e)
+  }
+  // const translations = {}
 
   return {
     props: {
       backgroundEditorTemplate: { ...new_Redux_EditorState },
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
-      translations: "",
+      translations: { [locale]: translations },
       scrollGalleryInspirations: scrollGalleryInspirations
     }, // will be passed to the page component as props
     revalidate: 1,

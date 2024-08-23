@@ -1,4 +1,4 @@
-import { DB_CartItemType, DB_Discount, DB_StyleObjectType, GelatoStatusType } from './DB_TYPES';
+import { DB_CartItemType, DB_Discount, DB_StyleObjectType, DB_Translation, GelatoStatusType } from './DB_TYPES';
 
 export interface ThresholdType {
   [currency: string]: number;
@@ -70,8 +70,8 @@ export type LocalizationSettingsType = {
   currency: CurrencyType
   globalDiscount?: DB_Discount
 }
-
-export type LocalizationReducerType = LocalizationSettingsType & { rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[], freeShippingThreshold: ThresholdType }
+export type ReduxTranslationsType = { [localeId: string]: { [objectID: string]: DB_Translation } }
+export type LocalizationReducerType = LocalizationSettingsType & { rates: DB_EXCHANGE_RATES_TYPE, activeCurrencies: CurrencyType[], freeShippingThreshold: ThresholdType, translations: ReduxTranslationsType }
 
 // type: 'physical',
 // reference: '19-402-USA',
