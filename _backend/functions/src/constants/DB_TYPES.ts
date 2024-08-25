@@ -219,6 +219,7 @@ export type DB_TEXT_TYPE = {
 
 export type DB_Discount = {
   code: string;
+  text: string;
   type: "percent" | "currency";
   value: number;
   startDate: Date | Timestamp;

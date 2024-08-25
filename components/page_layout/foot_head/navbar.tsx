@@ -382,13 +382,14 @@ export default function Navbar() {
       </header>
       {globalDiscount &&
         <aside className='z-39 px-4 text-white bg-[#BF9892] w-full  relative flex flex-col justify-center items-center py-2'>
-          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
-            <span className='text-sm font-medium flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
-              <b>
-                MOTHERS DAY SALE
-              </b>
-            </span>
-          </span>
+          {globalDiscount.text &&
+            <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
+              <span className='text-sm font-medium flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
+                <b>
+                  {globalDiscount.text.toLocaleUpperCase()}
+                </b>
+              </span>
+            </span>}
           <span style={{ maxWidth: "1700px", width: "100%" }} className="flex justify-center w-full min-h-3">
             <span className='text-sm font-extralight flex flex-wrap justify-center' style={{ fontFamily: "Montserrat" }}>
               &nbsp;

@@ -178,6 +178,15 @@ function DiscountPanel(): JSX.Element {
             dataIndex: "code",
         },
         {
+            title: "Text",
+            dataIndex: "text",
+            render: (text: string) => (
+                <div style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {text}
+                </div>
+            ),
+        },
+        {
             title: "Discount",
             dataIndex: "value",
         },
@@ -315,6 +324,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
             .then((values) => {
                 const discount: DB_Discount = {
                     code: values.name,
+                    text: values.text, // Add this line
                     type: discountType,
                     value: discountType === "percent" ? values.percentValue : values.currencyValue,
                     startDate: values.startDate?.toDate(),
@@ -338,6 +348,9 @@ const DiscountModal: React.FC<DiscountModalProps> = ({ visible, onCancel, onSubm
             <Form form={form}>
                 <Form.Item label="Name" name="name" rules={[{ required: true }]} initialValue={initialData?.code || undefined}>
                     <Input disabled={initialData ? true : false} placeholder={initialData?.code} />
+                </Form.Item>
+                <Form.Item label="Text" name="text" rules={[{ required: true }]} initialValue={initialData?.text || undefined}>
+                    <Input.TextArea />
                 </Form.Item>
                 <Form.Item label="Discount Type" name="discountType" rules={[{ required: true }]} initialValue={initialData?.type || "percent"}>
                     <Select onChange={handleDiscountTypeChange} disabled={initialData ? true : false}>
