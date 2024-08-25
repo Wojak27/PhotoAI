@@ -2,18 +2,16 @@ import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
 import { FC, useCallback, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
-import { useRouter } from 'next/router'
-import { FaImages, FaMagic } from 'react-icons/fa'
+import router, { useRouter } from 'next/router'
 
 
 import { VisibilityContext } from "react-horizontal-scrolling-menu";
 import ParalaxCard from 'components/artsifai_design/paralax_card';
 import { FormattedMessage } from 'react-intl';
-import { BasePriceObjectType, DB_Discount, DB_Gallery_Subsection, DB_ProjectStateType, DB_StyleObjectType } from '../_backend/functions/src/constants/DB_TYPES';
+import { BasePriceObjectType, DB_Discount, DB_Gallery_Subsection, DB_ProjectStateType, } from '../_backend/functions/src/constants/DB_TYPES';
 import Image from 'next/legacy/image';
-import { CurrencyType, GalleryItemType } from '@backend_types';
-import { PriceType } from '../_backend/functions/src/constants/types';
-import { QuerySnapshot, collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
+import { GalleryItemType } from '@backend_types';
+import { QuerySnapshot, collection, getDocs, query, where } from "firebase/firestore"
 
 
 
@@ -35,23 +33,17 @@ import {
   ArtAngleRightIcon
 } from 'components/artsifai_design/artsifai_icons'
 import { FIRESTORE_COLLECTION } from '@backend_constants'
-import { getProjectPriceFromState } from '_backend/functions/src/util/util';
 import Link from 'next/link';
 import LandingFeatures from '@components/page_sections/Landing_Features';
-import ImageGrid from '@components/page_sections/ImageGrid';
-import HowItWorks from '@components/page_sections/HowItWorks';
 import { svSEO } from 'seo/sv';
 import { enSEO } from 'seo/en';
 import { NextSeo } from 'next-seo';
 import { TfiAngleDown } from 'react-icons/tfi';
 import { CanvasRenderComponent } from '@components/editor_page/editor_component/editor_component';
-import { getTemplatePreview, onHandleFilterChange, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
+import { getTemplatePreview, onHandleFilterChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
 import { ACTIONS_EDITOR } from '@redux/actions';
 import { useDispatch } from 'react-redux';
 import { useAppDispatch, useAppSelector } from '@redux/store';
-import { EDITOR_MODES } from '@constants/projectConstants';
-import { useAuth } from '@providers/auth_provider';
-import { use } from 'chai';
 import Skeleton from 'react-loading-skeleton';
 
 export type LandingPageProps = {
@@ -94,100 +86,122 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             <Section classNameBackground='bg-transparent'>
               <LandingFeatures />
             </Section>
-            <Section classNameBackground='transparent' classNameContainer="pb-2">
-              <ImageGrid imageUrls={["/Comparison_images2.jpg", "/Comparison_images_building.jpg"]} alts={["a transformation photos of a dog laying on a couch", ""]} />
-            </Section>
-            <Section classNameBackground='bg-white pt-8' classNameContainer="flex justify-center" >
-              <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={ROUTER_PATH.GALLERY}>
-
-                <FaImages size={27} className='mr-2' />
+            <Section >
+              <h2 className='text-center text-3xl mb-8'>
                 <FormattedMessage
-                  defaultMessage="Go to Template Gallery"
+                  defaultMessage="Featured Styles"
                   description="Landing page presentation text"
                 />
-              </Link>
-            </Section>
-            <Section classNameBackground='my-16 bg-gray-700'>
-              <HowItWorks />
-            </Section>
-            <Section classNameBackground='bg-white pt-8' widthContainer={"1000px"}>
-              <MissionTexts />
-            </Section>
-            <Section>
-              <div
-                style={{
-                  display: 'grid',
-                  placeItems: 'center',
-                  paddingBottom: '5vh',
-                  paddingTop: '10vh',
-                }}
-              >
-                <span className='max-w-[765px] text-center px-4'>
-                  <h3 className='pb-8'>
+              </h2>
+              <div className='flex sm:flex-row gap-16 text-center flex-col p-4'>
+                <FeaturedStyle imagePath='/20240811_Ladning Page_Featured Styles_Scandinavian Summer.jpg'>
+                  <h2 className='text-center text-xl mb-8 mt-8'>
                     <FormattedMessage
-                      defaultMessage="Our Story"
-                    />
-                  </h3>
-                  <span>
-                    <FormattedMessage
-                      defaultMessage="Have you ever been looking for beautiful posters, found a style you like and wondered:"
-                      description="Inspiration text"
-                    />
-                  </span>
-                  <br />
-                  <i>,,<FormattedMessage
-                    defaultMessage="What if I could apply this style to my own photos and make the poster truly personal?"
-                    description="Inspiration text"
-                  />?´´</i>
-                  <br />
-                  <br />
-                  <b>
-                    <FormattedMessage
-                      defaultMessage="We know that we have"
-                      description="Inspiration text"
-                    />
-
-                  </b>
-                  <br />
-                  <br />
-                  <span>
-                    <FormattedMessage
-                      defaultMessage="This is why we created this website. It lets you choose from many different styles to apply to your images, tweak them super easily, and print them as a high-quality poster - all in one place. Cherish your memories of special moments and turn them into"
-                      description="Inspiration text"
-                    />
-                    <br /> <u>
-                      <FormattedMessage
-                        defaultMessage="truly personalized art!"
-                        description="Inspiration text"
-                      />
-                    </u>!
-                  </span>
-                </span>
-
-              </div>
-            </Section>
-
-
-            <Section classNameBackground='artsifai-primary-bg h-96'>
-              <div className='flex flex-wrap justify-evenly h-full w-full flex-col md:flex-row p-8 md:p-0'>
-                <div className='grid items-center md:justify-right justify-center text-white flex-1'>
-                  <h3 className='sm:text-center md:text-right '>
-                    <FormattedMessage
-                      defaultMessage="Are you ready to see how Artsifai can transform your photos?"
-                    />
-                  </h3>
-                </div>
-                <div className='grid place-items-center flex-1'>
-                  <Link href={ROUTER_PATH.GALLERY} className={`artsifai-primary-bg border-2 hover:bg-[#A85932] transition-all border-white p-4 cursor-pointer rounded-lg text-white text-center no-underline  max-w-sm text-lg ${editorStyles.buttonPulsate}`}>
-                    <FormattedMessage
-                      defaultMessage="Browse our gallery"
+                      defaultMessage="Scandinavian Summer"
                       description="Landing page presentation text"
                     />
-                  </Link>
-                </div>
+                  </h2>
+                  <span className='text-justify'>
+                    <FormattedMessage
+                      defaultMessage="This style is the perfect way create a time capsule from your favourite summer memories. It is inspired by the magic of Scandinavian summers, where the days are long and everything in nature is vibrant and alive. It is inspired by hikes in the midnight sun, dips in Artic water, road trips, cozy evenings with friends on the balcony and occasionally, summer rainstorms to take a break from adventures with some coffee and cinnamon buns."
+                      description="Landing page presentation text"
+                    />
+                  </span>
+                </FeaturedStyle>
+                <FeaturedStyle imagePath='/20240811_Ladning Page_Featured Styles_Scandinavian Summer.jpg'>
+                  <h2 className='text-center text-xl mb-8 mt-8'>
+                    <FormattedMessage
+                      defaultMessage="Scandinavian Summer"
+                      description="Landing page presentation text"
+                    />
+                  </h2>
+                  <span className='text-justify'>
+                    <FormattedMessage
+                      defaultMessage="This style is the perfect way create a time capsule from your favourite summer memories. It is inspired by the magic of Scandinavian summers, where the days are long and everything in nature is vibrant and alive. It is inspired by hikes in the midnight sun, dips in Artic water, road trips, cozy evenings with friends on the balcony and occasionally, summer rainstorms to take a break from adventures with some coffee and cinnamon buns."
+                      description="Landing page presentation text"
+                    />
+                  </span>
+
+                </FeaturedStyle>
+
+              </div>
+              <div className='text-center my-16'>
+                <Link className={`artsifai-primary-bg text-center  p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={"/edit/projectID=" + props.firstTemplate}>
+
+                  <FormattedMessage
+                    defaultMessage="Create Your Poster"
+                    description="Landing page presentation text"
+                  />
+                </Link>
               </div>
             </Section>
-            <hr className='m-0'></hr>
+
+            <Section classNameBackground={`bg-[#e0e0e0]  mt-8`} classNameContainer={`p-8`}>
+              <h2 className='pb-8 text-center'>
+                <FormattedMessage
+                  defaultMessage="How it works"
+                  description="Landing page presentation text"
+                />
+              </h2>
+              <div className='flex flex-row  justify-around  sm:flex-row flex-col items-center'>
+
+                <FeaturedStyle imagePath='/upload.gif' maxWidth={150}>
+                  <h3 className='text-center font-bold'>
+                    <FormattedMessage
+                      defaultMessage="Upload"
+                      description="Landing page presentation text"
+                    />
+                  </h3>
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Upload any photo from your camera roll or computer"
+                      description="Landing page presentation text"
+                    />
+                  </span>
+                </FeaturedStyle>
+                <FeaturedStyle imagePath='/Edit V2.gif' maxWidth={150}>
+                  <h3 className='text-center font-bold'>
+                    <FormattedMessage
+                      defaultMessage="Design"
+                      description="Landing page presentation text"
+                    />
+                  </h3>
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Choose a style and size and add borders and text"
+                      description="Landing page presentation text"
+                    />
+                  </span>
+                </FeaturedStyle>
+                <FeaturedStyle imagePath='/shopping.gif' maxWidth={150}>
+                  <h3 className='text-center font-bold'>
+                    <FormattedMessage
+                      defaultMessage="Order"
+                      description="Landing page presentation text"
+                    />
+                  </h3>
+                  <span>
+                    <FormattedMessage
+                      defaultMessage="Once you place your order, we will ship it within 3-5 business days"
+                      description="Landing page presentation text"
+                    />
+                  </span>
+                </FeaturedStyle>
+              </div>
+            </Section>
+
+            <Section>
+              <ResponsiveImageGrid images={["/20240811_Landing page_Get inspired_Child.jpg", "/20240811_Landing page_Get inspired_City.jpg", "/20240811_Landing page_Get inspired_Couple_Water.jpg", "/20240811_Landing page_Get inspired_Couple_Wedding.jpg", "/20240811_Landing page_Get inspired_Dog.jpg", "/20240811_Landing page_Get inspired_Landscape.jpg"]} />
+            </Section>
+            <Section>
+              <OurStorySection
+                imageSrc="/20240811_Landing page_Our story.jpg"
+                aboutUsLink="/about"
+                onGetStarted={() => {
+                  router.push("/edit/projectID=" + props.firstTemplate)
+                }}
+              />
+            </Section>
 
           </div>
         </main>
@@ -239,14 +253,13 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             className='mt-2 leading-normal text-justify'>
 
             <FormattedMessage
-              defaultMessage="Artsifai makes it fast and easy to create unique posters from your photos. Explore our Gallery of Poster Templates or just..."
+              defaultMessage="Artsifai makes it easy to turn your photos into personal posters – a beautiful way to cherish your memories in your home and create unique gifts for loved ones."
               description="Landing page presentation description"
             />
           </span>
           <br />
           <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
 
-            <FaMagic size={27} className='mr-2' />
             <FormattedMessage
               defaultMessage="Create Your Poster"
               description="Landing page presentation text"
@@ -658,3 +671,121 @@ export function RightArrow() {
   );
 }
 
+export const FeaturedStyle: FC<{ imagePath: string, children: any, maxWidth?: number }> = ({ imagePath, children, maxWidth }) => {
+  return (
+    <div className='flex flex-col w-full flex-1' style={{ maxWidth: maxWidth }}>
+      <img src={imagePath} alt="Featured Style" />
+      {children}
+    </div>
+  )
+}
+
+
+interface ResponsiveImageGridProps {
+  images: string[];
+  title?: string;
+}
+
+export const ResponsiveImageGrid: React.FC<ResponsiveImageGridProps> = ({ images, title = "Get inspired" }) => {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <h2 className="text-3xl font-bold text-center mb-8">{title}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {images.map((src, index) => (
+          <div key={index} className="aspect-w-1 aspect-h-1 overflow-hidden rounded-lg shadow-lg">
+            <img
+              src={src}
+              alt={`Inspiration ${index + 1}`}
+              className="object-cover w-full h-full transition-transform duration-300 hover:scale-105"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
+interface OurStorySectionProps {
+  imageSrc: string;
+  aboutUsLink: string;
+  onGetStarted: () => void;
+}
+
+export const OurStorySection: React.FC<OurStorySectionProps> = ({
+  imageSrc,
+  aboutUsLink,
+  onGetStarted
+}) => {
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12">
+      <h2 className="text-3xl font-bold text-center mb-8">Our story</h2>
+
+      <div className="flex flex-col md:flex-row gap-8 mb-12">
+        <div className="w-full md:w-1/2">
+          <img
+            src={imageSrc}
+            alt="Our story"
+            className="w-full h-auto object-cover rounded-lg shadow-lg"
+          />
+        </div>
+        <div className="w-full md:w-1/2 space-y-4">
+          <p>
+            <FormattedMessage
+              defaultMessage="Artsifai was born out of our passion for crafting personalized 
+            gifts for family and friends, using photos of special moments 
+            together. We often spent countless hours meticulously 
+            designing our creations in various programs or assembling 
+            them manually, to ensure they were both stylish and 
+            one-of-a-kind."
+              description="Our story"
+            />
+          </p>
+          <p>
+            <FormattedMessage
+              defaultMessage="Over time, we realized there was a better way—a way to make 
+              this creative process faster, simpler, and accessible to 
+              everyone. And so, Artsifai came to life. We want to give 
+              everyone the ability to transform their photos into unique, 
+              stylish wall art effortlessly, guiding them from concept to print 
+              in just minutes, without the need for any design know-how."
+              description="Our story"
+            />
+          </p>
+          <p>
+            <FormattedMessage
+              defaultMessage="Read more about us here:"
+              description="Our story"
+            />
+            <a href={aboutUsLink} className="text-blue-600 hover:underline">
+
+              <FormattedMessage
+                defaultMessage="About us"
+                description="Our story"
+              />
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div className="text-center">
+        <h3 className="text-2xl font-semibold mb-4">
+          <FormattedMessage
+            defaultMessage="Ready to create your own art piece?"
+            description="Our story"
+          />
+
+        </h3>
+        <button
+          onClick={onGetStarted}
+          className="artsifai-primary-bg text-center  p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg"
+        >
+          <FormattedMessage
+            defaultMessage="Get started!"
+            description="Our story"
+          />
+        </button>
+      </div>
+    </div>
+  );
+};
