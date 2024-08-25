@@ -202,7 +202,7 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative flex md:block flex-col'>
       <div className='relative md:static h-[65vh] md:h-auto'>
-        <Image src={"/Header_Mia_and_Elise.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} alt="Poster of two women looking at the camera" />
+        <Image src={"/Landing_Page_Header_Scandinavian_Summer_Beach_expanded.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} alt="Poster of two women looking at the camera" />
       </div>
 
       <div className='md:absolute sticky h-full md:h-auto top-0 left-0 right-0 bottom-0 flex-[0_0_0%] flex'

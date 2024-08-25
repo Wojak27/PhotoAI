@@ -1,4 +1,4 @@
-import { FC, ReactNode, useEffect, useState } from 'react'
+import React, { FC, ReactNode, useEffect, useState } from 'react'
 import { Input, Radio, Select } from 'antd'
 import { ColorPicker } from '@components/ColorPicker'
 
@@ -9,7 +9,7 @@ import { ItemHolderVertical } from './editor_menu_generator'
 import Div from 'components/layout'
 import { ACTIONS_EDITOR } from '@redux/actions'
 import {
-  onDropdownSelectionChange, 
+  onDropdownSelectionChange,
   onSet_Current_Local_EditorState,
 } from '@redux/helper_functions/editor.helper'
 import { useAppDispatch, useAppSelector } from '@redux/store'
@@ -169,8 +169,8 @@ const TextMenu: FC<{}> = () => {
             return
           }
           return (
-            <div className={styles.textsContainer} key={indexc}>
-              <span>
+            <div className={styles.textsContainer} key={indexc} style={{ flexDirection: "row" }}>
+              <span className='flex-1'>
                 <FormattedMessage
                   defaultMessage={"Border"}
                   description={"editor - border size"}
@@ -180,25 +180,17 @@ const TextMenu: FC<{}> = () => {
                 style={{
                   display: 'flex',
                   width: '100%',
-                  flexWrap: 'wrap',
+                  gap: '1rem',
                   justifyContent: 'space-between',
+                  flex: "2"
                 }}
               >
 
-                <Button
-                  type="secondary-small"
+                <EditorSelectButton
                   style={{
                     fontFamily: 'AlbertSans',
-                    color:
-                      borders?.options.borderSize.value === -1
-                        ? 'white'
-                        : styles.primaryColor,
-                    border: `1px solid #023047`,
-                    flex: '1',
-                    display: 'grid',
-                    placeItems: 'center',
-                    textAlign: 'center',
                   }}
+                  className='w-full'
                   onClick={() => {
                     onSet_Current_Local_EditorState("position", {
                       option1: "borderSize",
@@ -206,7 +198,7 @@ const TextMenu: FC<{}> = () => {
                       value: true,
                     })
                   }}
-                  active={
+                  isSelected={
                     borders.options.borderSize.value === -1
                   }
                 >
@@ -214,21 +206,12 @@ const TextMenu: FC<{}> = () => {
                     defaultMessage={"Cover"}
                     description={"editor - border size"}
                   />
-                </Button>
-                <Button
-                  type="secondary-small"
+                </EditorSelectButton>
+                <EditorSelectButton
                   style={{
-                    fontFamily: 'AlbertSans',
-                    color:
-                      borders?.options.borderSize.value !== -1 // only when it is not cover, will change later
-                        ? 'white'
-                        : styles.primaryColor,
-                    border: `1px solid #023047`,
-                    flex: '1',
-                    display: 'grid',
-                    placeItems: 'center',
-                    textAlign: 'center',
+                    fontFamily: 'AlbertSans'
                   }}
+                  className='w-full'
                   onClick={() => {
                     onSet_Current_Local_EditorState("position", {
                       option1: "borderSize",
@@ -236,7 +219,7 @@ const TextMenu: FC<{}> = () => {
                       value: true,
                     })
                   }}
-                  active={
+                  isSelected={
                     borders.options.borderSize.value !== -1
                   }
                 >
@@ -244,7 +227,7 @@ const TextMenu: FC<{}> = () => {
                     defaultMessage={"White"}
                     description={"editor - border size"}
                   />
-                </Button>
+                </EditorSelectButton>
               </div>
 
               {/* {isInspirationCreatorAndAdmin && (
@@ -346,45 +329,16 @@ const TextMenu: FC<{}> = () => {
             )}
 
           {
+            textsMenuObject?.options.fontfamily.selected &&
             <>
-              <span>
-                <FormattedMessage
-                  defaultMessage={"Font Family"}
-                  description={"editor - font family"}
-                />
-              </span>
-              <Select
-                bordered={false}
-                value={
-                  AVAILABLE_FONTS[
-                  textsMenuObject?.options.fontfamily.selected || "standard"
-                  ] && AVAILABLE_FONTS[
-                    textsMenuObject?.options.fontfamily.selected || "standard"
-                  ]?.text || AVAILABLE_FONTS["standard"]?.text
-                }
-                onChange={(item: any) => {
-                  onDropdownSelectionChange(menuID, item)
-                }}
-              >
-                {AVAILABLE_FONTS &&
-                  Object.keys(AVAILABLE_FONTS).map(
-                    (item: string, indexd: number) => {
-                      const value =
-                        AVAILABLE_FONTS[item]
-                      return (
-                        <Option value={item} key={indexd}>
-                          <span
-                            style={{
-                              fontFamily: value.value,
-                            }}
-                          >
-                            {value.text}
-                          </span>
-                        </Option>
-                      )
-                    }
-                  )}
-              </Select>
+              <FontSelector selectedFont={textsMenuObject?.options.fontfamily.selected} onFontChange={(fontKey) => {
+                if (!CURRENT_CANVAS_STATE) return
+                CURRENT_CANVAS_STATE.texts.options.fontfamily.selected = fontKey
+                dispatch({
+                  type: ACTIONS_EDITOR.SET_ACTIVE_EDITOR_STATE,
+                  payload: { ...CURRENT_CANVAS_STATE }
+                })
+              }} />
             </>}
         </div>
       </>
@@ -409,6 +363,65 @@ const TextMenu: FC<{}> = () => {
     </ItemHolderVertical>
   )
 }
+
+interface FontSelectorProps {
+  selectedFont: string;
+  onFontChange: (fontKey: string) => void;
+}
+
+export const FontSelector: React.FC<FontSelectorProps> = ({ selectedFont, onFontChange }) => {
+  return (
+    <div className="flex items-center">
+      <span className="font-medium flex-1">
+        <FormattedMessage
+          defaultMessage={"Font"}
+          description={"editor - font"}
+        />
+
+      </span>
+      <div className="flex space-x-2 flex-[2]">
+        {Object.entries(AVAILABLE_FONTS).map(([key, font]) => (
+          <EditorSelectButton isSelected={selectedFont === key} onClick={() => onFontChange(key)} className={"w-full"}>
+            <span style={{ fontFamily: font.value }}>{font.text}</span>
+          </EditorSelectButton>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+interface EditorSelectButtonProps {
+  isSelected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+  className?: string;
+}
+
+export const EditorSelectButton: React.FC<EditorSelectButtonProps> = ({
+  isSelected,
+  onClick,
+  children,
+  style,
+  className,
+}) => {
+  return (
+    <button
+      onClick={onClick}
+      className={`
+        px-3 py-1 text-sm rounded-md transition-all duration-200 ease-in-out
+        ${isSelected
+          ? 'ring-2 ring-offset-2 ring-gray-400 bg-gray-800 text-white'
+          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-100'}
+          ${className}
+      `}
+      style={style}
+    >
+      {children}
+    </button>
+  );
+};
+
 
 
 export default TextMenu
