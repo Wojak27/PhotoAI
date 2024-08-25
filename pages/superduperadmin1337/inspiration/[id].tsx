@@ -191,7 +191,7 @@ export async function getServerSideProps(
       backgroundEditorTemplate: inspirationSettings || null,
       projectOrInspirationID: projectId ? projectId : false,
       mode: EDITOR_MODES.INSPIRATION_CREATOR,
-      // translations: loc,
+      translations: {},
     }, // will be passed to the page component as props
   }
 }

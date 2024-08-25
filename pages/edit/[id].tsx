@@ -435,12 +435,30 @@ export async function getStaticProps(
   }
   // const translations = {}
 
+  const undefinedToNull = (obj: any): any => {
+    if (obj === undefined) {
+      return null;
+    }
+
+    if (obj === null || typeof obj !== 'object') {
+      return obj;
+    }
+
+    if (Array.isArray(obj)) {
+      return obj.map(undefinedToNull);
+    }
+
+    return Object.fromEntries(
+      Object.entries(obj).map(([key, value]) => [key, undefinedToNull(value)])
+    );
+  }
+
   return {
     props: {
-      backgroundEditorTemplate: { ...new_Redux_EditorState },
+      backgroundEditorTemplate: { ...undefinedToNull(new_Redux_EditorState) },
       projectOrInspirationID: projectID ? projectID : false,
       mode: pageMode,
-      translations: { [locale]: translations },
+      translations: { [locale]: translations || null },
       scrollGalleryInspirations: scrollGalleryInspirations
     }, // will be passed to the page component as props
     revalidate: 1,

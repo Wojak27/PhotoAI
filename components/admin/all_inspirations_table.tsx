@@ -195,6 +195,7 @@ const AllInspirationsTable: React.FC<{
             width: 50,
             render: (url: string) => <img src={url} height={200} width={200} alt="Inspiration thumbnail" />,
         },
+        // @ts-ignore
         {
             title: 'Template Name',
             width: 100,
@@ -202,6 +203,7 @@ const AllInspirationsTable: React.FC<{
             key: 'inspirationName',
             ...getColumnSearchProps('inspirationName'),
         },
+        // @ts-ignore
         {
             title: 'Template ID',
             width: 100,
