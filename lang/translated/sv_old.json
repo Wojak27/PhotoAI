@@ -1476,5 +1476,17 @@
     "eTUrI6": {
         "defaultMessage": "Använd Egen Bild",
         "description": "Please add an image to the canvas before saving to cart"
+    },
+    "Mrs0NK": {
+        "defaultMessage": "Målningar",
+        "description": "Landing category Nature"
+    },
+    "OPeyp7": {
+        "defaultMessage": "Teckningar",
+        "description": "Landing category Animals"
+    },
+    "jvlSus": {
+        "defaultMessage": "Se vad du kan Skapa med Artsifai",
+        "description": "Landing categories"
     }
 }

@@ -37,7 +37,7 @@ const rootPersistConfig = {
 const localizationPersistConfig = {
   key: "localization",
   storage: storage,
-  version: 4,
+  version: 5,
   // @ts-ignore
   migrate: createMigrate(localizationMigration, { debug: MIGRAION_DEBUG })
 }
@@ -45,7 +45,7 @@ const localizationPersistConfig = {
 const templatePersistConfig = {
   key: 'inspirations',
   storage: storage,
-  version:3,
+  version: 4,
   // @ts-ignore
   migrate: createMigrate(templateStateMigration, { debug: MIGRAION_DEBUG })
 }
@@ -53,7 +53,7 @@ const templatePersistConfig = {
 const editorPersistConfig = {
   key: 'editor',
   storage: storage,
-  version:5,
+  version: 6,
   // @ts-ignore
   migrate: createMigrate(editorStateMigration, { debug: MIGRAION_DEBUG })
 }
@@ -61,7 +61,7 @@ const editorPersistConfig = {
 const cartPersistConfig = {
   key: 'cart',
   storage: storage,
-  version:4,
+  version: 5,
   // @ts-ignore
   migrate: createMigrate(cartMigration, { debug: MIGRAION_DEBUG })
 }
@@ -69,7 +69,7 @@ const cartPersistConfig = {
 const gdprPersistConfig = {
   key: 'gdpr',
   storage: storage,
-  version:5,
+  version: 5,
   // @ts-ignore
   migrate: createMigrate(gdprMigration, { debug: MIGRAION_DEBUG })
 }

@@ -1488,5 +1488,185 @@
     "jvlSus": {
         "defaultMessage": "Se vad du kan Skapa med Artsifai",
         "description": "Landing categories"
+    },
+    "07/W42": {
+        "defaultMessage": "Välj en stil och storlek och lägg till ramar och text",
+        "description": "Landing page presentation text"
+    },
+    "0WQmwP": {
+        "defaultMessage": "Med tiden insåg vi att det fanns ett bättre sätt - ett sätt att göra denna kreativa process snabbare, enklare och tillgänglig för alla. Och så föddes Artsifai. Vi vill ge alla möjligheten att förvandla sina foton till unik, stilren väggkonst utan ansträngning, och guida dem från koncept till tryck på bara några minuter, utan behov av designkunskaper.",
+        "description": "Our story"
+    },
+    "0iRZql": {
+        "defaultMessage": "Canvas undertext",
+        "description": "editor - top text description"
+    },
+    "17lY/M": {
+        "defaultMessage": "Kom igång!",
+        "description": "Our story"
+    },
+    "1Sqf3e": {
+        "defaultMessage": "Villkor",
+        "description": "Footer terms link"
+    },
+    "5t8vih": {
+        "defaultMessage": "Utvalda stilar",
+        "description": "Landing page presentation text"
+    },
+    "7hiEsk": {
+        "defaultMessage": "Redo att skapa ditt eget konstverk?",
+        "description": "Our story"
+    },
+    "8mSuXa": {
+        "defaultMessage": "LÄGG I VARUKORG",
+        "description": "Editor Save to cart button text"
+    },
+    "9lBCBU": {
+        "defaultMessage": "Ladda upp ny bild",
+        "description": "Editor add to cart menu Drop Image text"
+    },
+    "DwPvY+": {
+        "defaultMessage": "Design",
+        "description": "Landing page presentation text"
+    },
+    "FKHJuA": {
+        "defaultMessage": "Artsifai föddes ur vår passion för att skapa personliga gåvor till familj och vänner, med hjälp av foton från speciella stunder tillsammans. Vi spenderade ofta otaliga timmar med att noggrant designa våra skapelser i olika program eller montera dem manuellt för att säkerställa att de var både stilfulla och unika.",
+        "description": "Our story"
+    },
+    "FuogIO": {
+        "defaultMessage": "Om oss",
+        "description": "Our story"
+    },
+    "HaBmcw": {
+        "defaultMessage": "Skandinavisk sommar",
+        "description": "Landing page presentation text"
+    },
+    "L+IMKp": {
+        "defaultMessage": "Typsnitt",
+        "description": "editor - font"
+    },
+    "ODMM/H": {
+        "defaultMessage": "Beställ",
+        "description": "Landing page presentation text"
+    },
+    "Oihy01": {
+        "defaultMessage": "Integritetspolicy",
+        "description": "Footer terms link"
+    },
+    "Pjap7B": {
+        "defaultMessage": "Hem",
+        "description": "Footer about link"
+    },
+    "PlM0LV": {
+        "defaultMessage": "Frakt",
+        "description": "Shipping text"
+    },
+    "PrdbTd": {
+        "defaultMessage": "Artsifai gör det enkelt att förvandla dina foton till personliga affischer – ett vackert sätt att bevara dina minnen i ditt hem och skapa unika gåvor till nära och kära.",
+        "description": "Landing page presentation description"
+    },
+    "SDS3+V": {
+        "defaultMessage": "Dölj uppladdade bilder",
+        "description": "Editor add to cart menu hide images button"
+    },
+    "SssQ0v": {
+        "defaultMessage": "VÅRT LÖFTE TILL DIG",
+        "description": "Mini gallery in editor title"
+    },
+    "URYuZP": {
+        "defaultMessage": "FILTER & STORLEK",
+        "description": "Add to cart"
+    },
+    "UtZcog": {
+        "defaultMessage": "När du har lagt din beställning skickar vi den inom 3-5 arbetsdagar",
+        "description": "Landing page presentation text"
+    },
+    "Vt3wSe": {
+        "defaultMessage": "Ladda upp valfritt foto från din kamerarulle eller dator",
+        "description": "Landing page presentation text"
+    },
+    "W3KWHJ": {
+        "defaultMessage": "Fri frakt",
+        "description": "Free shipping text"
+    },
+    "YoMLCH": {
+        "defaultMessage": "Denna stil är det perfekta sättet att skapa en tidskapsel av dina favoritminnen från sommaren. Den är inspirerad av magin i skandinaviska somrar, där dagarna är långa och allt i naturen är levande och vibrerande. Den är inspirerad av vandringar i midnattssolen, dopp i arktiskt vatten, vägutflykter, mysiga kvällar med vänner på balkongen och ibland sommarregn för att ta en paus från äventyren med lite kaffe och kanelbullar.",
+        "description": "Landing page presentation text"
+    },
+    "agOXPD": {
+        "defaultMessage": "Storlek"
+    },
+    "dZb4wK": {
+        "defaultMessage": "Omslag",
+        "description": "editor - border size"
+    },
+    "ew7n7Y": {
+        "defaultMessage": "Hur det fungerar",
+        "description": "Landing page presentation text"
+    },
+    "f8aeIT": {
+        "defaultMessage": "Filterbeskrivning",
+        "description": "Filter description"
+    },
+    "fAFm5k": {
+        "defaultMessage": "Ram",
+        "description": "editor - border size"
+    },
+    "hNcgeo": {
+        "defaultMessage": "ARTSIFAI",
+        "description": "FIND OUT MORE link"
+    },
+    "iBuwgl": {
+        "defaultMessage": "Problem uppstod vid släppning av bild, försök igen"
+    },
+    "iyI0iW": {
+        "defaultMessage": "Ladda upp",
+        "description": "Landing page presentation text"
+    },
+    "jDOK50": {
+        "defaultMessage": "Underrubrik",
+        "description": "editor - bottom text description"
+    },
+    "jdQMcx": {
+        "defaultMessage": "Vit",
+        "description": "editor - border size"
+    },
+    "k+LrOe": {
+        "defaultMessage": "SUPPORT",
+        "description": "SUPPORT link"
+    },
+    "k8uLdc": {
+        "defaultMessage": "Problem uppstod vid uppladdning av bild, försök igen"
+    },
+    "qSQK84": {
+        "defaultMessage": "Läs mer om oss här:",
+        "description": "Our story"
+    },
+    "rcxiis": {
+        "defaultMessage": "Föreslagna affischmallar",
+        "description": "Horizontal scroll header"
+    },
+    "s+UabK": {
+        "defaultMessage": "Rubrik",
+        "description": "editor - bottom text"
+    },
+    "tSC2KT": {
+        "defaultMessage": "Visa uppladdade bilder",
+        "description": "Editor add to cart menu show images button"
+    },
+    "vCx8fi": {
+        "defaultMessage": "Fri frakt över {threshold}",
+        "description": "scroll text with free shipping threshold"
+    },
+    "w+dRRC": {
+        "defaultMessage": "TEXT & TYPSNITT",
+        "description": "Text"
+    },
+    "wV8gby": {
+        "defaultMessage": "Kontakta oss",
+        "description": "Footer contact link"
+    },
+    "zSOvI0": {
+        "defaultMessage": "Filter"
     }
 }

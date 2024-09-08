@@ -41,6 +41,12 @@
       "value": "Plattformens mindre version"
     }
   ],
+  "07/W42": [
+    {
+      "type": 0,
+      "value": "Välj en stil och storlek och lägg till ramar och text"
+    }
+  ],
   "0FKx5Q": [
     {
       "type": 0,
@@ -71,10 +77,22 @@
       "value": "När du surfar på vår webbplats:"
     }
   ],
+  "0WQmwP": [
+    {
+      "type": 0,
+      "value": "Med tiden insåg vi att det fanns ett bättre sätt - ett sätt att göra denna kreativa process snabbare, enklare och tillgänglig för alla. Och så föddes Artsifai. Vi vill ge alla möjligheten att förvandla sina foton till unik, stilren väggkonst utan ansträngning, och guida dem från koncept till tryck på bara några minuter, utan behov av designkunskaper."
+    }
+  ],
   "0eYFBH": [
     {
       "type": 0,
       "value": "Denna information samlas in med hjälp av Google Analytics om du tillåter alla kakor (annars inte) och bearbetas på grundval av ditt samtycke."
+    }
+  ],
+  "0iRZql": [
+    {
+      "type": 0,
+      "value": "Canvas undertext"
     }
   ],
   "0ljzZ1": [
@@ -107,10 +125,22 @@
       "value": "Ditt för- och efternamn"
     }
   ],
+  "17lY/M": [
+    {
+      "type": 0,
+      "value": "Kom igång!"
+    }
+  ],
   "1K2F+7": [
     {
       "type": 0,
       "value": "Google Ireland Ltd"
+    }
+  ],
+  "1Sqf3e": [
+    {
+      "type": 0,
+      "value": "Villkor"
     }
   ],
   "1XTBVv": [
@@ -257,6 +287,12 @@
       "value": "Ta bort"
     }
   ],
+  "5t8vih": [
+    {
+      "type": 0,
+      "value": "Utvalda stilar"
+    }
+  ],
   "5yj3L4": [
     {
       "type": 0,
@@ -291,6 +327,12 @@
     {
       "type": 0,
       "value": "Ange ditt ordernummer"
+    }
+  ],
+  "7hiEsk": [
+    {
+      "type": 0,
+      "value": "Redo att skapa ditt eget konstverk?"
     }
   ],
   "7jGnc7": [
@@ -329,6 +371,12 @@
       "value": "Inget giltigt objekt hittades"
     }
   ],
+  "8mSuXa": [
+    {
+      "type": 0,
+      "value": "LÄGG I VARUKORG"
+    }
+  ],
   "8ohrNx": [
     {
       "type": 0,
@@ -363,6 +411,12 @@
     {
       "type": 0,
       "value": "Gräns"
+    }
+  ],
+  "9lBCBU": [
+    {
+      "type": 0,
+      "value": "Ladda upp ny bild"
     }
   ],
   "AT4Eyn": [
@@ -485,6 +539,12 @@
       "value": "HJÄLP & SUPPORT"
     }
   ],
+  "DwPvY+": [
+    {
+      "type": 0,
+      "value": "Design"
+    }
+  ],
   "E8A62E": [
     {
       "type": 0,
@@ -509,6 +569,12 @@
       "value": "Så här fungerar det:"
     }
   ],
+  "FKHJuA": [
+    {
+      "type": 0,
+      "value": "Artsifai föddes ur vår passion för att skapa personliga gåvor till familj och vänner, med hjälp av foton från speciella stunder tillsammans. Vi spenderade ofta otaliga timmar med att noggrant designa våra skapelser i olika program eller montera dem manuellt för att säkerställa att de var både stilfulla och unika."
+    }
+  ],
   "FRooWr": [
     {
       "type": 0,
@@ -525,6 +591,12 @@
     {
       "type": 0,
       "value": "Totalt:"
+    }
+  ],
+  "FuogIO": [
+    {
+      "type": 0,
+      "value": "Om oss"
     }
   ],
   "GKnM3x": [
@@ -567,6 +639,12 @@
     {
       "type": 0,
       "value": "Använd bilders originalfärg med stilen"
+    }
+  ],
+  "HaBmcw": [
+    {
+      "type": 0,
+      "value": "Skandinavisk sommar"
     }
   ],
   "HofiRb": [
@@ -689,6 +767,12 @@
       "value": "Sparat"
     }
   ],
+  "L+IMKp": [
+    {
+      "type": 0,
+      "value": "Typsnitt"
+    }
+  ],
   "L+l1xq": [
     {
       "type": 0,
@@ -773,6 +857,12 @@
       "value": "Vår historia"
     }
   ],
+  "ODMM/H": [
+    {
+      "type": 0,
+      "value": "Beställ"
+    }
+  ],
   "OGLBPx": [
     {
       "type": 0,
@@ -815,6 +905,12 @@
       "value": "Gå till kassan"
     }
   ],
+  "Oihy01": [
+    {
+      "type": 0,
+      "value": "Integritetspolicy"
+    }
+  ],
   "Ou5bIm": [
     {
       "type": 0,
@@ -831,6 +927,24 @@
     {
       "type": 0,
       "value": "Vi har ställt oss samma fråga"
+    }
+  ],
+  "Pjap7B": [
+    {
+      "type": 0,
+      "value": "Hem"
+    }
+  ],
+  "PlM0LV": [
+    {
+      "type": 0,
+      "value": "Frakt"
+    }
+  ],
+  "PrdbTd": [
+    {
+      "type": 0,
+      "value": "Artsifai gör det enkelt att förvandla dina foton till personliga affischer – ett vackert sätt att bevara dina minnen i ditt hem och skapa unika gåvor till nära och kära."
     }
   ],
   "PtRgx7": [
@@ -901,6 +1015,18 @@
       "value": " Utforska vårt galleri och välj en inspirationsposter du gillar. Våra designer täcker ett brett spektrum av stilar och teman."
     }
   ],
+  "SDS3+V": [
+    {
+      "type": 0,
+      "value": "Dölj uppladdade bilder"
+    }
+  ],
+  "SssQ0v": [
+    {
+      "type": 0,
+      "value": "VÅRT LÖFTE TILL DIG"
+    }
+  ],
   "TE4fIS": [
     {
       "type": 0,
@@ -919,6 +1045,12 @@
       "value": "Utfoska Posters"
     }
   ],
+  "URYuZP": [
+    {
+      "type": 0,
+      "value": "FILTER & STORLEK"
+    }
+  ],
   "UiKbh1": [
     {
       "type": 0,
@@ -935,6 +1067,12 @@
     {
       "type": 0,
       "value": "Storlek"
+    }
+  ],
+  "UtZcog": [
+    {
+      "type": 0,
+      "value": "När du har lagt din beställning skickar vi den inom 3-5 arbetsdagar"
     }
   ],
   "UvYcCp": [
@@ -963,6 +1101,18 @@
     {
       "type": 0,
       "value": " Justera bilden efter dina preferenser med hjälp av vår inbyggda editor. Du kan beskära, ändra storlek, applicera filter och mer för att göra den perfekt för dig."
+    }
+  ],
+  "Vt3wSe": [
+    {
+      "type": 0,
+      "value": "Ladda upp valfritt foto från din kamerarulle eller dator"
+    }
+  ],
+  "W3KWHJ": [
+    {
+      "type": 0,
+      "value": "Fri frakt"
     }
   ],
   "WC0DTr": [
@@ -1017,6 +1167,12 @@
     {
       "type": 0,
       "value": "Jag accepterar att mina personuppgifter kommer att användas för att behandla min begäran"
+    }
+  ],
+  "YoMLCH": [
+    {
+      "type": 0,
+      "value": "Denna stil är det perfekta sättet att skapa en tidskapsel av dina favoritminnen från sommaren. Den är inspirerad av magin i skandinaviska somrar, där dagarna är långa och allt i naturen är levande och vibrerande. Den är inspirerad av vandringar i midnattssolen, dopp i arktiskt vatten, vägutflykter, mysiga kvällar med vänner på balkongen och ibland sommarregn för att ta en paus från äventyren med lite kaffe och kanelbullar."
     }
   ],
   "YqQvfW": [
@@ -1161,6 +1317,12 @@
     {
       "type": 0,
       "value": "Om Artsifai"
+    }
+  ],
+  "agOXPD": [
+    {
+      "type": 0,
+      "value": "Storlek"
     }
   ],
   "agZnXF": [
@@ -1369,6 +1531,12 @@
       "value": "Vi använder Klarna Checkout för säkra och smidiga betalningar"
     }
   ],
+  "dZb4wK": [
+    {
+      "type": 0,
+      "value": "Omslag"
+    }
+  ],
   "damaged-or-faulty-products": [
     {
       "type": 0,
@@ -1477,10 +1645,28 @@
       "value": "Tänk om jag kunde tillämpa den här stilen på mina egna foton och göra affischen riktigt personlig"
     }
   ],
+  "ew7n7Y": [
+    {
+      "type": 0,
+      "value": "Hur det fungerar"
+    }
+  ],
   "eyHtyF": [
     {
       "type": 0,
       "value": "Redigera"
+    }
+  ],
+  "f8aeIT": [
+    {
+      "type": 0,
+      "value": "Filterbeskrivning"
+    }
+  ],
+  "fAFm5k": [
+    {
+      "type": 0,
+      "value": "Ram"
     }
   ],
   "fEp1Cr": [
@@ -1651,6 +1837,12 @@
       "value": "Vi använder FSC-certifierat premium papper (200 g/m²)"
     }
   ],
+  "hNcgeo": [
+    {
+      "type": 0,
+      "value": "ARTSIFAI"
+    }
+  ],
   "hXFyR+": [
     {
       "type": 0,
@@ -1721,6 +1913,12 @@
     {
       "type": 0,
       "value": "Leverans"
+    }
+  ],
+  "iBuwgl": [
+    {
+      "type": 0,
+      "value": "Problem uppstod vid släppning av bild, försök igen"
     }
   ],
   "iDNpm9": [
@@ -1801,6 +1999,18 @@
       "value": "Vanligtvis tar det 3-5 arbetsdagar från bekräftelsen av din order till dess leverans."
     }
   ],
+  "iyI0iW": [
+    {
+      "type": 0,
+      "value": "Ladda upp"
+    }
+  ],
+  "jDOK50": [
+    {
+      "type": 0,
+      "value": "Underrubrik"
+    }
+  ],
   "jGDa1t": [
     {
       "type": 0,
@@ -1817,6 +2027,12 @@
     {
       "type": 0,
       "value": "Din e-post"
+    }
+  ],
+  "jdQMcx": [
+    {
+      "type": 0,
+      "value": "Vit"
     }
   ],
   "jiO9ot": [
@@ -1837,10 +2053,22 @@
       "value": "Se vad du kan Skapa med Artsifai"
     }
   ],
+  "k+LrOe": [
+    {
+      "type": 0,
+      "value": "SUPPORT"
+    }
+  ],
   "k/jmrG": [
     {
       "type": 0,
       "value": "Text på arbetsytan"
+    }
+  ],
+  "k8uLdc": [
+    {
+      "type": 0,
+      "value": "Problem uppstod vid uppladdning av bild, försök igen"
     }
   ],
   "kC19SY": [
@@ -2087,6 +2315,12 @@
       "value": "Dina bilder"
     }
   ],
+  "qSQK84": [
+    {
+      "type": 0,
+      "value": "Läs mer om oss här:"
+    }
+  ],
   "qYKb+V": [
     {
       "type": 0,
@@ -2165,6 +2399,12 @@
       "value": "Jag har problem med eller frågor om min betalning."
     }
   ],
+  "rcxiis": [
+    {
+      "type": 0,
+      "value": "Föreslagna affischmallar"
+    }
+  ],
   "refunds": [
     {
       "type": 0,
@@ -2193,6 +2433,12 @@
     {
       "type": 0,
       "value": "Ange en giltig e-postadress"
+    }
+  ],
+  "s+UabK": [
+    {
+      "type": 0,
+      "value": "Rubrik"
     }
   ],
   "s8N3sV": [
@@ -2247,6 +2493,12 @@
     {
       "type": 0,
       "value": "Din e-postadress"
+    }
+  ],
+  "tSC2KT": [
+    {
+      "type": 0,
+      "value": "Visa uppladdade bilder"
     }
   ],
   "tTRonp": [
@@ -2337,6 +2589,16 @@
       "value": "Korg"
     }
   ],
+  "vCx8fi": [
+    {
+      "type": 0,
+      "value": "Fri frakt över "
+    },
+    {
+      "type": 1,
+      "value": "threshold"
+    }
+  ],
   "vRjn+i": [
     {
       "type": 0,
@@ -2361,6 +2623,12 @@
       "value": "Är du säker på att du vill ta bort det här projektet?"
     }
   ],
+  "w+dRRC": [
+    {
+      "type": 0,
+      "value": "TEXT & TYPSNITT"
+    }
+  ],
   "w1kyFp": [
     {
       "type": 0,
@@ -2383,6 +2651,12 @@
     {
       "type": 0,
       "value": "för att få"
+    }
+  ],
+  "wV8gby": [
+    {
+      "type": 0,
+      "value": "Kontakta oss"
     }
   ],
   "we-will-get-back-to-you": [
@@ -2497,6 +2771,12 @@
     {
       "type": 0,
       "value": "Läs mer"
+    }
+  ],
+  "zSOvI0": [
+    {
+      "type": 0,
+      "value": "Filter"
     }
   ],
   "zvRo+W": [
