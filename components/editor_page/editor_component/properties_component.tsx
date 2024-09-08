@@ -375,8 +375,12 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
   const translations = useAppSelector(state => state.localization.translations);
   const fetchTranslation = () => {
     if (!translations) return;
-    const translation = translations[locale][origStorageID];
-    setTranslation(translation);
+    try {
+      const translation = translations[locale][origStorageID];
+      setTranslation(translation);
+    } catch (err) {
+      console.error('Error fetching translation:', err);
+    }
   }
   useEffect(() => {
     fetchTranslation();
