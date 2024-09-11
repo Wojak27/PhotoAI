@@ -61,7 +61,7 @@ const About: NextPage = () => {
         </div>
         <br />
         <div className='about-us-description' style={{ textAlign: "center" }}>
-          <Link href='/gallery' passHref>
+          <Link href='/gallery' passHref legacyBehavior>
             <a style={{ color: "black" }}>
               <FormattedMessage
                 id='about_us_gallery_link'
@@ -120,7 +120,7 @@ const About: NextPage = () => {
 
             &nbsp;
             <span>
-              <Link href='/support' passHref>
+              <Link href='/support' passHref legacyBehavior>
                 <a>
                   <FormattedMessage
                     id='about_us_description_8'

@@ -86,16 +86,16 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             <Section classNameBackground='bg-transparent'>
               <LandingFeatures />
             </Section>
-            <Section >
-              <h2 className='text-center text-3xl mb-8'>
+            <Section widthContainer={1000}>
+              <h2 className='text-center text-3xl mb-8 mt-10 font-semibold'>
                 <FormattedMessage
                   defaultMessage="Featured Styles"
                   description="Landing page presentation text"
                 />
               </h2>
-              <div className='flex sm:flex-row gap-16 text-center flex-col p-4'>
-                <FeaturedStyle imagePath='/20240811_Ladning Page_Featured Styles_Scandinavian Summer.jpg'>
-                  <h2 className='text-center text-xl mb-8 mt-8'>
+              <div className='flex sm:flex-row gap-20 text-center flex-col p-4'>
+                <FeaturedStyle imagePath='/20240811_Ladning Page_Featured Styles_Scandinavian Summer_cropped.jpg'>
+                  <h2 className='text-center text-xl mb-8 mt-8 font-semibold'>
                     <FormattedMessage
                       defaultMessage="Scandinavian Summer"
                       description="Landing page presentation text"
@@ -108,16 +108,16 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                     />
                   </span>
                 </FeaturedStyle>
-                <FeaturedStyle imagePath='/20240811_Ladning Page_Featured Styles_Scandinavian Summer.jpg'>
-                  <h2 className='text-center text-xl mb-8 mt-8'>
+                <FeaturedStyle imagePath='/20240909_Ladning Page_Featured Styles_Soft Sketch_cropped.jpg'>
+                  <h2 className='text-center text-xl mb-8 mt-8 font-semibold'>
                     <FormattedMessage
-                      defaultMessage="Scandinavian Summer"
+                      defaultMessage="Soft Sketch"
                       description="Landing page presentation text"
                     />
                   </h2>
                   <span className='text-justify'>
                     <FormattedMessage
-                      defaultMessage="This style is the perfect way create a time capsule from your favourite summer memories. It is inspired by the magic of Scandinavian summers, where the days are long and everything in nature is vibrant and alive. It is inspired by hikes in the midnight sun, dips in Artic water, road trips, cozy evenings with friends on the balcony and occasionally, summer rainstorms to take a break from adventures with some coffee and cinnamon buns."
+                      defaultMessage="Our Soft Sketch style is a true allrounder for creating classy wall art from your photos. It's inspired by the timeless beauty of black and white photos, combined with the nostalgia of a favorite place or person captured by the skillful sketching of a charming street artist in a little vacation town. This unique style transforms your memories into elegant, hand-drawn-like pieces that evoke emotion and add sophistication to any space."
                       description="Landing page presentation text"
                     />
                   </span>
@@ -126,7 +126,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
               </div>
               <div className='text-center my-16'>
-                <Link className={`artsifai-primary-bg text-center  p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={"/edit/projectID=" + props.firstTemplate}>
+                <Link className={`artsifai-primary-bg  p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={"/edit/projectID=" + props.firstTemplate}>
 
                   <FormattedMessage
                     defaultMessage="Create Your Poster"
@@ -137,50 +137,49 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             </Section>
 
             <Section classNameBackground={`bg-[#e0e0e0]  mt-8`} classNameContainer={`p-8`}>
-              <h2 className='pb-8 text-center'>
+              <h2 className='pb-8 pt-4 text-center text-3xl font-semibold'>
                 <FormattedMessage
                   defaultMessage="How it works"
                   description="Landing page presentation text"
                 />
               </h2>
-              <div className='flex flex-row  justify-around  sm:flex-row flex-col items-center'>
-
-                <FeaturedStyle imagePath='/upload.gif' maxWidth={150}>
+              <div className='flex justify-around  sm:flex-row flex-col items-center'>
+                <FeaturedStyle imagePath='/upload.gif' maxWidthImage={150} maxWidthText={270}>
                   <h3 className='text-center font-bold'>
                     <FormattedMessage
                       defaultMessage="Upload"
                       description="Landing page presentation text"
                     />
                   </h3>
-                  <span>
+                  <span className='text-center'>
                     <FormattedMessage
                       defaultMessage="Upload any photo from your camera roll or computer"
                       description="Landing page presentation text"
                     />
                   </span>
                 </FeaturedStyle>
-                <FeaturedStyle imagePath='/Edit V2.gif' maxWidth={150}>
+                <FeaturedStyle imagePath='/Edit V2.gif' maxWidthImage={150} maxWidthText={270}>
                   <h3 className='text-center font-bold'>
                     <FormattedMessage
                       defaultMessage="Design"
                       description="Landing page presentation text"
                     />
                   </h3>
-                  <span>
+                  <span className='text-center'>
                     <FormattedMessage
                       defaultMessage="Choose a style and size and add borders and text"
                       description="Landing page presentation text"
                     />
                   </span>
                 </FeaturedStyle>
-                <FeaturedStyle imagePath='/shopping.gif' maxWidth={150}>
+                <FeaturedStyle imagePath='/shopping.gif' maxWidthImage={150} maxWidthText={280} >
                   <h3 className='text-center font-bold'>
                     <FormattedMessage
                       defaultMessage="Order"
                       description="Landing page presentation text"
                     />
                   </h3>
-                  <span>
+                  <span className='text-center'>
                     <FormattedMessage
                       defaultMessage="Once you place your order, we will ship it within 3-5 business days"
                       description="Landing page presentation text"
@@ -190,12 +189,12 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
               </div>
             </Section>
 
-            <Section>
+            <Section classNameContainer={"pt-16"}>
               <ResponsiveImageGrid images={["/20240811_Landing page_Get inspired_Child.jpg", "/20240811_Landing page_Get inspired_City.jpg", "/20240811_Landing page_Get inspired_Couple_Water.jpg", "/20240811_Landing page_Get inspired_Couple_Wedding.jpg", "/20240811_Landing page_Get inspired_Dog.jpg", "/20240811_Landing page_Get inspired_Landscape.jpg"]} />
             </Section>
             <Section>
               <OurStorySection
-                imageSrc="/20240811_Landing page_Our story.jpg"
+                imageSrc="/20240909_Landing page_About_us.jpg"
                 aboutUsLink="/about"
                 onGetStarted={() => {
                   router.push("/edit/projectID=" + props.firstTemplate)
@@ -216,12 +215,12 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative flex md:block flex-col'>
       <div className='relative md:static h-[65vh] md:h-auto'>
-        <Image src={"/Landing_Page_Header_Scandinavian_Summer_Beach_expanded.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} alt="Poster of two women looking at the camera" />
+        <Image src={"/Landing Page Header_Scandinavian Summer_Beach_expanded_large.jpg"} layout="fill" objectFit='cover' priority={true} quality={95} alt="Poster of two women looking at the camera" />
       </div>
 
       <div className='md:absolute sticky h-full md:h-auto top-0 left-0 right-0 bottom-0 flex-[0_0_0%] flex'
         style={{
-          padding: isHorizontal ? "10%" : "0",
+          padding: isHorizontal ? "12%" : "0",
           alignItems: isHorizontal ? "center" : "flex-end"
         }}
       >
@@ -268,7 +267,7 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
 
         </div>
       </div>
-      <span className='absolute top-0 bottom-0 right-0 left-0 hidden md:block' style={{
+      {/* <span className='absolute top-0 bottom-0 right-0 left-0 hidden md:block' style={{
         pointerEvents: "none",
       }}>
         <span className='relative h-full w-full flex items-start'>
@@ -291,7 +290,7 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
             </span>
           </span>
         </span>
-      </span>
+      </span> */}
 
 
     </div>
@@ -671,10 +670,10 @@ export function RightArrow() {
   );
 }
 
-export const FeaturedStyle: FC<{ imagePath: string, children: any, maxWidth?: number }> = ({ imagePath, children, maxWidth }) => {
+export const FeaturedStyle: FC<{ imagePath: string, children: any, maxWidthImage?: number, maxWidthText?: number }> = ({ imagePath, children, maxWidthImage, maxWidthText }) => {
   return (
-    <div className='flex flex-col w-full flex-1' style={{ maxWidth: maxWidth }}>
-      <img src={imagePath} alt="Featured Style" />
+    <div className='flex flex-col w-full flex-1 items-center' style={{ maxWidth: maxWidthText ? maxWidthText : maxWidthImage }}>
+      <img src={imagePath} alt="Featured Style" style={{ maxWidth: maxWidthImage }} />
       {children}
     </div>
   )
@@ -689,8 +688,8 @@ interface ResponsiveImageGridProps {
 export const ResponsiveImageGrid: React.FC<ResponsiveImageGridProps> = ({ images, title = "Get inspired" }) => {
   return (
     <div className="container mx-auto px-4 py-8">
-      <h2 className="text-3xl font-bold text-center mb-8">{title}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <h2 className="text-3xl text-center mb-8 font-semibold">{title}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {images.map((src, index) => (
           <div key={index} className="aspect-w-1 aspect-h-1 overflow-hidden rounded-lg shadow-lg">
             <img
@@ -718,10 +717,10 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
   onGetStarted
 }) => {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-      <h2 className="text-3xl font-bold text-center mb-8">Our story</h2>
+    <div className="max-w-4xl mx-auto py-12">
+      <h2 className="text-3xl font-semibold text-center mb-12 mt-4">Our story</h2>
 
-      <div className="flex flex-col md:flex-row gap-8 mb-12">
+      <div className="flex flex-col md:flex-row gap-12 mb-12">
         <div className="w-full md:w-1/2">
           <img
             src={imageSrc}
@@ -768,7 +767,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
         </div>
       </div>
 
-      <div className="text-center">
+      <div className="text-center  mt-16">
         <h3 className="text-2xl font-semibold mb-4">
           <FormattedMessage
             defaultMessage="Ready to create your own art piece?"
@@ -778,7 +777,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
         </h3>
         <button
           onClick={onGetStarted}
-          className="artsifai-primary-bg text-center  p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg"
+          className="artsifai-primary-bg p-4 cursor-pointer hover:bg-[#A85932] transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg"
         >
           <FormattedMessage
             defaultMessage="Get started!"

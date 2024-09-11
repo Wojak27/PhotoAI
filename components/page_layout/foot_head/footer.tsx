@@ -11,10 +11,10 @@ export default function Footer() {
       <Section widthContainer={"900px"} styleContainer={{ backgroundColor: "transparent" }}>
 
         <div className='container pt-32'>
-          <div className='flex flex-wrap md:flex-row flex-col items-center md:items-start justify-center gap-8'>
+          <div className='flex flex-wrap md:flex-row flex-col items-center md:items-start justify-between gap-8'>
             <div className='col'>
               <div className="md:w-auto">
-                <div className="row flex flex-row gap-8">
+                <div className="row flex flex-row gap-16">
                   <div className="col">
                     <h2 className={style.h2}>
                       <FormattedMessage
