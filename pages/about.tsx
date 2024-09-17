@@ -10,6 +10,8 @@ import { FiInstagram, FiTruck } from 'react-icons/fi'
 import { TiLeaf } from 'react-icons/ti'
 import { SiGumtree } from 'react-icons/si'
 import Link from 'next/link'
+import LandingFeatures from '@components/page_sections/Landing_Features'
+import { ROUTER_PATH } from '@constants/routes'
 
 const About: NextPage = () => {
   return (
@@ -17,7 +19,7 @@ const About: NextPage = () => {
       <Section classNameBackground='bg-[#E5E5E5] '>
         <div className='h-[auto] flex'>
           <Image
-            src="/20230114_About Us Page_Header.jpg"
+            src="/20240915_About Us_Header.jpg"
             alt="About us header"
             style={{ objectFit: 'cover' }}
             width={1200}
@@ -35,7 +37,6 @@ const About: NextPage = () => {
             textAlign: "center",
           }}>
             <FormattedMessage
-              id="about_us_header"
               defaultMessage="About Artsifai"
               description="About us header"
             />
@@ -43,38 +44,81 @@ const About: NextPage = () => {
         </div>
       </Section>
       <Section styleContainer={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
-
         <br />
         <div className='about-us-description'>
           <FormattedMessage
-            id="about_us_description_1"
-            defaultMessage="We’re a small company based in beautiful Norrköping, Sweden. Artsifai began with our love for creating personalized gifts for family and friends from photos of special moments together. Many times, we would spend hours designing our creations in design programs or put them together manually (yep, good old arts and crafts projects 😉). "
+            defaultMessage="At Artsifai, we believe that every photo tells a story, and every story deserves to be beautifully displayed. We've made it our mission to transform your cherished memories into stunning, personalized wall art."
             description="About us description 1" />
         </div>
         <br />
         <br />
+        <h3 style={{
+          fontSize: "40px",
+          padding: "50px",
+          textAlign: "center",
+        }}>
+          <FormattedMessage
+            defaultMessage="Our Journey"
+            description="About us header"
+          />
+        </h3>
         <div className='about-us-description'>
           <FormattedMessage
-            id='about_us_description_2'
-            defaultMessage="When we moved into our first home, we wanted to make our wall art personal, but also be able to choose from styles we truly liked. In the process, Artsifai was born. With Artsifai, we want to give everyone the creative freedom to easily and quickly turn their memories of special moments into truly personalized, beautiful wall art."
+            defaultMessage="Artsifai was born from a simple love: creating heartfelt, personalized gifts for our loved ones. We spent countless hours perfecting designs, determined to capture the essence of special moments shared with family and friends. But we knew there had to be a better way—a way to make this creative process faster, simpler, and accessible to everyone."
+            description="About us description 2" />
+        </div>
+        <div className='about-us-description'>
+          <FormattedMessage
+            defaultMessage="That's when Artsifai came to life. We've developed a platform that empowers you to turn your photos into unique, stylish wall art effortlessly. No design experience? No problem. Our intuitive system guides you from concept to print in just minutes, ensuring that your memories are showcased in the most beautiful way possible."
             description="About us description 2" />
         </div>
         <br />
-        <div className='about-us-description' style={{ textAlign: "center" }}>
-          <Link href='/gallery' passHref legacyBehavior>
-            <a style={{ color: "black" }}>
-              <FormattedMessage
-                id='about_us_gallery_link'
-                defaultMessage='See our gallery of poster templates here!'
-                description="About us gallery link" />
-            </a>
+        <h3 style={{
+          fontSize: "40px",
+          padding: "50px",
+          textAlign: "center",
+        }}>
+          <FormattedMessage
+            defaultMessage="Our Styles"
+            description="About us header"
+          />
+        </h3>
+        <div className='about-us-description'>
+          <FormattedMessage
+            defaultMessage="Our poster styles are inspired by a blend of Scandinavian elegance, natural beauty, and global adventures. We offer a carefully curated collection that breathes life into your memories and complements your unique visual story."
+            description="About us description 2" />
+        </div>
+        <div className='about-us-description'>
+          <FormattedMessage
+            defaultMessage="Each style is crafted to be a gentle frame for your visual narrative, enhancing without overshadowing. They're designed to elevate your photos, whether you're showcasing the quiet grandeur of a landscape or the intimate joy of a family gathering."
+            description="About us description 2" />
+        </div>
+        <div className='about-us-description flex justify-center'>
+          <FormattedMessage
+            defaultMessage="At Artsifai, we provide the canvas; your photos paint the masterpiece."
+            description="About us description 2" />
+        </div>
+        <h4 style={{
+          fontSize: "30px",
+          padding: "50px",
+          textAlign: "center",
+        }}>
+          <FormattedMessage
+            defaultMessage="Ready to create your own art piece?"
+            description="About us header"
+          />
+        </h4>
+        <div className='artsifai-primary-bg rounded-lg  py-4 px-8 max-w-sm text-xl' style={{ textAlign: "center" }}>
+          <Link href={ROUTER_PATH.GALLERY} passHref className='text-white'>
+            <FormattedMessage
+              defaultMessage='Get Started!'
+              description="About us gallery link" />
           </Link>
         </div>
         <br />
         <br />
         <div className='about-us-description' style={{ textAlign: "center" }}>
           <FormattedMessage
-            id='about_us_description_3'
             defaultMessage='We’re so happy you found us - Let’s keep in touch on Instagram!'
             description="About us description 3" />
         </div>
@@ -83,17 +127,25 @@ const About: NextPage = () => {
           <FiInstagram size={40} />
           <a href="https://instagram.com/artsifai?igshid=YmMyMTA2M2Y=" target="_blank" rel="noreferrer">
             <FormattedMessage
-              id='about_us_description_4'
               defaultMessage='@artsifai'
               description="About us description 4" />
           </a>
         </div>
         <br />
         <br />
-        <hr style={{ color: "grey", width: "100%", maxWidth: "1000px" }} />
-        <h3>
+
+      </Section >
+      <Section classNameBackground='bg-[#E5E5E5]'>
+        <LandingFeatures />
+      </Section>
+      <Section >
+        <h3 style={{
+          fontSize: "25px",
+          paddingBottom: "30px",
+          paddingTop: "50px",
+          textAlign: "center",
+        }}>
           <FormattedMessage
-            id='about_us_description_5'
             defaultMessage='Company information'
             description="About us description 5" />
         </h3>
@@ -109,28 +161,24 @@ const About: NextPage = () => {
           <br />
           <div>
             <FormattedMessage
-              id='about_us_description_6'
               defaultMessage='Do you have any feedback or questions?'
               description="About us description 6" />
             <br />
             <FormattedMessage
-              id='about_us_description_7'
               defaultMessage=' Let us know '
               description="About us description 7" />
 
             &nbsp;
-            <span>
+            <span className='underline'>
               <Link href='/support' passHref legacyBehavior>
                 <a>
                   <FormattedMessage
-                    id='about_us_description_8'
                     defaultMessage='here'
                     description="About us description 8" />
                 </a>
               </Link>
             </span>
             , <FormattedMessage
-              id='about_us_description_9'
               defaultMessage='we love to hear from you!'
               description="About us description 9" />
 
@@ -138,32 +186,7 @@ const About: NextPage = () => {
         </div>
         <br />
         <br />
-        <div className="grid grid-cols-1 md:grid-cols-3 mb:h-56 mb-10 gap-2 w-full">
-          <div className='about-us-footer flex flex-col items-center justify-center gap-5 p-3'>
-            <SiGumtree size={70} />
-            <FormattedMessage
-              id='about_us_footer_1'
-              defaultMessage='FSC certified premium paper'
-              description="About us footer 1" />
-          </div>
-          <div className='about-us-footer flex flex-col items-center justify-center gap-5 p-3'>
-            <FiTruck size={70} />
-            <FormattedMessage
-              id='about_us_footer_2'
-              defaultMessage='Always free shipping'
-              description="About us footer 2" />
-          </div>
-          <div className='about-us-footer flex flex-col items-center  justify-center gap-3 p-3'>
-            <TiLeaf size={70} />
-            <span className='px-10 text-center'>
-              <FormattedMessage
-                id='about_us_footer_3'
-                defaultMessage='Printed close to you to minimize transport emissions'
-                description="About us footer 3" />
-            </span>
-          </div>
-        </div>
-      </Section >
+      </Section>
     </div >
   )
 }

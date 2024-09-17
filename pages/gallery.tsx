@@ -62,7 +62,6 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
               }}
             >
               <FormattedMessage
-                id="gallery.intro.heading1"
                 description="Heading for the gallery introduction"
                 defaultMessage="PERSONALIZED POSTERS"
               />
