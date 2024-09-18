@@ -178,14 +178,16 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
       </div>
 
 
+      <Section widthContainer={1000}>
+        {Object.entries(galleryData)
+          .sort((a: any, b: any) => a[1].order - b[1].order)
+          .map(([key, value]: any, index: number) => {
+            const gallery = galleryData[key]
+            if (gallery.name === "main-section") return null
+            return <PublicGalleryPageSection description={translations[locale][gallery.id] || undefined} key={gallery.id} data={gallery} id={'gallery-' + index} />
+          })}
 
-      {Object.entries(galleryData)
-        .sort((a: any, b: any) => a[1].order - b[1].order)
-        .map(([key, value]: any, index: number) => {
-          const gallery = galleryData[key]
-          if (gallery.name === "main-section") return null
-          return <PublicGalleryPageSection description={translations[locale][gallery.id] || undefined} key={gallery.id} data={gallery} id={'gallery-' + index} />
-        })}
+      </Section>
     </div>
   )
 }
