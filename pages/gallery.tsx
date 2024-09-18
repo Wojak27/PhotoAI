@@ -184,7 +184,13 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
           .map(([key, value]: any, index: number) => {
             const gallery = galleryData[key]
             if (gallery.name === "main-section") return null
-            return <PublicGalleryPageSection description={translations[locale][gallery.id] || undefined} key={gallery.id} data={gallery} id={'gallery-' + index} />
+            let translation: any = undefined
+            try {
+              translation = translations[locale][gallery.id]
+            } catch (e) {
+              console.error("No translation found for gallery", gallery.id)
+            }
+            return <PublicGalleryPageSection description={translation} key={gallery.id} data={gallery} id={'gallery-' + index} />
           })}
 
       </Section>
