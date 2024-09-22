@@ -284,7 +284,7 @@ const AdminGalleryMainSection: FC<{ sectionID: string, isPublic?: boolean, subgG
       const galleriesWithoutFirst = Object.fromEntries(remainingGalleries);
       const presentInGalleries = checkInspirationInGalleries(inspirationID, origStorageID, galleriesWithoutFirst);
 
-      if (presentInGalleries.length > 0) {
+      if (presentInGalleries.length > 0 && !presentInGalleries.includes("main-section")) {
         const galleryList = presentInGalleries.join(', ');
         const messageContent = `Cannot delete inspiration "${item.data.name}" (ID: ${inspirationID}) as it's present in the following galleries: ${galleryList}`;
 

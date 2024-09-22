@@ -428,6 +428,7 @@ export const onHandleFilterChange =
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.style.checkbox = settingsToApply.style.checkbox
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"
@@ -451,24 +452,20 @@ export const onHandleFilterChange =
             options: {
                 ...settingsToApply.texts.options,
                 title: {
-                    ...settingsToApply.texts.options.title,
-                    text: newActiveEditorState.texts.options.title.text,
-                    required: !!newActiveEditorState.texts.options.title.required && newActiveEditorState.texts.options.title?.text !== ""
+                    ...newActiveEditorState.texts.options.title,
+                    required: !!newActiveEditorState.texts.options.title.required && newActiveEditorState.texts.options.title?.text !== "",
                 },
                 description: {
-                    ...settingsToApply.texts.options.description,
-                    text: newActiveEditorState.texts.options.description.text,
-                    required: !!newActiveEditorState.texts.options.description.required && newActiveEditorState.texts.options.description?.text !== ""
+                    ...newActiveEditorState.texts.options.description,
+                    required: !!newActiveEditorState.texts.options.description.required && newActiveEditorState.texts.options.description?.text !== "",
                 },
                 overlayText: {
-                    ...settingsToApply.texts.options.overlayText,
-                    text: newActiveEditorState.texts.options.overlayText?.text,
-                    required: !!newActiveEditorState.texts.options.overlayText?.required && newActiveEditorState.texts.options.overlayText?.text !== ""
+                    ...newActiveEditorState.texts.options.overlayText,
+                    required: !!newActiveEditorState.texts.options.overlayText?.required && newActiveEditorState.texts.options.overlayText?.text !== "",
                 },
                 overlayTextDescription: {
-                    ...settingsToApply.texts.options.overlayTextDescription,
-                    text: newActiveEditorState.texts.options.overlayTextDescription?.text,
-                    required: !!newActiveEditorState.texts.options.overlayTextDescription?.required && newActiveEditorState.texts.options.overlayTextDescription?.text !== ""
+                    ...newActiveEditorState.texts.options.overlayTextDescription,
+                    required: !!newActiveEditorState.texts.options.overlayTextDescription?.required && newActiveEditorState.texts.options.overlayTextDescription?.text !== "",
                 },
             },
 
