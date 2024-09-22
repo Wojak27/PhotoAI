@@ -158,7 +158,7 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
     onResetPosition(
       imageContainerRef
     )
-  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown?.selected, CURRENT_EDITOR_STATE?.projectID])
+  }, [canvasRef, imageContainerRef, CURRENT_EDITOR_STATE?.dropdown?.selected, CURRENT_EDITOR_STATE?.projectID, CURRENT_EDITOR_STATE?.origStorageID])
   return (
     <span
       style={{
