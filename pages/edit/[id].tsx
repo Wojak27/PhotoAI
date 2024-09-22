@@ -42,7 +42,7 @@ const Editor: NextPage<EditorProps> = (props) => {
   }, [])
 
   useEffect(() => {
-    console.log("Translations", props.translations)
+    console.log("Incomming translations", props.translations)
     if (!props.translations) return
     // save translations to redux
     dispatch({

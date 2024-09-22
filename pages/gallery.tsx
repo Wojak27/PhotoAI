@@ -31,6 +31,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
   const dispatch = useDispatch()
   useEffect(() => {
     if (!loc) return
+    console.log("Incoming translations", loc)
     dispatch({ type: ACTIONS_LOCALIZATION.SET_TRANSLATIONS, payload: loc })
   }, [loc])
 
@@ -186,6 +187,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
             if (gallery.name === "main-section") return null
             let translation: any = undefined
             try {
+              console.log("Translations", translations, "Locale", locale, "Gallery", gallery.id)
               translation = translations[locale][gallery.id]
             } catch (e) {
               console.error("No translation found for gallery", gallery.id)
@@ -219,7 +221,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   return {
     props: {
       galleryData: arr,
-      translations
+      translations: { [locale as string]: translations || null }
     }, // will be passed to the page component as props
     revalidate: 60,
   }
