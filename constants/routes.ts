@@ -1,5 +1,6 @@
 export const ROUTER_PATH = {
   HOME: '/',
+  CREATE_CUSTOM_ART: '/edit/projectID=',
   GALLERY: '/gallery',
   CREATOR: '/edit/bg',
   ABOUT: '/about',

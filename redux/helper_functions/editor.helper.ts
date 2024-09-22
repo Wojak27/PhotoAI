@@ -371,6 +371,9 @@ export const onHandleTemplateChange =
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.selected = settingsToApply.style.selected
+        newActiveEditorState.style.checkbox = {
+            ...settingsToApply.style.checkbox
+        }
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"
@@ -484,6 +487,9 @@ export const getTemplatePreview =
     (stateToApplyOn: DB_ProjectStateType, template: DB_ProjectStateType): [DB_ProjectStateType, boolean] => {
         const settingsToApply = { ...template }
         const newActiveEditorState = { ...stateToApplyOn, inspirationName: settingsToApply.inspirationName }
+        newActiveEditorState.style.checkbox = {
+            ...settingsToApply.style.checkbox
+        }
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"

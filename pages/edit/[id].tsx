@@ -232,6 +232,17 @@ export async function getStaticProps(
   }
   createFirebaseApp()
 
+  // Fetch main-section document to get inspirations
+  const inspirationRef = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION), where("name", "==", "main-section"))
+  const querySnapshot = await getDocs(inspirationRef);
+  const document = querySnapshot.docs[0]
+  const sectionInspirations: DB_Gallery_Subsection = document?.data() as DB_Gallery_Subsection
+
+  // If no projectID is provided, use the first inspirationID from main-section
+  if (!projectID && sectionInspirations?.inspirations?.length > 0) {
+    projectID = sectionInspirations.inspirations[0]
+  }
+
   let docRef: DocumentReference
   const isInspiration = projectID.includes('_inspiration')
 
@@ -242,7 +253,7 @@ export async function getStaticProps(
       : FIRESTORE_COLLECTION.USER_TABLES.EDITOR_SETTINGS.USER_PROJECTS
     docRef = doc(getDB(), path, projectID as string)
   } else {
-    // project needst to be initiated
+    // project needs to be initiated
     if (id !== EDITOR_MODES.EDITOR) {
       return {
         notFound: true,
@@ -388,12 +399,6 @@ export async function getStaticProps(
   let scrollGalleryInspirations: DB_ProjectStateType[] = []
   if (isInspiration) {
     // Fetch inspirations from the same section
-    const inspirationRef = query(collection(getDB(), FIRESTORE_COLLECTION.TEMPLATES.PAGES.PUBLIC_COLLECTION), where("name", "==", "main-section"))
-    const querySnapshot = await getDocs(inspirationRef);
-    // doc.data() is never undefined for query doc snapshots
-    const document = querySnapshot.docs[0]
-    const sectionInspirations: DB_Gallery_Subsection = document?.data() as DB_Gallery_Subsection
-    // get inspiration data
     if (sectionInspirations?.inspirations?.length > 0) {
       for (const inspirationID of sectionInspirations?.inspirations) {
         const inspirationRef = await getDoc(doc(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.INSPIRATIONS.INSPIRATION, inspirationID))

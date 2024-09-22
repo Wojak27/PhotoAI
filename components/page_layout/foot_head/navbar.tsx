@@ -63,10 +63,10 @@ export default function Navbar() {
   const MENU_ITEMS: Array<MenuItem> = [
     {
       name: <FormattedMessage
-        defaultMessage="Home"
+        defaultMessage="Create Custom Art"
         description="Navigation link"
       />,
-      route: ROUTER_PATH.HOME,
+      route: ROUTER_PATH.CREATE_CUSTOM_ART,
     },
     {
       name: <FormattedMessage
@@ -334,10 +334,14 @@ export default function Navbar() {
                 fontFamily: "Arial"
               }}>
                 {MENU_ITEMS.map((item: MenuItem, index: number) => {
+                  let routeSelected = false
+                  if (router.pathname.split("/").length > 1 && item.route.split("/").length > 1) {
+                    routeSelected = router.pathname.split("/")[1] === item.route.split("/")[1]
+                  }
                   return (
                     <span
                       key={index}
-                      className={`${router.pathname === item.route ? 'underline' : ''
+                      className={`${routeSelected ? 'underline' : ''
                         }  ${style.navText}`}
                       onClick={() => router.push(item.route)}
                     >
