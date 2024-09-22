@@ -150,7 +150,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
                   description='Gallery page header' />
               </b>
             </h3>
-            <ol className='list-decimal'>
+            <ol className='list-none pl-8 mx-auto max-w-md space-y-2 text-sm sm:text-base'>
               <li className='text-black list-decimal'><FormattedMessage defaultMessage="Explore the poster template gallery and choose a template you like." /></li>
               <li className='text-black list-decimal'><FormattedMessage defaultMessage="Upload your own image to create your poster." /></li>
               <li className='text-black list-decimal'><FormattedMessage defaultMessage="Adjust the image using the built-in editor (crop, resize, apply filters, etc.)." /></li>

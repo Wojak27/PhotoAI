@@ -457,7 +457,7 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
             }}
           >
             {computedTemplatesArray.map((templateObj: any, index: number) => (
-              <div key={index} style={(templatesArray && (EDITOR_STATE.EDITOR_TEMPLATE?.inspirationID === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center", borderRadius: "5px", marginBottom: "0.25rem" } : { cursor: "pointer", display: "grid", placeItems: "center", marginBottom: "0.25rem" }}>
+              <div key={index} style={(templatesArray && (EDITOR_STATE.EDITOR_TEMPLATE?.origStorageID === templatesArray[index]?.inspirationID)) ? { backgroundColor: "rgba(0,0,0,0.1)", cursor: "pointer", display: "grid", placeItems: "center", borderRadius: "5px", marginBottom: "0.25rem" } : { cursor: "pointer", display: "grid", placeItems: "center", marginBottom: "0.25rem" }}>
                 <div
                   onClick={() => onClick(firstRow[index])}
                   style={{ height: "140px", width: "110px", padding: "5px" }}
