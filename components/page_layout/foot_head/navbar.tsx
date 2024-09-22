@@ -77,6 +77,13 @@ export default function Navbar() {
     },
     {
       name: <FormattedMessage
+        defaultMessage="FAQ"
+        description="FAQ link"
+      />,
+      route: ROUTER_PATH.FAQ,
+    },
+    {
+      name: <FormattedMessage
         defaultMessage="About"
         description="Navigation link"
       />,

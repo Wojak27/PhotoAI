@@ -8,6 +8,7 @@ export const ROUTER_PATH = {
   SAVED_CREATOR: '/edit',
   CHECKOUT: '/checkout',
   CREATE_INSPIRATION: '/superduperadmin1337/inspiration',
+  FAQ: '/support',
 }
 
 const BACKEND_BASE_PATH = '/backend'
