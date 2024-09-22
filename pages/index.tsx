@@ -87,7 +87,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
               <LandingFeatures />
             </Section>
             <Section widthContainer={1000}>
-              <h2 className='text-center text-3xl mb-8 mt-10 font-semibold'>
+              <h2 className='text-center text-3xl mb-2 mt-10 font-semibold'>
                 <FormattedMessage
                   defaultMessage="Featured Styles"
                   description="Landing page presentation text"
@@ -211,6 +211,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 
 const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
+  const isPhone = useMediaQuery('(max-width: 600px)')
   const textContainerHeight = 50
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative flex md:block flex-col'>
@@ -228,35 +229,34 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
         <div style={{
           display: "flex",
           flexDirection: "column",
-          paddingTop: isHorizontal ? "0" : "2vh",
           justifyContent: "center",
           alignItems: isHorizontal ? "flex-start" : "center",
           borderRadius: isHorizontal ? `${textContainerHeight / 2}vh` : "0",
           height: isHorizontal ? `${textContainerHeight}vh` : "100%",
           width: isHorizontal ? `${textContainerHeight}vh` : "100%",
         }}
-          className='md:rounded-2xl bg-[#eee2e2] md:bg-transparent pb-4 md:pb-[10vh]'
+          className='md:rounded-2xl bg-[#eee2e2] md:bg-transparent pb-2 md:pb-[10vh] py-1'
         >
           <span style={{ color: isHorizontal ? "black" : "black" }}
-            className='font-semibold md:font-bold mt-2 leading-normal text-2xl md:text-4xl'>
+            className={`font-semibold md:font-bold mt-2 leading-normal text-2xl md:text-4xl ${isPhone ? "text-center p-2" : "text-left"}`}>
 
             <FormattedMessage
               defaultMessage="Personal Posters from your photos"
               description="Landing page presentation text"
             />
           </span>
-          <span style={{
-            fontSize: "20px", color: isHorizontal ? "black" : "black",
-            padding: isHorizontal ? "0 0" : "0 5vw"
-          }}
-            className='mt-2 leading-normal text-justify'>
+          {!isPhone &&
+            <span style={{
+              fontSize: "20px", color: isHorizontal ? "black" : "black",
+              padding: isHorizontal ? "0 0" : "0 5vw"
+            }}
+              className='mt-2 leading-normal text-justify'>
 
-            <FormattedMessage
-              defaultMessage="Artsifai makes it easy to turn your photos into personal posters – a beautiful way to cherish your memories in your home and create unique gifts for loved ones."
-              description="Landing page presentation description"
-            />
-          </span>
-          <br />
+              <FormattedMessage
+                defaultMessage="Artsifai makes it easy to turn your photos into personal posters – a beautiful way to cherish your memories in your home and create unique gifts for loved ones."
+                description="Landing page presentation description"
+              />
+            </span>}
           <Link className={`artsifai-primary-bg ${editorStyles.buttonPulsate} p-4 cursor-pointer hover:bg-[#A85932] flex flex-row transition-all  text-white text-center no-underline bg-[#7b3d1e]  max-w-sm text-xl rounded-lg`} href={goToLink ? goToLink : ROUTER_PATH.GALLERY}>
 
             <FormattedMessage
@@ -689,7 +689,7 @@ export const ResponsiveImageGrid: React.FC<ResponsiveImageGridProps> = ({ images
   return (
     <div className="container mx-auto px-4 py-8">
       <h2 className="text-3xl text-center mb-8 font-semibold">{title}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {images.map((src, index) => (
           <div key={index} className="aspect-w-1 aspect-h-1 overflow-hidden rounded-lg shadow-lg">
             <img
@@ -716,11 +716,12 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
   aboutUsLink,
   onGetStarted
 }) => {
+  const isPhone = useMediaQuery('(max-width: 600px)')
   return (
     <div className="max-w-4xl mx-auto py-12">
       <h2 className="text-3xl font-semibold text-center mb-12 mt-4">Our story</h2>
 
-      <div className="flex flex-col md:flex-row gap-12 mb-12">
+      <div className={`flex flex-col md:flex-row gap-12 mb-12  ${isPhone ? "p-4" : ""}`}>
         <div className="w-full md:w-1/2">
           <img
             src={imageSrc}
@@ -728,7 +729,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
             className="w-full h-auto object-cover rounded-lg shadow-lg"
           />
         </div>
-        <div className="w-full md:w-1/2 space-y-4">
+        <div className="w-full md:w-1/2 space-y-4 text-justify">
           <p>
             <FormattedMessage
               defaultMessage="Artsifai was born out of our passion for crafting personalized 
@@ -755,7 +756,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
             <FormattedMessage
               defaultMessage="Read more about us here:"
               description="Our story"
-            />
+            /> &nbsp;
             <a href={aboutUsLink} className="text-blue-600 hover:underline">
 
               <FormattedMessage

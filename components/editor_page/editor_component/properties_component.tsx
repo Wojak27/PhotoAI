@@ -386,10 +386,12 @@ const FirebaseTranslationDisplay: React.FC<FirebaseTranslationDisplayProps> = ({
     fetchTranslation();
   }, [translations, locale, origStorageID]);
 
+  const isMobile = useMediaQuery('(max-width: 768px)');
+
   return (
     <>{
       translation ?
-        <span className='w-full text-left'>
+        <span className={`w-full text-left ${isMobile ? "p-4" : ""}`}>
           <b>
             <FormattedMessage
               defaultMessage="Filter Description"

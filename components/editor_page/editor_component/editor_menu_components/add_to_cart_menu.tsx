@@ -18,6 +18,8 @@ import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import { EDITOR_MODES } from '@constants/projectConstants';
 import { HorizontalTemplateGallery } from 'pages';
 import { useRefs } from '@providers/ref_provider';
+import { EditorSelectButton } from './text_menu';
+import useMediaQuery from '@hooks/mediaquery';
 
 const { Option } = Select
 
@@ -84,62 +86,64 @@ const AddToCartMenu: FC<{}> = ({ }) => {
 
   }
 
-
+  const isMobile = useMediaQuery('(max-width: 768px)')
 
   return (
-    <ItemHolderVertical style={{ flexDirection: "column" }}>
+    <ItemHolderVertical style={{ flexDirection: "column" }} className={`${isMobile ? "p-0" : ""}`}>
       <>
-        <span>
+        <span className='font-semibold text-base'>
           <FormattedMessage
             defaultMessage="Size"
           />
         </span>
-        <div className={`${styles.sizesContainer} rounded-xl`} style={{ flex: "1" }}>
-          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mr-2' style={{
-            backgroundColor: activeProjectState?.dropdown.selected === "small" ? "rgba(0,0,0,0.8)" : "transparent",
-            color: activeProjectState?.dropdown.selected === "small" ? "white" : "black"
-          }}
-            onClick={
-              (item: any) => {
-                selectCanvasSize("small")
+        <div className={`${styles.sizesContainer} gap-2`} style={{ flex: "1" }}>
 
-              }
+          <EditorSelectButton
+            style={{
+              fontFamily: 'AlbertSans',
+            }}
+            className='w-full'
+            onClick={() => {
+              selectCanvasSize("small")
+            }}
+            isSelected={
+              activeProjectState?.dropdown.selected === "small"
             }
           >
             30x40
-          </button>
-          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
+          </EditorSelectButton>
+          <EditorSelectButton
             style={{
-              backgroundColor: activeProjectState?.dropdown.selected === "medium" ? "rgba(0,0,0,0.8)" : "transparent",
-              color: activeProjectState?.dropdown.selected === "medium" ? "white" : "black"
+              fontFamily: 'AlbertSans',
             }}
-            onClick={
-              (item: any) => {
-                selectCanvasSize("medium")
-
-              }
+            className='w-full'
+            onClick={() => {
+              selectCanvasSize("medium")
+            }}
+            isSelected={
+              activeProjectState?.dropdown.selected === "medium"
             }
           >
             50x70
-          </button>
-          <button className='rounded-lg border-2 border-orange-900 text-sm p-2 flex-1 text-center mx-2'
+          </EditorSelectButton>
+          <EditorSelectButton
             style={{
-              backgroundColor: activeProjectState?.dropdown.selected === "large" ? "rgba(0,0,0,0.8)" : "transparent",
-              color: activeProjectState?.dropdown.selected === "large" ? "white" : "black"
+              fontFamily: 'AlbertSans',
             }}
-            onClick={
-              (item: any) => {
-                selectCanvasSize("large")
-
-              }
+            className='w-full'
+            onClick={() => {
+              selectCanvasSize("large")
+            }}
+            isSelected={
+              activeProjectState?.dropdown.selected === "large"
             }
           >
             70x100
-          </button>
+          </EditorSelectButton>
         </div>
         {!router.asPath.includes("_bg") &&
           <div className={`w-full h-full scrolling-auto overflow-auto `} style={{ flex: "8" }} >
-            <div className='w-full'>
+            <div className='w-full text-base font-semibold'>
               <span>
                 <p className='text-xs'>
                   {isAdmin && (activeProjectState?.inspirationID !== activeProjectState?.origStorageID) ? `Derived from: ${activeProjectState?.origStorageID}` : ""}

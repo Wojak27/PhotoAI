@@ -74,10 +74,10 @@ const Editor: NextPage<EditorProps> = (props) => {
       <Section widthContainer={"700px"} styleContainer={{ marginTop: "5em", marginBottom: "5em" }} classNameContainer={'px-8 '}>
         <TrustpilotWidget />
       </Section>
-      <Section widthContainer={"700px"} styleContainer={{ marginBottom: "5em", textAlign: "left", fontFamily: "Montserrat", fontSize: "0.9rem" }}>
-        <h3 className='px-8 text-center'>
+      <Section widthContainer={"700px"} styleContainer={{ marginBottom: "5em", textAlign: "left", fontFamily: "Montserrat", fontSize: "0.9rem", paddingLeft: "1rem", paddingRight: "1rem" }}>
+        <h3 className='px-8 text-center font-semibold text-lg'>
           <FormattedMessage
-            defaultMessage="OUR PROMISE TO YOU"
+            defaultMessage="Our Promise to You"
             description="Mini gallery in editor title"
           />
         </h3>

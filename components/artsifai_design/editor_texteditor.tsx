@@ -64,9 +64,9 @@ export const EditorTextInput: FC<{
         >
             {
                 isSubcomponent ?
-                    <span style={{ fontSize: "16px", paddingLeft: "30px", flex: "1" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                    <span style={{ fontSize: "16px", paddingLeft: "30px", flex: "1" }} className='text-base font-semibold' >{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
                     :
-                    <span style={{ fontWeight: "600", flex: "1", alignContent: "center" }}>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
+                    <span style={{ flex: "1", alignContent: "center" }} className='text-base font-semibold'>{textsMenuItemTitle ? textsMenuItemTitle : textsMenuItemKey}</span>
             }
             <div
                 style={{

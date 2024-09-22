@@ -23,6 +23,7 @@ import { TbLayoutAlignBottom, TbLayoutAlignCenter, TbLayoutAlignLeft, TbLayoutAl
 import { FormattedMessage } from 'react-intl'
 import { useRefs } from '@providers/ref_provider'
 import { Button } from '@components/artsifai_design/buttons'
+import useMediaQuery from '@hooks/mediaquery'
 
 const { Option } = Select
 
@@ -160,9 +161,9 @@ const TextMenu: FC<{}> = () => {
         return <TbLayoutAlignTop size={35} onClick={() => { setAlignItemsSwitchState("center") }} />
     }
   }
-
+  const isMobile = useMediaQuery('(max-width: 768px)')
   return (
-    <ItemHolderVertical className={`${styles.textMenu} flex-row`}>
+    <ItemHolderVertical className={`flex-row ${isMobile ? "p-0" : ""}`}>
       {borders && Object.entries(borders.options).map(
         ([keyv, valuev]: [string, any], indexc: number) => {
           if (keyv !== 'borderSize') {
@@ -170,7 +171,7 @@ const TextMenu: FC<{}> = () => {
           }
           return (
             <div className={styles.textsContainer} key={indexc} style={{ flexDirection: "row" }}>
-              <span className='flex-1'>
+              <span className='flex-1 text-base font-semibold'>
                 <FormattedMessage
                   defaultMessage={"Border"}
                   description={"editor - border size"}
@@ -372,7 +373,7 @@ interface FontSelectorProps {
 export const FontSelector: React.FC<FontSelectorProps> = ({ selectedFont, onFontChange }) => {
   return (
     <div className="flex items-center">
-      <span className="font-medium flex-1">
+      <span className="flex-1 font-semibold text-base">
         <FormattedMessage
           defaultMessage={"Font"}
           description={"editor - font"}

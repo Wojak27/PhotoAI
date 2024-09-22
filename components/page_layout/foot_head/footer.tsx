@@ -10,7 +10,7 @@ export default function Footer() {
     <div className={style.footerContainer} style={{ backgroundColor: 'rgb(51,51,51)' }}>
       <Section widthContainer={"900px"} styleContainer={{ backgroundColor: "transparent" }}>
 
-        <div className='container pt-32'>
+        <div className='container pt-24'>
           <div className='flex flex-wrap md:flex-row flex-col items-center md:items-start justify-between gap-8'>
             <div className='col'>
               <div className="md:w-auto">

@@ -34,7 +34,7 @@ const LandingFeatures = () => {
         <Feature title={<FormattedMessage id="blGyB8" defaultMessage="Fast Delivery" />} description={<FormattedMessage id="KtTnkM" defaultMessage="Delivered to you between 3-5 days, always in sturdy packaging" />} >
           <HiOutlineCheckCircle size={40} className='align-middle' />
         </Feature>
-        <Feature title={<FormattedMessage id="kuN7Y1" defaultMessage="FSC certified" />} description={<FormattedMessage id="hIuNnp" defaultMessage="We use FSC certified premium paper (200 g/m²)" />} >
+        <Feature title={<FormattedMessage id="kuN7Y1" defaultMessage="FSC certified" />} description={<FormattedMessage id="hIuNnp" defaultMessage="We use FSC certified premium paper (200g/m²)" />} >
           <HiOutlineCheckCircle size={40} className='align-middle' />
         </Feature>
         <Feature title={<FormattedMessage id="hvJUGg" defaultMessage="Locally printed" />} description={<FormattedMessage id="vz8Wpj" defaultMessage="Printed close to you to reduce carbon footprint" />} >
