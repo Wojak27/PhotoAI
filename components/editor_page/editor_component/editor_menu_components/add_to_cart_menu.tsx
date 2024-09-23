@@ -76,14 +76,14 @@ const AddToCartMenu: FC<{}> = ({ }) => {
       const tmp = CURRENT_TEMPLATE_SETTINGS
       tmp.dropdown.selected = previousEditorState
       onHandleTemplateChange(chosenEditorState, tmp)
-      recalculateProjectPrice()
+      // recalculateProjectPrice()
 
     }
   }
 
   const selectCanvasSize = (size: "medium" | "small" | "large") => {
     onDropdownSelectionChange("dropdown", size)
-
+    recalculateProjectPrice()
   }
 
   const isMobile = useMediaQuery('(max-width: 768px)')
