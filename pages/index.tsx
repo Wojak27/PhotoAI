@@ -89,7 +89,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             <Section widthContainer={1000}>
               <h2 className='text-center text-3xl mb-2 mt-10 font-semibold'>
                 <FormattedMessage
-                  defaultMessage="Featured Styles"
+                  defaultMessage="Featured Filters"
                   description="Landing page presentation text"
                 />
               </h2>
@@ -103,7 +103,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                   </h2>
                   <span className='text-justify'>
                     <FormattedMessage
-                      defaultMessage="This style is the perfect way create a time capsule from your favourite summer memories. It is inspired by the magic of Scandinavian summers, where the days are long and everything in nature is vibrant and alive. It is inspired by hikes in the midnight sun, dips in Artic water, road trips, cozy evenings with friends on the balcony and occasionally, summer rainstorms to take a break from adventures with some coffee and cinnamon buns."
+                      defaultMessage="This filter is the perfect way create a time capsule from your favourite summer memories. It is inspired by the magic of Scandinavian summers, where the days are long and everything in nature is vibrant and alive. It is inspired by hikes in the midnight sun, dips in Artic water, road trips, cozy evenings with friends on the balcony and occasionally, summer rainstorms to take a break from adventures with some coffee and cinnamon buns."
                       description="Landing page presentation text"
                     />
                   </span>
@@ -117,7 +117,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
                   </h2>
                   <span className='text-justify'>
                     <FormattedMessage
-                      defaultMessage="Our Soft Sketch style is a true allrounder for creating classy wall art from your photos. It's inspired by the timeless beauty of black and white photos, combined with the nostalgia of a favorite place or person captured by the skillful sketching of a charming street artist in a little vacation town. This unique style transforms your memories into elegant, hand-drawn-like pieces that evoke emotion and add sophistication to any space."
+                      defaultMessage="Our Soft Sketch filter is a true allrounder for creating classy wall art from your photos. It's inspired by the timeless beauty of black and white photos, combined with the nostalgia of a favorite place or person captured by the skillful sketching of a charming street artist in a little vacation town. This unique filter transforms your memories into elegant, hand-drawn-like pieces that evoke emotion and add sophistication to any space."
                       description="Landing page presentation text"
                     />
                   </span>
