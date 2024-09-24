@@ -4,6 +4,7 @@ import 'cropperjs/dist/cropper.css'
 import Skeleton from 'react-loading-skeleton';
 import { Button as AntButton, Card, Spin, Typography, Alert, message, Space } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { FcAddImage } from "react-icons/fc";
 
 // Local imports
 import { EDITOR_MODES } from '@constants/projectConstants'
@@ -77,13 +78,8 @@ import useMediaQuery from '@hooks/mediaquery'
 import { BsFillCloudUploadFill } from 'react-icons/bs'
 import { useRefs } from '@providers/ref_provider';
 import { FaAngleDown, FaAngleUp } from 'react-icons/fa';
-import { set } from 'lodash';
 import { getCurrencySymbol } from 'util/currencies';
 import { useTranslations } from 'util/translationsHook';
-import Paragraph from 'antd/es/skeleton/Paragraph';
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
-import { FIRESTORE_COLLECTION } from '@backend_constants';
-import { getDB } from '@lib/firebase/firebaseConfig';
 import { MdOutlinePhotoFilter } from 'react-icons/md';
 
 const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({ editorFirebaseState }) => {
@@ -565,7 +561,6 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
 
   const onDragEnter = () => setDragEnter(true)
   const onDragExit = () => setDragEnter(false)
-  const onMouseLeave = () => setDragEnter(false)
   const dispatch = useAppDispatch()
   // const mode = useAppSelector(state=>state.editor.pageState.mode)
 
@@ -739,9 +734,8 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
               role: 'button',
               'aria-label': 'drag and drop area',
             })}
-            className='border-2 border-black border-dashed rounded-3xl flex-row justify-content-center antialiased text-sm p-3 h-[70vh] w-full max-w-[1024px]'
+            className='border-2 border-black border-dashed rounded-3xl flex-row justify-content-center antialiased p-3 h-[70vh] max-w-[90%] mx-4'
             style={fullPage ? {
-              width: "100%",
               backgroundColor: "white",
               opacity: dragEnter ? "0.4" : "0.7",
               cursor: "pointer",
@@ -756,11 +750,12 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
           >
             <input {...getInputProps()} disabled={isImageDropLoading} />
             <div
-              className='flex flex-row justify-center items-center gap-1 w-full antialiased text-sm p-1'
+              className='flex flex-col justify-center items-center gap-1 w-full antialiased p-1 font-medium'
               style={{
-                height: "50px",
-                width: "100%",
+                width: "1024px",
+                maxWidth: "100%",
                 fontSize: 36,
+                lineHeight: "normal",
                 pointerEvents: "none"
               }}
               {...getRootProps()}
@@ -768,7 +763,7 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
               {
                 isImageDropLoading ?
                   <Spinner height={20} color="#ffffff" /> :
-                  <ArtCloudArrowDownIcon size={40} className="animate-bounce duration-300" />
+                  <FcAddImage size={120} className="animate-[wiggle_1.5s_ease-in-out_infinite]" />
               }
               {
                 dragEnter ?

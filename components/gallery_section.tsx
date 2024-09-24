@@ -535,7 +535,7 @@ export const GalleryDescription: React.FC<{
     return (
         <div>
             {description && (
-                <div className='text-gray-700'>
+                <div className='text-gray-700 px-4'>
                     {description.message}
                 </div>
             )}

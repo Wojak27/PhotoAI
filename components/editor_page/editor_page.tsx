@@ -307,7 +307,7 @@ export default function EditorPage({
                   <PropertiesComponent editorFirebaseState={CURRENT_CANVAS_STATE} />
                 }
               </span>
-              <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position: "relative", width: isDesktop ? "0" : "100%" }}>
+              <span style={{ flex: isDesktop ? "1 1" : "1 1 100vw", position: "relative", width: isDesktop ? "0" : "100%", }} className={`${!isDesktop ? "px-6" : ""}`}>
                 <div className={`absolute 
             top-0 left-0 right-0 bottom-0 w-full 
             h-full flex flex-col md:flex-row md:items-start items-center align-top  z-20

@@ -540,7 +540,7 @@ export const ItemHolder: FC<
                     !isDesktop ? {
                       justifyContent: "center"
                     } : {}}>
-                  <h4>
+                  <h4 className={`font-semibold text-xl`}>
                     {title}
                   </h4>
                   <h4>
@@ -587,12 +587,11 @@ export const ItemHolder: FC<
                             />:
                           </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {size.type} {size.text}</span>
                         </div>
-                        <div className={`flex w-full justify-center ${isDesktop ? "md:justify-start" : ""}`}>
+                        {/* <div className={`flex w-full justify-center ${isDesktop ? "md:justify-start" : ""}`}>
                           <b><FormattedMessage
                             defaultMessage="Foreground"
                             description="Cart item foreground"
                           />:
-                            {/** @ts-ignore */}
                           </b>&nbsp;<span style={{ textTransform: "capitalize" }}> {project.style.selected !== "color" ? project.style.selected !== "none" ? project.style.options[project.style.selected].styleName : "Original" : project.style.options[project.style.selected].value}</span>
                         </div>
                         <div className="flex w-full justify-center md:justify-start">
@@ -601,11 +600,10 @@ export const ItemHolder: FC<
                             description="Cart item ID"
                           /></b>
                           &nbsp;
-                          {/** @ts-ignore */}
-                          <span className='text-ellipsis overflow-hidden'>
-                            {projectID.split('-')[projectID.split('-').length - 1]}
-                          </span>
-                        </div>
+                        <span className='text-ellipsis overflow-hidden'>
+                          {projectID.split('-')[projectID.split('-').length - 1]}
+                        </span>
+                      </div> */}
                       </div>}
                     <div className={`flex flex-col ${isDesktop ? "md:w-4/12" : ""}   w-full items-center`}>
                       <Button
