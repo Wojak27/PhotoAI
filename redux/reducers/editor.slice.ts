@@ -318,12 +318,9 @@ export default function editorReducer(state = initialEditorState, action: AnyAct
         },
       }
     case ACTIONS_EDITOR.MERGE_EDITOR_PROPERTIES:
+      state.editorState.ACTIVE_EDITOR_STATE = { ...action.payload.mergedProjectState, last_modified: Date.now() }
       return {
         ...state,
-        editorState: {
-          ...state.editorState,
-          ACTIVE_EDITOR_STATE: { ...action.payload.mergedProjectState, last_modified: Date.now() },
-        },
       }
     case ACTIONS_EDITOR.UPDATE_STATE_VALUE:
       const newState = state

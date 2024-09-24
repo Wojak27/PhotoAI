@@ -396,7 +396,7 @@ export const onHandleTemplateChange =
         newActiveEditorState.texts = {
             ...settingsToApply.texts,
             options: {
-                ...settingsToApply.texts.options,
+                ...newActiveEditorState.texts.options,
                 title: {
                     ...settingsToApply.texts.options.title,
                     text: newActiveEditorState.texts.options.title.text
@@ -456,7 +456,7 @@ export const onHandleFilterChange =
         newActiveEditorState.texts = {
             ...newActiveEditorState.texts,
             options: {
-                ...settingsToApply.texts.options,
+                ...newActiveEditorState.texts.options,
                 title: {
                     ...newActiveEditorState.texts.options.title,
                     required: !!newActiveEditorState.texts.options.title.required && newActiveEditorState.texts.options.title?.text !== "",

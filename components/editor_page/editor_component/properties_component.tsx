@@ -58,7 +58,6 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import {
   addInspirationProject_ToLocalArray,
   onGetOriginalImageFromURL,
-  onHandleFilterChange,
   onHandleImageDrop,
   onHandleTemplateChange,
   onResetScaleAspectRatio,

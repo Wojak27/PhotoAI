@@ -8,7 +8,7 @@ import { useRouter } from 'next/router'
 import {
   ItemHolderVertical,
 } from './editor_menu_generator'
-import { onDropdownSelectionChange, onHandleImageDrop, onHandleTemplateChange, onResetPosition, onResetScaleAspectRatio, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
+import { onDropdownSelectionChange, onHandleTemplateChange, recalculateProjectPrice } from '@redux/helper_functions/editor.helper';
 import { useAppSelector, useAppDispatch } from '@redux/store';
 import { useAuth } from '@providers/auth_provider';
 import { ACTIONS_EDITOR } from '@redux/actions';
@@ -16,10 +16,10 @@ import { FormattedMessage } from 'react-intl';
 import { DB_ProjectStateType } from '_backend/functions/src/constants/DB_TYPES';
 import { MiniGalleryHolder } from '@components/artsifai_design/list_item';
 import { EDITOR_MODES } from '@constants/projectConstants';
-import { HorizontalTemplateGallery } from 'pages';
 import { useRefs } from '@providers/ref_provider';
 import { EditorSelectButton } from './text_menu';
 import useMediaQuery from '@hooks/mediaquery';
+import { HorizontalTemplateGallery } from '@components/artsifai_design/horizontalslider';
 
 const { Option } = Select
 

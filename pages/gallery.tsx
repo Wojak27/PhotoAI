@@ -95,7 +95,7 @@ const GalleryPage_Public: NextPage<{ galleryData: any, translations: ReduxTransl
           maxWidth: '1000px',
           borderBottom: !collapsed ? 'none' : '1px solid #e5e5e5',
           // backgroundPositionY: collapsed ? '0%' : '100%',
-          background: "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.8828125) 35%, rgba(255,255,255,0) 100%);",
+          background: "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.8828125) 35%, rgba(255,255,255,0) 100%)",
         }}>
           <section className="relative mx-auto max-w-[700px] p-8 text-center" style={{ fontFamily: "NunitoSans" }}>
             <p className="text-lg mb-4">
