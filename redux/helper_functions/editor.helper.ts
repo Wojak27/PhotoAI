@@ -431,7 +431,9 @@ export const onHandleFilterChange =
         const newActiveEditorState = { ...stateToApplyOn }
         if (!newActiveEditorState.background || !stateToApplyOn.background) return
         newActiveEditorState.style.selected = settingsToApply.style.selected
-        newActiveEditorState.style.checkbox = settingsToApply.style.checkbox
+        newActiveEditorState.style.checkbox = {
+            ...settingsToApply.style.checkbox
+        }
         newActiveEditorState.style.options.color = {
             ...newActiveEditorState.style.options.color,
             value: settingsToApply.style.options.color?.value || "#ffffff"

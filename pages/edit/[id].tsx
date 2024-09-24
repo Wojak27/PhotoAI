@@ -82,14 +82,30 @@ const Editor: NextPage<EditorProps> = (props) => {
           />
         </h3>
         <p className='text-justify pt-4'>
-          We created Artsfai to make it easy to create beautiful, personal wall art from your photos.
+
+          <FormattedMessage
+            defaultMessage="We created Artsfai to make it easy to create beautiful, personal wall art from your photos."
+            description="Mini gallery in editor text"
+          />
           <br />
           <br />
-          Our filters have been designed to provide you with art styles that will fit perfectly in your home - while allowing you to instantly review and chose your favorite designs.
-          All of our posters are printed on premium 200gsm poster paper. We work with a number of professional printers across Europe, and always choose the one closest to you to minimize our transport footprint.
+          <FormattedMessage
+            defaultMessage="Our filters have been designed to provide you with art styles that will fit perfectly in your home - while allowing you to instantly review and chose your favorite designs."
+            description="Mini gallery in editor text"
+          />
+          <FormattedMessage
+            defaultMessage="All of our posters are printed on premium 200gsm poster paper. We work with a number of professional printers across Europe, and always choose the one closest to you to minimize our transport footprint."
+            description="Mini gallery in editor text"
+          />
+
+
           <br />
           <br />
-          We offer free delivery on all orders and will make sure you’ll receive your posters within 3-5 business days.
+          <FormattedMessage
+            defaultMessage="We offer free delivery on all orders and will make sure you’ll receive your posters within 3-5 business days."
+            description="Mini gallery in editor text"
+          />
+
         </p>
         {/* <HorizontalScrollGallery firstRow={props.scrollGalleryInspirations} /> */}
       </Section>

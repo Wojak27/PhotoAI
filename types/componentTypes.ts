@@ -103,7 +103,7 @@ export type MenuItem = {
 // inspiration ID ends with _inspiration
 
 export type EditorProps = {
-  backgroundEditorTemplate: any
+  backgroundEditorTemplate: DB_ProjectStateType
   projectOrInspirationID: boolean | string
   mode: EditorMode
   scrollGalleryInspirations?: DB_ProjectStateType[]
