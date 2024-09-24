@@ -1669,10 +1669,6 @@
     "zSOvI0": {
         "defaultMessage": "Filter"
     },
-    "2g0+H1": {
-        "defaultMessage": "Vår Soft Sketch-stil är en riktig allroundstil för att skapa elegant väggkonst från dina foton. Den är inspirerad av den tidlösa skönheten i svartvita foton, kombinerad med nostalgin av en favoritplats eller person fångad av en skicklig gatukonstnärs charmiga skissande i en liten semesterstad. Denna unika stil förvandlar dina minnen till eleganta, handritningsliknande verk som väcker känslor och ger sofistikation till alla utrymmen.",
-        "description": "Presentationstext för landningssida"
-    },
     "7LcuFN": {
         "defaultMessage": "Om Artsifai",
         "description": "Rubrik för Om oss"
@@ -1752,5 +1748,53 @@
     "z8dLcb": {
         "defaultMessage": "Företagsinformation",
         "description": "Om oss beskrivning 5"
+    },
+    "/+ikuN": {
+        "defaultMessage": "Våra filter har utformats för att ge dig konststilar som passar perfekt i ditt hem - samtidigt som du omedelbart kan granska och välja dina favoritdesigner.",
+        "description": "Mini gallery in editor text"
+    },
+    "/Oyuwt": {
+        "defaultMessage": "Utvalda Filter",
+        "description": "Landing page presentation text"
+    },
+    "1L4j+b": {
+        "defaultMessage": "Vi skapade Artsfai för att göra det enkelt att skapa vacker, personlig väggkonst från dina foton.",
+        "description": "Mini gallery in editor text"
+    },
+    "SXkioq": {
+        "defaultMessage": "Vi erbjuder gratis leverans på alla beställningar och ser till att du får dina affischer inom 3-5 arbetsdagar.",
+        "description": "Mini gallery in editor text"
+    },
+    "WXmYU9": {
+        "defaultMessage": "Detta filter är det perfekta sättet att skapa en tidskapsel av dina favoritminnen från sommaren. Det är inspirerat av magin i skandinaviska somrar, där dagarna är långa och allt i naturen är livfullt och levande. Det är inspirerat av vandringar i midnattssolen, dopp i arktiskt vatten, bilresor, mysiga kvällar med vänner på balkongen och ibland sommarregn för att ta en paus från äventyr med lite kaffe och kanelbullar.",
+        "description": "Landing page presentation text"
+    },
+    "WtsV8h": {
+        "defaultMessage": "Skapa Anpassad Konst",
+        "description": "Navigation link"
+    },
+    "cB3oUW": {
+        "defaultMessage": "Vårt Löfte till Dig",
+        "description": "Mini gallery in editor title"
+    },
+    "gePPoO": {
+        "defaultMessage": "Alla våra affischer trycks på förstklassigt 200 g/m² affischpapper. Vi samarbetar med ett antal professionella tryckerier i Europa och väljer alltid det som ligger närmast dig för att minimera vårt transportavtryck.",
+        "description": "Mini gallery in editor text"
+    },
+    "xJ+TqV": {
+        "defaultMessage": "Vårt Soft Sketch filter är en riktig allroundare för att skapa elegant väggkonst från dina foton. Det är inspirerat av den tidlösa skönheten i svartvita foton, kombinerat med nostalgin av en favoritplats eller person fångad av den skickliga skissen av en charmig gatukonstnär i en liten semesterstad. Detta unika filter förvandlar dina minnen till eleganta, handritade liknande stycken som väcker känslor och adderar sofistikation till alla utrymmen.",
+        "description": "Landing page presentation text"
+    },
+    "ztDv9/": {
+        "defaultMessage": "Vanliga frågor",
+        "description": "FAQ link"
+    },
+    "WwTSRK": {
+        "defaultMessage": "Bli Inspirerad",
+        "description": "Landing page presentation text"
+    },
+    "klpT8a": {
+        "defaultMessage": "Vår Historia",
+        "description": "Our story"
     }
 }

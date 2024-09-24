@@ -1,6 +1,6 @@
 import type { GetStaticPropsContext, NextPage } from 'next'
 import Head from 'next/head'
-import { FC, useCallback, useContext, useEffect, useState } from 'react'
+import React, { FC, useCallback, useContext, useEffect, useState } from 'react'
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import router, { useRouter } from 'next/router'
 
@@ -184,7 +184,13 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
             </Section>
 
             <Section classNameContainer={"pt-16"}>
-              <ResponsiveImageGrid images={["/20240811_Landing page_Get inspired_Child.jpg", "/20240811_Landing page_Get inspired_City.jpg", "/20240811_Landing page_Get inspired_Couple_Water.jpg", "/20240811_Landing page_Get inspired_Couple_Wedding.jpg", "/20240811_Landing page_Get inspired_Dog.jpg", "/20240811_Landing page_Get inspired_Landscape.jpg"]} />
+              <ResponsiveImageGrid images={["/20240811_Landing page_Get inspired_Child.jpg", "/20240811_Landing page_Get inspired_City.jpg", "/20240811_Landing page_Get inspired_Couple_Water.jpg", "/20240811_Landing page_Get inspired_Couple_Wedding.jpg", "/20240811_Landing page_Get inspired_Dog.jpg", "/20240811_Landing page_Get inspired_Landscape.jpg"]}
+                title={
+                  <FormattedMessage
+                    defaultMessage="Get Inspired"
+                    description="Landing page presentation text"
+
+                  />} />
             </Section>
             <Section>
               <OurStorySection
@@ -594,10 +600,10 @@ export const FeaturedStyle: FC<{ imagePath: string, children: any, maxWidthImage
 
 interface ResponsiveImageGridProps {
   images: string[];
-  title?: string;
+  title: React.ReactNode;
 }
 
-export const ResponsiveImageGrid: React.FC<ResponsiveImageGridProps> = ({ images, title = "Get inspired" }) => {
+export const ResponsiveImageGrid: React.FC<ResponsiveImageGridProps> = ({ images, title }) => {
   return (
     <div className="container mx-auto px-4 py-8">
       <h2 className="text-3xl text-center mb-8 font-semibold">{title}</h2>
@@ -631,7 +637,12 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({
   const isPhone = useMediaQuery('(max-width: 600px)')
   return (
     <div className="max-w-4xl mx-auto py-12">
-      <h2 className="text-3xl font-semibold text-center mb-12 mt-4">Our story</h2>
+      <h2 className="text-3xl font-semibold text-center mb-12 mt-4">
+        <FormattedMessage
+          defaultMessage="Our story"
+          description="Our story"
+        />
+      </h2>
 
       <div className={`flex flex-col md:flex-row gap-12 mb-12  ${isPhone ? "p-4" : ""}`}>
         <div className="w-full md:w-1/2">
