@@ -329,7 +329,7 @@ export default function Navbar() {
 
           <section className={`${style.navbarMiddle} flex flex-row align-middle`}>
             {isDesktop ? (
-              <span className={`${'flex flex-row gap-4 items-center'}`} style={{
+              <span className={`${'flex flex-row gap-8 items-center'}`} style={{
                 fontFamily: "Arial"
               }}>
                 {MENU_ITEMS.map((item: MenuItem, index: number) => {

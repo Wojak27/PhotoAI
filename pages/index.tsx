@@ -212,7 +212,7 @@ export const LandingPage: NextPage<LandingPageProps> = (props) => {
 const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
   const isHorizontal = useMediaQuery('(min-width: 767px) and (min-aspect-ratio: 1/1)')
   const isPhone = useMediaQuery('(max-width: 600px)')
-  const textContainerHeight = 50
+  const textContainerHeight = 40
   return (
     <div style={{ height: isHorizontal ? "100vh" : "90vh" }} className='w-full relative flex md:block flex-col'>
       <div className='relative md:static h-[65vh] md:h-auto'>
@@ -247,10 +247,10 @@ const Header: React.FC<{ goToLink?: string | undefined }> = ({ goToLink }) => {
           </span>
           {!isPhone &&
             <span style={{
-              fontSize: "20px", color: isHorizontal ? "black" : "black",
+              color: isHorizontal ? "black" : "black",
               padding: isHorizontal ? "0 0" : "0 5vw"
             }}
-              className='mt-2 leading-normal text-justify'>
+              className='my-6 leading-normal text-left text-base'>
 
               <FormattedMessage
                 defaultMessage="Artsifai makes it easy to turn your photos into personal posters – a beautiful way to cherish your memories in your home and create unique gifts for loved ones."

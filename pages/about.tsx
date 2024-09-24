@@ -31,20 +31,18 @@ const About: NextPage = () => {
         <div className={`${style.gridHeader} about-us-header`} style={{
           height: "150px",
         }}>
-          <h3 style={{
-            fontSize: "40px",
+          <h2 style={{
             padding: "50px",
             textAlign: "center",
-          }}>
+          }} className='text-3xl font-semibold'>
             <FormattedMessage
               defaultMessage="About Artsifai"
               description="About us header"
             />
-          </h3>
+          </h2>
         </div>
       </Section>
       <Section styleContainer={{ display: "flex", flexDirection: "column", alignItems: "center", width: "1000px" }} >
-        <br />
         <div className='about-us-description'>
           <FormattedMessage
             defaultMessage="At Artsifai, we believe that every photo tells a story, and every story deserves to be beautifully displayed. We've made it our mission to transform your cherished memories into stunning, personalized wall art."
@@ -52,16 +50,15 @@ const About: NextPage = () => {
         </div>
         <br />
         <br />
-        <h3 style={{
-          fontSize: "40px",
-          padding: "50px",
+        <h2 style={{
+          padding: "30px",
           textAlign: "center",
-        }}>
+        }} className='text-3xl font-semibold'>
           <FormattedMessage
             defaultMessage="Our Journey"
             description="About us header"
           />
-        </h3>
+        </h2>
         <div className='about-us-description'>
           <FormattedMessage
             defaultMessage="Artsifai was born from a simple love: creating heartfelt, personalized gifts for our loved ones. We spent countless hours perfecting designs, determined to capture the essence of special moments shared with family and friends. But we knew there had to be a better way—a way to make this creative process faster, simpler, and accessible to everyone."
@@ -73,16 +70,15 @@ const About: NextPage = () => {
             description="About us description 2" />
         </div>
         <br />
-        <h3 style={{
-          fontSize: "40px",
+        <h2 style={{
           padding: "50px",
           textAlign: "center",
-        }}>
+        }} className='text-3xl font-semibold'>
           <FormattedMessage
             defaultMessage="Our Styles"
             description="About us header"
           />
-        </h3>
+        </h2>
         <div className='about-us-description'>
           <FormattedMessage
             defaultMessage="Our poster styles are inspired by a blend of Scandinavian elegance, natural beauty, and global adventures. We offer a carefully curated collection that breathes life into your memories and complements your unique visual story."
@@ -93,21 +89,21 @@ const About: NextPage = () => {
             defaultMessage="Each style is crafted to be a gentle frame for your visual narrative, enhancing without overshadowing. They're designed to elevate your photos, whether you're showcasing the quiet grandeur of a landscape or the intimate joy of a family gathering."
             description="About us description 2" />
         </div>
+        <br />
         <div className='about-us-description flex justify-center'>
           <FormattedMessage
             defaultMessage="At Artsifai, we provide the canvas; your photos paint the masterpiece."
             description="About us description 2" />
         </div>
-        <h4 style={{
-          fontSize: "30px",
+        <h2 style={{
           padding: "50px",
           textAlign: "center",
-        }}>
+        }} className='text-3xl font-semibold'>
           <FormattedMessage
             defaultMessage="Ready to create your own art piece?"
             description="About us header"
           />
-        </h4>
+        </h2>
         <div className='artsifai-primary-bg rounded-lg  py-4 px-8 max-w-sm text-xl' style={{ textAlign: "center" }}>
           <Link href={ROUTER_PATH.GALLERY} passHref className='text-white'>
             <FormattedMessage
@@ -139,16 +135,15 @@ const About: NextPage = () => {
         <LandingFeatures />
       </Section>
       <Section >
-        <h3 style={{
-          fontSize: "25px",
+        <h2 style={{
           paddingBottom: "30px",
           paddingTop: "50px",
           textAlign: "center",
-        }}>
+        }} className='text-3xl font-semibold'>
           <FormattedMessage
             defaultMessage='Company information'
             description="About us description 5" />
-        </h3>
+        </h2>
         <br />
         <div className='text-center'>
           <h4>

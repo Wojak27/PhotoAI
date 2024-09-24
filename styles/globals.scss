@@ -817,12 +817,12 @@ input {
 }
 
 .about-us-description {
-  font-family: $regular-font;
   width: 700px;
   text-align: justify;
   font-size: large;
   max-width: 100%;
-  padding: 1em;
+  padding-right: 1em;
+  padding-left: 1em;
 }
 
 .about-us-footer {
