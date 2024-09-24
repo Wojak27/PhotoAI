@@ -181,12 +181,10 @@ export default function Navbar() {
 
   async function fetchDiscount(callback: (discount: DB_Discount | undefined) => void) {
     // get discount codes
-    console.log("Gettings discounts")
     const discountsRef = query(collection(getDB(), FIRESTORE_COLLECTION.DISCOUNTS._), where("main", "==", true))
     const querySnapshot = await getDocs(discountsRef);
     let discounts: DB_Discount | null = null
     if (querySnapshot.docs.length > 0) {
-      console.log("Discounts: ", querySnapshot.docs.map(doc => doc.data()))
       discounts = querySnapshot.docs[0].data() as DB_Discount
       return callback(discounts)
     }
@@ -194,7 +192,6 @@ export default function Navbar() {
   }
 
   async function fetchFreeShippingThreshold(callback: (threshold: ThresholdType | undefined) => void) {
-    console.log("Getting free shipping threshold");
 
     const thresholdRef = doc(getDB(), FIRESTORE_COLLECTION.SETTINGS.FREE_SHIPPING_THRESHOLD);
 
@@ -203,17 +200,14 @@ export default function Navbar() {
 
       if (docSnapshot.exists()) {
         const thresholdData = docSnapshot.data() as ThresholdType;
-        console.log("Free shipping thresholds: ", thresholdData);
 
         // Check if the threshold data is not empty
         if (Object.keys(thresholdData).length > 0) {
           return callback(thresholdData);
         } else {
-          console.log("Free shipping threshold document is empty");
           return callback(undefined);
         }
       } else {
-        console.log("No free shipping threshold document found");
         return callback(undefined);
       }
     } catch (error) {
@@ -241,12 +235,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleRouteChange = (url: string) => {
-      console.log("handleRouteChange", url)
       const urlObj = new URL(url, window.location.origin);
       if (!urlObj.searchParams.has('curr') || !urlObj.searchParams.get('curr')?.includes(currency)) {
         // if (!router.query.curr) {
         try {
-          console.log("No currency in url", urlObj.searchParams.get('curr'), currency)
           urlObj.searchParams.set('curr', currency as string);
           router.replace(urlObj.href);
         } catch (e) {

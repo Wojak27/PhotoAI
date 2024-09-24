@@ -160,7 +160,6 @@ const Cart: NextPage = () => {
   const [isGettingKlarna, setIsGettingKlarna] = useState(false)
 
   const getShippingPrice = async () => {
-    console.log("Getting free shipping threshold");
 
     const shippingPriceRef = doc(getDB(), FIRESTORE_COLLECTION.BASE_PRICES._, "SHIPPING");
 
@@ -169,21 +168,17 @@ const Cart: NextPage = () => {
 
       if (docSnapshot.exists()) {
         const shippingPriceData = docSnapshot.data() as PriceType;
-        console.log("Free shipping thresholds: ", shippingPriceData);
 
         // Check if the threshold data is not empty
         if (Object.keys(shippingPriceData).length > 0) {
           return shippingPriceData;
         } else {
-          console.log("Free shipping threshold document is empty");
           return undefined;
         }
       } else {
-        console.log("No free shipping threshold document found");
         return undefined;
       }
     } catch (error) {
-      console.error("Error fetching free shipping threshold:", error);
       return undefined;
     }
   }
@@ -191,7 +186,6 @@ const Cart: NextPage = () => {
   useEffect(() => {
     getShippingPrice().then((data) => {
       if (data) {
-        console.log("Free shipping threshold data: ", data);
         setShippingPrice(data);
       }
     });

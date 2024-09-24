@@ -26,7 +26,6 @@ const PublicPageWrapper: React.FC<{ children: any }> = ({ children }) => {
     onSetCartDrawerState(false)
     if (router.pathname.includes('print')) return
     if (router.pathname.includes('edit')) return
-    console.log('router.asPath', router.pathname)
     dispatch({
       type: ACTIONS_EDITOR.SET_IS_LOADING,
       payload: true

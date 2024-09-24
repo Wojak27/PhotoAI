@@ -42,7 +42,6 @@ const Editor: NextPage<EditorProps> = (props) => {
   }, [])
 
   useEffect(() => {
-    console.log("Incomming translations", props.translations)
     if (!props.translations) return
     // save translations to redux
     dispatch({
@@ -66,7 +65,6 @@ const Editor: NextPage<EditorProps> = (props) => {
   const showShareModal: boolean = useAppSelector(
     state => state.editor.pageState.showShareModal
   )
-  console.log("props.scrollGalleryInspirations", props)
 
   return (
     <div>
@@ -240,7 +238,6 @@ export async function getStaticProps(
   context: any
 ): Promise<{ props: EditorProps; revalidate: 1 } | { notFound: boolean }> {
   const { locale } = context
-  console.log("locale", locale)
   const id = context.params.id
   let projectID = ''
   if (id?.includes('projectID')) {
@@ -332,7 +329,6 @@ export async function getStaticProps(
     }
   }
 
-  console.log("Favorite styles", favoriteStyles)
 
   new_Redux_EditorState.style = {
     ...new_Redux_EditorState.style,
@@ -438,7 +434,6 @@ export async function getStaticProps(
     // this fixes compatibility issues with older projects
     new_Redux_EditorState["inspirationID"] = projectID;
   }
-  console.log("locale", locale)
   // load translations from the database for the current locale
   const translations: { [key: string]: DB_Translation } = {}
   try {
@@ -450,7 +445,6 @@ export async function getStaticProps(
       translations[data.objectID] = data
     })
 
-    console.log("Translations", translations)
   } catch (e) {
     console.log("Error loading translations", e)
   }

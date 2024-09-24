@@ -64,7 +64,6 @@ const EditorComponent: React.FC<EditorProps> = ({
     width: canvasWidth,
     zIndex: '1',
   }
-  // console.log("canvasStyle", canvasStyle)
 
   const {
     onHideDrawer,

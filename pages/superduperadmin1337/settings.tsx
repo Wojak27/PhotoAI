@@ -26,7 +26,6 @@ function SettingsPage() {
                 const languagesData = settingsDocSnap.data().languages || []
                 setLanguages(languagesData)
             } else {
-                console.log("No languages document found!")
                 setLanguages([])
             }
         } catch (error) {

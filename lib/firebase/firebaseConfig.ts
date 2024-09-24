@@ -80,11 +80,11 @@ export function getFirestorage(): [FirebaseStorage, any] {
 export function getDB(nonHost?: boolean): Firestore {
   const app = createFirebaseApp()
   let d: Firestore
-  try{
-     d = initializeFirestore(app, {
+  try {
+    d = initializeFirestore(app, {
       experimentalForceLongPolling: true,
     });
-  }catch(err){
+  } catch (err) {
     d = getFirestore(app)
   }
   try {
@@ -93,11 +93,9 @@ export function getDB(nonHost?: boolean): Firestore {
       if (nonHost && process.env.NEXT_PUBLIC_NETWORK_HOST) {
         connectFirestoreEmulator(d, process.env.NEXT_PUBLIC_NETWORK_HOST, 8081)
       } else {
-        console.log('Use localhost')
         connectFirestoreEmulator(d, 'localhost', 8081)
       }
 
-      console.log('Use Emulator DB')
     } else {
     }
   } catch (err) {

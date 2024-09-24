@@ -62,7 +62,6 @@ const ImageStyles: React.FC = () => {
         if ((errorExamples || errorImageStyles) && isTableLoading) {
             setIsTableLoading(false);
             message.error('Failed to load data');
-            console.log(errorExamples, errorImageStyles);
             return;
         }
         if (!snapshotImageStyles || !snapshotExamples) {
@@ -117,7 +116,6 @@ const ImageStyles: React.FC = () => {
             } else {
                 processedImages = styleData.styleExamples.processingImages.map(img_name => styleColorThumb[img_name] ? { thumbUrl: styleColorThumb[img_name].imageSrc, url: styleColor[img_name].imageSrc } : { thumbUrl: '', url: '' });
             }
-            console.log("Style Data", styleData);
 
             return {
                 key: styleID,
@@ -256,7 +254,6 @@ const ImageStyles: React.FC = () => {
     };
 
     const handleImageStyleUpload = async (file: File, styleName: string) => {
-        console.log('Uploading file:', file);
         const response: boolean = await API_StyleCreation_CreateImageStyle(file, styleName);
         if (response) {
             message.success('Style uploaded successfully.');

@@ -224,7 +224,6 @@ const AdminGalleryMainSection: FC<{ sectionID: string, isPublic?: boolean, subgG
 
 
   const testDrawer = () => {
-    console.log("Section ID", sectionID, "Section Name", sectionName)
     onSetDrawerTitle('All created inspirations')
     onSetDrawerContent(
       <AllInspirationsGallery

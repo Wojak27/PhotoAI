@@ -98,7 +98,6 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
       currentEditorState = templateState
     }
   }
-  console.log("currentEditorState", currentEditorState)
   const formData = new FormData()
   formData.append('image', file, file.name)
   formData.append('mode', isInspiration ? 'inspiration' : 'bg')
@@ -145,7 +144,6 @@ export const API_Editor_CreateProject_And_SaveImage_And_State = async (
       API_Recalculate_InspirationProject_Styles_FromID(newProjectState.inspirationID)
     }
   }
-  console.log("newProjectState", newProjectState)
   if (!isInspiration) {
     const getState: RootReducerType = store.getState()
     const templateState = getState.editor.editorState.EDITOR_TEMPLATE

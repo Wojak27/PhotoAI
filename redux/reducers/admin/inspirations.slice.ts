@@ -60,7 +60,6 @@ export default function inspirationsReducer(state = initialTemplateState, action
         },
       }
     case ACTIONS_INSPIRATIONS.REORDER_GALLERY_SECTION:
-      console.log(action.payload)
       return {
         ...state,
         templateGallery: {

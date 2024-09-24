@@ -58,6 +58,7 @@ import { ACTIONS_EDITOR } from '@redux/actions'
 import {
   addInspirationProject_ToLocalArray,
   onGetOriginalImageFromURL,
+  onHandleFilterChange,
   onHandleImageDrop,
   onHandleTemplateChange,
   onResetScaleAspectRatio,
@@ -93,7 +94,6 @@ const PropertiesComponent: FC<{ editorFirebaseState: DB_ProjectStateType }> = ({
     setIsAdmin(isAdmin)
     const it = EditorMenuGenerator(editorFirebaseState, mode, isAdmin)
     setItems(it)
-    console.log("Items: ", it)
   }, [mode, editorFirebaseState])
 
 
@@ -616,13 +616,12 @@ export const AddImage: FC<{ fullPage?: boolean }> = ({ fullPage }) => {
       const tmp = CURRENT_TEMPLATE_SETTINGS
       tmp.dropdown.selected = previousEditorDropdownState
       onHandleTemplateChange(chosenEditorState, tmp)
-      recalculateProjectPrice()
+      // recalculateProjectPrice()
 
     }
   }
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: fileTypes, multiple: false })
-  console.log("User Projects: ", userProjects, "len:", userProjects.length)
   return (
     <div className={`flex justify-center w-full py-2`} style={fullPage ? { height: "80vh", width: "100vw" } : {}} >
       {!router.asPath.includes("_bg") &&

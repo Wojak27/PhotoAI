@@ -45,7 +45,6 @@ const Canvas: FC<{ maxCanvasSize?: number, newEditorPrintSettings?: DB_ProjectSt
       const containerWidth = canvasRef.current.offsetWidth;
       const newFontScale = (containerWidth * 2) / 100;
       setFontScale(newFontScale);
-      console.log("Font scale updated: ", newFontScale, "container width: ", containerWidth);
     }
   }, [canvasRef?.current?.offsetWidth]);
 

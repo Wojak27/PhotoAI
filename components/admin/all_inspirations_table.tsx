@@ -56,7 +56,6 @@ const columns: ColumnsType<TemplateTableItemType> = [
                 <Button type='danger' onClick={() => record.viewProject(record.inspirationID)}>View inspiration</Button>,
                 {/* <Button onClick={() => { }}>Duplicate and start new project</Button>, */}
                 <Button onClick={() => {
-                    console.log(record)
                     record.deleteCallback(record.inspirationID, record.isFinal || false)
                 }} type="danger-light">Delete</Button>,
             </div>

@@ -99,7 +99,6 @@ export default function EditorPage({
       type: ACTIONS_EDITOR.SET_AVAILABLE_TEMPLATES,
       payload: firstRow,
     })
-    console.log('firstRow', firstRow)
   }, [firstRow])
 
   const initEditor = async ({

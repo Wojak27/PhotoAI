@@ -98,7 +98,6 @@ function DiscountPanel(): JSX.Element {
     const showModal = () => {
         setIsModalVisible(true);
         setModalData(undefined);
-        console.log("showModal")
     };
 
     const hideModal = () => {
@@ -128,7 +127,6 @@ function DiscountPanel(): JSX.Element {
 
     const handleEdit = (key: any) => {
         const editedData = discountCodes.find((item: any) => item.key === key);
-        console.log(editedData);
         editedData.value = parseInt(editedData.value);
         setModalData(editedData);
         setIsModalVisible(true);

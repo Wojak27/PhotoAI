@@ -60,7 +60,6 @@ const AdminGalleryPageSection: FC<{ sectionID: string, isPublic?: boolean }> = (
     }, [translations, selectedTranslationId]);
 
     useEffect(() => {
-        console.log("AdminGalleryPageSection", sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages);
     }, [sectionID, sectionName, sectionOrder, galleryInspirations, hoverImages]);
 
     const onShowDeleteDialog = (item: any) => {
@@ -500,7 +499,6 @@ export const PresentationGallery: React.FC<{
 
 export const addInspirationToColumnHelper = (inspirationData: { src: string, buttonText: string, data: DB_ProjectStateType }, subGalleryID: any, callback: Function, dispatch: any) => {
     const inspiration = inspirationData.data
-    console.log("addInspirationToColumnHelper", inspiration, subGalleryID)
     const item: GalleryItemType = {
         src: inspiration.inspirationThumbnail || "",
         buttonText: "Make own",

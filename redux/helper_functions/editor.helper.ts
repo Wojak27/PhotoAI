@@ -118,6 +118,10 @@ export const onSet_Current_Local_EditorState = (
 
 
 export const onImageResize = (value: number | boolean) => {
+    const getState: Function = store.getState
+    const currentEditorState = getState().editor.editorState.ACTIVE_EDITOR_STATE as DB_ProjectStateType
+    if (!currentEditorState) return
+    if (value === currentEditorState.imagePos.options.scale.value) return
     return onSet_Current_Local_EditorState('imagePos', {
         option1: 'scale',
         data: value,
@@ -126,7 +130,6 @@ export const onImageResize = (value: number | boolean) => {
 }
 
 export const onResetScaleAspectRatio = (imgAspectRatio: number, containerAspectRatio: number): number => {
-    console.log("onResetScaleAspectRatio", imgAspectRatio, containerAspectRatio)
     if (imgAspectRatio > containerAspectRatio) {
         return imgAspectRatio / containerAspectRatio
     } else {
@@ -148,8 +151,6 @@ export const onResetScaleRef = (imageContainerRef: any) => {
         }
         return
     }
-    // console.log("onResetScale to 1")
-    // onImageResize(1)
 }
 export const onResetPosition = (imageContainerRef: any) => {
     onResetScaleRef(imageContainerRef)
@@ -551,7 +552,6 @@ export const getTemplatePreview =
 
         }
         newActiveEditorState.position = { ...settingsToApply.position }
-        console.log("newActiveEditorState", newActiveEditorState.style.selected, "settingsToApply", settingsToApply.style.selected)
         newActiveEditorState.style = {
             ...newActiveEditorState.style,
             selected: settingsToApply.style.selected
@@ -586,7 +586,6 @@ export const getTemplatePreview =
                 isLoading = false
             }
         }
-        console.log("newActiveEditorState", newActiveEditorState.style.selected, "settingsToApply", settingsToApply.style.selected)
         return [tmp, isLoading]
     }
 export const escFunction = (event: any) => {

@@ -106,7 +106,6 @@ function AllInspirationsPage() {
           return false;
         }
 
-        console.log("allPresentGalleries", allPresentGalleries);
         return true;
       } catch (error) {
         console.error('Error checking galleries:', error);
@@ -194,14 +193,12 @@ export const InspirationGallery: React.FC<{
       let templates: any[] = [];
 
       if (!showAllTemplates) {
-        console.log("showAllTemplates false");
         const mainGallery = query(
           collection(getDB(), FIRESTORE_COLLECTION.ADMIN_TABLES.PAGES.PUBLIC_COLLECTION_DRAFT),
           where("name", "==", "main-section")
         );
         const mainGallerySnapshot = await getDocs(mainGallery);
         const data = mainGallerySnapshot.docs.map(doc => doc.data() as DB_Gallery_Subsection);
-        console.log("data", data);
 
         const allowedInspirations = data[0].inspirations;
 
@@ -233,7 +230,6 @@ export const InspirationGallery: React.FC<{
         // Remove duplicates
         templates = Array.from(new Set(templates.map(item => JSON.stringify(item)))).map(item => JSON.parse(item));
       } else {
-        console.log("showAllTemplates true");
         const q = query(
           collection(
             getDB(),

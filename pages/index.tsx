@@ -415,16 +415,13 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
 
   // onClick useCallBack
   const onClick = useCallback((chosenEditorState: DB_ProjectStateType) => {
-    console.log("chosenEditorState", chosenEditorState, "currentCanvasState", currentCanvasState)
     const previousEditorState = { ...currentCanvasState }!.dropdown!.selected
     if (!chosenEditorState) return
 
     const tmp = chosenEditorState
     tmp.dropdown.selected = previousEditorState
-    console.log("Setting template ...", chosenEditorState)
     onHandleFilterChange(currentCanvasState, tmp)
     recalculateProjectPrice()
-    console.log("Setting template as active", chosenEditorState)
     dispatch({
       type: ACTIONS_EDITOR.SET_CURRENT_EDITOR_TEMPLATE,
       payload: chosenEditorState
@@ -437,7 +434,6 @@ export const HorizontalTemplateGallery: React.FC<{ firstRow: DB_ProjectStateType
     if (!templatesArray || !currentCanvasState) return
     for (let i = 0; i < templatesArray?.length; i++) {
       const template = { ...templatesArray[i] }
-      console.log("currentCanvasState", currentCanvasState.style, "template", template.style)
       tmp.push(getTemplatePreview({ ...currentCanvasState }, template))
     }
     setComputedTemplatesArray(tmp)

@@ -136,7 +136,6 @@ export async function getServerSideProps(
       value: inspirationSettings?.style?.options[data.styleID]?.value || null,
     }
   })
-  console.log("Favorite styles", favoriteStyles)
 
   inspirationSettings.style!.options = {
     ...favoriteStyles,
