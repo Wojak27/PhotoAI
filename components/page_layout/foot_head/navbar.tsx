@@ -256,33 +256,36 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className='z-40 px-4 text-white bg-[rgb(51,51,51)] w-content h-[5%] flex justify-center py-1 sticky top-0'>
-        <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
-          <span className='flex flex-1 justify-start'></span>
-          <span className='scroller'>
-            <span>
+      {!router.asPath.includes("checkout") ?
+        <aside className='z-40 px-4 text-white bg-[rgb(51,51,51)] w-content h-[5%] flex justify-center py-1 sticky top-0'>
+          <span style={{ maxWidth: "1700px", width: "100%" }} className="flex">
+            <span className='flex flex-1 justify-start'></span>
+            <span className='scroller'>
+              <span>
+                {
+                  words.map((word, index) => {
+                    return <span key={index}>{word}</span>
+                  })
+                }
+              </span>
+              <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ left: "0", height: "30px", width: "1px" }}></div>
+              <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ right: "0", height: "30px", width: "1px" }}></div>
+            </span>
+            <span
+              onClick={onOpenLanguageCurrencyDialog}
+              className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
               {
-                words.map((word, index) => {
-                  return <span key={index}>{word}</span>
-                })
+                getTextForLanguage(localizationReduxState.localization, !isDesktop)
+              }
+              |
+              {
+                getTextForCurrency(localizationReduxState.currency, true)
               }
             </span>
-            <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ left: "0", height: "30px", width: "1px" }}></div>
-            <div className='absolute shadow-[0_0_20px_35px_rgba(51,51,51,1)] bg-[rgb(51,51,51)]' style={{ right: "0", height: "30px", width: "1px" }}></div>
           </span>
-          <span
-            onClick={onOpenLanguageCurrencyDialog}
-            className='flex flex-1 justify-end items-center gap-1 cursor-pointer'>
-            {
-              getTextForLanguage(localizationReduxState.localization, !isDesktop)
-            }
-            |
-            {
-              getTextForCurrency(localizationReduxState.currency, true)
-            }
-          </span>
-        </span>
-      </aside>
+        </aside>
+        : ""
+      }
 
       <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4 shadow-md`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
