@@ -287,7 +287,7 @@ export default function Navbar() {
         : ""
       }
 
-      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 top-7 w-content:px-4 shadow-md`}>
+      <header className={`${style.navbarContainer} sticky z-30 px-2 border-b border-opacity-50 border-brand-500 ${!router.asPath.includes("checkout") ? "top-7" : "top-0"} w-content:px-4 shadow-md`}>
         <nav style={{ maxWidth: "1700px", width: "100%" }} className="flex flex-row justify-between">
 
           <div
