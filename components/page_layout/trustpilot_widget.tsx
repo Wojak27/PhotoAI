@@ -1,6 +1,7 @@
 import React from 'react';
 import { Carousel } from 'antd';
 import { SiTrustpilot } from 'react-icons/si';
+import { FormattedMessage } from 'react-intl';
 
 const contentStyle: React.CSSProperties = {
     margin: 0,
@@ -13,16 +14,27 @@ const contentStyle: React.CSSProperties = {
 
 
 interface Comment {
-    text: string;
+    text: React.ReactNode;
     author: string;
 }
 
 const TrustpilotWidget: React.FC = () => {
     const comments: Comment[] = [
-        { text: "Fantastic concept and personal service", author: "REBECCA" },
-        { text: "Great experience overall!", author: "JOHN" },
-        { text: "Exceeded my expectations", author: "SARAH" },
-        { text: "Highly recommended", author: "MICHAEL" },
+        {
+            text: <FormattedMessage
+                defaultMessage="My key reason for choosing Artsifai were the customization options. If you're looking to artfully display your memories, I highly recommend it."
+                description="Review Noah" />, author: "Noah"
+        },
+        {
+            text: <FormattedMessage
+                defaultMessage="I love the idea of combining the beauty of art prints with personal photos. The process of creating a poster is super easy and the print quality is great!"
+                description="Review Lisa" />, author: "Lisa"
+        },
+        {
+            text: <FormattedMessage
+                defaultMessage="The poster I created was a beautiful and much appreciated present - will order more in the future!"
+                description="Review Filip" />, author: "Filip"
+        },
     ];
     const getTrustpilotStars = () => (
         <div className='flex flex-row align-middle justify-center p-3 gap-1'>

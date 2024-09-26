@@ -384,7 +384,7 @@
         "description": "Minigalleri i redaktörens titel"
     },
     "dhFBJt": {
-        "defaultMessage": "Om",
+        "defaultMessage": "Om oss",
         "description": "Navigationslänk"
     },
     "editor.overlay": {
@@ -1788,5 +1788,25 @@
     "ztDv9/": {
         "defaultMessage": "Vanliga frågor",
         "description": "FAQ link"
+    },
+    "WwTSRK": {
+        "defaultMessage": "Bli Inspirerad",
+        "description": "Landing page presentation text"
+    },
+    "klpT8a": {
+        "defaultMessage": "Vår Historia",
+        "description": "Our story"
+    },
+    "Km8X5b": {
+        "defaultMessage": "Affischen jag skapade var en vacker och mycket uppskattad present - kommer att beställa fler i framtiden!",
+        "description": "Recension Filip"
+    },
+    "QO1G5p": {
+        "defaultMessage": "Min främsta anledning till att välja Artsifai var anpassningsmöjligheterna. Om du letar efter ett konstnärligt sätt att visa dina minnen, rekommenderar jag det starkt.",
+        "description": "Recension Noah"
+    },
+    "qbaLgE": {
+        "defaultMessage": "Jag älskar idén att kombinera skönheten i konstaffischer med personliga foton. Processen att skapa en affisch är superenkel och utskriftskvaliteten är fantastisk!",
+        "description": "Recension Lisa"
     }
 }

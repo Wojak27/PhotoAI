@@ -4,21 +4,18 @@ import {
 } from 'components/editor_page/editor_component/editor_menu_components/editor_menu_generator'
 import React, { ReactNode, useState } from 'react'
 import styles from '@styles/ArtsifaiDesign.module.scss'
-import { VscTools } from 'react-icons/vsc'
 
 // @ts-ignore
 import Faq from 'react-faq-component'
 import { Cascader, Checkbox, Form, Input, InputNumber, Select, Upload, UploadFile, UploadProps } from 'antd'
 import TextArea from 'antd/lib/input/TextArea'
 import { FormattedMessage } from 'react-intl'
-import de from '@lang/de.json';
 import { ScaleLoader as Spinner } from 'react-spinners'
 import { toaster, toBase64, resizeImageFile } from '../helper_functions/functions';
 import { SupportEmailContentType, SupportTypeType } from '@backend_types'
 import axios from 'axios'
 import { BACKEND_PATH } from '../constants/routes';
 import { PlusOutlined } from '@ant-design/icons'
-import ImgCrop from 'antd-img-crop'
 
 const data = {
   title: 'FAQ',
@@ -54,7 +51,7 @@ const data = {
         defaultMessage='Which countries does Artsifai deliver to?'
         description={`Which countries does Artsifai deliver to?`} />,
       content: <FormattedMessage
-        defaultMessage='We currently only deliver to addresses within Sweden but plan to add more countries soon.'
+        defaultMessage='We currently deliver to addresses within the EU.'
         description={`We currently only deliver to addresses within Sweden but plan to add more countries soon.`} />,
     },
     {
@@ -244,16 +241,7 @@ export default function Support() {
   return (
     <div>
       <MaxWidth700px>
-        <div className="supportHeader">
-          <div className="flex-column"></div>
-          <VscTools color="black" size={200} />
-          <h1>
-            <FormattedMessage
-              defaultMessage='Support'
-              description={`Support`} />
-          </h1>
-        </div>
-
+        <Spacer height="100px" />
         <span>
           <FormattedMessage
             defaultMessage='We are here to help you with any questions you might have. Please read through our FAQ below to see if your question is already answered. If not, please contact us through the form below and we’ll get back to you as soon as we can.'
@@ -316,7 +304,7 @@ export default function Support() {
                 })}
               </Select>
             </Form.Item>
-            {supportIssue !== 'suggestion' && (
+            {!supportIssue || (supportIssue !== 'suggestion') && (
               <Form.Item name="orderNumber" label={
                 <FormattedMessage
                   defaultMessage='Order number'
